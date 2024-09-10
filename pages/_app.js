@@ -8,8 +8,10 @@ import { i18n } from "@/config/i18n";
 
 import "../styles/globals.css";
 import "../styles/icons.css";
+import NepaliDate from "nepali-date-converter";
 
 function MyApp({ Component, pageProps }) {
+  console.log(new NepaliDate().format("MMM"));
   /*
     We also need to support font family for component rendered using portal,
     So on client side we use useEffect to add className on bady tag. 
