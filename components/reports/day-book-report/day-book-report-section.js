@@ -53,6 +53,11 @@ const DAY_BOOK_COLUMN_MAP = [
     accessor: (value) => getNameFromTransactionType(value),
   },
   {
+    column: "Total Amount",
+    accessor: (value) => value?.total_amount,
+    type: "amount",
+  },
+  {
     column: "Money In",
     accessor: (value) => value?.money_in,
     type: "amount",
@@ -60,11 +65,6 @@ const DAY_BOOK_COLUMN_MAP = [
   {
     column: "Money Out",
     accessor: (value) => value?.money_out,
-    type: "amount",
-  },
-  {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
     type: "amount",
   },
 ];
@@ -79,6 +79,7 @@ const DayBookReportSection = () => {
     page_size: 10,
     start_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
     end_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
+    ordering: "-created_on",
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -136,16 +137,16 @@ const DayBookReportSection = () => {
               description="Total Entries"
             />
             <ReportCard
-              amount={overview?.total_amount ?? 0}
-              description="Net Amount"
-            />
-            <ReportCard
               amount={overview?.money_in ?? 0}
               description="Money In"
             />
             <ReportCard
               amount={overview?.money_out ?? 0}
               description="Money Out"
+            />
+            <ReportCard
+              amount={overview?.total_amount ?? 0}
+              description="Net Amount"
             />
           </ReportCardWrapper>
           <div>
@@ -161,9 +162,9 @@ const DayBookReportSection = () => {
                   <TableRow>
                     <TableHead>Transaction Type</TableHead>
                     <TableHead>Name</TableHead>
+                    <TableHead>Total Amount</TableHead>
                     <TableHead>Money In</TableHead>
                     <TableHead>Money Out</TableHead>
-                    <TableHead>Total Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -211,6 +212,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         <TextHoverCard text={getNameFromTransactionType(transaction)} />
       </TableCell>
       <TableCell>
+        {transaction?.total_amount
+          ? currencyFormatter(transaction.total_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
         {transaction?.money_in
           ? currencyFormatter(transaction.money_in ?? 0)
           : TABLE_FALLBACK_TEXT}
@@ -218,11 +224,6 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       <TableCell>
         {transaction?.money_out
           ? currencyFormatter(transaction.money_out ?? 0)
-          : TABLE_FALLBACK_TEXT}
-      </TableCell>
-      <TableCell>
-        {transaction?.total_amount
-          ? currencyFormatter(transaction.total_amount ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>

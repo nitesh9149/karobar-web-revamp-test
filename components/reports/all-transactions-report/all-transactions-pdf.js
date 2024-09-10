@@ -17,10 +17,7 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import {
-  getNameFromTransactionType,
-  TRANSACTION_PARTY_NAME_MAP,
-} from "./all-transactions-report-section";
+import { getNameFromTransactionType } from "./all-transactions-report-section";
 
 export const AllTransactionsPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -32,7 +29,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="All Transactions Pdf"
+            title="All Transactions Report"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
