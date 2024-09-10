@@ -332,25 +332,33 @@ const SalesDialogContent = ({
   );
 
   const subtotal = Number(invoiceDetails?.billing_total);
+
   const discountAmount = Number(invoiceDetails?.details.discount_amount);
+
   const discountPercent = Number(invoiceDetails?.details.discount_amount)
     ? (Number(invoiceDetails?.details.discount_amount) / subtotal) * 100
     : "";
+
   const discountedAmount = subtotal - discountAmount;
+
   const taxAmount =
     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
+
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
     0
   );
   const roundOff = Number(invoiceDetails?.details.round_off);
-  const totalAmount =
-    subtotal - discountAmount + taxAmount + totalCharges + roundOff;
+
+  const totalAmount = subtotal
+    ? subtotal - discountAmount + taxAmount + totalCharges + roundOff
+    : Number(invoiceDetails?.total_amount);
+
   const receivedAmount = Number(invoiceDetails?.used_amount);
-  const amountDue = subtotal
-    ? totalAmount
-    : Number(invoiceDetails?.total_amount) - receivedAmount;
+
+  const amountDue = Number(totalAmount.toFixed(2)) - receivedAmount;
 
   const contextValues = {
     preferences,
@@ -416,7 +424,7 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {invoiceDetails?.party_details.balance && (
+                    {invoiceDetails?.party_details.balance > 0 && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
                           Balance:
@@ -514,7 +522,9 @@ const SalesDialogContent = ({
                             <TableCell className="border-r border-soft">
                               <p className="text-nowrap">
                                 {quantityFormatter(item?.quantity ?? 0)}{" "}
-                                {item?.primary_unit_title}
+                                {item?.secondary_unit
+                                  ? item?.secondary_unit_title
+                                  : item?.primary_unit_title}
                               </p>
                             </TableCell>
                             <TableCell className="border-r border-soft">
@@ -635,17 +645,14 @@ const SalesDialogContent = ({
                         )}
                       </BodyMd>
                     </li>
-                    {receivedAmount > 0 &&
-                      invoiceDetails.party_details?.name && (
-                        <li className="flex justify-between">
-                          <BodyMd className="text-default-secondary">
-                            {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
-                          </BodyMd>
-                          <BodyMd className="font-medium">
-                            {currencyFormatter(receivedAmount)}
-                          </BodyMd>
-                        </li>
-                      )}
+                    <li className="flex justify-between">
+                      <BodyMd className="text-default-secondary">
+                        {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+                      </BodyMd>
+                      <BodyMd className="font-medium">
+                        {currencyFormatter(receivedAmount)}
+                      </BodyMd>
+                    </li>
                     {amountDue > 0 && !isQuotation && (
                       <li className="flex justify-between border-t-[1px] border-b-[1px] py-2 border-border border-dotted">
                         <HeadingMd>Amount Due:</HeadingMd>

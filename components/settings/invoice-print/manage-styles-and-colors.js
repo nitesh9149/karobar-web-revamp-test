@@ -33,6 +33,16 @@ export const ManageStylesAndColorsSection = () => {
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const { scrollXProgress } = useScroll({ container: scrollRef });
+
+  useEffect(() => {
+    if (
+      currentColor === colorOptions[7].color ||
+      currentColor === colorOptions[8].color
+    ) {
+      scrollTo("right", scrollRef, 200);
+    }
+  }, [currentColor, selectedStyle]);
+
   useEffect(() => {
     return scrollXProgress.on("change", (latest) => {
       if (latest) {
