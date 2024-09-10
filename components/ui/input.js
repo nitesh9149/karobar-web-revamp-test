@@ -283,8 +283,8 @@ const DatePicker = React.forwardRef(
 
         <PopoverContent className="w-auto p-0" sideOffset="1">
           <Calendar
-            defaultMonth={date}
             initialFocus
+            defaultMonth={date}
             mode="single"
             selected={date}
             onSelect={(date) => {
