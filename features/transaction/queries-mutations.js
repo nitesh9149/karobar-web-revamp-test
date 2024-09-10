@@ -28,6 +28,7 @@ import {
   partyReportsKeys,
   transactionRelatedKeys,
 } from "../reports/queries-mutations";
+import { inventoryKeys } from "@/query-mutations/inventory";
 
 // queries
 const transactionKeys = {
@@ -219,6 +220,7 @@ function useInvalidateAllQueriesRelatedToTransaction({
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+    queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
     // for reports
     queryClient.invalidateQueries({ queryKey: transactionKeys.overView() });
     queryClient.invalidateQueries({ queryKey: transactionRelatedKeys.all });

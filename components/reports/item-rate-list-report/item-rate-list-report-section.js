@@ -88,9 +88,8 @@ const StockRateListReportSection = () => {
     page_size: 10,
     category: category === "all" ? null : category,
     columns,
+    ordering: "name",
   };
-
-  console.log(STOCK_RATE_COLUMN_MAP(columns));
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useReportsStockRate(
@@ -159,6 +158,7 @@ const StockRateListReportSection = () => {
             value={columns}
             onChange={setColumns}
             options={ITEM_RATE_COLUMN_OPTIONS}
+            canUncheck={columns?.length > 1}
           />
         </div>
         {!isLoading && stockCount < 1 ? (
@@ -166,7 +166,7 @@ const StockRateListReportSection = () => {
         ) : (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[400px] overflow-y-auto"
+            containerClassName="max-h-[calc(100vh-15rem)] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>
@@ -186,7 +186,7 @@ const StockRateListReportSection = () => {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={columns?.length ?? 5} />
+                <TableSkeleton col={columns?.length ? columns.length + 1 : 5} />
               ) : (
                 stockData?.map(
                   ({
@@ -206,7 +206,10 @@ const StockRateListReportSection = () => {
                     >
                       <TableCell>
                         {name ? (
-                          <TextHoverCard text={name} />
+                          <TextHoverCard
+                            className="max-w-[400px]"
+                            text={name}
+                          />
                         ) : (
                           TABLE_FALLBACK_TEXT
                         )}
@@ -244,7 +247,10 @@ const StockRateListReportSection = () => {
                 )
               )}
               {isFetchingNextPage && (
-                <TableSkeleton row={10} col={columns?.length ?? 5} />
+                <TableSkeleton
+                  row={10}
+                  col={columns?.length ? columns.length + 1 : 5}
+                />
               )}
             </TableBody>
           </Table>
@@ -254,7 +260,7 @@ const StockRateListReportSection = () => {
   );
 };
 
-const ColumnsCombobox = ({ value, onChange, options }) => {
+const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -281,7 +287,9 @@ const ColumnsCombobox = ({ value, onChange, options }) => {
                 onCheckedChange={(checked) =>
                   checked
                     ? onChange([...value, option])
-                    : onChange(value.filter((opt) => opt !== option))
+                    : canUncheck
+                    ? onChange(value.filter((opt) => opt !== option))
+                    : null
                 }
               />
               <Label htmlFor={option}>{option}</Label>

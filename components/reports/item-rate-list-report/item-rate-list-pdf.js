@@ -48,7 +48,7 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead flexBasis="15%">Item Name</PDFTableHead>
+              <PDFTableHead flexValue="1 1 15%">Item Name</PDFTableHead>
               {pdfProps.columns.includes("Sales Price") && (
                 <PDFTableHead>Sales Price</PDFTableHead>
               )}
@@ -64,7 +64,7 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
-                <PDFTableCell flexBasis="15%">
+                <PDFTableCell flexValue="1 1 15%">
                   {report?.name || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 {pdfProps.columns.includes("Sales Price") && (

@@ -8,7 +8,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -20,7 +20,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const DiscountPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -34,11 +34,15 @@ export const DiscountPdf = ({ reports, pdfProps }) => {
           >
             <ReportPDFLabelValueDisplay
               label="Total Sales Discount"
-              value={pdfProps?.totalSalesDiscount}
+              value={currencyPositionFormatter(
+                pdfProps?.totalSalesDiscount ?? 0
+              )}
             />
             <ReportPDFLabelValueDisplay
               label="Total Purchase Discount"
-              value={pdfProps?.totalPurchaseDiscount}
+              value={currencyPositionFormatter(
+                pdfProps?.totalPurchaseDiscount ?? 0
+              )}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />

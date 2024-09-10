@@ -67,6 +67,7 @@ const ALlPartyReportSection = () => {
     page_size: 10,
     party_type: partyType === "all" ? null : partyType,
     amount_type: dueType === "all" ? null : dueType,
+    ordering: "name",
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -153,7 +154,7 @@ const ALlPartyReportSection = () => {
             </SelectContent>
           </Select>
         </div>
-        <ReportCardWrapper>
+        <ReportCardWrapper count={partiesCount}>
           <ReportCard
             amount={overview?.to_receive ?? 0}
             description="Total Receivables"

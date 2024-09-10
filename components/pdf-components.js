@@ -189,7 +189,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
             />
           )}
 
-        <View style={{ ...pdfStyle.flexCol, gap: 2 * scale }}>
+        <View style={{ ...pdfStyle.flexCol, gap: 2 * scale, width: "68%" }}>
           <PDFHeadingLg>{capitalize(business?.name)}</PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {(showAll || invoiceSettings?.showPhoneNumberOnInvoice) &&
@@ -220,7 +220,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
             )}
         </View>
       </View>
-      {(showAll || !invoiceSettings?.hideKarobarBranding) && (
+      {!invoiceSettings?.hideKarobarBranding && (
         <View>
           <Image
             style={pdfStyle.karobarLogo}
@@ -498,7 +498,7 @@ const PDFTableHeaderRow = ({ children }) => {
   );
 };
 
-const PDFTableHead = ({ children, flexValue = 1,flexBasis }) => {
+const PDFTableHead = ({ children, flexValue = 1, flexBasis }) => {
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View

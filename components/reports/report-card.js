@@ -46,7 +46,8 @@ const ReportCardSkeleton = () => {
   return <Skeleton className="w-[250px] h-20 rounded-4" />;
 };
 
-const ReportCardWrapper = ({ children, className, ...props }) => {
+const ReportCardWrapper = ({ children, className, count = 0, ...props }) => {
+  if (count < 1) return null;
   return (
     <div
       className={cn("flex flex-wrap items-center gap-4", className)}

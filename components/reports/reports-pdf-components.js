@@ -210,7 +210,7 @@ export const ReportPDFLabelValueDisplay = ({
   const labelFontFamily = getFontFamily(label);
   const valueFontFamily = getFontFamily(value);
 
-  if (!value) return null;
+  if (value === null || value === undefined || value === "") return null;
   return (
     <View style={pdfStyle.flexRow}>
       <View style={{ width: type === "date" ? 35 * scale : width * scale }}>
@@ -251,7 +251,7 @@ export const ReportPDFSeparator = () => {
         height: 1,
         marginTop: 8 * scale,
         marginBottom: 8 * scale,
-        backgroundColor: "#2500490E",
+        backgroundColor: "#E6E3E9",
       }}
     ></View>
   );

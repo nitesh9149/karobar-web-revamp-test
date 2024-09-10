@@ -35,6 +35,7 @@ import {
   TRANSACTIONS_URL_MAP,
 } from "../all-transactions-report/all-transactions-report-section";
 import { useRouter } from "next/router";
+import TransactionRowWrapper from "../transaction-row-wrapper";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Invoice No.", accessor: (value) => value?.number },
@@ -139,7 +140,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
           </div>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
-        <ReportCardWrapper>
+        <ReportCardWrapper count={salesCount}>
           <ReportCard
             amount={overview?.total_amount ?? 0}
             description="Total Amount"
@@ -176,55 +177,12 @@ const VATSalesReportSection = ({ type = "sale" }) => {
               {isLoading ? (
                 <TableSkeleton col={5} />
               ) : (
-                salesData?.map(
-                  ({
-                    idx,
-                    number,
-                    party_name,
-                    tax_amount,
-                    after_discount_amount,
-                    total_amount,
-                  }) => (
-                    <TableRow
-                      key={idx}
-                      className="cursor-pointer"
-                      onClick={() =>
-                        router.push(`/${TRANSACTIONS_URL_MAP[type]}/${idx}`)
-                      }
-                    >
-                      <TableCell>
-                        {number ? (
-                          <TextHoverCard text={number} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {party_name
-                          ? party_name
-                          : TRANSACTION_PARTY_NAME_MAP[type] ||
-                            TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {tax_amount
-                          ? currencyPositionFormatter(tax_amount ?? 0)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {after_discount_amount
-                          ? currencyPositionFormatter(
-                              after_discount_amount ?? 0
-                            )
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {total_amount
-                          ? currencyPositionFormatter(total_amount ?? 0)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                    </TableRow>
-                  )
-                )
+                salesData?.map((transaction) => (
+                  <TransactionRow
+                    key={transaction.idx}
+                    transaction={{ ...transaction, type }}
+                  />
+                ))
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
@@ -232,6 +190,42 @@ const VATSalesReportSection = ({ type = "sale" }) => {
         )}
       </div>
     </div>
+  );
+};
+
+const TransactionRow = ({ transaction }) => {
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  return (
+    <TransactionRowWrapper transaction={transaction}>
+      <TableCell>
+        {transaction?.number ? (
+          <TextHoverCard text={transaction.number} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.party_name
+          ? transaction.party_name
+          : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
+            TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.tax_amount
+          ? currencyPositionFormatter(transaction?.tax_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.after_discount_amount
+          ? currencyPositionFormatter(transaction.after_discount_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.total_amount
+          ? currencyPositionFormatter(transaction.total_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+    </TransactionRowWrapper>
   );
 };
 

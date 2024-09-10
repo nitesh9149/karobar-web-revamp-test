@@ -204,7 +204,13 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         {customizationOptions.map(({ title, value, mutateValue }) => (
           <div
             key={value}
-            className="w-full px-4 py-5 flex justify-between items-center"
+            className={cn(
+              value === "defaultAccount"
+                ? !invoiceSettings?.showBankAccountOnInvoice
+                  ? "hidden"
+                  : "w-full px-4 py-5 flex justify-between items-center"
+                : "w-full px-4 py-5 flex justify-between items-center"
+            )}
           >
             {value === "defaultAccount" ? (
               <>

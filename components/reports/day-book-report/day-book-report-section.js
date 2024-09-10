@@ -27,20 +27,9 @@ import {
 import { getReportsDayBook } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
 import {
+  getNameFromTransactionType,
   TRANSACTION_PARTY_NAME_MAP,
-  TRANSACTIONS_URL_MAP,
 } from "../all-transactions-report/all-transactions-report-section";
-import { useRouter } from "next/router";
-import { Dialog } from "@/components/ui/dialog";
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "@/features/income-expense/components/add-edit-income-expense-form";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import {
-  PaymentDialogContent,
-  PaymentForm,
-} from "@/components/sales/payment/payment-form";
 import {
   Popover,
   PopoverContent,
@@ -50,6 +39,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon } from "@/components/icons";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { Button } from "@/components/ui/button";
+import TransactionRowWrapper from "../transaction-row-wrapper";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -58,23 +49,23 @@ const DAY_BOOK_COLUMN_MAP = [
       `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
   },
   {
-    column: "Party Name",
-    accessor: (value) =>
-      value?.party_name
-        ? value.party_name
-        : TRANSACTION_PARTY_NAME_MAP[value?.type] || "",
+    column: "Name",
+    accessor: (value) => getNameFromTransactionType(value),
   },
   {
     column: "Total Amount",
     accessor: (value) => value?.total_amount,
+    type: "amount",
   },
   {
     column: "Money In",
     accessor: (value) => value?.money_in,
+    type: "amount",
   },
   {
     column: "Money Out",
     accessor: (value) => value?.money_out,
+    type: "amount",
   },
 ];
 
@@ -88,6 +79,7 @@ const DayBookReportSection = () => {
     page_size: 10,
     start_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
     end_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
+    ordering: "-created_on",
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -138,15 +130,11 @@ const DayBookReportSection = () => {
             </div>
             <DayBookDatePicker date={selectedDate} setDate={setSelectedDate} />
           </div>
-          <ReportCardWrapper>
+          <ReportCardWrapper count={transactionCount}>
             <ReportCard
               amount={overview?.count ?? 0}
               type="entries"
               description="Total Entries"
-            />
-            <ReportCard
-              amount={overview?.total_amount ?? 0}
-              description="Total Amount"
             />
             <ReportCard
               amount={overview?.money_in ?? 0}
@@ -155,6 +143,10 @@ const DayBookReportSection = () => {
             <ReportCard
               amount={overview?.money_out ?? 0}
               description="Money Out"
+            />
+            <ReportCard
+              amount={overview?.total_amount ?? 0}
+              description="Net Amount"
             />
           </ReportCardWrapper>
           <div>
@@ -169,7 +161,7 @@ const DayBookReportSection = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Transaction Type</TableHead>
-                    <TableHead>Party Name</TableHead>
+                    <TableHead>Name</TableHead>
                     <TableHead>Total Amount</TableHead>
                     <TableHead>Money In</TableHead>
                     <TableHead>Money Out</TableHead>
@@ -199,107 +191,42 @@ const DayBookReportSection = () => {
 };
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
-  const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const [isPaymentOpen, setPaymentOpen] = useState(false);
-  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
-  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
-    useState(false);
   return (
-    <>
-      <TableRow
-        className="cursor-pointer"
-        onClick={() =>
-          transaction?.type === "payment-in" ||
-          transaction?.type === "payment-out"
-            ? setPaymentOpen(true)
-            : transaction?.type === "income" || transaction?.type === "expense"
-            ? setIncomeExpenseOpen(true)
-            : router.push(
-                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
-              )
-        }
-      >
-        <TableCell>
-          {transaction?.type_title ? (
-            <TextHoverCard
-              text={`${transaction.type_title} ${
-                transaction?.number ? `#${transaction.number}` : ""
-              }`}
-            />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}{" "}
-        </TableCell>
-        <TableCell>
+    <TransactionRowWrapper
+      transaction={transaction}
+      paymentMethods={paymentMethods}
+    >
+      <TableCell>
+        {transaction?.type_title ? (
           <TextHoverCard
-            text={
-              transaction?.party_name
-                ? transaction.party_name
-                : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
-                  TABLE_FALLBACK_TEXT
-            }
+            text={`${transaction.type_title} ${
+              transaction?.number ? `#${transaction.number}` : ""
+            }`}
           />
-        </TableCell>
-        <TableCell>
-          {transaction?.total_amount
-            ? currencyFormatter(transaction.total_amount ?? 0)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-        <TableCell>
-          {transaction?.money_in
-            ? currencyFormatter(transaction.money_in ?? 0)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-        <TableCell>
-          {transaction?.money_out
-            ? currencyFormatter(transaction.money_out ?? 0)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-      </TableRow>
-      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          type={transaction?.type}
-          isEditMode
-        >
-          <PaymentForm
-            initialDisableField
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            paymentDetails={transaction}
-            closeDialog={() => {
-              setPaymentOpen(false);
-            }}
-          />
-        </PaymentDialogContent>
-      </Dialog>
-      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
-        <IncomeExpenseDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          editMode={true}
-          type={transaction.type}
-        >
-          <IncomeExpenseForm
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            initialDisableField
-            editMode={true}
-            type={transaction?.type}
-            expenseDetail={transaction}
-            category={{
-              idx: transaction?.category,
-              name: transaction?.category_title,
-              type: transaction?.type,
-            }}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setIncomeExpenseOpen(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog>
-    </>
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}{" "}
+      </TableCell>
+      <TableCell>
+        <TextHoverCard text={getNameFromTransactionType(transaction)} />
+      </TableCell>
+      <TableCell>
+        {transaction?.total_amount
+          ? currencyFormatter(transaction.total_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.money_in
+          ? currencyFormatter(transaction.money_in ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.money_out
+          ? currencyFormatter(transaction.money_out ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+    </TransactionRowWrapper>
   );
 };
 
