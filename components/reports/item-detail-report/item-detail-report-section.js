@@ -37,12 +37,9 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { ItemDetailPdf } from "./item-detail-pdf";
 import { getInventoryTransactionList } from "@/services/inventory";
 import { ReportCard, ReportCardWrapper } from "../report-card";
-import { cn } from "@/utils";
-import {
-  TRANSACTION_PARTY_NAME_MAP,
-  TRANSACTIONS_URL_MAP,
-} from "../all-transactions-report/all-transactions-report-section";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { useRouter } from "next/router";
+import TransactionRowWrapper from "../transaction-row-wrapper";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -78,7 +75,6 @@ const STOCK_QUANTITY_COLUMN_MAP = [
 ];
 
 const StockDetailReportSection = () => {
-  const router = useRouter();
   const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -124,8 +120,6 @@ const StockDetailReportSection = () => {
       totalFetchedCount: stockData?.length,
       totalDbRowCount: stockCount,
     });
-
-  const quantityFormatter = useQuantityFormatter();
 
   return (
     <div className="h-full pb-6">
@@ -198,66 +192,15 @@ const StockDetailReportSection = () => {
               {isLoading ? (
                 <TableSkeleton col={5} />
               ) : (
-                stockData?.map(
-                  ({
-                    idx,
-                    date,
-                    type,
-                    type_title,
-                    number,
-                    party_name,
-                    quantity,
-                    unit_title,
-                    net_quantity,
-                    primary_unit_title,
-                  }) => (
-                    <TableRow
-                      key={idx}
-                      className={cn(
-                        type in TRANSACTIONS_URL_MAP && "cursor-pointer"
-                      )}
-                      onClick={() =>
-                        type in TRANSACTIONS_URL_MAP &&
-                        router.push(`/${TRANSACTIONS_URL_MAP[type]}/${idx}`)
-                      }
-                    >
-                      <TableCell>
-                        {date ? <DateTooltip date={date} /> : null}
-                      </TableCell>
-                      <TableCell>
-                        {type_title ? (
-                          <TextHoverCard
-                            text={`${type_title} ${number ? `#${number}` : ""}`}
-                          />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <TextHoverCard
-                          text={
-                            party_name
-                              ? party_name
-                              : TRANSACTION_PARTY_NAME_MAP[type] ||
-                                TABLE_FALLBACK_TEXT
-                          }
-                        />
-                      </TableCell>
-                      <TableCell>
-                        {type === "reduce" ||
-                        type === "sale" ||
-                        type === "purchase-return"
-                          ? "-"
-                          : "+"}{" "}
-                        {quantityFormatter(quantity ?? 0)} {unit_title || ""}
-                      </TableCell>
-                      <TableCell>
-                        {quantityFormatter(net_quantity ?? 0)}{" "}
-                        {primary_unit_title}
-                      </TableCell>
-                    </TableRow>
-                  )
-                )
+                stockData?.map((transaction) => (
+                  <TransactionRow
+                    key={transaction.idx}
+                    transaction={{
+                      ...transaction,
+                      idx: transaction?.transaction,
+                    }}
+                  />
+                ))
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
             </TableBody>
@@ -265,6 +208,51 @@ const StockDetailReportSection = () => {
         )}
       </div>
     </div>
+  );
+};
+
+const TransactionRow = ({ transaction }) => {
+  const quantityFormatter = useQuantityFormatter();
+  return (
+    <TransactionRowWrapper transaction={transaction}>
+      <TableCell>
+        {transaction?.date ? <DateTooltip date={transaction.date} /> : null}
+      </TableCell>
+      <TableCell>
+        {transaction?.type_title ? (
+          <TextHoverCard
+            text={`${transaction.type_title} ${
+              transaction?.number ? `#${transaction.number}` : ""
+            }`}
+          />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        <TextHoverCard
+          text={
+            transaction?.party_name
+              ? transaction.party_name
+              : TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
+                TABLE_FALLBACK_TEXT
+          }
+        />
+      </TableCell>
+      <TableCell>
+        {transaction?.type === "reduce" ||
+        transaction?.type === "sale" ||
+        transaction?.type === "purchase-return"
+          ? "-"
+          : "+"}{" "}
+        {quantityFormatter(transaction?.quantity ?? 0)}{" "}
+        {transaction?.unit_title || ""}
+      </TableCell>
+      <TableCell>
+        {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
+        {transaction?.primary_unit_title}
+      </TableCell>
+    </TransactionRowWrapper>
   );
 };
 

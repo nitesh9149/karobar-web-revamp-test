@@ -1,0 +1,134 @@
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
+import React, { useState } from "react";
+import { Dialog, DialogContentBordered } from "../ui/dialog";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+} from "../sales/payment/payment-form";
+import { SalesDialogContent } from "../sales/sales-invoices/sales-table";
+import { INVOICE_TYPE_TITLE } from "../sales/create-edit-invoice-form";
+import { TableRow } from "../ui/table";
+
+const cursorPointerTypes = [
+  "payment-in",
+  "payment-out",
+  "expense",
+  "income",
+  "sale",
+  "purchase",
+  "sale-return",
+  "purchase-return",
+  "estimate",
+];
+
+const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
+  const [isPaymentOpen, setPaymentOpen] = useState(false);
+  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [isSalesOpen, setSalesOpen] = useState(false);
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
+  return (
+    <>
+      <TableRow
+        className={
+          cursorPointerTypes.includes(transaction?.type) && "cursor-pointer"
+        }
+        onClick={() => {
+          if (
+            transaction?.type === "payment-in" ||
+            transaction?.type === "payment-out"
+          ) {
+            setPaymentOpen(true);
+          } else if (
+            transaction?.type === "income" ||
+            transaction?.type === "expense"
+          ) {
+            setIncomeExpenseOpen(true);
+          } else if (
+            transaction?.type === "sale" ||
+            transaction?.type === "purchase" ||
+            transaction?.type === "sale-return" ||
+            transaction?.type === "purchase-return" ||
+            transaction?.type === "estimate"
+          ) {
+            setSalesOpen(true);
+          }
+        }}
+      >
+        {children}
+      </TableRow>
+      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+        <PaymentDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          type={transaction?.type}
+          isEditMode
+        >
+          <PaymentForm
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            paymentDetails={transaction}
+            initialDisableField
+            closeDialog={() => {
+              setPaymentOpen(false);
+            }}
+          />
+        </PaymentDialogContent>
+      </Dialog>
+      <Dialog
+        hidden={deleteConfirmationDialogOpen}
+        open={isIcomeExpenseOpen}
+        onOpenChange={setIncomeExpenseOpen}
+      >
+        <IncomeExpenseDialogContent
+          hidden={deleteConfirmationDialogOpen}
+          editMode={true}
+          type={transaction.type}
+        >
+          <IncomeExpenseForm
+            editMode
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            initialDisableField
+            type={transaction?.type}
+            expenseDetail={transaction}
+            category={{
+              idx: transaction?.category,
+              name: transaction?.category_name || transaction?.category_title,
+              type: transaction?.type,
+            }}
+            paymentMethods={paymentMethods}
+            onSaveExpense={() => {
+              setIncomeExpenseOpen(false);
+            }}
+          />
+        </IncomeExpenseDialogContent>
+      </Dialog>
+      <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
+        <DialogContentBordered
+          hidden={deleteConfirmationDialogOpen}
+          className="max-w-[1100px] bg-background"
+          title={
+            INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
+          }
+          headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
+          onOpenAutoFocus={(event) => event.preventDefault}
+        >
+          <SalesDialogContent
+            idx={transaction.idx}
+            type={transaction.type}
+            openDeleteModal={deleteConfirmationDialogOpen}
+            setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+            afterSuccess={() => {
+              setSalesOpen(true);
+            }}
+          />
+        </DialogContentBordered>
+      </Dialog>
+    </>
+  );
+};
+
+export default TransactionRowWrapper;

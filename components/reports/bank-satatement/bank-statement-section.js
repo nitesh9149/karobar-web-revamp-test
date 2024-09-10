@@ -45,16 +45,8 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { BankStatementPdf } from "./bank-statement-pdf";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
-import { Dialog } from "@/components/ui/dialog";
-import {
-  PaymentDialogContent,
-  PaymentForm,
-} from "@/components/sales/payment/payment-form";
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "@/features/income-expense/components/add-edit-income-expense-form";
-import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transactions-report-section";
+import TransactionRowWrapper from "../transaction-row-wrapper";
+import { transactionTypes } from "../cash-in-hand-statement/cash-in-hand-statement-section";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -259,149 +251,49 @@ const BankStatementReportSection = () => {
 };
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
-  const router = useRouter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const [isPaymentOpen, setPaymentOpen] = useState(false);
-  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
-  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
-    useState(false);
   return (
-    <>
-      <TableRow
-        className={
-          transaction?.type !== "balance_bd" &&
-          transaction?.type !== "add-money" &&
-          "cursor-pointer"
-        }
-        onClick={() =>
-          transaction?.type === "payment-in" ||
-          transaction?.type === "payment-out"
-            ? setPaymentOpen(true)
-            : transaction?.type === "income" || transaction?.type === "expense"
-            ? setIncomeExpenseOpen(true)
-            : transaction?.type === "balance_bd" ||
-              transaction?.type === "add-money"
-            ? null
-            : router.push(
-                `/${TRANSACTIONS_URL_MAP[transaction.type]}/${transaction.idx}`
-              )
-        }
-      >
-        <TableCell>
-          {transaction?.date ? (
-            <DateTooltip date={transaction.date} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {transaction?.type_title ? (
-            <TextHoverCard
-              text={`${transaction.type_title} ${
-                transaction?.number ? `#${transaction.number}` : ""
-              }`}
-            />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {transaction?.note ? (
-            <TextHoverCard text={transaction.note} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
-        </TableCell>
-        <TableCell>
-          {transaction?.money_in
-            ? currencyPositionFormatter(transaction.money_in)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-        <TableCell>
-          {transaction?.money_out
-            ? currencyPositionFormatter(transaction.money_out)
-            : TABLE_FALLBACK_TEXT}
-        </TableCell>
-      </TableRow>
-      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          type={transaction?.type}
-          isEditMode
-        >
-          <PaymentForm
-            initialDisableField
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            paymentDetails={transaction}
-            closeDialog={() => {
-              setPaymentOpen(false);
-            }}
+    <TransactionRowWrapper
+      transaction={transaction}
+      paymentMethods={paymentMethods}
+    >
+      <TableCell>
+        {transaction?.date ? (
+          <DateTooltip date={transaction.date} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.type_title ? (
+          <TextHoverCard
+            text={`${transaction.type_title} ${
+              transaction?.number ? `#${transaction.number}` : ""
+            }`}
           />
-        </PaymentDialogContent>
-      </Dialog>
-      <Dialog open={isIcomeExpenseOpen} onOpenChange={setIncomeExpenseOpen}>
-        <IncomeExpenseDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          editMode={true}
-          type={transaction.type}
-        >
-          <IncomeExpenseForm
-            editMode={true}
-            initialDisableField
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            type={transaction?.type}
-            expenseDetail={transaction}
-            category={{
-              idx: transaction?.category,
-              name: transaction?.category_title,
-              type: transaction?.type,
-            }}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setIncomeExpenseOpen(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog>
-    </>
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.note ? (
+          <TextHoverCard text={transaction.note} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
+        {transaction?.money_in
+          ? currencyPositionFormatter(transaction.money_in)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.money_out
+          ? currencyPositionFormatter(transaction.money_out)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+    </TransactionRowWrapper>
   );
 };
-
-const transactionTypes = [
-  {
-    label: "All Transactions",
-    value: "all",
-  },
-  {
-    label: "Sales",
-    value: "sale",
-  },
-  {
-    label: "Purchase",
-    value: "purchase",
-  },
-  {
-    label: "Payment In",
-    value: "payment-in",
-  },
-  {
-    label: "Payment Out",
-    value: "payment-out",
-  },
-  {
-    label: "Sales Return",
-    value: "sale-return",
-  },
-  {
-    label: "Purchase Return",
-    value: "purchase-return",
-  },
-  {
-    label: "Quotation",
-    value: "quotation",
-  },
-];
 
 export { BankStatementReportSection };

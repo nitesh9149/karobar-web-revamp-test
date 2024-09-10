@@ -22,14 +22,18 @@ import * as XLSX from "xlsx";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { format } from "date-fns";
+import { areDatesEqual } from "@/utils";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
 const getReportTitle = ({ title, fromDate, toDate }) => {
+  const areDateValuesEqual = areDatesEqual(fromDate, toDate);
   const formattedFromDate = fromDate ? format(fromDate, "yyyy-MM-dd") : null;
   const formattedToDate = toDate ? format(toDate, "yyyy-MM-dd") : null;
   if (formattedFromDate && formattedToDate) {
-    return `${title}_${formattedFromDate}_TO_${formattedToDate}`;
+    return areDateValuesEqual
+      ? `${title}_${formattedFromDate}`
+      : `${title}_${formattedFromDate}_TO_${formattedToDate}`;
   }
   if (formattedFromDate || formattedToDate) {
     return `${title}_${formattedFromDate || formattedToDate}`;

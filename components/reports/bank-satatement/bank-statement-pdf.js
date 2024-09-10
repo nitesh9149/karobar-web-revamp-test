@@ -47,11 +47,7 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
               width="65"
               color="dark"
               weight="500"
-              value={
-                pdfProps?.totalAmount
-                  ? currencyPositionFormatter(pdfProps.totalAmount)
-                  : null
-              }
+              value={currencyPositionFormatter(pdfProps?.totalAmount)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
