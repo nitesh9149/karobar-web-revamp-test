@@ -73,7 +73,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>
                 {getTransactionTypeInvoiceHeader(pdfProps?.type)}
               </PDFTableHead>
-              <PDFTableHead flexBasis="20%">Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="12%">Party Name</PDFTableHead>
               <PDFTableHead flexBasis="7%">Date</PDFTableHead>
               <PDFTableHead>Total Amount</PDFTableHead>
               <PDFTableHead>
