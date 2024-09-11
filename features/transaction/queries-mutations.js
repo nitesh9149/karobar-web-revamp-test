@@ -216,15 +216,16 @@ function useInvalidateAllQueriesRelatedToTransaction({
 
     queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
     queryClient.invalidateQueries({ queryKey: partyKeys.details() });
+    queryClient.invalidateQueries({ queryKey: partyReportsKeys.all });
+
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
-    queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
     queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
-    // for reports
+
+    queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
     queryClient.invalidateQueries({ queryKey: transactionKeys.overView() });
     queryClient.invalidateQueries({ queryKey: transactionRelatedKeys.all });
-    queryClient.invalidateQueries({ queryKey: partyReportsKeys.all });
     queryClient.invalidateQueries({ queryKey: cashRelatedReportKeys.all });
 
     if (invalidateSerialNumbers) {

@@ -409,9 +409,6 @@ export function ItemActionDropdown({ item }) {
         response?.data?.field_errors?.[0] ??
         response?.data?.detail;
 
-      console.log("res", response);
-      console.log("me", message);
-
       if (message) {
         toast({
           intent: "destructiveOutline",

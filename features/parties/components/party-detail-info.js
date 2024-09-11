@@ -75,6 +75,7 @@ function PartyDetailInfo() {
               <BodyMd className="text-right text-default-secondary">
                 {balanceLabel}
               </BodyMd>
+
               <HeadingLg as="h4" className={balanceClassName}>
                 {currencyFormatter(Math.abs(partyDetail.balance))}
               </HeadingLg>
@@ -98,14 +99,19 @@ function PartyDetailInfo() {
               />
             </Tooltip>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton intent="neutralOutline">
-                  <PdfIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title="Party Report" />
-            </Tooltip>
+            {!isLoading && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    intent="neutralOutline"
+                    href={`/reports/party-statement?partyId=${partyId}&partyName=${partyDetail?.name}`}
+                  >
+                    <PdfIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Party Report" />
+              </Tooltip>
+            )}
 
             <SendReminderDropdown
               isLinkSharingEnabled={partyDetail.share_link}
