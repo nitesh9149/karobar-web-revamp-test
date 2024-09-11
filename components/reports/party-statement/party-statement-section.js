@@ -77,11 +77,13 @@ const PARTY_STATEMENT_COLUMN_MAP = [
 ];
 
 const PartyStatementReportSection = () => {
+  const router = useRouter();
+  const initialId = router?.query?.partyId;
   const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
-  const [party, setParty] = useState("");
+  const [party, setParty] = useState(initialId || "");
   const filterObj = {
     page_size: 10,
     type: type === "all" ? null : type,
