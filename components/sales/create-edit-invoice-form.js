@@ -201,7 +201,7 @@ function CreateEditInvoiceForm({
     100;
 
   const defaultValues = {
-    party: isQuotation && !editMode ? "" : defaultParty,
+    party: defaultParty,
     invoiceNumber:
       editMode && !isConvertToSale
         ? extractSerialNumber(transactionDetail?.number, type, false)
@@ -740,11 +740,9 @@ function CreateEditInvoiceForm({
                   <PartiesCombobox
                     {...field}
                     autoFocus={
-                      isQuotation && !editMode
-                        ? true
-                        : !editMode &&
-                          !transactionSettings.setCashSaleByDefault &&
-                          !transactionDetail?.party
+                      !editMode &&
+                      !transactionSettings.setCashSaleByDefault &&
+                      !transactionDetail?.party
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}

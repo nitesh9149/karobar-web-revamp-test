@@ -601,17 +601,17 @@ const BillingDetailSection = ({ invoiceDetails }) => {
       {Number(invoiceDetails?.details.discount_amount) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySm style={{ width: "90px" }}>
-            Discount({Number(discountPercent.toFixed(2))}%):
+            Discount ({Number(discountPercent.toFixed(2))}%):
           </PDFBodySm>
           <PDFBodyNormal>
             {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
           </PDFBodyNormal>
         </View>
       )}
-      {Number(invoiceDetails?.details.tax_percent) > 0 && (
+      {invoiceDetails?.details.tax_percent !== null && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySm style={{ width: "90px" }}>
-            Tax({Number(invoiceDetails?.details.tax_percent)}%):
+            Tax ({Number(invoiceDetails?.details.tax_percent)}%):
           </PDFBodySm>
           <PDFBodyNormal>{currencyPositionFormatter(taxAmount)}</PDFBodyNormal>
         </View>
@@ -635,9 +635,11 @@ const BillingDetailSection = ({ invoiceDetails }) => {
         </View>
       ))}
 
-      {roundOff > 0 && (
+      {Math.abs(roundOff) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
-          <PDFBodySm style={{ width: "90px" }}>Round Off:</PDFBodySm>
+          <PDFBodySm style={{ width: "90px" }}>
+            Round Off {Number(roundOff) > 0 ? "(+)" : "(-)"}:
+          </PDFBodySm>
           <PDFBodyNormal>
             {currencyPositionFormatter(Math.abs(roundOff))}
           </PDFBodyNormal>
@@ -712,17 +714,17 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
       {Number(invoiceDetails?.details.discount_amount) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmCompact style={{ width: "90px" }}>
-            Discount({Number(discountPercent.toFixed(2))}%):
+            Discount ({Number(discountPercent.toFixed(2))}%):
           </PDFBodySmCompact>
           <PDFBodyNormalCompact>
             {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
           </PDFBodyNormalCompact>
         </View>
       )}
-      {Number(invoiceDetails?.details.tax_percent) > 0 && (
+      {invoiceDetails?.details.tax_percent !== null && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmCompact style={{ width: "90px" }}>
-            Tax({Number(invoiceDetails?.details.tax_percent)}%):
+            Tax ({Number(invoiceDetails?.details.tax_percent)}%):
           </PDFBodySmCompact>
           <PDFBodyNormalCompact>
             {currencyPositionFormatter(taxAmount)}
@@ -746,10 +748,10 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
           </PDFBodyNormalCompact>
         </View>
       ))}
-      {roundOff > 0 && (
+      {Math.abs(roundOff) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmCompact style={{ width: "90px" }}>
-            Round Off:
+            Round Off {Number(roundOff) > 0 ? "(+)" : "(-)"}:
           </PDFBodySmCompact>
           <PDFBodyNormalCompact>
             {currencyPositionFormatter(Math.abs(roundOff))}
@@ -768,13 +770,13 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
         </PDFBodyNormalCompact>
       </View>
       <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
-          <PDFBodySmCompact style={{ width: "90px" }}>
-            {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
-          </PDFBodySmCompact>
-          <PDFBodyNormalCompact>
-            {currencyPositionFormatter(receivedAmount)}
-          </PDFBodyNormalCompact>
-        </View>
+        <PDFBodySmCompact style={{ width: "90px" }}>
+          {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+        </PDFBodySmCompact>
+        <PDFBodyNormalCompact>
+          {currencyPositionFormatter(receivedAmount)}
+        </PDFBodyNormalCompact>
+      </View>
       {amountDue > 0 && !isQuotation && (
         <View style={amountDueStyle}>
           <PDFBodyMd style={{ width: "90px" }}>Amount Due:</PDFBodyMd>
