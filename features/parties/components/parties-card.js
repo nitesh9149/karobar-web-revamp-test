@@ -11,7 +11,7 @@ import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "To Give",
-  [PARTY_STATUS.recieve]: "To Recieve",
+  [PARTY_STATUS.receive]: "To Receive",
   [PARTY_STATUS.settled]: "Settled",
 };
 

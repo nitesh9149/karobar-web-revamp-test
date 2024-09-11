@@ -194,7 +194,7 @@ const AddEditPartyForm = ({
     const debitOrCredit =
       paymentType === PARTY_OPENING_BALANCE_TYPE.toGive
         ? "-"
-        : paymentType === PARTY_OPENING_BALANCE_TYPE.toRecieve
+        : paymentType === PARTY_OPENING_BALANCE_TYPE.toReceive
         ? "+"
         : null;
 
@@ -350,7 +350,7 @@ const AddEditPartyForm = ({
                           value={field.value}
                           onValueChange={(value) => {
                             const partyTypeMappingsToPaymentType = {
-                              [CUSTOMER]: PARTY_OPENING_BALANCE_TYPE.toRecieve,
+                              [CUSTOMER]: PARTY_OPENING_BALANCE_TYPE.toReceive,
                               [SUPPLIER]: PARTY_OPENING_BALANCE_TYPE.toGive,
                             };
 

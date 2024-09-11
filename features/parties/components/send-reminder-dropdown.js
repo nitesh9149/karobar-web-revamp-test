@@ -74,7 +74,7 @@ function SendReminderDropdown({
   if (balanceType === PARTY_STATUS.settled) {
     composedMessage = `Dear ${partyName}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
     reminderTitle = "";
-  } else if (balanceType === PARTY_STATUS.recieve) {
+  } else if (balanceType === PARTY_STATUS.receive) {
     reminderTitle = `Collect ${formattedBalance} from ${partyName}`;
     composedMessage = `Dear ${partyName}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
   } else if (balanceType === PARTY_STATUS.give) {
