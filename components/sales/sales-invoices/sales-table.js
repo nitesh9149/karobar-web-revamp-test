@@ -58,7 +58,10 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { BlobProvider, PDFDownloadLink } from "@react-pdf/renderer";
 import { BridgeContextProvider } from "@/context/bridge-context";
-import { StandardPreviewInvoicePdf } from "../preview-invoice-sales-purchase-pdf";
+import {
+  CompactPreviewInvoicePdf,
+  StandardPreviewInvoicePdf,
+} from "../preview-invoice-sales-purchase-pdf";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -369,6 +372,23 @@ const SalesDialogContent = ({
     numberToWordFormatter,
   };
 
+  const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
+
+  const previewInvoiceStyle =
+    defaultInvoiceStyle.style === "compact" ? (
+      <CompactPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+      />
+    ) : (
+      <StandardPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+      />
+    );
+
   const handlePrint = (url) => {
     const iframe = targetRef.current;
     iframe.src = url;
@@ -424,7 +444,7 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {invoiceDetails?.party_details.balance > 0 && (
+                    {Math.abs(invoiceDetails?.party_details.balance) > 0 && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
                           Balance:
@@ -603,10 +623,10 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {Number(invoiceDetails?.details.tax_percent) > 0 && (
+                    {invoiceDetails?.details.tax_percent !== null && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Tax({Number(invoiceDetails?.details.tax_percent)}%):
+                          Tax ({Number(invoiceDetails?.details.tax_percent)}%):
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(taxAmount)}
@@ -626,7 +646,7 @@ const SalesDialogContent = ({
                     {Math.abs(roundOff) > 0 && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Round Off:
+                          Round Off {Number(roundOff) > 0 ? "(+)" : "(-)"}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(Math.abs(roundOff))}
@@ -645,14 +665,16 @@ const SalesDialogContent = ({
                         )}
                       </BodyMd>
                     </li>
-                    <li className="flex justify-between">
-                      <BodyMd className="text-default-secondary">
-                        {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {currencyFormatter(receivedAmount)}
-                      </BodyMd>
-                    </li>
+                    {!isQuotation && (
+                      <li className="flex justify-between">
+                        <BodyMd className="text-default-secondary">
+                          {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {currencyFormatter(receivedAmount)}
+                        </BodyMd>
+                      </li>
+                    )}
                     {amountDue > 0 && !isQuotation && (
                       <li className="flex justify-between border-t-[1px] border-b-[1px] py-2 border-border border-dotted">
                         <HeadingMd>Amount Due:</HeadingMd>
@@ -694,11 +716,7 @@ const SalesDialogContent = ({
             <BlobProvider
               document={
                 <BridgeContextProvider value={contextValues}>
-                  <StandardPreviewInvoicePdf
-                    invoiceSettings={invoiceSettings}
-                    invoiceDetails={invoiceDetails}
-                    accountDetail={accountDetail}
-                  />
+                  {previewInvoiceStyle}
                 </BridgeContextProvider>
               }
             >
@@ -724,11 +742,7 @@ const SalesDialogContent = ({
             <PDFDownloadLink
               document={
                 <BridgeContextProvider value={contextValues}>
-                  <StandardPreviewInvoicePdf
-                    invoiceSettings={invoiceSettings}
-                    invoiceDetails={invoiceDetails}
-                    accountDetail={accountDetail}
-                  />
+                  {previewInvoiceStyle}
                 </BridgeContextProvider>
               }
               fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
