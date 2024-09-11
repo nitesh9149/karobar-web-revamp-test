@@ -30,6 +30,7 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
   const [isSalesOpen, setSalesOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
+  const [hideSalesModal, setHideSalesModal] = useState(false);
   return (
     <>
       <TableRow
@@ -108,7 +109,7 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
       </Dialog>
       <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
         <DialogContentBordered
-          hidden={deleteConfirmationDialogOpen}
+          hidden={deleteConfirmationDialogOpen || hideSalesModal}
           className="max-w-[1100px] bg-background"
           title={
             INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
@@ -122,7 +123,7 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
             openDeleteModal={deleteConfirmationDialogOpen}
             setOpenDeleteModal={setDeleteConfirmationDialogOpen}
             afterSuccess={() => {
-              setSalesOpen(true);
+              hideSalesModal(true);
             }}
           />
         </DialogContentBordered>

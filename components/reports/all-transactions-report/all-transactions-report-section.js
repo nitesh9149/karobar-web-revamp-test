@@ -44,7 +44,7 @@ export const TRANSACTION_TYPES = [
   "sale",
   "sale-return",
   "purchase",
-  "purcahse-return",
+  "purchase-return",
 ];
 
 export function getNameFromTransactionType({
