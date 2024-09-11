@@ -22,22 +22,37 @@ import {
 import { BodyMd, BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { useInfiniteNotifications } from "../queries-mutations";
+import {
+  useInfiniteNotifications,
+  useNotificationsCount,
+  useNotificationsMarkAsRead,
+} from "../queries-mutations";
 import { formatDistanceToNow } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog,
+  DialogContentBasic,
+  DialogFooter,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 const NotificationsPopover = () => {
   const [open, setOpen] = useState(false);
   const [notificationType, setNotificationType] = useState(
     notificationsTypes[0].value
   );
+  const [openDialogOffer, setOpenDialogOffer] = useState(false);
+  const [openDialogInfo, setOpenDialogInfo] = useState(false);
+
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteNotifications({
       params: {
         related: notificationType === "all" ? "" : notificationType,
       },
     });
+
+  const { data: notificatiionCount } = useNotificationsCount();
 
   const notificationsCount = data?.pages?.[0]?.count ?? 0;
   const notifications = data?.pages.flatMap((page) => page.results);
@@ -55,7 +70,11 @@ const NotificationsPopover = () => {
         <PopoverTrigger asChild>
           <TooltipTrigger asChild>
             <IconButton className="bg-transparent" intent="neutralSoft">
-              {open ? <NotificationIcon /> : <NotificationUnreadIcon />}
+              {notificatiionCount?.total > 0 ? (
+                <NotificationUnreadIcon />
+              ) : (
+                <NotificationIcon />
+              )}
             </IconButton>
           </TooltipTrigger>
         </PopoverTrigger>
@@ -65,6 +84,7 @@ const NotificationsPopover = () => {
 
       <PopoverContent
         align="start"
+        hidden={openDialogOffer || openDialogInfo}
         sideOffset={30}
         collisionPadding={15}
         occupyAvailableHeight
@@ -103,7 +123,14 @@ const NotificationsPopover = () => {
         </header>
         <div className="min-h-56 flex flex-col">
           {notifications?.map((card) => (
-            <NotificationCard key={card.idx} card={card} />
+            <NotificationCard
+              key={card.idx}
+              card={card}
+              openDialogOffer={openDialogOffer}
+              setOpenDialogOffer={setOpenDialogOffer}
+              openDialogInfo={openDialogInfo}
+              setOpenDialogInfo={setOpenDialogInfo}
+            />
           ))}
         </div>
         {isFetchingNextPage && <NotificationCardSkeleton />}
@@ -163,7 +190,13 @@ const notificationsTypes = [
   { label: "App Notices", value: "app" },
 ];
 
-const NotificationCard = ({ card }) => {
+const NotificationCard = ({
+  card,
+  openDialogOffer,
+  setOpenDialogOffer,
+  openDialogInfo,
+  setOpenDialogInfo,
+}) => {
   const {
     notification_type,
     title,
@@ -175,6 +208,9 @@ const NotificationCard = ({ card }) => {
     created_on,
   } = card;
   const timeAgo = formatDistanceToNow(new Date(created_on));
+
+  useNotificationsMarkAsRead();
+
   return (
     <>
       {/* Ticket Response */}
@@ -208,11 +244,14 @@ const NotificationCard = ({ card }) => {
             <figure className="relative w-full h-[150px]">
               <Image fill src={image} className="object-cover" alt={title} />
             </figure>
-            {link && (
-              <ButtonLink href={link} target="_blank" intent="primary" size="2">
+            <InfoOrOfferDialog
+              openDialog={openDialogOffer}
+              setOpenDialog={setOpenDialogOffer}
+            >
+              <Button intent="primary" size="2">
                 Join Now
-              </ButtonLink>
-            )}
+              </Button>
+            </InfoOrOfferDialog>
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -230,17 +269,14 @@ const NotificationCard = ({ card }) => {
             <figure className="relative w-full h-[150px]">
               <Image fill src={image} className="object-cover" alt={title} />
             </figure>
-            {link && (
-              <ButtonLink
-                href={link}
-                target="_blank"
-                intent="plain"
-                iconEnd={ChevronRight}
-                size="2"
-              >
+            <InfoOrOfferDialog
+              openDialog={openDialogInfo}
+              setOpenDialog={setOpenDialogInfo}
+            >
+              <Button intent="plain" size="2" iconEnd={ChevronRight}>
                 View full details
-              </ButtonLink>
-            )}
+              </Button>
+            </InfoOrOfferDialog>
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -380,4 +416,50 @@ const NotificationCardSkeleton = () => {
     </div>
   );
 };
+
+function InfoOrOfferDialog({ openDialog, setOpenDialog, children }) {
+  return (
+    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContentBasic
+        title={
+          "Buy Subscription from Khalti & Win Pulsar NS160 and Other Various Prizes."
+        }
+        description={"July 20, 2023"}
+        className="max-w-[700px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
+      >
+        <div className="flex flex-col gap-4 pt-4">
+          <figure className="relative w-full h-[400px]">
+            <Image
+              fill
+              src="https://media.revamp-beta.karobarapp.com/notifications/images/Image_3_pw2satl.png"
+              className="object-cover rounded-4"
+              alt={"offer"}
+            />
+          </figure>
+          <BodyMd className="text-default-secondary">
+            Embark on a transformative journey with our Mastery Subscription and
+            unlock your true potential. Dive into a curated collection of online
+            courses taught by world-class experts in various fields. Whether
+            you&apos;re looking to master a new skill, boost your career, or
+            explore a passion project, our subscription offers unlimited access
+            to knowledge and growth. Embrace the power of learning and embark on
+            your path to mastery today! Embark on a transformative journey with
+            our Mastery Subscription and unlock your true potential. Dive into a
+            curated collection of online courses taught by world-class experts
+            in various fields. Whether you&apos;re looking to master a new
+            skill, boost your career, or explore a passion project, our
+            subscription offers unlimited access to knowledge and growth.
+            Embrace the power of learning and embark on your path to mastery
+            today!
+          </BodyMd>
+        </div>
+        <DialogFooter className="justify-start">
+          <Button intent="primary">Primary Button</Button>
+          <Button intent="outline">Secondary Button</Button>
+        </DialogFooter>
+      </DialogContentBasic>
+    </Dialog>
+  );
+}
 export { NotificationsPopover };

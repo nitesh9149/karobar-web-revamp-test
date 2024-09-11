@@ -9,4 +9,18 @@ function getNotifications(params) {
   };
 }
 
-export { getNotifications };
+function getNotificationsMarkAsRead() {
+  return async () => {
+    const response = await authAxios.get("/notifications/mark-as-read/");
+    return response.data;
+  };
+}
+
+function getNotificationsCount() {
+  return async () => {
+    const response = await authAxios.get("/notifications/count/");
+    return response.data;
+  };
+}
+
+export { getNotifications, getNotificationsMarkAsRead, getNotificationsCount };

@@ -1,10 +1,18 @@
-import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
-import { getNotifications } from "./services";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
+import {
+  getNotifications,
+  getNotificationsCount,
+  getNotificationsMarkAsRead,
+} from "./services";
 
 function useInfiniteNotifications({ params } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["notifications", "list", "infinite", params],
+    queryKey: ["business", "notifications", "list", "infinite", params],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
@@ -12,4 +20,29 @@ function useInfiniteNotifications({ params } = {}) {
     queryFn: getNotifications(params),
   });
 }
-export { useInfiniteNotifications };
+
+function useNotificationsMarkAsRead() {
+  return useQuery({
+    queryKey: ["business", "notifications", "list", "mark-read"],
+    queryFn: getNotificationsMarkAsRead(),
+    onSuccess: (data) => {
+      // queryClient.invalidateQueries({
+      //   queryKey: incomeExpenseKeys.categoryLists(),
+      // });
+      console.log("success", data);
+    },
+  });
+}
+
+function useNotificationsCount() {
+  return useQuery({
+    queryKey: ["business", "notifications", "list", "count"],
+    queryFn: getNotificationsCount(),
+  });
+}
+
+export {
+  useInfiniteNotifications,
+  useNotificationsMarkAsRead,
+  useNotificationsCount,
+};
