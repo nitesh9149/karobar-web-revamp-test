@@ -12,7 +12,14 @@ export const STAFF_ROLES = "__staff_roles__";
 export const APPLOCK_STATUS = "__applock__status__";
 export const LAST_USED_PREFIX_KEY = "__last_used_prefix__";
 
+export const TRANSACTION_STATUS = {
+  paid: "PAID",
+  unpaid: "UNPAID",
+  partial: "PARTIAL",
+};
+
 export const TRANSACTION_TYPE = {
+  partyOpeningBalance: "party-opening-balance",
   paymentIn: "payment-in",
   paymentOut: "payment-out",
   quotation: "estimate",

@@ -38,7 +38,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { getInvoiceStatus } from "@/utils";
+import { getTransactionStatus } from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -334,12 +334,12 @@ const TransactionRow = ({ transaction }) => {
       <TableCell>
         <Badge
           intent={
-            getInvoiceStatus(
+            getTransactionStatus(
               transaction?.total_amount,
               transaction?.used_amount
             ) === "PAID"
               ? "primarySoft"
-              : getInvoiceStatus(
+              : getTransactionStatus(
                   transaction?.total_amount,
                   transaction?.used_amount
                 ) === "UNPAID"
@@ -347,7 +347,7 @@ const TransactionRow = ({ transaction }) => {
               : "cyanSoft"
           }
         >
-          {getInvoiceStatus(
+          {getTransactionStatus(
             transaction?.total_amount,
             transaction?.used_amount
           )}

@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { SalesTableActions } from "./sales-table-actions";
-import { capitalize, cn, getDueDuration, getInvoiceStatus } from "@/utils";
+import { capitalize, cn, getDueDuration, getTransactionStatus } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
@@ -211,14 +211,14 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           <TableCell>
             <Badge
               intent={
-                getInvoiceStatus(total_amount, used_amount) === "PAID"
+                getTransactionStatus(total_amount, used_amount) === "PAID"
                   ? "primarySoft"
-                  : getInvoiceStatus(total_amount, used_amount) === "UNPAID"
+                  : getTransactionStatus(total_amount, used_amount) === "UNPAID"
                   ? "errorSoft"
                   : "cyanSoft"
               }
             >
-              {getInvoiceStatus(total_amount, used_amount)}
+              {getTransactionStatus(total_amount, used_amount)}
             </Badge>
           </TableCell>
         )}
