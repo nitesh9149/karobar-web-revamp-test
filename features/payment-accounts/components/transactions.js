@@ -64,6 +64,7 @@ import { useBusinessStore } from "@/stores/business";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transactions-report/all-transactions-report-section";
+import { usePaymentAccounts } from "../queries-mutations";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -363,8 +364,9 @@ function Transactions() {
 
 function TransactionRow({ transaction }) {
   const { data } = useSerialNumbers();
-  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   const [open, setOpen] = useState(false);
+  const { data: paymentAccounts } = usePaymentAccounts();
+  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
@@ -522,6 +524,7 @@ function TransactionRow({ transaction }) {
             <IncomeExpenseForm
               editMode={true}
               type={transaction.type}
+              paymentMethods={paymentAccounts}
               expenseDetail={transaction}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
