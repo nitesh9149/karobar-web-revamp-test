@@ -12,6 +12,18 @@ export const STAFF_ROLES = "__staff_roles__";
 export const APPLOCK_STATUS = "__applock__status__";
 export const LAST_USED_PREFIX_KEY = "__last_used_prefix__";
 
+export const TRANSACTION_TYPE = {
+  paymentIn: "payment-in",
+  paymentOut: "payment-out",
+  quotation: "estimate",
+  saleReturn: "sale-return",
+  purchaseReturn: "purchase-return",
+  income: "income",
+  expense: "expense",
+  sale: "sale",
+  purchase: "purchase",
+};
+
 export const PROFILE_TYPES = {
   PERSONAL: "personal",
   BUSINESS: "business",
