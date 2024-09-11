@@ -33,7 +33,7 @@ import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
 import React, { Fragment, useState } from "react";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
   AddOrReduceBalanceForm,
@@ -72,6 +72,7 @@ function Transactions() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+
   const accountId = router.query.id;
 
   const [search, setSearch] = useState("");
@@ -410,7 +411,18 @@ function TransactionRow({ transaction }) {
         <TableCell>
           <DateTooltip date={transaction.date} />
         </TableCell>
-        <TableCell>{currencyFormatter(transaction.total_amount)}</TableCell>
+        <TableCell>
+          {currencyFormatter(
+            [
+              TRANSACTION_TYPE.sale,
+              TRANSACTION_TYPE.saleReturn,
+              TRANSACTION_TYPE.purchase,
+              TRANSACTION_TYPE.purchaseReturn,
+            ].includes(transaction.type)
+              ? transaction.used_amount
+              : transaction.total_amount
+          )}
+        </TableCell>
         <TableCell
           className={
             transaction.from_account_net_balance < 0
