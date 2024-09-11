@@ -101,7 +101,7 @@ function PartyOpeningBalanceForm({
     const debitOrCredit =
       values.balanceType === PARTY_OPENING_BALANCE_TYPE.toGive
         ? "-"
-        : values.balanceType === PARTY_OPENING_BALANCE_TYPE.toRecieve
+        : values.balanceType === PARTY_OPENING_BALANCE_TYPE.toReceive
         ? "+"
         : null;
 

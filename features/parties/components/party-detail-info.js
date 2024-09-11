@@ -23,7 +23,7 @@ import { ImagePreview } from "@/components/image-preview";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "Payable",
-  [PARTY_STATUS.recieve]: "Recievable",
+  [PARTY_STATUS.receive]: "Receivable",
   [PARTY_STATUS.settled]: "Settled",
 };
 
