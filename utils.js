@@ -183,9 +183,9 @@ function getDueDuration(date, dueDate) {
 function getTransactionStatus(totalAmount, usedAmount) {
   const status =
     Number(totalAmount) > 0 && Number(usedAmount) == 0
-      ? TRANSACTION_STATUS.paid
-      : Number(totalAmount) == Number(usedAmount)
       ? TRANSACTION_STATUS.unpaid
+      : Number(totalAmount) == Number(usedAmount)
+      ? TRANSACTION_STATUS.paid
       : TRANSACTION_STATUS.partial;
   return status;
 }
