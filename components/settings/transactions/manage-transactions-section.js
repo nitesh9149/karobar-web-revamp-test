@@ -192,6 +192,13 @@ const getTransactionSettingCards = (isPersonalFinance) => {
       value: "transactionLinkSharing",
       mutateValue: "transaction_link_sharing",
     },
+    {
+      title: "Enable Due Date Reminder",
+      description:
+        "You can record the due collection date for unpaid invoices.",
+      value: "enableDueDateRemainder",
+      mutateValue: "enable_due_date_remainder",
+    },
 
     isPersonalFinance
       ? null
