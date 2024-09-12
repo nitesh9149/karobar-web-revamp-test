@@ -54,6 +54,8 @@ const NotificationsPopover = () => {
 
   const { data: notificatiionCount } = useNotificationsCount();
 
+  const { mutate } = useNotificationsMarkAsRead();
+
   const notificationsCount = data?.pages?.[0]?.count ?? 0;
   const notifications = data?.pages.flatMap((page) => page.results);
 
@@ -69,7 +71,15 @@ const NotificationsPopover = () => {
       <Tooltip>
         <PopoverTrigger asChild>
           <TooltipTrigger asChild>
-            <IconButton className="bg-transparent" intent="neutralSoft">
+            <IconButton
+              onClick={() => {
+                if (notificatiionCount?.total) {
+                  mutate();
+                }
+              }}
+              className="bg-transparent"
+              intent="neutralSoft"
+            >
               {notificatiionCount?.total > 0 ? (
                 <NotificationUnreadIcon />
               ) : (
@@ -208,8 +218,6 @@ const NotificationCard = ({
     created_on,
   } = card;
   const timeAgo = formatDistanceToNow(new Date(created_on));
-
-  useNotificationsMarkAsRead();
 
   return (
     <>

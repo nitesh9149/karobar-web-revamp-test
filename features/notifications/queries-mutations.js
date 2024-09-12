@@ -1,7 +1,9 @@
 import {
   keepPreviousData,
   useInfiniteQuery,
+  useMutation,
   useQuery,
+  useQueryClient,
 } from "@tanstack/react-query";
 import {
   getNotifications,
@@ -22,14 +24,13 @@ function useInfiniteNotifications({ params } = {}) {
 }
 
 function useNotificationsMarkAsRead() {
-  return useQuery({
-    queryKey: ["business", "notifications", "list", "mark-read"],
-    queryFn: getNotificationsMarkAsRead(),
-    onSuccess: (data) => {
-      // queryClient.invalidateQueries({
-      //   queryKey: incomeExpenseKeys.categoryLists(),
-      // });
-      console.log("success", data);
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: getNotificationsMarkAsRead(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["business", "notifications", "list", "count"],
+      });
     },
   });
 }
