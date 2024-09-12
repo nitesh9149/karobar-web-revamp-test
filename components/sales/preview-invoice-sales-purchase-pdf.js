@@ -82,6 +82,7 @@ const InvoiceDetailsection = ({
   const { currencyPositionFormatter } = useBridgeContext();
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const isQuotation = invoiceDetails?.type === "estimate";
   return (
     <>
       {type === "standard" && (
@@ -134,7 +135,7 @@ const InvoiceDetailsection = ({
               value={invoiceDetails?.from_account_name}
             />
             <InfoText
-              label="Due Date:"
+              label={isQuotation ? "Valid Upto:" : "Due Date:"}
               value={
                 invoiceDetails?.due_date
                   ? dateFormatter(new Date(invoiceDetails.due_date))
@@ -167,7 +168,7 @@ const InvoiceDetailsection = ({
             value={invoiceDetails?.from_account_name}
           />
           <InfoTextCompact
-            label="Due Date"
+            label={isQuotation ? "Valid Upto" : "Due Date"}
             value={
               invoiceDetails?.due_date
                 ? dateFormatter(new Date(invoiceDetails.due_date))
@@ -906,7 +907,9 @@ const CompactPreviewInvoicePdf = ({
         )}
 
         <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-          <View style={{ ...pdfStyle.flexCol, gap: 10.5 * scale }}>
+          <View
+            style={{ ...pdfStyle.flexCol, gap: 10.5 * scale, height: "100%" }}
+          >
             <AmountDetailSectionCompact invoiceDetails={invoiceDetails} />
             <RemarksSectionCompact invoiceDetails={invoiceDetails} />
             <TermsSectionCompact invoiceSettings={invoiceSettings} />

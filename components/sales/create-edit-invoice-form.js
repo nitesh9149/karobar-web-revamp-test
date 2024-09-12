@@ -1095,6 +1095,7 @@ function CreateEditInvoiceForm({
                                       className="flex-grow"
                                       value={value.title}
                                       autoFocus={chargeTitleFocus}
+                                      maxLength="100"
                                       onChange={(event) =>
                                         onChange({
                                           ...value,
@@ -1466,7 +1467,7 @@ function CreateEditInvoiceForm({
                     render={({ field: { value, onChange } }) => (
                       <FormItem className="flex-row gap-x-4 justify-between items-center w-full">
                         <FormLabel className="font-normal text-16 flex-shrink-0">
-                          Due Date
+                          {isQuotation ? "Valid Upto" : "Due Date"}
                         </FormLabel>
                         <div
                           className={

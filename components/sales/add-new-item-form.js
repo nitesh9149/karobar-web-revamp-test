@@ -235,6 +235,12 @@ const AddnewItemForm = ({
                           }
                           size="2"
                           value="service"
+                          onClick={() => {
+                            form.setValue("openingStock", "");
+                            form.setValue("purchasePrice", {
+                              price: "",
+                            });
+                          }}
                         >
                           Service
                         </ButtonRadioItem>

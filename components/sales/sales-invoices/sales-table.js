@@ -489,7 +489,7 @@ const SalesDialogContent = ({
                     {invoiceDetails.due_date && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[123px]">
-                          Due Date:
+                          {isQuotation ? "Valid Upto" : "Due Date"}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {dateFormatter(new Date(invoiceDetails.due_date))}
@@ -584,14 +584,14 @@ const SalesDialogContent = ({
                         <HeadingSm className="mb-1">Images</HeadingSm>
                       )}
                       <div className="flex gap-1">
-                        {invoiceDetails?.images?.map(({ idx, image }) => (
+                        {invoiceDetails?.images?.map(({ uuid, image }) => (
                           <figure
-                            key={idx}
+                            key={uuid}
                             className="relative w-16 h-16 rounded-1 overflow-hidden"
                           >
                             <a href={image} target="_blank">
                               <Image
-                                alt={`image_${idx + 1}`}
+                                alt={`image_${uuid + 1}`}
                                 fill
                                 className="object-cover"
                                 src={image}
