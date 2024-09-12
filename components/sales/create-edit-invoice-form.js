@@ -1095,6 +1095,7 @@ function CreateEditInvoiceForm({
                                       className="flex-grow"
                                       value={value.title}
                                       autoFocus={chargeTitleFocus}
+                                      maxLength="100"
                                       onChange={(event) =>
                                         onChange({
                                           ...value,
