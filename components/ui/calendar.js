@@ -1,17 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
 import { useUserStore } from "@/stores/user";
 import { calendarTypes } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
+import { YEAR_DATES } from "@/data/constants";
 
 function Calendar(props) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
-
-  if (props.mode === "range") {
-    return <StandardCalendar {...props} />;
-  }
 
   return calendarTypes.bs === calendarType ? (
     <NepaliCalendar {...props} />
@@ -85,14 +82,41 @@ function StandardCalendar({
   );
 }
 
-function NepaliCalendar({ selected: initiallySelected, onSelect, className }) {
-  const [month, setMonth] = useState(
-    initiallySelected ? NepaliDate.fromAD(initiallySelected) : new NepaliDate()
-  );
+function NepaliCalendar({
+  mode,
+  selected: initiallySelected,
+  onSelect,
+  className,
+}) {
+  const [month, setMonth] = useState(() => {
+    if (mode === "single") {
+      return initiallySelected
+        ? NepaliDate.fromAD(initiallySelected)
+        : new NepaliDate();
+    } else if (mode === "range") {
+      const { from, to } = initiallySelected;
+      if (from) {
+        return NepaliDate.fromAD(from);
+      } else if (to) {
+        return NepaliDate.fromAD(from);
+      }
+      return new NepaliDate();
+    }
+  });
 
-  const [selected, setSelected] = useState(
-    initiallySelected ? NepaliDate.fromAD(initiallySelected) : undefined
-  );
+  const [selected, setSelected] = useState(() => {
+    if (mode === "single") {
+      return initiallySelected
+        ? NepaliDate.fromAD(initiallySelected)
+        : undefined;
+    } else if (mode === "range") {
+      const { from, to } = initiallySelected;
+      if (from && to) {
+        return { from: NepaliDate.fromAD(from), to: NepaliDate.fromAD(to) };
+      }
+      return { from: undefined, to: undefined };
+    }
+  });
 
   function nextMonth() {
     let _month = month.getMonth() + 1;
@@ -112,28 +136,67 @@ function NepaliCalendar({ selected: initiallySelected, onSelect, className }) {
       _year--;
       _month = 11;
     }
-
     setMonth(new NepaliDate(_year, _month, 1));
   }
 
-  function isToday(date) {
-    const todayDate = new NepaliDate();
-    return isSame(date, todayDate);
+  function isSelected(date) {
+    if (mode === "single") {
+      return selected && isSameDay(date, selected);
+    } else if (mode === "range") {
+      const { from, to } = selected;
+      return (
+        from &&
+        to &&
+        ((isAfter(date, from) && isBefore(date, to)) ||
+          isSameDay(from, date) ||
+          isSameDay(to, date))
+      );
+    }
   }
 
-  function isSelected(date) {
-    return selected && isSame(date, selected);
+  function getRangeValue(date) {
+    const { from, to } = selected;
+    if (!from && !to) return null;
+
+    if (isSameDay(from, date) && isSameDay(to, date)) return null;
+    else if (isSameDay(from, date)) return "rangeStart";
+    else if (isSameDay(to, date)) return "rangeEnd";
+    else if (isAfter(date, from) && isBefore(date, to)) return "rangeMiddle";
+
+    return null;
   }
 
   function handleDayClick(date) {
-    setSelected(date);
-    onSelect(date.toJsDate());
+    if (mode === "single") {
+      setSelected(date);
+      onSelect(date.toJsDate());
+    } else if (mode === "range") {
+      const newRange = addToRange(date, selected);
+      setSelected(newRange);
+      if (newRange?.from && newRange.to) {
+        onSelect({
+          from: newRange.from.toJsDate(),
+          to: newRange.to.toJsDate(),
+        });
+      } else {
+        onSelect(newRange);
+      }
+    }
   }
 
   const year = month.getYear();
   const monthName = ENGLISH_NEPALI_MONTH[month.getMonth()];
   const monthStartDayOfWeek = getMonthStartDayOfWeek(month);
-  const days = getDaysInAMonth(month);
+  const days = getDaysInMonth(month);
+
+  useEffect(() => {
+    const { from, to } = initiallySelected;
+    if (from && to) {
+      setSelected({ from: NepaliDate.fromAD(from), to: NepaliDate.fromAD(to) });
+    } else {
+      setSelected({ from, to });
+    }
+  }, [initiallySelected]);
 
   return (
     <div
@@ -192,19 +255,28 @@ function NepaliCalendar({ selected: initiallySelected, onSelect, className }) {
 
           <div className="grid grid-cols-7">
             <div style={{ gridColumn: `span ${monthStartDayOfWeek}` }} />
-            {days.map((day, idx) => (
-              <span
-                key={idx}
-                onClick={() => handleDayClick(day)}
-                className={cn(
-                  "cursor-pointer rounded-3 flex items-center justify-center w-full aspect-square relative overflow-hidden p-0 font-normal text-center text-14",
-                  isToday(day) && "bg-surface-primary text-default",
-                  isSelected(day) && "bg-fill-primary"
-                )}
-              >
-                {day.getDate()}
-              </span>
-            ))}
+            {days.map((day, idx) => {
+              const rangePosition =
+                mode === "range" ? getRangeValue(day) : null;
+
+              return (
+                <span
+                  key={idx}
+                  onClick={() => handleDayClick(day)}
+                  className={cn(
+                    "cursor-pointer rounded-3 flex items-center justify-center w-full aspect-square relative overflow-hidden p-0 font-normal text-center text-14",
+                    isToday(day) && "bg-surface-primary text-default",
+                    isSelected(day) && "bg-fill-primary",
+                    rangePosition === "rangeStart" && "rounded-r-none",
+                    rangePosition === "rangeEnd" && "rounded-l-none",
+                    rangePosition === "rangeMiddle" &&
+                      "bg-surface-primary text-default rounded-none"
+                  )}
+                >
+                  {day.getDate()}
+                </span>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -237,26 +309,49 @@ function ChevronLeft({ className }) {
 
 export { Calendar };
 
-function getDaysInAMonth(month) {
-  let endDate;
-  YEAR_DATES.forEach((yearData) => {
-    if (yearData.year == month.getYear()) {
-      yearData.value.forEach((data, index) => {
-        if (index == month.getMonth()) {
-          endDate = data;
-        }
-      });
-    }
-  });
+function getDaysInMonth(month) {
+  const year = month.getYear();
+  const monthIndex = month.getMonth();
+  const endDate = YEAR_DATES[year][monthIndex];
 
-  return Array(endDate)
-    .fill()
-    .map(
-      (_, idx) => new NepaliDate(month.getYear(), month.getMonth(), idx + 1)
-    );
+  const dates = [];
+
+  for (let date = 1; date <= endDate; date++) {
+    dates.push(new NepaliDate(year, monthIndex, date));
+  }
+
+  return dates;
 }
 
-function isSame(date1, date2) {
+function isBefore(date, dateToCompare) {
+  if (date.getYear() < dateToCompare.getYear()) {
+    return true;
+  } else if (
+    date.getYear() === dateToCompare.getYear() &&
+    date.getMonth() < dateToCompare.getMonth()
+  ) {
+    return true;
+  } else if (
+    date.getYear() === dateToCompare.getYear() &&
+    date.getMonth() === dateToCompare.getMonth() &&
+    date.getDate() < dateToCompare.getDate()
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function isToday(date) {
+  const todayDate = new NepaliDate();
+  return isSameDay(date, todayDate);
+}
+
+function isAfter(date, dateToCompare) {
+  return !isBefore(date, dateToCompare);
+}
+
+function isSameDay(date1, date2) {
   return (
     date1.getYear() === date2.getYear() &&
     date1.getMonth() === date2.getMonth() &&
@@ -293,108 +388,40 @@ const ENGLISH_NEPALI_MONTH = [
   "Chaitra",
 ];
 
-const YEAR_DATES = [
-  { year: 2000, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2001, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2002, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2003, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2004, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2005, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2006, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2007, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2007, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2008, value: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31] },
-  { year: 2009, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2010, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2011, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2012, value: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30] },
-  { year: 2013, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2014, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2015, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2016, value: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30] },
-  { year: 2017, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2018, value: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2019, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2020, value: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2021, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2022, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30] },
-  { year: 2023, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2024, value: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2025, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2026, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2027, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2028, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2029, value: [31, 31, 32, 31, 32, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2030, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2031, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2032, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2033, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2034, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2035, value: [30, 32, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31] },
-  { year: 2036, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2037, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2038, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2039, value: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30] },
-  { year: 2040, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2041, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2042, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2043, value: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30] },
-  { year: 2044, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2045, value: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2046, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2047, value: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2048, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2049, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30] },
-  { year: 2050, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2051, value: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2052, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2053, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30] },
-  { year: 2054, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2055, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2056, value: [31, 31, 32, 31, 32, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2057, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2058, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2059, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2060, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2061, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2062, value: [30, 32, 31, 32, 31, 31, 29, 30, 29, 30, 29, 31] },
-  { year: 2063, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2064, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2065, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2066, value: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31] },
-  { year: 2067, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2068, value: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2069, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2070, value: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30] },
-  { year: 2071, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2072, value: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2073, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31] },
-  { year: 2074, value: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2075, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2076, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30] },
-  { year: 2077, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31] },
-  { year: 2078, value: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2079, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30] },
-  { year: 2080, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30] },
-  { year: 2081, value: [31, 31, 32, 32, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2082, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2083, value: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2084, value: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2085, value: [31, 32, 31, 32, 30, 31, 30, 30, 29, 30, 30, 30] },
-  { year: 2086, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2087, value: [31, 31, 32, 31, 31, 31, 30, 30, 29, 30, 30, 30] },
-  { year: 2088, value: [30, 31, 32, 32, 30, 31, 30, 30, 29, 30, 30, 30] },
-  { year: 2089, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2090, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2091, value: [31, 31, 32, 31, 31, 31, 30, 30, 29, 30, 30, 30] },
-  { year: 2092, value: [30, 31, 32, 32, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2093, value: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2094, value: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2095, value: [31, 31, 32, 31, 31, 31, 30, 29, 30, 30, 30, 30] },
-  { year: 2096, value: [30, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30] },
-  { year: 2097, value: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30] },
-  { year: 2098, value: [31, 31, 32, 31, 31, 31, 29, 30, 29, 30, 29, 31] },
-  { year: 2099, value: [31, 31, 32, 31, 31, 31, 30, 29, 29, 30, 30, 30] },
-];
-
 const ENGLISH_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function addToRange(date, initialRange) {
+  const { from, to } = initialRange || {};
+
+  let range;
+
+  if (!from && !to) {
+    range = { from: date, to: date };
+  } else if (from && !to) {
+    if (isSameDay(from, date)) {
+      range = { from: undefined, to: undefined };
+    } else if (isBefore(date, from)) {
+      range = { from: date, to: from };
+    } else {
+      range = { from, to: date };
+    }
+  } else if (from && to) {
+    if (isSameDay(from, date) && isSameDay(to, date)) {
+      range = { from: undefined, to: undefined };
+    } else if (isSameDay(date, from)) {
+      range = { from, to: date };
+    } else if (isSameDay(date, to)) {
+      range = { from: date, to: date };
+    } else if (isBefore(date, from)) {
+      range = { from: date, to: to };
+    } else if (isAfter(date, from)) {
+      range = { from, to: date };
+    } else if (isAfter(date, to)) {
+      range = { from, to: date };
+    } else {
+      throw new Error("Invalid range");
+    }
+  }
+
+  return range;
+}

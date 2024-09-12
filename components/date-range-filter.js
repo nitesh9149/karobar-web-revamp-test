@@ -2,44 +2,63 @@ import React, { useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Button } from "./ui/button";
 import { CalendarIcon } from "./icons";
-import { CalendarRangePopover } from "./calendar-range-popover";
-import { format, isSameYear } from "date-fns";
+import { CalendarRangeWithKeywords } from "./calendar-range-with-keywords";
+import { isSameYear } from "date-fns";
 import { DATE_FILTERS } from "@/data/constants";
 import {
   getDateRangeFromFilterKeyword,
   getFilterKeywordFromDateRange,
 } from "@/utils";
+import { useUserStore } from "@/stores/user";
+import { calendarTypes } from "@/config/region";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function useDateRangeFilter({
   keyword = DATE_FILTERS.allDate,
   initialValue = { from: undefined, to: undefined },
 } = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+
   const [selected, setSelected] = useState(() => {
     if (initialValue.from && initialValue.to) {
       return initialValue;
     }
-    return getDateRangeFromFilterKeyword(keyword);
+
+    return getDateRangeFromFilterKeyword(keyword, calendarType);
   });
 
   return [selected, setSelected];
 }
 
 function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
-  let dateToDisplay;
+  const dateFormatter = useDateFormatter();
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const filterVal = getFilterKeywordFromDateRange(selected, calendarType);
 
-  const filterVal = getFilterKeywordFromDateRange(selected);
+  let dateToDisplay;
 
   if (filterVal) {
     dateToDisplay = filterVal;
   } else {
+    const isNepaliCalendar = calendarType === calendarTypes.bs;
     const { from, to } = selected;
     const sameYear = isSameYear(from, to);
-    const standardFormatStr = "MMM dd, yyyy";
-    const fromFormatStr = sameYear ? "MMM dd" : standardFormatStr;
-    dateToDisplay = `${format(from, fromFormatStr)}-${format(
-      to,
-      standardFormatStr
-    )}`;
+    const standardFormatStr = isNepaliCalendar
+      ? "MMM DD, YYYY"
+      : "MMM dd, yyyy";
+    const fromFormatStr = sameYear
+      ? isNepaliCalendar
+        ? "MMM DD"
+        : "MMM dd"
+      : standardFormatStr;
+
+    dateToDisplay = `${dateFormatter(from, {
+      turnOffMapping: true,
+      formatStr: fromFormatStr,
+    })}-${dateFormatter(to, {
+      formatStr: standardFormatStr,
+      turnOffMapping: true,
+    })}`;
   }
 
   return (
@@ -56,7 +75,7 @@ function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent side={side} className="shadow-none p-0">
-        <CalendarRangePopover selected={selected} onSelect={onSelect} />
+        <CalendarRangeWithKeywords selected={selected} onSelect={onSelect} />
       </PopoverContent>
     </Popover>
   );
