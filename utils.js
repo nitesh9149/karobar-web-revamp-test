@@ -3,7 +3,11 @@ import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
 import { formatDistance, isEqual } from "date-fns";
 import _debounce from "lodash/debounce";
-import { DATE_FILTERS, LAST_USED_PREFIX_KEY } from "./data/constants";
+import {
+  DATE_FILTERS,
+  LAST_USED_PREFIX_KEY,
+  YEAR_DATES,
+} from "./data/constants";
 import {
   endOfMonth,
   endOfWeek,
@@ -17,6 +21,8 @@ import {
   subDays,
   subMonths,
 } from "date-fns";
+import { calendarTypes } from "./config/region";
+import NepaliDate from "nepali-date-converter";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -346,56 +352,207 @@ function formatNumberToMetricPrefix(value) {
   return value.toString();
 }
 
-function getDateRangeFromFilterKeyword(keyword) {
+function getDateRangeFromFilterKeyword(keyword, calendarType) {
   const currentDate = new Date();
+  const currentBsDate = NepaliDate.fromAD(currentDate);
+  const currentBsYear = currentBsDate.getYear();
+  const currentBsMonth = currentBsDate.getMonth();
 
   switch (keyword) {
     case DATE_FILTERS.allDate: {
       return { from: undefined, to: undefined };
     }
+
     case DATE_FILTERS.today: {
       return { from: new Date(), to: new Date() };
     }
+
     case DATE_FILTERS.yesterday: {
       const yesterday = subDays(new Date(), 1);
       return { from: yesterday, to: yesterday };
     }
+
     case DATE_FILTERS.thisWeek: {
       const weekStartDate = startOfWeek(currentDate);
       const weekEndDate = endOfWeek(currentDate);
       return { from: weekStartDate, to: weekEndDate };
     }
+
     case DATE_FILTERS.thisMonth: {
       const monthStartDate = startOfMonth(currentDate);
       const monthEndDate = endOfMonth(currentDate);
+
+      if (calendarTypes.bs === calendarType) {
+        const bsMonthStartDate = new NepaliDate(
+          currentBsYear,
+          currentBsMonth,
+          1
+        );
+
+        const bsEndDateInMonth = YEAR_DATES[currentBsYear][currentBsMonth];
+
+        const bsMonthEndDate = new NepaliDate(
+          currentBsYear,
+          currentBsMonth,
+          bsEndDateInMonth
+        );
+
+        return {
+          from: bsMonthStartDate.toJsDate(),
+          to: bsMonthEndDate.toJsDate(),
+        };
+      }
       return { from: monthStartDate, to: monthEndDate };
     }
+
     case DATE_FILTERS.lastMonth: {
+      if (calendarTypes.bs === calendarType) {
+        const bsYear = currentBsMonth === 0 ? currentBsYear - 1 : currentBsYear;
+        const bsMonth = currentBsMonth === 0 ? 11 : currentBsMonth - 1;
+        const bsLastMonthStartDate = new NepaliDate(bsYear, bsMonth, 1);
+        const bsLastMonthEndDate = new NepaliDate(
+          bsYear,
+          bsMonth,
+          YEAR_DATES[bsYear][bsMonth]
+        );
+
+        return {
+          from: bsLastMonthStartDate.toJsDate(),
+          to: bsLastMonthEndDate.toJsDate(),
+        };
+      }
+
       const lastMonthDate = subMonths(currentDate, 1);
       const lastMonthStartDate = startOfMonth(lastMonthDate);
       const lastMonthEndDate = endOfMonth(lastMonthDate);
+
       return { from: lastMonthStartDate, to: lastMonthEndDate };
     }
 
     case DATE_FILTERS.thisYear: {
+      if (calendarTypes.bs === calendarType) {
+        const bsYearStartDate = new NepaliDate(currentBsYear, 0, 1);
+        const bsLastDateInYear = YEAR_DATES[currentBsYear][11];
+        const bsYearEndDate = new NepaliDate(
+          currentBsYear,
+          11,
+          bsLastDateInYear
+        );
+
+        return {
+          from: bsYearStartDate.toJsDate(),
+          to: bsYearEndDate.toJsDate(),
+        };
+      }
+
       const yearStartDate = startOfYear(currentDate);
       const yearEndDate = endOfYear(currentDate);
       return { from: yearStartDate, to: yearEndDate };
     }
+
     default: {
-      break;
+      throw new Error("Unsupported keyword");
     }
   }
 }
 
-function getFilterKeywordFromDateRange(range) {
+function getFilterKeywordFromDateRange(range, calendarType) {
   const currentDate = new Date();
+  const yesterdayDate = subDays(currentDate, 1);
+  const weekStartDate = startOfWeek(currentDate);
+  const weekEndDate = endOfWeek(currentDate);
+
+  if (calendarType === calendarTypes.bs) {
+    const bsCurrentDate = NepaliDate.fromAD(currentDate);
+    const bsCurrentYear = bsCurrentDate.getYear();
+    const bsCurrentMonth = bsCurrentDate.getMonth();
+    const bsLastDateInMonth = YEAR_DATES[bsCurrentYear][bsCurrentMonth];
+
+    const bsYesterdayDate = NepaliDate.fromAD(yesterdayDate);
+    const bsWeekStartDate = NepaliDate.fromAD(weekStartDate);
+    const bsWeekEndDate = NepaliDate.fromAD(weekEndDate);
+    const bsMonthStartDate = new NepaliDate(bsCurrentYear, bsCurrentMonth, 1);
+    const bsMonthEndDate = new NepaliDate(
+      bsCurrentYear,
+      bsCurrentMonth,
+      bsLastDateInMonth
+    );
+
+    const bsLastMonthStartDate = new NepaliDate(
+      bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear,
+      bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1,
+      1
+    );
+
+    const bsLastMonthEndDate = new NepaliDate(
+      bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear,
+      bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1,
+      YEAR_DATES[bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear][
+        bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1
+      ]
+    );
+
+    const bsYearStartDate = new NepaliDate(bsCurrentYear, 0, 1);
+    const bsYearEndDate = new NepaliDate(
+      bsCurrentYear,
+      11,
+      YEAR_DATES[bsCurrentYear][11]
+    );
+
+    function isSameDay(date1, date2) {
+      return (
+        date1.getYear() === date2.getYear() &&
+        date1.getMonth() === date2.getMonth() &&
+        date1.getDate() === date2.getDate()
+      );
+    }
+
+    function isToday(date) {
+      return isSameDay(date, bsCurrentDate);
+    }
+
+    if (range.from && range.to) {
+      const { from, to } = {
+        from: NepaliDate.fromAD(range.from),
+        to: NepaliDate.fromAD(range.to),
+      };
+
+      if (isToday(from) && isToday(to)) {
+        return DATE_FILTERS.today;
+      } else if (
+        isSameDay(from, bsYesterdayDate) &&
+        isSameDay(to, bsYesterdayDate)
+      ) {
+        return DATE_FILTERS.yesterday;
+      } else if (
+        isSameDay(from, bsWeekStartDate) &&
+        isSameDay(to, bsWeekEndDate)
+      ) {
+        return DATE_FILTERS.thisWeek;
+      } else if (
+        isSameDay(from, bsMonthStartDate) &&
+        isSameDay(to, bsMonthEndDate)
+      ) {
+        return DATE_FILTERS.thisMonth;
+      } else if (
+        isSameDay(from, bsLastMonthStartDate) &&
+        isSameDay(to, bsLastMonthEndDate)
+      ) {
+        return DATE_FILTERS.lastMonth;
+      } else if (
+        isSameDay(from, bsYearStartDate) &&
+        isSameDay(to, bsYearEndDate)
+      ) {
+        return DATE_FILTERS.thisYear;
+      }
+    } else if (!range?.from && !range?.to) {
+      return DATE_FILTERS.allDate;
+    }
+  }
+
   const lastMonthDate = subMonths(currentDate, 1);
 
   if (range?.from && (range?.to || range.from)) {
-    const weekStartDate = startOfWeek(currentDate);
-    const weekEndDate = endOfWeek(currentDate);
-
     const monthStartDate = startOfMonth(currentDate);
     const monthEndDate = endOfMonth(currentDate);
 
@@ -406,34 +563,34 @@ function getFilterKeywordFromDateRange(range) {
     const yearEndDate = endOfYear(currentDate);
 
     if (isToday(range.from) && isToday(range.to)) {
-      return "Today";
+      return DATE_FILTERS.today;
     } else if (isYesterday(range.from) && isYesterday(range.to)) {
-      return "Yesterday";
+      return DATE_FILTERS.yesterday;
     } else if (
       isSameDay(range.from, weekStartDate) &&
       isSameDay(range.to, weekEndDate)
     ) {
-      return "This Week";
+      return DATE_FILTERS.thisWeek;
     } else if (
       isSameDay(range.from, monthStartDate) &&
       isSameDay(range.to, monthEndDate)
     ) {
-      return "This Month";
+      return DATE_FILTERS.thisMonth;
     } else if (
       isSameDay(range.from, lastMonthStartDate) &&
       isSameDay(range.to, lastMonthEndDate)
     ) {
-      return "Last Month";
+      return DATE_FILTERS.lastMonth;
     } else if (
       isSameDay(range.from, yearStartDate) &&
       isSameDay(range.to, yearEndDate)
     ) {
-      return "This Year";
+      return DATE_FILTERS.thisYear;
     } else {
       return null;
     }
   } else if (!range?.from && !range?.to) {
-    return "All Date";
+    return DATE_FILTERS.allDate;
   }
 }
 
