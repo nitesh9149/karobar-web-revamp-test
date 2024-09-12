@@ -906,7 +906,9 @@ const CompactPreviewInvoicePdf = ({
         )}
 
         <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-          <View style={{ ...pdfStyle.flexCol, gap: 10.5 * scale }}>
+          <View
+            style={{ ...pdfStyle.flexCol, gap: 10.5 * scale, height: "100%" }}
+          >
             <AmountDetailSectionCompact invoiceDetails={invoiceDetails} />
             <RemarksSectionCompact invoiceDetails={invoiceDetails} />
             <TermsSectionCompact invoiceSettings={invoiceSettings} />
