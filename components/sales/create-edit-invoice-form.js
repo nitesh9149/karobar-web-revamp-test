@@ -138,6 +138,7 @@ function CreateEditInvoiceForm({
           enableAdditionalCharges: transactionSettings.enableAdditionalCharges,
           enableRoundOff: transactionSettings.enableRoundOff,
           setCashSaleByDefault: transactionSettings.setCashSaleByDefault,
+          enableDueDateRemainder: transactionSettings.enableDueDateRemainder,
         },
       };
     })
@@ -295,8 +296,10 @@ function CreateEditInvoiceForm({
 
   useEffect(() => {
     if (subtotal) {
+      const refinedDiscountAmount =
+        discountPercent === 100 ? subtotal : getDiscountAmount;
       const discountAmount = isDiscountAmountFocused
-        ? getDiscountAmount
+        ? refinedDiscountAmount
         : subtotal * (Number(discountPercent) / 100);
 
       if (!isDiscountAmountFocused) {
@@ -756,6 +759,15 @@ function CreateEditInvoiceForm({
       }
     }
   }
+
+  const isShowDueDate =
+    editMode && transactionDetail?.due_date
+      ? true
+      : totalAmountSum > 0 &&
+        !isOnCash &&
+        !receiveChecked &&
+        transactionSettings.enableDueDateRemainder;
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -861,6 +873,7 @@ function CreateEditInvoiceForm({
                 setValue("totalAmount", "");
               }}
               setIsDiscountAmountFocused={setIsDiscountAmountFocused}
+              charges={charges}
             />
           </div>
           <div className="flex justify-between flex-wrap gap-6 items-start">
@@ -1459,7 +1472,7 @@ function CreateEditInvoiceForm({
                   />
                 </li>
               )}
-              {totalAmountSum > 0 && !isOnCash && !receiveChecked && (
+              {isShowDueDate && (
                 <li className="flex justify-between gap-3">
                   <FormField
                     control={form.control}

@@ -24,6 +24,7 @@ function InvoiceTable({
   editMode,
   type,
   setIsDiscountAmountFocused,
+  charges
 }) {
   const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -33,6 +34,8 @@ function InvoiceTable({
     control: form.control,
   });
   const invoiceItems = form.watch("invoiceItems");
+  const roundOffValue = form.watch("roundOff");
+
   const { setValue, getValues } = form;
 
   const { subtotal, totalTaxAmount, totalDiscountAmount } = form
@@ -50,7 +53,7 @@ function InvoiceTable({
         totalDiscountAmount: 0,
       }
     );
-    
+
   useEffect(() => {
     if (invoiceItems.length && !subtotal && isInitialCalculation) {
       const discountPercent = getValues("discount").discountPercent;
@@ -66,7 +69,15 @@ function InvoiceTable({
       });
     }
     setIsInitialCalculation(true);
-  }, [subtotal, setValue, getValues, invoiceItems, isInitialCalculation]);
+  }, [
+    subtotal,
+    setValue,
+    getValues,
+    invoiceItems,
+    isInitialCalculation,
+    charges,
+    roundOffValue
+  ]);
 
   return (
     <>
