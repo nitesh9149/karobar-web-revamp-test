@@ -48,7 +48,10 @@ export function AddTransactionDropdownMenu({
   const closeDropdownMenu = () => setDropdownOpen(false);
 
   const partyId = router.query.id;
-  const { data: partyDetails } = usePartyDetail(partyId, { enabled: party });
+
+  const { data: partyDetails, isFetching } = usePartyDetail(partyId, {
+    enabled: party,
+  });
 
   const paymentDetails = {
     party: partyDetails?.idx,
@@ -144,6 +147,7 @@ export function AddTransactionDropdownMenu({
 
         <PaymentInOutDropdownMenuItem
           open={paymentInDialogOpen}
+          dataNotReady={isFetching}
           onOpenChange={setPaymentInDialogOpen}
           type={PAYMENT_TYPE.paymentIn}
           paymentDetails={paymentDetails}
@@ -151,6 +155,7 @@ export function AddTransactionDropdownMenu({
         />
 
         <PaymentInOutDropdownMenuItem
+          dateNotReady={isFetching}
           open={paymentOutDialogOpen}
           onOpenChange={setPaymentOutDialogOpen}
           type={PAYMENT_TYPE.paymentOut}
@@ -400,6 +405,7 @@ function PaymentInOutDropdownMenuItem({
   type,
   paymentDetails,
   open,
+  dataNotReady,
   onOpenChange,
   closeDropdownMenu,
 }) {
@@ -481,7 +487,7 @@ function PaymentInOutDropdownMenuItem({
         </DropdownMenuItem>
       </DialogTrigger>
 
-      <PaymentDialogContent type={type}>
+      <PaymentDialogContent dataNotReady={dataNotReady} type={type}>
         <PaymentForm
           paymentDetails={paymentDetails}
           closeDialog={() => {

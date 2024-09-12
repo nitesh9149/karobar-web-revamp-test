@@ -1,5 +1,5 @@
 import React, { Fragment, useState } from "react";
-import { BodySm, HeadingLg } from "@/components/ui/typography";
+import { BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import { NoResultsIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -24,7 +24,11 @@ import { ExpandableSearch } from "@/components/expandable-search";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import {
+  TABLE_FALLBACK_TEXT,
+  TRANSACTION_STATUS,
+  TRANSACTION_TYPE,
+} from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   Empty,
@@ -32,7 +36,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import { getInvoiceStatus } from "@/utils";
+import { cn, getTransactionStatus } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Dialog,
@@ -51,8 +55,6 @@ import {
   PartyOpeningBalanceDialogContent,
   PartyOpeningBalanceForm,
 } from "./party-opening-balance";
-import { getPartyStatus } from "../utils";
-import { BALANCE_CLASSNAME_MAPPINGS } from "../constants";
 import { useBusinessStore } from "@/stores/business";
 import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
@@ -74,13 +76,19 @@ function PartiesRelatedTransactions() {
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
-  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useInfiniteTransactions({
-      search: debouncedQuery,
-      party: partyId,
-      ordering: sortBy,
-      type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
-    });
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isRefetching,
+  } = useInfiniteTransactions({
+    search: debouncedQuery,
+    party: partyId,
+    ordering: sortBy,
+    type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
+  });
 
   const totalTransactionsCount = data?.pages?.[0]?.count ?? 0;
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
@@ -171,10 +179,7 @@ function PartiesRelatedTransactions() {
         ) : (
           <Table
             ref={tableRef}
-            onTableContainerScroll={(event) => {
-              console.log("onScroll callback invoked");
-              fetchMoreOnBottomReached(event);
-            }}
+            onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>
               <TableRow>
@@ -192,6 +197,7 @@ function PartiesRelatedTransactions() {
               ) : (
                 transactions?.map((transaction) => (
                   <PartyTransactionRow
+                    isFetching={isFetching}
                     key={transaction.idx}
                     transaction={transaction}
                   />
@@ -206,7 +212,7 @@ function PartiesRelatedTransactions() {
   );
 }
 
-function PartyTransactionRow({ transaction }) {
+function PartyTransactionRow({ isFetching, transaction }) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -222,20 +228,12 @@ function PartyTransactionRow({ transaction }) {
     date,
     note,
     type_name,
+    balance_amount,
     images,
   } = transaction;
 
-  const balance = type === "estimate" ? 0 : party_net_balance;
-
-  const status = getInvoiceStatus(total_amount, used_amount);
-  const partyStatus = getPartyStatus(balance);
-
-  const transactionTypesWithoutUserAddedSerialNumber = [
-    "party-opening-balance",
-    "add-money",
-    "reduce-money",
-    "transfer-balance",
-  ];
+  const balance = type === TRANSACTION_TYPE.quotation ? 0 : party_net_balance;
+  const status = getTransactionStatus(total_amount, used_amount);
 
   return (
     <Fragment>
@@ -244,7 +242,12 @@ function PartyTransactionRow({ transaction }) {
           <div className="flex flex-col gap-1">
             <BodySm>
               {type_name}{" "}
-              {transactionTypesWithoutUserAddedSerialNumber.includes(type)
+              {[
+                "party-opening-balance",
+                "add-money",
+                "reduce-money",
+                "transfer-balance",
+              ].includes(type)
                 ? null
                 : `#${number}`}
             </BodySm>
@@ -256,29 +259,48 @@ function PartyTransactionRow({ transaction }) {
         <TableCell>
           <DateTooltip date={new Date(date)} />
         </TableCell>
+
         <TableCell>{currencyFormatter(Math.abs(total_amount))}</TableCell>
 
         <TableCell>
-          {type === "party-opening-balance" ||
-          type === "payment-in" ||
-          type === "payment-out" ? (
+          {type === TRANSACTION_TYPE.partyOpeningBalance ||
+          type === TRANSACTION_TYPE.paymentIn ||
+          type === TRANSACTION_TYPE.paymentOut ? (
             TABLE_FALLBACK_TEXT
           ) : (
-            <Badge
-              size="1"
-              intent={
-                status === "PAID"
-                  ? "primarySoft"
-                  : status === "UNPAID"
-                  ? "errorSoft"
-                  : "cyanSoft"
-              }
-            >
-              {status}
-            </Badge>
+            <div className="space-y-1.5">
+              <Badge
+                size="1"
+                intent={
+                  status === TRANSACTION_STATUS.paid
+                    ? "primarySoft"
+                    : status === TRANSACTION_STATUS.unpaid
+                    ? "errorSoft"
+                    : "cyanSoft"
+                }
+              >
+                {status}
+              </Badge>
+              {status === TRANSACTION_STATUS.partial && (
+                <BodyXs>
+                  {`${currencyFormatter(balance_amount)} Unpaid`}{" "}
+                </BodyXs>
+              )}
+            </div>
           )}
         </TableCell>
-        <TableCell className={BALANCE_CLASSNAME_MAPPINGS[partyStatus]}>
+        <TableCell
+          className={cn(
+            TRANSACTION_TYPE.saleReturn === transaction.type ||
+              TRANSACTION_TYPE.purchase === transaction.type ||
+              balance < 0
+              ? "text-error-hover"
+              : "",
+            "text-error-hover",
+            balance === 0 && "text-default",
+            balance > 0 && "text-primary-hover"
+          )}
+        >
           {currencyFormatter(Math.abs(balance))}
         </TableCell>
         <TableCell>
@@ -286,7 +308,7 @@ function PartyTransactionRow({ transaction }) {
         </TableCell>
       </TableRow>
 
-      {"party-opening-balance" === transaction.type && (
+      {TRANSACTION_TYPE.partyOpeningBalance === transaction.type && (
         <Dialog open={open} onOpenChange={setOpen}>
           <PartyOpeningBalanceDialogContent
             hidden={deleteConfirmationDialogOpen}
@@ -304,7 +326,9 @@ function PartyTransactionRow({ transaction }) {
         </Dialog>
       )}
 
-      {["payment-in", "payment-out"].includes(transaction.type) && (
+      {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(
+        transaction.type
+      ) && (
         <Dialog open={open} onOpenChange={setOpen}>
           <PaymentDialogContent
             isEditMode

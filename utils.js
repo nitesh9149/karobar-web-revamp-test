@@ -7,6 +7,7 @@ import {
   DATE_FILTERS,
   LAST_USED_PREFIX_KEY,
   YEAR_DATES,
+  TRANSACTION_STATUS,
 } from "./data/constants";
 import {
   endOfMonth,
@@ -182,13 +183,13 @@ function getDueDuration(date, dueDate) {
 }
 
 // returns status by comparing total amount and used amount
-function getInvoiceStatus(totalAmount, usedAmount) {
+function getTransactionStatus(totalAmount, usedAmount) {
   const status =
     Number(totalAmount) > 0 && Number(usedAmount) == 0
-      ? "UNPAID"
+      ? TRANSACTION_STATUS.unpaid
       : Number(totalAmount) == Number(usedAmount)
-      ? "PAID"
-      : "PARTIAL";
+      ? TRANSACTION_STATUS.paid
+      : TRANSACTION_STATUS.partial;
   return status;
 }
 
@@ -624,7 +625,7 @@ export {
   getImageWithPreviews,
   convertToFloat,
   getDueDuration,
-  getInvoiceStatus,
+  getTransactionStatus,
   extractPrefixOptions,
   extractSerialNumber,
   incrementSerialNumber,

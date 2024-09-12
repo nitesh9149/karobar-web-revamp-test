@@ -100,22 +100,20 @@ const DefaultUnitForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Primary Unit</FormLabel>
-                    <FormControl>
-                      <UnitsComboBox
-                        value={field.value}
-                        onChange={(value) => {
-                          if (!value) {
-                            form.setValue("conversionRate", "");
-                          }
-                          field.onChange(value);
-                        }}
-                        units={units}
-                        disabledUnit={watchSecondaryUnit}
-                        placeholder={
-                          type === "product" ? "eg. Kilogram" : "eg. Days"
+                    <UnitsComboBox
+                      value={field.value}
+                      onChange={(value) => {
+                        if (!value) {
+                          form.setValue("conversionRate", "");
                         }
-                      />
-                    </FormControl>
+                        field.onChange(value);
+                      }}
+                      units={units}
+                      disabledUnit={watchSecondaryUnit}
+                      placeholder={
+                        type === "product" ? "eg. Kilogram" : "eg. Days"
+                      }
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -126,22 +124,20 @@ const DefaultUnitForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Secondary Unit</FormLabel>
-                    <FormControl>
-                      <UnitsComboBox
-                        value={field.value}
-                        onChange={(value) => {
-                          if (!value) {
-                            form.setValue("conversionRate", "");
-                          }
-                          field.onChange(value);
-                        }}
-                        units={units}
-                        disabledUnit={watchPrimaryUnit}
-                        placeholder={
-                          type === "product" ? "eg. Gram" : "eg. Hours"
+                    <UnitsComboBox
+                      value={field.value}
+                      onChange={(value) => {
+                        if (!value) {
+                          form.setValue("conversionRate", "");
                         }
-                      />
-                    </FormControl>
+                        field.onChange(value);
+                      }}
+                      units={units}
+                      disabledUnit={watchPrimaryUnit}
+                      placeholder={
+                        type === "product" ? "eg. Gram" : "eg. Hours"
+                      }
+                    />
                     <FormMessage />
                   </FormItem>
                 )}

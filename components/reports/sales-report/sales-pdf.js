@@ -84,9 +84,10 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               </PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
+            {/* index is used as key because data is being duplicated when sorting when idx is used as key */}
             {reports?.length > 0 &&
-              reports.map((report) => (
-                <PDFTableRow key={report.idx}>
+              reports.map((report, i) => (
+                <PDFTableRow key={i}>
                   <PDFTableCell>
                     {report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
