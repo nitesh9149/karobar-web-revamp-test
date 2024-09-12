@@ -83,6 +83,7 @@ export const PaymentFormSkeleton = () => {
 const PaymentDialogContent = ({
   type = "payment-in",
   title,
+  dataNotReady,
   isEditMode = false,
   children,
   trailingNode,
@@ -97,14 +98,24 @@ const PaymentDialogContent = ({
       trailingNode={trailingNode}
       {...props}
     >
-      <PaymentFormWrapper type={type} isEditMode={isEditMode}>
+      <PaymentFormWrapper
+        type={type}
+        isEditMode={isEditMode}
+        dataNotReady={dataNotReady}
+      >
         {children}
       </PaymentFormWrapper>
     </DialogContentBordered>
   );
 };
 
-const PaymentFormWrapper = ({ type, isEditMode, children, ...props }) => {
+const PaymentFormWrapper = ({
+  dataNotReady = false,
+  type,
+  isEditMode,
+  children,
+  ...props
+}) => {
   const { data, isLoading, isFetching } = useSerialNumbers();
   const {
     data: paymentMethods,
@@ -112,8 +123,16 @@ const PaymentFormWrapper = ({ type, isEditMode, children, ...props }) => {
     isFetching: isPaymentsFetching,
   } = usePaymentAccounts();
   const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
-  if (isLoading || isFetching || isPaymentsLoading || isPaymentsFetching)
+
+  if (
+    dataNotReady ||
+    isLoading ||
+    isFetching ||
+    isPaymentsLoading ||
+    isPaymentsFetching
+  )
     return <PaymentFormSkeleton />;
+
   return (
     <Slot
       type={type}

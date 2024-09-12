@@ -188,7 +188,8 @@ const InvoiceTableRow = ({
 
                       if (
                         Number(data.wholesale_price) &&
-                        Number(data.wholesale_quantity)
+                        Number(data.wholesale_quantity) &&
+                        !isPurchase
                       ) {
                         setWholeSale({
                           wholesalePrice: Number(data.wholesale_price),

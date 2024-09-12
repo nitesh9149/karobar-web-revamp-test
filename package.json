@@ -54,6 +54,7 @@
     "lodash": "^4.17.21",
     "lottie-react": "^2.4.0",
     "match-sorter": "^6.3.4",
+    "nepali-date-converter": "^3.3.2",
     "next": "14.1.0",
     "next-seo": "^6.5.0",
     "next-themes": "^0.3.0",

@@ -200,8 +200,10 @@ function CreateEditInvoiceForm({
       Number(transactionDetail?.billing_total)) *
     100;
 
+  const updatedPartyDetails = transactionDetail?.party_details;
+
   const defaultValues = {
-    party: isQuotation && !editMode ? "" : defaultParty,
+    party: defaultParty,
     invoiceNumber:
       editMode && !isConvertToSale
         ? extractSerialNumber(transactionDetail?.number, type, false)
@@ -401,7 +403,16 @@ function CreateEditInvoiceForm({
     if (prevSerialNumber) {
       setValue("invoiceNumber", prevSerialNumber);
     }
-  }, [showAdditionalDetails, invoiceItems.length, setValue, prevSerialNumber]);
+    if (updatedPartyDetails?.idx) {
+      setValue("party", updatedPartyDetails);
+    }
+  }, [
+    showAdditionalDetails,
+    invoiceItems.length,
+    setValue,
+    prevSerialNumber,
+    updatedPartyDetails,
+  ]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
@@ -433,11 +444,19 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage = response?.data?.detail?.number?.[0]
-        ? "Invoice with this number already exists"
-        : null ??
+      let errorMessage = "";
+      if (response?.data?.detail?.meta) {
+        errorMessage =
+          response?.data?.detail?.meta?.discount_amount?.[0] ??
           response?.data?.detail?.meta?.[0].rate?.[0] ??
-          response?.data?.detail?.total_amount?.[0];
+          response?.data?.detail?.meta?.[0].discount_amount?.[0];
+      } else {
+        errorMessage = response?.data?.detail?.number?.[0]
+          ? "Invoice with this number already exists"
+          : null ??
+            response?.data?.detail?.billing_total?.[0] ??
+            response?.data?.detail?.total_amount?.[0];
+      }
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -476,11 +495,20 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage = response?.data?.detail?.number?.[0]
-        ? "Invoice with this number already exists"
-        : null ??
+      let errorMessage = "";
+      if (response?.data?.detail?.meta) {
+        errorMessage =
+          response?.data?.detail?.meta?.discount_amount?.[0] ??
           response?.data?.detail?.meta?.[0].rate?.[0] ??
-          response?.data?.detail?.total_amount?.[0];
+          response?.data?.detail?.meta?.[0].discount_amount?.[0];
+      } else {
+        errorMessage = response?.data?.detail?.number?.[0]
+          ? "Invoice with this number already exists"
+          : null ??
+            response?.data?.detail?.billing_total?.[0] ??
+            response?.data?.detail?.total_amount?.[0];
+      }
+
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -518,11 +546,19 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      const errorMessage = response?.data?.detail?.number?.[0]
-        ? "Invoice with this number already exists"
-        : null ??
+      let errorMessage = "";
+      if (response?.data?.detail?.meta) {
+        errorMessage =
+          response?.data?.detail?.meta?.discount_amount?.[0] ??
           response?.data?.detail?.meta?.[0].rate?.[0] ??
-          response?.data?.detail?.total_amount?.[0];
+          response?.data?.detail?.meta?.[0].discount_amount?.[0];
+      } else {
+        errorMessage = response?.data?.detail?.number?.[0]
+          ? "Invoice with this number already exists"
+          : null ??
+            response?.data?.detail?.billing_total?.[0] ??
+            response?.data?.detail?.total_amount?.[0];
+      }
       return toast({
         intent: "destructiveOutline",
         title: errorMessage || response?.data?.detail || "Something went wrong",
@@ -740,11 +776,9 @@ function CreateEditInvoiceForm({
                   <PartiesCombobox
                     {...field}
                     autoFocus={
-                      isQuotation && !editMode
-                        ? true
-                        : !editMode &&
-                          !transactionSettings.setCashSaleByDefault &&
-                          !transactionDetail?.party
+                      !editMode &&
+                      !transactionSettings.setCashSaleByDefault &&
+                      !transactionDetail?.party
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}

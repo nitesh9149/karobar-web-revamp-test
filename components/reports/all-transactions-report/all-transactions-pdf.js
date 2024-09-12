@@ -17,7 +17,10 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import { getNameFromTransactionType } from "./all-transactions-report-section";
+import {
+  getNameFromTransactionType,
+  TRANSACTION_TYPES,
+} from "./all-transactions-report-section";
 
 export const AllTransactionsPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -83,7 +86,8 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {Number(report?.balance_amount)
+                    {Number(report?.balance_amount) &&
+                    TRANSACTION_TYPES?.includes(report?.type)
                       ? currencyPositionFormatter(report.balance_amount)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>

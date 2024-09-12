@@ -3,7 +3,11 @@ import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
 import { formatDistance, isEqual } from "date-fns";
 import _debounce from "lodash/debounce";
-import { DATE_FILTERS, LAST_USED_PREFIX_KEY } from "./data/constants";
+import {
+  DATE_FILTERS,
+  LAST_USED_PREFIX_KEY,
+  TRANSACTION_STATUS,
+} from "./data/constants";
 import {
   endOfMonth,
   endOfWeek,
@@ -176,13 +180,13 @@ function getDueDuration(date, dueDate) {
 }
 
 // returns status by comparing total amount and used amount
-function getInvoiceStatus(totalAmount, usedAmount) {
+function getTransactionStatus(totalAmount, usedAmount) {
   const status =
     Number(totalAmount) > 0 && Number(usedAmount) == 0
-      ? "UNPAID"
+      ? TRANSACTION_STATUS.unpaid
       : Number(totalAmount) == Number(usedAmount)
-      ? "PAID"
-      : "PARTIAL";
+      ? TRANSACTION_STATUS.paid
+      : TRANSACTION_STATUS.partial;
   return status;
 }
 
@@ -467,7 +471,7 @@ export {
   getImageWithPreviews,
   convertToFloat,
   getDueDuration,
-  getInvoiceStatus,
+  getTransactionStatus,
   extractPrefixOptions,
   extractSerialNumber,
   incrementSerialNumber,

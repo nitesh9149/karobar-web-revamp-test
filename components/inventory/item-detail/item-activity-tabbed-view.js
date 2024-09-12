@@ -186,6 +186,7 @@ const TransactionRow = ({ transaction, item }) => {
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
+  const [hideSalesModal, setHideSalesModal] = useState(false);
 
   const onDeleteSuccess = () => {
     setAddStockDialogOpen(false);
@@ -310,7 +311,7 @@ const TransactionRow = ({ transaction, item }) => {
       </Dialog>
       <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
         <DialogContentBordered
-          hidden={deleteConfirmationDialogOpen}
+          hidden={deleteConfirmationDialogOpen || hideSalesModal}
           className="max-w-[1100px] bg-background"
           title={
             INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
@@ -324,7 +325,7 @@ const TransactionRow = ({ transaction, item }) => {
             openDeleteModal={deleteConfirmationDialogOpen}
             setOpenDeleteModal={setDeleteConfirmationDialogOpen}
             afterSuccess={() => {
-              setSalesOpen(true);
+              setHideSalesModal(true);
             }}
           />
         </DialogContentBordered>

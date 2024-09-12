@@ -33,7 +33,7 @@ import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
 import React, { Fragment, useState } from "react";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
   AddOrReduceBalanceForm,
@@ -64,6 +64,7 @@ import { useBusinessStore } from "@/stores/business";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transactions-report/all-transactions-report-section";
+import { usePaymentAccounts } from "../queries-mutations";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -72,6 +73,7 @@ function Transactions() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+
   const accountId = router.query.id;
 
   const [search, setSearch] = useState("");
@@ -362,8 +364,9 @@ function Transactions() {
 
 function TransactionRow({ transaction }) {
   const { data } = useSerialNumbers();
-  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
   const [open, setOpen] = useState(false);
+  const { data: paymentAccounts } = usePaymentAccounts();
+  const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
@@ -410,7 +413,18 @@ function TransactionRow({ transaction }) {
         <TableCell>
           <DateTooltip date={transaction.date} />
         </TableCell>
-        <TableCell>{currencyFormatter(transaction.total_amount)}</TableCell>
+        <TableCell>
+          {currencyFormatter(
+            [
+              TRANSACTION_TYPE.sale,
+              TRANSACTION_TYPE.saleReturn,
+              TRANSACTION_TYPE.purchase,
+              TRANSACTION_TYPE.purchaseReturn,
+            ].includes(transaction.type)
+              ? transaction.used_amount
+              : transaction.total_amount
+          )}
+        </TableCell>
         <TableCell
           className={
             transaction.from_account_net_balance < 0
@@ -510,6 +524,7 @@ function TransactionRow({ transaction }) {
             <IncomeExpenseForm
               editMode={true}
               type={transaction.type}
+              paymentMethods={paymentAccounts}
               expenseDetail={transaction}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}

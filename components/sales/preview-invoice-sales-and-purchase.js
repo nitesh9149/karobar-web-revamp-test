@@ -109,7 +109,7 @@ const PreviewInvoice = () => {
                 {previewInvoiceStyle}
               </BridgeContextProvider>
             }
-            fileName={`${invoiceDetails?.party_details?.name} ${
+            fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
               INVOICE_TYPE_TITLE[invoiceDetails?.type]
             }.pdf`}
           >
