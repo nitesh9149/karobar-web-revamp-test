@@ -328,13 +328,23 @@ const NotificationCard = ({ card, handlePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <StaffRejectedDialog
+            <Dialog
               onOpenChange={(event) => {
                 handlePopover(event);
               }}
-              notification_type={notification_type}
-              idx={object_idx}
-            />
+            >
+              <DialogTrigger asChild>
+                <Button size="2" intent="outline">
+                  Send Invite Link Again
+                </Button>
+              </DialogTrigger>
+              <DialogContentBasic title={" "} className="max-w-[500px]">
+                <StaffRejectedDialogContent
+                  notificationType={notification_type}
+                  idx={object_idx}
+                />
+              </DialogContentBasic>
+            </Dialog>
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -371,7 +381,7 @@ const NotificationCard = ({ card, handlePopover }) => {
               >
                 <AddEditReminderForm
                   editMode={false}
-                  reminderDetail={{ title: body }}
+                  reminderDetail={{ title: body, type: "payment" }}
                   onSaveReminder={() => {
                     setAddEditReminderModalOpen(false);
                     handlePopover(false);
@@ -499,22 +509,9 @@ function InfoOrOfferDialog({ onOpenChange, image, children }) {
   );
 }
 
-function StaffRejectedDialog({ onOpenChange, notification_type, idx }) {
-  // const { data: staffDetail } = useStaffDetail(idx, {
-  //   enabled: notification_type === "staff_rejected" ? true : false,
-  // });
-  console.log("staffDetail");
-  return (
-    <Dialog onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button size="2" intent="outline">
-          Send Invite Link Again
-        </Button>
-      </DialogTrigger>
-      <InviteLinkDialogContent>
-        <InviteLink name={"Nitesh"} link={`https://karobar.link/abcd`} />
-      </InviteLinkDialogContent>
-    </Dialog>
-  );
+function StaffRejectedDialogContent({ idx }) {
+  // const { data: staffDetail } = useStaffDetail(idx);
+  // console.log("staffDetail", staffDetail);
+  return <InviteLink name={"Nitesh"} link={`https://karobar.link/abcd`} />;
 }
 export { NotificationsPopover };
