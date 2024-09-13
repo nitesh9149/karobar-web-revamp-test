@@ -68,7 +68,7 @@ function FaqCategoriesListSection() {
                       </HeadingMd>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <BodyMd className="text-default-secondary font-normal">
+                      <BodyMd className="text-default-secondary font-normal whitespace-pre-line">
                         {answer}
                       </BodyMd>
                       {video_link && (

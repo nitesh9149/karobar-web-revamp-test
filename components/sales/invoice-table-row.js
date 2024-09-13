@@ -94,7 +94,7 @@ const InvoiceTableRow = ({
 
       if (!isDiscountAmountFocused) {
         const calculatedDiscountAmount =
-          Number(discountPercent) > 100
+          Number(discountPercent) >= 100
             ? 0
             : (Number(discountPercent) / 100) * normalAmount;
         setValue(
@@ -128,25 +128,25 @@ const InvoiceTableRow = ({
   useEffect(() => {
     if (editMode) {
       const units = [];
-      if (field?.name.primary_unit_title) {
-        units.push({ title: field?.name.primary_unit_title, value: 0 });
+      if (field?.name?.primary_unit_title) {
+        units.push({ title: field?.name?.primary_unit_title, value: 0 });
       }
-      if (field?.name.secondary_unit_title) {
+      if (field?.name?.secondary_unit_title) {
         units.push({
-          title: field?.name.secondary_unit_title,
-          value: field?.name.conversion_rate,
+          title: field?.name?.secondary_unit_title,
+          value: field?.name?.conversion_rate,
         });
       }
       setUnits(units);
       if (isSecondaryUnitEnabled) {
-        onUnitChange(field?.name.conversion_rate);
+        onUnitChange(field?.name?.conversion_rate);
       }
     }
   }, [
     editMode,
-    field?.name.conversion_rate,
-    field?.name.primary_unit_title,
-    field?.name.secondary_unit_title,
+    field?.name?.conversion_rate,
+    field?.name?.primary_unit_title,
+    field?.name?.secondary_unit_title,
     isSecondaryUnitEnabled,
   ]);
 
@@ -395,12 +395,12 @@ const InvoiceTableRow = ({
                       const discountPercent = Number(
                         ((Number(value) * 100) / totalAmount).toFixed(2)
                       );
-                      if (discountPercent > 100) {
+                      if (discountPercent >= 100) {
                         form.setValue(
                           `invoiceItems.${index}.discountPercent`,
                           100
                         );
-                        field.onChange(totalAmount);
+                        field.onChange(Number(totalAmount.toFixed(2)));
                         form.setValue("totalAmount", "");
                       } else {
                         form.setValue(

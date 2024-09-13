@@ -88,7 +88,6 @@ function CreateEditInvoiceForm({
   showTaxSection = false,
   showRoundoffSection = false,
   isConvertToSale = false,
-  isPartyRoute = false,
 }) {
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [generateInvoice, setGenerateInvoice] = useState(false);
@@ -138,6 +137,7 @@ function CreateEditInvoiceForm({
           enableAdditionalCharges: transactionSettings.enableAdditionalCharges,
           enableRoundOff: transactionSettings.enableRoundOff,
           setCashSaleByDefault: transactionSettings.setCashSaleByDefault,
+          enableDueDateRemainder: transactionSettings.enableDueDateRemainder,
         },
       };
     })
@@ -301,7 +301,7 @@ function CreateEditInvoiceForm({
 
       if (!isDiscountAmountFocused) {
         const discountAmountFromPercent =
-          Number(discountPercent) > 100
+          Number(discountPercent) >= 100
             ? 0
             : subtotal * (Number(discountPercent) / 100);
         setValue("discount", {
@@ -428,7 +428,7 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          if (isPartyRoute) {
+          if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
@@ -455,7 +455,8 @@ function CreateEditInvoiceForm({
           ? "Invoice with this number already exists"
           : null ??
             response?.data?.detail?.billing_total?.[0] ??
-            response?.data?.detail?.total_amount?.[0];
+            response?.data?.detail?.total_amount?.[0] ??
+            response?.data?.detail?.note?.[0];
       }
       return toast({
         intent: "destructiveOutline",
@@ -479,7 +480,7 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          if (isPartyRoute) {
+          if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
@@ -506,7 +507,8 @@ function CreateEditInvoiceForm({
           ? "Invoice with this number already exists"
           : null ??
             response?.data?.detail?.billing_total?.[0] ??
-            response?.data?.detail?.total_amount?.[0];
+            response?.data?.detail?.total_amount?.[0] ??
+            response?.data?.detail?.note?.[0];
       }
 
       return toast({
@@ -530,7 +532,7 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          if (isPartyRoute) {
+          if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
@@ -557,7 +559,8 @@ function CreateEditInvoiceForm({
           ? "Invoice with this number already exists"
           : null ??
             response?.data?.detail?.billing_total?.[0] ??
-            response?.data?.detail?.total_amount?.[0];
+            response?.data?.detail?.total_amount?.[0] ??
+            response?.data?.detail?.note?.[0];
       }
       return toast({
         intent: "destructiveOutline",
@@ -756,6 +759,15 @@ function CreateEditInvoiceForm({
       }
     }
   }
+
+  const isShowDueDate =
+    editMode && transactionDetail?.due_date
+      ? true
+      : totalAmountSum > 0 &&
+        !isOnCash &&
+        !receiveChecked &&
+        transactionSettings.enableDueDateRemainder;
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -861,6 +873,7 @@ function CreateEditInvoiceForm({
                 setValue("totalAmount", "");
               }}
               setIsDiscountAmountFocused={setIsDiscountAmountFocused}
+              charges={charges}
             />
           </div>
           <div className="flex justify-between flex-wrap gap-6 items-start">
@@ -955,7 +968,7 @@ function CreateEditInvoiceForm({
                                             )
                                           )
                                         : "";
-                                      if (discountPercentValue > 100) {
+                                      if (discountPercentValue >= 100) {
                                         discountPercentValue = 100;
                                         value = subtotal;
                                       }
@@ -1140,7 +1153,7 @@ function CreateEditInvoiceForm({
                         render={({ field }) => {
                           function calculatedTotal() {
                             const discountAmount =
-                              Number(discountPercent) > 100
+                              Number(discountPercent) >= 100
                                 ? 0
                                 : subtotal * (Number(discountPercent) / 100);
                             const discountedAmount = subtotal - discountAmount;
@@ -1459,7 +1472,7 @@ function CreateEditInvoiceForm({
                   />
                 </li>
               )}
-              {totalAmountSum > 0 && !isOnCash && !receiveChecked && (
+              {isShowDueDate && (
                 <li className="flex justify-between gap-3">
                   <FormField
                     control={form.control}

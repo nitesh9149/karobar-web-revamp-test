@@ -308,6 +308,7 @@ const SalesDialogContent = ({
   type,
   openDeleteModal,
   setOpenDeleteModal,
+  partyId = null,
   afterSuccess,
 }) => {
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
@@ -701,7 +702,9 @@ const SalesDialogContent = ({
               <TooltipTrigger asChild>
                 <IconButton
                   onClick={() => {
-                    router.push(`${INVOICE_TYPE_LINK[type]}/${idx}`);
+                    const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
+                    const routeParty = partyId ? `?partyId=${partyId}` : "";
+                    router.push(routeLink + routeParty);
                   }}
                   autoFocus
                   label="Edit Invoice"
