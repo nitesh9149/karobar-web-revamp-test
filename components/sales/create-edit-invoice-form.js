@@ -455,7 +455,8 @@ function CreateEditInvoiceForm({
           ? "Invoice with this number already exists"
           : null ??
             response?.data?.detail?.billing_total?.[0] ??
-            response?.data?.detail?.total_amount?.[0];
+            response?.data?.detail?.total_amount?.[0] ??
+            response?.data?.detail?.note?.[0];
       }
       return toast({
         intent: "destructiveOutline",
@@ -506,7 +507,8 @@ function CreateEditInvoiceForm({
           ? "Invoice with this number already exists"
           : null ??
             response?.data?.detail?.billing_total?.[0] ??
-            response?.data?.detail?.total_amount?.[0];
+            response?.data?.detail?.total_amount?.[0] ??
+            response?.data?.detail?.note?.[0];
       }
 
       return toast({
@@ -557,7 +559,8 @@ function CreateEditInvoiceForm({
           ? "Invoice with this number already exists"
           : null ??
             response?.data?.detail?.billing_total?.[0] ??
-            response?.data?.detail?.total_amount?.[0];
+            response?.data?.detail?.total_amount?.[0] ??
+            response?.data?.detail?.note?.[0];
       }
       return toast({
         intent: "destructiveOutline",
