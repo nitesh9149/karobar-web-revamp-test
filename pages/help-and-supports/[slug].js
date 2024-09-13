@@ -55,10 +55,7 @@ export default function HelpAndSupportsDetailPage() {
                           </HeadingMd>
                         </AccordionTrigger>
                         <AccordionContent>
-                          <BodyMd
-                            className="text-default-secondary"
-                            weight={"400"}
-                          >
+                          <BodyMd className="text-default-secondary font-normal whitespace-pre-line">
                             {answer}
                           </BodyMd>
                           {video_link && (
