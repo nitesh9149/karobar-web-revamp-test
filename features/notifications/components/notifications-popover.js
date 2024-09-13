@@ -33,17 +33,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContentBasic,
+  DialogContentBordered,
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  InviteLink,
+  InviteLinkDialogContent,
+} from "@/features/staffs/components/invite-link-dialog";
+import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
+import { useStaffDetail } from "@/features/staffs/queries-mutations";
 
 const NotificationsPopover = () => {
   const [open, setOpen] = useState(false);
+  const [isHidePopover, setIsHidePopover] = useState(false);
+
   const [notificationType, setNotificationType] = useState(
     notificationsTypes[0].value
   );
-  const [openDialogOffer, setOpenDialogOffer] = useState(false);
-  const [openDialogInfo, setOpenDialogInfo] = useState(false);
 
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteNotifications({
@@ -66,6 +73,10 @@ const NotificationsPopover = () => {
       totalFetchedCount: notifications?.length,
       totalDbRowCount: notificationsCount,
     });
+
+  function handlePopover(event) {
+    setIsHidePopover(event);
+  }
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
@@ -94,7 +105,7 @@ const NotificationsPopover = () => {
 
       <PopoverContent
         align="start"
-        hidden={openDialogOffer || openDialogInfo}
+        hidden={isHidePopover}
         sideOffset={30}
         collisionPadding={15}
         occupyAvailableHeight
@@ -136,10 +147,7 @@ const NotificationsPopover = () => {
             <NotificationCard
               key={card.idx}
               card={card}
-              openDialogOffer={openDialogOffer}
-              setOpenDialogOffer={setOpenDialogOffer}
-              openDialogInfo={openDialogInfo}
-              setOpenDialogInfo={setOpenDialogInfo}
+              handlePopover={handlePopover}
             />
           ))}
         </div>
@@ -200,13 +208,7 @@ const notificationsTypes = [
   { label: "App Notices", value: "app" },
 ];
 
-const NotificationCard = ({
-  card,
-  openDialogOffer,
-  setOpenDialogOffer,
-  openDialogInfo,
-  setOpenDialogInfo,
-}) => {
+const NotificationCard = ({ card, handlePopover }) => {
   const {
     notification_type,
     title,
@@ -218,7 +220,8 @@ const NotificationCard = ({
     created_on,
   } = card;
   const timeAgo = formatDistanceToNow(new Date(created_on));
-
+  const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
+    useState(false);
   return (
     <>
       {/* Ticket Response */}
@@ -253,8 +256,10 @@ const NotificationCard = ({
               <Image fill src={image} className="object-cover" alt={title} />
             </figure>
             <InfoOrOfferDialog
-              openDialog={openDialogOffer}
-              setOpenDialog={setOpenDialogOffer}
+              onOpenChange={(event) => {
+                handlePopover(event);
+              }}
+              image={image}
             >
               <Button intent="primary" size="2">
                 Join Now
@@ -278,8 +283,10 @@ const NotificationCard = ({
               <Image fill src={image} className="object-cover" alt={title} />
             </figure>
             <InfoOrOfferDialog
-              openDialog={openDialogInfo}
-              setOpenDialog={setOpenDialogInfo}
+              onOpenChange={(event) => {
+                handlePopover(event);
+              }}
+              image={image}
             >
               <Button intent="plain" size="2" iconEnd={ChevronRight}>
                 View full details
@@ -321,9 +328,13 @@ const NotificationCard = ({
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <Button intent="outline" size="2">
-              Send Invite Link Again
-            </Button>
+            <StaffRejectedDialog
+              onOpenChange={(event) => {
+                handlePopover(event);
+              }}
+              notification_type={notification_type}
+              idx={object_idx}
+            />
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -342,15 +353,32 @@ const NotificationCard = ({
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            {web_redirect_url && (
-              <ButtonLink
-                href={`${web_redirect_url}/${object_idx || ""}`}
-                intent="outline"
-                size="2"
+            <Dialog
+              open={addEditReminderModalOpen}
+              onOpenChange={(event) => {
+                setAddEditReminderModalOpen(event);
+                handlePopover(event);
+              }}
+            >
+              <DialogTrigger asChild>
+                <Button size="2" intent="outline">
+                  Send Reminder
+                </Button>
+              </DialogTrigger>
+              <DialogContentBordered
+                className="max-w-[600px]"
+                title="Add New Reminder"
               >
-                Send Reminder
-              </ButtonLink>
-            )}
+                <AddEditReminderForm
+                  editMode={false}
+                  reminderDetail={{ title: body }}
+                  onSaveReminder={() => {
+                    setAddEditReminderModalOpen(false);
+                    handlePopover(false);
+                  }}
+                />
+              </DialogContentBordered>
+            </Dialog>
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -425,9 +453,9 @@ const NotificationCardSkeleton = () => {
   );
 };
 
-function InfoOrOfferDialog({ openDialog, setOpenDialog, children }) {
+function InfoOrOfferDialog({ onOpenChange, image, children }) {
   return (
-    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+    <Dialog onOpenChange={onOpenChange}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBasic
         title={
@@ -440,7 +468,7 @@ function InfoOrOfferDialog({ openDialog, setOpenDialog, children }) {
           <figure className="relative w-full h-[400px]">
             <Image
               fill
-              src="https://media.revamp-beta.karobarapp.com/notifications/images/Image_3_pw2satl.png"
+              src={image}
               className="object-cover rounded-4"
               alt={"offer"}
             />
@@ -467,6 +495,25 @@ function InfoOrOfferDialog({ openDialog, setOpenDialog, children }) {
           <Button intent="outline">Secondary Button</Button>
         </DialogFooter>
       </DialogContentBasic>
+    </Dialog>
+  );
+}
+
+function StaffRejectedDialog({ onOpenChange, notification_type, idx }) {
+  // const { data: staffDetail } = useStaffDetail(idx, {
+  //   enabled: notification_type === "staff_rejected" ? true : false,
+  // });
+  console.log("staffDetail");
+  return (
+    <Dialog onOpenChange={onOpenChange}>
+      <DialogTrigger asChild>
+        <Button size="2" intent="outline">
+          Send Invite Link Again
+        </Button>
+      </DialogTrigger>
+      <InviteLinkDialogContent>
+        <InviteLink name={"Nitesh"} link={`https://karobar.link/abcd`} />
+      </InviteLinkDialogContent>
     </Dialog>
   );
 }

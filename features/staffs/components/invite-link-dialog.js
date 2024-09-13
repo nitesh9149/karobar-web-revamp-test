@@ -40,7 +40,7 @@ const InviteLink = ({ name, link }) => {
             <path
               d="M158.64 24.6328H67.0332C63.7195 24.6328 61.0332 27.3191 61.0332 30.6328V162.061C61.0332 165.375 63.7195 168.061 67.0332 168.061H158.64C161.954 168.061 164.64 165.375 164.64 162.061V30.6328C164.64 27.3191 161.954 24.6328 158.64 24.6328Z"
               fill="#250049"
-              fill-opacity="0.055"
+              fillOpacity="0.055"
             />
             <path
               d="M35.0127 167.014L57.5706 183.747L49.8008 193.94L27.5762 175.308L35.0127 167.014Z"
@@ -69,57 +69,57 @@ const InviteLink = ({ name, link }) => {
             <path
               d="M152.525 55.8359H113.92V59.1991H152.525V55.8359Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.525 64.9336H113.92V68.2968H152.525V64.9336Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.525 37.6426H113.92V41.0058H152.525V37.6426Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.525 46.7383H113.92V50.1015H152.525V46.7383Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.523 151.688H73.1484V155.051H152.523V151.688Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.523 139.248H73.1484V142.611H152.523V139.248Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.523 126.807H73.1484V130.17H152.523V126.807Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.523 114.367H73.1484V117.73H152.523V114.367Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.523 101.928H73.1484V105.291H152.523V101.928Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.523 89.4863H73.1484V92.8495H152.523V89.4863Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M152.523 77.0469H73.1484V80.4101H152.523V77.0469Z"
               fill="#1C0037"
-              fill-opacity="0.11"
+              fillOpacity="0.11"
             />
             <path
               d="M101.004 37.6426H73.1484V68.2974H101.004V37.6426Z"
