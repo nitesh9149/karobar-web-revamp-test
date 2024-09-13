@@ -52,12 +52,14 @@ const PreviewInvoice = () => {
   const targetRef = useRef(null);
 
   const handlePrint = (url) => {
-    const iframe = targetRef.current;
-    iframe.src = url;
-    iframe.onload = () => {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    };
+    if (url) {
+      const iframe = targetRef.current;
+      iframe.src = url;
+      iframe.onload = () => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      };
+    }
   };
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;

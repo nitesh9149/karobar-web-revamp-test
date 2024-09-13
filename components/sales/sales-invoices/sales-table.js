@@ -391,12 +391,14 @@ const SalesDialogContent = ({
     );
 
   const handlePrint = (url) => {
-    const iframe = targetRef.current;
-    iframe.src = url;
-    iframe.onload = () => {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    };
+    if (url) {
+      const iframe = targetRef.current;
+      iframe.src = url;
+      iframe.onload = () => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      };
+    }
   };
 
   const showDiscountColumn = invoiceDetails?.items.some(
