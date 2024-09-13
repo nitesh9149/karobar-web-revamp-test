@@ -23,10 +23,12 @@ function useDashboardOverview() {
   });
 }
 
-function useCashFlow({ params }) {
+function useCashFlow(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
   return useQuery({
-    queryKey: [...dashboardKeys.all, "cashflow", params],
-    queryFn: () => getCashFlow(params),
+    queryKey: [...dashboardKeys.all, "cashflow", newParams],
+    queryFn: () => getCashFlow(newParams),
     placeholderData: keepPreviousData,
   });
 }

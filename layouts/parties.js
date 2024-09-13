@@ -65,11 +65,11 @@ function PartiesEmptyView() {
         them.
       </EmptyDescription>
       <EmptyFooter>
-        <AddEditPartyWithCustomField>
+        <>
           <Button size="2" iconStart={PlusIcon}>
             Add New Party
           </Button>
-        </AddEditPartyWithCustomField>
+        </>
 
         {!isPersonalFinance && (
           <ButtonLink
