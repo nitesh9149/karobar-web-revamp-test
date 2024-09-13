@@ -33,19 +33,21 @@ function CashFlowSection() {
   const [duration, setDuration] = useState(DURATION.daily);
   const { data, isPlaceholderData } = useCashFlow({ duration });
 
-  const transformedChartData = data?.labels_list?.map((label, index) => {
-    let displayLabel = label;
+  const transformedChartData = data?.labels_list
+    ?.map((label, index) => {
+      let displayLabel = label;
 
-    if (duration === DURATION.monthly && !isPlaceholderData) {
-      displayLabel = label.slice(0, 3);
-    }
+      if (duration === DURATION.monthly && !isPlaceholderData) {
+        displayLabel = label.slice(0, 3);
+      }
 
-    return {
-      label: displayLabel,
-      moneyIn: data?.money_in_list[index],
-      moneyOut: data?.money_out_list[index],
-    };
-  });
+      return {
+        label: displayLabel,
+        moneyIn: data?.money_in_list[index],
+        moneyOut: data?.money_out_list[index],
+      };
+    })
+    ?.reverse();
 
   const totalMoneyIn = data?.total_money_in ?? 0;
   const totalMoneyOut = data?.total_money_out ?? 0;
