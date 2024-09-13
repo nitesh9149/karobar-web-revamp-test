@@ -199,8 +199,6 @@ function ShareTransactionLinkDialog({
   const [copied, setCopied] = useState(false);
   const [shareCode, setShareCode] = useState(partyShareCode);
 
-  console.log({ isLinkSharingEnabled });
-
   const updatePartyMutation = useCreateOrUpdateParty({
     editMode: true,
     onSuccess() {
@@ -252,7 +250,7 @@ function ShareTransactionLinkDialog({
     }
   }
 
-  const shareableLink = `https://karobar.link/${shareCode}`;
+  const shareableLink = `${process.env.NEXT_PUBLIC_KAROBAR_LINK_URL}/${shareCode}`;
 
   return (
     <DialogContentBasic
