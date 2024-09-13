@@ -88,16 +88,13 @@ const InvoiceTableRow = ({
     if (!isAmountFocused && quantity) {
       const normalAmount = quantity * rate;
 
-      const refinedDiscountAmount =
-        discountPercent === 100 ? normalAmount : getDiscountAmount;
-
       const discountAmount = isDiscountAmountFocused
-        ? refinedDiscountAmount
+        ? getDiscountAmount
         : (normalAmount * Number(discountPercent)) / 100;
 
       if (!isDiscountAmountFocused) {
         const calculatedDiscountAmount =
-          Number(discountPercent) > 100
+          Number(discountPercent) >= 100
             ? 0
             : (Number(discountPercent) / 100) * normalAmount;
         setValue(
@@ -398,7 +395,7 @@ const InvoiceTableRow = ({
                       const discountPercent = Number(
                         ((Number(value) * 100) / totalAmount).toFixed(2)
                       );
-                      if (discountPercent > 100) {
+                      if (discountPercent >= 100) {
                         form.setValue(
                           `invoiceItems.${index}.discountPercent`,
                           100

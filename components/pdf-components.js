@@ -29,6 +29,10 @@ Font.register({
       src: "/fonts/geist/Geist-700.ttf",
       fontWeight: 700,
     },
+    {
+      src: "/fonts/geist/inter-italic.ttf",
+      fontStyle: "italic",
+    },
   ],
 });
 
