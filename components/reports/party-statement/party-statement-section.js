@@ -77,11 +77,16 @@ const PARTY_STATEMENT_COLUMN_MAP = [
 ];
 
 const PartyStatementReportSection = () => {
+  const router = useRouter();
+  const initialId = router?.query?.partyId;
+  const initialName = router?.query?.partyName;
   const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
-  const [party, setParty] = useState("");
+  const [party, setParty] = useState(
+    initialId && initialName ? { idx: initialId, name: initialName } : ""
+  );
   const filterObj = {
     page_size: 10,
     type: type === "all" ? null : type,
@@ -146,7 +151,11 @@ const PartyStatementReportSection = () => {
           pdfComponent={PartyStatementPdf}
         />
         <div className="flex items-start justify-start flex-wrap gap-3">
-          <ReportsPartyCombobox value={party} onChange={setParty} />
+          <ReportsPartyCombobox
+            autoFocus={!party?.idx}
+            value={party}
+            onChange={setParty}
+          />
           <Select value={type} onValueChange={setType}>
             <SelectTrigger intent="outline">
               <SelectValue />
@@ -302,10 +311,6 @@ const itemActivityFilterOptions = [
   {
     label: "Purchase Return",
     value: "purchase-return",
-  },
-  {
-    label: "Quotation",
-    value: "quotation",
   },
 ];
 

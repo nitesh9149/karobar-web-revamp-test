@@ -186,6 +186,7 @@ const TransactionRow = ({ transaction, item }) => {
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
+  const [hideSalesModal, setHideSalesModal] = useState(false);
 
   const onDeleteSuccess = () => {
     setAddStockDialogOpen(false);
@@ -243,17 +244,21 @@ const TransactionRow = ({ transaction, item }) => {
           <p
             className={cn(
               "capitalize text-14 font-medium",
-              transaction?.type === "reduce" ||
-                transaction?.type === "sale" ||
-                transaction?.type === "purchase-return"
+              transaction?.type === "estimate"
+                ? "text-default"
+                : transaction?.type === "reduce" ||
+                  transaction?.type === "sale" ||
+                  transaction?.type === "purchase-return"
                 ? "text-secondary-hover"
                 : "text-primary-hover"
             )}
           >
             <span>
-              {transaction?.type === "reduce" ||
-              transaction?.type === "sale" ||
-              transaction?.type === "purchase-return"
+              {transaction?.type === "estimate"
+                ? null
+                : transaction?.type === "reduce" ||
+                  transaction?.type === "sale" ||
+                  transaction?.type === "purchase-return"
                 ? "-"
                 : "+"}{" "}
             </span>
@@ -306,7 +311,7 @@ const TransactionRow = ({ transaction, item }) => {
       </Dialog>
       <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
         <DialogContentBordered
-          hidden={deleteConfirmationDialogOpen}
+          hidden={deleteConfirmationDialogOpen || hideSalesModal}
           className="max-w-[1100px] bg-background"
           title={
             INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
@@ -320,7 +325,7 @@ const TransactionRow = ({ transaction, item }) => {
             openDeleteModal={deleteConfirmationDialogOpen}
             setOpenDeleteModal={setDeleteConfirmationDialogOpen}
             afterSuccess={() => {
-              setSalesOpen(true);
+              setHideSalesModal(true);
             }}
           />
         </DialogContentBordered>

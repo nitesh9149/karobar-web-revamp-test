@@ -338,7 +338,7 @@ const partyPaymentTypes = [
     value: ALL_PAYMENT,
   },
   {
-    label: "To Recieve",
+    label: "To Receive",
     value: "receivable",
   },
   {

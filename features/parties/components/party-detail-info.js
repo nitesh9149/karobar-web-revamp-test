@@ -23,7 +23,7 @@ import { ImagePreview } from "@/components/image-preview";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "Payable",
-  [PARTY_STATUS.recieve]: "Recievable",
+  [PARTY_STATUS.receive]: "Receivable",
   [PARTY_STATUS.settled]: "Settled",
 };
 
@@ -75,6 +75,7 @@ function PartyDetailInfo() {
               <BodyMd className="text-right text-default-secondary">
                 {balanceLabel}
               </BodyMd>
+
               <HeadingLg as="h4" className={balanceClassName}>
                 {currencyFormatter(Math.abs(partyDetail.balance))}
               </HeadingLg>
@@ -83,7 +84,7 @@ function PartyDetailInfo() {
 
           <div className="mt-4 flex gap-2.5">
             <ManagePartyDropdownMenu canDelete={partyDetail?.can_delete} />
-            <Tooltip>
+            {/* <Tooltip>
               <TooltipTrigger asChild>
                 <Button iconStart={GiftIcon} intent="outline" size="2">
                   <span className="max-w-[200px] truncate">
@@ -96,16 +97,21 @@ function PartyDetailInfo() {
                 className="max-w-[250px]"
                 title={partyDetail.name}
               />
-            </Tooltip>
+            </Tooltip> */}
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton intent="neutralOutline">
-                  <PdfIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title="Party Report" />
-            </Tooltip>
+            {!isLoading && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    intent="neutralOutline"
+                    href={`/reports/party-statement?partyId=${partyId}&partyName=${partyDetail?.name}`}
+                  >
+                    <PdfIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Party Report" />
+              </Tooltip>
+            )}
 
             <SendReminderDropdown
               isLinkSharingEnabled={partyDetail.share_link}

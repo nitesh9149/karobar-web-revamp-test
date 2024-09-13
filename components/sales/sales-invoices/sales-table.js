@@ -22,6 +22,7 @@ import {
   BodyMd,
   BodyXs,
   HeadingLg,
+  HeadingMd,
   HeadingSm,
 } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
@@ -32,7 +33,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { SalesTableActions } from "./sales-table-actions";
-import { capitalize, cn, getDueDuration, getInvoiceStatus } from "@/utils";
+import { capitalize, cn, getDueDuration, getTransactionStatus } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
@@ -57,7 +58,10 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { BlobProvider, PDFDownloadLink } from "@react-pdf/renderer";
 import { BridgeContextProvider } from "@/context/bridge-context";
-import { StandardPreviewInvoicePdf } from "../preview-invoice-sales-purchase-pdf";
+import {
+  CompactPreviewInvoicePdf,
+  StandardPreviewInvoicePdf,
+} from "../preview-invoice-sales-purchase-pdf";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -85,6 +89,10 @@ import {
   useDeleteQuotation,
   useDeleteSales,
 } from "@/query-mutations/sales";
+import { BALANCE_CLASSNAME_MAPPINGS } from "@/features/parties/constants";
+import { getPartyStatus } from "@/features/parties/utils";
+import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
+import { useRouter } from "next/router";
 
 function SalesTable({
   type,
@@ -194,7 +202,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
             />
           </div>
         </TableCell>
-        <TableCell>
+        <TableCell className="max-w-[15rem]">
           {party_details?.name
             ? party_details?.name
             : INVOICE_TYPE_TITLE_CASH[type]}
@@ -206,14 +214,14 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           <TableCell>
             <Badge
               intent={
-                getInvoiceStatus(total_amount, used_amount) === "PAID"
+                getTransactionStatus(total_amount, used_amount) === "PAID"
                   ? "primarySoft"
-                  : getInvoiceStatus(total_amount, used_amount) === "UNPAID"
+                  : getTransactionStatus(total_amount, used_amount) === "UNPAID"
                   ? "errorSoft"
                   : "cyanSoft"
               }
             >
-              {getInvoiceStatus(total_amount, used_amount)}
+              {getTransactionStatus(total_amount, used_amount)}
             </Badge>
           </TableCell>
         )}
@@ -300,6 +308,7 @@ const SalesDialogContent = ({
   type,
   openDeleteModal,
   setOpenDeleteModal,
+  partyId = null,
   afterSuccess,
 }) => {
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
@@ -310,6 +319,7 @@ const SalesDialogContent = ({
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
   const targetRef = useRef(null);
+  const router = useRouter();
 
   const { business, invoiceSettings } = useBusinessStore(
     useShallow((state) => ({
@@ -326,23 +336,33 @@ const SalesDialogContent = ({
   );
 
   const subtotal = Number(invoiceDetails?.billing_total);
+
   const discountAmount = Number(invoiceDetails?.details.discount_amount);
+
   const discountPercent = Number(invoiceDetails?.details.discount_amount)
     ? (Number(invoiceDetails?.details.discount_amount) / subtotal) * 100
     : "";
+
   const discountedAmount = subtotal - discountAmount;
+
   const taxAmount =
     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
+
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
     0
   );
   const roundOff = Number(invoiceDetails?.details.round_off);
-  const totalAmount =
-    subtotal - discountAmount + taxAmount + totalCharges + roundOff;
+
+  const totalAmount = subtotal
+    ? subtotal - discountAmount + taxAmount + totalCharges + roundOff
+    : Number(invoiceDetails?.total_amount);
+
   const receivedAmount = Number(invoiceDetails?.used_amount);
-  const amountDue = totalAmount - receivedAmount;
+
+  const amountDue = Number(totalAmount.toFixed(2)) - receivedAmount;
 
   const contextValues = {
     preferences,
@@ -352,6 +372,23 @@ const SalesDialogContent = ({
     currencyPositionFormatter,
     numberToWordFormatter,
   };
+
+  const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
+
+  const previewInvoiceStyle =
+    defaultInvoiceStyle.style === "compact" ? (
+      <CompactPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+      />
+    ) : (
+      <StandardPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+      />
+    );
 
   const handlePrint = (url) => {
     const iframe = targetRef.current;
@@ -365,6 +402,9 @@ const SalesDialogContent = ({
   const showDiscountColumn = invoiceDetails?.items.some(
     (item) => Number(item.discount_amount) > 0
   );
+  const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
+  const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
+  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   return (
     <>
       {isLoading ? (
@@ -405,16 +445,18 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {invoiceDetails?.party_details.balance && (
+                    {Math.abs(invoiceDetails?.party_details.balance) > 0 && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
                           Balance:
                         </BodyMd>
-                        <BodyMd className="font-medium">
+                        <BodyMd className={cn("font-medium", balanceClassName)}>
                           {currencyFormatter(
                             Math.abs(invoiceDetails?.party_details.balance)
                           )}
+                          &nbsp;
                         </BodyMd>
+                        {`(${balanceLabel})`}
                       </li>
                     )}
                   </ul>
@@ -436,8 +478,8 @@ const SalesDialogContent = ({
                       </BodyMd>
                     </li>
                     {invoiceDetails.from_account_name && (
-                      <li className="flex">
-                        <BodyMd className="text-default-secondary w-[123px]">
+                      <li className="flex max-w-[25rem]">
+                        <BodyMd className="text-default-secondary w-[123px] flex-shrink-0">
                           Payment Mode:
                         </BodyMd>
                         <BodyMd className="font-medium">
@@ -448,7 +490,7 @@ const SalesDialogContent = ({
                     {invoiceDetails.due_date && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[123px]">
-                          Due Date:
+                          {isQuotation ? "Valid Upto" : "Due Date"}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {dateFormatter(new Date(invoiceDetails.due_date))}
@@ -501,14 +543,16 @@ const SalesDialogContent = ({
                             <TableCell className="border-r border-soft">
                               <p className="text-nowrap">
                                 {quantityFormatter(item?.quantity ?? 0)}{" "}
-                                {item?.primary_unit_title}
+                                {item?.secondary_unit
+                                  ? item?.secondary_unit_title
+                                  : item?.primary_unit_title}
                               </p>
                             </TableCell>
                             <TableCell className="border-r border-soft">
                               {currencyFormatter(item.rate)}
                             </TableCell>
                             {showDiscountColumn && (
-                              <TableCell className="border-r border-soft">
+                              <TableCell className="border-r border-soft max-w-[5rem]">
                                 {currencyFormatter(item?.discount_amount)}{" "}
                                 {"  "}
                                 <span className="text-default-secondary text-12">{`(${Number(
@@ -525,7 +569,7 @@ const SalesDialogContent = ({
                     </TableBody>
                   </Table>
                 ) : (
-                  <hr className="text-primary border-2" />
+                  <hr className="border border-border" />
                 )}
 
                 <div className="flex justify-between">
@@ -541,14 +585,14 @@ const SalesDialogContent = ({
                         <HeadingSm className="mb-1">Images</HeadingSm>
                       )}
                       <div className="flex gap-1">
-                        {invoiceDetails?.images?.map(({ idx, image }) => (
+                        {invoiceDetails?.images?.map(({ uuid, image }) => (
                           <figure
-                            key={idx}
+                            key={uuid}
                             className="relative w-16 h-16 rounded-1 overflow-hidden"
                           >
                             <a href={image} target="_blank">
                               <Image
-                                alt={`image_${idx + 1}`}
+                                alt={`image_${uuid + 1}`}
                                 fill
                                 className="object-cover"
                                 src={image}
@@ -580,10 +624,10 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {Number(invoiceDetails?.details.tax_percent) > 0 && (
+                    {invoiceDetails?.details.tax_percent !== null && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Tax({Number(invoiceDetails?.details.tax_percent)}%):
+                          Tax ({Number(invoiceDetails?.details.tax_percent)}%):
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(taxAmount)}
@@ -592,7 +636,7 @@ const SalesDialogContent = ({
                     )}
                     {additionalCharges.map((charge, i) => (
                       <li key={i} className="flex justify-between">
-                        <BodyMd className="text-default-secondary">
+                        <BodyMd className="text-default-secondary max-w-[20rem]">
                           {charge.title}
                         </BodyMd>
                         <BodyMd className="font-medium">
@@ -603,7 +647,7 @@ const SalesDialogContent = ({
                     {Math.abs(roundOff) > 0 && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Round Off:
+                          Round Off {Number(roundOff) > 0 ? "(+)" : "(-)"}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(Math.abs(roundOff))}
@@ -622,21 +666,20 @@ const SalesDialogContent = ({
                         )}
                       </BodyMd>
                     </li>
-                    {receivedAmount > 0 &&
-                      invoiceDetails.party_details?.name && (
-                        <li className="flex justify-between">
-                          <BodyMd className="text-default-secondary">
-                            {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
-                          </BodyMd>
-                          <BodyMd className="font-medium">
-                            {currencyFormatter(receivedAmount)}
-                          </BodyMd>
-                        </li>
-                      )}
+                    {!isQuotation && (
+                      <li className="flex justify-between">
+                        <BodyMd className="text-default-secondary">
+                          {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {currencyFormatter(receivedAmount)}
+                        </BodyMd>
+                      </li>
+                    )}
                     {amountDue > 0 && !isQuotation && (
-                      <li className="flex justify-between border-t-[1px] border-b-[1px] py-3 border-border border-dotted">
-                        <HeadingLg>Amount Due:</HeadingLg>
-                        <HeadingLg>{currencyFormatter(amountDue)}</HeadingLg>
+                      <li className="flex justify-between border-t-[1px] border-b-[1px] py-2 border-border border-dotted">
+                        <HeadingMd>Amount Due:</HeadingMd>
+                        <HeadingMd>{currencyFormatter(amountDue)}</HeadingMd>
                       </li>
                     )}
                   </ul>
@@ -658,7 +701,12 @@ const SalesDialogContent = ({
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  href={`${INVOICE_TYPE_LINK[type]}/${idx}`}
+                  onClick={() => {
+                    const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
+                    const routeParty = partyId ? `?partyId=${partyId}` : "";
+                    router.push(routeLink + routeParty);
+                  }}
+                  autoFocus
                   label="Edit Invoice"
                   intent="neutralOutline"
                   className="bg-transparent"
@@ -671,11 +719,7 @@ const SalesDialogContent = ({
             <BlobProvider
               document={
                 <BridgeContextProvider value={contextValues}>
-                  <StandardPreviewInvoicePdf
-                    invoiceSettings={invoiceSettings}
-                    invoiceDetails={invoiceDetails}
-                    accountDetail={accountDetail}
-                  />
+                  {previewInvoiceStyle}
                 </BridgeContextProvider>
               }
             >
@@ -701,14 +745,10 @@ const SalesDialogContent = ({
             <PDFDownloadLink
               document={
                 <BridgeContextProvider value={contextValues}>
-                  <StandardPreviewInvoicePdf
-                    invoiceSettings={invoiceSettings}
-                    invoiceDetails={invoiceDetails}
-                    accountDetail={accountDetail}
-                  />
+                  {previewInvoiceStyle}
                 </BridgeContextProvider>
               }
-              fileName={`${invoiceDetails?.party_details?.name} ${
+              fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
                 INVOICE_TYPE_TITLE[invoiceDetails?.type]
               }.pdf`}
             >

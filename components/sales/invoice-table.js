@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { useFieldArray } from "react-hook-form";
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { InvoiceTableRow } from "./invoice-table-row";
 
@@ -19,12 +19,14 @@ function InvoiceTable({
   inventorySettings,
   transactionSettings,
   clearAdditionalDetails,
-  transactionItems,
+  transactionDetail,
   taxRate,
   editMode,
   type,
   setIsDiscountAmountFocused,
+  charges
 }) {
+  const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const { fields, append, remove, update } = useFieldArray({
@@ -32,6 +34,8 @@ function InvoiceTable({
     control: form.control,
   });
   const invoiceItems = form.watch("invoiceItems");
+  const roundOffValue = form.watch("roundOff");
+
   const { setValue, getValues } = form;
 
   const { subtotal, totalTaxAmount, totalDiscountAmount } = form
@@ -49,8 +53,9 @@ function InvoiceTable({
         totalDiscountAmount: 0,
       }
     );
+
   useEffect(() => {
-    if (invoiceItems.length && !subtotal) {
+    if (invoiceItems.length && !subtotal && isInitialCalculation) {
       const discountPercent = getValues("discount").discountPercent;
       const taxPercent = getValues("tax").taxPercent;
       setValue("totalAmount", "");
@@ -63,7 +68,16 @@ function InvoiceTable({
         taxAmount: "",
       });
     }
-  }, [subtotal, setValue, getValues, invoiceItems]);
+    setIsInitialCalculation(true);
+  }, [
+    subtotal,
+    setValue,
+    getValues,
+    invoiceItems,
+    isInitialCalculation,
+    charges,
+    roundOffValue
+  ]);
 
   return (
     <>
@@ -74,14 +88,10 @@ function InvoiceTable({
               <TableHead className="border-r border-border">Name</TableHead>
               <TableHead className="border-r border-border">Quantity</TableHead>
               <TableHead className="border-r border-border">Rate</TableHead>
-              {inventorySettings?.itemWiseDiscount && (
-                <TableHead className="border-r border-border">
-                  Discount
-                </TableHead>
-              )}
-              {inventorySettings?.itemWiseTax && (
+              <TableHead className="border-r border-border">Discount</TableHead>
+              {/* {inventorySettings?.itemWiseTax && (
                 <TableHead className="border-r border-border">Tax</TableHead>
-              )}
+              )} */}
               <TableHead>Amount</TableHead>
             </TableRow>
           </TableHeader>
@@ -101,7 +111,7 @@ function InvoiceTable({
                 clearAdditionalDetails={clearAdditionalDetails}
                 remove={remove}
                 update={update}
-                transactionItem={transactionItems?.[index]}
+                transactionItem={transactionDetail?.items?.[index]}
                 type={type}
                 setIsTotalDiscountFocused={setIsDiscountAmountFocused}
               />
@@ -135,14 +145,12 @@ function InvoiceTable({
                     Sub Total
                   </BodySm>
                 </TableCell>
-                {inventorySettings?.itemWiseDiscount && (
-                  <TableCell className="bg-secondary py-0">
-                    <BodySm className="font-medium text-default">
-                      {totalDiscountAmount > 0 &&
-                        currencyFormatter(totalDiscountAmount)}
-                    </BodySm>
-                  </TableCell>
-                )}
+                <TableCell className="bg-secondary py-0">
+                  <BodySm className="font-medium text-default">
+                    {totalDiscountAmount > 0 &&
+                      currencyFormatter(totalDiscountAmount)}
+                  </BodySm>
+                </TableCell>
                 {/* {inventorySettings?.itemWiseTax && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">

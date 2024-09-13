@@ -29,6 +29,10 @@ Font.register({
       src: "/fonts/geist/Geist-700.ttf",
       fontWeight: 700,
     },
+    {
+      src: "/fonts/geist/inter-italic.ttf",
+      fontStyle: "italic",
+    },
   ],
 });
 
@@ -189,7 +193,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
             />
           )}
 
-        <View style={{ ...pdfStyle.flexCol, gap: 2 * scale }}>
+        <View style={{ ...pdfStyle.flexCol, gap: 2 * scale, width: "68%" }}>
           <PDFHeadingLg>{capitalize(business?.name)}</PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
             {(showAll || invoiceSettings?.showPhoneNumberOnInvoice) &&
@@ -616,7 +620,8 @@ const PDFTableCell = ({ children, flexValue = 1, flexBasis }) => {
           fontFamily,
         }}
       >
-        {children}
+        {/* if we don't split numbers overflow the col */}
+        {typeof children === "string" ? children.split("") : children}
       </Text>
     </View>
   );

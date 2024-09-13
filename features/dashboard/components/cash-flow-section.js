@@ -1,13 +1,11 @@
 import React, { useState } from "react";
-import { useCashFlow } from "../queries-mutations";
-import { useBusinessStore } from "@/stores/business";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   DashboardCard,
   DashboardContent,
   DashboardHeader,
 } from "./dashboard-card";
-import { BodySm, HeadingMd } from "@/components/ui/typography";
+import { HeadingMd } from "@/components/ui/typography";
 import {
   Select,
   SelectContent,
@@ -15,169 +13,117 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Legend,
   ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { CalendarIcon } from "@/components/icons";
-import {
-  cn,
-  formatBackendDate,
-  formatNumberToMetricPrefix,
-  getDateRangeFromFilterKeyword,
-} from "@/utils";
-import { DATE_FILTERS } from "@/data/constants";
+import { formatNumberToMetricPrefix } from "@/utils";
+import { useCashFlow } from "../queries-mutations";
 
-// There are the fields that are not included for date range filter in cash flow section
-const EXCLUDED_FIELDS = [DATE_FILTERS.allDate, DATE_FILTERS.lastMonth];
-
-// Rather than defining a whole new object and writing all the properties
-// manually. I have chosen to derive it from the existing DATE_FILTERS
-// Right now, CASHFLOW_DATE_FILTERS is not type safe but once we introduce
-// typescript we can make this typesafe as well.
-const CASHFLOW_DATE_FILTERS = Object.entries(DATE_FILTERS).reduce(
-  (acc, [key, value]) => {
-    if (!EXCLUDED_FIELDS.includes(value)) {
-      acc[key] = value;
-    }
-    return acc;
-  },
-  {}
-);
+const DURATION = { monthly: "monthly", daily: "daily" };
 
 function CashFlowSection() {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const [durationKeyword, setDurationKeyword] = useState(
-    CASHFLOW_DATE_FILTERS.thisYear
-  );
+  const [duration, setDuration] = useState(DURATION.daily);
+  const { data, isPlaceholderData } = useCashFlow({ duration });
 
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
-  );
+  const transformedChartData = data?.labels_list?.map((label, index) => {
+    let displayLabel = label;
 
-  const dateRange = getDateRangeFromFilterKeyword(durationKeyword);
+    if (duration === DURATION.monthly && !isPlaceholderData) {
+      displayLabel = label.slice(0, 3);
+    }
 
-  const { data, isLoading } = useCashFlow({
-    params: {
-      start_date: formatBackendDate(dateRange.from),
-      end_date: formatBackendDate(dateRange.to),
-    },
+    return {
+      label: displayLabel,
+      moneyIn: data?.money_in_list[index],
+      moneyOut: data?.money_out_list[index],
+    };
   });
 
-  const isProfit = data?.pl >= 0;
-
-  const chartData = [
-    {
-      cashflow: "Income",
-      total: data?.income ?? 0,
-      fill: "var(--primary-9)",
-      additionalInfo: "Payment In + Sales + Purchase Return + Income",
-    },
-    {
-      cashflow: "Expense",
-      total: data?.expense ?? 0,
-      fill: "var(--secondary-9)",
-      additionalInfo: "Payment Out + Purchase + Sales Return + Expense",
-    },
-  ];
+  const totalMoneyIn = data?.total_money_in ?? 0;
+  const totalMoneyOut = data?.total_money_out ?? 0;
 
   return (
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>Cashflow</HeadingMd>
 
-        <Select value={durationKeyword} onValueChange={setDurationKeyword}>
+        <Select value={duration} onValueChange={setDuration}>
           <SelectTrigger intent="outline" startIcon={<CalendarIcon />}>
             <SelectValue />
           </SelectTrigger>
 
           <SelectContent>
-            {Object.values(CASHFLOW_DATE_FILTERS).map((option) => (
-              <SelectItemWithItemText key={option} value={option}>
-                {option}
+            {[
+              { label: "Daily", value: DURATION.daily },
+              { label: "Monthly", value: DURATION.monthly },
+            ].map(({ label, value }) => (
+              <SelectItemWithItemText key={value} value={value}>
+                {label}
               </SelectItemWithItemText>
             ))}
           </SelectContent>
         </Select>
       </DashboardHeader>
-      <DashboardContent className="pb-4">
-        <div className="space-y-2">
-          <BodySm as="h3">
-            {isPersonalFinance ? "Net Balance" : "Profile/Loss"}
-          </BodySm>
-          <div className="flex gap-x-2">
-            <BodySm
-              className={cn(
-                "text-20 font-semibold",
-                isProfit ? "text-default" : "text-error"
-              )}
-            >
-              {currencyPositionFormatter(data?.pl ?? 0)}
-            </BodySm>
-
-            {!isLoading && (
-              <Badge intent={isProfit ? "primarySoft" : "secondarySoft"}>
-                {isProfit
-                  ? isPersonalFinance
-                    ? "Saved"
-                    : "Profit"
-                  : isPersonalFinance
-                  ? "Overspend"
-                  : "Loss"}{" "}
-              </Badge>
-            )}
-          </div>
-        </div>
-        <div className="pt-8 h-[250px]">
-          <ResponsiveContainer>
-            <BarChart layout="vertical" data={chartData}>
+      <DashboardContent
+        style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
+        className="pb-4"
+      >
+        <div className="pt-8 h-[350px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={transformedChartData}>
               <CartesianGrid
-                stroke="var(--neutral-alpha-5)"
+                vertical={false}
                 strokeDasharray="5 5"
-                horizontal={false}
+                stroke="var(--neutral-alpha-5)"
               />
               <XAxis
-                type="number"
-                stroke="var(--neutral-10)"
-                className="text-12"
-                tickLine={false}
+                dataKey="label"
                 axisLine={false}
-                dataKey="total"
-                tickCount={12}
-                domain={[0, (dataMax) => dataMax * 1.1]}
-                tickFormatter={formatNumberToMetricPrefix}
-              />
-
-              <YAxis
-                dataKey="cashflow"
-                type="category"
-                stroke="var(--neutral-10)"
+                tickLine={false}
                 className="text-14"
-                tickLine={false}
+                stroke="var(--neutral-10)"
+              />
+              <Tooltip cursor={false} content={<CustomCashFlowTooltip />} />
+              <YAxis
                 axisLine={false}
+                tickLine={false}
+                className="text-14"
+                stroke="var(--neutral-10)"
+                tickFormatter={formatNumberToMetricPrefix}
               />
 
               <Legend
                 content={
                   <CustomCashFlowLegend
-                    isPersonalFinance={isPersonalFinance}
-                    data={chartData}
+                    totalMoneyIn={totalMoneyIn}
+                    totalMoneyOut={totalMoneyOut}
                   />
                 }
               />
-
-              <Bar barSize={32} radius={4} layout="vertical" dataKey="total" />
+              <Bar
+                name="Total Money In"
+                radius={2}
+                barSize={8}
+                dataKey="moneyIn"
+                fill="#0FCA7A"
+                activeBar={false}
+              />
+              <Bar
+                name="Total Money Out"
+                radius={2}
+                barSize={8}
+                activeBar={false}
+                dataKey="moneyOut"
+                fill="#F75D5F"
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -186,49 +132,61 @@ function CashFlowSection() {
   );
 }
 
-function CustomCashFlowLegend({ isPersonalFinance, data }) {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+const CustomCashFlowTooltip = ({ payload, active, label }) => {
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-background rounded-4 shadow-3">
+        <div className="px-4 border-b border-soft pt-4 pb-3">{label}</div>
+        <div className="space-y-3 pt-3 px-4 pb-4">
+          {payload.map(({ name, dataKey, color, payload }) => (
+            <div key={dataKey} className="flex items-center gap-x-1">
+              <div className="flex items-center gap-x-2">
+                <span
+                  style={{ background: color }}
+                  className="w-3 h-3 rounded-2 "
+                />
+                <span className="text-default-secondary text-14 font-normal leading-5">
+                  {dataKey === "moneyIn" ? "Money In" : "Money Out"}
+                </span>
+              </div>
+              <p className="text-14 font-medium leading-5 text-default">
+                {currencyFormatter(payload[dataKey])}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
+function CustomCashFlowLegend({ payload, totalMoneyIn, totalMoneyOut }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   return (
     <div className="flex pt-4">
-      {data.map((d) => (
-        <div key={d.cashflow} className="flex flex-col items-center flex-grow">
-          <div className="text-right">
-            <div className="flex items-center">
-              <span
-                style={{ backgroundColor: d.fill }}
-                className="inline-block w-2 h-2 rounded-full"
-              ></span>
-              <h3 className="ml-3 mr-1">{d.cashflow}</h3>
-              {isPersonalFinance ? null : (
-                <Tooltip>
-                  <TooltipTrigger>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="13"
-                      height="12"
-                      fill="none"
-                      viewBox="0 0 13 12"
-                      className="text-icon-icon"
-                    >
-                      <path
-                        fill="currentColor"
-                        d="M6.5 8.5c.142 0 .26-.048.356-.144A.484.484 0 007 8V6a.484.484 0 00-.144-.356A.484.484 0 006.5 5.5a.484.484 0 00-.356.144A.484.484 0 006 6v2c0 .142.048.26.144.356A.484.484 0 006.5 8.5zm0-4c.142 0 .26-.048.356-.144A.484.484 0 007 4a.484.484 0 00-.144-.356A.484.484 0 006.5 3.5a.484.484 0 00-.356.144A.484.484 0 006 4c0 .142.048.26.144.356A.484.484 0 006.5 4.5zm0 6.5a4.867 4.867 0 01-1.95-.394 5.048 5.048 0 01-1.587-1.069 5.05 5.05 0 01-1.07-1.587A4.869 4.869 0 011.5 6c0-.692.131-1.342.394-1.95a5.05 5.05 0 011.069-1.587c.45-.45.979-.807 1.587-1.07A4.869 4.869 0 016.5 1c.692 0 1.342.131 1.95.394a5.05 5.05 0 011.588 1.069c.45.45.806.979 1.068 1.587.263.608.394 1.258.394 1.95s-.131 1.342-.394 1.95a5.048 5.048 0 01-1.069 1.587c-.45.45-.979.807-1.587 1.07A4.867 4.867 0 016.5 11zm0-1c1.117 0 2.063-.387 2.838-1.162C10.113 8.063 10.5 7.117 10.5 6s-.387-2.063-1.162-2.837C8.563 2.388 7.617 2 6.5 2s-2.063.388-2.837 1.163C2.888 3.938 2.5 4.883 2.5 6c0 1.117.388 2.063 1.163 2.838C4.438 9.613 5.383 10 6.5 10z"
-                      ></path>
-                    </svg>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    className="max-w-[160px]"
-                    title={d.cashflow}
-                    shortCut={d.additionalInfo}
-                  />
-                </Tooltip>
-              )}
-            </div>
-            <p style={{ color: d.fill }}>
-              {currencyPositionFormatter(d.total)}
-            </p>
+      {payload.map(({ dataKey, color, value }) => (
+        <div
+          key={dataKey}
+          className="flex-grow flex flex-col items-center gap-y-1"
+        >
+          <div className="flex gap-1.5 items-center ">
+            <span
+              style={{ backgroundColor: color }}
+              className="inline-block w-2 h-2 rounded-full"
+            ></span>
+            <span className="text-14 font-normal leading-5 text-default-secondary">
+              {value}
+            </span>
           </div>
+          <p style={{ color }} className="text-16 font-medium">
+            {currencyFormatter(
+              dataKey === "moneyIn" ? totalMoneyIn : totalMoneyOut
+            )}
+          </p>
         </div>
       ))}
     </div>

@@ -70,6 +70,7 @@ const partySchema = z
   .passthrough();
 
 const AddEditPartyForm = ({
+  saveAndAddNew = true,
   editMode,
   customFieldDialogOpen,
   setCustomFieldDialogOpen,
@@ -194,7 +195,7 @@ const AddEditPartyForm = ({
     const debitOrCredit =
       paymentType === PARTY_OPENING_BALANCE_TYPE.toGive
         ? "-"
-        : paymentType === PARTY_OPENING_BALANCE_TYPE.toRecieve
+        : paymentType === PARTY_OPENING_BALANCE_TYPE.toReceive
         ? "+"
         : null;
 
@@ -350,7 +351,7 @@ const AddEditPartyForm = ({
                           value={field.value}
                           onValueChange={(value) => {
                             const partyTypeMappingsToPaymentType = {
-                              [CUSTOMER]: PARTY_OPENING_BALANCE_TYPE.toRecieve,
+                              [CUSTOMER]: PARTY_OPENING_BALANCE_TYPE.toReceive,
                               [SUPPLIER]: PARTY_OPENING_BALANCE_TYPE.toGive,
                             };
 
@@ -610,19 +611,21 @@ const AddEditPartyForm = ({
               >
                 Save Party
               </ButtonWithLoader>
-              <ButtonWithLoader
-                type="submit"
-                intent="outline"
-                className="-order-1"
-                onClick={() => {
-                  setSaveAndAddNewMode(true);
-                }}
-                disabledAndLoading={
-                  saveAndAddNewMode && createOrUpdateMutation.isPending
-                }
-              >
-                Save & New
-              </ButtonWithLoader>
+              {saveAndAddNew && (
+                <ButtonWithLoader
+                  type="submit"
+                  intent="outline"
+                  className="-order-1"
+                  onClick={() => {
+                    setSaveAndAddNewMode(true);
+                  }}
+                  disabledAndLoading={
+                    saveAndAddNewMode && createOrUpdateMutation.isPending
+                  }
+                >
+                  Save & New
+                </ButtonWithLoader>
+              )}
             </Fragment>
           )}
         </DialogFooterBordered>

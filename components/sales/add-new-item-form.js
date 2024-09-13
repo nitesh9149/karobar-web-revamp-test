@@ -184,7 +184,8 @@ const AddnewItemForm = ({
                     <FormControl>
                       <Input
                         intent="transparent"
-                        placeholder="eg Noodles"
+                        placeholder="Enter item name"
+                        autoComplete="off"
                         {...field}
                       />
                     </FormControl>
@@ -234,6 +235,12 @@ const AddnewItemForm = ({
                           }
                           size="2"
                           value="service"
+                          onClick={() => {
+                            form.setValue("openingStock", "");
+                            form.setValue("purchasePrice", {
+                              price: "",
+                            });
+                          }}
                         >
                           Service
                         </ButtonRadioItem>

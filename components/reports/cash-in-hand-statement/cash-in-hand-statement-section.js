@@ -228,7 +228,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   );
 };
 
-const transactionTypes = [
+export const transactionTypes = [
   {
     label: "All Transactions",
     value: "all",
@@ -250,6 +250,14 @@ const transactionTypes = [
     value: "payment-out",
   },
   {
+    label: "Income",
+    value: "income",
+  },
+  {
+    label: "Expense",
+    value: "expense",
+  },
+  {
     label: "Sales Return",
     value: "sale-return",
   },
@@ -261,6 +269,9 @@ const transactionTypes = [
     label: "Quotation",
     value: "quotation",
   },
+  { label: "Add Money", value: "add-money" },
+  { label: "Reduce Money", value: "reduce-money" },
+  { label: "Transfer Balance", value: "transfer-balance" },
 ];
 
 export { CashInHandReportSection };

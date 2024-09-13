@@ -19,7 +19,7 @@ import {
 import { useBridgeContext } from "@/context/bridge-context";
 import {
   getNameFromTransactionType,
-  TRANSACTION_PARTY_NAME_MAP,
+  TRANSACTION_TYPES,
 } from "./all-transactions-report-section";
 
 export const AllTransactionsPdf = ({ reports, pdfProps }) => {
@@ -32,7 +32,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="All Transactions Pdf"
+            title="All Transactions Report"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
@@ -86,7 +86,8 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {Number(report?.balance_amount)
+                    {Number(report?.balance_amount) &&
+                    TRANSACTION_TYPES?.includes(report?.type)
                       ? currencyPositionFormatter(report.balance_amount)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>

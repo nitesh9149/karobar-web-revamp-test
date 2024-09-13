@@ -5,10 +5,6 @@ import { Switch } from "../../ui/switch";
 import { IconButton } from "@/components/ui/icon-button";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
-  ButtonRadioGroup,
-  ButtonRadioItem,
-} from "@/components/ui/button-radio-group";
-import {
   TermsAndConditionsDialogContent,
   TermsAndConditionsForm,
 } from "./terms-and-condition-form";
@@ -19,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn, snakeToCamelCase } from "@/utils";
+import { cn } from "@/utils";
 import {
   UploadSignatureDialogContent,
   UploadSignatureForm,
@@ -29,6 +25,8 @@ import { useUpdateInvoiceSettings } from "@/query-mutations/invoice-settings";
 import { debounce } from "lodash";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
+import { ThermalPrintComingSoonDialog } from "./coming-soon-dialog";
+import { Button } from "@/components/ui/button";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
@@ -48,39 +46,17 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         title="Select Default Print Type"
         description="You can select printing type as your preferences."
       >
-        <ButtonRadioGroup
-          defaultValue={invoiceSettings?.defaultPrintType || "regular"}
-          onValueChange={debounce((value) => {
-            mutate({ meta: { default_print_type: value } });
-            updateInvoiceSettings({ defaultPrintType: value });
-          }, 300)}
-        >
-          <ButtonRadioItem
-            value="regular"
-            intent={
-              invoiceSettings?.defaultPrintType === "regular" ||
-              invoiceSettings?.defaultPrintType == ""
-                ? "primaryAccentBordered"
-                : "neutralAccent"
-            }
-            size="2"
-          >
+        <div className="flex gap-2">
+          <Button intent="primaryAccentBordered" size="2">
             <PrinterIcon />
             Regular
-          </ButtonRadioItem>
-          <ButtonRadioItem
-            value="thermal"
-            intent={
-              invoiceSettings?.defaultPrintType === "thermal"
-                ? "primaryAccentBordered"
-                : "neutralAccent"
-            }
-            size="2"
-          >
-            <ThermalIcon />
-            Thermal
-          </ButtonRadioItem>
-        </ButtonRadioGroup>
+          </Button>
+          <ThermalPrintComingSoonDialog>
+            <Button intent="neutralAccent" size="2">
+              Thermal
+            </Button>
+          </ThermalPrintComingSoonDialog>
+        </div>
       </SettingsCardWrapper>
       {/* invoices section */}
       <InvoiceSettingsSectionWrapper
@@ -204,7 +180,13 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         {customizationOptions.map(({ title, value, mutateValue }) => (
           <div
             key={value}
-            className="w-full px-4 py-5 flex justify-between items-center"
+            className={cn(
+              value === "defaultAccount"
+                ? !invoiceSettings?.showBankAccountOnInvoice
+                  ? "hidden"
+                  : "w-full px-4 py-5 flex justify-between items-center"
+                : "w-full px-4 py-5 flex justify-between items-center"
+            )}
           >
             {value === "defaultAccount" ? (
               <>

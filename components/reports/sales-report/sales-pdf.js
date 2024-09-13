@@ -40,24 +40,24 @@ export const SalesPdf = ({ reports, pdfProps }) => {
             {pdfProps?.type === "sale" ||
             pdfProps?.type === "purchase-return" ? (
               <ReportPDFLabelValueDisplay
-                width="70"
+                width="80"
                 label="Received"
                 value={currencyPositionFormatter(pdfProps?.received ?? 0)}
               />
             ) : (
               <ReportPDFLabelValueDisplay
-                width="70"
+                width="80"
                 label="Paid"
                 value={currencyPositionFormatter(pdfProps?.paid ?? 0)}
               />
             )}
             <ReportPDFLabelValueDisplay
-              width="70"
+              width="80"
               label="Unpaid"
               value={currencyPositionFormatter(pdfProps?.unpaid ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              width="70"
+              width="80"
               label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
               color="dark"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
@@ -73,9 +73,9 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>
                 {getTransactionTypeInvoiceHeader(pdfProps?.type)}
               </PDFTableHead>
-              <PDFTableHead flexBasis="20%">Party Name</PDFTableHead>
+              <PDFTableHead flexBasis="12%">Party Name</PDFTableHead>
               <PDFTableHead flexBasis="7%">Date</PDFTableHead>
-              <PDFTableHead>Total</PDFTableHead>
+              <PDFTableHead>Total Amount</PDFTableHead>
               <PDFTableHead>
                 {pdfProps?.type === "sale" ||
                 pdfProps?.type === "purchase-return"
@@ -84,9 +84,10 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               </PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
+            {/* index is used as key because data is being duplicated when sorting when idx is used as key */}
             {reports?.length > 0 &&
-              reports.map((report) => (
-                <PDFTableRow key={report.idx}>
+              reports.map((report, i) => (
+                <PDFTableRow key={i}>
                   <PDFTableCell>
                     {report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>

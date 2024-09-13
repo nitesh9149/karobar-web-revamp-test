@@ -40,6 +40,13 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../transaction-row-wrapper";
 
+export const TRANSACTION_TYPES = [
+  "sale",
+  "sale-return",
+  "purchase",
+  "purchase-return",
+];
+
 export function getNameFromTransactionType({
   type,
   from_account_name,
@@ -60,12 +67,7 @@ export function getNameFromTransactionType({
     from_account_name
   ) {
     return from_account_name;
-  } else if (
-    type === "sale" ||
-    type === "sale-return" ||
-    type === "purchase" ||
-    type === "purchase-return"
-  ) {
+  } else if (TRANSACTION_TYPES?.includes(type)) {
     if (party_name || party_details?.name) {
       return party_name || party_details.name;
     } else {
@@ -93,7 +95,8 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Total Amount",
-    accessor: (value) => value?.total_amount,
+    accessor: (value) =>
+      TRANSACTION_TYPES?.includes(value?.type) && value?.total_amount,
     type: "amount",
   },
   {
@@ -133,7 +136,7 @@ const AllTransactionsReportSection = () => {
 
   const debouncedSearch = useDebounce(search);
   const filterObj = {
-    type: type === "all" ? null : type,
+    type: type === "all" ? "" : type,
     search: debouncedSearch,
     page_size: 10,
     exclude_party_opening_balance: true,
@@ -290,7 +293,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {Number(transaction?.balance_amount)
+        {Number(transaction?.balance_amount) &&
+        TRANSACTION_TYPES?.includes(transaction?.type)
           ? currencyFormatter(transaction.balance_amount)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
