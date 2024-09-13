@@ -7,22 +7,22 @@ const onboardings = [
   {
     title: "Manage Business From All Device",
     description:
-      "With Karobar App you can manage all your business customers and supplier wherever you are without worrying about an internet.",
+      "Manage your business accounting & inventory easily from your laptop & mobile.",
   },
   {
     title: "Insightful Business Reports",
     description:
-      "With Karobar App you can manage all your business customers and supplier wherever you are without worrying about an internet.",
+      "Know how your business is performing with various insightful reports to help you make better business decisions.",
   },
   {
     title: "Multi Businesses & Staffs",
     description:
-      "With Karobar App you can manage all your business customers and supplier wherever you are without worrying about an internet.",
+      "Create & manage multiple profiles for personal finance & businesses with multi-staff roles.",
   },
   {
     title: "Secure & Reliable",
     description:
-      "With Karobar App you can manage all your business customers and supplier wherever you are without worrying about an internet.",
+      "Your data is synced & stored securely and you can easily recover your data if your phone is lost, changed, or formatted by logging in again with the same account.",
   },
 ];
 

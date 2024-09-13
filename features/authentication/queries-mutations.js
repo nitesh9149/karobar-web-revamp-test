@@ -5,7 +5,12 @@ import {
   AMOUNT_VISIBILITY_KEY,
   APPLOCK_STATUS,
   BUSINESS_IDX,
+  FEATURE_SETTING_KEY,
+  PREFERENCES_KEY,
+  SIDEBAR_KEY,
+  STAFF_ROLES,
   TOKEN_KEY,
+  TRANSACTION_SETTINGS_KEY,
 } from "@/data/constants";
 import Cookies from "js-cookie";
 
@@ -20,7 +25,14 @@ function useLogout() {
       Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
       Cookies.remove(APPLOCK_STATUS);
+
+      localStorage.removeItem(SIDEBAR_KEY);
+      localStorage.removeItem(PREFERENCES_KEY);
       localStorage.removeItem(AMOUNT_VISIBILITY_KEY);
+      localStorage.removeItem(FEATURE_SETTING_KEY);
+      localStorage.removeItem(TRANSACTION_SETTINGS_KEY);
+      localStorage.removeItem(STAFF_ROLES);
+      localStorage.removeItem(APPLOCK_STATUS);
       localStorage.removeItem("isMultiusersVideo");
       router.push("/login");
     },

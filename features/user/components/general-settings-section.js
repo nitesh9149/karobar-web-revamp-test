@@ -214,7 +214,7 @@ const GeneralSettingsSection = () => {
         </CardBodyWrapper>
       </CardWrapper>
       {/* CalendarCard */}
-      <CardWrapper>
+      {/*<CardWrapper>
         <CardBodyWrapper>
           <CardBody>
             <BodyMd className="font-semibold">Calendar</BodyMd>
@@ -223,7 +223,7 @@ const GeneralSettingsSection = () => {
             </BodySm>
           </CardBody>
 
-          {/* <ButtonRadioGroup
+          <ButtonRadioGroup
             aria-label="Calendar Type"
             aria-describedby="calendarType"
             value={calendarType}
@@ -245,7 +245,7 @@ const GeneralSettingsSection = () => {
                 {calendarTypes[key]}
               </ButtonRadioItem>
             ))}
-          </ButtonRadioGroup> */}
+          </ButtonRadioGroup>
         </CardBodyWrapper>
         <CardSeparator />
 
@@ -269,7 +269,7 @@ const GeneralSettingsSection = () => {
             }))}
           />
         </CardBodyWrapper>
-      </CardWrapper>
+      </CardWrapper> */}
 
       {/* Number Format Card */}
       <Card>

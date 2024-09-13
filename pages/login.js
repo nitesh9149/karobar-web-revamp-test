@@ -3,7 +3,17 @@ import { OnboardingFlow } from "@/features/authentication/components/onboarding-
 import { NextSeo } from "next-seo";
 import { RedirectLoader } from "@/components/redirect-loader";
 import Cookies from "js-cookie";
-import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
+import {
+  AMOUNT_VISIBILITY_KEY,
+  APPLOCK_STATUS,
+  BUSINESS_IDX,
+  FEATURE_SETTING_KEY,
+  PREFERENCES_KEY,
+  SIDEBAR_KEY,
+  STAFF_ROLES,
+  TOKEN_KEY,
+  TRANSACTION_SETTINGS_KEY,
+} from "@/data/constants";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function LoginPage() {
@@ -14,7 +24,16 @@ export default function LoginPage() {
     Cookies.remove(BUSINESS_IDX);
     Cookies.remove(TOKEN_KEY);
     Cookies.remove(APPLOCK_STATUS);
+
     localStorage.removeItem("isMultiusersVideo");
+    localStorage.removeItem(SIDEBAR_KEY);
+    localStorage.removeItem(PREFERENCES_KEY);
+    localStorage.removeItem(AMOUNT_VISIBILITY_KEY);
+    localStorage.removeItem(FEATURE_SETTING_KEY);
+    localStorage.removeItem(TRANSACTION_SETTINGS_KEY);
+    localStorage.removeItem(STAFF_ROLES);
+    localStorage.removeItem(APPLOCK_STATUS);
+
     queryClient.clear();
     setIsMounted(true);
   }, [queryClient]);
