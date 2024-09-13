@@ -8,6 +8,7 @@ import { AddEditPartyForm } from "./add-update-party-form";
 
 function AddEditPartyWithCustomField({
   editMode = false,
+  saveAndAddNew,
   open,
   onOpenChange,
   children,
@@ -35,6 +36,7 @@ function AddEditPartyWithCustomField({
         hidden={customFieldDialogOpen}
       >
         <AddEditPartyForm
+          saveAndAddNew={false}
           editMode={editMode}
           customFieldDialogOpen={customFieldDialogOpen}
           setCustomFieldDialogOpen={setCustomFieldDialogOpen}
