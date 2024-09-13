@@ -200,6 +200,7 @@ function PartiesRelatedTransactions() {
                     isFetching={isFetching}
                     key={transaction.idx}
                     transaction={transaction}
+                    partyId={partyId}
                   />
                 ))
               )}
@@ -212,7 +213,7 @@ function PartiesRelatedTransactions() {
   );
 }
 
-function PartyTransactionRow({ isFetching, transaction }) {
+function PartyTransactionRow({ isFetching, transaction, partyId }) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -359,6 +360,7 @@ function PartyTransactionRow({ isFetching, transaction }) {
             <SalesDialogContent
               idx={transaction.idx}
               type={transaction.type}
+              partyId={partyId}
               openDeleteModal={deleteConfirmationDialogOpen}
               setOpenDeleteModal={setDeleteConfirmationDialogOpen}
               afterSuccess={() => {

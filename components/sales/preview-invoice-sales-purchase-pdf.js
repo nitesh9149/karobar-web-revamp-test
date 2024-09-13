@@ -655,14 +655,16 @@ const BillingDetailSection = ({ invoiceDetails }) => {
           )}
         </PDFBodyNormal>
       </View>
-      <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
-        <PDFBodySm style={{ width: "90px" }}>
-          {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
-        </PDFBodySm>
-        <PDFBodyNormal>
-          {currencyPositionFormatter(receivedAmount)}
-        </PDFBodyNormal>
-      </View>
+      {!isQuotation && (
+        <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+          <PDFBodySm style={{ width: "90px" }}>
+            {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+          </PDFBodySm>
+          <PDFBodyNormal>
+            {currencyPositionFormatter(receivedAmount)}
+          </PDFBodyNormal>
+        </View>
+      )}
       {amountDue > 0 && !isQuotation && (
         <View style={amountDueStyle}>
           <PDFHeadingXL style={{ width: "90px" }}>Amount Due:</PDFHeadingXL>
@@ -770,14 +772,16 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
           )}
         </PDFBodyNormalCompact>
       </View>
-      <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
-        <PDFBodySmCompact style={{ width: "90px" }}>
-          {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
-        </PDFBodySmCompact>
-        <PDFBodyNormalCompact>
-          {currencyPositionFormatter(receivedAmount)}
-        </PDFBodyNormalCompact>
-      </View>
+      {!isQuotation && (
+        <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+          <PDFBodySmCompact style={{ width: "90px" }}>
+            {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+          </PDFBodySmCompact>
+          <PDFBodyNormalCompact>
+            {currencyPositionFormatter(receivedAmount)}
+          </PDFBodyNormalCompact>
+        </View>
+      )}
       {amountDue > 0 && !isQuotation && (
         <View style={amountDueStyle}>
           <PDFBodyMd style={{ width: "90px" }}>Amount Due:</PDFBodyMd>
@@ -866,6 +870,20 @@ const StandardPreviewInvoicePdf = ({
               accountDetail={accountDetail}
               invoiceSettings={invoiceSettings}
             />
+            {invoiceDetails?.type === "sale" &&
+              invoiceDetails?.details.tax_percent !== null && (
+                <Text
+                  style={{
+                    ...pdfStyle.bodySm,
+                    color: "#211f26",
+                    fontSize: 7 * scale,
+                    fontFamily: "Geist",
+                    fontStyle: "italic",
+                  }}
+                >
+                  *Proforma Invoice
+                </Text>
+              )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSection invoiceDetails={invoiceDetails} />
@@ -917,6 +935,20 @@ const CompactPreviewInvoicePdf = ({
               accountDetail={accountDetail}
               invoiceSettings={invoiceSettings}
             />
+            {invoiceDetails?.type === "sale" &&
+              invoiceDetails?.details.tax_percent !== null && (
+                <Text
+                  style={{
+                    ...pdfStyle.bodySm,
+                    color: "#211f26",
+                    fontSize: 7 * scale,
+                    fontFamily: "Geist",
+                    fontStyle: "italic",
+                  }}
+                >
+                  *Proforma Invoice
+                </Text>
+              )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />

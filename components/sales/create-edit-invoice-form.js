@@ -88,7 +88,6 @@ function CreateEditInvoiceForm({
   showTaxSection = false,
   showRoundoffSection = false,
   isConvertToSale = false,
-  isPartyRoute = false,
 }) {
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [generateInvoice, setGenerateInvoice] = useState(false);
@@ -296,15 +295,13 @@ function CreateEditInvoiceForm({
 
   useEffect(() => {
     if (subtotal) {
-      const refinedDiscountAmount =
-        discountPercent === 100 ? subtotal : getDiscountAmount;
       const discountAmount = isDiscountAmountFocused
-        ? refinedDiscountAmount
+        ? getDiscountAmount
         : subtotal * (Number(discountPercent) / 100);
 
       if (!isDiscountAmountFocused) {
         const discountAmountFromPercent =
-          Number(discountPercent) > 100
+          Number(discountPercent) >= 100
             ? 0
             : subtotal * (Number(discountPercent) / 100);
         setValue("discount", {
@@ -431,7 +428,7 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          if (isPartyRoute) {
+          if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
@@ -482,7 +479,7 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          if (isPartyRoute) {
+          if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
@@ -533,7 +530,7 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
         } else {
-          if (isPartyRoute) {
+          if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
@@ -968,7 +965,7 @@ function CreateEditInvoiceForm({
                                             )
                                           )
                                         : "";
-                                      if (discountPercentValue > 100) {
+                                      if (discountPercentValue >= 100) {
                                         discountPercentValue = 100;
                                         value = subtotal;
                                       }
@@ -1153,7 +1150,7 @@ function CreateEditInvoiceForm({
                         render={({ field }) => {
                           function calculatedTotal() {
                             const discountAmount =
-                              Number(discountPercent) > 100
+                              Number(discountPercent) >= 100
                                 ? 0
                                 : subtotal * (Number(discountPercent) / 100);
                             const discountedAmount = subtotal - discountAmount;
