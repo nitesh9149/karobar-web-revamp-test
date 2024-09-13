@@ -23,6 +23,7 @@ import {
 } from "./preview-invoice-sales-purchase-pdf";
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
+import { NextSeo } from "next-seo";
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -52,12 +53,14 @@ const PreviewInvoice = () => {
   const targetRef = useRef(null);
 
   const handlePrint = (url) => {
-    const iframe = targetRef.current;
-    iframe.src = url;
-    iframe.onload = () => {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    };
+    if (url) {
+      const iframe = targetRef.current;
+      iframe.src = url;
+      iframe.onload = () => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      };
+    }
   };
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
@@ -79,7 +82,6 @@ const PreviewInvoice = () => {
       />
     );
 
-
   const contextValues = {
     preferences,
     business,
@@ -91,6 +93,7 @@ const PreviewInvoice = () => {
 
   return (
     <>
+      <NextSeo title={`Preview ${INVOICE_TYPE_TITLE[invoiceDetails?.type]}`} />
       <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center py-6 px-4 md:px-6 bg-background">
         <div className="flex gap-1 items-center">
           <GoBackButton />
