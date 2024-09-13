@@ -7,22 +7,29 @@ import {
 
 const INSIGHT_DURATIONS = {
   daily: "daily",
+  weekly: "weekly",
   monthly: "monthly",
   quarterly: "quarterly",
-  yearly: "yearly",
+  // yearly: "yearly",
 };
 
 const DURATION_TITLE_MAPPING = {
   [INSIGHT_DURATIONS.daily]: "This Day",
   [INSIGHT_DURATIONS.monthly]: "This Month",
   [INSIGHT_DURATIONS.quarterly]: "This Quarter",
-  [INSIGHT_DURATIONS.yearly]: "This Year",
+  [INSIGHT_DURATIONS.weekly]: "Weekly",
+  // [INSIGHT_DURATIONS.yearly]: "This Year",
 };
 
 const durations = [
   {
     label: "Daily",
     value: INSIGHT_DURATIONS.daily,
+  },
+
+  {
+    label: "Weekly",
+    value: INSIGHT_DURATIONS.weekly,
   },
 
   {
@@ -35,10 +42,10 @@ const durations = [
     value: INSIGHT_DURATIONS.quarterly,
   },
 
-  {
-    label: "Yearly",
-    value: INSIGHT_DURATIONS.yearly,
-  },
+  // {
+  //   label: "Yearly",
+  //   value: INSIGHT_DURATIONS.yearly,
+  // },
 ];
 
 function InsightsPageActions({ value, onValueChange, activeIntent }) {

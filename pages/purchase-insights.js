@@ -11,7 +11,7 @@ import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-c
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
 
 export default function PurchaseInsightsPage() {
-  const [duration, setDuration] = useState(INSIGHT_DURATIONS.daily);
+  const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
   return (
     <Page>
       <PageHeader back title="Purchase Insights">
@@ -22,7 +22,7 @@ export default function PurchaseInsightsPage() {
         />
       </PageHeader>
       <div className="mt-6 space-y-6">
-        <InsightsAnalytics duration={duration} intent="blue" />
+        <InsightsAnalytics type="purchase" duration={duration} intent="blue" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
           <div>
             <TopCustomerOrSupplierCard
@@ -35,7 +35,7 @@ export default function PurchaseInsightsPage() {
             <AccountsBreakDownCard
               type="purchase"
               duration={duration}
-              title="Purchased Breakdown"
+              title="Purchase Breakdown"
             />
 
             <TopSellingOrPurchasedItemCard

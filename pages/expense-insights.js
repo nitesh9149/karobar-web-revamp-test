@@ -22,7 +22,7 @@ import {
 import { useExpenseCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
 
 export default function ExpenseInsightsPage() {
-  const [duration, setDuration] = useState(INSIGHT_DURATIONS.daily);
+  const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
   return (
     <Page>
       <PageHeader back title="Expense Insights">
@@ -34,7 +34,11 @@ export default function ExpenseInsightsPage() {
       </PageHeader>
 
       <div className="space-y-6 mt-6">
-        <InsightsAnalytics duration={duration} intent="secondary" />
+        <InsightsAnalytics
+          type="expense"
+          intent="secondary"
+          duration={duration}
+        />
         <div className="items-start grid grid-cols-1 md:grid-cols-2 gap-6">
           <CategoriesBreakDownCard duration={duration} />
           <AccountsBreakDownCard

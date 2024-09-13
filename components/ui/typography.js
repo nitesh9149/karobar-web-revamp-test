@@ -85,6 +85,7 @@ function BodySm({ as: Tag = "p", className, ...props }) {
     />
   );
 }
+
 function BodyXs({ as: Tag = "p", className, ...props }) {
   return (
     <Tag

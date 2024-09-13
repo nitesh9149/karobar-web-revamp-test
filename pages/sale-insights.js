@@ -11,7 +11,7 @@ import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-c
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
 
 export default function SalesInsightsPage() {
-  const [duration, setDuration] = useState(INSIGHT_DURATIONS.daily);
+  const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
 
   return (
     <Page>
