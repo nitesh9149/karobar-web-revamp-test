@@ -8,13 +8,14 @@ import NepaliDate from "nepali-date-converter";
 import { YEAR_DATES } from "@/data/constants";
 
 function Calendar(props) {
-  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  return <StandardCalendar {...props} />;
+  // const calendarType = useUserStore((state) => state.preferences.calendarType);
 
-  return calendarTypes.bs === calendarType ? (
-    <NepaliCalendar {...props} />
-  ) : (
-    <StandardCalendar {...props} />
-  );
+  // return calendarTypes.bs === calendarType ? (
+  //   <NepaliCalendar {...props} />
+  // ) : (
+  //   <StandardCalendar {...props} />
+  // );
 }
 
 function StandardCalendar({
