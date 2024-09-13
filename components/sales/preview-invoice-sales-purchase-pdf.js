@@ -874,7 +874,7 @@ const StandardPreviewInvoicePdf = ({
               invoiceDetails?.details.tax_percent !== null && (
                 <Text
                   style={{
-                    ...pdfStyle.bodySm,
+                    fontWeight: 400,
                     color: "#211f26",
                     fontSize: 7 * scale,
                     fontFamily: "Geist",
@@ -939,7 +939,7 @@ const CompactPreviewInvoicePdf = ({
               invoiceDetails?.details.tax_percent !== null && (
                 <Text
                   style={{
-                    ...pdfStyle.bodySm,
+                    fontWeight: 400,
                     color: "#211f26",
                     fontSize: 7 * scale,
                     fontFamily: "Geist",

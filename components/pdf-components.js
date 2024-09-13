@@ -30,7 +30,7 @@ Font.register({
       fontWeight: 700,
     },
     {
-      src: "/fonts/geist/inter-italic.ttf",
+      src: "/fonts/geist/Inter-Italic.ttf",
       fontStyle: "italic",
     },
   ],
