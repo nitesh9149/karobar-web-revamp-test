@@ -12,6 +12,7 @@ import { formatBackendDate } from "@/utils";
 import React, { useState } from "react";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
+import { NextSeo } from "next-seo";
 
 export default function SalesListPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -44,6 +45,7 @@ export default function SalesListPage() {
     !selectedDate.to;
   return (
     <>
+      <NextSeo title="Sales Invoices" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
