@@ -5,12 +5,16 @@ import NepaliDate from "nepali-date-converter";
 import { useShallow } from "zustand/react/shallow";
 
 const NEPALI_DATE_FORMAT_MAPPING = {
+  // need to add this on our custom nepaliDateParse which extends
+  // nepali-date-converter parser
   [dateFormats.yyyymmdd]: "YYYY MMM DD",
   [dateFormats.ddmmyyyy]: "DD MMM YYYY",
+  [dateFormats.mmmddyyyy]: "MMM DD, YYYY",
+
+  // these formats are supported by nepali-date-convert parser
   [dateFormats.yyyymmddHyphen]: "YYYY-MM-DD",
   [dateFormats.yyyymmddSlash]: "YYYY/MM/DD",
   [dateFormats.mmddyyyy]: "MM/DD/YYYY",
-  [dateFormats.mmmddyyyy]: "MMM DD, YYYY",
 };
 
 export function useDateFormatter() {
@@ -21,15 +25,21 @@ export function useDateFormatter() {
     }))
   );
 
-  return function formatter(date, { time } = {}) {
+  return function formatter(
+    date,
+    { time, formatStr, turnOffMapping = false } = {}
+  ) {
+    const dateFormatStr = formatStr ?? dateFormat;
     const formattedTime = time ? format(date, "h:mm a") : "";
 
     if (calendarType === calendarTypes.bs) {
       return `${NepaliDate.fromAD(date).format(
-        NEPALI_DATE_FORMAT_MAPPING[dateFormat]
+        turnOffMapping
+          ? dateFormatStr
+          : NEPALI_DATE_FORMAT_MAPPING[dateFormatStr]
       )} ${formattedTime}`;
     }
 
-    return `${format(date, dateFormat)} ${formattedTime}`;
+    return `${format(date, dateFormatStr)} ${formattedTime}`;
   };
 }

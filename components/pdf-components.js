@@ -29,6 +29,10 @@ Font.register({
       src: "/fonts/geist/Geist-700.ttf",
       fontWeight: 700,
     },
+    {
+      src: "/fonts/geist/inter-italic.ttf",
+      fontStyle: "italic",
+    },
   ],
 });
 
@@ -616,7 +620,8 @@ const PDFTableCell = ({ children, flexValue = 1, flexBasis }) => {
           fontFamily,
         }}
       >
-        {children}
+        {/* if we don't split numbers overflow the col */}
+        {typeof children === "string" ? children.split("") : children}
       </Text>
     </View>
   );

@@ -79,7 +79,6 @@ export default function CreateSalesReturnPage() {
               serialNumbers={serialNumbers}
               prevSerialNumber={prevSerialNumber}
               transactionDetail={createInvoiceSelectedparty}
-              isPartyRoute={partyId ? true : false}
             />
           )}
         </div>

@@ -70,6 +70,7 @@ const partySchema = z
   .passthrough();
 
 const AddEditPartyForm = ({
+  saveAndAddNew = true,
   editMode,
   customFieldDialogOpen,
   setCustomFieldDialogOpen,
@@ -610,19 +611,21 @@ const AddEditPartyForm = ({
               >
                 Save Party
               </ButtonWithLoader>
-              <ButtonWithLoader
-                type="submit"
-                intent="outline"
-                className="-order-1"
-                onClick={() => {
-                  setSaveAndAddNewMode(true);
-                }}
-                disabledAndLoading={
-                  saveAndAddNewMode && createOrUpdateMutation.isPending
-                }
-              >
-                Save & New
-              </ButtonWithLoader>
+              {saveAndAddNew && (
+                <ButtonWithLoader
+                  type="submit"
+                  intent="outline"
+                  className="-order-1"
+                  onClick={() => {
+                    setSaveAndAddNewMode(true);
+                  }}
+                  disabledAndLoading={
+                    saveAndAddNewMode && createOrUpdateMutation.isPending
+                  }
+                >
+                  Save & New
+                </ButtonWithLoader>
+              )}
             </Fragment>
           )}
         </DialogFooterBordered>

@@ -65,7 +65,7 @@ function PartiesEmptyView() {
         them.
       </EmptyDescription>
       <EmptyFooter>
-        <AddEditPartyWithCustomField>
+        <AddEditPartyWithCustomField saveAndAddNew={false}>
           <Button size="2" iconStart={PlusIcon}>
             Add New Party
           </Button>

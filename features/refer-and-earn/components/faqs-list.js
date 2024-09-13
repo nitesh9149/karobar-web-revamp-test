@@ -24,7 +24,7 @@ function FaqsList() {
                   <BodyMd className="font-medium">{question}</BodyMd>
                 </AccordionTrigger>
                 <AccordionContent>
-                  <BodySm className="text-default-secondary font-normal">
+                  <BodySm className="text-default-secondary font-normal whitespace-pre-line">
                     {answer}
                   </BodySm>
                   {video_link && (

@@ -84,7 +84,7 @@ function PartyDetailInfo() {
 
           <div className="mt-4 flex gap-2.5">
             <ManagePartyDropdownMenu canDelete={partyDetail?.can_delete} />
-            <Tooltip>
+            {/* <Tooltip>
               <TooltipTrigger asChild>
                 <Button iconStart={GiftIcon} intent="outline" size="2">
                   <span className="max-w-[200px] truncate">
@@ -97,7 +97,7 @@ function PartyDetailInfo() {
                 className="max-w-[250px]"
                 title={partyDetail.name}
               />
-            </Tooltip>
+            </Tooltip> */}
 
             {!isLoading && (
               <Tooltip>
