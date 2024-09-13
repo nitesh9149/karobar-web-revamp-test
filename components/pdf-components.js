@@ -620,7 +620,8 @@ const PDFTableCell = ({ children, flexValue = 1, flexBasis }) => {
           fontFamily,
         }}
       >
-        {children}
+        {/* if we don't split numbers overflow the col */}
+        {typeof children === "string" ? children.split("") : children}
       </Text>
     </View>
   );
