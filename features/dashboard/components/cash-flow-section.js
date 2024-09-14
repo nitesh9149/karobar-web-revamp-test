@@ -5,7 +5,7 @@ import {
   DashboardContent,
   DashboardHeader,
 } from "./dashboard-card";
-import { HeadingMd } from "@/components/ui/typography";
+import { BodyMd, HeadingMd } from "@/components/ui/typography";
 import {
   Select,
   SelectContent,
@@ -34,7 +34,7 @@ function CashFlowSection() {
   const { data, isPlaceholderData } = useCashFlow({ duration });
 
   const transformedChartData = data?.labels_list?.map((label, index) => {
-    let displayLabel = label;
+    let displayLabel = `${label.slice(0, 3)} ${label.slice(-2)}`;
 
     if (duration === DURATION.monthly && !isPlaceholderData) {
       displayLabel = label.slice(0, 3);
@@ -53,7 +53,13 @@ function CashFlowSection() {
   return (
     <DashboardCard>
       <DashboardHeader>
-        <HeadingMd>Cashflow</HeadingMd>
+        <div className="flex items-center gap-x-2">
+          <HeadingMd>Cashflow </HeadingMd>
+
+          {duration === DURATION.monthly && !isPlaceholderData ? null : (
+            <BodyMd className="text-default-secondary">(Last 7 days)</BodyMd>
+          )}
+        </div>
 
         <Select value={duration} onValueChange={setDuration}>
           <SelectTrigger intent="outline" startIcon={<CalendarIcon />}>
