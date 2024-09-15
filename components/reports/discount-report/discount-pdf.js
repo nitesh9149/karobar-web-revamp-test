@@ -34,12 +34,14 @@ export const DiscountPdf = ({ reports, pdfProps }) => {
           >
             <ReportPDFLabelValueDisplay
               label="Total Sales Discount"
+              width="85"
               value={currencyPositionFormatter(
                 pdfProps?.totalSalesDiscount ?? 0
               )}
             />
             <ReportPDFLabelValueDisplay
               label="Total Purchase Discount"
+              width="85"
               value={currencyPositionFormatter(
                 pdfProps?.totalPurchaseDiscount ?? 0
               )}

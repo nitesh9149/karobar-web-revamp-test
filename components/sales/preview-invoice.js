@@ -19,6 +19,7 @@ import { buttonVariants } from "../ui/button";
 import { cn } from "@/utils";
 import dynamic from "next/dynamic";
 import { BridgeContextProvider } from "@/context/bridge-context";
+import { NextSeo } from "next-seo";
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -60,6 +61,9 @@ const PreviewInvoice = () => {
 
   return (
     <>
+      <NextSeo
+        title={`Preview ${PAYMENT_TYPE_TITLE[paymentDetails?.type]} Invoice`}
+      />
       <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center py-6 px-4 md:px-6 bg-background">
         <div className="flex gap-1 items-center">
           <GoBackButton />

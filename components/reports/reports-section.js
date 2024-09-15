@@ -286,7 +286,7 @@ const reportCards = [
       {
         label: "Discount Report",
         value: "discountReport",
-        href: "discount-report",
+        href: "discount",
         description:
           "Check the total discounted amount made by each parties in purchase & sales.",
       },

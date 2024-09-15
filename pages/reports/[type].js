@@ -90,7 +90,7 @@ const ReportTypePage = () => {
     case "bank-statement":
       Comp = BankStatementReportSection;
       break;
-    case "discount-report":
+    case "discount":
       Comp = DiscountReportSection;
       break;
     case "vat-sales":
