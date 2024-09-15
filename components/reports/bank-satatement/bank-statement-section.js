@@ -45,7 +45,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { BankStatementPdf } from "./bank-statement-pdf";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { transactionTypes } from "../cash-in-hand-statement/cash-in-hand-statement-section";
 
 const BANK_STATEMENT_COLUMN_MAP = [

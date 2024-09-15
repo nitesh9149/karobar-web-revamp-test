@@ -3,14 +3,14 @@ import {
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
 import React, { useState } from "react";
-import { Dialog, DialogContentBordered } from "../ui/dialog";
+import { Dialog, DialogContentBordered } from "./ui/dialog";
 import {
   PaymentDialogContent,
   PaymentForm,
-} from "../sales/payment/payment-form";
-import { SalesDialogContent } from "../sales/sales-invoices/sales-table";
-import { INVOICE_TYPE_TITLE } from "../sales/create-edit-invoice-form";
-import { TableRow } from "../ui/table";
+} from "./sales/payment/payment-form";
+import { SalesDialogContent } from "./sales/sales-invoices/sales-table";
+import { INVOICE_TYPE_TITLE } from "./sales/create-edit-invoice-form";
+import { TableRow } from "./ui/table";
 
 const cursorPointerTypes = [
   "payment-in",

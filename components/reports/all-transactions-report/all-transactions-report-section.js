@@ -38,7 +38,7 @@ import { AllTransactionsPdf } from "./all-transactions-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 export const TRANSACTION_TYPES = [
   "sale",

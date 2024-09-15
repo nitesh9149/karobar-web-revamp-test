@@ -2,6 +2,7 @@ import { DateRangeFilter } from "@/components/date-range-filter";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { NoResultsIcon, UnfoldIcon } from "@/components/icons";
 import { ImageGridWithPreviews } from "@/components/image-preview";
+import TransactionRowWrapper from "@/components/transaction-row-wrapper";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -36,6 +37,7 @@ import {
 import { BodySm } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -51,9 +53,6 @@ const ALL_TRANSACTIONS = "all_transactions";
 export default function TransactionsPage() {
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
-
-  const dateFormatter = useDateFormatter();
-  const currencyFormatter = useCurrencyPositionFormatter();
 
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
@@ -73,6 +72,8 @@ export default function TransactionsPage() {
       type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
     });
 
+  const { data: paymentMethods } = usePaymentAccounts();
+
   const totalTransactionDBCount = data?.pages?.[0]?.count ?? 0;
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
   const totalFetchedTransactionCount = transactions.length;
@@ -84,13 +85,6 @@ export default function TransactionsPage() {
       totalDbRowCount: totalTransactionDBCount,
       totalFetchedCount: totalFetchedTransactionCount,
     });
-
-  const transactionTypesWithoutUserAddedSerialNumber = [
-    "party-opening-balance",
-    "add-money",
-    "reduce-money",
-    "transfer-balance",
-  ];
 
   return (
     <Page>
@@ -177,43 +171,11 @@ export default function TransactionsPage() {
                 <TableSkeleton col={5} />
               ) : (
                 transactions.map((transaction) => (
-                  <TableRow key={transaction.idx}>
-                    <TableCell>{dateFormatter(transaction.date)}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-col gap-1">
-                        <BodySm>
-                          {transaction.type_name}{" "}
-                          {transactionTypesWithoutUserAddedSerialNumber.includes(
-                            transaction.type
-                          )
-                            ? null
-                            : `#${transaction.number}`}
-                        </BodySm>
-                        <ImageGridWithPreviews
-                          images={transaction.images.map(
-                            (image) => image.image
-                          )}
-                        />
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {transaction.party_details?.name ? (
-                        <TextHoverCard text={transaction.party_details.name} />
-                      ) : (
-                        TABLE_FALLBACK_TEXT
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {currencyFormatter(transaction.total_amount ?? 0)}
-                    </TableCell>
-                    <TableCell>
-                      {transaction.note ? (
-                        <RemarkHoverCard remark={transaction.note} />
-                      ) : (
-                        TABLE_FALLBACK_TEXT
-                      )}
-                    </TableCell>
-                  </TableRow>
+                  <TransactionRow
+                    key={transaction.idx}
+                    transaction={transaction}
+                    paymentMethods={paymentMethods}
+                  />
                 ))
               )}
               {isFetchingNextPage && <TableSkeleton col={5} row={5} />}
@@ -224,6 +186,55 @@ export default function TransactionsPage() {
     </Page>
   );
 }
+
+const TransactionRow = ({ transaction, paymentMethods }) => {
+  const dateFormatter = useDateFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const transactionTypesWithoutUserAddedSerialNumber = [
+    "party-opening-balance",
+    "add-money",
+    "reduce-money",
+    "transfer-balance",
+  ];
+  return (
+    <TransactionRowWrapper
+      paymentMethods={paymentMethods}
+      transaction={transaction}
+    >
+      <TableCell>{dateFormatter(transaction.date)}</TableCell>
+      <TableCell>
+        <div className="flex flex-col gap-1">
+          <BodySm>
+            {transaction.type_name}{" "}
+            {transactionTypesWithoutUserAddedSerialNumber.includes(
+              transaction.type
+            )
+              ? null
+              : `#${transaction.number}`}
+          </BodySm>
+          <ImageGridWithPreviews
+            images={transaction.images.map((image) => image.image)}
+          />
+        </div>
+      </TableCell>
+      <TableCell>
+        {transaction.party_details?.name ? (
+          <TextHoverCard text={transaction.party_details.name} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>{currencyFormatter(transaction.total_amount ?? 0)}</TableCell>
+      <TableCell>
+        {transaction.note ? (
+          <RemarkHoverCard remark={transaction.note} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+    </TransactionRowWrapper>
+  );
+};
 
 DashboardLayoutWrapper(TransactionsPage);
 

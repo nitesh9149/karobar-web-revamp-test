@@ -35,7 +35,7 @@ import {
   TRANSACTIONS_URL_MAP,
 } from "../all-transactions-report/all-transactions-report-section";
 import { useRouter } from "next/router";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Invoice No.", accessor: (value) => value?.number },
