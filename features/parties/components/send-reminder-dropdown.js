@@ -156,7 +156,7 @@ function SendReminderDropdown({
             </DialogContentBordered>
           </Dialog>
 
-          <Dialog
+          {/* <Dialog
             open={shareTransactionLinkDialogOpen}
             onOpenChange={(open) => {
               if (open === false) {
@@ -181,7 +181,7 @@ function SendReminderDropdown({
               shareCode={shareCode}
               isLinkSharingEnabled={isLinkSharingEnabled}
             />
-          </Dialog>
+          </Dialog> */}
         </DropdownMenuContent>
       </DropdownMenu>
     </Fragment>
