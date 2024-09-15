@@ -37,8 +37,7 @@ function ChooseAccountPage() {
       <NextSeo title="Choose Account" />
       <div
         className={cn(
-          "2xl:flex items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto ",
-          businesses.length <= 2 && "md:flex"
+          "items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto"
         )}
       >
         <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
@@ -67,7 +66,6 @@ function ChooseAccountPage() {
               Choose an account to continue
             </BodyLg>
           </div>
-
           <div className="md:pl-12 md:-ml-12 py-1.5 flex flex-col gap-y-4 mt-8 pr-1 max-h-[485px] overflow-y-auto scrollbar-thin ">
             {businesses.map((business) => {
               const active = business.business.idx === account?.business?.idx;
