@@ -233,7 +233,7 @@ function PartyTransactionRow({ isFetching, transaction, partyId }) {
     images,
   } = transaction;
 
-  const balance = type === TRANSACTION_TYPE.quotation ? 0 : party_net_balance;
+  const balance = party_net_balance;
   const status = getTransactionStatus(total_amount, used_amount);
 
   return (
@@ -266,7 +266,8 @@ function PartyTransactionRow({ isFetching, transaction, partyId }) {
         <TableCell>
           {type === TRANSACTION_TYPE.partyOpeningBalance ||
           type === TRANSACTION_TYPE.paymentIn ||
-          type === TRANSACTION_TYPE.paymentOut ? (
+          type === TRANSACTION_TYPE.paymentOut ||
+          type === TRANSACTION_TYPE.quotation ? (
             TABLE_FALLBACK_TEXT
           ) : (
             <div className="space-y-1.5">
