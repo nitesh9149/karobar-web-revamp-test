@@ -136,7 +136,7 @@ export function InsightsAnalytics({
                   ></path>
                 </g>
               </svg>
-              {increaseBy.toFixed(2)}%
+              {Number(Math.abs(increaseBy).toFixed(2))}%
             </BodySm>
             <BodySm as="span">{DURATION_TITLE_MAPPING[duration]}</BodySm>
           </p>
