@@ -26,6 +26,7 @@ import {
 import { CalendarIcon } from "@/components/icons";
 import { formatNumberToMetricPrefix } from "@/utils";
 import { useCashFlow } from "../queries-mutations";
+import { useAmountVisibility } from "../context/amount-visibility";
 
 const DURATION = { monthly: "monthly", daily: "daily" };
 
@@ -170,7 +171,8 @@ const CustomCashFlowTooltip = ({ payload, active, label }) => {
 };
 
 function CustomCashFlowLegend({ payload, totalMoneyIn, totalMoneyOut }) {
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const { amountVisibility } = useAmountVisibility();
+  const currencyFormatter = useCurrencyPositionFormatter({ amountVisibility });
 
   return (
     <div className="flex pt-4">

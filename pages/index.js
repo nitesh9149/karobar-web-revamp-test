@@ -46,21 +46,20 @@ function DashboardPage() {
           </PageActions>
         </div>
         <DashboardQuickStats />
+        <Fragment>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
+            <div className="space-y-6">
+              <CashFlowSection />
+              <RecentTransactions />
+            </div>
+            <div className="space-y-6">
+              <TotalBalanceSection />
+              {!isPersonalFinance && <PersonalCallOutCardSlider />}
+              <UpcomingReminders />
+            </div>
+          </div>
+        </Fragment>
       </AmountVisibilityProvider>
-
-      <Fragment>
-        <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
-          <div className="space-y-6">
-            <CashFlowSection />
-            <RecentTransactions />
-          </div>
-          <div className="space-y-6">
-            <TotalBalanceSection />
-            {!isPersonalFinance && <PersonalCallOutCardSlider />}
-            <UpcomingReminders />
-          </div>
-        </div>
-      </Fragment>
     </Page>
   );
 }

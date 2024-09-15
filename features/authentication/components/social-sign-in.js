@@ -54,6 +54,7 @@ function LoginViaGoogle() {
         intent: "destructiveOutline",
         title:
           error?.response?.data?.detail?.email?.[0] ??
+          error?.response?.data?.detail ??
           error.message ??
           "Something went wrong!!",
       });
