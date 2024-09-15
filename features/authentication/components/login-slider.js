@@ -12,17 +12,17 @@ const onboardings = [
   {
     title: "Insightful Business Reports",
     description:
-      "Know how your business is performing with various insightful reports to help you make better business decisions.",
+      "Make better business decisions with your business performance report.",
   },
   {
     title: "Multi Businesses & Staffs",
     description:
-      "Create & manage multiple profiles for personal finance & businesses with multi-staff roles.",
+      "Create & manage multiple business & also your personal finance.",
   },
   {
     title: "Secure & Reliable",
     description:
-      "Your data is synced & stored securely and you can easily recover your data if your phone is lost, changed, or formatted by logging in again with the same account.",
+      "Your data is securely stored and backed up which you can recover anytime.",
   },
 ];
 
@@ -40,7 +40,7 @@ function LoginSlider() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-center">
-        <figure className="w-full aspect-[1/0.69] relative ">
+        <figure className="w-full aspect-[1/0.6] relative ">
           <Image
             unoptimized
             fill
