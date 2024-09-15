@@ -77,6 +77,8 @@ const BusinessProfileForm = () => {
     onError: ({ response }) => {
       const backEndToFrontendMap = {
         phone_number: "businessContact",
+        email: "businessEmail",
+        address: "street",
       };
 
       const errorObject = response?.data?.detail;
