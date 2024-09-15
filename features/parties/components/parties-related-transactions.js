@@ -233,7 +233,7 @@ function PartyTransactionRow({ isFetching, transaction, partyId }) {
     images,
   } = transaction;
 
-  const balance = type === party_net_balance;
+  const balance = party_net_balance;
   const status = getTransactionStatus(total_amount, used_amount);
 
   return (
