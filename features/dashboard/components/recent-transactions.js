@@ -17,11 +17,13 @@ import { DashboardCard, DashboardHeader } from "./dashboard-card";
 import { ChevronRight } from "@/components/icons";
 import { DateTooltip } from "@/components/date-tooltip";
 import { TextHoverCard } from "@/components/hover-cards";
+import TransactionRowWrapper from "@/components/transaction-row-wrapper";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 function RecentTransactions() {
   const dateFormatter = useDateFormatter();
   const { data, isLoading } = useInfiniteTransactions();
-  const currencyPositionFormatter = useCurrencyPositionFormatter({});
+  const { data: paymentMethods } = usePaymentAccounts();
 
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 
@@ -45,23 +47,11 @@ function RecentTransactions() {
               <TableSkeleton col={4} />
             ) : (
               transactions.map((transaction) => (
-                <TableRow key={transaction.idx}>
-                  <TableCell>
-                    <DateTooltip date={transaction.date} />
-                  </TableCell>
-                  <TableCell>{transaction.type_name}</TableCell>
-                  <TableCell>
-                    {transaction.party_details?.name ? (
-                      <TextHoverCard text={transaction.party_details.name} />
-                    ) : (
-                      TABLE_FALLBACK_TEXT
-                    )}
-                  </TableCell>
-
-                  <TableCell>
-                    {currencyPositionFormatter(transaction.total_amount ?? 0)}
-                  </TableCell>
-                </TableRow>
+                <TransactionRow
+                  key={transaction.idx}
+                  transaction={transaction}
+                  paymentMethods={paymentMethods}
+                />
               ))
             )}
           </TableBody>
@@ -81,5 +71,31 @@ function RecentTransactions() {
     </div>
   );
 }
+
+const TransactionRow = ({ transaction, paymentMethods }) => {
+  const currencyPositionFormatter = useCurrencyPositionFormatter({});
+  return (
+    <TransactionRowWrapper
+      transaction={transaction}
+      paymentMethods={paymentMethods}
+    >
+      <TableCell>
+        <DateTooltip date={transaction.date} />
+      </TableCell>
+      <TableCell>{transaction.type_name}</TableCell>
+      <TableCell>
+        {transaction.party_details?.name ? (
+          <TextHoverCard text={transaction.party_details.name} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+
+      <TableCell>
+        {currencyPositionFormatter(transaction.total_amount ?? 0)}
+      </TableCell>
+    </TransactionRowWrapper>
+  );
+};
 
 export { RecentTransactions };

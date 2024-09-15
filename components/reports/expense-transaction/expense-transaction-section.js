@@ -49,7 +49,7 @@ import {
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
 import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {

@@ -39,7 +39,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon } from "@/components/icons";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { Button } from "@/components/ui/button";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const DAY_BOOK_COLUMN_MAP = [

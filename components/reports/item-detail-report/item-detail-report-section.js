@@ -39,7 +39,7 @@ import { getInventoryTransactionList } from "@/services/inventory";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { useRouter } from "next/router";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },

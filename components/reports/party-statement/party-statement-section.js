@@ -50,7 +50,7 @@ import {
 import { useRouter } from "next/router";
 import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },

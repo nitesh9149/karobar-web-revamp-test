@@ -52,7 +52,6 @@ function DashboardPage() {
             <CashFlowSection />
             <RecentTransactions />
           </div>
-
           <div className="space-y-6">
             <TotalBalanceSection />
             {!isPersonalFinance && <PersonalCallOutCardSlider />}
