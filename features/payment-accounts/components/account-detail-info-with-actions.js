@@ -65,7 +65,7 @@ function AccountDetailInfoWithActions() {
             href={
               type === "cash"
                 ? "/reports/cash-in-hand-statement/"
-                : `/reports/bank-statement?paymentAccountId=${data.idx}`
+                : `/reports/bank-statement?paymentAccountId=${data.idx}&&paymentAccountName=${data?.account_name}`
             }
           >
             View Report

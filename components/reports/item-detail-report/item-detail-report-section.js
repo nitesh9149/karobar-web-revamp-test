@@ -40,6 +40,7 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { NextSeo } from "next-seo";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -122,92 +123,103 @@ const StockDetailReportSection = () => {
     });
 
   return (
-    <div className="h-full pb-6">
-      <div className="space-y-4">
-        <ReportSectionHeaders
-          title="Item Detail Report"
-          filterObj={filterObj}
-          disabled={isLoading || stockCount < 1}
-          pdfProps={{
-            itemName: item?.name,
-            totalEntries: stockCount,
-            fromDate: selectedDate?.from,
-            toDate: selectedDate?.to,
-          }}
-          columnMap={STOCK_QUANTITY_COLUMN_MAP}
-          fetchFn={getInventoryTransactionList}
-          querykeyFn={inventoryKeys.infiniteTransactionList}
-          pdfComponent={ItemDetailPdf}
-        />
-        <div className="flex items-start justify-start flex-wrap gap-3">
-          <ReportsItemCombobox autoFocus value={item} onChange={setItem} />
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger intent="outline">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-w-[250px]">
-              {itemActivityFilterOptions.map((option) => (
-                <SelectItemWithItemText key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+    <>
+      <NextSeo
+        title={`Item Detail Report ${item?.name ? `of ${item.name}` : ""}`}
+      />
+      <div className="h-full pb-6">
+        <div className="space-y-4">
+          <ReportSectionHeaders
+            title="Item Detail Report"
+            filterObj={filterObj}
+            disabled={isLoading || stockCount < 1}
+            pdfProps={{
+              itemName: item?.name,
+              totalEntries: stockCount,
+              fromDate: selectedDate?.from,
+              toDate: selectedDate?.to,
+            }}
+            columnMap={STOCK_QUANTITY_COLUMN_MAP}
+            fetchFn={getInventoryTransactionList}
+            querykeyFn={inventoryKeys.infiniteTransactionList}
+            pdfComponent={ItemDetailPdf}
+          />
+          <div className="flex items-start justify-start flex-wrap gap-3">
+            <ReportsItemCombobox autoFocus value={item} onChange={setItem} />
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger intent="outline">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="max-w-[250px]">
+                {itemActivityFilterOptions.map((option) => (
+                  <SelectItemWithItemText
+                    key={option.value}
+                    value={option.value}
+                  >
+                    {option.label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+            <DateRangeFilter
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+            />
+          </div>
+          {item?.idx && (
+            <ReportCardWrapper count={stockCount}>
+              <ReportCard
+                type="stock"
+                primaryUnit={overview?.primary_unit_title}
+                amount={overview?.quantity ?? 0}
+                description="Current Stock Quantity"
+              />
+              <ReportCard
+                amount={overview?.stock_value ?? 0}
+                description="Stock Value"
+              />
+            </ReportCardWrapper>
+          )}
+          {!item?.idx ? (
+            <NotFoundSection title="Select Item to View Report" type="items" />
+          ) : !isLoading && stockCount < 1 ? (
+            <NotFoundSection title="No Transactions Found!" />
+          ) : (
+            <Table
+              ref={tableContainerRef}
+              containerClassName="max-h-[400px] overflow-y-auto"
+              onTableContainerScroll={fetchMoreOnBottomReached}
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Transaction Type</TableHead>
+                  <TableHead>Party Name</TableHead>
+                  <TableHead>Quantity</TableHead>
+                  <TableHead>Closing Quantity</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableSkeleton col={5} />
+                ) : (
+                  stockData?.map((transaction) => (
+                    <TransactionRow
+                      key={transaction.idx}
+                      transaction={{
+                        ...transaction,
+                        idx: transaction?.transaction,
+                      }}
+                    />
+                  ))
+                )}
+                {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
+              </TableBody>
+            </Table>
+          )}
         </div>
-        {item?.idx && (
-          <ReportCardWrapper count={stockCount}>
-            <ReportCard
-              type="stock"
-              primaryUnit={overview?.primary_unit_title}
-              amount={overview?.quantity ?? 0}
-              description="Current Stock Quantity"
-            />
-            <ReportCard
-              amount={overview?.stock_value ?? 0}
-              description="Stock Value"
-            />
-          </ReportCardWrapper>
-        )}
-        {!item?.idx ? (
-          <NotFoundSection title="Select Item to View Report" type="items" />
-        ) : !isLoading && stockCount < 1 ? (
-          <NotFoundSection title="No Transactions Found!" />
-        ) : (
-          <Table
-            ref={tableContainerRef}
-            containerClassName="max-h-[400px] overflow-y-auto"
-            onTableContainerScroll={fetchMoreOnBottomReached}
-          >
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Transaction Type</TableHead>
-                <TableHead>Party Name</TableHead>
-                <TableHead>Quantity</TableHead>
-                <TableHead>Closing Quantity</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                <TableSkeleton col={5} />
-              ) : (
-                stockData?.map((transaction) => (
-                  <TransactionRow
-                    key={transaction.idx}
-                    transaction={{
-                      ...transaction,
-                      idx: transaction?.transaction,
-                    }}
-                  />
-                ))
-              )}
-              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
-            </TableBody>
-          </Table>
-        )}
       </div>
-    </div>
+    </>
   );
 };
 

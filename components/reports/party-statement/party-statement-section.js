@@ -51,6 +51,7 @@ import { useRouter } from "next/router";
 import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { NextSeo } from "next-seo";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -128,118 +129,129 @@ const PartyStatementReportSection = () => {
     });
 
   return (
-    <div className="h-full pb-6">
-      <div className="space-y-4">
-        <ReportSectionHeaders
-          title="Party Statement"
-          filterObj={filterObj}
-          disabled={isLoading || partiesCount < 1}
-          pdfProps={{
-            partyName: party?.name,
-            totalEntries: partiesCount,
-            fromDate: selectedDate?.from,
-            toDate: selectedDate?.to,
-            totalSales: overview?.total_sales,
-            totalPurchases: overview?.total_purchases,
-            moneyIn: overview?.total_money_in,
-            moneyOut: overview?.total_money_out,
-            balance: overview?.balance,
-          }}
-          columnMap={PARTY_STATEMENT_COLUMN_MAP}
-          fetchFn={getReportsPartyStatement}
-          querykeyFn={partyReportsKeys.partyStatementInfiniteList}
-          pdfComponent={PartyStatementPdf}
-        />
-        <div className="flex items-start justify-start flex-wrap gap-3">
-          <ReportsPartyCombobox
-            autoFocus={!party?.idx}
-            value={party}
-            onChange={setParty}
+    <>
+      <NextSeo
+        title={`Party Statement ${party?.name ? `of ${party.name}` : ""}`}
+      />
+      <div className="h-full pb-6">
+        <div className="space-y-4">
+          <ReportSectionHeaders
+            title="Party Statement"
+            filterObj={filterObj}
+            disabled={isLoading || partiesCount < 1}
+            pdfProps={{
+              partyName: party?.name,
+              totalEntries: partiesCount,
+              fromDate: selectedDate?.from,
+              toDate: selectedDate?.to,
+              totalSales: overview?.total_sales,
+              totalPurchases: overview?.total_purchases,
+              moneyIn: overview?.total_money_in,
+              moneyOut: overview?.total_money_out,
+              balance: overview?.balance,
+            }}
+            columnMap={PARTY_STATEMENT_COLUMN_MAP}
+            fetchFn={getReportsPartyStatement}
+            querykeyFn={partyReportsKeys.partyStatementInfiniteList}
+            pdfComponent={PartyStatementPdf}
           />
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger intent="outline">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-w-[250px]">
-              {itemActivityFilterOptions.map((option) => (
-                <SelectItemWithItemText key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <div className="flex items-start justify-start flex-wrap gap-3">
+            <ReportsPartyCombobox
+              autoFocus={!party?.idx}
+              value={party}
+              onChange={setParty}
+            />
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger intent="outline">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="max-w-[250px]">
+                {itemActivityFilterOptions.map((option) => (
+                  <SelectItemWithItemText
+                    key={option.value}
+                    value={option.value}
+                  >
+                    {option.label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+            <DateRangeFilter
+              selected={selectedDate}
+              onSelect={setSelectedDate}
+            />
+          </div>
+          {party?.idx && (
+            <ReportCardWrapper count={partiesCount}>
+              <ReportCard
+                amount={Math.abs(overview?.balance ?? 0)}
+                amountClassName={
+                  overview?.balance >= 0 ? "text-primary" : "text-error"
+                }
+                description="Closing Balance"
+              />
+              <ReportCard
+                amount={overview?.count ?? 0}
+                description="Total Entries"
+              />
+              <ReportCard
+                amount={overview?.total_sales ?? 0}
+                description="Total Sales"
+                info="Sales - Sales Return"
+              />
+              <ReportCard
+                amount={overview?.total_purchases ?? 0}
+                description="Total Purchases"
+                info="Purchase - Purchase Return"
+              />
+              <ReportCard
+                amount={overview?.total_money_in ?? 0}
+                description="Money In"
+              />
+              <ReportCard
+                amount={overview?.total_money_out ?? 0}
+                description="Money Out"
+              />
+            </ReportCardWrapper>
+          )}
+          {!party?.idx ? (
+            <NotFoundSection title="Select Party to View Report" />
+          ) : !isLoading && partiesCount < 1 ? (
+            <NotFoundSection title="No Transactions Found!" />
+          ) : (
+            <Table
+              ref={tableContainerRef}
+              containerClassName="max-h-[400px] overflow-y-auto"
+              onTableContainerScroll={fetchMoreOnBottomReached}
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Date</TableHead>
+                  <TableHead>Transaction Type</TableHead>
+                  <TableHead>Debit</TableHead>
+                  <TableHead>Credit</TableHead>
+                  <TableHead>Total Amount</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableSkeleton col={5} />
+                ) : (
+                  partiesData?.map((transaction) => (
+                    <TransactionRow
+                      key={transaction.idx}
+                      transaction={transaction}
+                      paymentMethods={paymentMethods}
+                    />
+                  ))
+                )}
+                {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
+              </TableBody>
+            </Table>
+          )}
         </div>
-        {party?.idx && (
-          <ReportCardWrapper count={partiesCount}>
-            <ReportCard
-              amount={Math.abs(overview?.balance ?? 0)}
-              amountClassName={
-                overview?.balance >= 0 ? "text-primary" : "text-error"
-              }
-              description="Closing Balance"
-            />
-            <ReportCard
-              amount={overview?.count ?? 0}
-              description="Total Entries"
-            />
-            <ReportCard
-              amount={overview?.total_sales ?? 0}
-              description="Total Sales"
-              info="Sales - Sales Return"
-            />
-            <ReportCard
-              amount={overview?.total_purchases ?? 0}
-              description="Total Purchases"
-              info="Purchase - Purchase Return"
-            />
-            <ReportCard
-              amount={overview?.total_money_in ?? 0}
-              description="Money In"
-            />
-            <ReportCard
-              amount={overview?.total_money_out ?? 0}
-              description="Money Out"
-            />
-          </ReportCardWrapper>
-        )}
-        {!party?.idx ? (
-          <NotFoundSection title="Select Party to View Report" />
-        ) : !isLoading && partiesCount < 1 ? (
-          <NotFoundSection title="No Transactions Found!" />
-        ) : (
-          <Table
-            ref={tableContainerRef}
-            containerClassName="max-h-[400px] overflow-y-auto"
-            onTableContainerScroll={fetchMoreOnBottomReached}
-          >
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Transaction Type</TableHead>
-                <TableHead>Debit</TableHead>
-                <TableHead>Credit</TableHead>
-                <TableHead>Total Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                <TableSkeleton col={5} />
-              ) : (
-                partiesData?.map((transaction) => (
-                  <TransactionRow
-                    key={transaction.idx}
-                    transaction={transaction}
-                    paymentMethods={paymentMethods}
-                  />
-                ))
-              )}
-              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
-            </TableBody>
-          </Table>
-        )}
       </div>
-    </div>
+    </>
   );
 };
 

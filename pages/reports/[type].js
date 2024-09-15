@@ -16,6 +16,7 @@ import { StockSummaryReportSection } from "@/components/reports/stock-summary-re
 import { VATSalesReportSection } from "@/components/reports/vat-sales-report/vat-sales-report-section";
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 
 const ReportTypePage = () => {
@@ -105,9 +106,17 @@ const ReportTypePage = () => {
       break;
   }
   return (
-    <Page className="h-full">
-      <Comp type={type} />
-    </Page>
+    <>
+      <NextSeo
+        title={`${section
+          .toLowerCase()
+          .replace(/-/g, " ")
+          .replace(/\b\w/g, (char) => char.toUpperCase())} Report`}
+      />
+      <Page className="h-full">
+        <Comp type={type} />
+      </Page>
+    </>
   );
 };
 
