@@ -51,7 +51,7 @@ function useImageDropzone({ onDrop, ...options }) {
       "image/jpeg": [".jpeg"],
       "image/jpg": [".jpg"],
     },
-    maxSize: 2097152,
+    maxSize: 5242880,
     ...options,
   });
 }
