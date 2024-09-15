@@ -43,6 +43,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
+import { NextSeo } from "next-seo";
 import React, { useState } from "react";
 
 const ALL_TRANSACTIONS = "all_transactions";
@@ -93,6 +94,7 @@ export default function TransactionsPage() {
 
   return (
     <Page>
+      <NextSeo title="All Transactions" />
       <PageHeader back title={`All Transactions (${totalTransactionDBCount})`}>
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
           <DashboardQuickActions />

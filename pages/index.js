@@ -22,6 +22,7 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { EyeIcon } from "@/components/icons";
 import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
+import { NextSeo } from "next-seo";
 
 function DashboardGreeting() {
   const userFullname = useUserStore((state) => state.user.fullName);
@@ -34,6 +35,7 @@ function DashboardPage() {
   );
   return (
     <Page>
+      <NextSeo title="Dashboard" />
       <AmountVisibilityProvider>
         <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
           <DashboardGreeting />
