@@ -93,7 +93,8 @@ const AccountCard = forwardRef(function (
             className={cn(
               "ml-auto flex-shrink-0",
               active ? "font-medium" : "font-normal",
-              balance < 0 ? "text-secondary-hover" : "text-primary-hover"
+              balance < 0 ? "text-secondary-hover" : "text-primary-hover",
+              balance === 0 && "text-default"
             )}
           >
             {currencyFormatter(Math.abs(balance))}

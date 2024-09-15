@@ -9,12 +9,14 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-breakdown-card";
 import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-customer-or-supplier-card";
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
+import { NextSeo } from "next-seo";
 
 export default function SalesInsightsPage() {
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
 
   return (
     <Page>
+      <NextSeo title="Sales Insights" />
       <PageHeader back title="Sales Insights">
         <InsightsPageActions
           activeIntent="primary"
