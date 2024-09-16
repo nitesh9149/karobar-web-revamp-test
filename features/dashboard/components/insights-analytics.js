@@ -68,7 +68,7 @@ export function InsightsAnalytics({
     let displayLabel = label;
 
     if (INSIGHT_DURATIONS.monthly === data.duration) {
-      displayLabel += ` ${data.years_list[index]}`;
+      displayLabel += ` 20${data.years_list[index]}`;
     }
 
     if (INSIGHT_DURATIONS.quarterly === data.duration) {
