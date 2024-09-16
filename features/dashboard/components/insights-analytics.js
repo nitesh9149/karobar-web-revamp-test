@@ -60,15 +60,19 @@ export function InsightsAnalytics({
   type = "sale",
   intent = "primary",
 }) {
-  const { data } = useInsightsChart({ type, duration });
+  const { data, isPlaceholderData } = useInsightsChart({ type, duration });
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const calendarType = useUserStore((state) => state.preferences.calendarType);
 
   const transformedChartData = data?.labels_list.map((label, index) => {
     let displayLabel = label;
 
+    if (INSIGHT_DURATIONS.daily === data.duration) {
+      displayLabel = `${displayLabel.slice(0, 3)} ${displayLabel.slice(-2)}`;
+    }
+
     if (INSIGHT_DURATIONS.monthly === data.duration) {
-      displayLabel += ` 20${data.years_list[index]}`;
+      displayLabel = `${displayLabel.slice(0, 3)} 20${data.years_list[index]}`;
     }
 
     if (INSIGHT_DURATIONS.quarterly === data.duration) {
@@ -81,7 +85,7 @@ export function InsightsAnalytics({
     };
   });
 
-  const total = data?.amounts_list?.[0] ?? 0;
+  const total = data?.current_amount ?? 0;
   const cssVariable = INTENT_MAPPINGS_WITH_CSS_VARIABLE[intent];
 
   const [currentAmount, lastAmount] = data?.amounts_list ?? [];
@@ -89,14 +93,19 @@ export function InsightsAnalytics({
   const increaseBy = (difference / lastAmount) * 100;
 
   return (
-    <DashboardCard className="space-y-8">
+    <DashboardCard
+      className="space-y-8"
+      style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
+    >
       <DashboardHeader>
         <div className="space-y-2">
           <BodySm as="h2" className="text-default-tertiary">
             {TYPE_TITLE_MAPPING[type]}{" "}
-            {data?.duration === INSIGHT_DURATIONS.monthly
-              ? `(${data.month_name})`
-              : `(${DURATION_TITLE_MAPPING[duration]})`}
+            {data?.duration
+              ? data.duration === INSIGHT_DURATIONS.monthly
+                ? `(${data.month_name})`
+                : `(${DURATION_TITLE_MAPPING[data.duration]})`
+              : ""}
           </BodySm>
           <HeadingXl as="p">{currencyPositionFormatter(total)}</HeadingXl>
         </div>
@@ -138,10 +147,11 @@ export function InsightsAnalytics({
               </svg>
               {Number(Math.abs(increaseBy).toFixed(2))}%
             </BodySm>
-            <BodySm as="span">{DURATION_TITLE_MAPPING[duration]}</BodySm>
+            <BodySm as="span">{DURATION_TITLE_MAPPING[data.duration]}</BodySm>
           </p>
         )}
       </DashboardHeader>
+
       <DashboardContent className="pb-4 h-72">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={transformedChartData}>
