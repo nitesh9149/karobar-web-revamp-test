@@ -97,7 +97,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
               >
                 <div className="grid grid-cols-5 gap-x-3 items-center flex-grow">
                   <div className="flex gap-3 items-center col-span-2">
-                    <Avatar className="w-6">
+                    <Avatar className="h-6">
                       <AvatarImage src={item?.item_image} alt={item?.name} />
                       <AvatarFallback className="text-14">
                         {getFirstCharUpperCase(item?.name)}
