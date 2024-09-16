@@ -88,7 +88,9 @@ export function InsightsAnalytics({
   const total = data?.current_amount ?? 0;
   const cssVariable = INTENT_MAPPINGS_WITH_CSS_VARIABLE[intent];
 
-  const [currentAmount, lastAmount] = data?.amounts_list ?? [];
+  const [currentAmount, lastAmount] = data?.amounts_list?.reverse() ?? [];
+
+  console.log({ currentAmount, lastAmount });
   const difference = currentAmount - lastAmount;
   const increaseBy = (difference / lastAmount) * 100;
 
