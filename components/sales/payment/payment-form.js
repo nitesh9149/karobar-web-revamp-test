@@ -181,7 +181,7 @@ const PaymentForm = ({
       receiptNumber: isEditMode
         ? extractSerialNumber(paymentDetails?.number, type, false)
         : serialNumber,
-      date: paymentDetails?.date || new Date(),
+      date: paymentDetails?.date ? new Date(paymentDetails.date) : new Date(),
       party: paymentDetails?.party
         ? {
             idx: paymentDetails.party,
