@@ -36,15 +36,25 @@ function AccountsBreakDownCard({ duration, title, type }) {
           {isLoading ? (
             <InsightItemSkeleton rows={3} />
           ) : (
-            Object.entries(accountsBreakdown).map(
-              ([accountType, { total_transactions, total_amount }]) => {
+            accountsBreakdown?.map(
+              ({
+                idx,
+                account_name,
+                account_type,
+                total_transactions,
+                total_amount,
+              }) => {
                 const paymentAccountType =
-                  PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS[accountType];
+                  PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS[account_type];
+
+                if (total_transactions === 0) {
+                  return;
+                }
 
                 return (
                   <InsightItem
-                    key={accountType}
-                    name={capitalize(accountType)}
+                    key={idx}
+                    name={account_name}
                     totalAmount={total_amount}
                     totalTransactions={total_transactions}
                   >

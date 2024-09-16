@@ -42,12 +42,12 @@ export default function ExpenseInsightsPage() {
           duration={duration}
         />
         <div className="items-start grid grid-cols-1 md:grid-cols-2 gap-6">
-          <CategoriesBreakDownCard duration={duration} />
           <AccountsBreakDownCard
             type="expense"
             duration={duration}
             title="Expense Breakdown"
           />
+          <CategoriesBreakDownCard duration={duration} />
         </div>
       </div>
     </Page>

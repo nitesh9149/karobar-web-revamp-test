@@ -30,14 +30,6 @@ export default function SalesInsightsPage() {
 
         <div className="grid md:grid-cols-2 gap-6 items-start">
           <div className="space-y-6">
-            <TopCustomerOrSupplierCard
-              type="sale"
-              duration={duration}
-              title="Top Customers"
-            />
-          </div>
-
-          <div className="space-y-6">
             <AccountsBreakDownCard
               type="sale"
               duration={duration}
@@ -48,6 +40,13 @@ export default function SalesInsightsPage() {
               type="sale"
               duration={duration}
               title="Top Selling Items"
+            />
+          </div>
+          <div className="space-y-6">
+            <TopCustomerOrSupplierCard
+              type="sale"
+              duration={duration}
+              title="Top Customers"
             />
           </div>
         </div>

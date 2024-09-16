@@ -14,10 +14,10 @@ const INSIGHT_DURATIONS = {
 };
 
 const DURATION_TITLE_MAPPING = {
-  [INSIGHT_DURATIONS.daily]: "This Day",
+  [INSIGHT_DURATIONS.daily]: "Today",
   [INSIGHT_DURATIONS.monthly]: "This Month",
   [INSIGHT_DURATIONS.quarterly]: "This Quarter",
-  [INSIGHT_DURATIONS.weekly]: "Weekly",
+  [INSIGHT_DURATIONS.weekly]: "This Week",
   // [INSIGHT_DURATIONS.yearly]: "This Year",
 };
 

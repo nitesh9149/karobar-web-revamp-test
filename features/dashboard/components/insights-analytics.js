@@ -96,7 +96,7 @@ export function InsightsAnalytics({
             {TYPE_TITLE_MAPPING[type]}{" "}
             {data?.duration === INSIGHT_DURATIONS.monthly
               ? `(${data.month_name})`
-              : ""}
+              : `(${DURATION_TITLE_MAPPING[duration]})`}
           </BodySm>
           <HeadingXl as="p">{currencyPositionFormatter(total)}</HeadingXl>
         </div>
