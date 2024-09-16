@@ -7,9 +7,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import { axios } from "@/lib/axios";
 import { GoBackButton } from "@/components/ui/go-back-button";
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,10 +19,9 @@ import { useFaqCategoryDetail } from "@/features/support/queries-mutations";
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();
   const slug = router.query.slug;
-  const platform = router.query.platform;
 
   const { data, isLoading } = useFaqCategoryDetail(slug, {
-    platform: platform,
+    platform: "web",
   });
 
   return (

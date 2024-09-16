@@ -21,7 +21,10 @@ import Image from "next/image";
 import { EmptyResultState } from "@/components/empty-result-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
-import { useFaqs, useFaqsCategories } from "@/features/support/queries-mutations";
+import {
+  useFaqs,
+  useFaqsCategories,
+} from "@/features/support/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 
 function FaqCategoriesListSection() {
@@ -114,11 +117,8 @@ function FaqCategoriesListSection() {
               </>
             ) : (
               <>
-                {cardList?.map(({ title, body, icon, idx, platform }) => (
-                  <Link
-                    key={idx}
-                    href={`/help-and-supports/${idx}/?platform=${platform}`}
-                  >
+                {cardList?.map(({ title, body, icon, idx }) => (
+                  <Link key={idx} href={`/help-and-supports/${idx}`}>
                     <div className="border border-soft p-6 rounded-5 hover:bg-secondary hover:border-hover h-full">
                       <Image
                         className="w-[36px] h-[36px] object-contain"
