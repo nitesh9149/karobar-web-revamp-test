@@ -348,7 +348,8 @@ const SalesDialogContent = ({
   const taxAmount =
     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
 
-  const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+  const additionalCharges =
+    invoiceDetails?.details.meta?.additional_charges || [];
 
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
