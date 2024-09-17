@@ -20,7 +20,7 @@ function useImageDropzone({ onDrop, ...options }) {
         ) {
           toast({
             intent: "destructiveOutline",
-            title: "Uploaded image should be less than 2 MB",
+            title: "Uploaded image should be less than 5 MB",
           });
         }
       });

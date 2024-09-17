@@ -23,7 +23,7 @@ function AccountsBreakDownCard({ duration, title, type }) {
     calendar: "BS",
   });
 
-  return (
+  return isLoading || accountsBreakdown?.length > 0 ? (
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
@@ -46,10 +46,6 @@ function AccountsBreakDownCard({ duration, title, type }) {
               }) => {
                 const paymentAccountType =
                   PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS[account_type];
-
-                if (total_transactions === 0) {
-                  return;
-                }
 
                 return (
                   <InsightItem
@@ -74,7 +70,7 @@ function AccountsBreakDownCard({ duration, title, type }) {
         </InsightList>
       </DashboardContent>
     </DashboardCard>
-  );
+  ) : null;
 }
 
 function useAccountsBreakdown(params = {}) {
