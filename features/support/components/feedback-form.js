@@ -75,21 +75,22 @@ export const FeedbackForm = ({ submitSuccess }) => {
           )}
         />
         <div className="mt-4">
-            <FormField
-              control={form.control}
-              name="images"
-              render={({ field: { value, onChange } }) => (
-                <FormItem>
-                  <FormLabel>Attach Images</FormLabel>
-                  <MultiImageUploadOnDeletionOrder
-                    imageCount={3}
-                    value={value}
-                    onChange={onChange}
-                  />
-                </FormItem>
-              )}
-            />
-          </div>
+          <FormField
+            control={form.control}
+            name="images"
+            render={({ field: { value, onChange } }) => (
+              <FormItem>
+                <FormLabel>Attach Images</FormLabel>
+                <MultiImageUploadOnDeletionOrder
+                  imageCount={3}
+                  maxSize={5242880}
+                  value={value}
+                  onChange={onChange}
+                />
+              </FormItem>
+            )}
+          />
+        </div>
 
         <DialogFooter className="justify-center sm:justify-center md:justify-center">
           <ButtonWithLoader
