@@ -7,7 +7,6 @@ import { SearchInput } from "../ui/input";
 import { ReportNavigationSection } from "./report-navigation-section";
 import { PageNotSelectedState } from "./page-not-selected-state";
 import { Button } from "../ui/button";
-import { ChevronRight } from "../icons";
 
 function filterCards(reportCards, searchValue, activeButton) {
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
@@ -203,12 +202,6 @@ const reportCards = [
     title: "Inventory Report",
     value: "inventory",
     cards: [
-      // {
-      //   label: "Stock Summary Report",
-      //   value: "stockSummaryReport",
-      //   href: "stock-summary",
-      //   description: "Check stock quantity and value of each item",
-      // },
       {
         label: "Item Detail Report",
         value: "itemDetailReport",

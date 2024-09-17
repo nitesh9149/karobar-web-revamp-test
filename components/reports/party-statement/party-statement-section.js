@@ -38,17 +38,7 @@ import { PartyStatementPdf } from "./party-statement-pdf";
 import { getReportsPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
 import { TextHoverCard } from "@/components/hover-cards";
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "@/features/income-expense/components/add-edit-income-expense-form";
-import { Dialog } from "@/components/ui/dialog";
-import {
-  PaymentDialogContent,
-  PaymentForm,
-} from "@/components/sales/payment/payment-form";
 import { useRouter } from "next/router";
-import { TRANSACTIONS_URL_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";

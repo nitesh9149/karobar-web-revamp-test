@@ -30,10 +30,7 @@ import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { VATSalesPdf } from "./vat-sales-pdf";
 import { ReportCard, ReportCardWrapper } from "../report-card";
-import {
-  TRANSACTION_PARTY_NAME_MAP,
-  TRANSACTIONS_URL_MAP,
-} from "../all-transactions-report/all-transactions-report-section";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 
