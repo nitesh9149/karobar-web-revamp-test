@@ -41,7 +41,7 @@ function TutorialVideoCard({ thumbnail, title, linkEmbed }) {
             </div>
           </div>
 
-          <BodyLg weight={"500"} className="p-4 truncate">
+          <BodyLg className="p-4 truncate font-medium">
             {title}
           </BodyLg>
         </div>
