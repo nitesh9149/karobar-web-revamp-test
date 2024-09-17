@@ -15,7 +15,7 @@ export const reminderKeys = {
   all: ["business", "reminder"],
 
   lists: () => [...reminderKeys.all, "list"],
-  infiniteLists: () => [...reminderKeys.lists(), "infinite"],
+  infiniteLists: (params) => [...reminderKeys.lists(), "infinite", params],
 
   list: (filters) => [...reminderKeys.lists(), { filters }],
   infiniteList: (filters) => [...reminderKeys.lists(), "infinite", filters],
