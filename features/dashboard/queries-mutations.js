@@ -48,7 +48,7 @@ function useExpenseCategoriesBreakdown(params = {}) {
   const newParams = { ...params, calendarType };
   return useQuery({
     queryKey: [
-      dashboardKeys.all,
+      ...dashboardKeys.all,
       "expense",
       "category",
       "breakdown",
@@ -63,7 +63,7 @@ function usePartiesBreakdown(params = {}) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
   const newParams = { ...params, calendarType };
   return useQuery({
-    queryKey: [dashboardKeys.all, "party", "breakdown", newParams],
+    queryKey: [...dashboardKeys.all, "party", "breakdown", newParams],
     placeholderData: keepPreviousData,
     queryFn: () => getPartiesBreakdown(newParams),
   });
@@ -73,7 +73,7 @@ function useItemsBreakDown(params = {}) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
   const newParams = { ...params, calendarType };
   return useQuery({
-    queryKey: [dashboardKeys.all, "items", "breakdown", newParams],
+    queryKey: [...dashboardKeys.all, "items", "breakdown", newParams],
     placeholderData: keepPreviousData,
     queryFn: () => getItemsBreakdown(newParams),
   });
