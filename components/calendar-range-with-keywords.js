@@ -47,7 +47,7 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   );
 
   function handleCalendarRange(range) {
-    const newRange = { from: range?.from, to: range?.to };
+    const newRange = { from: range?.from, to: range?.to || range?.from };
 
     if (newRange?.from) {
       setFromValue(dateFormatter(newRange.from));
