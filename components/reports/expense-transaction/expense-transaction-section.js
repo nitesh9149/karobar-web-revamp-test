@@ -36,18 +36,8 @@ import {
   useReportsIncomeExpenseList,
   useReportsIncomeExpenseOverview,
 } from "@/features/reports/queries-mutations";
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "@/features/income-expense/components/add-edit-income-expense-form";
-import { Dialog } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import {
-  transactionKeys,
-  useInfiniteTransactions,
-} from "@/features/transaction/queries-mutations";
-import { getTransactions } from "@/features/transaction/services";
 import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 

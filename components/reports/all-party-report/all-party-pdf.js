@@ -12,7 +12,6 @@ import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
-  ReportPDFInfoSection,
   ReportPDFSeparator,
   ReportPDFTableInfo,
 } from "../reports-pdf-components";

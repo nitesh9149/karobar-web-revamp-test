@@ -38,7 +38,6 @@ import { ItemDetailPdf } from "./item-detail-pdf";
 import { getInventoryTransactionList } from "@/services/inventory";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
-import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 
