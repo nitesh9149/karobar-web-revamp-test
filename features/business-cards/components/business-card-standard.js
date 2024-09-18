@@ -58,7 +58,7 @@ const BusinessCardStandard = React.forwardRef(
           </svg>
         </div>
         <div className="absolute w-full h-full z-30 flex">
-          <div className="relative h-full p-[37px] w-[348px]">
+          <div className="relative h-full py-[37px] pl-[37px] pr-[80px] w-[348px]">
             <h2 className="text-white font-semibold text-[22px] leading-[25.72px] pb-[6px]">
               {formValues?.yourName}
             </h2>
