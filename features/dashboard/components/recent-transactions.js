@@ -9,10 +9,9 @@ import {
   TableSkeleton,
 } from "@/components/ui/table";
 import { HeadingMd } from "@/components/ui/typography";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { DashboardCard, DashboardHeader } from "./dashboard-card";
 import { ChevronRight } from "@/components/icons";
 import { DateTooltip } from "@/components/date-tooltip";
@@ -21,8 +20,32 @@ import TransactionRowWrapper from "@/components/transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 function RecentTransactions() {
-  const dateFormatter = useDateFormatter();
-  const { data, isLoading } = useInfiniteTransactions();
+  const {
+    sale,
+    saleReturn,
+    purchase,
+    purchaseReturn,
+    quotation,
+    income,
+    expense,
+    paymentIn,
+    paymentOut,
+  } = TRANSACTION_TYPE;
+
+  const { data, isLoading } = useInfiniteTransactions({
+    type: [
+      sale,
+      saleReturn,
+      purchase,
+      purchaseReturn,
+      quotation,
+      income,
+      expense,
+      paymentIn,
+      paymentOut,
+    ],
+  });
+
   const { data: paymentMethods } = usePaymentAccounts();
 
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];

@@ -266,7 +266,7 @@ function Transactions() {
               value={search}
               onValueChange={setSearch}
               size="slim"
-              placeholder={`Search transaction...`}
+              placeholder="Search transaction..."
             />
           </div>
 
@@ -332,7 +332,7 @@ function Transactions() {
               <TableRow>
                 <TableHead>Type</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead>Total</TableHead>
+                <TableHead>Rec/Paid Amount</TableHead>
                 <TableHead>Balance</TableHead>
                 <TableHead>Remarks</TableHead>
               </TableRow>

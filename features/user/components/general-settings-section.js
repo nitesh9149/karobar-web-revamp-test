@@ -228,20 +228,22 @@ const GeneralSettingsSection = () => {
               updateUserPreferences({ calendarType: selectedCalendarType });
             }}
           >
-            {Object.keys(calendarTypes).map((key) => (
-              <ButtonRadioItem
-                size="2"
-                key={key}
-                value={calendarTypes[key]}
-                intent={
-                  calendarType === calendarTypes[key]
-                    ? "primaryAccent"
-                    : "neutralAccent"
-                }
-              >
-                {calendarTypes[key]}
-              </ButtonRadioItem>
-            ))}
+            {Object.keys(calendarTypes)
+              .filter((key) => key === "ad")
+              .map((key) => (
+                <ButtonRadioItem
+                  size="2"
+                  key={key}
+                  value={calendarTypes[key]}
+                  intent={
+                    calendarType === calendarTypes[key]
+                      ? "primaryAccent"
+                      : "neutralAccent"
+                  }
+                >
+                  {calendarTypes[key]}
+                </ButtonRadioItem>
+              ))}
           </ButtonRadioGroup>
         </CardBodyWrapper>
         <CardSeparator />

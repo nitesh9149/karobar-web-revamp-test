@@ -8,22 +8,21 @@ import {
 } from "./dashboard-card";
 import { HeadingMd } from "@/components/ui/typography";
 import { InsightItem, InsightItemSkeleton, InsightList } from "./insight-item";
-import { capitalize, cn } from "@/utils";
+import { cn } from "@/utils";
 import { PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS } from "@/data/constants";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
+import { useUserStore } from "@/stores/user";
 
 function AccountsBreakDownCard({ duration, title, type }) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+
   const {
     data: accountsBreakdown,
     isLoading,
     isPlaceholderData,
-  } = useAccountsBreakdown({
-    type,
-    duration,
-    calendar: "BS",
-  });
+  } = useAccountsBreakdown({ type, duration, calendar: calendarType });
 
-  return (
+  return isLoading || accountsBreakdown?.length > 0 ? (
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
@@ -46,10 +45,6 @@ function AccountsBreakDownCard({ duration, title, type }) {
               }) => {
                 const paymentAccountType =
                   PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS[account_type];
-
-                if (total_transactions === 0) {
-                  return;
-                }
 
                 return (
                   <InsightItem
@@ -74,7 +69,7 @@ function AccountsBreakDownCard({ duration, title, type }) {
         </InsightList>
       </DashboardContent>
     </DashboardCard>
-  );
+  ) : null;
 }
 
 function useAccountsBreakdown(params = {}) {

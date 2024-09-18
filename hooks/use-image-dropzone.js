@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { useToast } from "./use-toast";
 import { ErrorCode, useDropzone } from "react-dropzone";
 
-function useImageDropzone({ onDrop, ...options }) {
+function useImageDropzone({ onDrop, maxSize = 2097152, ...options }) {
   const { toast } = useToast();
 
   const onImageDrop = useCallback(
@@ -20,7 +20,9 @@ function useImageDropzone({ onDrop, ...options }) {
         ) {
           toast({
             intent: "destructiveOutline",
-            title: "Uploaded image should be less than 2 MB",
+            title: `Uploaded image should be less than ${
+              maxSize > 2097152 ? "5" : "2"
+            } MB`,
           });
         }
       });
@@ -41,7 +43,7 @@ function useImageDropzone({ onDrop, ...options }) {
 
       onDrop(acceptedFiles, fileRejections, ...args);
     },
-    [onDrop, toast]
+    [onDrop, toast, maxSize]
   );
 
   return useDropzone({
@@ -51,7 +53,7 @@ function useImageDropzone({ onDrop, ...options }) {
       "image/jpeg": [".jpeg"],
       "image/jpg": [".jpg"],
     },
-    maxSize: 5242880,
+    maxSize: maxSize,
     ...options,
   });
 }

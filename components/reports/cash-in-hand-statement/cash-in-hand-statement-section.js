@@ -93,7 +93,6 @@ const CashInHandReportSection = () => {
       totalDbRowCount: salesCount,
     });
 
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">

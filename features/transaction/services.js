@@ -3,7 +3,7 @@ import { authAxios } from "@/lib/axios";
 //type param is sent in this api according to need
 function getTransactions(params = {}) {
   return async ({ pageParam }) => {
-    let queryString = `page=${encodeURIComponent(pageParam)}`;
+    let queryString = `page=${pageParam}`;
 
     for (const [key, value] of Object.entries(params)) {
       if (value === null || value === "" || value === undefined) {
@@ -26,6 +26,7 @@ function getTransactions(params = {}) {
         )}`;
       }
     }
+
     const response = await authAxios.get(`/transactions/?${queryString}`);
     return response.data;
   };
