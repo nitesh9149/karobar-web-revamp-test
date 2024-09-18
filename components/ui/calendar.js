@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
@@ -6,6 +6,7 @@ import { useUserStore } from "@/stores/user";
 import { calendarTypes } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
 import {
+  EPOCH_YEAR,
   formatObj,
   getYearIndex,
   monthDaysMappings,
@@ -225,7 +226,9 @@ function NepaliCalendar({
   }
 
   const year = month.getYear();
-  const monthName = formatObj["en"]["month"]["long"][month.getMonth()];
+  const monthIndex = month.getMonth();
+  const monthName = formatObj["en"]["month"]["long"][monthIndex];
+  const monthStartDayOfWeek = getMonthStartDayOfWeek(month);
   const dates = useMemo(() => getDatesOfMonth(month), [month]);
 
   useEffect(() => {
@@ -233,8 +236,15 @@ function NepaliCalendar({
       setSelected(
         initiallySelected ? NepaliDate.fromAD(initiallySelected) : undefined
       );
+      setMonth(
+        initiallySelected ? NepaliDate.fromAD(initiallySelected) : undefined
+      );
     } else if (mode === "range") {
       const { from, to } = initiallySelected;
+      if (from) {
+        setMonth(NepaliDate.fromAD(from));
+      }
+
       if (from && to) {
         setSelected({
           from: NepaliDate.fromAD(from),
@@ -255,25 +265,29 @@ function NepaliCalendar({
     >
       <div className="space-y-4">
         <div className="pt-1 justify-center relative flex items-center">
-          <Button
-            intent="ghost"
-            className="absolute left-1 text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
-            onClick={previousMonth}
-          >
-            <ChevronLeft />
-          </Button>
+          {year === EPOCH_YEAR && monthIndex === 0 ? null : (
+            <Button
+              intent="ghost"
+              onClick={previousMonth}
+              className="absolute left-1 text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
+            >
+              <ChevronLeft />
+            </Button>
+          )}
 
           <div className="text-14 text-default font-medium">
             {monthName} {year}
           </div>
 
-          <Button
-            intent="ghost"
-            className="absolute right-1 text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
-            onClick={nextMonth}
-          >
-            <ChevronLeft className="rotate-180" />
-          </Button>
+          {EPOCH_YEAR + monthDaysMappings.length - 1 === year ? null : (
+            <Button
+              intent="ghost"
+              onClick={nextMonth}
+              className="absolute right-1 text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
+            >
+              <ChevronLeft className="rotate-180" />
+            </Button>
+          )}
         </div>
 
         <div>
@@ -289,6 +303,10 @@ function NepaliCalendar({
           </div>
 
           <div className="grid grid-cols-7">
+            {year === EPOCH_YEAR && monthIndex === 0 ? (
+              <span style={{ gridColumn: `span ${monthStartDayOfWeek}` }} />
+            ) : null}
+
             {dates.map((date, idx) => {
               const rangePosition =
                 mode === "range" ? getRangeValue(date) : null;
@@ -362,19 +380,22 @@ function getDatesOfMonth(monthDate) {
     previousMonthIndex = 11;
   }
 
-  const [totalDaysInPreviousMonth] =
-    monthDaysMappings[getYearIndex(previousYear)][previousMonthIndex];
-
   const previousMonthDates = [];
 
-  for (
-    let date = totalDaysInPreviousMonth - monthStartDayOfWeek + 1;
-    date <= totalDaysInPreviousMonth;
-    date++
-  ) {
-    previousMonthDates.push(
-      new NepaliDate(previousYear, previousMonthIndex, date)
-    );
+  if (year === EPOCH_YEAR && month === 0) {
+  } else {
+    const [totalDaysInPreviousMonth] =
+      monthDaysMappings[getYearIndex(previousYear)][previousMonthIndex];
+
+    for (
+      let date = totalDaysInPreviousMonth - monthStartDayOfWeek + 1;
+      date <= totalDaysInPreviousMonth;
+      date++
+    ) {
+      previousMonthDates.push(
+        new NepaliDate(previousYear, previousMonthIndex, date)
+      );
+    }
   }
 
   const dates = [];
@@ -395,10 +416,14 @@ function getDatesOfMonth(monthDate) {
     nextMonthIndex = 0;
   }
 
+  const maxYear = EPOCH_YEAR + monthDaysMappings.length - 1;
   const nextMonthDates = [];
 
-  for (let date = 1; date <= totalNextMonthDateShown; date++) {
-    nextMonthDates.push(new NepaliDate(nextYear, nextMonthIndex, date));
+  if (year === maxYear && month === 11) {
+  } else {
+    for (let date = 1; date <= totalNextMonthDateShown; date++) {
+      nextMonthDates.push(new NepaliDate(nextYear, nextMonthIndex, date));
+    }
   }
 
   return [...previousMonthDates, ...dates, ...nextMonthDates];

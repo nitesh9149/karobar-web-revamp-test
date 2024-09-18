@@ -76,14 +76,8 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
 
     if (isValid(parsedDate)) {
       if (!selectedRange.to) {
-        setSelectedRange({
-          ...selectedRange,
-          from: parsedDate,
-          to: parsedDate,
-        });
-
+        setSelectedRange({ ...selectedRange, from: parsedDate });
         setMonth(parsedDate);
-        setToValue(dateFormatter(parsedDate));
       } else if (
         isBefore(parsedDate, selectedRange.to) ||
         isSameDay(parsedDate, selectedRange.to)
@@ -146,10 +140,17 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
     onSelect(selectedRange);
   }
 
-  const isApplyDisabled =
-    filter !== DATE_FILTERS.allDate &&
-    !selectedRange?.from &&
-    !selectedRange?.to;
+  let isApplyDisabled;
+
+  const { from, to } = selectedRange;
+
+  if (!from && !to) {
+    isApplyDisabled = false;
+  } else if (from && !to) {
+    isApplyDisabled = true;
+  } else if (to && !from) {
+    isApplyDisabled = true;
+  }
 
   return (
     <div className="rounded-4 bg-background border border-soft ">
@@ -322,12 +323,13 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
             ? isAfter(parsedDate, range.from)
             : isBefore(parsedDate, range.to);
 
-          const date = endDate ? range.to : range.from;
-
           if (isValid(parsedDate) && customValidation) {
             onChange(dateFormatter(parsedDate));
-          } else if (date) {
-            onChange(dateFormatter(date));
+          } else {
+            const date = endDate ? range.to : range.from;
+            // if there is not any date selected as a range
+            // then just default to empty string
+            onChange(date ? dateFormatter(date) : "");
           }
         }}
         onChange={(event) => onChange(event.target.value)}
@@ -381,3 +383,5 @@ function nepaliDateParser(dateString) {
     return invalidDate;
   }
 }
+
+const nepaliDate = new NepaliDate(2000, 0, 1);
