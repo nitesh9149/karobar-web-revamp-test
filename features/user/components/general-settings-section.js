@@ -214,7 +214,7 @@ const GeneralSettingsSection = () => {
         </CardBodyWrapper>
       </CardWrapper>
       {/* CalendarCard */}
-      {/*<CardWrapper>
+      <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
             <BodyMd className="font-semibold">Calendar</BodyMd>
@@ -231,20 +231,22 @@ const GeneralSettingsSection = () => {
               updateUserPreferences({ calendarType: selectedCalendarType });
             }}
           >
-            {Object.keys(calendarTypes).map((key) => (
-              <ButtonRadioItem
-                size="2"
-                key={key}
-                value={calendarTypes[key]}
-                intent={
-                  calendarType === calendarTypes[key]
-                    ? "primaryAccent"
-                    : "neutralAccent"
-                }
-              >
-                {calendarTypes[key]}
-              </ButtonRadioItem>
-            ))}
+            {Object.keys(calendarTypes)
+              .filter((key) => key === "ad")
+              .map((key) => (
+                <ButtonRadioItem
+                  size="2"
+                  key={key}
+                  value={calendarTypes[key]}
+                  intent={
+                    calendarType === calendarTypes[key]
+                      ? "primaryAccent"
+                      : "neutralAccent"
+                  }
+                >
+                  {calendarTypes[key]}
+                </ButtonRadioItem>
+              ))}
           </ButtonRadioGroup>
         </CardBodyWrapper>
         <CardSeparator />
@@ -269,7 +271,7 @@ const GeneralSettingsSection = () => {
             }))}
           />
         </CardBodyWrapper>
-      </CardWrapper> */}
+      </CardWrapper>
 
       {/* Number Format Card */}
       <Card>

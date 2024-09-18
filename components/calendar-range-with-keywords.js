@@ -1,4 +1,4 @@
-import * as React from "react";
+import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PopoverClose } from "./ui/popover";
@@ -10,7 +10,7 @@ import {
   getFilterKeywordFromDateRange,
 } from "@/utils";
 import { DATE_FILTERS } from "@/data/constants";
-import { isAfter, isBefore, isValid, parse } from "date-fns";
+import { isAfter, isBefore, isSameDay, isValid, parse } from "date-fns";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
@@ -27,20 +27,20 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
     }))
   );
 
-  const [selectedRange, setSelectedRange] = React.useState(selected);
+  const [selectedRange, setSelectedRange] = useState(selected);
 
-  const [month, setMonth] = React.useState(() => {
+  const [month, setMonth] = useState(() => {
     const { from, to } = selectedRange;
     return from ?? to ?? new Date();
   });
 
   const filter = getFilterKeywordFromDateRange(selectedRange, calendarType);
 
-  const [fromValue, setFromValue] = React.useState(
+  const [fromValue, setFromValue] = useState(
     selectedRange.from ? dateFormatter(selectedRange.from) : ""
   );
 
-  const [toValue, setToValue] = React.useState(
+  const [toValue, setToValue] = useState(
     selectedRange.to || selectedRange.from
       ? dateFormatter(selectedRange.to || selectedRange.from)
       : ""
@@ -65,34 +65,63 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   }
 
   function onFromInputChange(value) {
-    let date;
+    let parsedDate;
 
     if (calendarTypes.bs === calendarType) {
-      date = nepaliDateParser(value);
+      parsedDate = nepaliDateParser(value);
     } else {
-      date = parse(value, dateFormats.yyyymmddHyphen, new Date());
+      parsedDate = parse(value, dateFormats.yyyymmddHyphen, new Date());
     }
 
-    if (isValid(date) && isBefore(date, selectedRange.to)) {
-      const range = { ...selectedRange, from: date };
-      setSelectedRange(range);
+    if (isValid(parsedDate)) {
+      if (!selectedRange.to) {
+        setSelectedRange({
+          ...selectedRange,
+          from: parsedDate,
+          to: parsedDate,
+        });
+
+        setMonth(parsedDate);
+        setToValue(dateFormatter(parsedDate));
+      } else if (
+        isBefore(parsedDate, selectedRange.to) ||
+        isSameDay(parsedDate, selectedRange.to)
+      ) {
+        setMonth(parsedDate);
+        setSelectedRange({ ...selectedRange, from: parsedDate });
+      }
     }
 
     setFromValue(value);
   }
 
   function onToInputChange(value) {
-    let date;
+    let parsedDate;
 
     if (calendarType === calendarTypes.bs) {
-      date = nepaliDateParser(value);
+      parsedDate = nepaliDateParser(value);
     } else {
-      date = parse(value, dateFormats.yyyymmddHyphen, new Date());
+      parsedDate = parse(value, dateFormats.yyyymmddHyphen, new Date());
     }
 
-    if (isValid(date) && isAfter(date, selectedRange.from)) {
-      const range = { ...selectedRange, to: date };
-      setSelectedRange(range);
+    if (isValid(parsedDate)) {
+      if (!selectedRange.from) {
+        setSelectedRange({
+          ...selectedRange,
+          from: parsedDate,
+          to: parsedDate,
+        });
+        setMonth(parsedDate);
+        setFromValue(dateFormatter(parsedDate));
+      } else if (
+        isAfter(parsedDate, selectedRange.from) ||
+        isSameDay(parsedDate, selectedRange.from)
+      ) {
+        setSelectedRange({
+          ...selectedRange,
+          to: parsedDate,
+        });
+      }
     }
     setToValue(value);
   }
@@ -134,8 +163,8 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
         <div className="w-full p-3 space-y-3">
           <div className="flex items-end gap-2">
             <DateInput
+              date={selectedRange?.from}
               value={fromValue}
-              range={selectedRange}
               onChange={onFromInputChange}
             />
 
@@ -172,8 +201,8 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
             </div>
 
             <DateInput
+              date={selectedRange.to}
               value={toValue}
-              range={selectedRange}
               onChange={onToInputChange}
             />
           </div>
@@ -249,7 +278,7 @@ function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
   );
 }
 
-function DateInput({ selectedRange, value, onChange, ...props }) {
+function DateInput({ date, value, onChange, ...props }) {
   const dateFormatter = useDateFormatter();
 
   const { dateFormat, calendarType } = useUserStore(
@@ -270,27 +299,27 @@ function DateInput({ selectedRange, value, onChange, ...props }) {
         className="max-w-[120px]"
         value={value}
         onFocus={() => {
-          const date = isNepaliCalendar
+          const parsedDate = isNepaliCalendar
             ? nepaliDateParser(value)
             : parse(value, dateFormat, new Date());
 
-          if (isValid(date)) {
+          if (isValid(parsedDate)) {
             onChange(
-              dateFormatter(date, {
+              dateFormatter(parsedDate, {
                 formatStr: dateFormats.yyyymmddHyphen,
               })
             );
           }
         }}
         onBlur={() => {
-          const date = isNepaliCalendar
+          const parsedDate = isNepaliCalendar
             ? nepaliDateParser(value)
             : parse(value, dateFormats.yyyymmddHyphen, new Date());
 
-          if (isValid(date)) {
-            onChange(dateFormatter(selectedRange.to));
-          } else if (selectedRange?.to) {
-            onChange(dateFormatter(selectedRange.to));
+          if (isValid(parsedDate)) {
+            onChange(dateFormatter(parsedDate));
+          } else if (date) {
+            onChange(dateFormatter(date));
           }
         }}
         onChange={(event) => onChange(event.target.value)}
