@@ -1,7 +1,7 @@
+import { useState } from "react";
 import { DateRangeFilter } from "@/components/date-range-filter";
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useState } from "react";
 
 export default function Demo2() {
   const [date, setDate] = useState({ from: undefined, to: undefined });

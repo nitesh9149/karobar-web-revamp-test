@@ -1,21 +1,24 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
 import { useUserStore } from "@/stores/user";
 import { calendarTypes } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
-import { YEAR_DATES } from "@/data/constants";
+import {
+  formatObj,
+  getYearIndex,
+  monthDaysMappings,
+} from "nepali-date-converter/dist/lib/nepali-date-helper";
 
 function Calendar(props) {
-  return <StandardCalendar {...props} />;
-  // const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
 
-  // return calendarTypes.bs === calendarType ? (
-  //   <NepaliCalendar {...props} />
-  // ) : (
-  //   <StandardCalendar {...props} />
-  // );
+  return calendarTypes.bs === calendarType ? (
+    <NepaliCalendar {...props} />
+  ) : (
+    <StandardCalendar {...props} />
+  );
 }
 
 function StandardCalendar({
@@ -95,10 +98,8 @@ function NepaliCalendar({
         ? NepaliDate.fromAD(initiallySelected)
         : new NepaliDate();
     } else if (mode === "range") {
-      const { from, to } = initiallySelected;
+      const { from } = initiallySelected;
       if (from) {
-        return NepaliDate.fromAD(from);
-      } else if (to) {
         return NepaliDate.fromAD(from);
       }
       return new NepaliDate();
@@ -120,24 +121,26 @@ function NepaliCalendar({
   });
 
   function nextMonth() {
-    let _month = month.getMonth() + 1;
-    let _year = month.getYear();
-    if (_month > 11) {
-      _year++;
-      _month = 0;
+    let newMonthIndex = month.getMonth() + 1;
+    let year = month.getYear();
+    if (newMonthIndex > 11) {
+      year++;
+      newMonthIndex = 0;
     }
 
-    setMonth(new NepaliDate(_year, _month, 1));
+    setMonth(new NepaliDate(year, newMonthIndex, 1));
   }
 
   function previousMonth() {
-    let _month = month.getMonth() - 1;
-    let _year = month.getYear();
-    if (_month < 0) {
-      _year--;
-      _month = 11;
+    let newMonthIndex = month.getMonth() - 1;
+
+    let year = month.getYear();
+    if (newMonthIndex < 0) {
+      year--;
+      newMonthIndex = 11;
     }
-    setMonth(new NepaliDate(_year, _month, 1));
+
+    setMonth(new NepaliDate(year, newMonthIndex, 1));
   }
 
   function isSelected(date) {
@@ -185,19 +188,63 @@ function NepaliCalendar({
     }
   }
 
+  function addToRange(date, initialRange) {
+    const { from, to } = initialRange || {};
+
+    let range;
+
+    if (!from && !to) {
+      range = { from: date, to: date };
+    } else if (from && !to) {
+      if (isSameDay(from, date)) {
+        range = { from: undefined, to: undefined };
+      } else if (isBefore(date, from)) {
+        range = { from: date, to: from };
+      } else {
+        range = { from, to: date };
+      }
+    } else if (from && to) {
+      if (isSameDay(from, date) && isSameDay(to, date)) {
+        range = { from: undefined, to: undefined };
+      } else if (isSameDay(date, from)) {
+        range = { from, to: date };
+      } else if (isSameDay(date, to)) {
+        range = { from: date, to: date };
+      } else if (isBefore(date, from)) {
+        range = { from: date, to: to };
+      } else if (isAfter(date, from)) {
+        range = { from, to: date };
+      } else if (isAfter(date, to)) {
+        range = { from, to: date };
+      } else {
+        throw new Error("Invalid range");
+      }
+    }
+
+    return range;
+  }
+
   const year = month.getYear();
-  const monthName = ENGLISH_NEPALI_MONTH[month.getMonth()];
-  const monthStartDayOfWeek = getMonthStartDayOfWeek(month);
-  const days = getDaysInMonth(month);
+  const monthName = formatObj["en"]["month"]["long"][month.getMonth()];
+  const dates = useMemo(() => getDatesOfMonth(month), [month]);
 
   useEffect(() => {
-    const { from, to } = initiallySelected;
-    if (from && to) {
-      setSelected({ from: NepaliDate.fromAD(from), to: NepaliDate.fromAD(to) });
-    } else {
-      setSelected({ from, to });
+    if (mode === "single") {
+      setSelected(
+        initiallySelected ? NepaliDate.fromAD(initiallySelected) : undefined
+      );
+    } else if (mode === "range") {
+      const { from, to } = initiallySelected;
+      if (from && to) {
+        setSelected({
+          from: NepaliDate.fromAD(from),
+          to: NepaliDate.fromAD(to),
+        });
+      } else {
+        setSelected({ from, to });
+      }
     }
-  }, [initiallySelected]);
+  }, [initiallySelected, mode]);
 
   return (
     <div
@@ -231,50 +278,39 @@ function NepaliCalendar({
 
         <div>
           <div className="grid grid-cols-7 py-2">
-            <span className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14">
-              Su
-            </span>
-            <span className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14">
-              Mo
-            </span>
-            <span className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14">
-              Tu
-            </span>
-            <span className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14">
-              We
-            </span>
-            <span className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14">
-              Th
-            </span>
-            <span className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14">
-              Fr
-            </span>
-            <span className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14">
-              Sa
-            </span>
+            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((weekName) => (
+              <span
+                key={weekName}
+                className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14"
+              >
+                {weekName}
+              </span>
+            ))}
           </div>
 
           <div className="grid grid-cols-7">
-            <div style={{ gridColumn: `span ${monthStartDayOfWeek}` }} />
-            {days.map((day, idx) => {
+            {dates.map((date, idx) => {
               const rangePosition =
-                mode === "range" ? getRangeValue(day) : null;
+                mode === "range" ? getRangeValue(date) : null;
 
               return (
                 <span
                   key={idx}
-                  onClick={() => handleDayClick(day)}
+                  onClick={() => handleDayClick(date)}
                   className={cn(
                     "cursor-pointer rounded-3 flex items-center justify-center w-full aspect-square relative overflow-hidden p-0 font-normal text-center text-14",
-                    isToday(day) && "bg-surface-primary text-default",
-                    isSelected(day) && "bg-fill-primary",
-                    rangePosition === "rangeStart" && "rounded-r-none",
-                    rangePosition === "rangeEnd" && "rounded-l-none",
+                    !isSameMonth(month, date) && "text-disabled",
+                    isToday(date) && "bg-surface-primary text-default",
+                    isSelected(date) && "bg-fill-primary text-default",
+                    rangePosition === "rangeStart" &&
+                      "text-default rounded-r-none",
+                    rangePosition === "rangeEnd" &&
+                      "text-default rounded-l-none",
                     rangePosition === "rangeMiddle" &&
                       "bg-surface-primary text-default rounded-none"
                   )}
                 >
-                  {day.getDate()}
+                  {date.getDate()}
                 </span>
               );
             })}
@@ -308,20 +344,64 @@ function ChevronLeft({ className }) {
   );
 }
 
-export { Calendar };
+function getMonthStartDayOfWeek(monthDate) {
+  const { month, year } = monthDate.getBS();
+  return new NepaliDate(year, month, 1).getDay();
+}
 
-function getDaysInMonth(month) {
-  const year = month.getYear();
-  const monthIndex = month.getMonth();
-  const endDate = YEAR_DATES[year][monthIndex];
+function getDatesOfMonth(monthDate) {
+  const { month, year } = monthDate.getBS();
+  const monthStartDayOfWeek = getMonthStartDayOfWeek(monthDate);
+  const [totalDaysInMonth] = monthDaysMappings[getYearIndex(year)][month];
+
+  let previousYear = year;
+  let previousMonthIndex = month - 1;
+
+  if (month === 0) {
+    previousYear -= 1;
+    previousMonthIndex = 11;
+  }
+
+  const [totalDaysInPreviousMonth] =
+    monthDaysMappings[getYearIndex(previousYear)][previousMonthIndex];
+
+  const previousMonthDates = [];
+
+  for (
+    let date = totalDaysInPreviousMonth - monthStartDayOfWeek + 1;
+    date <= totalDaysInPreviousMonth;
+    date++
+  ) {
+    previousMonthDates.push(
+      new NepaliDate(previousYear, previousMonthIndex, date)
+    );
+  }
 
   const dates = [];
 
-  for (let date = 1; date <= endDate; date++) {
-    dates.push(new NepaliDate(year, monthIndex, date));
+  for (let date = 1; date <= totalDaysInMonth; date++) {
+    dates.push(new NepaliDate(year, month, date));
   }
 
-  return dates;
+  const totalDateInCalendar = 6 * 7;
+  const totalNextMonthDateShown =
+    totalDateInCalendar - totalDaysInMonth - monthStartDayOfWeek;
+
+  let nextYear = year;
+  let nextMonthIndex = month + 1;
+
+  if (month === 11) {
+    nextYear = year + 1;
+    nextMonthIndex = 0;
+  }
+
+  const nextMonthDates = [];
+
+  for (let date = 1; date <= totalNextMonthDateShown; date++) {
+    nextMonthDates.push(new NepaliDate(nextYear, nextMonthIndex, date));
+  }
+
+  return [...previousMonthDates, ...dates, ...nextMonthDates];
 }
 
 function isBefore(date, dateToCompare) {
@@ -360,69 +440,10 @@ function isSameDay(date1, date2) {
   );
 }
 
-function getMonthStartDayOfWeek(month) {
-  let startDayOfWeek;
-  const currentDateValue = new NepaliDate(month.getYear(), month.getMonth(), 1);
-
-  ENGLISH_WEEK.forEach((data, index) => {
-    if (currentDateValue.format("dd") == "Sun") {
-      startDayOfWeek = 7;
-    } else if (currentDateValue.format("dd") == data) {
-      startDayOfWeek = index;
-    }
-  });
-  return startDayOfWeek;
+function isSameMonth(date1, date2) {
+  return (
+    date1.getYear() === date2.getYear() && date1.getMonth() === date2.getMonth()
+  );
 }
 
-const ENGLISH_NEPALI_MONTH = [
-  "Baisakh",
-  "Jestha",
-  "Asar",
-  "Shrawan",
-  "Bhadra",
-  "Aswin",
-  "Kartik",
-  "Mangsir",
-  "Poush",
-  "Magh",
-  "Falgun",
-  "Chaitra",
-];
-
-const ENGLISH_WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-function addToRange(date, initialRange) {
-  const { from, to } = initialRange || {};
-
-  let range;
-
-  if (!from && !to) {
-    range = { from: date, to: date };
-  } else if (from && !to) {
-    if (isSameDay(from, date)) {
-      range = { from: undefined, to: undefined };
-    } else if (isBefore(date, from)) {
-      range = { from: date, to: from };
-    } else {
-      range = { from, to: date };
-    }
-  } else if (from && to) {
-    if (isSameDay(from, date) && isSameDay(to, date)) {
-      range = { from: undefined, to: undefined };
-    } else if (isSameDay(date, from)) {
-      range = { from, to: date };
-    } else if (isSameDay(date, to)) {
-      range = { from: date, to: date };
-    } else if (isBefore(date, from)) {
-      range = { from: date, to: to };
-    } else if (isAfter(date, from)) {
-      range = { from, to: date };
-    } else if (isAfter(date, to)) {
-      range = { from, to: date };
-    } else {
-      throw new Error("Invalid range");
-    }
-  }
-
-  return range;
-}
+export { Calendar };

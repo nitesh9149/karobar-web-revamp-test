@@ -62,7 +62,6 @@ import { useShallow } from "zustand/react/shallow";
 const GeneralSettingsSection = () => {
   const [language, setLanguage] = useLanguage();
 
-  const wholeState = useUserStore();
   const { preferences, updateUserPreferences } = useUserStore(
     useShallow((state) => ({
       preferences: state.preferences,
@@ -74,8 +73,6 @@ const GeneralSettingsSection = () => {
 
   const { dateFormat, currency, calendarType, numberFormat, currencyPosition } =
     preferences;
-
-  console.log({ wholeState });
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
@@ -214,7 +211,7 @@ const GeneralSettingsSection = () => {
         </CardBodyWrapper>
       </CardWrapper>
       {/* CalendarCard */}
-      {/*<CardWrapper>
+      <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
             <BodyMd className="font-semibold">Calendar</BodyMd>
@@ -269,7 +266,7 @@ const GeneralSettingsSection = () => {
             }))}
           />
         </CardBodyWrapper>
-      </CardWrapper> */}
+      </CardWrapper>
 
       {/* Number Format Card */}
       <Card>
