@@ -16,6 +16,7 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { calendarTypes, dateFormats } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
+import { formatObj } from "nepali-date-converter/dist/lib/nepali-date-helper";
 
 function CalendarRangeWithKeywords({ selected, onSelect }) {
   const dateFormatter = useDateFormatter();
@@ -163,8 +164,8 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
         <div className="w-full p-3 space-y-3">
           <div className="flex items-end gap-2">
             <DateInput
-              date={selectedRange?.from}
               value={fromValue}
+              range={selectedRange}
               onChange={onFromInputChange}
             />
 
@@ -201,7 +202,8 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
             </div>
 
             <DateInput
-              date={selectedRange.to}
+              endDate
+              range={selectedRange}
               value={toValue}
               onChange={onToInputChange}
             />
@@ -278,7 +280,7 @@ function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
   );
 }
 
-function DateInput({ date, value, onChange, ...props }) {
+function DateInput({ range, value, onChange, endDate = false, ...props }) {
   const dateFormatter = useDateFormatter();
 
   const { dateFormat, calendarType } = useUserStore(
@@ -316,7 +318,13 @@ function DateInput({ date, value, onChange, ...props }) {
             ? nepaliDateParser(value)
             : parse(value, dateFormats.yyyymmddHyphen, new Date());
 
-          if (isValid(parsedDate)) {
+          const customValidation = endDate
+            ? isAfter(parsedDate, range.from)
+            : isBefore(parsedDate, range.to);
+
+          const date = endDate ? range.to : range.from;
+
+          if (isValid(parsedDate) && customValidation) {
             onChange(dateFormatter(parsedDate));
           } else if (date) {
             onChange(dateFormatter(date));
@@ -334,20 +342,7 @@ export { CalendarRangeWithKeywords };
 // It parses the data string and return Date Object
 function nepaliDateParser(dateString) {
   try {
-    const monthShort = [
-      "Bai",
-      "Jes",
-      "Asa",
-      "Shr",
-      "Bhd",
-      "Asw",
-      "Kar",
-      "Man",
-      "Pou",
-      "Mag",
-      "Fal",
-      "Cha",
-    ];
+    const monthShort = formatObj["en"]["month"]["short"];
 
     const patterns = {
       yyyyMmmDd: /(\d{4})\s([A-Za-z]{3})\s(\d{1,2})/, // YYYY MMM DD
