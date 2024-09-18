@@ -58,7 +58,7 @@ const BusinessCardStandard = React.forwardRef(
           </svg>
         </div>
         <div className="absolute w-full h-full z-30 flex">
-          <div className="relative h-full py-[37px] pl-[37px] pr-[80px] w-[348px]">
+          <div className="relative h-full py-[37px] pl-[37px] pr-[100px] w-[348px]">
             <h2 className="text-white font-semibold text-[22px] leading-[25.72px] pb-[6px]">
               {formValues?.yourName}
             </h2>
@@ -66,7 +66,7 @@ const BusinessCardStandard = React.forwardRef(
               {formValues?.businessName}
             </h3>
             <hr className="w-[127px] border-t-[1.52px] mt-[20px] opacity-40 text-white" />
-            <ul className="absolute bottom-[37px] left-[37px] flex flex-col gap-y-[13px]">
+            <ul className="absolute bottom-[37px] left-[37px] pr-[100px] flex flex-col gap-y-[13px]">
               {formValues?.contactNumber && (
                 <li className="flex items-center gap-x-[6px]">
                   <svg
