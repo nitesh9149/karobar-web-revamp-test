@@ -7,11 +7,28 @@ import {
 } from "@/components/ui/dialog";
 import Image from "next/image";
 import { BodySm, HeadingLg } from "@/components/ui/typography";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { usePostFeatureWaitList } from "@/query-mutations/invoice-settings";
+import { useToast } from "@/hooks/use-toast";
 
 const ThermalPrintComingSoonDialog = ({ children }) => {
   const [isOpen, setOpen] = useState(false);
+  const { toast } = useToast();
+
+  const postFeatureWaitList = usePostFeatureWaitList({
+    onSuccess: (response) => {
+      const message = response?.detail ?? "Subscribed to the Feature";
+      toast({ intent: "successOutline", title: message });
+      setOpen(false);
+    },
+    onError: ({ response }) => {
+      const message =
+        response?.data?.detail?.user?.[0] ?? "Something went wrong";
+      toast({ intent: "destructiveOutline", title: message });
+    },
+  });
+
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogTrigger>{children}</DialogTrigger>
@@ -40,7 +57,17 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
               Close
             </Button>
           </DialogClose>
-          <Button className="w-full">Notify Me</Button>
+          <ButtonWithLoader
+            disabledAndLoading={postFeatureWaitList.isPending}
+            onClick={() =>
+              postFeatureWaitList.mutate({
+                feature: "thermal_invoice_print",
+              })
+            }
+            className="w-full"
+          >
+            Notify Me
+          </ButtonWithLoader>
         </div>
       </DialogContentBase>
     </Dialog>

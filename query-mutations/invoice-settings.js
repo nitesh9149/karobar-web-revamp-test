@@ -1,5 +1,6 @@
 import {
   getInvoiceSettings,
+  postFeatureWaitList,
   updateInvoiceSettings,
 } from "@/services/invoice-settings";
 import { useBusinessStore } from "@/stores/business";
@@ -19,9 +20,6 @@ function useUpdateInvoiceSettings({ onSuccess, onError } = {}) {
   return useMutation({
     mutationFn: updateInvoiceSettings(businessIdx),
     onSuccess(data) {
-      // queryClient.invalidateQueries({
-      //   queryKey: ["invoice-settings", business.idx],
-      // });
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -30,4 +28,16 @@ function useUpdateInvoiceSettings({ onSuccess, onError } = {}) {
   });
 }
 
-export { useInvoiceSettings, useUpdateInvoiceSettings };
+function usePostFeatureWaitList({ onSuccess, onError } = {}) {
+  return useMutation({
+    mutationFn: postFeatureWaitList,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError?.(errorResponse);
+    },
+  });
+}
+
+export { useInvoiceSettings, useUpdateInvoiceSettings, usePostFeatureWaitList };
