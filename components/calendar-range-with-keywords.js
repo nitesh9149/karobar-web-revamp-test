@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PopoverClose } from "./ui/popover";
@@ -20,6 +20,7 @@ import { formatObj } from "nepali-date-converter/dist/lib/nepali-date-helper";
 
 function CalendarRangeWithKeywords({ selected, onSelect }) {
   const dateFormatter = useDateFormatter();
+  const [selectedRange, setSelectedRange] = useState(selected);
 
   const { calendarType } = useUserStore(
     useShallow((state) => ({
@@ -27,8 +28,6 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
       calendarType: state.preferences.calendarType,
     }))
   );
-
-  const [selectedRange, setSelectedRange] = useState(selected);
 
   const [month, setMonth] = useState(() => {
     const { from, to } = selectedRange;
@@ -42,13 +41,11 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   );
 
   const [toValue, setToValue] = useState(
-    selectedRange.to || selectedRange.from
-      ? dateFormatter(selectedRange.to || selectedRange.from)
-      : ""
+    selectedRange.to ? dateFormatter(selectedRange.to) : ""
   );
 
   function handleCalendarRange(range) {
-    const newRange = { from: range?.from, to: range?.to || range?.from };
+    const newRange = { from: range?.from, to: range?.to };
 
     if (newRange?.from) {
       setFromValue(dateFormatter(newRange.from));
@@ -151,6 +148,10 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   } else if (to && !from) {
     isApplyDisabled = true;
   }
+
+  useEffect(() => {
+    console.log({ selectedRange });
+  }, [selectedRange]);
 
   return (
     <div className="rounded-4 bg-background border border-soft ">
@@ -323,12 +324,16 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
             ? isAfter(parsedDate, range.from)
             : isBefore(parsedDate, range.to);
 
+          console.log("onBlur", parsedDate, customValidation);
+
           if (isValid(parsedDate) && customValidation) {
+            console.log("isValid(parsedDate) & customValidation", parsedDate);
             onChange(dateFormatter(parsedDate));
           } else {
             const date = endDate ? range.to : range.from;
             // if there is not any date selected as a range
             // then just default to empty string
+            console.log("same date", date ? dateFormatter(date) : "");
             onChange(date ? dateFormatter(date) : "");
           }
         }}
@@ -357,19 +362,19 @@ function nepaliDateParser(dateString) {
     if ((match = dateString.match(patterns.yyyyMmmDd))) {
       return new NepaliDate(
         parseInt(match[1], 10),
-        monthShort.indexOf(match[2]) + 1,
+        monthShort.indexOf(match[2]),
         parseInt(match[3], 10)
       ).toJsDate();
     } else if ((match = dateString.match(patterns.ddMmmYyyy))) {
       return new NepaliDate(
         parseInt(match[3], 10),
-        monthShort.indexOf(match[2]) + 1,
+        monthShort.indexOf(match[2]),
         parseInt(match[1], 10)
       ).toJsDate();
     } else if ((match = dateString.match(patterns.mmmDdYyyy))) {
       return new NepaliDate(
         parseInt(match[3], 10),
-        monthShort.indexOf(match[1]) + 1,
+        monthShort.indexOf(match[1]),
         parseInt(match[2], 10)
       ).toJsDate();
     }
@@ -383,5 +388,3 @@ function nepaliDateParser(dateString) {
     return invalidDate;
   }
 }
-
-const nepaliDate = new NepaliDate(2000, 0, 1);

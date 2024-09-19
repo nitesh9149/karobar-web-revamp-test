@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
@@ -90,6 +90,7 @@ function StandardCalendar({
 function NepaliCalendar({
   mode,
   selected: initiallySelected,
+  today = true,
   onSelect,
   className,
 }) {
@@ -149,19 +150,24 @@ function NepaliCalendar({
       return selected && isSameDay(date, selected);
     } else if (mode === "range") {
       const { from, to } = selected;
-      return (
-        from &&
-        to &&
-        ((isAfter(date, from) && isBefore(date, to)) ||
+
+      if (from && !to) {
+        return isSameDay(from, date);
+      } else if (to && !from) {
+        return isSameDay(to, date);
+      } else if (from && to) {
+        return (
+          (isAfter(date, from) && isBefore(date, to)) ||
           isSameDay(from, date) ||
-          isSameDay(to, date))
-      );
+          isSameDay(to, date)
+        );
+      }
     }
   }
 
   function getRangeValue(date) {
     const { from, to } = selected;
-    if (!from && !to) return null;
+    if (!from || !to) return null;
 
     if (isSameDay(from, date) && isSameDay(to, date)) return null;
     else if (isSameDay(from, date)) return "rangeStart";
@@ -173,11 +179,14 @@ function NepaliCalendar({
 
   function handleDayClick(date) {
     if (mode === "single") {
-      setSelected(date);
-      onSelect(date.toJsDate());
+      const sameDay = selected && isSameDay(selected, date);
+
+      setSelected(sameDay ? null : date);
+      onSelect(sameDay ? null : date.toJsDate());
     } else if (mode === "range") {
       const newRange = addToRange(date, selected);
       setSelected(newRange);
+
       if (newRange?.from && newRange.to) {
         onSelect({
           from: newRange.from.toJsDate(),
@@ -221,7 +230,6 @@ function NepaliCalendar({
         throw new Error("Invalid range");
       }
     }
-
     return range;
   }
 
@@ -233,26 +241,19 @@ function NepaliCalendar({
 
   useEffect(() => {
     if (mode === "single") {
-      setSelected(
-        initiallySelected ? NepaliDate.fromAD(initiallySelected) : undefined
-      );
-      setMonth(
-        initiallySelected ? NepaliDate.fromAD(initiallySelected) : undefined
-      );
+      const selectedBSDate = initiallySelected
+        ? NepaliDate.fromAD(initiallySelected)
+        : undefined;
+
+      setSelected(selectedBSDate);
+      setMonth(selectedBSDate ?? new NepaliDate());
     } else if (mode === "range") {
       const { from, to } = initiallySelected;
-      if (from) {
-        setMonth(NepaliDate.fromAD(from));
-      }
+      const fromBSDate = from ? NepaliDate.fromAD(from) : undefined;
+      const toBsDate = to ? NepaliDate.fromAD(to) : undefined;
 
-      if (from && to) {
-        setSelected({
-          from: NepaliDate.fromAD(from),
-          to: NepaliDate.fromAD(to),
-        });
-      } else {
-        setSelected({ from, to });
-      }
+      fromBSDate && setMonth(fromBSDate);
+      setSelected({ from: fromBSDate, to: toBsDate });
     }
   }, [initiallySelected, mode]);
 
@@ -318,7 +319,9 @@ function NepaliCalendar({
                   className={cn(
                     "cursor-pointer rounded-3 flex items-center justify-center w-full aspect-square relative overflow-hidden p-0 font-normal text-center text-14",
                     !isSameMonth(month, date) && "text-disabled",
-                    isToday(date) && "bg-surface-primary text-default",
+                    today && isToday(date)
+                      ? "bg-surface-primary text-default"
+                      : null,
                     isSelected(date) && "bg-fill-primary text-default",
                     rangePosition === "rangeStart" &&
                       "text-default rounded-r-none",
