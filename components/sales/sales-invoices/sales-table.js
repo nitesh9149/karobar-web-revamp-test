@@ -357,13 +357,11 @@ const SalesDialogContent = ({
   );
   const roundOff = Number(invoiceDetails?.details.round_off);
 
-  const totalAmount = subtotal
-    ? subtotal - discountAmount + taxAmount + totalCharges + roundOff
-    : Number(invoiceDetails?.total_amount);
+  const totalAmount = Number(invoiceDetails?.total_amount);
 
   const receivedAmount = Number(invoiceDetails?.used_amount);
 
-  const amountDue = Number(totalAmount.toFixed(2)) - receivedAmount;
+  const amountDue = totalAmount - receivedAmount;
 
   const contextValues = {
     preferences,

@@ -10,8 +10,9 @@ import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
-import { useLoginViaGoogle } from "../queries-mutations";
+import { useLoginViaApple, useLoginViaGoogle } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
+import AppleSignInButton from "react-apple-signin-auth";
 
 function LoginViaGoogle() {
   const router = useRouter();
@@ -85,54 +86,105 @@ function LoginViaGoogle() {
 }
 
 function LoginViaApple() {
-  const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
+  // const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
+  const isMacOs = true;
+  const { toast } = useToast();
+  const router = useRouter();
+  const unlockAppMutation = useEncryptData();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+
+  const {
+    mutate: loginViaApple,
+    isSuccess,
+    isPending,
+  } = useLoginViaApple({
+    onSuccess: (data) => {
+      unlockAppMutation.mutate(
+        {
+          unlocked: true,
+        },
+        {
+          onSuccess() {
+            updateUserInfo(data);
+            if (data.businesses.length) {
+              if (data.businesses.length === 1) {
+                Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
+                  expires: 30,
+                });
+                router.push("/");
+              } else {
+                router.push("/choose-account");
+              }
+            } else {
+              router.push("/account-setup");
+            }
+          },
+        }
+      );
+    },
+
+    onError(error) {
+      toast({
+        intent: "destructiveOutline",
+        title:
+          error?.response?.data?.detail?.email?.[0] ??
+          error?.response?.data?.detail ??
+          error.message ??
+          "Something went wrong!!",
+      });
+    },
+  });
 
   return isMacOs ? (
-    <AppleLogin
-      clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
-      redirectURI="http://localhost:3000/"
-      render={({ onClick }) => {
-        return (
-          <Button
-            onClick={onClick}
-            iconStart={AppleIcon}
-            intent="neutralAccent"
-          >
-            Continue with Apple
-          </Button>
-        );
-      }}
-    />
+    <Fragment>
+      {isSuccess && <RedirectLoader />}
+
+      <AppleLogin
+        usePopup
+        scope="name email"
+        clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
+        redirectURI={`${window.origin}/`}
+        callback={(data) => {
+          console.log({ data });
+          const accessToken = data?.authorization?.id_token;
+          loginViaApple({
+            access_token: accessToken,
+          });
+        }}
+        render={({ onClick }) => {
+          return (
+            <ButtonWithLoader
+              disabledAndLoading={isPending || unlockAppMutation.isPending}
+              onClick={onClick}
+              iconStart={AppleIcon}
+              intent="neutralAccent"
+            >
+              Continue with Apple
+            </ButtonWithLoader>
+          );
+        }}
+      />
+
+      <AppleSignInButton
+        authOptions={{
+          usePopup: true,
+          clientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID,
+          redirectURI: `${window.origin}/`,
+          scope: "name email",
+        }}
+        onSuccess={(data) => {
+          console.log("another lib", data);
+          const accessToken = data?.authorization?.id_token;
+          loginViaApple({
+            access_token: accessToken,
+          });
+        }}
+      />
+    </Fragment>
   ) : null;
 }
 
-function LoginViaFacebook() {
-  return (
-    <FacebookLogin
-      appId={process.env.NEXT_PUBLIC_FACEBOOK_CLIENT_ID}
-      onSuccess={async (credentialResponse) => {
-        try {
-          console.log({ credentialResponse });
-        } catch (error) {
-          console.log({ error });
-        }
-      }}
-      render={({ onClick }) => {
-        return (
-          <Button
-            onClick={onClick}
-            iconStart={FacebookIcon}
-            intent="neutralAccent"
-          >
-            Continue with Facebook
-          </Button>
-        );
-      }}
-    />
-  );
-}
-
-export { LoginViaApple, LoginViaGoogle, LoginViaFacebook };
+export { LoginViaApple, LoginViaGoogle };
 
 // Social Sign-In Icons
 function AppleIcon() {
@@ -186,23 +238,6 @@ function GoogleIcon() {
         d="M12 5.074c1.688 0 3.204.58 4.396 1.72l3.298-3.299C17.703 1.64 15.1.5 12 .5A11.496 11.496 0 001.723 6.835l3.842 2.98C6.47 7.097 9.005 5.074 12 5.074z"
         clipRule="evenodd"
       ></path>
-    </svg>
-  );
-}
-
-function FacebookIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="25"
-      height="24"
-      viewBox="0 0 25 24"
-      fill="none"
-    >
-      <path
-        d="M24 12.0699C24 5.7186 18.8513 0.56988 12.5 0.56988C6.14872 0.56988 1 5.7186 1 12.0699C1 17.8099 5.20538 22.5674 10.7031 23.4302V15.3941H7.7832V12.0699H10.7031V9.53629C10.7031 6.6541 12.42 5.06207 15.0468 5.06207C16.305 5.06207 17.6211 5.28668 17.6211 5.28668V8.11675H16.171C14.7424 8.11675 14.2969 9.00322 14.2969 9.91266V12.0699H17.4863L16.9765 15.3941H14.2969V23.4302C19.7946 22.5674 24 17.8099 24 12.0699Z"
-        fill="#0091FF"
-      />
     </svg>
   );
 }

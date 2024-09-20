@@ -1,3 +1,4 @@
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   ButtonRadioGroup,
@@ -280,9 +281,8 @@ function ImportPartyDetailForm({
                 <FormItem>
                   <FormLabel>Opening Balance</FormLabel>
                   <FormControl>
-                    <PositiveDecimalInput
+                    <InputWithCurrencyPrefix
                       intent="transparent"
-                      startIcon="Rs."
                       placeholder="Enter opening balance"
                       onChange={(value) => {
                         onChange(value);

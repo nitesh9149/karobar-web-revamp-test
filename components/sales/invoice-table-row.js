@@ -111,7 +111,7 @@ const InvoiceTableRow = ({
       //   `invoiceItems.${index}.taxAmount`,
       //   Number(taxAmount.toFixed(2)) || ""
       // );
-      setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)));
+      setValue(`invoiceItems.${index}.amount`, amount);
     }
   }, [
     quantity,
@@ -484,9 +484,12 @@ const InvoiceTableRow = ({
                 form.setValue("totalAmount", "");
               }
             };
+            const roundedAmount = field.value
+              ? Number(field.value.toFixed(2))
+              : "";
             return (
               <InvoiceInputCell
-                value={field.value}
+                value={roundedAmount}
                 name="amount"
                 disabled={Number(invoiceItems[index]?.discountPercent) === 100}
                 className="border-r-0 pr-[1px]"

@@ -64,6 +64,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useBusinessStore } from "@/stores/business";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 function StockDialogContent({ title, children, ...props }) {
   return (
@@ -354,10 +355,9 @@ function StockForm({
                       {type === "add" ? "Purchase" : "Sales"} Price
                     </FormLabel>
                     <FormControl>
-                      <PositiveDecimalInput
+                      <InputWithCurrencyPrefix
                         decimalPlace={2}
                         intent="transparent"
-                        startIcon="Rs."
                         disabled={disableField}
                         {...field}
                       />
