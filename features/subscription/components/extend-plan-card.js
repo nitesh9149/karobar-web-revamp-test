@@ -34,6 +34,8 @@ import Image from "next/image";
 import { cn } from "@/utils";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { useVerifyCoupon } from "../queries-mutations";
 
 function ExtendPlanCard() {
   return (
@@ -122,12 +124,35 @@ function SubscriptionDialogContent({
   setShowCustomizeDialog,
   fromIncreaseLimit = false,
 }) {
+  const [showCouponCode, setShowCouponCode] = useState(false);
+  const [applyCouponCode, setApplyCouponCode] = useState(false);
+
+  const verifyCouponMutaion = useVerifyCoupon({
+    onSuccess: () => {
+      setApplyCouponCode(true);
+    },
+    onError: () => {
+      form.setError("code", {
+        type: "custom",
+        message: "The Coupon you entered is not valid.",
+      });
+    },
+  });
+
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
+      code: "",
       paymentMode: "esewa",
     },
   });
+
+  const couponCode = form.watch("code");
+
+  function handleCouponCode() {
+    const payload = { package: "3YbT2LSuh8QtAhR2LC3d4T", code: couponCode };
+    verifyCouponMutaion.mutate(payload);
+  }
   return (
     <>
       <div className="flex flex-col gap-4 pt-4">
@@ -176,12 +201,54 @@ function SubscriptionDialogContent({
           </div>
         )}
 
-        <Button intent="plain" className="p-0 mr-auto">
-          Apply Coupon Code
-        </Button>
+        {!showCouponCode && (
+          <Button
+            intent="plain"
+            onClick={() => {
+              setShowCouponCode(true);
+            }}
+            className="p-0 mr-auto"
+          >
+            Apply Coupon Code
+          </Button>
+        )}
+
+        {applyCouponCode && (
+          <BodyMd className="text-success-hover">
+            Coupon code applied successfully.
+          </BodyMd>
+        )}
 
         <Form {...form}>
-          <form>
+          <form className="space-y-4">
+            {showCouponCode && !applyCouponCode && (
+              <FormField
+                name="code"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Apply Coupon Code</FormLabel>
+                    <FormControl>
+                      <div className="flex gap-1.5">
+                        <Input
+                          maxLength="100"
+                          intent="transparent"
+                          placeholder="Enter code here"
+                          {...field}
+                        />
+                        <Button
+                          onClick={handleCouponCode}
+                          disabled={field.value ? false : true}
+                        >
+                          Apply
+                        </Button>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               name="paymentMode"
               control={form.control}
@@ -337,6 +404,7 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave }) {
 }
 
 const schema = z.object({
+  code: z.string().optional(),
   paymentMode: z.string().min(1, { message: "Payment mode is required" }),
 });
 const paymentTypes = [
