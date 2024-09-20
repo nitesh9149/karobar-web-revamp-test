@@ -92,7 +92,7 @@ function LoginViaApple() {
     <AppleLogin
       usePopup
       clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
-      redirectURI={window.origin}
+      redirectURI={`${window.origin}/`}
       callback={(data) => {
         console.log({ data });
       }}
