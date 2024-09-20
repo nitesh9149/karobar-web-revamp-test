@@ -43,7 +43,7 @@ const PartiesCombobox = React.forwardRef(function (
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
-      params: { search: debouncedQuery },
+      params: { search: debouncedQuery, ordering: "name" },
       gcTime: 0,
     });
 
