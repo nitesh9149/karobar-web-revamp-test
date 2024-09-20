@@ -144,6 +144,7 @@ function LoginViaApple() {
         clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
         redirectURI={`${window.origin}/`}
         callback={(data) => {
+          console.log({ data });
           const accessToken = data?.authorization?.id_token;
           loginViaApple({
             access_token: accessToken,
