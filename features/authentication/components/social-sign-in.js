@@ -85,12 +85,17 @@ function LoginViaGoogle() {
 }
 
 function LoginViaApple() {
-  const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
+  // const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
+  const isMacOs = true;
 
   return isMacOs ? (
     <AppleLogin
+      usePopup
       clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
-      redirectURI="http://localhost:3000/"
+      redirectURI={window.origin}
+      callback={(data) => {
+        console.log({ data });
+      }}
       render={({ onClick }) => {
         return (
           <Button
