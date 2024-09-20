@@ -117,7 +117,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             fromDate: selectedDate?.from,
             toDate: selectedDate?.to,
             totalAmount: overview?.total_amount,
-            vatAmount: overview?.vatAmount,
+            vatAmount: overview?.vat_amount,
             taxableAmount: overview?.taxable_amount,
             type,
           }}
