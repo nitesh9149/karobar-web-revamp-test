@@ -140,6 +140,7 @@ function LoginViaApple() {
 
       <AppleLogin
         usePopup
+        scope="name,email"
         clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
         redirectURI={`${window.origin}/`}
         callback={(data) => {
