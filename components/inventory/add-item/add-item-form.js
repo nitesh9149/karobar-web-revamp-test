@@ -38,6 +38,7 @@ import { useShallow } from "zustand/react/shallow";
 import { ItemCategoriesCombobox } from "../item-categories-combobox";
 import { LowStockSection } from "./low-stock-section";
 import { useBusinessStore } from "@/stores/business";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -511,10 +512,9 @@ export const AddItemForm = ({
                     <FormLabel>Sales Price</FormLabel>
                     {!settings?.itemWiseTax ? (
                       <FormControl>
-                        <PositiveDecimalInput
+                        <InputWithCurrencyPrefix
                           value={value.price}
                           onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon="Rs. "
                           className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
                             selectedPrimaryUnit && `/${selectedPrimaryUnit}`
@@ -542,12 +542,11 @@ export const AddItemForm = ({
                       <FormLabel>Purchase Price</FormLabel>
                       {!settings?.itemWiseTax ? (
                         <FormControl>
-                          <PositiveDecimalInput
+                          <InputWithCurrencyPrefix
                             value={value?.price}
                             onChange={(val) =>
                               onChange({ ...value, price: val })
                             }
-                            startIcon="Rs. "
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
                               selectedPrimaryUnit && `/${selectedPrimaryUnit}`
@@ -575,8 +574,7 @@ export const AddItemForm = ({
                     <FormItem>
                       <FormLabel>MRP Price</FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
-                          startIcon="Rs. "
+                        <InputWithCurrencyPrefix
                           className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
                             selectedPrimaryUnit && `/${selectedPrimaryUnit}`
@@ -598,8 +596,7 @@ export const AddItemForm = ({
                   <FormItem>
                     <FormLabel>Sales Price for Secondary Unit</FormLabel>
                     <FormControl>
-                      <PositiveDecimalInput
-                        startIcon="Rs. "
+                      <InputWithCurrencyPrefix
                         className={selectedSecondaryUnit && "pr-16"}
                         endIcon={
                           selectedSecondaryUnit && `/${selectedSecondaryUnit}`
@@ -687,8 +684,7 @@ export const AddItemForm = ({
                       <FormItem>
                         <FormLabel>Wholesale Price</FormLabel>
                         <FormControl>
-                          <PositiveDecimalInput
-                            startIcon="Rs. "
+                          <InputWithCurrencyPrefix
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
                               selectedPrimaryUnit && `/${selectedPrimaryUnit}`
@@ -873,9 +869,8 @@ export const PricesDropdownInput = ({
   return (
     <div className="relative w-full">
       <FormControl>
-        <PositiveDecimalInput
+        <InputWithCurrencyPrefix
           className="w-full pr-28"
-          startIcon="Rs. "
           value={value.price}
           onChange={(val) => onChange({ ...value, price: val })}
           placeholder={placeholder}

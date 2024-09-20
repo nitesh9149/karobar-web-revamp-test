@@ -48,6 +48,7 @@ import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -382,10 +383,9 @@ const PaymentForm = ({
                         {isPaymentIn ? "Received" : "Paid"} Amount
                       </FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
+                        <InputWithCurrencyPrefix
                           intent="transparent"
                           disabled={disableField}
-                          startIcon="Rs."
                           autoFocus={!isEditMode && paymentDetails?.party}
                           {...field}
                         />
