@@ -24,7 +24,7 @@ function InvoiceTable({
   editMode,
   type,
   setIsDiscountAmountFocused,
-  charges
+  charges,
 }) {
   const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -38,9 +38,8 @@ function InvoiceTable({
 
   const { setValue, getValues } = form;
 
-  const { subtotal, totalTaxAmount, totalDiscountAmount } = form
-    .watch("invoiceItems")
-    ?.reduce(
+  const { subtotal, totalTaxAmount, totalDiscountAmount } =
+    invoiceItems?.reduce(
       (total, curr) => ({
         subtotal: total.subtotal + Number(curr.amount),
         totalTaxAmount: total.totalTaxAmount + Number(curr.taxAmount),
@@ -76,7 +75,7 @@ function InvoiceTable({
     invoiceItems,
     isInitialCalculation,
     charges,
-    roundOffValue
+    roundOffValue,
   ]);
 
   return (

@@ -122,7 +122,7 @@ const DiscountReportSection = () => {
           />
           <ReportCard
             amount={overview?.total_purchase_discount ?? 0}
-            description="Total Purcahse Discount"
+            description="Total Purchase Discount"
           />
         </ReportCardWrapper>
         {!isLoading && salesCount < 1 ? (

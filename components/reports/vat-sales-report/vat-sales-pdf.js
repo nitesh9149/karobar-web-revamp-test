@@ -72,18 +72,18 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                       PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.tax_amount
-                    ? currencyPositionFormatter(report.tax_amount)
-                    : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell>
                   {report?.after_discount_amount
                     ? currencyPositionFormatter(report.after_discount_amount)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.total_amount
-                    ? currencyPositionFormatter(report.total_amount)
+                  {report?.tax_amount
+                    ? currencyPositionFormatter(report.tax_amount)
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
+                  {report?.total
+                    ? currencyPositionFormatter(report.total)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>

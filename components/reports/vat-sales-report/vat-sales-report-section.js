@@ -45,17 +45,17 @@ const VAT_REPORT_COLUMN_MAP = (type) => [
   },
   {
     column: "Taxable Amount",
-    accessor: (value) => value?.tax_amount,
-    type: "amount",
-  },
-  {
-    column: "VAT Amount",
     accessor: (value) => value?.after_discount_amount,
     type: "amount",
   },
   {
+    column: "VAT Amount",
+    accessor: (value) => value?.vat_amount,
+    type: "amount",
+  },
+  {
     column: "Total Amount",
-    accessor: (value) => value?.total_amount,
+    accessor: (value) => value?.total,
     type: "amount",
   },
 ];
@@ -208,18 +208,18 @@ const TransactionRow = ({ transaction }) => {
             TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.tax_amount
-          ? currencyPositionFormatter(transaction?.tax_amount ?? 0)
-          : TABLE_FALLBACK_TEXT}
-      </TableCell>
-      <TableCell>
         {transaction?.after_discount_amount
           ? currencyPositionFormatter(transaction.after_discount_amount ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.total_amount
-          ? currencyPositionFormatter(transaction.total_amount ?? 0)
+        {transaction?.tax_amount
+          ? currencyPositionFormatter(transaction?.tax_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.total
+          ? currencyPositionFormatter(transaction.total ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>
