@@ -12,6 +12,7 @@ import { BUSINESS_IDX } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
 import { useLoginViaApple, useLoginViaGoogle } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
+import AppleSignInButton from "react-apple-signin-auth";
 
 function LoginViaGoogle() {
   const router = useRouter();
@@ -144,6 +145,7 @@ function LoginViaApple() {
         clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
         redirectURI={`${window.origin}/`}
         callback={(data) => {
+          console.log({ data });
           const accessToken = data?.authorization?.id_token;
           loginViaApple({
             access_token: accessToken,
@@ -160,6 +162,22 @@ function LoginViaApple() {
               Continue with Apple
             </ButtonWithLoader>
           );
+        }}
+      />
+
+      <AppleSignInButton
+        authOptions={{
+          usePopup: true,
+          clientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID,
+          redirectURI: `${window.origin}/`,
+          scope: "name email",
+        }}
+        onSuccess={(data) => {
+          console.log("another lib", data);
+          const accessToken = data?.authorization?.id_token;
+          loginViaApple({
+            access_token: accessToken,
+          });
         }}
       />
     </Fragment>

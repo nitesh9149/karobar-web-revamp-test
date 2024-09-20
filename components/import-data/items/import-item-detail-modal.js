@@ -26,6 +26,7 @@ import { useItemBulkCreate } from "@/query-mutations/items";
 import { useShallow } from "zustand/react/shallow";
 import { useMemo } from "react";
 import { useBusinessStore } from "@/stores/business";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -233,8 +234,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Sales Price</FormLabel>
                   <FormControl>
-                    <PositiveDecimalInput
-                      startIcon="Rs."
+                    <InputWithCurrencyPrefix
                       intent="transparent"
                       placeholder="Enter sales price"
                       onChange={(value) => {
@@ -255,8 +255,7 @@ function ImportItemDetailForm({
                 <FormItem>
                   <FormLabel>Purchase Price</FormLabel>
                   <FormControl>
-                    <PositiveDecimalInput
-                      startIcon="Rs."
+                    <InputWithCurrencyPrefix
                       intent="transparent"
                       placeholder="Enter purchase price"
                       onChange={(value) => {

@@ -485,7 +485,7 @@ const InvoiceTableRow = ({
               }
             };
             const roundedAmount = field.value
-              ? Number(field.value.toFixed(2))
+              ? Number(Number(field.value).toFixed(2))
               : "";
             return (
               <InvoiceInputCell
