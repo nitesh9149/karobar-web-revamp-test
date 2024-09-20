@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { googleLogin, handleLogout, otpLogin } from "./services";
+import { appleLogin, googleLogin, handleLogout, otpLogin } from "./services";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AMOUNT_VISIBILITY_KEY,
@@ -66,4 +66,11 @@ function useLoginViaGoogle({ onSuccess, onError = {} }) {
   });
 }
 
-export { useOtpLogin, useLoginViaGoogle, useLogout };
+function useLoginViaApple(options) {
+  return useMutation({
+    mutationFn: appleLogin,
+    ...options,
+  });
+}
+
+export { useOtpLogin, useLoginViaGoogle, useLogout, useLoginViaApple };

@@ -10,6 +10,11 @@ async function googleLogin(payload) {
   return response.data;
 }
 
+async function appleLogin(payload) {
+  const response = await authAxios.post("/oauth/apple/", payload);
+  return response.data;
+}
+
 async function otpLogin(payload) {
   const response = await authAxios.post("/oauth/otp-login/", payload);
   return response.data;
@@ -20,4 +25,4 @@ async function sendOtpRequest(payload) {
   return response.data;
 }
 
-export { otpLogin, sendOtpRequest, googleLogin, handleLogout };
+export { otpLogin, sendOtpRequest, googleLogin, handleLogout, appleLogin };
