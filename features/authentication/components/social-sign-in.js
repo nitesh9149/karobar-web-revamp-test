@@ -174,6 +174,10 @@ function LoginViaApple() {
         }}
         onSuccess={(data) => {
           console.log("another lib", data);
+          const accessToken = data?.authorization?.id_token;
+          loginViaApple({
+            access_token: accessToken,
+          });
         }}
       />
     </Fragment>
