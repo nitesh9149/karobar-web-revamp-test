@@ -92,7 +92,7 @@ export function InsightsAnalytics({
     data?.amounts_list?.slice().reverse() ?? [];
 
   const difference = currentAmount - lastAmount;
-  const increaseBy = (difference / lastAmount) * 100;
+  const increaseBy = (difference / Math.abs(lastAmount)) * 100;
 
   return (
     <DashboardCard
