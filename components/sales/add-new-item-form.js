@@ -18,6 +18,7 @@ import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import { cn, convertToFloat } from "@/utils";
 import {
+  useAllInventoryCategories,
   useAllInventoryUnits,
   useCreateOrUpdateInventoryItem,
 } from "@/query-mutations/inventory";
@@ -31,7 +32,7 @@ import {
   CommandItemIndicator,
   CommandList,
 } from "../ui/command";
-import { forwardRef, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,12 +54,23 @@ const AddnewItemForm = ({
   onSuccessForm,
   ...props
 }) => {
+  const [showSecondaryUnit, setShowSecondaryUnit] = useState(false);
+
   const { toast } = useToast();
+
+  const { data: categories } = useAllInventoryCategories();
+
+  const defaultCategory = categories?.find((category) => {
+    return (
+      category?.name?.toLowerCase().trim().split(" ").join("") === "general"
+    );
+  });
+  
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
       name: initialvalues?.name || "",
-      category: initialvalues?.category || "",
+      category: "",
       itemType: itemTypes[0].value,
       primaryUnit: "",
       secondaryUnit: "",
@@ -72,7 +84,13 @@ const AddnewItemForm = ({
       openingStock: "",
     },
   });
-  const [showSecondaryUnit, setShowSecondaryUnit] = useState(false);
+
+  const { setValue } = form;
+
+  useEffect(() => {
+    setValue("category", defaultCategory);
+  }, [defaultCategory, setValue]);
+
   const [watchPrimaryUnit, watchSecondaryUnit] = form.watch([
     "primaryUnit",
     "secondaryUnit",

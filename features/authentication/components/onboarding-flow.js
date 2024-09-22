@@ -84,9 +84,9 @@ function OnboardingFlow() {
                   <li>
                     <LoginViaGoogle />
                   </li>
-                  <li>
+                  {/* <li>
                     <LoginViaApple />
-                  </li>
+                  </li> */}
                   <li>
                     <LoginViaQrCode />
                   </li>

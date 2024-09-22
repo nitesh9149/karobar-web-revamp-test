@@ -62,7 +62,6 @@ import { useShallow } from "zustand/react/shallow";
 const GeneralSettingsSection = () => {
   const [language, setLanguage] = useLanguage();
 
-  const wholeState = useUserStore();
   const { preferences, updateUserPreferences } = useUserStore(
     useShallow((state) => ({
       preferences: state.preferences,
@@ -74,8 +73,6 @@ const GeneralSettingsSection = () => {
 
   const { dateFormat, currency, calendarType, numberFormat, currencyPosition } =
     preferences;
-
-  console.log({ wholeState });
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
@@ -232,21 +229,20 @@ const GeneralSettingsSection = () => {
             }}
           >
             {Object.keys(calendarTypes)
-              .filter((key) => key === "ad")
-              .map((key) => (
-                <ButtonRadioItem
-                  size="2"
-                  key={key}
-                  value={calendarTypes[key]}
-                  intent={
-                    calendarType === calendarTypes[key]
-                      ? "primaryAccent"
-                      : "neutralAccent"
-                  }
-                >
-                  {calendarTypes[key]}
-                </ButtonRadioItem>
-              ))}
+            .map((key) => (
+              <ButtonRadioItem
+                size="2"
+                key={key}
+                value={calendarTypes[key]}
+                intent={
+                  calendarType === calendarTypes[key]
+                    ? "primaryAccent"
+                    : "neutralAccent"
+                }
+              >
+                {calendarTypes[key]}
+              </ButtonRadioItem>
+            ))}
           </ButtonRadioGroup>
         </CardBodyWrapper>
         <CardSeparator />
