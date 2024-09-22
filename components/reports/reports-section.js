@@ -295,6 +295,12 @@ const reportCards = [
         href: "vat-purchase",
         description: "Check report of all Tax applicable purchase.",
       },
+      {
+        label: "Profit And Loss",
+        value: "profitAndLoss",
+        href: "profit-and-loss",
+        description: "Check profit and loss report.",
+      },
     ],
   },
 ];

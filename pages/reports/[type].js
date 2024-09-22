@@ -10,6 +10,7 @@ import { StockDetailReportSection } from "@/components/reports/item-detail-repor
 import { StockRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
 import { LowStockReportSection } from "@/components/reports/low-stock-report/low-stock-report-section";
 import { PartyStatementReportSection } from "@/components/reports/party-statement/party-statement-section";
+import { ProfitAndLossReportSection } from "@/components/reports/profit-and-loss-report/profit-and-loss-report-section";
 import { SalesReportSection } from "@/components/reports/sales-report/sales-report-section";
 import { StockQuantityReportSection } from "@/components/reports/stock-quantity-report/stock-quantity-report-section";
 import { StockSummaryReportSection } from "@/components/reports/stock-summary-report/stock-summary-report-section";
@@ -100,6 +101,9 @@ const ReportTypePage = () => {
     case "vat-purchase":
       Comp = VATSalesReportSection;
       type = "purchase";
+      break;
+    case "profit-and-loss":
+      Comp = ProfitAndLossReportSection;
       break;
     default:
       Comp = SalesReportSection;

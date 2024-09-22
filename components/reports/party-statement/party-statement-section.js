@@ -182,6 +182,7 @@ const PartyStatementReportSection = () => {
               />
               <ReportCard
                 amount={overview?.count ?? 0}
+                type="entries"
                 description="Total Entries"
               />
               <ReportCard

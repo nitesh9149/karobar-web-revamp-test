@@ -27,6 +27,7 @@ import {
   getReportsIncomeExpenseTransactions,
   getIncomeExpenseOverview,
   getIncomeExpenseCategoriesOverview,
+  getReportsProfitAndLoss,
 } from "./services";
 
 export const reportKeys = {
@@ -334,6 +335,13 @@ function useReportsAllParty(params, options) {
     ...options,
   });
 }
+function useReportsProfitAndLoss(params, options) {
+  return useQuery({
+    queryKey: [reportKeys.all, params],
+    queryFn: getReportsProfitAndLoss(params),
+    ...options,
+  });
+}
 
 function useReportsStockSummaryOverview(params, options) {
   return useQuery({
@@ -442,6 +450,7 @@ export {
   useReportsDayBook,
   useReportsPartyStatements,
   useReportsAllParty,
+  useReportsProfitAndLoss,
   useReportsPartyStatementOverview,
   useReportsAllPartyOverview,
   useReportsVATSaleOverview,

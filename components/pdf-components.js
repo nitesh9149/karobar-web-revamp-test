@@ -468,7 +468,7 @@ const PDFInvoiceTable = ({ children }) => {
   );
 };
 
-const PDFTableRow = ({ children }) => {
+const PDFTableRow = ({ children, className }) => {
   return (
     <View
       wrap={false}
@@ -477,6 +477,7 @@ const PDFTableRow = ({ children }) => {
         flexDirection: "row",
         overflow: "hidden",
         border: 0,
+        ...className,
       }}
     >
       {children}
@@ -593,7 +594,13 @@ const PDFInvoiceTableHeadCompact = ({
   );
 };
 
-const PDFTableCell = ({ children, flexValue = 1, flexBasis }) => {
+const PDFTableCell = ({
+  children,
+  flexValue = 1,
+  flexBasis,
+  textPaddingLeft = 0,
+  fontWeight = 400,
+}) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
@@ -617,7 +624,9 @@ const PDFTableCell = ({ children, flexValue = 1, flexBasis }) => {
           ...pdfStyle.bodySm,
           fontSize: 7 * scale,
           color: "#211F26",
+          fontWeight,
           fontFamily,
+          paddingLeft: textPaddingLeft,
         }}
       >
         {/* if we don't split numbers overflow the col */}
