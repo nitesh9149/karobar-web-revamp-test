@@ -1,5 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { verifyCoupon } from "./services";
+import { getPackages, verifyCoupon } from "./services";
+
+function usePackages(params) {
+  return useQuery({
+    queryKey: ["subscription", "packages", "list", params],
+    queryFn: getPackages(params),
+  });
+}
 
 function useVerifyCoupon({ onSuccess, onError }) {
   return useMutation({
@@ -13,4 +20,4 @@ function useVerifyCoupon({ onSuccess, onError }) {
   });
 }
 
-export { useVerifyCoupon };
+export { useVerifyCoupon, usePackages };

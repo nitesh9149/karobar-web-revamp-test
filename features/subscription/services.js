@@ -8,4 +8,9 @@ async function verifyCoupon(payload) {
   return response.data;
 }
 
-export { verifyCoupon };
+async function getPackages(params) {
+  const response = await authAxios.get("/subscription/packages/", { params });
+  return response.data;
+}
+
+export { verifyCoupon, getPackages };
