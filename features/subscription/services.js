@@ -8,9 +8,16 @@ async function verifyCoupon(payload) {
   return response.data;
 }
 
-async function getPackages(params) {
-  const response = await authAxios.get("/subscription/packages/", { params });
+function getPackages(params) {
+  return async () => {
+    const response = await authAxios.get("/subscription/packages/", { params });
+    return response.data;
+  };
+}
+
+async function createPayment(payload) {
+  const response = await authAxios.post("/subscription/payments/", payload);
   return response.data;
 }
 
-export { verifyCoupon, getPackages };
+export { verifyCoupon, getPackages, createPayment };

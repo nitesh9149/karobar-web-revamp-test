@@ -35,9 +35,10 @@ import { cn } from "@/utils";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { useVerifyCoupon } from "../queries-mutations";
+import { usePackages, usePayment, useVerifyCoupon } from "../queries-mutations";
 
 function ExtendPlanCard() {
+  const { data: packages } = usePackages();
   return (
     <Card className="p-6">
       <CardBody className="gap-4 h-full">
@@ -144,14 +145,49 @@ function SubscriptionDialogContent({
     defaultValues: {
       code: "",
       paymentMode: "esewa",
+      duration: "1-y",
     },
   });
 
+  const { setValue } = form;
+
   const couponCode = form.watch("code");
+  const duration = form.watch("duration");
+
+  const { label: durationLabel } = durationTypes.find(
+    (type) => type.value === duration
+  );
 
   function handleCouponCode() {
     const payload = { package: "3YbT2LSuh8QtAhR2LC3d4T", code: couponCode };
     verifyCouponMutaion.mutate(payload);
+  }
+
+  const proPlan = "3YbT2LSuh8QtAhR2LC3d4T";
+
+  const usePaymentMutation = usePayment({
+    onSuccess: (data) => {
+      window.open(data.khalti_data?.payment_url, "_blank");
+      console.log("success", data);
+    },
+    onError: (error) => {
+      console.log("error", error);
+    },
+  });
+
+  function onSubmit() {
+    const { code, paymentMode, duration } = form.watch();
+    console.log("paymentMode", paymentMode);
+    const payload = {
+      amount: "10.00",
+      payment_method: paymentMode,
+      payment_type: "extend",
+      package: proPlan,
+      coupon: code || "",
+      // date: "",
+    };
+    usePaymentMutation.mutate(payload);
+    console.log("paylod", payload);
   }
   return (
     <>
@@ -189,10 +225,12 @@ function SubscriptionDialogContent({
         </div>
         {!fromIncreaseLimit && (
           <div className="border border-soft rounded-5 p-4 flex justify-between">
-            <BodyMd>Extend for 1 year</BodyMd>
+            <BodyMd>Extend for {durationLabel}</BodyMd>
             <CustomizeSubscriptionPlanDialog
               showCustomizeDialog={showCustomizeDialog}
               setShowCustomizeDialog={setShowCustomizeDialog}
+              setValue={setValue}
+              duration={duration}
             >
               <Button intent="plain" className="p-0">
                 Customize Plan
@@ -220,7 +258,7 @@ function SubscriptionDialogContent({
         )}
 
         <Form {...form}>
-          <form className="space-y-4">
+          <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
             {showCouponCode && !applyCouponCode && (
               <FormField
                 name="code"
@@ -307,6 +345,8 @@ function CustomizeSubscriptionPlanDialog({
   children,
   showCustomizeDialog,
   setShowCustomizeDialog,
+  setValue,
+  duration,
 }) {
   return (
     <Dialog open={showCustomizeDialog} onOpenChange={setShowCustomizeDialog}>
@@ -323,17 +363,19 @@ function CustomizeSubscriptionPlanDialog({
         }
       >
         <CustomizeSubscriptionPlanDialogContent
-          onPlanSave={() => {
+          onPlanSave={(duration) => {
             setShowCustomizeDialog(false);
+            setValue("duration", duration);
           }}
+          durationValue={duration}
         />
       </DialogContentBordered>
     </Dialog>
   );
 }
 
-function CustomizeSubscriptionPlanDialogContent({ onPlanSave }) {
-  const [duration, setDuration] = useState("1-y");
+function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
+  const [duration, setDuration] = useState(durationValue);
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div className="flex justify-between items-center p-4 bg-gradient-to-b from-[#26A579] to-[#129165] rounded-5">
@@ -395,7 +437,12 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave }) {
         <DialogClose asChild>
           <Button intent="outline">Cancel</Button>
         </DialogClose>
-        <Button onClick={onPlanSave} intent="primary">
+        <Button
+          onClick={() => {
+            onPlanSave(duration);
+          }}
+          intent="primary"
+        >
           Continue
         </Button>
       </DialogFooterBordered>
@@ -420,7 +467,7 @@ const paymentTypes = [
   },
   {
     label: "Connect IPS",
-    value: "connect-ips",
+    value: "connect_ips",
     image: (
       <Image
         src="/img/connect-ips.png"
