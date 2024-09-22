@@ -232,37 +232,37 @@ const ProfitAndLossReportSection = () => {
                 <PurchaseRowSection data={data} />
                 <TableRow>
                   <TableCell>Opening Stock (-)</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right pr-10">
                     {currencyPositionFormatter(data?.opening_stock ?? 0)}
                   </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>Closing Stock (+)</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right pr-10">
                     {currencyPositionFormatter(data?.closing_stock ?? 0)}
                   </TableCell>
                 </TableRow>
                 <TableRow className="!bg-surface-primary">
                   <TableCell className="font-medium">Gross Profit</TableCell>
-                  <TableCell className="font-semibold text-primary-hover text-right">
+                  <TableCell className="font-semibold text-primary-hover text-right pr-10">
                     {currencyPositionFormatter(data?.gross_profit_loss ?? 0)}
                   </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>Other Income (+)</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right pr-10">
                     {currencyPositionFormatter(data?.income ?? 0)}
                   </TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>Expense (-)</TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-right pr-10">
                     {currencyPositionFormatter(data?.expense ?? 0)}
                   </TableCell>
                 </TableRow>
                 <TableRow className="!bg-surface-error">
                   <TableCell className="font-medium">Net Loss</TableCell>
-                  <TableCell className="font-semibold text-error-active text-right">
+                  <TableCell className="font-semibold text-error-active text-right pr-10">
                     {currencyPositionFormatter(data?.net_profit_loss ?? 0)}
                   </TableCell>
                 </TableRow>
@@ -297,19 +297,19 @@ const SaleRowSection = ({ data }) => {
         <>
           <TableRow>
             <TableCell className="pl-[22px]">Sales (+)</TableCell>
-            <TableCell className="text-right">
+            <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
             <TableCell className="pl-[22px]">Sales Return (-)</TableCell>
-            <TableCell className="text-right">
+            <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale_return ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
             <TableCell className="pl-[22px]">Tax Payable (+)</TableCell>
-            <TableCell className="text-right">
+            <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale_tax)}
             </TableCell>
           </TableRow>
@@ -340,19 +340,19 @@ const PurchaseRowSection = ({ data }) => {
         <>
           <TableRow>
             <TableCell className="pl-[22px]">Purchase (+)</TableCell>
-            <TableCell className="text-right">
+            <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
             <TableCell className="pl-[22px]">Purchase Return (-)</TableCell>
-            <TableCell className="text-right">
+            <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase_return ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
             <TableCell className="pl-[22px]">Tax Receivable (+)</TableCell>
-            <TableCell className="text-right">
+            <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase_tax)}
             </TableCell>
           </TableRow>
