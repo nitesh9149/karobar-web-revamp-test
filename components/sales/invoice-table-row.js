@@ -369,7 +369,7 @@ const InvoiceTableRow = ({
                       (Number(discountValue) / 100) * totalAmount;
                     setValue(
                       `invoiceItems.${index}.discountAmount`,
-                      Number(calculatedDiscountAmount.toFixed(2)) || ""
+                      Number(calculatedDiscountAmount) || ""
                     );
                     if (discountValue === 100) {
                       form.setValue("totalAmount", "");
@@ -383,7 +383,9 @@ const InvoiceTableRow = ({
               name={`invoiceItems.${index}.discountAmount`}
               render={({ field }) => (
                 <DiscountCell
-                  value={field.value}
+                  value={
+                    field.value ? Number(Number(field.value).toFixed(2)) : ""
+                  }
                   name="discountAmount"
                   onChange={(value) => {
                     setIsDiscountAmountFocused(true);
