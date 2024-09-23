@@ -15,9 +15,24 @@ function getPackages(params) {
   };
 }
 
+function getPayments(params) {
+  return async () => {
+    const response = await authAxios.get("/subscription/payments/", { params });
+    return response.data;
+  };
+}
+
 async function createPayment(payload) {
   const response = await authAxios.post("/subscription/payments/", payload);
   return response.data;
 }
 
-export { verifyCoupon, getPackages, createPayment };
+async function verifyKhalti(payload) {
+  console.log("paylod", payload);
+  const response = await authAxios.post(
+    `/subscription/payments/${payload.purchaseOrderId}/verify-khalti/`,
+    { pidx: payload.pidx }
+  );
+  return response.data;
+}
+export { verifyCoupon, getPackages, getPayments, createPayment, verifyKhalti };

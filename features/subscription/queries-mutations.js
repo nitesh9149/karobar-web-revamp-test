@@ -1,5 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { createPayment, getPackages, verifyCoupon } from "./services";
+import {
+  createPayment,
+  getPackages,
+  getPayments,
+  verifyCoupon,
+  verifyKhalti,
+} from "./services";
 import { useUserStore } from "@/stores/user";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -15,7 +21,14 @@ function usePackages(params = {}) {
   });
 }
 
-function usePayment({ onSuccess, onError }) {
+function usePayments() {
+  return useQuery({
+    queryKey: ["subscription", "payments", "list"],
+    queryFn: getPayments(),
+  });
+}
+
+function useCreatePayment({ onSuccess, onError }) {
   return useMutation({
     mutationFn: createPayment,
     onSuccess(data) {
@@ -38,5 +51,22 @@ function useVerifyCoupon({ onSuccess, onError }) {
     },
   });
 }
+function useVerifyKhalti({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyKhalti,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
 
-export { useVerifyCoupon, usePackages, usePayment };
+export {
+  useVerifyCoupon,
+  usePackages,
+  usePayments,
+  useCreatePayment,
+  useVerifyKhalti,
+};

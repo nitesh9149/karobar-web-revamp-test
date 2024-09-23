@@ -35,7 +35,11 @@ import { cn } from "@/utils";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { usePackages, usePayment, useVerifyCoupon } from "../queries-mutations";
+import {
+  useCreatePayment,
+  usePackages,
+  useVerifyCoupon,
+} from "../queries-mutations";
 
 function ExtendPlanCard() {
   const { data: packages } = usePackages();
@@ -165,7 +169,7 @@ function SubscriptionDialogContent({
 
   const proPlan = "3YbT2LSuh8QtAhR2LC3d4T";
 
-  const usePaymentMutation = usePayment({
+  const usePaymentMutation = useCreatePayment({
     onSuccess: (data) => {
       window.open(data.khalti_data?.payment_url, "_blank");
       console.log("success", data);
