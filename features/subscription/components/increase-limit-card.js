@@ -16,6 +16,8 @@ import {
 import { SubscriptionDialog } from "./extend-plan-card";
 import { useState } from "react";
 import { DecimalPlacesSection } from "@/components/settings/inventory/manage-inventory-section";
+import { usePackages } from "../queries-mutations";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function IncreaseLimitCard() {
   return (
@@ -65,6 +67,9 @@ function IncreaseLimitDialogContent({
 }) {
   const [userNumber, setUserNumber] = useState(1);
   const [businessNumber, setBusinessNumber] = useState(1);
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const { data: packages } = usePackages();
+  const proPlan = packages?.find((pkg) => pkg.title === "Pro Plan");
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div className="flex justify-between items-center p-4 bg-gradient-to-b from-[#26A579] to-[#129165] rounded-5">
@@ -100,7 +105,9 @@ function IncreaseLimitDialogContent({
             </BodySm>
           </div>
         </div>
-        <HeadingLg className="text-primary-on-bg-fill">Rs. 1600</HeadingLg>
+        <HeadingLg className="text-primary-on-bg-fill">
+          {currencyFormatter(proPlan.price)}
+        </HeadingLg>
       </div>
       <div className="flex flex-col gap-3">
         <BodyMd>How many extra users do you need?</BodyMd>
@@ -121,6 +128,7 @@ function IncreaseLimitDialogContent({
           openSubscriptionDialog={openSubscriptionDialog}
           setOpenSubscriptionDialog={setOpenSubscriptionDialog}
           fromIncreaseLimit={true}
+          proPlan={proPlan}
         >
           <Button intent="primary">Continue</Button>
         </SubscriptionDialog>

@@ -369,41 +369,41 @@ const getSettingLinks = (business) => {
         return useFill ? (
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="12"
+            width="18"
+            height="18"
             fill="none"
-            viewBox="0 0 14 12"
+            viewBox="0 0 18 18"
           >
             <path
               fill="currentColor"
-              d="M1 11.25h12H1zM1 .75V9h12V.75l-3 3-3-3-3 3-3-3z"
+              d="M3 14.25h12H3zm0-10.5V12h12V3.75l-3 3-3-3-3 3-3-3z"
             ></path>
             <path
               stroke="currentColor"
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth="1.5"
-              d="M1 11.25h12M1 .75V9h12V.75l-3 3-3-3-3 3-3-3z"
+              d="M3 14.25h12M3 3.75V12h12V3.75l-3 3-3-3-3 3-3-3z"
             ></path>
           </svg>
         ) : (
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="14"
-            height="12"
+            width="18"
+            height="18"
             fill="none"
-            viewBox="0 0 14 12"
+            viewBox="0 0 18 18"
           >
             <path
               fill="var(--neutral-1)"
-              d="M1 11.25h12H1zM1 .75V9h12V.75l-3 3-3-3-3 3-3-3z"
+              d="M3 14.25h12H3zm0-10.5V12h12V3.75l-3 3-3-3-3 3-3-3z"
             ></path>
             <path
               stroke="currentColor"
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeWidth="1.5"
-              d="M1 11.25h12M1 .75V9h12V.75l-3 3-3-3-3 3-3-3z"
+              d="M3 14.25h12M3 3.75V12h12V3.75l-3 3-3-3-3 3-3-3z"
             ></path>
           </svg>
         );
