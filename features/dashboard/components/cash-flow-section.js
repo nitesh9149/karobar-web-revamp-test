@@ -57,9 +57,11 @@ function CashFlowSection() {
         <div className="flex items-center gap-x-2">
           <HeadingMd>Cashflow </HeadingMd>
 
-          {duration === DURATION.monthly && !isPlaceholderData ? null : (
-            <BodyMd className="text-default-secondary">(Last 7 days)</BodyMd>
-          )}
+          <BodyMd className="text-default-secondary">
+            {duration === DURATION.monthly && !isPlaceholderData
+              ? "(Last 12 months)"
+              : "(Last 7 days)"}
+          </BodyMd>
         </div>
 
         <Select value={duration} onValueChange={setDuration}>

@@ -20,7 +20,11 @@ function AccountsBreakDownCard({ duration, title, type }) {
     data: accountsBreakdown,
     isLoading,
     isPlaceholderData,
-  } = useAccountsBreakdown({ type, duration, calendar: calendarType });
+  } = useAccountsBreakdown({
+    type,
+    duration,
+    calendar: calendarType,
+  });
 
   return isLoading || accountsBreakdown?.length > 0 ? (
     <DashboardCard>
@@ -51,6 +55,7 @@ function AccountsBreakDownCard({ duration, title, type }) {
                     key={idx}
                     name={account_name}
                     totalAmount={total_amount}
+                    type={type}
                     totalTransactions={total_transactions}
                   >
                     <figure
