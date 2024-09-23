@@ -40,6 +40,7 @@ import {
   usePackages,
   useVerifyCoupon,
 } from "../queries-mutations";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function ExtendPlanCard() {
   const { data: packages } = usePackages();
@@ -54,7 +55,7 @@ function ExtendPlanCard() {
         <div className="flex justify-between items-start w-full">
           <BodySm className="text-default">Days Remaining </BodySm>
 
-          <SubscriptionDialog proPlanIdx={proPlan?.idx}>
+          <SubscriptionDialog proPlan={proPlan}>
             <Button size="2">Extend Plan</Button>
           </SubscriptionDialog>
         </div>
@@ -91,7 +92,7 @@ function SubscriptionDialog({
   openSubscriptionDialog,
   setOpenSubscriptionDialog,
   fromIncreaseLimit = false,
-  proPlanIdx,
+  proPlan,
 }) {
   const [showCustomizeDialog, setShowCustomizeDialog] = useState(false);
   return (
@@ -120,7 +121,7 @@ function SubscriptionDialog({
           showCustomizeDialog={showCustomizeDialog}
           setShowCustomizeDialog={setShowCustomizeDialog}
           fromIncreaseLimit={fromIncreaseLimit}
-          proPlanIdx={proPlanIdx}
+          proPlan={proPlan}
         />
       </DialogContentBordered>
     </Dialog>
@@ -131,11 +132,13 @@ function SubscriptionDialogContent({
   showCustomizeDialog,
   setShowCustomizeDialog,
   fromIncreaseLimit = false,
-  proPlanIdx,
+  proPlan,
 }) {
   const [showCouponCode, setShowCouponCode] = useState(false);
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [couponIdx, setCouponIdx] = useState("");
+
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   const verifyCouponMutaion = useVerifyCoupon({
     onSuccess: (data) => {
@@ -169,7 +172,7 @@ function SubscriptionDialogContent({
   );
 
   function handleCouponCode() {
-    const payload = { package: proPlanIdx, code: couponCode };
+    const payload = { package: proPlan.idx, code: couponCode };
     verifyCouponMutaion.mutate(payload);
   }
 
@@ -177,17 +180,16 @@ function SubscriptionDialogContent({
     onSuccess: (data) => {
       window.open(data.khalti_data?.payment_url, "_blank");
     },
-    onError: (error) => {
-    },
+    onError: (error) => {},
   });
 
   function onSubmit() {
     const { code, paymentMode, duration } = form.watch();
     const payload = {
-      amount: "10.00",
+      amount: proPlan?.price,
       payment_method: paymentMode,
       payment_type: "extend",
-      package: proPlanIdx,
+      package: proPlan.idx,
       coupon: couponIdx || "",
       // date: "",
     };
@@ -225,7 +227,9 @@ function SubscriptionDialogContent({
               <BodySm className="text-primary-on-bg-fill">Mobile + Web</BodySm>
             </div>
           </div>
-          <HeadingLg className="text-primary-on-bg-fill">Rs. 1600</HeadingLg>
+          <HeadingLg className="text-primary-on-bg-fill">
+            {currencyFormatter(proPlan?.price)}
+          </HeadingLg>
         </div>
         {!fromIncreaseLimit && (
           <div className="border border-soft rounded-5 p-4 flex justify-between">
