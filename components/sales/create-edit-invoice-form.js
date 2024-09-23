@@ -676,7 +676,7 @@ function CreateEditInvoiceForm({
         rate: rate,
         quantity: quantity,
         tax_percent: taxPercent,
-        discount_amount: discountAmount || 0,
+        discount_amount: Number(discountAmount).toFixed(2) || 0,
         secondary_unit: secondaryUnit,
       };
     });

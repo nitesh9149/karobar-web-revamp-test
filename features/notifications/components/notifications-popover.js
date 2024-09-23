@@ -407,8 +407,13 @@ const NotificationCard = ({ card, handlePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            {link && (
-              <ButtonLink href={link} target="_blank" intent="outline" size="2">
+            {web_redirect_url && (
+              <ButtonLink
+                href={web_redirect_url}
+                target="_blank"
+                intent="outline"
+                size="2"
+              >
                 Watch Video
               </ButtonLink>
             )}
