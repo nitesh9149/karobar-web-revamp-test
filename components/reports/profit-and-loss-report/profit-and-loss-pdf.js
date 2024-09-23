@@ -1,0 +1,71 @@
+import {
+  PDFHeaderSection,
+  PDFTable,
+  PDFTableCell,
+  PDFTableHead,
+  PDFTableHeaderRow,
+  PDFTableRow,
+  usePDFStyle,
+} from "@/components/pdf-components";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
+import React from "react";
+import { ReportPDFSeparator } from "../reports-pdf-components";
+import { useBridgeContext } from "@/context/bridge-context";
+import { PROFIT_LOSS_DATA_MAP } from "./profit-and-loss-report-section";
+
+export const ProfitAndLossPdf = ({ reports }) => {
+  const { pdfStyle, pageSize } = usePDFStyle();
+  const { currencyPositionFormatter } = useBridgeContext();
+  return (
+    <Document>
+      <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
+        <View>
+          <PDFHeaderSection showAll={true} />
+          <ReportPDFSeparator />
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
+            <View style={pdfStyle.reportsLabelValueWrapper}>
+              <Text style={pdfStyle.reportTitle}>Profit And Loss Report</Text>
+            </View>
+          </View>
+          <ReportPDFSeparator />
+          <PDFTable>
+            <PDFTableHeaderRow>
+              <PDFTableHead>Particulars</PDFTableHead>
+              <PDFTableHead>Amount</PDFTableHead>
+            </PDFTableHeaderRow>
+            {PROFIT_LOSS_DATA_MAP.map((profitLoss) => (
+              <PDFTableRow key={profitLoss.column}>
+                <PDFTableCell
+                  textPaddingLeft={profitLoss?.level === 2 ? 24 : 0}
+                  fontWeight={
+                    profitLoss.column === "Gross Profit" ||
+                    profitLoss.column === "Net Loss"
+                      ? "600"
+                      : "400"
+                  }
+                >
+                  {profitLoss.column}{" "}
+                  {profitLoss?.symbol ? `(${profitLoss.symbol})` : null}
+                </PDFTableCell>
+                <PDFTableCell
+                  fontWeight={
+                    profitLoss.column === "Gross Profit" ||
+                    profitLoss.column === "Net Loss"
+                      ? "600"
+                      : "400"
+                  }
+                >
+                  {currencyPositionFormatter(
+                    reports?.[profitLoss.accessor] ?? 0
+                  )}
+                </PDFTableCell>
+              </PDFTableRow>
+            ))}
+          </PDFTable>
+        </View>
+      </Page>
+    </Document>
+  );
+};

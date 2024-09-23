@@ -5,10 +5,14 @@ import { BodySm, BodyXs } from "@/components/ui/typography";
 import { UnfoldIcon } from "@/components/icons";
 import { cn } from "@/utils";
 import { PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS } from "@/data/constants";
+import { useAmountVisibility } from "../context/amount-visibility";
 
 function TotalBalanceSection() {
   const { data } = usePaymentAccounts();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { amountVisibility } = useAmountVisibility();
+  const currencyPositionFormatter = useCurrencyPositionFormatter({
+    amountVisibility,
+  });
 
   const totalBalance =
     data?.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;

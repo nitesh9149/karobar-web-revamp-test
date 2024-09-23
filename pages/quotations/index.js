@@ -7,6 +7,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
+import { NextSeo } from "next-seo";
 import { useState } from "react";
 
 export default function QuotationListPage() {
@@ -39,10 +40,11 @@ export default function QuotationListPage() {
 
   return (
     <>
+      <NextSeo title="Quotations" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Quotation ${
+            title={`Quotations ${
               quotationCount > 0 ? "(" + quotationCount + ")" : ""
             }`}
           >

@@ -18,5 +18,9 @@ function updateInvoiceSettings(businessIdx) {
     return response.data;
   };
 }
+async function postFeatureWaitList(params) {
+  const response = await authAxios.post(`/misc/feature-waitlist/`, params);
+  return response.data;
+}
 
-export { getInvoiceSettings, updateInvoiceSettings };
+export { getInvoiceSettings, updateInvoiceSettings, postFeatureWaitList };

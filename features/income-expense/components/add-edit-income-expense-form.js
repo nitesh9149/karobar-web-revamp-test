@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
+import { DatePicker, Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Fragment, useEffect, useState } from "react";
 import { z } from "zod";
@@ -38,6 +38,7 @@ import {
   SkeletonSeparator,
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
   income: "Income",
@@ -352,11 +353,10 @@ const IncomeExpenseForm = ({
                       <FormItem>
                         <FormLabel>Total Amount</FormLabel>
                         <FormControl>
-                          <PositiveDecimalInput
+                          <InputWithCurrencyPrefix
                             disabled={disableField}
                             readOnly={form.watch("expenseItems")?.length > 0}
                             intent="transparent"
-                            startIcon="Rs."
                             value={field.value}
                             onChange={field.onChange}
                             {...field}

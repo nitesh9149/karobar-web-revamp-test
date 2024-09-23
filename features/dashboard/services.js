@@ -19,8 +19,14 @@ async function getInsightsChartData({ calendarType, ...params }) {
   return response.data;
 }
 
-async function getCashFlow(params) {
-  const response = await authAxios.get("/reports/cash-flow/", { params });
+async function getCashFlow({ calendarType, ...params }) {
+  let url = "/reports/ad-cash-flow-chart/";
+
+  if (calendarType === calendarTypes.bs) {
+    url = "/reports/bs-cash-flow-chart/";
+  }
+
+  const response = await authAxios.get(url, { params });
   return response.data;
 }
 

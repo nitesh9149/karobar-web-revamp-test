@@ -29,15 +29,15 @@ export const RequestCallbackForm = () => {
   const { toast } = useToast();
   const requestCallbackMutation = useRequestCallback({
     onError: (error) => {
-      if (error?.response?.data?.detail) {
+      if (error?.response?.data?.detail?.phone_number) {
+        form.setError("phoneNumber", {
+          message: error?.response?.data?.detail?.phone_number?.[0],
+          type: "custom",
+        });
+      } else {
         toast({
           intent: "destructiveOutline",
           title: error?.response?.data?.detail || "Something went wrong",
-        });
-      } else {
-        form.setError("phoneNumber", {
-          message: error?.response?.data?.phone_number[0],
-          type: "custom",
         });
       }
     },

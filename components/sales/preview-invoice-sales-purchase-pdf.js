@@ -586,11 +586,9 @@ const BillingDetailSection = ({ invoiceDetails }) => {
   const discountedAmount = subtotal - discountAmount;
   const taxAmount =
     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
-  const totalAmount = subtotal
-    ? subtotal - discountAmount + taxAmount + totalCharges + roundOff
-    : Number(invoiceDetails?.total_amount);
+  const totalAmount = Number(invoiceDetails?.total_amount);
+  const amountDue = totalAmount - receivedAmount;
 
-  const amountDue = Number(totalAmount.toFixed(2)) - receivedAmount;
   return (
     <View style={{ ...pdfStyle.flexCol, rowGap: 6 * scale }}>
       {invoiceDetails?.billing_total > 0 && (
@@ -698,10 +696,8 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
     : 0;
   const taxAmount =
     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
-  const totalAmount = subtotal
-    ? subtotal - discountAmount + taxAmount + totalCharges + roundOff
-    : Number(invoiceDetails?.total_amount);
-  const amountDue = Number(totalAmount.toFixed(2)) - receivedAmount;
+  const totalAmount = Number(invoiceDetails?.total_amount);
+  const amountDue = totalAmount - receivedAmount;
   return (
     <View style={{ ...pdfStyle.flexCol, rowGap: 5 * scale }}>
       {invoiceDetails?.billing_total > 0 && (
@@ -874,7 +870,7 @@ const StandardPreviewInvoicePdf = ({
               invoiceDetails?.details.tax_percent !== null && (
                 <Text
                   style={{
-                    ...pdfStyle.bodySm,
+                    fontWeight: 400,
                     color: "#211f26",
                     fontSize: 7 * scale,
                     fontFamily: "Geist",
@@ -939,7 +935,7 @@ const CompactPreviewInvoicePdf = ({
               invoiceDetails?.details.tax_percent !== null && (
                 <Text
                   style={{
-                    ...pdfStyle.bodySm,
+                    fontWeight: 400,
                     color: "#211f26",
                     fontSize: 7 * scale,
                     fontFamily: "Geist",

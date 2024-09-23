@@ -12,6 +12,7 @@ const MultiImageUploadOnDeletionOrder = ({
   imageCount = 3,
   className = "",
   shouldRevokeURL = true,
+  maxSize = 2097152,
   disabled = false,
 }) => {
   const [deletionOrderIdx, setDeletionOrderIdx] = useState([]);
@@ -57,6 +58,7 @@ const MultiImageUploadOnDeletionOrder = ({
 
   const { getRootProps, getInputProps, rootRef } = useImageDropzone({
     disabled,
+    maxSize: maxSize,
     onDrop,
   });
 

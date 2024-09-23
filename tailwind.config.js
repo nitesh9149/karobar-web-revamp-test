@@ -430,6 +430,7 @@ module.exports = {
       },
     },
     colors: {
+      inherit: "inherit",
       track: "var(--track)",
       thumb: "var(--thumb)",
       surface: {

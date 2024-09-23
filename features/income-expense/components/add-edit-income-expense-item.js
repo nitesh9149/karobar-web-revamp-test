@@ -17,6 +17,8 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import React, { useEffect, useRef, useState } from "react";
+import { useUserStore } from "@/stores/user";
+import { currencies } from "@/config/region";
 
 export const AddEditIncomeExpenseItem = ({
   disabled,
@@ -179,6 +181,10 @@ const IncomeExpenseInputCell = ({
     Number.isNaN(Number(text)) ? "" : onChange(text);
   };
 
+  const { preferences } = useUserStore();
+  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
+  const startIcon = `${preferences.currency.code}${isNepaliRupees ? "." : ""}`;
+
   return (
     <td
       className={cn(
@@ -189,7 +195,7 @@ const IncomeExpenseInputCell = ({
     >
       {name === "rate" && (
         <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-          Rs.{" "}
+          {startIcon}
         </span>
       )}
 

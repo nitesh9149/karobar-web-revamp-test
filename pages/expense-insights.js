@@ -20,11 +20,13 @@ import {
   InsightList,
 } from "@/features/dashboard/components/insight-item";
 import { useExpenseCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
+import { NextSeo } from "next-seo";
 
 export default function ExpenseInsightsPage() {
-  const [duration, setDuration] = useState(INSIGHT_DURATIONS.daily);
+  const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
   return (
     <Page>
+      <NextSeo title="Expense Insights" />
       <PageHeader back title="Expense Insights">
         <InsightsPageActions
           value={duration}
@@ -34,14 +36,18 @@ export default function ExpenseInsightsPage() {
       </PageHeader>
 
       <div className="space-y-6 mt-6">
-        <InsightsAnalytics duration={duration} intent="secondary" />
+        <InsightsAnalytics
+          type="expense"
+          intent="secondary"
+          duration={duration}
+        />
         <div className="items-start grid grid-cols-1 md:grid-cols-2 gap-6">
-          <CategoriesBreakDownCard duration={duration} />
           <AccountsBreakDownCard
             type="expense"
             duration={duration}
             title="Expense Breakdown"
           />
+          <CategoriesBreakDownCard duration={duration} />
         </div>
       </div>
     </Page>

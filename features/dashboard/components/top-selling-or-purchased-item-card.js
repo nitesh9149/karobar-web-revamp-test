@@ -21,8 +21,6 @@ function TopSellingOrPurchasedItemCard({ type, title, duration }) {
     duration,
   });
 
-  console.log({ topItems });
-
   return isLoading || topItems?.length > 0 ? (
     <DashboardCard>
       <DashboardHeader>

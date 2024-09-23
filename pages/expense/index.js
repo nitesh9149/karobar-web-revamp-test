@@ -29,16 +29,16 @@ import { DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { useDateRangeFilter } from "@/components/date-range-filter";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
-  });
+
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
+
   const debouncedSearchValue = useDebounce(searchTerm);
   const { data: paymentMethods } = usePaymentAccounts();
   const {

@@ -7,7 +7,6 @@ import { SearchInput } from "../ui/input";
 import { ReportNavigationSection } from "./report-navigation-section";
 import { PageNotSelectedState } from "./page-not-selected-state";
 import { Button } from "../ui/button";
-import { ChevronRight } from "../icons";
 
 function filterCards(reportCards, searchValue, activeButton) {
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
@@ -203,12 +202,6 @@ const reportCards = [
     title: "Inventory Report",
     value: "inventory",
     cards: [
-      // {
-      //   label: "Stock Summary Report",
-      //   value: "stockSummaryReport",
-      //   href: "stock-summary",
-      //   description: "Check stock quantity and value of each item",
-      // },
       {
         label: "Item Detail Report",
         value: "itemDetailReport",
@@ -286,7 +279,7 @@ const reportCards = [
       {
         label: "Discount Report",
         value: "discountReport",
-        href: "discount-report",
+        href: "discount",
         description:
           "Check the total discounted amount made by each parties in purchase & sales.",
       },
@@ -301,6 +294,12 @@ const reportCards = [
         value: "vatPurchase",
         href: "vat-purchase",
         description: "Check report of all Tax applicable purchase.",
+      },
+      {
+        label: "Profit And Loss",
+        value: "profitAndLoss",
+        href: "profit-and-loss",
+        description: "Check profit and loss report.",
       },
     ],
   },

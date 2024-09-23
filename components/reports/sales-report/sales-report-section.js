@@ -54,7 +54,7 @@ import {
   TRANSACTION_PARTY_NAME_MAP,
   TRANSACTIONS_URL_MAP,
 } from "../all-transactions-report/all-transactions-report-section";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "Sales",

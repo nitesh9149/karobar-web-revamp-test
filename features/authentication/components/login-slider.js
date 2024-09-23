@@ -7,22 +7,22 @@ const onboardings = [
   {
     title: "Manage Business From All Device",
     description:
-      "With Karobar App you can manage all your business customers and supplier wherever you are without worrying about an internet.",
+      "Manage your business accounting & inventory easily from your laptop & mobile.",
   },
   {
     title: "Insightful Business Reports",
     description:
-      "With Karobar App you can manage all your business customers and supplier wherever you are without worrying about an internet.",
+      "Make better business decisions with your business performance report.",
   },
   {
     title: "Multi Businesses & Staffs",
     description:
-      "With Karobar App you can manage all your business customers and supplier wherever you are without worrying about an internet.",
+      "Create & manage multiple business & also your personal finance.",
   },
   {
     title: "Secure & Reliable",
     description:
-      "With Karobar App you can manage all your business customers and supplier wherever you are without worrying about an internet.",
+      "Your data is securely stored and backed up which you can recover anytime.",
   },
 ];
 
@@ -40,7 +40,7 @@ function LoginSlider() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-center">
-        <figure className="w-full aspect-[1/0.69] relative ">
+        <figure className="w-full aspect-[1/0.6] relative ">
           <Image
             unoptimized
             fill

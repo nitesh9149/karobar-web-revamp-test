@@ -41,7 +41,7 @@ import {
   TransferBalanceForm,
 } from "./balance-form";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { formatBackendDate } from "@/utils";
+import { cn, formatBackendDate } from "@/utils";
 import {
   useSerialNumbers,
   useInfiniteTransactions,
@@ -266,7 +266,7 @@ function Transactions() {
               value={search}
               onValueChange={setSearch}
               size="slim"
-              placeholder={`Search transaction...`}
+              placeholder="Search transaction..."
             />
           </div>
 
@@ -332,7 +332,7 @@ function Transactions() {
               <TableRow>
                 <TableHead>Type</TableHead>
                 <TableHead>Date</TableHead>
-                <TableHead>Total</TableHead>
+                <TableHead>Rec/Paid Amount</TableHead>
                 <TableHead>Balance</TableHead>
                 <TableHead>Remarks</TableHead>
               </TableRow>
@@ -426,11 +426,12 @@ function TransactionRow({ transaction }) {
           )}
         </TableCell>
         <TableCell
-          className={
+          className={cn(
             transaction.from_account_net_balance < 0
               ? "text-error-hover"
-              : "text-primary-hover"
-          }
+              : "text-primary-hover",
+            transaction.from_account_net_balance === 0 && "text-default"
+          )}
         >
           {currencyFormatter(Math.abs(transaction.from_account_net_balance))}
         </TableCell>

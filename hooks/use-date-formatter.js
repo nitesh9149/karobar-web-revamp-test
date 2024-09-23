@@ -26,9 +26,10 @@ export function useDateFormatter() {
   );
 
   return function formatter(
-    date,
+    value,
     { time, formatStr, turnOffMapping = false } = {}
   ) {
+    const date = value instanceof Date ? value : new Date(value);
     const dateFormatStr = formatStr ?? dateFormat;
     const formattedTime = time ? format(date, "h:mm a") : "";
 

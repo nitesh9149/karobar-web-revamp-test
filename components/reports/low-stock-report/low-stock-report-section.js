@@ -32,7 +32,6 @@ import {
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsLowStock } from "@/features/reports/services";
-import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
 
 const LOW_STOCK_COLUMN_MAP = [

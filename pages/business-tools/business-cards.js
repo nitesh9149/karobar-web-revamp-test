@@ -58,7 +58,7 @@ function BusinessCardsPage() {
             businessData={businessData}
           />
         </div>
-        <div className="overflow-x-auto w-full sm:w-fit">
+        <div className="overflow-x-auto w-full sm:w-fit px-1 pb-1">
           <div className="w-[396px] sm:w-[583px]">
             <SelectBusinessCard
               formValues={formValues}

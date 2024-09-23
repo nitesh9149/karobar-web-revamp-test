@@ -15,14 +15,19 @@ import {
   YAxis,
 } from "recharts";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { formatNumberToMetricPrefix } from "@/utils";
-import { INSIGHT_DURATIONS } from "./insights-page-actions";
+import { cn, formatNumberToMetricPrefix } from "@/utils";
+import {
+  DURATION_TITLE_MAPPING,
+  INSIGHT_DURATIONS,
+} from "./insights-page-actions";
 import { useInsightsChart } from "../queries-mutations";
+import { calendarTypes } from "@/config/region";
+import { useUserStore } from "@/stores/user";
 
 const TYPE_TITLE_MAPPING = {
   sale: "Total Sales",
   purchase: "Total Purchase",
-  expense: "Expense",
+  expense: "Total Expense",
 };
 
 const INTENT_MAPPINGS_WITH_CSS_VARIABLE = {
@@ -31,19 +36,47 @@ const INTENT_MAPPINGS_WITH_CSS_VARIABLE = {
   blue: "var(--blue-9)",
 };
 
+const QUARTERLY_MAPPING_WITH_MONTH = {
+  "First Quarter": {
+    [calendarTypes.ad]: "Oct - Dec",
+    [calendarTypes.bs]: "Kar - Pou",
+  },
+  "Second Quarter": {
+    [calendarTypes.ad]: "Jan - Mar",
+    [calendarTypes.bs]: "Mag - Cha",
+  },
+  "Third Quarter": {
+    [calendarTypes.ad]: "Apr - Jun",
+    [calendarTypes.bs]: "Bai - Asar",
+  },
+  "Fourth Quarter": {
+    [calendarTypes.ad]: "Jul - Sep",
+    [calendarTypes.bs]: "Shr - Ash",
+  },
+};
+
 export function InsightsAnalytics({
   duration,
   type = "sale",
   intent = "primary",
 }) {
-  const { data } = useInsightsChart({ type, duration });
+  const { data, isPlaceholderData } = useInsightsChart({ type, duration });
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
 
   const transformedChartData = data?.labels_list.map((label, index) => {
     let displayLabel = label;
 
-    if (INSIGHT_DURATIONS.monthly === data?.duration) {
-      displayLabel += ` ${data.years_list[index]}`;
+    if (INSIGHT_DURATIONS.daily === data.duration) {
+      displayLabel = `${displayLabel.slice(0, 3)} ${displayLabel.slice(-2)}`;
+    }
+
+    if (INSIGHT_DURATIONS.monthly === data.duration) {
+      displayLabel = `${displayLabel.slice(0, 3)} 20${data.years_list[index]}`;
+    }
+
+    if (INSIGHT_DURATIONS.quarterly === data.duration) {
+      displayLabel = QUARTERLY_MAPPING_WITH_MONTH[label][calendarType];
     }
 
     return {
@@ -52,32 +85,49 @@ export function InsightsAnalytics({
     };
   });
 
+  const total = data?.current_amount ?? 0;
   const cssVariable = INTENT_MAPPINGS_WITH_CSS_VARIABLE[intent];
 
-  const total = data?.amounts_list?.[0] ?? 0;
-  const [currentAmount, previousAmount] = data?.amounts_list ?? [];
-  const difference = currentAmount - previousAmount;
-  const increaseBy = (difference / previousAmount) * 100;
+  const [currentAmount, lastAmount] =
+    data?.amounts_list?.slice().reverse() ?? [];
+
+  const difference = currentAmount - lastAmount;
+  const increaseBy = (difference / Math.abs(lastAmount)) * 100;
 
   return (
-    <DashboardCard className="space-y-8">
+    <DashboardCard
+      className="space-y-8"
+      style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
+    >
       <DashboardHeader>
         <div className="space-y-2">
           <BodySm as="h2" className="text-default-tertiary">
-            {TYPE_TITLE_MAPPING[type]}
+            {TYPE_TITLE_MAPPING[type]}{" "}
+            {data?.duration
+              ? data.duration === INSIGHT_DURATIONS.monthly
+                ? `(${data.month_name})`
+                : `(${DURATION_TITLE_MAPPING[data.duration]})`
+              : ""}
           </BodySm>
           <HeadingXl as="p">{currencyPositionFormatter(total)}</HeadingXl>
         </div>
 
-        {currentAmount && previousAmount ? (
+        {isNaN(increaseBy) || !Number.isFinite(increaseBy) ? null : (
           <p className="flex items-center gap-x-1">
-            <BodySm as="span" className="flex gap-1 font-medium text-success">
+            <BodySm
+              as="span"
+              className={cn(
+                "flex gap-1 font-medium ",
+                increaseBy >= 0 ? "text-success" : "text-error"
+              )}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
                 height="16"
                 fill="none"
                 viewBox="0 0 16 16"
+                className={increaseBy >= 0 ? "" : "rotate-180"}
               >
                 <mask
                   id="mask0_6985_12895"
@@ -97,12 +147,13 @@ export function InsightsAnalytics({
                   ></path>
                 </g>
               </svg>
-              {increaseBy}%
+              {Number(Math.abs(increaseBy).toFixed(2))}%
             </BodySm>
-            <BodySm as="span">This Month</BodySm>
+            <BodySm as="span">{DURATION_TITLE_MAPPING[data.duration]}</BodySm>
           </p>
-        ) : null}
+        )}
       </DashboardHeader>
+
       <DashboardContent className="pb-4 h-72">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={transformedChartData}>

@@ -158,6 +158,7 @@ export const ContactSupportForm = () => {
                     <FormItem className="w-fit">
                       <MultiImageUploadOnDeletionOrder
                         imageCount={3}
+                        maxSize={5242880}
                         value={value}
                         onChange={onChange}
                       />

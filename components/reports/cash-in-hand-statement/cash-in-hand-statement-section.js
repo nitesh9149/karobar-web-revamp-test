@@ -39,7 +39,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -93,7 +93,6 @@ const CashInHandReportSection = () => {
       totalDbRowCount: salesCount,
     });
 
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">

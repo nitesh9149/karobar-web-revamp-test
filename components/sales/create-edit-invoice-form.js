@@ -1257,6 +1257,7 @@ function CreateEditInvoiceForm({
                       <Button
                         onClick={() => {
                           setShowTax(true);
+                          setValue("tax.taxPercent", "13.00");
                           setTimeout(() => {
                             if (taxSelectRef.current) {
                               taxSelectRef.current.focus();

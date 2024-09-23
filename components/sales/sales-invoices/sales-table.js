@@ -348,7 +348,8 @@ const SalesDialogContent = ({
   const taxAmount =
     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
 
-  const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+  const additionalCharges =
+    invoiceDetails?.details.meta?.additional_charges || [];
 
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
@@ -356,13 +357,11 @@ const SalesDialogContent = ({
   );
   const roundOff = Number(invoiceDetails?.details.round_off);
 
-  const totalAmount = subtotal
-    ? subtotal - discountAmount + taxAmount + totalCharges + roundOff
-    : Number(invoiceDetails?.total_amount);
+  const totalAmount = Number(invoiceDetails?.total_amount);
 
   const receivedAmount = Number(invoiceDetails?.used_amount);
 
-  const amountDue = Number(totalAmount.toFixed(2)) - receivedAmount;
+  const amountDue = totalAmount - receivedAmount;
 
   const contextValues = {
     preferences,
@@ -391,12 +390,14 @@ const SalesDialogContent = ({
     );
 
   const handlePrint = (url) => {
-    const iframe = targetRef.current;
-    iframe.src = url;
-    iframe.onload = () => {
-      iframe.contentWindow.focus();
-      iframe.contentWindow.print();
-    };
+    if (url) {
+      const iframe = targetRef.current;
+      iframe.src = url;
+      iframe.onload = () => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      };
+    }
   };
 
   const showDiscountColumn = invoiceDetails?.items.some(

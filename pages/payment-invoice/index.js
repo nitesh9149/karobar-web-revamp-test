@@ -4,7 +4,7 @@ import { PreviewInvoice } from "@/components/sales/preview-invoice";
 
 const PreviewInvoicePage = () => {
   return (
-    <div className="">
+    <div>
       <PreviewInvoice />
     </div>
   );

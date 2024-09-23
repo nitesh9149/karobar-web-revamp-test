@@ -145,6 +145,14 @@ function getReportsDiscount(params) {
     return response.data;
   };
 }
+function getReportsProfitAndLoss(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/profit-loss-report/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
 function getAllPartyOverview(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get(
@@ -225,6 +233,7 @@ export {
   getReportsDayBook,
   getReportsPartyStatement,
   getReportsAllParty,
+  getReportsProfitAndLoss,
   getPartyStatementOverview,
   getAllPartyOverview,
   getVATSaleOverview,

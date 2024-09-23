@@ -10,12 +10,14 @@ import { StockDetailReportSection } from "@/components/reports/item-detail-repor
 import { StockRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
 import { LowStockReportSection } from "@/components/reports/low-stock-report/low-stock-report-section";
 import { PartyStatementReportSection } from "@/components/reports/party-statement/party-statement-section";
+import { ProfitAndLossReportSection } from "@/components/reports/profit-and-loss-report/profit-and-loss-report-section";
 import { SalesReportSection } from "@/components/reports/sales-report/sales-report-section";
 import { StockQuantityReportSection } from "@/components/reports/stock-quantity-report/stock-quantity-report-section";
 import { StockSummaryReportSection } from "@/components/reports/stock-summary-report/stock-summary-report-section";
 import { VATSalesReportSection } from "@/components/reports/vat-sales-report/vat-sales-report-section";
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 
 const ReportTypePage = () => {
@@ -89,7 +91,7 @@ const ReportTypePage = () => {
     case "bank-statement":
       Comp = BankStatementReportSection;
       break;
-    case "discount-report":
+    case "discount":
       Comp = DiscountReportSection;
       break;
     case "vat-sales":
@@ -100,14 +102,25 @@ const ReportTypePage = () => {
       Comp = VATSalesReportSection;
       type = "purchase";
       break;
+    case "profit-and-loss":
+      Comp = ProfitAndLossReportSection;
+      break;
     default:
       Comp = SalesReportSection;
       break;
   }
   return (
-    <Page className="h-full">
-      <Comp type={type} />
-    </Page>
+    <>
+      <NextSeo
+        title={`${section
+          .toLowerCase()
+          .replace(/-/g, " ")
+          .replace(/\b\w/g, (char) => char.toUpperCase())} Report`}
+      />
+      <Page className="h-full">
+        <Comp type={type} />
+      </Page>
+    </>
   );
 };
 

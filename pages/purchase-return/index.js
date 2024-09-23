@@ -11,6 +11,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
+import { NextSeo } from "next-seo";
 import { useState } from "react";
 
 export default function PurchaseReturnListPage() {
@@ -34,6 +35,7 @@ export default function PurchaseReturnListPage() {
       ordering: sortBy,
       invoice_status: status === statusOptions[0].value ? "" : status,
     });
+
   const purchaseReturnList = data?.pages.flatMap((page) => page.results);
 
   const purchaseReturnCount = data?.pages?.[0]?.count ?? 0;
@@ -49,6 +51,7 @@ export default function PurchaseReturnListPage() {
 
   return (
     <>
+      <NextSeo title="Purchase Return" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader

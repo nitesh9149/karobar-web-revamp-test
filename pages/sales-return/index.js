@@ -11,6 +11,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
+import { NextSeo } from "next-seo";
 import { useState } from "react";
 
 export default function SalesReturnPage() {
@@ -48,6 +49,7 @@ export default function SalesReturnPage() {
 
   return (
     <>
+      <NextSeo title="Sales Return" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader

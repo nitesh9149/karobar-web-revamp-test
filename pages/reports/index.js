@@ -1,13 +1,17 @@
 import { ReportsSection } from "@/components/reports/reports-section";
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { NextSeo } from "next-seo";
 import React from "react";
 
 const ReportsPage = () => {
   return (
-    <Page>
-      <ReportsSection />
-    </Page>
+    <>
+      <NextSeo title="Reports" />
+      <Page>
+        <ReportsSection />
+      </Page>
+    </>
   );
 };
 

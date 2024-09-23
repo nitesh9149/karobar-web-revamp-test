@@ -20,7 +20,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
@@ -38,7 +37,7 @@ import { AllTransactionsPdf } from "./all-transactions-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -302,4 +301,4 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   );
 };
 
-export { AllTransactionsReportSection };
+export { AllTransactionsReportSection, TransactionRow };

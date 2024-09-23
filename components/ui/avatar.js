@@ -9,11 +9,11 @@ const avatarSizeVariants = cva(
   {
     variants: {
       size: {
-        1: "rounded-3 w-10 !text-16",
-        2: "rounded-3 w-12",
-        3: "rounded-4 w-16",
-        4: "rounded-5 w-20",
-        5: "rounded-5 w-24",
+        1: "rounded-3 h-10 !text-16",
+        2: "rounded-3 h-12",
+        3: "rounded-4 h-16",
+        4: "rounded-5 h-20",
+        5: "rounded-5 h-24",
       },
     },
     defaultVariants: {

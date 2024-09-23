@@ -8,22 +8,21 @@ import {
 } from "./dashboard-card";
 import { HeadingMd } from "@/components/ui/typography";
 import { InsightItem, InsightItemSkeleton, InsightList } from "./insight-item";
-import { capitalize, cn } from "@/utils";
+import { cn } from "@/utils";
 import { PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS } from "@/data/constants";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
+import { useUserStore } from "@/stores/user";
 
 function AccountsBreakDownCard({ duration, title, type }) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+
   const {
     data: accountsBreakdown,
     isLoading,
     isPlaceholderData,
-  } = useAccountsBreakdown({
-    type,
-    duration,
-    calendar: "BS",
-  });
+  } = useAccountsBreakdown({ type, duration, calendar: calendarType });
 
-  return (
+  return isLoading || accountsBreakdown?.length > 0 ? (
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
@@ -36,15 +35,21 @@ function AccountsBreakDownCard({ duration, title, type }) {
           {isLoading ? (
             <InsightItemSkeleton rows={3} />
           ) : (
-            Object.entries(accountsBreakdown).map(
-              ([accountType, { total_transactions, total_amount }]) => {
+            accountsBreakdown?.map(
+              ({
+                idx,
+                account_name,
+                account_type,
+                total_transactions,
+                total_amount,
+              }) => {
                 const paymentAccountType =
-                  PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS[accountType];
+                  PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS[account_type];
 
                 return (
                   <InsightItem
-                    key={accountType}
-                    name={capitalize(accountType)}
+                    key={idx}
+                    name={account_name}
                     totalAmount={total_amount}
                     totalTransactions={total_transactions}
                   >
@@ -64,7 +69,7 @@ function AccountsBreakDownCard({ duration, title, type }) {
         </InsightList>
       </DashboardContent>
     </DashboardCard>
-  );
+  ) : null;
 }
 
 function useAccountsBreakdown(params = {}) {

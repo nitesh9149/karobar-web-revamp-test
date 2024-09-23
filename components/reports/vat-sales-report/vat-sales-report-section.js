@@ -30,12 +30,9 @@ import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { VATSalesPdf } from "./vat-sales-pdf";
 import { ReportCard, ReportCardWrapper } from "../report-card";
-import {
-  TRANSACTION_PARTY_NAME_MAP,
-  TRANSACTIONS_URL_MAP,
-} from "../all-transactions-report/all-transactions-report-section";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import { useRouter } from "next/router";
-import TransactionRowWrapper from "../transaction-row-wrapper";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Invoice No.", accessor: (value) => value?.number },
@@ -48,17 +45,17 @@ const VAT_REPORT_COLUMN_MAP = (type) => [
   },
   {
     column: "Taxable Amount",
-    accessor: (value) => value?.tax_amount,
-    type: "amount",
-  },
-  {
-    column: "VAT Amount",
     accessor: (value) => value?.after_discount_amount,
     type: "amount",
   },
   {
+    column: "VAT Amount",
+    accessor: (value) => value?.vat_amount,
+    type: "amount",
+  },
+  {
     column: "Total Amount",
-    accessor: (value) => value?.total_amount,
+    accessor: (value) => value?.total,
     type: "amount",
   },
 ];
@@ -120,7 +117,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             fromDate: selectedDate?.from,
             toDate: selectedDate?.to,
             totalAmount: overview?.total_amount,
-            vatAmount: overview?.vatAmount,
+            vatAmount: overview?.vat_amount,
             taxableAmount: overview?.taxable_amount,
             type,
           }}
@@ -211,18 +208,18 @@ const TransactionRow = ({ transaction }) => {
             TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.tax_amount
-          ? currencyPositionFormatter(transaction?.tax_amount ?? 0)
-          : TABLE_FALLBACK_TEXT}
-      </TableCell>
-      <TableCell>
         {transaction?.after_discount_amount
           ? currencyPositionFormatter(transaction.after_discount_amount ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.total_amount
-          ? currencyPositionFormatter(transaction.total_amount ?? 0)
+        {transaction?.tax_amount
+          ? currencyPositionFormatter(transaction?.tax_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.total
+          ? currencyPositionFormatter(transaction.total ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>

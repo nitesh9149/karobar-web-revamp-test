@@ -9,11 +9,13 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-breakdown-card";
 import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-customer-or-supplier-card";
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
+import { NextSeo } from "next-seo";
 
 export default function PurchaseInsightsPage() {
-  const [duration, setDuration] = useState(INSIGHT_DURATIONS.daily);
+  const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
   return (
     <Page>
+      <NextSeo title="Purchase Insights" />
       <PageHeader back title="Purchase Insights">
         <InsightsPageActions
           value={duration}
@@ -22,26 +24,26 @@ export default function PurchaseInsightsPage() {
         />
       </PageHeader>
       <div className="mt-6 space-y-6">
-        <InsightsAnalytics duration={duration} intent="blue" />
+        <InsightsAnalytics type="purchase" duration={duration} intent="blue" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-          <div>
-            <TopCustomerOrSupplierCard
-              type="purchase"
-              duration={duration}
-              title="Top Suppliers"
-            />
-          </div>
           <div className="space-y-6">
             <AccountsBreakDownCard
               type="purchase"
               duration={duration}
-              title="Purchased Breakdown"
+              title="Purchase Breakdown"
             />
 
             <TopSellingOrPurchasedItemCard
               type="purchase"
               duration={duration}
               title="Top Purchased Items"
+            />
+          </div>
+          <div>
+            <TopCustomerOrSupplierCard
+              type="purchase"
+              duration={duration}
+              title="Top Suppliers"
             />
           </div>
         </div>

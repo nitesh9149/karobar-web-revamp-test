@@ -48,6 +48,7 @@ import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -181,7 +182,7 @@ const PaymentForm = ({
       receiptNumber: isEditMode
         ? extractSerialNumber(paymentDetails?.number, type, false)
         : serialNumber,
-      date: paymentDetails?.date || new Date(),
+      date: paymentDetails?.date ? new Date(paymentDetails.date) : new Date(),
       party: paymentDetails?.party
         ? {
             idx: paymentDetails.party,
@@ -382,10 +383,9 @@ const PaymentForm = ({
                         {isPaymentIn ? "Received" : "Paid"} Amount
                       </FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
+                        <InputWithCurrencyPrefix
                           intent="transparent"
                           disabled={disableField}
-                          startIcon="Rs."
                           autoFocus={!isEditMode && paymentDetails?.party}
                           {...field}
                         />
