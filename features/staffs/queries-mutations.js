@@ -2,6 +2,7 @@ import {
   createStaff,
   deleteStaff,
   getPermissions,
+  getStaffDetail,
   getStaffs,
   updateStaff,
 } from "./services";
@@ -16,12 +17,20 @@ import {
 function useInfiniteStaffs() {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["business", "staffs"],
+    queryKey: ["business", "staffs", "infinite", "list"],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
     queryFn: getStaffs(),
+  });
+}
+
+function useStaffDetail(idx, options) {
+  return useQuery({
+    queryKey: ["business", "staffs", "detail"],
+    queryFn: getStaffDetail(idx),
+    ...options,
   });
 }
 
@@ -37,7 +46,9 @@ function useCreateOrUpdateStaff({ isEditMode = false, onSuccess, onError }) {
   return useMutation({
     mutationFn: isEditMode ? updateStaff : createStaff,
     onSuccess(data) {
-      queryClient.invalidateQueries({ queryKey: ["business", "staffs"] });
+      queryClient.invalidateQueries({
+        queryKey: ["business", "staffs", "infinite", "list"],
+      });
       onSuccess?.(data);
     },
     onError(errorResponse) {
@@ -51,7 +62,9 @@ function useDeleteStaff({ onSuccess }) {
   return useMutation({
     mutationFn: deleteStaff,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["business", "staffs"] });
+      queryClient.invalidateQueries({
+        queryKey: ["business", "staffs", "infinite", "list"],
+      });
       onSuccess?.(data);
     },
   });
@@ -62,4 +75,5 @@ export {
   useInfiniteStaffs,
   usePermissions,
   useDeleteStaff,
+  useStaffDetail,
 };
