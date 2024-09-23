@@ -252,9 +252,11 @@ const NotificationCard = ({ card, handlePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <figure className="relative w-full h-[150px]">
-              <Image fill src={image} className="object-cover" alt={title} />
-            </figure>
+            {image && (
+              <figure className="relative w-full h-[150px]">
+                <Image fill src={image} className="object-cover" alt={title} />
+              </figure>
+            )}
             <InfoOrOfferDialog
               onOpenChange={(event) => {
                 handlePopover(event);
@@ -279,9 +281,11 @@ const NotificationCard = ({ card, handlePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <BodySm>{body}</BodySm>
-            <figure className="relative w-full h-[150px]">
-              <Image fill src={image} className="object-cover" alt={title} />
-            </figure>
+            {image && (
+              <figure className="relative w-full h-[150px]">
+                <Image fill src={image} className="object-cover" alt={title} />
+              </figure>
+            )}
             <InfoOrOfferDialog
               onOpenChange={(event) => {
                 handlePopover(event);
@@ -475,14 +479,16 @@ function InfoOrOfferDialog({ onOpenChange, image, children }) {
         className="max-w-[700px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
       >
         <div className="flex flex-col gap-4 pt-4">
-          <figure className="relative w-full h-[400px]">
-            <Image
-              fill
-              src={image}
-              className="object-cover rounded-4"
-              alt={"offer"}
-            />
-          </figure>
+          {image && (
+            <figure className="relative w-full h-[400px]">
+              <Image
+                fill
+                src={image}
+                className="object-cover rounded-4"
+                alt={"offer"}
+              />
+            </figure>
+          )}
           <BodyMd className="text-default-secondary">
             Embark on a transformative journey with our Mastery Subscription and
             unlock your true potential. Dive into a curated collection of online
