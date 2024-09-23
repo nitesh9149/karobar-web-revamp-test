@@ -33,17 +33,17 @@ function DashboardQuickActions() {
       ) : (
         <Fragment>
           <ButtonLink
-            href="/sales-invoices/create"
             size="2"
             iconStart={PlusIcon}
+            href="/sales-invoices/create"
           >
             Add Sales
           </ButtonLink>
           <ButtonLink
-            href="/sales-invoices/create"
-            intent="blue"
             size="2"
+            intent="blue"
             iconStart={PlusIcon}
+            href="/purchase-return/create"
           >
             Add Purchase
           </ButtonLink>
