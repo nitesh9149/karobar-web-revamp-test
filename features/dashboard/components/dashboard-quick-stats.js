@@ -36,7 +36,7 @@ function DashboardQuickStatCard({
               {label}
             </h2>
             <p className="text-20 font-semibold text-default">
-              {currencyPositionFormatter(Math.abs(value))}
+              {currencyPositionFormatter(value)}
             </p>
           </div>
         </Link>
@@ -157,7 +157,7 @@ function DashboardQuickStats() {
       />
 
       <DashboardQuickStatCard
-        value={data?.to_give}
+        value={Math.abs(data?.to_give ?? 0)}
         label="To Give"
         className="bg-[#F0004010]"
         href="/parties?party-payment-type=payable"

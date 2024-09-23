@@ -2,52 +2,36 @@ import { ButtonLink } from "@/components/ui/button";
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
 import { HeadingMd } from "@/components/ui/typography";
-import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
+import { TRANSACTION_TYPE } from "@/data/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
-import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { DashboardCard, DashboardHeader } from "./dashboard-card";
 import { ChevronRight } from "@/components/icons";
-import { DateTooltip } from "@/components/date-tooltip";
-import { TextHoverCard } from "@/components/hover-cards";
-import TransactionRowWrapper from "@/components/transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { TransactionRow } from "@/components/reports/all-transactions-report/all-transactions-report-section";
 
 function RecentTransactions() {
-  const {
-    sale,
-    saleReturn,
-    purchase,
-    purchaseReturn,
-    quotation,
-    income,
-    expense,
-    paymentIn,
-    paymentOut,
-  } = TRANSACTION_TYPE;
-
   const { data, isLoading } = useInfiniteTransactions({
+    exclude_party_opening_balance: true,
     type: [
-      sale,
-      saleReturn,
-      purchase,
-      purchaseReturn,
-      quotation,
-      income,
-      expense,
-      paymentIn,
-      paymentOut,
+      TRANSACTION_TYPE.sale,
+      TRANSACTION_TYPE.saleReturn,
+      TRANSACTION_TYPE.purchase,
+      TRANSACTION_TYPE.purchaseReturn,
+      TRANSACTION_TYPE.quotation,
+      TRANSACTION_TYPE.income,
+      TRANSACTION_TYPE.expense,
+      TRANSACTION_TYPE.paymentIn,
+      TRANSACTION_TYPE.paymentOut,
     ],
   });
 
   const { data: paymentMethods } = usePaymentAccounts();
-
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 
   return !isLoading && transactions?.length === 0 ? null : (
@@ -60,11 +44,14 @@ function RecentTransactions() {
           <TableHeader>
             <TableRow>
               <TableHead>Date</TableHead>
-              <TableHead>Transaction Type</TableHead>
-              <TableHead>Party Name</TableHead>
-              <TableHead>Total Amount</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>Total </TableHead>
+              <TableHead>Rec/Paid </TableHead>
+              <TableHead>Balance </TableHead>
             </TableRow>
           </TableHeader>
+
           <TableBody>
             {isLoading ? (
               <TableSkeleton col={4} />
@@ -85,7 +72,7 @@ function RecentTransactions() {
             intent="plain"
             className="px-0 py-0"
             iconEnd={ChevronRight}
-            href="/transactions"
+            href="/reports/all-transactions"
           >
             View all Transactions
           </ButtonLink>
@@ -94,31 +81,5 @@ function RecentTransactions() {
     </div>
   );
 }
-
-const TransactionRow = ({ transaction, paymentMethods }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter({});
-  return (
-    <TransactionRowWrapper
-      transaction={transaction}
-      paymentMethods={paymentMethods}
-    >
-      <TableCell>
-        <DateTooltip date={transaction.date} />
-      </TableCell>
-      <TableCell>{transaction.type_name}</TableCell>
-      <TableCell>
-        {transaction.party_details?.name ? (
-          <TextHoverCard text={transaction.party_details.name} />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
-      </TableCell>
-
-      <TableCell>
-        {currencyPositionFormatter(transaction.total_amount ?? 0)}
-      </TableCell>
-    </TransactionRowWrapper>
-  );
-};
 
 export { RecentTransactions };
