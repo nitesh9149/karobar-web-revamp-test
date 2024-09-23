@@ -35,10 +35,15 @@ import { cn } from "@/utils";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { usePackages, usePayment, useVerifyCoupon } from "../queries-mutations";
+import {
+  useCreatePayment,
+  usePackages,
+  useVerifyCoupon,
+} from "../queries-mutations";
 
 function ExtendPlanCard() {
   const { data: packages } = usePackages();
+  const proPlan = packages?.find((pkg) => pkg.title === "Pro Plan");
   return (
     <Card className="p-6">
       <CardBody className="gap-4 h-full">
@@ -49,7 +54,7 @@ function ExtendPlanCard() {
         <div className="flex justify-between items-start w-full">
           <BodySm className="text-default">Days Remaining </BodySm>
 
-          <SubscriptionDialog>
+          <SubscriptionDialog proPlanIdx={proPlan?.idx}>
             <Button size="2">Extend Plan</Button>
           </SubscriptionDialog>
         </div>
@@ -86,6 +91,7 @@ function SubscriptionDialog({
   openSubscriptionDialog,
   setOpenSubscriptionDialog,
   fromIncreaseLimit = false,
+  proPlanIdx,
 }) {
   const [showCustomizeDialog, setShowCustomizeDialog] = useState(false);
   return (
@@ -114,6 +120,7 @@ function SubscriptionDialog({
           showCustomizeDialog={showCustomizeDialog}
           setShowCustomizeDialog={setShowCustomizeDialog}
           fromIncreaseLimit={fromIncreaseLimit}
+          proPlanIdx={proPlanIdx}
         />
       </DialogContentBordered>
     </Dialog>
@@ -124,13 +131,16 @@ function SubscriptionDialogContent({
   showCustomizeDialog,
   setShowCustomizeDialog,
   fromIncreaseLimit = false,
+  proPlanIdx,
 }) {
   const [showCouponCode, setShowCouponCode] = useState(false);
   const [applyCouponCode, setApplyCouponCode] = useState(false);
+  const [couponIdx, setCouponIdx] = useState("");
 
   const verifyCouponMutaion = useVerifyCoupon({
-    onSuccess: () => {
+    onSuccess: (data) => {
       setApplyCouponCode(true);
+      setCouponIdx(data.coupon);
     },
     onError: () => {
       form.setError("code", {
@@ -159,35 +169,29 @@ function SubscriptionDialogContent({
   );
 
   function handleCouponCode() {
-    const payload = { package: "3YbT2LSuh8QtAhR2LC3d4T", code: couponCode };
+    const payload = { package: proPlanIdx, code: couponCode };
     verifyCouponMutaion.mutate(payload);
   }
 
-  const proPlan = "3YbT2LSuh8QtAhR2LC3d4T";
-
-  const usePaymentMutation = usePayment({
+  const usePaymentMutation = useCreatePayment({
     onSuccess: (data) => {
       window.open(data.khalti_data?.payment_url, "_blank");
-      console.log("success", data);
     },
     onError: (error) => {
-      console.log("error", error);
     },
   });
 
   function onSubmit() {
     const { code, paymentMode, duration } = form.watch();
-    console.log("paymentMode", paymentMode);
     const payload = {
       amount: "10.00",
       payment_method: paymentMode,
       payment_type: "extend",
-      package: proPlan,
-      coupon: code || "",
+      package: proPlanIdx,
+      coupon: couponIdx || "",
       // date: "",
     };
     usePaymentMutation.mutate(payload);
-    console.log("paylod", payload);
   }
   return (
     <>

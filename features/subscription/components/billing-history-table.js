@@ -5,10 +5,16 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
+import { usePayments } from "../queries-mutations";
+import { DateTooltip } from "@/components/date-tooltip";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 function BillingHistoryTable() {
+  const { data: billingData, isLoading } = usePayments();
+  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <Table>
       <TableHeader>
@@ -20,25 +26,34 @@ function BillingHistoryTable() {
           <TableHead>Amount</TableHead>
         </TableRow>
       </TableHeader>
+
       <TableBody>
-        {data.map((item, i) => (
-          <TableRow key={i}>
-            <TableCell>
-              <div>
-                <BodySm className="text-default font-medium">
-                  {item.name.plan}
-                </BodySm>
-                {item.name.plan_detail && (
+        {isLoading ? (
+          <TableSkeleton col={5} row={10} />
+        ) : (
+          billingData?.map((item) => (
+            <TableRow key={item.idx}>
+              <TableCell>
+                <div>
+                  <BodySm className="text-default font-medium">
+                    {item.package_title}
+                  </BodySm>
+                  {/* {item.name.plan_detail && (
                   <BodySm>{item.name.plan_detail}</BodySm>
-                )}
-              </div>
-            </TableCell>
-            <TableCell>{item.start_date}</TableCell>
-            <TableCell>{item.end_date}</TableCell>
-            <TableCell>{item.payment_account}</TableCell>
-            <TableCell>{item.amount}</TableCell>
-          </TableRow>
-        ))}
+                )} */}
+                </div>
+              </TableCell>
+              <TableCell>
+                <DateTooltip date={item.created_on} />
+              </TableCell>
+              <TableCell>
+                <DateTooltip date={item.date} />
+              </TableCell>
+              <TableCell>{item.payment_method}</TableCell>
+              <TableCell>{currencyFormatter(item.amount)}</TableCell>
+            </TableRow>
+          ))
+        )}
       </TableBody>
     </Table>
   );
