@@ -29,7 +29,7 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
+import { BodySm, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
 import React, { Fragment, useState } from "react";

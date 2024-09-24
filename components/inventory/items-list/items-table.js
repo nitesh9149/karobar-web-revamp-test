@@ -36,11 +36,6 @@ import {
 import { ItemsEmptySection } from "./items-empty";
 import { PageHeader } from "@/components/ui/page";
 import { ItemListPageAction } from "./actions";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useRouter } from "next/router";
 import { TableEmptySection } from "../table-empty";
 import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
@@ -51,6 +46,7 @@ import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { TextHoverCard } from "@/components/hover-cards";
+import { ItemQuantityTableCell } from "./item-quantity-table-cell";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -243,7 +239,15 @@ export function ItemsTable() {
                         TABLE_FALLBACK_TEXT
                       )}
                     </TableCell>
-                    <TableCell>
+
+                    <ItemQuantityTableCell
+                      lowStock={item?.low_stock}
+                      itemType={item?.item_type}
+                      primaryUnitTitle={item?.primary_unit_title}
+                      netQuantity={item?.net_quantity}
+                    />
+
+                    {/* <TableCell>
                       {item?.item_type === "service" ? (
                         TABLE_FALLBACK_TEXT
                       ) : item?.net_quantity > item?.low_stock ? (
@@ -278,7 +282,8 @@ export function ItemsTable() {
                           />
                         </Tooltip>
                       )}
-                    </TableCell>
+                    </TableCell> */}
+
                     <TableCell>
                       {item?.sales_price
                         ? currencyFormatter(item.sales_price)
@@ -312,7 +317,3 @@ export function ItemsTable() {
     </>
   );
 }
-const toolTipMessage = {
-  out: "Item is Out of Stocks",
-  low: "Item is on Low Stock",
-};

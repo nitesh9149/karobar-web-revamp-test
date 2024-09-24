@@ -7,26 +7,29 @@ import { SearchInput } from "../ui/input";
 import { ReportNavigationSection } from "./report-navigation-section";
 import { PageNotSelectedState } from "./page-not-selected-state";
 import { Button } from "../ui/button";
+import { useBusinessStore } from "@/stores/business";
 
-function filterCards(reportCards, searchValue, activeButton) {
+function filterCards(searchValue, activeButton, isPersonalFinance) {
+  const cards = getReportCards(isPersonalFinance);
+  console.log("ca", cards);
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
   if (searchValue === "") {
     if (activeButton === "all") {
-      return reportCards;
+      return cards;
     } else {
-      return reportCards.filter((card) => card.value === activeButton);
+      return cards.filter((card) => card.value === activeButton);
     }
   }
-  return reportCards
+  return cards
     .filter((report) =>
       report?.cards?.some((card) =>
-        card.value.toLowerCase().includes(searchTerm)
+        card?.value?.toLowerCase()?.includes(searchTerm)
       )
     )
     .map((report) => ({
       ...report,
       cards: report?.cards.filter((card) =>
-        card.value.toLowerCase().includes(searchTerm)
+        card?.value?.toLowerCase()?.includes(searchTerm)
       ),
     }));
 }
@@ -34,7 +37,14 @@ function filterCards(reportCards, searchValue, activeButton) {
 export const ReportsSection = () => {
   const [searchValue, setSearchValue] = useState("");
   const [activeButton, setActiveButton] = useState(buttonsList[0].value);
-  const filteredCards = filterCards(reportCards, searchValue, activeButton);
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
+  const filteredCards = filterCards(
+    searchValue,
+    activeButton,
+    isPersonalFinance
+  );
   const handleNavigationClick = (value) => {
     setActiveButton(value);
   };
@@ -42,6 +52,7 @@ export const ReportsSection = () => {
     setSearchValue(value);
     setActiveButton("all");
   };
+
   return (
     <>
       <section className="flex flex-col sm:flex-row gap-y-2 items-start sm:items-center pb-6">
@@ -57,23 +68,23 @@ export const ReportsSection = () => {
         </PageActions>
       </section>
       <section className="space-y-8 h-full">
-        {!searchValue && (
+        {!searchValue && !isPersonalFinance && (
           <ReportNavigationSection
             buttonsList={buttonsList}
             active={activeButton}
             onActiveChange={handleNavigationClick}
           />
         )}
-        {filteredCards?.length > 0 ? (
-          filteredCards.map((item) => {
+        {filteredCards?.filter(Boolean)?.length > 0 ? (
+          filteredCards?.filter(Boolean)?.map((item) => {
             return (
               <div key={item.title}>
                 <HeadingSm className="text-default-secondary pb-4">
                   {item.title}
                 </HeadingSm>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {item?.cards?.length > 0 &&
-                    item.cards.map((card) => {
+                  {item?.cards?.filter(Boolean)?.length > 0 &&
+                    item?.cards?.filter(Boolean)?.map((card) => {
                       return (
                         <Link
                           key={card.value}
@@ -137,30 +148,32 @@ const buttonsList = [
   { label: "Business Status", value: "businessStatus" },
 ];
 
-const reportCards = [
+const getReportCards = (isPersonalFinance) => [
   {
     title: "Transaction Report",
     value: "transactions",
     cards: [
-      {
-        label: "Sales",
-        value: "sales",
-        href: "sales",
-        description: "View your sales data on a given time",
-      },
-      {
+      !isPersonalFinance
+        ? {
+            label: "Sales",
+            value: "sales",
+            href: "sales",
+            description: "View your sales data on a given time",
+          }
+        : null,
+      !isPersonalFinance && {
         label: "Purchase",
         value: "purchase",
         href: "purchase",
         description: "View your purchase data on a given time",
       },
-      {
+      !isPersonalFinance && {
         label: "Sales Return",
         value: "salesReturn",
         href: "sales-return",
         description: "View your sales return data on a given time",
       },
-      {
+      !isPersonalFinance && {
         label: "Purchase Return",
         value: "purchaseReturn",
         href: "purchase-return",
@@ -198,7 +211,7 @@ const reportCards = [
       },
     ],
   },
-  {
+  !isPersonalFinance && {
     title: "Inventory Report",
     value: "inventory",
     cards: [
@@ -276,26 +289,26 @@ const reportCards = [
         href: "bank-statement",
         description: "Check all the transaction made with bank",
       },
-      {
+      !isPersonalFinance && {
         label: "Discount Report",
         value: "discountReport",
         href: "discount",
         description:
           "Check the total discounted amount made by each parties in purchase & sales.",
       },
-      {
+      !isPersonalFinance && {
         label: "VAT Sales",
         value: "vatSales",
         href: "vat-sales",
         description: "Check report of all Tax applicable sales.",
       },
-      {
+      !isPersonalFinance && {
         label: "VAT Purchase",
         value: "vatPurchase",
         href: "vat-purchase",
         description: "Check report of all Tax applicable purchase.",
       },
-      {
+      !isPersonalFinance && {
         label: "Profit And Loss",
         value: "profitAndLoss",
         href: "profit-and-loss",

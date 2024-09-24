@@ -56,10 +56,9 @@ export default function ExpenseInsightsPage() {
 
 function CategoriesBreakDownCard({ duration }) {
   const { data, isLoading, isPlaceholderData } = useExpenseCategoriesBreakdown({
-    type: "expense",
-    calendar: "AD",
     duration,
   });
+
   return isLoading || data?.length > 0 ? (
     <DashboardCard>
       <DashboardHeader>

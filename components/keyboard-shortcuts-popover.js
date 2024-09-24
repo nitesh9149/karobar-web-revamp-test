@@ -16,19 +16,17 @@ import {
 } from "./sales/payment/payment-form";
 import { Dialog } from "./ui/dialog";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
-import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { useHotkeys } from "react-hotkeys-hook";
 
-function KeyboardShortCutsPopover({ handleToggleSidebar }) {
+function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
   const [open, setOpen] = useState(false);
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
   const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
-  const isMacOs = useOsMatch({ initialValue: false, os: OS_TYPES.MAC });
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
@@ -104,11 +102,6 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
   useHotkeys("shift+r", () => push("/reports"));
   useHotkeys("shift+h", () => push("/help-and-supports"));
   useHotkeys("shift+k", () => setOpen((prev) => !prev));
-
-  const keyboardShortcutList = getOsAndProfileTypeSpecificKeyboardShortcutList(
-    isMacOs,
-    isPersonalFinance
-  );
 
   return (
     <Fragment>
@@ -193,7 +186,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
           <div>
             <HeadingMd className="pb-2">For Adding Data</HeadingMd>
             <ul className="border-b-[1px] border-border pb-4 mb-4">
-              {keyboardShortcutList.addingData.map(({ label, key }) => (
+              {shortCuts.addingData.map(({ label, key }) => (
                 <li
                   key={key}
                   className="flex justify-between gap-x-2 px-2 py-2"
@@ -205,7 +198,7 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
             </ul>
             <HeadingMd className="pb-2">For Going to Pages</HeadingMd>
             <ul>
-              {keyboardShortcutList.toPages.map(({ label, key }) => (
+              {shortCuts.toPages.map(({ label, key }) => (
                 <li
                   key={key}
                   className="flex justify-between gap-x-2 px-2 py-2"
@@ -246,47 +239,6 @@ function KeyboardShortCutsPopover({ handleToggleSidebar }) {
       />
     </Fragment>
   );
-}
-
-function getOsAndProfileTypeSpecificKeyboardShortcutList(
-  isMacOs,
-  isPersonalFinance
-) {
-  const altKey = isMacOs ? "⌥ " : "Alt +  ";
-
-  return {
-    addingData: [
-      isPersonalFinance ? null : { label: "Sales Invoice", key: `${altKey} S` },
-      isPersonalFinance
-        ? null
-        : { label: "Purchase Invoice", key: `${altKey} P` },
-      { label: "Payment In", key: `${altKey} I` },
-      { label: "Payment Out", key: `${altKey} O` },
-      isPersonalFinance ? null : { label: "Sales Return", key: `${altKey} C` },
-      isPersonalFinance
-        ? null
-        : { label: "Purchase Return", key: `${altKey} D` },
-      isPersonalFinance ? null : { label: "Quotation", key: `${altKey} Q` },
-      { label: "Expense", key: `${altKey} E` },
-      isPersonalFinance ? null : { label: "Add Item", key: `${altKey} M` },
-      { label: "Party", key: `${altKey} N` },
-      // filter null
-    ].filter(Boolean),
-
-    toPages: [
-      { label: "Dashboard", key: "Shift + D" },
-      { label: "Parties", key: "Shift + P" },
-      isPersonalFinance ? null : { label: "Inventory", key: "Shift + I" },
-      { label: "Expense", key: "Shift + E" },
-      { label: "Settings", key: "Shift + S" },
-      { label: "Reports", key: "Shift + R" },
-      { label: "Help & Support", key: "Shift + H" },
-      { label: "Keyboard Shortcuts", key: "Shift + K" },
-      { label: "Toggle Sidebar", key: "Shift + M" },
-      { label: "Close Dialog", key: "Esc" },
-      // filter null
-    ].filter(Boolean),
-  };
 }
 
 export { KeyboardShortCutsPopover };
