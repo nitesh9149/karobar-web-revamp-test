@@ -43,6 +43,8 @@ import {
 } from "@/features/staffs/components/invite-link-dialog";
 import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
 import { useStaffDetail } from "@/features/staffs/queries-mutations";
+import { IFrameWithFallback } from "@/components/iframe";
+import { getYoutubeIdFromEmbedLink } from "@/utils";
 
 const NotificationsPopover = () => {
   const [open, setOpen] = useState(false);
@@ -198,7 +200,7 @@ function NotificationUnreadIcon() {
           d="M10 18.333c-.458 0-.85-.163-1.177-.49a1.605 1.605 0 01-.49-1.176h3.334c0 .458-.163.85-.49 1.177-.326.326-.719.49-1.177.49zm-5.833-2.5a.806.806 0 01-.594-.24.806.806 0 01-.24-.593c0-.236.08-.434.24-.594.16-.16.358-.24.594-.24H5V8.334a4.88 4.88 0 011.042-3.072A4.806 4.806 0 018.75 3.5v-.584c0-.347.122-.643.365-.886s.538-.364.885-.364.642.121.886.364c.243.243.364.539.364.886v.27a3.84 3.84 0 00-.417 1.917 10.102 10.102 0 00-.406-.073 2.742 2.742 0 00-.427-.03 3.21 3.21 0 00-2.354.978 3.21 3.21 0 00-.98 2.354v5.834h6.667V8.813A4.17 4.17 0 0015 9.167v5h.833c.237 0 .434.08.594.24.16.16.24.357.24.593s-.08.434-.24.594a.806.806 0 01-.594.24H4.167zM15 7.5a2.41 2.41 0 01-1.77-.73A2.411 2.411 0 0112.5 5c0-.694.243-1.285.73-1.77A2.41 2.41 0 0115 2.5c.694 0 1.285.243 1.77.73A2.41 2.41 0 0117.5 5a2.41 2.41 0 01-.73 1.77A2.41 2.41 0 0115 7.5z"
         ></path>
       </g>
-      <circle cx="15" cy="5" r="3" fill="#3AB98D"></circle>
+      <circle cx="15" cy="5" r="3" fill="#E54666"></circle>
     </svg>
   );
 }
@@ -220,8 +222,8 @@ const NotificationCard = ({ card, handlePopover }) => {
     created_on,
   } = card;
   const timeAgo = formatDistanceToNow(new Date(created_on));
-  const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
-    useState(false);
+  // const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
+  //   useState(false);
   return (
     <>
       {/* Ticket Response */}
@@ -232,7 +234,7 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
+            <ReadMoreParagraph body={body} />
             {web_redirect_url && (
               <ButtonLink href={web_redirect_url} intent="outline" size="2">
                 View Response
@@ -251,13 +253,13 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
+            <ReadMoreParagraph body={body} />
             {image && (
               <figure className="relative w-full h-[150px]">
                 <Image fill src={image} className="object-cover" alt={title} />
               </figure>
             )}
-            <InfoOrOfferDialog
+            {/* <InfoOrOfferDialog
               onOpenChange={(event) => {
                 handlePopover(event);
               }}
@@ -266,7 +268,12 @@ const NotificationCard = ({ card, handlePopover }) => {
               <Button intent="primary" size="2">
                 Join Now
               </Button>
-            </InfoOrOfferDialog>
+            </InfoOrOfferDialog> */}
+            {link && (
+              <ButtonLink href={link} target="_blank" intent="primary" size="2">
+                Open Link
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -280,13 +287,13 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
+            <ReadMoreParagraph body={body} />
             {image && (
               <figure className="relative w-full h-[150px]">
                 <Image fill src={image} className="object-cover" alt={title} />
               </figure>
             )}
-            <InfoOrOfferDialog
+            {/* <InfoOrOfferDialog
               onOpenChange={(event) => {
                 handlePopover(event);
               }}
@@ -295,7 +302,18 @@ const NotificationCard = ({ card, handlePopover }) => {
               <Button intent="plain" size="2" iconEnd={ChevronRight}>
                 View full details
               </Button>
-            </InfoOrOfferDialog>
+            </InfoOrOfferDialog> */}
+            {link && (
+              <ButtonLink
+                href={link}
+                target="_blank"
+                intent="plain"
+                size="2"
+                iconEnd={ChevronRight}
+              >
+                View full details
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -313,7 +331,7 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
+            <ReadMoreParagraph body={body} />
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -331,7 +349,7 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
+            <ReadMoreParagraph body={body} />
             <Dialog
               onOpenChange={(event) => {
                 handlePopover(event);
@@ -366,8 +384,8 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
-            <Dialog
+            <ReadMoreParagraph body={body} />
+            {/* <Dialog
               open={addEditReminderModalOpen}
               onOpenChange={(event) => {
                 setAddEditReminderModalOpen(event);
@@ -392,7 +410,7 @@ const NotificationCard = ({ card, handlePopover }) => {
                   }}
                 />
               </DialogContentBordered>
-            </Dialog>
+            </Dialog> */}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -406,17 +424,32 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
-            {web_redirect_url && (
-              <ButtonLink
-                href={web_redirect_url}
-                target="_blank"
-                intent="outline"
-                size="2"
-              >
-                Watch Video
-              </ButtonLink>
-            )}
+            <ReadMoreParagraph body={body} />
+            <Dialog
+              onOpenChange={(event) => {
+                handlePopover(event);
+              }}
+            >
+              <DialogTrigger asChild>
+                <Button intent="outline" size="2">
+                  Watch Video
+                </Button>
+              </DialogTrigger>
+              {link && (
+                <DialogContentBasic
+                  title={" "}
+                  className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0"
+                >
+                  <IFrameWithFallback
+                    linkEmbed={
+                      "https://www.youtube.com/embed/" +
+                      getYoutubeIdFromEmbedLink(link)
+                    }
+                    title={title}
+                  />
+                </DialogContentBasic>
+              )}
+            </Dialog>
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -430,7 +463,7 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
+            <ReadMoreParagraph body={body} />
             {web_redirect_url && (
               <ButtonLink href={web_redirect_url} intent="primary" size="2">
                 Try Now
@@ -449,7 +482,7 @@ const NotificationCard = ({ card, handlePopover }) => {
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
-            <BodySm>{body}</BodySm>
+            <ReadMoreParagraph body={body} />
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -524,5 +557,34 @@ function StaffRejectedDialogContent({ idx }) {
   // const { data: staffDetail } = useStaffDetail(idx);
   // console.log("staffDetail", staffDetail);
   return <InviteLink name={"Nitesh"} link={`https://karobar.link/abcd`} />;
+}
+
+function ReadMoreParagraph({ body }) {
+  const [showReadMore, setShowReadMore] = useState(
+    body.length > 130 ? true : false
+  );
+  const truncateText = body.slice(0, 130);
+
+  function handleReadMore() {
+    setShowReadMore(false);
+  }
+  return (
+    <div>
+      <BodySm className="whitespace-pre-line">
+        {showReadMore ? `${truncateText} ...` : body}
+      </BodySm>
+
+      {showReadMore && (
+        <Button
+          onClick={handleReadMore}
+          intent="plain"
+          size="2"
+          className="p-0 h-auto"
+        >
+          Read More
+        </Button>
+      )}
+    </div>
+  );
 }
 export { NotificationsPopover };
