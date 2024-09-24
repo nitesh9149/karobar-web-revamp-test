@@ -76,19 +76,13 @@ function PartiesRelatedTransactions() {
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
-  const {
-    data,
-    isLoading,
-    fetchNextPage,
-    isFetching,
-    isFetchingNextPage,
-    isRefetching,
-  } = useInfiniteTransactions({
-    search: debouncedQuery,
-    party: partyId,
-    ordering: sortBy,
-    type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
-  });
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useInfiniteTransactions({
+      search: debouncedQuery,
+      party: partyId,
+      ordering: sortBy,
+      type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
+    });
 
   const totalTransactionsCount = data?.pages?.[0]?.count ?? 0;
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];

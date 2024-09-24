@@ -100,7 +100,7 @@ function DashboardQuickStats() {
           label={`Income (${data?.month ?? "Month"})`}
           className="bg-[#00D0681B]"
           additionalInfo="View Income Insight"
-          href="/income"
+          href="/income-insights"
           value={data?.total_income}
           icon={
             <svg

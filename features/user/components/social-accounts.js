@@ -17,12 +17,12 @@ import {
 import { cn } from "@/utils";
 import { toast, useToast } from "@/hooks/use-toast";
 import { useGoogleLogin } from "@react-oauth/google";
-import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { PhoneNumberVerificationDialog } from "@/components/phone-number-verification-dialog";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useLoginViaGoogle } from "@/features/authentication/queries-mutations";
 import { useUnlinkSocialAccount } from "../queries-mutations";
+import { useOs } from "@/hooks/use-os";
 
 export const SocialAccounts = () => {
   const user = useUserStore((state) => state.user);
@@ -273,15 +273,15 @@ function AppleConnectBtn() {
   );
 }
 
-// hooks
 function useSocialLinkOptions() {
-  const isMacOS = useOsMatch({ initialValue: false, os: OS_TYPES.MAC });
+  const os = useOs();
+
   const socialLinkOptions = [
     { type: "google", icon: GoogleIcon },
     { type: "apple", icon: AppleIcon },
   ];
 
-  return isMacOS
+  return ["macos", "ios"].includes(os)
     ? socialLinkOptions
     : socialLinkOptions.filter(({ type }) => type !== "apple");
 }

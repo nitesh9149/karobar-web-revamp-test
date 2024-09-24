@@ -25,6 +25,7 @@ function InvoiceTable({
   type,
   setIsDiscountAmountFocused,
   charges,
+  setDeletedItems
 }) {
   const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -102,7 +103,7 @@ function InvoiceTable({
                 settings={inventorySettings}
                 transactionSettings={transactionSettings}
                 taxRate={taxRate}
-                field={field}
+                itemField={field}
                 totalFields={fields.length}
                 append={append}
                 index={index}
@@ -113,6 +114,7 @@ function InvoiceTable({
                 transactionItem={transactionDetail?.items?.[index]}
                 type={type}
                 setIsTotalDiscountFocused={setIsDiscountAmountFocused}
+                setDeletedItems={setDeletedItems}
               />
             ))}
             <TableRow className="border-none">
@@ -122,6 +124,7 @@ function InvoiceTable({
                   iconStart={PlusIcon}
                   onClick={() =>
                     append({
+                      idx: "",
                       name: "",
                       quantity: "",
                       rate: "",

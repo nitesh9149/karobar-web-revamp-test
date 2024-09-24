@@ -196,13 +196,14 @@ const InputwithIcons = React.forwardRef(
       endIconClassName,
       intent,
       placeholder = "",
+      containerClassName = "",
       error,
       ...props
     },
     ref
   ) => {
     return (
-      <div className="relative w-full">
+      <div className={cn("relative w-full", containerClassName)}>
         {startIcon && (
           <span
             aria-hidden

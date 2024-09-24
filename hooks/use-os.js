@@ -1,20 +1,67 @@
-// Os mean's operating system
-import { useState, useEffect } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
-const OS_TYPES = {
-  WINDOWS: "Windows",
-  MAC: "Mac",
-};
+function isMacOS(userAgent) {
+  const macosPattern = /(Macintosh)|(MacIntel)|(MacPPC)|(Mac68K)/i;
 
-function useOsMatch({ initialValue = false, os }) {
-  const [osMatched, setOsMatched] = useState(initialValue);
-
-  useEffect(() => {
-    const osFromUserAgent = window.navigator.userAgent;
-    setOsMatched(osFromUserAgent.includes(os));
-  }, [os]);
-
-  return osMatched;
+  return macosPattern.test(userAgent);
 }
 
-export { OS_TYPES, useOsMatch };
+function isIOS(userAgent) {
+  const iosPattern = /(iPhone)|(iPad)|(iPod)/i;
+
+  return iosPattern.test(userAgent);
+}
+
+function isWindows(userAgent) {
+  const windowsPattern = /(Win32)|(Win64)|(Windows)|(WinCE)/i;
+
+  return windowsPattern.test(userAgent);
+}
+
+function isAndroid(userAgent) {
+  const androidPattern = /Android/i;
+
+  return androidPattern.test(userAgent);
+}
+
+function isLinux(userAgent) {
+  const linuxPattern = /Linux/i;
+
+  return linuxPattern.test(userAgent);
+}
+
+function getOS() {
+  if (typeof window === "undefined") {
+    return "undetermined";
+  }
+
+  const { userAgent } = window.navigator;
+
+  if (isIOS(userAgent) || (isMacOS(userAgent) && "ontouchend" in document)) {
+    return "ios";
+  }
+  if (isMacOS(userAgent)) {
+    return "macos";
+  }
+  if (isWindows(userAgent)) {
+    return "windows";
+  }
+  if (isAndroid(userAgent)) {
+    return "android";
+  }
+  if (isLinux(userAgent)) {
+    return "linux";
+  }
+
+  return "undetermined";
+}
+
+export function useOs() {
+  const [value, setValue] = useState("undetermined");
+
+  useEffect(() => {
+    setValue(getOS);
+  }, []);
+
+  return value;
+}
