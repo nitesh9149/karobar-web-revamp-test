@@ -322,7 +322,8 @@ function NepaliCalendar({
                     today && isToday(date)
                       ? "bg-surface-primary text-default"
                       : null,
-                    isSelected(date) && "bg-fill-primary text-default",
+                    isSelected(date) &&
+                      "bg-fill-primary text-primary-on-bg-fill",
                     rangePosition === "rangeStart" &&
                       "text-default rounded-r-none",
                     rangePosition === "rangeEnd" &&

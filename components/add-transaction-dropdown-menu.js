@@ -24,6 +24,7 @@ import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 export function AddTransactionDropdownMenu({
   party = false,
@@ -35,8 +36,12 @@ export function AddTransactionDropdownMenu({
 }) {
   const router = useRouter();
 
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+  const { isPersonalFinance, enableIncomeTransaction } = useBusinessStore(
+    useShallow((state) => ({
+      isPersonalFinance: state.business.isPersonalFinance,
+      enableIncomeTransaction:
+        state.settings.transactionSettings.enableIncomeTransaction,
+    }))
   );
 
   const { data: paymentAccounts } = usePaymentAccounts();
@@ -271,7 +276,7 @@ export function AddTransactionDropdownMenu({
           />
         )}
 
-        {party || hideIncome ? null : (
+        {party || hideIncome || !enableIncomeTransaction ? null : (
           <IncomeExpenseDropdownMenuItem
             type="income"
             open={incomeDialogOpen}

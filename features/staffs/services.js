@@ -8,6 +8,12 @@ function getStaffs() {
     return response.data;
   };
 }
+function getStaffDetail(idx) {
+  return async () => {
+    const response = await authAxios.get(`/staffs/${idx}`);
+    return response.data;
+  };
+}
 function getPermissions() {
   return async () => {
     const response = await authAxios.get("/permissions/");
@@ -26,4 +32,11 @@ async function deleteStaff(idx) {
   const response = await authAxios.delete(`/staffs/${idx}/`);
   return response.data;
 }
-export { createStaff, updateStaff, getStaffs, getPermissions, deleteStaff };
+export {
+  createStaff,
+  updateStaff,
+  getStaffs,
+  getStaffDetail,
+  getPermissions,
+  deleteStaff,
+};

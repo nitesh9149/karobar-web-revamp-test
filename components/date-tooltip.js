@@ -4,6 +4,7 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function DateTooltip({ date }) {
   const dateFormatter = useDateFormatter();
+
   return (
     <Tooltip>
       <TooltipTrigger>{dateFormatter(date)}</TooltipTrigger>

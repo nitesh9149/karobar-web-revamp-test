@@ -37,7 +37,7 @@ function InsightItem({
         </BodyMd>
 
         <BodySm>
-          {numberFormatter(totalQuantity ? totalQuantity : totalTransactions)}{" "}
+          {numberFormatter(totalQuantity || totalTransactions)}{" "}
           {totalQuantity
             ? `${primaryUnit || "units"} ${
                 type === "purchase"
@@ -47,7 +47,15 @@ function InsightItem({
                   : ""
               }`
             : totalTransactions > 1
-            ? "transactions"
+            ? type === "purchase"
+              ? "purchases"
+              : type === "sale"
+              ? "sales"
+              : "transactions"
+            : type === "purchase"
+            ? "purchase"
+            : type === "sale"
+            ? "sale"
             : "transaction"}
         </BodySm>
       </div>

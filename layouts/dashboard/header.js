@@ -50,7 +50,7 @@ import Image from "next/image";
 import { useOs } from "@/hooks/use-os";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useBusinessStore } from "@/stores/business";
-import { transactionTypes } from "@/components/reports/cash-in-hand-statement/cash-in-hand-statement-section";
+import { NotificationsPopover } from "@/features/notifications/components/notifications-popover";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -95,6 +95,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
             shortCuts={keyboardShortcuts}
             handleToggleSidebar={handleToggleSidebar}
           />
+          <NotificationsPopover />
           <ThemeSwitchButton />
           <UserProfileDropdown />
         </div>

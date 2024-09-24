@@ -454,7 +454,6 @@ function CreateEditInvoiceForm({
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
           : null ??
-            response?.data?.detail?.billing_total?.[0] ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0];
       }
@@ -506,7 +505,6 @@ function CreateEditInvoiceForm({
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
           : null ??
-            response?.data?.detail?.billing_total?.[0] ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0];
       }
@@ -558,7 +556,6 @@ function CreateEditInvoiceForm({
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
           : null ??
-            response?.data?.detail?.billing_total?.[0] ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0];
       }
@@ -676,7 +673,7 @@ function CreateEditInvoiceForm({
         rate: rate,
         quantity: quantity,
         tax_percent: taxPercent,
-        discount_amount: discountAmount || 0,
+        discount_amount: Number(discountAmount).toFixed(2) || 0,
         secondary_unit: secondaryUnit,
       };
     });

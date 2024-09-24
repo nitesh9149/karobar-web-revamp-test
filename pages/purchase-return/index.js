@@ -35,6 +35,7 @@ export default function PurchaseReturnListPage() {
       ordering: sortBy,
       invoice_status: status === statusOptions[0].value ? "" : status,
     });
+
   const purchaseReturnList = data?.pages.flatMap((page) => page.results);
 
   const purchaseReturnCount = data?.pages?.[0]?.count ?? 0;

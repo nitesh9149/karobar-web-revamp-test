@@ -344,13 +344,18 @@ function roundOffUptoTwoDecimalPlaces(value) {
 }
 
 function formatNumberToMetricPrefix(value) {
-  if (value >= 1000000) {
-    return (value / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+  const absValue = Math.abs(value);
+
+  let formattedValue;
+  if (absValue >= 1000000) {
+    formattedValue = (absValue / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+  } else if (absValue >= 1000) {
+    formattedValue = (absValue / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+  } else {
+    formattedValue = absValue.toString();
   }
-  if (value >= 1000) {
-    return (value / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-  }
-  return value.toString();
+
+  return value < 0 ? `-${formattedValue}` : formattedValue;
 }
 
 function getDateRangeFromFilterKeyword(keyword, calendarType) {

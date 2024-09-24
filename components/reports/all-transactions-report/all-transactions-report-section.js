@@ -301,4 +301,4 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
   );
 };
 
-export { AllTransactionsReportSection };
+export { AllTransactionsReportSection, TransactionRow };

@@ -45,6 +45,7 @@ function TopCustomerOrSupplierCard({ title, type, duration }) {
                 <InsightItem
                   key={idx}
                   name={name}
+                  type={type}
                   totalAmount={total_amount}
                   totalTransactions={total_transactions}
                 >
