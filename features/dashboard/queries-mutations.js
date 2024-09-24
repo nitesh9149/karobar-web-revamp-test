@@ -3,6 +3,7 @@ import {
   getCashFlow,
   getDashboardOverview,
   getExpensesCategoryBreakdown,
+  getIncomeCategoryBreakdown,
   getInsightsChartData,
   getItemsBreakdown,
   getPartiesBreakdown,
@@ -43,9 +44,26 @@ function useInsightsChart(params = {}) {
   });
 }
 
+function useIncomeCategoriesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { type: "income", ...params, calendarType };
+
+  return useQuery({
+    queryKey: [
+      ...dashboardKeys.all,
+      "income",
+      "category",
+      "breakdown",
+      newParams,
+    ],
+    placeholderData: keepPreviousData,
+    queryFn: () => getIncomeCategoryBreakdown(newParams),
+  });
+}
+
 function useExpenseCategoriesBreakdown(params = {}) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
-  const newParams = { ...params, calendarType };
+  const newParams = { type: "expense", ...params, calendarType };
   return useQuery({
     queryKey: [
       ...dashboardKeys.all,
@@ -82,6 +100,7 @@ function useItemsBreakDown(params = {}) {
 export {
   useCashFlow,
   useDashboardOverview,
+  useIncomeCategoriesBreakdown,
   useExpenseCategoriesBreakdown,
   usePartiesBreakdown,
   useItemsBreakDown,

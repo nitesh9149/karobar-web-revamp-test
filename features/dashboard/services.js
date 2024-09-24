@@ -30,6 +30,17 @@ async function getCashFlow({ calendarType, ...params }) {
   return response.data;
 }
 
+async function getIncomeCategoryBreakdown({ calendarType, ...params }) {
+  let url = "/reports/ad-income-breakdown/";
+
+  if (calendarType === calendarTypes.bs) {
+    url = "/reports/bs-income-breakdown/";
+  }
+
+  const response = await authAxios.get(url, { params });
+  return response.data;
+}
+
 async function getExpensesCategoryBreakdown({ calendarType, ...params }) {
   let url = "/reports/ad-expenses-breakdown/";
 
@@ -66,6 +77,7 @@ async function getItemsBreakdown({ calendarType, ...params }) {
 export {
   getDashboardOverview,
   getCashFlow,
+  getIncomeCategoryBreakdown,
   getExpensesCategoryBreakdown,
   getPartiesBreakdown,
   getItemsBreakdown,

@@ -1,8 +1,6 @@
 import AppleLogin from "react-apple-login";
-import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { ButtonWithLoader } from "@/components/ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
-import FacebookLogin from "@greatsumini/react-facebook-login";
-import { OS_TYPES, useOsMatch } from "@/hooks/use-os";
 import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
@@ -86,7 +84,6 @@ function LoginViaGoogle() {
 }
 
 function LoginViaApple() {
-  // const isMacOs = useOsMatch({ os: OS_TYPES.MAC });
   const isMacOs = true;
   const { toast } = useToast();
   const router = useRouter();

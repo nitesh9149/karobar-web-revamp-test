@@ -28,6 +28,7 @@ const TYPE_TITLE_MAPPING = {
   sale: "Total Sales",
   purchase: "Total Purchase",
   expense: "Total Expense",
+  income: "Total Income",
 };
 
 const INTENT_MAPPINGS_WITH_CSS_VARIABLE = {
@@ -55,11 +56,7 @@ const QUARTERLY_MAPPING_WITH_MONTH = {
   },
 };
 
-export function InsightsAnalytics({
-  duration,
-  type = "sale",
-  intent = "primary",
-}) {
+export function InsightsAnalytics({ duration, type, intent = "primary" }) {
   const { data, isPlaceholderData } = useInsightsChart({ type, duration });
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const calendarType = useUserStore((state) => state.preferences.calendarType);

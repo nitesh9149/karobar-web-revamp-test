@@ -12,6 +12,12 @@ export const STAFF_ROLES = "__staff_roles__";
 export const APPLOCK_STATUS = "__applock__status__";
 export const LAST_USED_PREFIX_KEY = "__last_used_prefix__";
 
+export const PARTY_STATUS = {
+  recieve: "recieve",
+  give: "give",
+  settled: "settled",
+};
+
 export const TRANSACTION_STATUS = {
   paid: "PAID",
   unpaid: "UNPAID",
@@ -20,6 +26,9 @@ export const TRANSACTION_STATUS = {
 
 export const TRANSACTION_TYPE = {
   partyOpeningBalance: "party-opening-balance",
+  addMoney: "add-money",
+  reduceMoney: "reduce-money",
+  transferBalance: "transfer-balance",
   paymentIn: "payment-in",
   paymentOut: "payment-out",
   quotation: "estimate",

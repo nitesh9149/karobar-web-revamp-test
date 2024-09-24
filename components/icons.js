@@ -755,7 +755,7 @@ export function FilterIcon() {
   );
 }
 
-export function SearchIcon() {
+export function SearchIcon({ className }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -763,6 +763,7 @@ export function SearchIcon() {
       height="20"
       viewBox="0 0 20 20"
       fill="none"
+      className={className}
     >
       <path
         fillRule="evenodd"
