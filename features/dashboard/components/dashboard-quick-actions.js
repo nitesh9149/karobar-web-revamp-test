@@ -43,7 +43,7 @@ function DashboardQuickActions() {
             size="2"
             intent="blue"
             iconStart={PlusIcon}
-            href="/purchase-return/create"
+            href="/purchase/create"
           >
             Add Purchase
           </ButtonLink>
