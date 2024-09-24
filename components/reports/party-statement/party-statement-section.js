@@ -42,27 +42,33 @@ import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Transaction Type",
+    column: "Transaction",
     accessor: (value) =>
       `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
   },
   {
-    column: "Debit",
+    column: "Total",
+    accessor: (value) => value?.total_amount,
+    type: "amount",
+  },
+  {
+    column: "Rec/Paid",
     accessor: (value) => value?.debit,
     type: "amount",
   },
   {
-    column: "Credit",
+    column: "Due",
     accessor: (value) => value?.credit,
     type: "amount",
   },
   {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
+    column: "Balance",
+    accessor: (value) => value?.balance ?? 0,
     type: "amount",
   },
 ];
@@ -178,7 +184,9 @@ const PartyStatementReportSection = () => {
                 amountClassName={
                   overview?.balance >= 0 ? "text-primary" : "text-error"
                 }
-                description="Closing Balance"
+                description={
+                  overview?.balance >= 0 ? "Total Receivable" : "Total Payable"
+                }
               />
               <ReportCard
                 amount={overview?.count ?? 0}
@@ -218,10 +226,11 @@ const PartyStatementReportSection = () => {
               <TableHeader>
                 <TableRow>
                   <TableHead>Date</TableHead>
-                  <TableHead>Transaction Type</TableHead>
-                  <TableHead>Debit</TableHead>
-                  <TableHead>Credit</TableHead>
-                  <TableHead>Total Amount</TableHead>
+                  <TableHead>Transaction</TableHead>
+                  <TableHead>Total</TableHead>
+                  <TableHead>Rec/Paid</TableHead>
+                  <TableHead>Due</TableHead>
+                  <TableHead>Balance</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -233,6 +242,7 @@ const PartyStatementReportSection = () => {
                       key={transaction.idx}
                       transaction={transaction}
                       paymentMethods={paymentMethods}
+                      overviewBalance={overview?.balance}
                     />
                   ))
                 )}
@@ -246,7 +256,11 @@ const PartyStatementReportSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, paymentMethods }) => {
+const TransactionRow = ({
+  transaction,
+  paymentMethods,
+  overviewBalance = 0,
+}) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper
@@ -268,6 +282,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         )}
       </TableCell>
       <TableCell>
+        {transaction?.total_amount
+          ? currencyPositionFormatter(transaction.total_amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
         {transaction?.debit
           ? currencyPositionFormatter(transaction.debit ?? 0)
           : TABLE_FALLBACK_TEXT}
@@ -277,9 +296,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           ? currencyPositionFormatter(transaction.credit ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
-      <TableCell>
-        {transaction?.total_amount
-          ? currencyPositionFormatter(transaction.total_amount ?? 0)
+      <TableCell
+        className={overviewBalance >= 0 ? "text-primary" : "text-error"}
+      >
+        {transaction?.balance
+          ? currencyPositionFormatter(transaction.balance ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>

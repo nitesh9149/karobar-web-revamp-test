@@ -57,7 +57,9 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             <ReportPDFLabelValueDisplay
               width="70"
               weight="500"
-              label="Closing Balance"
+              label={
+                pdfProps?.balance >= 0 ? "Total Receivable" : "Total Payable"
+              }
               color="dark"
               value={
                 pdfProps?.balance
@@ -74,10 +76,11 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Particular</PDFTableHead>
-              <PDFTableHead>Debit</PDFTableHead>
-              <PDFTableHead>Credit</PDFTableHead>
-              <PDFTableHead>Bill Total</PDFTableHead>
+              <PDFTableHead>Transaction</PDFTableHead>
+              <PDFTableHead>Total</PDFTableHead>
+              <PDFTableHead>Rec/Paid</PDFTableHead>
+              <PDFTableHead>Due</PDFTableHead>
+              <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
@@ -94,6 +97,11 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
+                  {report?.total_amount
+                    ? currencyPositionFormatter(report.total_amount)
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
                   {report?.debit
                     ? currencyPositionFormatter(report.debit)
                     : PDF_FALLBACK_TEXT}
@@ -104,8 +112,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.total_amount
-                    ? currencyPositionFormatter(report.total_amount)
+                  {report?.balance
+                    ? currencyPositionFormatter(report.balance)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>
