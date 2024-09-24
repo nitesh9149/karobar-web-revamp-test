@@ -697,7 +697,7 @@ function CreateEditInvoiceForm({
     formData.append("billing_total", subtotal.toFixed(2));
     formData.append("total_amount", data.totalAmount);
 
-    if (deletedItems.length > 0) {
+    if (deletedItems.length > 0 && billingItems.length > 0) {
       deletedItems.forEach((deletedItemsId) => {
         formData.append("deleted_items", deletedItemsId);
       });
