@@ -106,6 +106,7 @@ function CreateEditInvoiceForm({
   );
   const [dueDays, setDueDays] = useState("none");
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
+  const [deletedItems, setDeletedItems] = useState([]);
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
@@ -149,6 +150,7 @@ function CreateEditInvoiceForm({
     const normalAmount = Number(item.quantity) * Number(item.rate);
     const discountPercent = (Number(item.discount_amount) / normalAmount) * 100;
     const obj = {
+      idx: item.idx,
       name: {
         idx: item.item,
         name: item.item_name,
@@ -213,6 +215,7 @@ function CreateEditInvoiceForm({
       : new Date(),
     invoiceItems: invoiceItemsDetail || [
       {
+        idx: "",
         name: "",
         quantity: "",
         rate: "",
@@ -694,6 +697,12 @@ function CreateEditInvoiceForm({
     formData.append("billing_total", subtotal.toFixed(2));
     formData.append("total_amount", data.totalAmount);
 
+    if (deletedItems.length > 0) {
+      deletedItems.forEach((deletedItemsId) => {
+        formData.append("deleted_items", deletedItemsId);
+      });
+    }
+
     formData.append(
       "meta",
       JSON.stringify({
@@ -852,6 +861,7 @@ function CreateEditInvoiceForm({
               transactionSettings={transactionSettings}
               taxRate={taxRate}
               transactionDetail={transactionDetail}
+              setDeletedItems={setDeletedItems}
               clearAdditionalDetails={() => {
                 setShowDiscount(false);
                 setValue("discount", {
@@ -1749,6 +1759,7 @@ const invoiceSchema = z
     date: z.coerce.date(),
     invoiceItems: z.array(
       z.object({
+        idx: z.any().optional(),
         name: z.any().optional(),
         quantity: z.coerce.number().optional(),
         rate: z.coerce.number().optional(),
