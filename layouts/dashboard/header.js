@@ -95,9 +95,8 @@ export function Header({ handleToggleSidebar, isOpen }) {
               </motion.button>
             )}
           </AnimatePresence>
-          <GlobalSearch shortCuts={keyboardShortcuts} />
+          {/* <GlobalSearch shortCuts={keyboardShortcuts} /> */}
         </div>
-
         <div className="flex gap-x-3 ml-auto items-center">
           <KeyboardShortCutsPopover
             shortCuts={keyboardShortcuts}
