@@ -23,7 +23,7 @@ import { currencies } from "@/config/region";
 
 const InvoiceTableRow = ({
   settings,
-  field,
+  itemField,
   taxRate,
   form,
   editMode,
@@ -36,6 +36,7 @@ const InvoiceTableRow = ({
   transactionItem,
   type,
   setIsTotalDiscountFocused,
+  setDeletedItems,
 }) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
   const [itemName, setItemName] = useState("");
@@ -128,25 +129,25 @@ const InvoiceTableRow = ({
   useEffect(() => {
     if (editMode) {
       const units = [];
-      if (field?.name?.primary_unit_title) {
-        units.push({ title: field?.name?.primary_unit_title, value: 0 });
+      if (itemField?.name?.primary_unit_title) {
+        units.push({ title: itemField?.name?.primary_unit_title, value: 0 });
       }
-      if (field?.name?.secondary_unit_title) {
+      if (itemField?.name?.secondary_unit_title) {
         units.push({
-          title: field?.name?.secondary_unit_title,
-          value: field?.name?.conversion_rate,
+          title: itemField?.name?.secondary_unit_title,
+          value: itemField?.name?.conversion_rate,
         });
       }
       setUnits(units);
       if (isSecondaryUnitEnabled) {
-        onUnitChange(field?.name?.conversion_rate);
+        onUnitChange(itemField?.name?.conversion_rate);
       }
     }
   }, [
     editMode,
-    field?.name?.conversion_rate,
-    field?.name?.primary_unit_title,
-    field?.name?.secondary_unit_title,
+    itemField?.name?.conversion_rate,
+    itemField?.name?.primary_unit_title,
+    itemField?.name?.secondary_unit_title,
     isSecondaryUnitEnabled,
   ]);
 
@@ -506,6 +507,9 @@ const InvoiceTableRow = ({
                   handleAmountChange(value);
                 }}
                 onDeleteClick={() => {
+                  if (itemField.idx) {
+                    setDeletedItems((prevData) => [...prevData, itemField.idx]);
+                  }
                   remove(index);
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
