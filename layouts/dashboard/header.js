@@ -153,7 +153,7 @@ function GlobalSearch({ shortCuts }) {
           {os === "undetermined"
             ? ""
             : ["ios", "macos"].includes(os)
-            ? "⌘ + K"
+            ? "(⌘) + K"
             : "Ctrl + K"}
         </span>
       </DialogTrigger>
@@ -173,9 +173,9 @@ function GlobalSearch({ shortCuts }) {
           />
 
           {showShortCuts ? (
-            <div className="min-h-0 flex-grow flex flex-col space-y-3 p-4">
+            <div className="min-h-0 flex-grow flex flex-col p-4">
               <BodySm>Shortcuts (for adding data)</BodySm>
-              <div className="scrollbar-thin min-h-0 flex-grow overflow-y-auto">
+              <div className="-mx-4 px-4 pt-3 scrollbar-thin min-h-0 flex-grow overflow-y-auto">
                 <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
                   {shortCuts.addingData.map(({ id, key, label, icon }) => (
                     <ShortCutCard
@@ -259,7 +259,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
         <Comp
           href={url}
           onClick={() => !url && setOpen(true)}
-          className="inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
+          className="active:translate-y-0.5 transition-transform inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
         >
           <span className="text-icon-primary">{icon}</span>
           <div className="space-y-1">
@@ -906,6 +906,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       { label: "Keyboard Shortcuts", key: "Shift + K" },
       { label: "Toggle Sidebar", key: "Shift + M" },
       { label: "Close Dialog", key: "Esc" },
+      { label: "Open Global Search", key: isAppleOs ? "(⌘) + K" : "Ctrl + K" },
       // filter null
     ].filter(Boolean),
   };
