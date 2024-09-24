@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ThemeSwitchButton } from "@/components/theme-switch-btn";
 import { UserProfileDropdown } from "@/components/user-profile-dropdown";
@@ -25,7 +25,7 @@ import {
   TableSkeleton,
 } from "@/components/ui/table";
 import Avatar from "@/components/avatar";
-import { BodyMd, BodySm } from "@/components/ui/typography";
+import { BodyMd, BodySm, BodyXs } from "@/components/ui/typography";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -51,6 +51,13 @@ import { useOs } from "@/hooks/use-os";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useBusinessStore } from "@/stores/business";
 import { NotificationsPopover } from "@/features/notifications/components/notifications-popover";
+import {
+  PaymentDialogContent,
+  PaymentForm,
+} from "@/components/sales/payment/payment-form";
+import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
+import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
+import Link from "next/link";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -88,9 +95,10 @@ export function Header({ handleToggleSidebar, isOpen }) {
               </motion.button>
             )}
           </AnimatePresence>
+          <GlobalSearch shortCuts={keyboardShortcuts} />
         </div>
+
         <div className="flex gap-x-3 ml-auto items-center">
-          {/* <GlobalSearch shortCuts={keyboardShortcuts} /> */}
           <KeyboardShortCutsPopover
             shortCuts={keyboardShortcuts}
             handleToggleSidebar={handleToggleSidebar}
@@ -107,6 +115,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
 function GlobalSearch({ shortCuts }) {
   const os = useOs();
   const [open, setOpen] = useState(false);
+  const [hideDialog, setHideDialog] = useState(false);
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -119,7 +128,7 @@ function GlobalSearch({ shortCuts }) {
     preventDefault: true,
   });
 
-  const showShortCuts = search === "";
+  const showShortCuts = debouncedSearch === "";
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -149,18 +158,47 @@ function GlobalSearch({ shortCuts }) {
         </span>
       </DialogTrigger>
 
-      <DialogContentBase className="overflow-hidden h-[520px] p-0 max-w-[768px]">
+      <DialogContentBase
+        hidden={hideDialog}
+        className="overflow-hidden h-[520px] p-0 max-w-[768px]"
+      >
         <div className="h-full flex flex-col gap-y-3 ">
           <InputwithIcons
             startIcon={<SearchIcon />}
             value={search}
+            size="slim"
             onChange={handleSearchChange}
             placeholder="Search for transactions, parties & inventory..."
             className="rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
           />
 
           {showShortCuts ? (
-            <ShortCutsList shortCuts={shortCuts} />
+            <div className="min-h-0 flex-grow flex flex-col space-y-3 p-4">
+              <BodySm>Shortcuts (for adding data)</BodySm>
+              <div className="scrollbar-thin min-h-0 flex-grow overflow-y-auto">
+                <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+                  {shortCuts.addingData.map(({ id, key, label, icon }) => (
+                    <ShortCutCard
+                      key={id}
+                      id={id}
+                      label={label}
+                      icon={icon}
+                      keyCombination={key}
+                      onOpenChange={(open) => {
+                        if (open === false) {
+                          setOpen(false);
+                          setTimeout(() => {
+                            setHideDialog(false);
+                          });
+                        } else {
+                          setHideDialog(true);
+                        }
+                      }}
+                    />
+                  ))}
+                </ul>
+              </div>
+            </div>
           ) : (
             <Tabs
               defaultValue="transaction"
@@ -191,27 +229,71 @@ function GlobalSearch({ shortCuts }) {
   );
 }
 
-function ShortCutCard({ icon, label }) {
-  return (
-    <li>
-      <button className="active:translate-y-0.5 transition-transform text-left size-full space-y-7 border border-soft p-4 rounded-4">
-        <span className="text-icon-primary">{icon}</span>
-        <BodySm className="text-default">{label}</BodySm>
-      </button>
-    </li>
-  );
-}
+function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
+  const [open, _setOpen] = useState(false);
 
-function ShortCutsList({ shortCuts }) {
+  function setOpen(open) {
+    _setOpen(open);
+    onOpenChange(open);
+  }
+
+  const idUrlMapping = {
+    [ADD_SHORTCUT_ID.saleInvoice]: "/sales-invoices/create",
+    [ADD_SHORTCUT_ID.salesReturn]: "/sales-return/create",
+    [ADD_SHORTCUT_ID.purchaseInvoice]: "/purchase/create",
+    [ADD_SHORTCUT_ID.purchaseReturn]: "/purchase-return/create",
+    [ADD_SHORTCUT_ID.item]: "/inventory/add",
+    [ADD_SHORTCUT_ID.quotation]: "/quotations/create",
+  };
+
+  // if it doesn't have a url for respective Id, then we know that It has a corresponding dialog
+  const url = idUrlMapping[id];
+
+  const Comp = url ? Link : "button";
+
+  const onClose = () => onOpenChange(false);
+
   return (
-    <div className="space-y-3 p-4">
-      <BodySm>Shortcuts</BodySm>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(125px,1fr))] gap-3">
-        {shortCuts.addingData.map(({ key, label, icon }) => (
-          <ShortCutCard key={key} label={label} icon={icon} />
-        ))}
-      </ul>
-    </div>
+    <Fragment>
+      <li>
+        <Comp
+          href={url}
+          onClick={() => !url && setOpen(true)}
+          className="inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
+        >
+          <span className="text-icon-primary">{icon}</span>
+          <div className="space-y-1">
+            <BodySm className="text-default">{label}</BodySm>
+            <BodyXs>{keyCombination}</BodyXs>
+          </div>
+        </Comp>
+      </li>
+
+      {ADD_SHORTCUT_ID.expense === id && (
+        <AddEditIncomeExpenseDialogWrapper
+          type="expense"
+          open={open}
+          onOpenChange={setOpen}
+        />
+      )}
+
+      {ADD_SHORTCUT_ID.party === id && (
+        <AddEditPartyWithCustomField open={open} onOpenChange={setOpen} />
+      )}
+
+      {[ADD_SHORTCUT_ID.paymentIn, ADD_SHORTCUT_ID.paymentOut].includes(id) && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <PaymentDialogContent
+            type={
+              id === ADD_SHORTCUT_ID.paymentIn ? "payment-in" : "payment-out"
+            }
+            isEditMode={false}
+          >
+            <PaymentForm closeDialog={onClose} />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
+    </Fragment>
   );
 }
 
@@ -496,6 +578,20 @@ function InventoryTabContent({ search }) {
   );
 }
 
+const ADD_SHORTCUT_ID = {
+  saleInvoice: "add-sales-invoice",
+  purchaseInvoice: "add-purchase-invoice",
+  paymentIn: "add-payment-in",
+  paymentOut: "add-payment-out",
+  salesReturn: "add-sales-return",
+
+  purchaseReturn: "add-purchase-return",
+  quotation: "add-quotation",
+  expense: "add-expense",
+  item: "add-item",
+  party: "add-party",
+};
+
 function getOsAndProfileTypeSpecificKeyboardShortcutList(
   isAppleOs,
   isPersonalFinance
@@ -507,6 +603,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       isPersonalFinance
         ? null
         : {
+            id: ADD_SHORTCUT_ID.saleInvoice,
             label: "Sales Invoice",
             key: `${altKey} S`,
             icon: (
@@ -527,6 +624,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       isPersonalFinance
         ? null
         : {
+            id: ADD_SHORTCUT_ID.purchaseInvoice,
             label: "Purchase Invoice",
             key: `${altKey} P`,
             icon: (
@@ -559,6 +657,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
           },
       {
         label: "Payment In",
+        id: ADD_SHORTCUT_ID.paymentIn,
         key: `${altKey} I`,
         icon: (
           <svg
@@ -595,8 +694,10 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
           </svg>
         ),
       },
+
       {
         label: "Payment Out",
+        id: ADD_SHORTCUT_ID.paymentOut,
         key: `${altKey} O`,
         icon: (
           <svg
@@ -624,6 +725,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       isPersonalFinance
         ? null
         : {
+            id: ADD_SHORTCUT_ID.salesReturn,
             label: "Sales Return",
             key: `${altKey} C`,
             icon: (
@@ -651,6 +753,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
         ? null
         : {
             label: "Purchase Return",
+            id: ADD_SHORTCUT_ID.purchaseReturn,
             key: `${altKey} D`,
             icon: (
               <svg
@@ -674,6 +777,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
         ? null
         : {
             label: "Quotation",
+            id: ADD_SHORTCUT_ID.quotation,
             key: `${altKey} Q`,
             icon: (
               <svg
@@ -705,6 +809,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
           },
       {
         label: "Expense",
+        id: ADD_SHORTCUT_ID.expense,
         key: `${altKey} E`,
         icon: (
           <svg
@@ -737,6 +842,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       isPersonalFinance
         ? null
         : {
+            id: ADD_SHORTCUT_ID.item,
             label: "Add Item",
             key: `${altKey} M`,
             icon: (
@@ -768,6 +874,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
             ),
           },
       {
+        id: ADD_SHORTCUT_ID.party,
         label: "Party",
         key: `${altKey} N`,
         icon: (
