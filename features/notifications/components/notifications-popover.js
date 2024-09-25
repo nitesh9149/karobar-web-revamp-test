@@ -270,16 +270,6 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 <Image fill src={image} className="object-cover" alt={title} />
               </figure>
             )}
-            {/* <InfoOrOfferDialog
-              onOpenChange={(event) => {
-                hidePopover(event);
-              }}
-              image={image}
-            >
-              <Button intent="primary" size="2">
-                Join Now
-              </Button>
-            </InfoOrOfferDialog> */}
             {link && (
               <ButtonLink href={link} target="_blank" intent="primary" size="2">
                 Open Link
@@ -304,16 +294,6 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 <Image fill src={image} className="object-cover" alt={title} />
               </figure>
             )}
-            {/* <InfoOrOfferDialog
-              onOpenChange={(event) => {
-                hidePopover(event);
-              }}
-              image={image}
-            >
-              <Button intent="plain" size="2" iconEnd={ChevronRight}>
-                View full details
-              </Button>
-            </InfoOrOfferDialog> */}
             {link && (
               <ButtonLink href={link} target="_blank" size="2">
                 Open Link
@@ -515,54 +495,6 @@ const NotificationCardSkeleton = () => {
     </div>
   );
 };
-
-function InfoOrOfferDialog({ onOpenChange, image, children }) {
-  return (
-    <Dialog onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBasic
-        title={
-          "Buy Subscription from Khalti & Win Pulsar NS160 and Other Various Prizes."
-        }
-        description={"July 20, 2023"}
-        className="max-w-[700px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
-      >
-        <div className="flex flex-col gap-4 pt-4">
-          {image && (
-            <figure className="relative w-full h-[400px]">
-              <Image
-                fill
-                src={image}
-                className="object-cover rounded-4"
-                alt={"offer"}
-              />
-            </figure>
-          )}
-          <BodyMd className="text-default-secondary">
-            Embark on a transformative journey with our Mastery Subscription and
-            unlock your true potential. Dive into a curated collection of online
-            courses taught by world-class experts in various fields. Whether
-            you&apos;re looking to master a new skill, boost your career, or
-            explore a passion project, our subscription offers unlimited access
-            to knowledge and growth. Embrace the power of learning and embark on
-            your path to mastery today! Embark on a transformative journey with
-            our Mastery Subscription and unlock your true potential. Dive into a
-            curated collection of online courses taught by world-class experts
-            in various fields. Whether you&apos;re looking to master a new
-            skill, boost your career, or explore a passion project, our
-            subscription offers unlimited access to knowledge and growth.
-            Embrace the power of learning and embark on your path to mastery
-            today!
-          </BodyMd>
-        </div>
-        <DialogFooter className="justify-start">
-          <Button intent="primary">Primary Button</Button>
-          <Button intent="outline">Secondary Button</Button>
-        </DialogFooter>
-      </DialogContentBasic>
-    </Dialog>
-  );
-}
 
 function StaffRejectedDialogContent({ idx }) {
   // const { data: staffDetail } = useStaffDetail(idx);

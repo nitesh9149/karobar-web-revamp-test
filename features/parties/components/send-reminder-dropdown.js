@@ -37,7 +37,7 @@ import { AddEditReminderForm } from "@/features/reminders/components/add-edit-re
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 
-const WHATS_APP_LINE_BREAK = "%0a";
+const WHATS_APP_LINE_BREAK = "%0A";
 
 function SendReminderDropdown({
   shareCode,
@@ -62,8 +62,10 @@ function SendReminderDropdown({
   const [shareTransactionLinkDialogOpen, setShareTransactionLinkDialogOpen] =
     useState(false);
 
-  const businessName = business.name;
-  const businessAddress = business.address ?? "";
+  const businessName = encodeURIComponent(business.name);
+  const businessAddress = business.address
+    ? encodeURIComponent(business.address)
+    : "";
   const balanceType = getPartyStatus(partyBalance);
   const currentDate = dateFormatter(Date.now());
   const formattedBalance = currencyFormatter(Math.abs(partyBalance));
@@ -72,14 +74,24 @@ function SendReminderDropdown({
   let reminderTitle;
 
   if (balanceType === PARTY_STATUS.settled) {
-    composedMessage = `Dear ${partyName}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    composedMessage = `Dear ${encodeURIComponent(
+      partyName
+    )}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
     reminderTitle = "";
   } else if (balanceType === PARTY_STATUS.receive) {
-    reminderTitle = `Collect ${formattedBalance} from ${partyName}`;
-    composedMessage = `Dear ${partyName}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    reminderTitle = `Collect ${formattedBalance} from ${encodeURIComponent(
+      partyName
+    )}`;
+    composedMessage = `Dear ${encodeURIComponent(
+      partyName
+    )}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
   } else if (balanceType === PARTY_STATUS.give) {
-    reminderTitle = `Pay ${formattedBalance} to ${partyName}`;
-    composedMessage = `Dear ${partyName}, I have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    reminderTitle = `Pay ${formattedBalance} to ${encodeURIComponent(
+      partyName
+    )}`;
+    composedMessage = `Dear ${encodeURIComponent(
+      partyName
+    )}, I have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
   }
 
   return (
