@@ -6,6 +6,7 @@ import {
   getFaqsCategories,
   getFeaturedTutorials,
   getTickets,
+  getTicketsDetail,
   getTutorialCategories,
   getTutorials,
   requestCallback,
@@ -73,6 +74,14 @@ function useTickets(params) {
     queryKey: ["tickets", params],
     queryFn: getTickets(params),
     placeholderData: keepPreviousData,
+  });
+}
+
+function useTicketsDetail(idx, opttions) {
+  return useQuery({
+    queryKey: ["tickets-detail", idx],
+    queryFn: getTicketsDetail(idx),
+    ...opttions,
   });
 }
 
@@ -179,4 +188,5 @@ export {
   useTutorials,
   useTutorialCategories,
   useFeaturedTutorials,
+  useTicketsDetail,
 };

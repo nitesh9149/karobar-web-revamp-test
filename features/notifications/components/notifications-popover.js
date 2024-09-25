@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ChevronRight, CrossIcon, FilterIcon } from "@/components/icons";
+import { Fragment, useCallback, useState } from "react";
+import { CrossIcon, FilterIcon } from "@/components/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +45,12 @@ import { AddEditReminderForm } from "@/features/reminders/components/add-edit-re
 import { useStaffDetail } from "@/features/staffs/queries-mutations";
 import { IFrameWithFallback } from "@/components/iframe";
 import { getYoutubeIdFromEmbedLink } from "@/utils";
+import {
+  SupportImageDialog,
+  SupportMessageContent,
+} from "@/features/support/components/support-message-dialog";
+import { useTicketsDetail } from "@/features/support/queries-mutations";
+import { useKeyPress } from "@/hooks/use-key-press";
 
 const NotificationsPopover = () => {
   const [open, setOpen] = useState(false);
@@ -76,8 +82,11 @@ const NotificationsPopover = () => {
       totalDbRowCount: notificationsCount,
     });
 
-  function handlePopover(event) {
+  function hidePopover(event) {
     setIsHidePopover(event);
+  }
+  function closePopover() {
+    setOpen(false);
   }
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -149,7 +158,8 @@ const NotificationsPopover = () => {
             <NotificationCard
               key={card.idx}
               card={card}
-              handlePopover={handlePopover}
+              hidePopover={hidePopover}
+              closePopover={closePopover}
             />
           ))}
         </div>
@@ -210,7 +220,7 @@ const notificationsTypes = [
   { label: "App Notices", value: "app" },
 ];
 
-const NotificationCard = ({ card, handlePopover }) => {
+const NotificationCard = ({ card, hidePopover, closePopover }) => {
   const {
     notification_type,
     title,
@@ -235,11 +245,12 @@ const NotificationCard = ({ card, handlePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
-            {web_redirect_url && (
-              <ButtonLink href={web_redirect_url} intent="outline" size="2">
-                View Response
-              </ButtonLink>
-            )}
+            <NotificationSupportMessageDialog
+              onOpenChange={(event) => {
+                hidePopover(event);
+              }}
+              ticketIdx={object_idx}
+            />
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -261,7 +272,7 @@ const NotificationCard = ({ card, handlePopover }) => {
             )}
             {/* <InfoOrOfferDialog
               onOpenChange={(event) => {
-                handlePopover(event);
+                hidePopover(event);
               }}
               image={image}
             >
@@ -295,7 +306,7 @@ const NotificationCard = ({ card, handlePopover }) => {
             )}
             {/* <InfoOrOfferDialog
               onOpenChange={(event) => {
-                handlePopover(event);
+                hidePopover(event);
               }}
               image={image}
             >
@@ -304,14 +315,8 @@ const NotificationCard = ({ card, handlePopover }) => {
               </Button>
             </InfoOrOfferDialog> */}
             {link && (
-              <ButtonLink
-                href={link}
-                target="_blank"
-                intent="plain"
-                size="2"
-                iconEnd={ChevronRight}
-              >
-                View full details
+              <ButtonLink href={link} target="_blank" size="2">
+                Open Link
               </ButtonLink>
             )}
             <BodyXs>{timeAgo} ago</BodyXs>
@@ -352,7 +357,7 @@ const NotificationCard = ({ card, handlePopover }) => {
             <ReadMoreParagraph body={body} />
             <Dialog
               onOpenChange={(event) => {
-                handlePopover(event);
+                hidePopover(event);
               }}
             >
               <DialogTrigger asChild>
@@ -389,7 +394,7 @@ const NotificationCard = ({ card, handlePopover }) => {
               open={addEditReminderModalOpen}
               onOpenChange={(event) => {
                 setAddEditReminderModalOpen(event);
-                handlePopover(event);
+                hidePopover(event);
               }}
             >
               <DialogTrigger asChild>
@@ -406,7 +411,7 @@ const NotificationCard = ({ card, handlePopover }) => {
                   reminderDetail={{ title: body, type: "payment" }}
                   onSaveReminder={() => {
                     setAddEditReminderModalOpen(false);
-                    handlePopover(false);
+                    hidePopover(false);
                   }}
                 />
               </DialogContentBordered>
@@ -425,17 +430,16 @@ const NotificationCard = ({ card, handlePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
-            <Dialog
-              onOpenChange={(event) => {
-                handlePopover(event);
-              }}
-            >
-              <DialogTrigger asChild>
-                <Button intent="outline" size="2">
-                  Watch Video
-                </Button>
-              </DialogTrigger>
-              {link && (
+            {link && (
+              <Dialog
+                onOpenChange={(event) => {
+                  hidePopover(event);
+                }}
+              >
+                <DialogTrigger asChild>
+                  <Button size="2">Watch Video</Button>
+                </DialogTrigger>
+
                 <DialogContentBasic
                   title={" "}
                   className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0"
@@ -448,8 +452,8 @@ const NotificationCard = ({ card, handlePopover }) => {
                     title={title}
                   />
                 </DialogContentBasic>
-              )}
-            </Dialog>
+              </Dialog>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -465,7 +469,14 @@ const NotificationCard = ({ card, handlePopover }) => {
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
             {web_redirect_url && (
-              <ButtonLink href={web_redirect_url} intent="primary" size="2">
+              <ButtonLink
+                href={web_redirect_url}
+                onClick={() => {
+                  closePopover();
+                }}
+                intent="primary"
+                size="2"
+              >
                 Try Now
               </ButtonLink>
             )}
@@ -555,7 +566,6 @@ function InfoOrOfferDialog({ onOpenChange, image, children }) {
 
 function StaffRejectedDialogContent({ idx }) {
   // const { data: staffDetail } = useStaffDetail(idx);
-  // console.log("staffDetail", staffDetail);
   return <InviteLink name={"Nitesh"} link={`https://karobar.link/abcd`} />;
 }
 
@@ -585,6 +595,109 @@ function ReadMoreParagraph({ body }) {
         </Button>
       )}
     </div>
+  );
+}
+
+function NotificationSupportMessageDialog({ onOpenChange, ticketIdx }) {
+  const [supportMessageModalOpen, setSupportMessageModalOpen] = useState(false);
+  return (
+    <Fragment>
+      <Dialog
+        open={supportMessageModalOpen}
+        onOpenChange={(value) => {
+          setSupportMessageModalOpen(value);
+          onOpenChange(value);
+        }}
+      >
+        <DialogTrigger asChild>
+          <Button intent="outline" size="2">
+            View Support Ticket
+          </Button>
+        </DialogTrigger>
+        <SupportMessageDialogContent
+          ticketIdx={ticketIdx}
+          setSupportMessageModalOpen={setSupportMessageModalOpen}
+        />
+      </Dialog>
+    </Fragment>
+  );
+}
+
+function SupportMessageDialogContent({
+  ticketIdx,
+  setSupportMessageModalOpen,
+}) {
+  const { data: ticketDetail } = useTicketsDetail(ticketIdx, {
+    enabled: ticketIdx ? true : false,
+  });
+  let images = [];
+  if (ticketDetail?.image_1) {
+    images.push(ticketDetail.image_1);
+  }
+  if (ticketDetail?.image_2) {
+    images.push(ticketDetail.image_2);
+  }
+  if (ticketDetail?.image_3) {
+    images.push(ticketDetail.image_3);
+  }
+  const [isImageModalOpen, setImageModalOpen] = useState(false);
+  let [index, setIndex] = useState(0);
+
+  const openImageDialog = () => {
+    setSupportMessageModalOpen(false);
+    setImageModalOpen(true);
+  };
+
+  const closeImageDialog = () => {
+    setImageModalOpen(false);
+    setSupportMessageModalOpen(true);
+  };
+  const handleKeyPress = useCallback(
+    (event) => {
+      if (isImageModalOpen) {
+        if (event.key == "ArrowLeft") {
+          setIndex((prevIndex) => prevIndex - 1);
+        }
+        if (event.key == "ArrowRight") {
+          setIndex((prevIndex) => prevIndex + 1);
+        }
+      }
+    },
+
+    [isImageModalOpen]
+  );
+
+  if (images.length && index === images.length) {
+    setIndex(0);
+  } else if (images.length && index < 0) {
+    setIndex(images.length - 1);
+  }
+
+  useKeyPress("keydown", handleKeyPress);
+  return (
+    <Fragment>
+      <DialogContentBasic
+        title={`${ticketDetail?.subject_title} - #${ticketDetail?.number}`}
+        description={ticketDetail?.message}
+        className="max-w-[500px] items-start max-h-screen overflow-y-auto scrollbar-none"
+      >
+        <SupportMessageContent
+          images={images}
+          status={ticketDetail?.status}
+          date={ticketDetail?.created_on}
+          solvedDate={ticketDetail?.modified_on}
+          remarks={ticketDetail?.remarks}
+          setIndex={setIndex}
+          openImageDialog={openImageDialog}
+        />
+      </DialogContentBasic>
+      <SupportImageDialog
+        isImageModalOpen={isImageModalOpen}
+        closeImageDialog={closeImageDialog}
+        images={images}
+        index={index}
+      />
+    </Fragment>
   );
 }
 export { NotificationsPopover };

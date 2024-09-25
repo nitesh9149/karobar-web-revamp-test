@@ -32,6 +32,14 @@ function getTickets(params) {
     return response.data;
   };
 }
+
+function getTicketsDetail(idx) {
+  return async () => {
+    const response = await authAxios.get(`/support-tickets/${idx}/`);
+    return response.data;
+  };
+}
+
 function getContactInfo(params) {
   return async () => {
     const response = await authAxios.get("/support/contact-info/", {
@@ -94,5 +102,6 @@ export {
   createTicket,
   getTutorials,
   getTutorialCategories,
-  getFeaturedTutorials
+  getFeaturedTutorials,
+  getTicketsDetail,
 };
