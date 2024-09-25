@@ -627,31 +627,8 @@ function SupportMessageDialogContent({
   ticketIdx,
   setSupportMessageModalOpen,
 }) {
-  const { data: ticketDetail } = useTicketsDetail(ticketIdx, {
-    enabled: ticketIdx ? true : false,
-  });
-  let images = [];
-  if (ticketDetail?.image_1) {
-    images.push(ticketDetail.image_1);
-  }
-  if (ticketDetail?.image_2) {
-    images.push(ticketDetail.image_2);
-  }
-  if (ticketDetail?.image_3) {
-    images.push(ticketDetail.image_3);
-  }
   const [isImageModalOpen, setImageModalOpen] = useState(false);
   let [index, setIndex] = useState(0);
-
-  const openImageDialog = () => {
-    setSupportMessageModalOpen(false);
-    setImageModalOpen(true);
-  };
-
-  const closeImageDialog = () => {
-    setImageModalOpen(false);
-    setSupportMessageModalOpen(true);
-  };
   const handleKeyPress = useCallback(
     (event) => {
       if (isImageModalOpen) {
@@ -667,13 +644,39 @@ function SupportMessageDialogContent({
     [isImageModalOpen]
   );
 
+  useKeyPress("keydown", handleKeyPress);
+
+  const { data: ticketDetail } = useTicketsDetail(ticketIdx, {
+    enabled: ticketIdx ? true : false,
+  });
+  
+  let images = [];
+  if (ticketDetail?.image_1) {
+    images.push(ticketDetail.image_1);
+  }
+  if (ticketDetail?.image_2) {
+    images.push(ticketDetail.image_2);
+  }
+  if (ticketDetail?.image_3) {
+    images.push(ticketDetail.image_3);
+  }
+
+  const openImageDialog = () => {
+    setSupportMessageModalOpen(false);
+    setImageModalOpen(true);
+  };
+
+  const closeImageDialog = () => {
+    setImageModalOpen(false);
+    setSupportMessageModalOpen(true);
+  };
+
   if (images.length && index === images.length) {
     setIndex(0);
   } else if (images.length && index < 0) {
     setIndex(images.length - 1);
   }
 
-  useKeyPress("keydown", handleKeyPress);
   return (
     <Fragment>
       <DialogContentBasic
