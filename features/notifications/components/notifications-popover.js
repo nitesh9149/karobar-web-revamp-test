@@ -22,11 +22,7 @@ import {
 import { BodyMd, BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 import { Button, ButtonLink } from "@/components/ui/button";
-import {
-  useInfiniteNotifications,
-  useNotificationsCount,
-  useNotificationsMarkAsRead,
-} from "../queries-mutations";
+import { useInfiniteNotifications } from "../queries-mutations";
 import { formatDistanceToNow } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -67,10 +63,6 @@ const NotificationsPopover = () => {
       },
     });
 
-  const { data: notificatiionCount } = useNotificationsCount();
-
-  const { mutate } = useNotificationsMarkAsRead();
-
   const notificationsCount = data?.pages?.[0]?.count ?? 0;
   const notifications = data?.pages.flatMap((page) => page.results);
 
@@ -93,20 +85,8 @@ const NotificationsPopover = () => {
       <Tooltip>
         <PopoverTrigger asChild>
           <TooltipTrigger asChild>
-            <IconButton
-              onClick={() => {
-                if (notificatiionCount?.total) {
-                  mutate();
-                }
-              }}
-              className="bg-transparent"
-              intent="neutralSoft"
-            >
-              {notificatiionCount?.total > 0 ? (
-                <NotificationUnreadIcon />
-              ) : (
-                <NotificationIcon />
-              )}
+            <IconButton className="bg-transparent" intent="neutralSoft">
+              <NotificationIcon />
             </IconButton>
           </TooltipTrigger>
         </PopoverTrigger>
