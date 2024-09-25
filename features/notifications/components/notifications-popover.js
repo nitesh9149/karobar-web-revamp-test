@@ -571,9 +571,9 @@ function StaffRejectedDialogContent({ idx }) {
 
 function ReadMoreParagraph({ body }) {
   const [showReadMore, setShowReadMore] = useState(
-    body.length > 130 ? true : false
+    body.length > 200 ? true : false
   );
-  const truncateText = body.slice(0, 130);
+  const truncateText = body.slice(0, 200);
 
   function handleReadMore() {
     setShowReadMore(false);
