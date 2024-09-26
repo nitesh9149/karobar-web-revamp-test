@@ -763,7 +763,8 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
       parts[1] = parts[1].substring(0, decimalPlace);
     }
     text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    onChange(text);
+
+    Number.isNaN(Number(text)) ? "" : onChange(text);
   };
   const handleChangeDiscountPercent = (e) => {
     let text = e.target.value;
@@ -788,7 +789,8 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
       parts[1] = parts[1].substring(0, decimalPlace);
     }
     text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    onChange(text);
+
+    Number.isNaN(Number(text)) ? "" : onChange(text);
   };
   const { preferences } = useUserStore();
   const isNepaliRupees = currencies.npr.code === preferences.currency.code;
