@@ -6,7 +6,9 @@ export default function Document() {
       lang="en"
       className="h-full scrollbar-track-track scrollbar-thumb-thumb"
     >
-      <Head />
+      <Head>
+        <link rel="icon" type="image/png" href="/favicon.png" />
+      </Head>
       <body className="overflow-hidden font-normal h-full bg-background">
         <Main />
         <NextScript />
