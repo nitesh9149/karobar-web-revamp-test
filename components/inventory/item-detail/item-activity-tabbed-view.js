@@ -272,7 +272,12 @@ const TransactionRow = ({ transaction, item }) => {
           <TableCell className="min-w-28">
             <Badge
               intent={
-                transaction?.net_quantity > 0 ? "primarySoft" : "errorSoft"
+                transaction?.type === "estimate" &&
+                transaction?.net_quantity === 0
+                  ? "neutralSoft"
+                  : transaction?.net_quantity > 0
+                  ? "primarySoft"
+                  : "errorSoft"
               }
             >
               {/* removed negative sign */}
