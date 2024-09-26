@@ -33,6 +33,7 @@ function DashboardPage() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+  
   return (
     <Page>
       <NextSeo title="Dashboard" />
