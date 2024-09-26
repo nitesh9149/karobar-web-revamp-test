@@ -297,7 +297,13 @@ const TransactionRow = ({
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell
-        className={overviewBalance >= 0 ? "text-primary" : "text-error"}
+        className={
+          overviewBalance > 0
+            ? "text-primary"
+            : overviewBalance < 0
+            ? "text-error"
+            : ""
+        }
       >
         {transaction?.balance
           ? currencyPositionFormatter(transaction.balance ?? 0)

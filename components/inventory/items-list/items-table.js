@@ -9,7 +9,6 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { SearchInput } from "@/components/ui/input";
@@ -42,11 +41,11 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { cn, getInitialsOfFirstTwoWords } from "@/utils";
+import { getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
-import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { TextHoverCard } from "@/components/hover-cards";
 import { ItemQuantityTableCell } from "./item-quantity-table-cell";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -57,7 +56,6 @@ export function ItemsTable() {
   const router = useRouter();
 
   const currencyFormatter = useCurrencyPositionFormatter();
-  const quantityFormatter = useQuantityFormatter();
 
   const debouncedSearch = useDebounce(searchTerm);
 
