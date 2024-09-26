@@ -35,6 +35,10 @@ Font.register({
     },
   ],
 });
+Font.registerEmojiSource({
+  format: "png",
+  url: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/",
+});
 
 Font.register({
   family: "Devanagari",
