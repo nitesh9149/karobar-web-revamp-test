@@ -142,7 +142,8 @@ function CashFlowSection() {
 }
 
 const CustomCashFlowTooltip = ({ payload, active, label }) => {
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const { amountVisibility } = useAmountVisibility();
+  const currencyFormatter = useCurrencyPositionFormatter({ amountVisibility });
 
   if (active && payload && payload.length) {
     return (
