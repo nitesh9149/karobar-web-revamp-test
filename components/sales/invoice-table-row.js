@@ -112,7 +112,7 @@ const InvoiceTableRow = ({
       //   `invoiceItems.${index}.taxAmount`,
       //   Number(taxAmount.toFixed(2)) || ""
       // );
-      setValue(`invoiceItems.${index}.amount`, amount);
+      setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)));
     }
   }, [
     quantity,
@@ -370,7 +370,7 @@ const InvoiceTableRow = ({
                       (Number(discountValue) / 100) * totalAmount;
                     setValue(
                       `invoiceItems.${index}.discountAmount`,
-                      Number(calculatedDiscountAmount) || ""
+                      Number(calculatedDiscountAmount.toFixed(2)) || ""
                     );
                     if (discountValue === 100) {
                       form.setValue("totalAmount", "");
@@ -384,9 +384,7 @@ const InvoiceTableRow = ({
               name={`invoiceItems.${index}.discountAmount`}
               render={({ field }) => (
                 <DiscountCell
-                  value={
-                    field.value ? Number(Number(field.value).toFixed(2)) : ""
-                  }
+                  value={field.value}
                   name="discountAmount"
                   onChange={(value) => {
                     setIsDiscountAmountFocused(true);
@@ -487,12 +485,10 @@ const InvoiceTableRow = ({
                 form.setValue("totalAmount", "");
               }
             };
-            const roundedAmount = field.value
-              ? Number(Number(field.value).toFixed(2))
-              : "";
+
             return (
               <InvoiceInputCell
-                value={roundedAmount}
+                value={field.value}
                 name="amount"
                 disabled={Number(invoiceItems[index]?.discountPercent) === 100}
                 className="border-r-0 pr-[1px]"
