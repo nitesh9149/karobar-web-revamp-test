@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/utils";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 export function ItemQuantityTableCell({
   itemType,
