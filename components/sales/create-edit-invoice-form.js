@@ -15,6 +15,7 @@ import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { useFieldArray, useForm } from "react-hook-form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
+  CheckIcon,
   ChevronDown,
   MinusIcon,
   PdfIcon,
@@ -115,6 +116,7 @@ function CreateEditInvoiceForm({
   const router = useRouter();
 
   const submitBtnRef = useRef();
+  const formRef = useRef();
 
   const isQuotation = type === "estimate";
 
@@ -777,7 +779,7 @@ function CreateEditInvoiceForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
         <section className="bg-background rounded-5 p-8">
           <div className="flex items-center justify-between flex-wrap gap-6">
             <FormField
@@ -1566,50 +1568,89 @@ function CreateEditInvoiceForm({
           )}
 
           <div className="flex">
-            <ButtonWithLoader
-              disabledAndLoading={!saveAndAddNewMode && invoicePending}
-              ref={submitBtnRef}
-              onClick={() => {
-                setSaveAndAddNewMode(false);
-              }}
-              className={!editMode && "rounded-tr-none rounded-br-none"}
-              intent="primary"
-              type="submit"
-            >
-              {isConvertToSale
-                ? "Convert To Sale"
-                : editMode
-                ? `Update `
-                : `Save `}
-              {!isConvertToSale && INVOICE_TYPE_TITLE[type]}
-            </ButtonWithLoader>
-            {!editMode && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <IconButton
-                    label="Generate Invoice"
-                    className="rounded-tl-none rounded-bl-none bg-fill-primary-hover h-11.5"
-                  >
-                    <ChevronDown />
-                  </IconButton>
-                </DropdownMenuTrigger>
+            {isQuotation && !editMode ? (
+              <Fragment>
+                <ButtonWithLoader
+                  disabledAndLoading={!saveAndAddNewMode && invoicePending}
+                  onClick={() => {
+                    setGenerateInvoice(true);
+                  }}
+                  className="rounded-tr-none rounded-br-none"
+                  intent="primary"
+                  type="submit"
+                >
+                  Generate {INVOICE_TYPE_TITLE[type]}
+                </ButtonWithLoader>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <IconButton
+                      label="Save Quotation"
+                      className="rounded-tl-none rounded-bl-none bg-fill-primary-hover h-11.5"
+                    >
+                      <ChevronDown />
+                    </IconButton>
+                  </DropdownMenuTrigger>
 
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      setGenerateInvoice(true);
-                      submitBtnRef.current.click();
-                    }}
-                  >
-                    <DropdownMenuIcon>
-                      <PdfIcon />
-                    </DropdownMenuIcon>
-                    Generate Invoice
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onSelect={() => {
+                        formRef.current.requestSubmit();
+                      }}
+                    >
+                      <DropdownMenuIcon>
+                        <CheckIcon />
+                      </DropdownMenuIcon>
+                      Save {INVOICE_TYPE_TITLE[type]}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </Fragment>
+            ) : (
+              <Fragment>
+                <ButtonWithLoader
+                  disabledAndLoading={!saveAndAddNewMode && invoicePending}
+                  ref={submitBtnRef}
+                  className={!editMode && "rounded-tr-none rounded-br-none"}
+                  intent="primary"
+                  type="submit"
+                >
+                  {isConvertToSale
+                    ? "Convert To Sale"
+                    : editMode
+                    ? `Update `
+                    : `Save `}
+                  {!isConvertToSale && INVOICE_TYPE_TITLE[type]}
+                </ButtonWithLoader>
+                {!editMode && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <IconButton
+                        label="Generate Invoice"
+                        className="rounded-tl-none rounded-bl-none bg-fill-primary-hover h-11.5"
+                      >
+                        <ChevronDown />
+                      </IconButton>
+                    </DropdownMenuTrigger>
+
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          setGenerateInvoice(true);
+                          submitBtnRef.current.click();
+                        }}
+                      >
+                        <DropdownMenuIcon>
+                          <PdfIcon />
+                        </DropdownMenuIcon>
+                        Generate Invoice
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </Fragment>
             )}
           </div>
+
           {!editMode && (
             <ButtonWithLoader
               disabledAndLoading={saveAndAddNewMode && invoicePending}
