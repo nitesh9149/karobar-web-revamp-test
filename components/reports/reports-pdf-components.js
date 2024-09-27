@@ -55,7 +55,7 @@ export const ReportPDFLabelValueDisplay = ({
         <Text
           style={{
             ...pdfStyle.bodySm,
-            fontSize: 7 * scale,
+            fontSize: 6.4 * scale,
             weight,
             color: color === "light" ? "#65636d" : "#211f26",
             fontFamily: labelFontFamily,
@@ -67,7 +67,7 @@ export const ReportPDFLabelValueDisplay = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
-          fontSize: 7 * scale,
+          fontSize: 6.4 * scale,
           weight,
           color: color === "light" ? "#65636d" : "#211f26",
           maxWidth: 100 * scale,

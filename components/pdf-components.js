@@ -155,7 +155,7 @@ const usePDFStyle = () => {
     reportsLabelValueWrapper: {
       display: "flex",
       flexDirection: "column",
-      gap: 4 * scale,
+      gap: 3 * scale,
       alignItems: "flex-start",
       maxWidth: "48%",
     },
@@ -513,8 +513,8 @@ const PDFTableHead = ({ children, flexValue = 1, flexBasis }) => {
     <View
       style={{
         flex: flexValue,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingHorizontal: 8,
+        paddingVertical: 6,
         ...(flexBasis && {
           flexBasis: flexBasis,
         }),
@@ -523,7 +523,7 @@ const PDFTableHead = ({ children, flexValue = 1, flexBasis }) => {
       <Text
         style={{
           ...pdfStyle.bodyMd,
-          fontSize: 7 * scale,
+          fontSize: 6.4 * scale,
           text: "#65636D",
         }}
       >
@@ -611,8 +611,8 @@ const PDFTableCell = ({
     <View
       style={{
         flex: flexValue,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingHorizontal: 8,
+        paddingVertical: 6,
         borderColor: "#E6E3E9",
         borderLeftWidth: 0,
         borderRightWidth: 0,
@@ -626,7 +626,7 @@ const PDFTableCell = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
-          fontSize: 7 * scale,
+          fontSize: 6.4 * scale,
           color: "#211F26",
           fontWeight,
           fontFamily,

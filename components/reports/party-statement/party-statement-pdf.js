@@ -35,27 +35,27 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
-              width="70"
-              label="Total Sales"
+              width="140"
+              label="Total Sales (Sales - Sales Return)"
               value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              width="70"
-              label="Total Purchases"
+              width="140"
+              label="Total Purchases (Purchase - Purchase Return)"
               value={currencyPositionFormatter(pdfProps?.totalPurchases ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              width="70"
+              width="140"
               label="Money In"
               value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              width="70"
+              width="140"
               label="Money Out"
               value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              width="70"
+              width="140"
               weight="500"
               label={
                 pdfProps?.balance >= 0 ? "Total Receivable" : "Total Payable"
@@ -76,7 +76,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Partiular</PDFTableHead>
+              <PDFTableHead flexBasis="12%">Partiular</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>Debit</PDFTableHead>
               <PDFTableHead>Credit</PDFTableHead>
@@ -89,7 +89,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell flexBasis="12%">
                   {report?.type_title
                     ? `${report.type_title} ${
                         report?.number ? `#${report.number}` : ""
