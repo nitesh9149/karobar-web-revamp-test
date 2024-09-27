@@ -458,7 +458,8 @@ function CreateEditInvoiceForm({
           ? "Invoice with this number already exists"
           : null ??
             response?.data?.detail?.total_amount?.[0] ??
-            response?.data?.detail?.note?.[0];
+            response?.data?.detail?.note?.[0] ??
+            response?.data?.detail;
       }
       return toast({
         intent: "destructiveOutline",
@@ -1657,6 +1658,12 @@ const AlertDialogDeleteInvoice = ({ type, idx }) => {
       });
       router.push(INVOICE_TYPE_LINK[type]);
     },
+    onError(error) {
+      return toast({
+        intent: "destructiveOutline",
+        title: error.response.data.detail || "Something went wrong",
+      });
+    },
   });
 
   const deleteQuotationMutation = useDeleteQuotation({
@@ -1667,6 +1674,12 @@ const AlertDialogDeleteInvoice = ({ type, idx }) => {
       });
       router.push(INVOICE_TYPE_LINK[type]);
     },
+    onError(error) {
+      return toast({
+        intent: "destructiveOutline",
+        title: error.response.data.detail || "Something went wrong",
+      });
+    },
   });
 
   const deletePurchaseMutation = useDeletePurchase({
@@ -1676,6 +1689,12 @@ const AlertDialogDeleteInvoice = ({ type, idx }) => {
         title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
       });
       router.push(INVOICE_TYPE_LINK[type]);
+    },
+    onError(error) {
+      return toast({
+        intent: "destructiveOutline",
+        title: error.response.data.detail || "Something went wrong",
+      });
     },
   });
 

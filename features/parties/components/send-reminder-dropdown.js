@@ -111,7 +111,7 @@ function SendReminderDropdown({
                 toast({
                   intent: "destructiveOutline",
                   title:
-                    "Please add party phone number to send Whatsapp message",
+                    "Please add party phone number to send WhatsApp message",
                 });
                 return;
               }
