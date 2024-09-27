@@ -50,8 +50,11 @@ function useCreateOrUpdateSales({
   });
 }
 
-function useDeleteSales({ onSuccess, invalidateSerialNumbers = false }) {
-
+function useDeleteSales({
+  onSuccess,
+  onError,
+  invalidateSerialNumbers = false,
+}) {
   const invalidateQueriesRelatedToTransaction =
     useInvalidateAllQueriesRelatedToTransaction({
       invalidateSerialNumbers,
@@ -62,6 +65,9 @@ function useDeleteSales({ onSuccess, invalidateSerialNumbers = false }) {
     onSuccess: (data) => {
       invalidateQueriesRelatedToTransaction();
       onSuccess?.(data);
+    },
+    onError(error) {
+      onError?.(error);
     },
   });
 }
@@ -102,8 +108,11 @@ function useCreateOrUpdateQuotation({
   });
 }
 
-function useDeleteQuotation({ onSuccess, invalidateSerialNumbers = false }) {
-
+function useDeleteQuotation({
+  onSuccess,
+  onError,
+  invalidateSerialNumbers = false,
+}) {
   const invalidateQueriesRelatedToTransaction =
     useInvalidateAllQueriesRelatedToTransaction({
       invalidateSerialNumbers,
@@ -114,6 +123,9 @@ function useDeleteQuotation({ onSuccess, invalidateSerialNumbers = false }) {
     onSuccess: (data) => {
       invalidateQueriesRelatedToTransaction();
       onSuccess?.(data);
+    },
+    onError(error) {
+      onError?.(error);
     },
   });
 }
@@ -153,8 +165,11 @@ function useCreateOrUpdatePurchase({
   });
 }
 
-function useDeletePurchase({ onSuccess, invalidateSerialNumbers = false }) {
-  
+function useDeletePurchase({
+  onSuccess,
+  onError,
+  invalidateSerialNumbers = false,
+}) {
   const invalidateQueriesRelatedToTransaction =
     useInvalidateAllQueriesRelatedToTransaction({
       invalidateSerialNumbers,
@@ -165,6 +180,9 @@ function useDeletePurchase({ onSuccess, invalidateSerialNumbers = false }) {
     onSuccess: (data) => {
       invalidateQueriesRelatedToTransaction();
       onSuccess?.(data);
+    },
+    onError(error) {
+      onError?.(error);
     },
   });
 }
