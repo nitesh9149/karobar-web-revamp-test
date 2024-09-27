@@ -112,9 +112,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.running_total
-                    ? currencyPositionFormatter(report.running_total)
-                    : PDF_FALLBACK_TEXT}
+                  {currencyPositionFormatter(report?.running_total ?? 0)}
                 </PDFTableCell>
               </PDFTableRow>
             ))}

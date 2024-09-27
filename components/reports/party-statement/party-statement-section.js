@@ -234,7 +234,7 @@ const PartyStatementReportSection = () => {
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <TableSkeleton col={5} />
+                  <TableSkeleton col={6} />
                 ) : (
                   partiesData?.map((transaction) => (
                     <TransactionRow
@@ -245,7 +245,7 @@ const PartyStatementReportSection = () => {
                     />
                   ))
                 )}
-                {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
+                {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
               </TableBody>
             </Table>
           )}
@@ -255,11 +255,7 @@ const PartyStatementReportSection = () => {
   );
 };
 
-const TransactionRow = ({
-  transaction,
-  paymentMethods,
-  overviewBalance = 0,
-}) => {
+const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper
@@ -304,9 +300,7 @@ const TransactionRow = ({
             : ""
         }
       >
-        {transaction?.running_total
-          ? currencyPositionFormatter(transaction?.running_total ?? 0)
-          : TABLE_FALLBACK_TEXT}
+        {currencyPositionFormatter(Math.abs(transaction?.running_total ?? 0))}
       </TableCell>
     </TransactionRowWrapper>
   );
