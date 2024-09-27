@@ -46,7 +46,7 @@ import { NextSeo } from "next-seo";
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Transaction",
+    column: "Particular",
     accessor: (value) =>
       `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
   },
@@ -56,17 +56,17 @@ const PARTY_STATEMENT_COLUMN_MAP = [
     type: "amount",
   },
   {
-    column: "Rec/Paid",
+    column: "Debit",
     accessor: (value) => value?.debit ?? 0,
     type: "amount",
   },
   {
-    column: "Due",
+    column: "Credit",
     accessor: (value) => value?.balance_amount ?? 0,
     type: "amount",
   },
   {
-    column: "Balance",
+    column: "Running Balance",
     accessor: (value) => value?.running_total ?? 0,
     type: "amount",
   },
@@ -229,7 +229,7 @@ const PartyStatementReportSection = () => {
                   <TableHead>Total</TableHead>
                   <TableHead>Rec/Paid</TableHead>
                   <TableHead>Due</TableHead>
-                  <TableHead>Balance</TableHead>
+                  <TableHead>Running Balance</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

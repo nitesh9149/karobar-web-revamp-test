@@ -63,7 +63,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               color="dark"
               value={
                 pdfProps?.balance
-                  ? currencyPositionFormatter(pdfProps.balance)
+                  ? currencyPositionFormatter(Math.abs(pdfProps.balance ?? 0))
                   : null
               }
             />
@@ -76,11 +76,11 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Transaction</PDFTableHead>
+              <PDFTableHead>Partiular</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
-              <PDFTableHead>Rec/Paid</PDFTableHead>
-              <PDFTableHead>Due</PDFTableHead>
-              <PDFTableHead>Balance</PDFTableHead>
+              <PDFTableHead>Debit</PDFTableHead>
+              <PDFTableHead>Credit</PDFTableHead>
+              <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
