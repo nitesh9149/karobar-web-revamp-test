@@ -42,7 +42,6 @@ import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
-import { Checkbox } from "@/components/ui/checkbox";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -53,22 +52,22 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Total",
-    accessor: (value) => value?.total_amount,
+    accessor: (value) => value?.total_amount ?? 0,
     type: "amount",
   },
   {
     column: "Rec/Paid",
-    accessor: (value) => value?.debit,
+    accessor: (value) => value?.debit ?? 0,
     type: "amount",
   },
   {
     column: "Due",
-    accessor: (value) => value?.credit,
+    accessor: (value) => value?.balance_amount ?? 0,
     type: "amount",
   },
   {
     column: "Balance",
-    accessor: (value) => value?.balance ?? 0,
+    accessor: (value) => value?.running_total ?? 0,
     type: "amount",
   },
 ];
@@ -292,21 +291,21 @@ const TransactionRow = ({
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.credit
-          ? currencyPositionFormatter(transaction.credit ?? 0)
+        {transaction?.balance_amount
+          ? currencyPositionFormatter(transaction.balance_amount ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell
         className={
-          overviewBalance > 0
+          transaction?.running_total > 0
             ? "text-primary"
-            : overviewBalance < 0
+            : transaction?.running_total < 0
             ? "text-error"
             : ""
         }
       >
-        {transaction?.balance
-          ? currencyPositionFormatter(transaction.balance ?? 0)
+        {transaction?.running_total
+          ? currencyPositionFormatter(transaction?.running_total ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>
