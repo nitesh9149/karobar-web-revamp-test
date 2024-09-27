@@ -52,7 +52,7 @@ export default function CreateSalesPage() {
   return (
     <>
       <NextSeo title="Create Sales Invoice" />
-      <Page className="bg-secondary">
+      <Page>
         <PageHeader back title="Create Sales Invoice">
           <PageActions>
             <Tooltip>

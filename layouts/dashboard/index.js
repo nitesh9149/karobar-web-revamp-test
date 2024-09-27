@@ -9,7 +9,7 @@ import {
 import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { SIDEBAR_KEY } from "@/data/constants";
-import { parseBoolean } from "@/utils";
+import { cn, parseBoolean } from "@/utils";
 import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
@@ -72,7 +72,10 @@ function HeaderAndSidebar({ children, className }) {
 
         <main
           ref={containerRef}
-          className="min-w-0 min-h-0 scrollbar-thin flex-grow  overflow-y-auto"
+          className={cn(
+            "min-w-0 min-h-0 scrollbar-thin flex-grow  overflow-y-auto",
+            className
+          )}
         >
           <ErrorBoundary>
             {/* Just render everything from scratch. If business Id get's changed */}
