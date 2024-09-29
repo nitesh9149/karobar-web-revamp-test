@@ -76,7 +76,6 @@ const PartyStatementReportSection = () => {
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
-  const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
@@ -85,7 +84,6 @@ const PartyStatementReportSection = () => {
   );
   const filterObj = {
     page_size: 10,
-    type: type === "all" ? null : type,
     party: party?.idx || null,
     start_date: selectedDate?.from
       ? format(selectedDate.from, "yyyy-MM-dd")
@@ -156,21 +154,6 @@ const PartyStatementReportSection = () => {
               value={party}
               onChange={setParty}
             />
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger intent="outline">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="max-w-[250px]">
-                {itemActivityFilterOptions.map((option) => (
-                  <SelectItemWithItemText
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
             <DateRangeFilter
               selected={selectedDate}
               onSelect={setSelectedDate}
@@ -186,11 +169,6 @@ const PartyStatementReportSection = () => {
                 description={
                   overview?.balance >= 0 ? "Total Receivable" : "Total Payable"
                 }
-              />
-              <ReportCard
-                amount={overview?.count ?? 0}
-                type="entries"
-                description="Total Entries"
               />
               <ReportCard
                 amount={overview?.total_sales ?? 0}
