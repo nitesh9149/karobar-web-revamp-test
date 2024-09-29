@@ -36,7 +36,7 @@ function AddEditPartyWithCustomField({
         hidden={customFieldDialogOpen}
       >
         <AddEditPartyForm
-          saveAndAddNew={false}
+          saveAndAddNew={saveAndAddNew}
           editMode={editMode}
           customFieldDialogOpen={customFieldDialogOpen}
           setCustomFieldDialogOpen={setCustomFieldDialogOpen}
