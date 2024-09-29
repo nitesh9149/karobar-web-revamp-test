@@ -688,88 +688,103 @@ const SalesDialogContent = ({
               </section>
             </DialogContentBorderedScrollableArea>
           </div>
-          <DialogFooterBordered>
-            <AlertDialogDeleteInvoice
-              openDeleteModal={openDeleteModal}
-              setOpenDeleteModal={setOpenDeleteModal}
-              afterSuccess={() => {
-                afterSuccess();
-              }}
-              type={type}
-              idx={idx}
-            />
+          <DialogFooterBordered
+            className={isQuotation ? "justify-between" : "justify-end"}
+          >
+            {isQuotation && (
+              <ButtonLink
+                iconStart={AutoRenewIcon}
+                intent="ghost"
+                size="2"
+                href={`/quotations/convert-to-sale/${idx}`}
+                className="min-w-[10rem]"
+              >
+                Convert To Sale
+              </ButtonLink>
+            )}
+            <div className="flex gap-2">
+              <AlertDialogDeleteInvoice
+                openDeleteModal={openDeleteModal}
+                setOpenDeleteModal={setOpenDeleteModal}
+                afterSuccess={() => {
+                  afterSuccess();
+                }}
+                type={type}
+                idx={idx}
+              />
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton
-                  onClick={() => {
-                    const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
-                    const routeParty = partyId ? `?partyId=${partyId}` : "";
-                    router.push(routeLink + routeParty);
-                  }}
-                  autoFocus
-                  label="Edit Invoice"
-                  intent="neutralOutline"
-                  className="bg-transparent"
-                >
-                  <EditIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title="Edit Invoice" />
-            </Tooltip>
-            <BlobProvider
-              document={
-                <BridgeContextProvider value={contextValues}>
-                  {previewInvoiceStyle}
-                </BridgeContextProvider>
-              }
-            >
-              {({ url, loading, error }) => (
-                <button
-                  className={cn(
-                    buttonVariants({
-                      size: 2,
-                      intent: "outline",
-                      disabled: isLoading || !!loading || !!error,
-                      className: "cursor-pointer",
-                    })
-                  )}
-                  onClick={() => handlePrint(url)}
-                >
-                  <span>
-                    <PrintIcon />
-                  </span>
-                  Print PDF
-                </button>
-              )}
-            </BlobProvider>
-            <PDFDownloadLink
-              document={
-                <BridgeContextProvider value={contextValues}>
-                  {previewInvoiceStyle}
-                </BridgeContextProvider>
-              }
-              fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-                INVOICE_TYPE_TITLE[invoiceDetails?.type]
-              }.pdf`}
-            >
-              {({ loading, error }) => (
-                <button
-                  className={cn(
-                    buttonVariants({
-                      size: 2,
-                      disabled: isLoading || !!loading || !!error,
-                    })
-                  )}
-                >
-                  <span>
-                    <DownloadIcon />
-                  </span>
-                  Download PDF
-                </button>
-              )}
-            </PDFDownloadLink>
-            <iframe ref={targetRef} className="hidden" />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    onClick={() => {
+                      const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
+                      const routeParty = partyId ? `?partyId=${partyId}` : "";
+                      router.push(routeLink + routeParty);
+                    }}
+                    autoFocus
+                    label="Edit Invoice"
+                    intent="neutralOutline"
+                    className="bg-transparent"
+                  >
+                    <EditIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Edit Invoice" />
+              </Tooltip>
+              <BlobProvider
+                document={
+                  <BridgeContextProvider value={contextValues}>
+                    {previewInvoiceStyle}
+                  </BridgeContextProvider>
+                }
+              >
+                {({ url, loading, error }) => (
+                  <button
+                    className={cn(
+                      buttonVariants({
+                        size: 2,
+                        intent: "outline",
+                        disabled: isLoading || !!loading || !!error,
+                        className: "cursor-pointer",
+                      })
+                    )}
+                    onClick={() => handlePrint(url)}
+                  >
+                    <span>
+                      <PrintIcon />
+                    </span>
+                    Print PDF
+                  </button>
+                )}
+              </BlobProvider>
+              <PDFDownloadLink
+                document={
+                  <BridgeContextProvider value={contextValues}>
+                    {previewInvoiceStyle}
+                  </BridgeContextProvider>
+                }
+                fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
+                  INVOICE_TYPE_TITLE[invoiceDetails?.type]
+                }.pdf`}
+              >
+                {({ loading, error }) => (
+                  <button
+                    className={cn(
+                      buttonVariants({
+                        size: 2,
+                        disabled: isLoading || !!loading || !!error,
+                      })
+                    )}
+                  >
+                    <span>
+                      <DownloadIcon />
+                    </span>
+                    Download PDF
+                  </button>
+                )}
+              </PDFDownloadLink>
+              <iframe ref={targetRef} className="hidden" />
+            </div>
           </DialogFooterBordered>
         </>
       )}
