@@ -78,9 +78,8 @@ const AddEditPartyForm = ({
   ...props
 }) => {
   const router = useRouter();
-  const partyId = router.query.id;
   const { toast } = useToast();
-
+  const partyId = router.query.id;
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
 
   const {
@@ -100,6 +99,7 @@ const AddEditPartyForm = ({
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
+
   // const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 
   const form = useForm({
@@ -113,6 +113,7 @@ const AddEditPartyForm = ({
       },
       phoneNumber: partyDetail?.phone_number || "",
       partyType: partyDetail?.party_type ?? CUSTOMER,
+      panNo: partyDetail?.pan_number || "",
       paymentType: calculateBalanceType(+partyDetail?.opening_balance),
       partyAddress: partyDetail?.address ?? "",
       partyEmail: partyDetail?.email ?? "",
@@ -158,6 +159,7 @@ const AddEditPartyForm = ({
         name: "fullName",
         phone_number: "phoneNumber",
       };
+
       for (let key of Object.keys(errorObj)) {
         form.setError(
           backEndFrontendMap[key],
@@ -175,6 +177,7 @@ const AddEditPartyForm = ({
     const {
       fullName,
       phoneNumber,
+      panNo,
       partyType,
       openingBalance,
       userImage,
@@ -215,6 +218,7 @@ const AddEditPartyForm = ({
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
     formData.append("share_link", Boolean(transactionLinkSharing));
+    formData.append("pan_number", panNo);
 
     // formData.append(
     //   "meta",
@@ -508,6 +512,24 @@ const AddEditPartyForm = ({
                             maxLength="254"
                             intent="transparent"
                             placeholder="Enter party's email"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    name="panNo"
+                    control={form.control}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>PAN No</FormLabel>
+                        <FormControl>
+                          <Input
+                            intent="transparent"
+                            placeholder="Enter pan number"
                             {...field}
                           />
                         </FormControl>
