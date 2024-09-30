@@ -525,10 +525,9 @@ const AddEditPartyForm = ({
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Pan No.</FormLabel>
+                        <FormLabel>PAN No</FormLabel>
                         <FormControl>
                           <Input
-                            maxLength="9"
                             intent="transparent"
                             placeholder="Enter pan number"
                             {...field}
