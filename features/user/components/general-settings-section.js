@@ -87,7 +87,8 @@ const GeneralSettingsSection = () => {
       </CardWrapper>
 
       {/* Language Card */}
-      <Card>
+
+      {/*<Card>
         <CardBody>
           <BodyMd className="font-semibold">Language</BodyMd>
           <BodySm id="languages">
@@ -125,7 +126,8 @@ const GeneralSettingsSection = () => {
             ))}
           </SelectContent>
         </Select>
-      </Card>
+      </Card>*/}
+
       {/* Currency Card */}
       <CardWrapper>
         <CardBodyWrapper>
@@ -228,8 +230,7 @@ const GeneralSettingsSection = () => {
               updateUserPreferences({ calendarType: selectedCalendarType });
             }}
           >
-            {Object.keys(calendarTypes)
-            .map((key) => (
+            {Object.keys(calendarTypes).map((key) => (
               <ButtonRadioItem
                 size="2"
                 key={key}

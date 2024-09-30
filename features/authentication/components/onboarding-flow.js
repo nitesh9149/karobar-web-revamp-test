@@ -7,10 +7,7 @@ import { LoginByPhoneNumberForm } from "@/features/authentication/components/log
 import { BodyLg, Heading2xl } from "@/components/ui/typography";
 import { cn } from "@/utils";
 import Image from "next/image";
-import {
-  LoginViaApple,
-  LoginViaGoogle,
-} from "@/features/authentication/components/social-sign-in";
+import { LoginViaGoogle } from "@/features/authentication/components/social-sign-in";
 import { LoginViaQrCode } from "@/features/authentication/components/login-via-qr-code";
 import { OtpVerification } from "@/features/authentication/components/otp-verification";
 import { LoginSlider } from "./login-slider";
@@ -53,7 +50,7 @@ function OnboardingFlow() {
                     />
                   </DarkModeImage>
                 </div>
-                <LanguageSelect />
+                {/* <LanguageSelect /> */}
               </div>
             </div>
 
@@ -84,9 +81,6 @@ function OnboardingFlow() {
                   <li>
                     <LoginViaGoogle />
                   </li>
-                  {/* <li>
-                    <LoginViaApple />
-                  </li> */}
                   <li>
                     <LoginViaQrCode />
                   </li>
