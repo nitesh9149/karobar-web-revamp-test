@@ -10,11 +10,10 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFInfoSection,
-  ReportPDFLabelValueDisplay,
   ReportPDFSeparator,
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
@@ -77,10 +76,14 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                   {quantityFormatter(report?.quantity ?? 0)}{" "}
                   {report?.unit_title || ""}
                 </PDFTableCell>
-                <PDFTableCell>
-                  {quantityFormatter(report?.net_quantity ?? 0)}{" "}
-                  {report?.primary_unit_title}
-                </PDFTableCell>
+                {pdfProps?.itemType === "service" ? (
+                  <PDFTableCell>{PDF_FALLBACK_TEXT}</PDFTableCell>
+                ) : (
+                  <PDFTableCell>
+                    {quantityFormatter(report?.net_quantity ?? 0)}{" "}
+                    {report?.primary_unit_title}
+                  </PDFTableCell>
+                )}
               </PDFTableRow>
             ))}
           </PDFTable>
