@@ -85,6 +85,7 @@ const StockDetailReportSection = () => {
     page_size: 10,
     type: type === "all" ? null : type,
     itemId: item?.idx || null,
+    ordering: "date",
     start_date: selectedDate?.from
       ? format(new Date(selectedDate.from), "yyyy-MM-dd")
       : null,
