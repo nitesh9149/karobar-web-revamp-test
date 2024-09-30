@@ -41,7 +41,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 
-const STOCK_QUANTITY_COLUMN_MAP = [
+const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction Type",
@@ -67,9 +67,10 @@ const STOCK_QUANTITY_COLUMN_MAP = [
       } ${Number(value?.quantity ?? 0)} ${value?.unit_title || ""}`,
   },
   {
-    column: "CLosing Quantity",
-    accessor: (value) => value?.net_quantity ?? 0,
-    type: "quantity",
+    column: "Closing Quantity",
+    accessor: (value) =>
+      itemType != "service" ? value?.net_quantity ?? 0 : null,
+    type: itemType != "service" && "quantity",
   },
   { column: "Unit", accessor: (value) => value?.primary_unit_title },
 ];
@@ -134,11 +135,12 @@ const StockDetailReportSection = () => {
             disabled={isLoading || stockCount < 1}
             pdfProps={{
               itemName: item?.name,
+              itemType: item?.item_type,
               totalEntries: stockCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
             }}
-            columnMap={STOCK_QUANTITY_COLUMN_MAP}
+            columnMap={STOCK_QUANTITY_COLUMN_MAP(item?.item_type)}
             fetchFn={getInventoryTransactionList}
             querykeyFn={inventoryKeys.infiniteTransactionList}
             pdfComponent={ItemDetailPdf}
@@ -165,7 +167,7 @@ const StockDetailReportSection = () => {
               onSelect={setSelectedDate}
             />
           </div>
-          {item?.idx && (
+          {item?.idx && item?.item_type === "product" && (
             <ReportCardWrapper count={stockCount}>
               <ReportCard
                 type="stock"
@@ -208,6 +210,7 @@ const StockDetailReportSection = () => {
                       transaction={{
                         ...transaction,
                         idx: transaction?.transaction,
+                        itemType: item?.item_type,
                       }}
                     />
                   ))
@@ -259,10 +262,14 @@ const TransactionRow = ({ transaction }) => {
         {quantityFormatter(transaction?.quantity ?? 0)}{" "}
         {transaction?.unit_title || ""}
       </TableCell>
-      <TableCell>
-        {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
-        {transaction?.primary_unit_title}
-      </TableCell>
+      {transaction?.itemType === "service" ? (
+        <TableCell>{TABLE_FALLBACK_TEXT}</TableCell>
+      ) : (
+        <TableCell>
+          {quantityFormatter(transaction?.net_quantity ?? 0)}{" "}
+          {transaction?.primary_unit_title}
+        </TableCell>
+      )}
     </TransactionRowWrapper>
   );
 };
