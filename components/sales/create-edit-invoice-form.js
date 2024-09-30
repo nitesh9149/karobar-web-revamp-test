@@ -207,7 +207,7 @@ function CreateEditInvoiceForm({
   const updatedPartyDetails = transactionDetail?.party_details;
 
   const defaultValues = {
-    party: defaultParty,
+    party: isQuotation && !editMode ? "" : defaultParty,
     invoiceNumber:
       editMode && !isConvertToSale
         ? extractSerialNumber(transactionDetail?.number, type, false)

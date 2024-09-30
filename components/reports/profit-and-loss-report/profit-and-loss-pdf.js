@@ -46,7 +46,15 @@ export const ProfitAndLossPdf = ({ reports }) => {
                       : "400"
                   }
                 >
-                  {profitLoss.column}{" "}
+                  {profitLoss.column === "Gross Profit"
+                    ? reports?.[profitLoss?.accessor] < 0
+                      ? "Gross Loss"
+                      : "Gross Profit"
+                    : profitLoss.column === "Net Loss"
+                    ? reports?.[profitLoss?.accessor] < 0
+                      ? "Net Loss"
+                      : "Net Profit"
+                    : profitLoss.column}{" "}
                   {profitLoss?.symbol ? `(${profitLoss.symbol})` : null}
                 </PDFTableCell>
                 <PDFTableCell
