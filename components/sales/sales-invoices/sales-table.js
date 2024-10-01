@@ -446,6 +446,17 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
+
+                    {invoiceDetails?.party_details.pan_number && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[90px]">
+                          PAN No.
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {invoiceDetails?.party_details.pan_number}
+                        </BodyMd>
+                      </li>
+                    )}
                     {Math.abs(invoiceDetails?.party_details.balance) > 0 && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
