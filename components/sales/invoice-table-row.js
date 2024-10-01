@@ -270,18 +270,22 @@ const InvoiceTableRow = ({
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
+                  const SaleOrPurchasePriceForUnit = isPurchase
+                    ? invoiceItems[index]?.name?.purchase_price
+                    : invoiceItems[index]?.name?.sales_price;
+
                   const wholesalePriceOrSalePrice =
                     Number(quantity) >= wholeSale.wholesaleQuantity &&
                     wholeSale.wholesaleQuantity
                       ? wholeSale.wholesalePrice
-                      : SaleOrPurchasePrice;
+                      : SaleOrPurchasePriceForUnit;
                   const salesPrice =
                     secondaryUnitSalesPrice && conversionRate && !isPurchase
                       ? secondaryUnitSalesPrice
                       : conversionRate
                       ? Number(
                           (
-                            Number(SaleOrPurchasePrice) / conversionRate
+                            Number(SaleOrPurchasePriceForUnit) / conversionRate
                           ).toFixed(2)
                         )
                       : Number(
@@ -551,6 +555,7 @@ const InvoiceTableRow = ({
             });
           }
           setUnits(units);
+          onUnitChange(0);
         }}
       />
     </>
