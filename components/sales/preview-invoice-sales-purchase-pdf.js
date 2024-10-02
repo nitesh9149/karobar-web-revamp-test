@@ -104,7 +104,7 @@ const InvoiceDetailsection = ({
               value={invoiceDetails?.party_details?.address}
             />
             <InfoText
-              label="Pan No:"
+              label="PAN No:"
               value={invoiceDetails?.party_details?.pan_number}
             />
             {invoiceSettings?.showPartyBalanceOnInvoice &&
@@ -195,7 +195,7 @@ const InvoiceDetailsection = ({
             value={invoiceDetails?.party_details?.address}
           />
           <InfoTextCompact
-            label="Pan"
+            label="PAN No"
             value={invoiceDetails?.party_details?.pan_number}
           />
           {invoiceSettings?.showPartyBalanceOnInvoice &&
