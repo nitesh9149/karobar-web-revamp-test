@@ -30,7 +30,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`VAT ${VAT_REPORT_TYPE_TITLE[pdfProps?.type]} Report`}
+            title={`Tax ${VAT_REPORT_TYPE_TITLE[pdfProps?.type]} Report`}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
@@ -39,7 +39,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
               value={currencyPositionFormatter(pdfProps?.taxableAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="VAT Amount"
+              label="Tax Amount"
               value={currencyPositionFormatter(pdfProps?.vatAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
@@ -57,7 +57,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Invoice No.</PDFTableHead>
               <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
               <PDFTableHead>Taxable Amount</PDFTableHead>
-              <PDFTableHead>VAT Amount</PDFTableHead>
+              <PDFTableHead>Tax Amount</PDFTableHead>
               <PDFTableHead>Total Amount</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
