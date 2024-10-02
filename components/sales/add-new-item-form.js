@@ -58,6 +58,12 @@ const AddnewItemForm = ({
 
   const { toast } = useToast();
 
+  const { inventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+    }))
+  );
+
   const { data: categories } = useAllInventoryCategories();
 
   const defaultCategory = categories?.find((category) => {
@@ -72,9 +78,9 @@ const AddnewItemForm = ({
       name: initialvalues?.name || "",
       category: "",
       itemType: itemTypes[0].value,
-      primaryUnit: "",
-      secondaryUnit: "",
-      conversionRate: "",
+      primaryUnit: inventorySettings?.defaultUnit?.primaryUnit || "",
+      secondaryUnit: inventorySettings?.defaultUnit?.secondaryUnit || "",
+      conversionRate: inventorySettings?.defaultUnit?.conversionRate || "",
       salesPrice: {
         price: "",
       },
@@ -95,17 +101,19 @@ const AddnewItemForm = ({
     "primaryUnit",
     "secondaryUnit",
   ]);
-  const { inventorySettings } = useBusinessStore(
-    useShallow((state) => ({
-      inventorySettings: state.settings.inventorySettings,
-    }))
-  );
+
   const { data: units } = useAllInventoryUnits();
   const primaryShort =
     units?.find((unit) => unit?.idx === watchPrimaryUnit)?.short || "";
   const secondaryShort =
     units?.find((unit) => unit?.idx === watchSecondaryUnit)?.short || "";
   const watchItemType = form.watch("itemType");
+
+  useEffect(() => {
+    if (watchSecondaryUnit) {
+      setShowSecondaryUnit(true);
+    }
+  }, [watchSecondaryUnit]);
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     onSuccess: (data) => {
@@ -390,7 +398,12 @@ const AddnewItemForm = ({
                         <FormControl>
                           <UnitsComboBox
                             value={field.value}
-                            onChange={(value) => field.onChange(value)}
+                            onChange={(value) => {
+                              if (!value) {
+                                form.setValue("conversionRate", "");
+                              }
+                              field.onChange(value);
+                            }}
                             units={units}
                             disabledUnit={watchPrimaryUnit}
                             placeholder={
