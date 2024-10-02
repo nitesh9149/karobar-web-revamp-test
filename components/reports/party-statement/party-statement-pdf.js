@@ -76,10 +76,10 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead flexBasis="12%">Partiular</PDFTableHead>
+              <PDFTableHead flexBasis="12%">Transaction</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
-              <PDFTableHead>Debit</PDFTableHead>
-              <PDFTableHead>Credit</PDFTableHead>
+              <PDFTableHead>Rec/Paid</PDFTableHead>
+              <PDFTableHead>Due</PDFTableHead>
               <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
@@ -102,8 +102,10 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.debit
-                    ? currencyPositionFormatter(report.debit)
+                  {report?.debit || report?.credit
+                    ? currencyPositionFormatter(
+                        report.debit || report.credit || 0
+                      )
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
