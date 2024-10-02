@@ -67,7 +67,7 @@ function StandardCalendar({
         day_range_end:
           "day-range-end !text-primary-on-bg-fill !bg-fill-primary",
         day_selected:
-          "!bg-fill-primary text-primary-on-bg-fill hover:bg-fill-primary-hover  focus:bg-fill-primary focus:text-primary-on-bg-fill",
+          "bg-fill-primary text-primary-on-bg-fill hover:bg-fill-primary-hover  focus:bg-fill-primary focus:text-primary-on-bg-fill",
         day_today: "bg-surface-primary text-default",
         day_outside:
           "day-outside text-disabled aria-selected:bg-surface-primary aria-selected:text-default",
@@ -324,10 +324,8 @@ function NepaliCalendar({
                       : null,
                     isSelected(date) &&
                       "bg-fill-primary text-primary-on-bg-fill",
-                    rangePosition === "rangeStart" &&
-                      "text-default rounded-r-none",
-                    rangePosition === "rangeEnd" &&
-                      "text-default rounded-l-none",
+                    rangePosition === "rangeStart" && "rounded-r-none",
+                    rangePosition === "rangeEnd" && "rounded-l-none",
                     rangePosition === "rangeMiddle" &&
                       "bg-surface-primary text-default rounded-none"
                   )}
