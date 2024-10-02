@@ -9,6 +9,7 @@ import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
 import { NextSeo } from "next-seo";
@@ -48,6 +49,8 @@ export default function PurchaseListPage() {
     !selectedDate.from &&
     !selectedDate.to;
 
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
   return (
     <>
       <NextSeo title="Purchase Bills" />
@@ -85,7 +88,7 @@ export default function PurchaseListPage() {
           title="Create Your First Purchase Bill"
           description="Click on the create purchase bill button and start managing your purchases."
           linkTitle="Create Purchase Bill"
-          link="/purchase/create"
+          link={isPermissionCreatePurchase ? "/purchase/create" : ""}
         />
       )}
     </>

@@ -65,6 +65,7 @@ import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form"
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transactions-report/all-transactions-report-section";
 import { usePaymentAccounts } from "../queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -380,6 +381,16 @@ function TransactionRow({ transaction }) {
     "transfer-balance",
   ];
 
+  const viewPermissionKey =
+    transaction?.type === "sale" ||
+    transaction?.type === "sale-return" ||
+    transaction?.type === "estimate"
+      ? "view_sale"
+      : "view_purchase";
+
+  const isPermissionViewSaleOrPurchase =
+    useStaffPermissionCheck(viewPermissionKey);
+
   return (
     <Fragment>
       <TableRow
@@ -546,28 +557,29 @@ function TransactionRow({ transaction }) {
         </Dialog>
       )}
 
-      {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContentBordered
-            hidden={deleteConfirmationDialogOpen}
-            className="max-w-[1100px] bg-background"
-            title={
-              INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
-            }
-            headerClassName="bg-secondary"
-          >
-            <SalesDialogContent
-              idx={transaction.idx}
-              type={transaction.type}
-              openDeleteModal={deleteConfirmationDialogOpen}
-              setOpenDeleteModal={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => {
-                setOpen(false);
-              }}
-            />
-          </DialogContentBordered>
-        </Dialog>
-      )}
+      {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) &&
+        isPermissionViewSaleOrPurchase && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContentBordered
+              hidden={deleteConfirmationDialogOpen}
+              className="max-w-[1100px] bg-background"
+              title={
+                INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+              }
+              headerClassName="bg-secondary"
+            >
+              <SalesDialogContent
+                idx={transaction.idx}
+                type={transaction.type}
+                openDeleteModal={deleteConfirmationDialogOpen}
+                setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+                afterSuccess={() => {
+                  setOpen(false);
+                }}
+              />
+            </DialogContentBordered>
+          </Dialog>
+        )}
     </Fragment>
   );
 }

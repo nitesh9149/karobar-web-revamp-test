@@ -25,6 +25,7 @@ import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function AddTransactionDropdownMenu({
   party = false,
@@ -66,6 +67,10 @@ export function AddTransactionDropdownMenu({
     },
   };
 
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
@@ -78,7 +83,7 @@ export function AddTransactionDropdownMenu({
           expenseDialogOpen
         }
       >
-        {isPersonalFinance || hideSales ? null : (
+        {isPersonalFinance || hideSales || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
             party={party}
             href="/sales-invoices/create"
@@ -114,7 +119,9 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {isPersonalFinance || hidePurchase ? null : (
+        {isPersonalFinance ||
+        hidePurchase ||
+        !isPermissionCreatePurchase ? null : (
           <DropdownMenuItemLink
             party={party}
             href="/purchase/create"
@@ -168,7 +175,7 @@ export function AddTransactionDropdownMenu({
           closeDropdownMenu={closeDropdownMenu}
         />
 
-        {isPersonalFinance ? null : (
+        {isPersonalFinance || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
             party={party}
             icon={
@@ -204,7 +211,7 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {isPersonalFinance ? null : (
+        {isPersonalFinance || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
             party={party}
             icon={
@@ -233,7 +240,7 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {isPersonalFinance ? null : (
+        {isPersonalFinance || !isPermissionCreatePurchase ? null : (
           <DropdownMenuItemLink
             party={party}
             icon={

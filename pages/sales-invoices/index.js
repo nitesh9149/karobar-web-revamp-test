@@ -13,6 +13,7 @@ import React, { useState } from "react";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { NextSeo } from "next-seo";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export default function SalesListPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -43,6 +44,8 @@ export default function SalesListPage() {
     status === statusOptions[0].value &&
     !selectedDate.from &&
     !selectedDate.to;
+
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   return (
     <>
       <NextSeo title="Sales Invoices" />
@@ -80,7 +83,7 @@ export default function SalesListPage() {
           title="Create Your First Sales Invoice"
           description="Click on the create sales invoice button and start managing your sales invoices."
           linkTitle="Create Sales Invoice"
-          link="/sales-invoices/create"
+          link={isPermissionCreateSale ? "/sales-invoices/create" : ""}
         />
       )}
     </>

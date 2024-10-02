@@ -39,6 +39,7 @@ import {
   useDeleteSales,
 } from "@/query-mutations/sales";
 import { INVOICE_TYPE_LINK } from "./create-edit-invoice-form";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const InvoicePdfActions = ({
   type = "sale",
@@ -54,23 +55,42 @@ const InvoicePdfActions = ({
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
   const router = useRouter();
+
+  const editPermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "edit_sale"
+      : "edit_purchase";
+
+  const deletePermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "delete_sale"
+      : "delete_purchase";
+
+  const isPermissionEditSaleOrPurchase =
+    useStaffPermissionCheck(editPermissionKey);
+
+  const isPermissionDeleteSaleOrPurchase =
+    useStaffPermissionCheck(deletePermissionKey);
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <IconButton
-                disabled={disabled}
-                label="invoice actions"
-                intent={isPdfActions ? "neutralOutline" : "ghost"}
-              >
-                <VerticalDotsIcon />
-              </IconButton>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent title="More Actions" />
-        </Tooltip>
+        {(isPermissionEditSaleOrPurchase ||
+          isPermissionDeleteSaleOrPurchase) && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <IconButton
+                  disabled={disabled}
+                  label="invoice actions"
+                  intent={isPdfActions ? "neutralOutline" : "ghost"}
+                >
+                  <VerticalDotsIcon />
+                </IconButton>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent title="More Actions" />
+          </Tooltip>
+        )}
         <DropdownMenuContent align="end" hidden={dialogOpen}>
           {isPdfActions && (
             <>
@@ -98,46 +118,52 @@ const InvoicePdfActions = ({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuLabel>Actions</DropdownMenuLabel> */}
-              <DropdownMenuItem
-                onSelect={() =>
-                  router.push(
-                    `${INVOICE_TYPE_LINK[type]}/${invoiceDetails?.idx}`
-                  )
-                }
-              >
-                <DropdownMenuIcon>
-                  <EditIcon />
-                </DropdownMenuIcon>
-                Edit Invoice
-              </DropdownMenuItem>
-              <AlertDialog
-                open={showDeleteDialog}
-                onOpenChange={() => {
-                  setShowDeleteDialog(!showDeleteDialog);
-                  handleDialogItemOpenChange(!showDeleteDialog);
-                }}
-              >
-                <DeleteInvoiceAlertDialog
-                  type={type}
-                  isPdfActions={isPdfActions}
-                  idx={invoiceDetails?.idx}
-                  afterSuccess={() => {
-                    setShowDeleteDialog(false);
+
+              {isPermissionEditSaleOrPurchase && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    router.push(
+                      `${INVOICE_TYPE_LINK[type]}/${invoiceDetails?.idx}`
+                    )
+                  }
+                >
+                  <DropdownMenuIcon>
+                    <EditIcon />
+                  </DropdownMenuIcon>
+                  Edit Invoice
+                </DropdownMenuItem>
+              )}
+
+              {isPermissionDeleteSaleOrPurchase && (
+                <AlertDialog
+                  open={showDeleteDialog}
+                  onOpenChange={() => {
+                    setShowDeleteDialog(!showDeleteDialog);
+                    handleDialogItemOpenChange(!showDeleteDialog);
                   }}
                 >
-                  <DropdownMenuItem
-                    intent="error"
-                    onSelect={(e) => {
-                      e.preventDefault();
+                  <DeleteInvoiceAlertDialog
+                    type={type}
+                    isPdfActions={isPdfActions}
+                    idx={invoiceDetails?.idx}
+                    afterSuccess={() => {
+                      setShowDeleteDialog(false);
                     }}
                   >
-                    <DropdownMenuIcon>
-                      <TrashIcon />
-                    </DropdownMenuIcon>
-                    Delete Invoice
-                  </DropdownMenuItem>
-                </DeleteInvoiceAlertDialog>
-              </AlertDialog>
+                    <DropdownMenuItem
+                      intent="error"
+                      onSelect={(e) => {
+                        e.preventDefault();
+                      }}
+                    >
+                      <DropdownMenuIcon>
+                        <TrashIcon />
+                      </DropdownMenuIcon>
+                      Delete Invoice
+                    </DropdownMenuItem>
+                  </DeleteInvoiceAlertDialog>
+                </AlertDialog>
+              )}
             </>
           )}
         </DropdownMenuContent>

@@ -93,6 +93,7 @@ import { BALANCE_CLASSNAME_MAPPINGS } from "@/features/parties/constants";
 import { getPartyStatus } from "@/features/parties/utils";
 import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
 import { useRouter } from "next/router";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function SalesTable({
   type,
@@ -188,6 +189,17 @@ const SalesTableRow = ({ sale, isQuotation }) => {
   } = sale;
 
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const viewPermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "view_sale"
+      : "view_purchase";
+
+  const isPermissionViewSaleOrPurchase =
+    useStaffPermissionCheck(viewPermissionKey);
+
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
   return (
     <>
       <TableRow
@@ -245,7 +257,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="gap-x-6 flex items-center justify-end w-fit">
-            {isQuotation && (
+            {isQuotation && isPermissionCreateSale && (
               <ButtonLink
                 iconStart={AutoRenewIcon}
                 intent="ghost"
@@ -256,18 +268,20 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                 Convert To Sale
               </ButtonLink>
             )}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton
-                  href={`/sales-invoices/preview-invoice/?invoiceId=${idx}`}
-                  label="More Actions"
-                  intent="ghost"
-                >
-                  <PdfIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title={"Preview " + INVOICE_TYPE_TITLE[type]} />
-            </Tooltip>
+            {isPermissionViewSaleOrPurchase && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    href={`/sales-invoices/preview-invoice/?invoiceId=${idx}`}
+                    label="More Actions"
+                    intent="ghost"
+                  >
+                    <PdfIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title={"Preview " + INVOICE_TYPE_TITLE[type]} />
+              </Tooltip>
+            )}
             <SalesTableActions idx={idx} type={type}>
               <IconButton
                 label="More Actions"
@@ -280,25 +294,27 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           </div>
         </TableCell>
       </TableRow>
-      <Dialog open={showSalesDialog} onOpenChange={setShowSalesDialog}>
-        <DialogContentBordered
-          hidden={openDeleteModal || hideSalesModal}
-          className="max-w-[1100px] bg-background"
-          title={INVOICE_TYPE_TITLE[type] + " #" + number}
-          headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
-          onOpenAutoFocus={(event) => event.preventDefault}
-        >
-          <SalesDialogContent
-            idx={idx}
-            type={type}
-            openDeleteModal={openDeleteModal}
-            setOpenDeleteModal={setOpenDeleteModal}
-            afterSuccess={() => {
-              setHideSalesModal(true);
-            }}
-          />
-        </DialogContentBordered>
-      </Dialog>
+      {isPermissionViewSaleOrPurchase && (
+        <Dialog open={showSalesDialog} onOpenChange={setShowSalesDialog}>
+          <DialogContentBordered
+            hidden={openDeleteModal || hideSalesModal}
+            className="max-w-[1100px] bg-background"
+            title={INVOICE_TYPE_TITLE[type] + " #" + number}
+            headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
+            onOpenAutoFocus={(event) => event.preventDefault}
+          >
+            <SalesDialogContent
+              idx={idx}
+              type={type}
+              openDeleteModal={openDeleteModal}
+              setOpenDeleteModal={setOpenDeleteModal}
+              afterSuccess={() => {
+                setHideSalesModal(true);
+              }}
+            />
+          </DialogContentBordered>
+        </Dialog>
+      )}
     </>
   );
 };
@@ -329,6 +345,22 @@ const SalesDialogContent = ({
   );
 
   const isQuotation = type === "estimate";
+
+  const editPermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "edit_sale"
+      : "edit_purchase";
+
+  const deletePermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "delete_sale"
+      : "delete_purchase";
+
+  const isPermissionEditSaleOrPurchase =
+    useStaffPermissionCheck(editPermissionKey);
+
+  const isPermissionDeleteSaleOrPurchase =
+    useStaffPermissionCheck(deletePermissionKey);
 
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
@@ -714,34 +746,39 @@ const SalesDialogContent = ({
               </ButtonLink>
             )}
             <div className="flex gap-2">
-              <AlertDialogDeleteInvoice
-                openDeleteModal={openDeleteModal}
-                setOpenDeleteModal={setOpenDeleteModal}
-                afterSuccess={() => {
-                  afterSuccess();
-                }}
-                type={type}
-                idx={idx}
-              />
+              {isPermissionDeleteSaleOrPurchase && (
+                <AlertDialogDeleteInvoice
+                  openDeleteModal={openDeleteModal}
+                  setOpenDeleteModal={setOpenDeleteModal}
+                  afterSuccess={() => {
+                    afterSuccess();
+                  }}
+                  type={type}
+                  idx={idx}
+                />
+              )}
 
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <IconButton
-                    onClick={() => {
-                      const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
-                      const routeParty = partyId ? `?partyId=${partyId}` : "";
-                      router.push(routeLink + routeParty);
-                    }}
-                    autoFocus
-                    label="Edit Invoice"
-                    intent="neutralOutline"
-                    className="bg-transparent"
-                  >
-                    <EditIcon />
-                  </IconButton>
-                </TooltipTrigger>
-                <TooltipContent title="Edit Invoice" />
-              </Tooltip>
+              {isPermissionEditSaleOrPurchase && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <IconButton
+                      onClick={() => {
+                        const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
+                        const routeParty = partyId ? `?partyId=${partyId}` : "";
+                        router.push(routeLink + routeParty);
+                      }}
+                      autoFocus
+                      label="Edit Invoice"
+                      intent="neutralOutline"
+                      className="bg-transparent"
+                    >
+                      <EditIcon />
+                    </IconButton>
+                  </TooltipTrigger>
+                  <TooltipContent title="Edit Invoice" />
+                </Tooltip>
+              )}
+
               <BlobProvider
                 document={
                   <BridgeContextProvider value={contextValues}>

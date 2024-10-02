@@ -77,6 +77,7 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function CreateEditInvoiceForm({
   type,
@@ -1762,15 +1763,25 @@ const AlertDialogDeleteInvoice = ({ type, idx }) => {
         deletePurchaseMutation.mutate(idx);
     }
   }
+  const deletePermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "delete_sale"
+      : "delete_purchase";
+  const isPermissionDeleteSaleOrPurchase =
+    useStaffPermissionCheck(deletePermissionKey);
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <ButtonWithLoader
-          intent="dangerOutline"
-          className="border-error-solid hover:bg-fill-error hover:text-white"
-        >
-          Delete
-        </ButtonWithLoader>
+        {isPermissionDeleteSaleOrPurchase ? (
+          <ButtonWithLoader
+            intent="dangerOutline"
+            className="border-error-solid hover:bg-fill-error hover:text-white"
+          >
+            Delete
+          </ButtonWithLoader>
+        ) : (
+          <div></div>
+        )}
       </AlertDialogTrigger>
       <AlertDialogContentBasic
         title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}

@@ -9,6 +9,7 @@ import { SalesReturnPageAction } from "@/components/sales/sales-return/sales-ret
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
 import { NextSeo } from "next-seo";
@@ -47,6 +48,8 @@ export default function SalesReturnPage() {
     !selectedDate.from &&
     !selectedDate.to;
 
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
   return (
     <>
       <NextSeo title="Sales Return" />
@@ -84,7 +87,7 @@ export default function SalesReturnPage() {
           title="Create Your First Sales Return"
           description="Click on the create sales return button and start managing your sales returns."
           linkTitle="Create Sales Return"
-          link="/sales-return/create"
+          link={isPermissionCreateSale ? "/sales-return/create" : ""}
         />
       )}
     </>

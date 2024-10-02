@@ -26,11 +26,13 @@ function EmptyTransactionState({ title, description, linkTitle, link }) {
           <EmptyTitle className="font-semibold">{title}</EmptyTitle>
           <EmptyDescription>{description}</EmptyDescription>
         </EmptyHeader>
-        <EmptyFooter>
-          <ButtonLink iconStart={PlusIcon} href={link}>
-            {linkTitle}
-          </ButtonLink>
-        </EmptyFooter>
+        {link && (
+          <EmptyFooter>
+            <ButtonLink iconStart={PlusIcon} href={link}>
+              {linkTitle}
+            </ButtonLink>
+          </EmptyFooter>
+        )}
       </Empty>
     </section>
   );

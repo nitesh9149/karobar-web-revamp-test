@@ -11,6 +11,7 @@ import {
 import { SalesDialogContent } from "./sales/sales-invoices/sales-table";
 import { INVOICE_TYPE_TITLE } from "./sales/create-edit-invoice-form";
 import { TableRow } from "./ui/table";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const cursorPointerTypes = [
   "payment-in",
@@ -31,6 +32,16 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+
+  const viewPermissionKey =
+    transaction?.type === "sale" ||
+    transaction?.type === "sale-return" ||
+    transaction?.type === "estimate"
+      ? "view_sale"
+      : "view_purchase";
+
+  const isPermissionViewSaleOrPurchase =
+    useStaffPermissionCheck(viewPermissionKey);
   return (
     <>
       <TableRow
@@ -107,27 +118,29 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
           />
         </IncomeExpenseDialogContent>
       </Dialog>
-      <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
-        <DialogContentBordered
-          hidden={deleteConfirmationDialogOpen || hideSalesModal}
-          className="max-w-[1100px] bg-background"
-          title={
-            INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
-          }
-          headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
-          onOpenAutoFocus={(event) => event.preventDefault}
-        >
-          <SalesDialogContent
-            idx={transaction.idx}
-            type={transaction.type}
-            openDeleteModal={deleteConfirmationDialogOpen}
-            setOpenDeleteModal={setDeleteConfirmationDialogOpen}
-            afterSuccess={() => {
-              hideSalesModal(true);
-            }}
-          />
-        </DialogContentBordered>
-      </Dialog>
+      {isPermissionViewSaleOrPurchase && (
+        <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
+          <DialogContentBordered
+            hidden={deleteConfirmationDialogOpen || hideSalesModal}
+            className="max-w-[1100px] bg-background"
+            title={
+              INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
+            }
+            headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
+            onOpenAutoFocus={(event) => event.preventDefault}
+          >
+            <SalesDialogContent
+              idx={transaction.idx}
+              type={transaction.type}
+              openDeleteModal={deleteConfirmationDialogOpen}
+              setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => {
+                hideSalesModal(true);
+              }}
+            />
+          </DialogContentBordered>
+        </Dialog>
+      )}
     </>
   );
 };

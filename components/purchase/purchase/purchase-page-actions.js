@@ -8,8 +8,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function PurchasePageAction() {
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
   return (
     <>
       <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
@@ -24,14 +26,16 @@ function PurchasePageAction() {
           </TooltipTrigger>
           <TooltipContent title="Transaction Settings" />
         </Tooltip>
-        <ButtonLink
-          href="/purchase/create"
-          className="w-full"
-          size="2"
-          iconStart={PlusIcon}
-        >
-          Create Purchase Bill
-        </ButtonLink>
+        {isPermissionCreatePurchase && (
+          <ButtonLink
+            href="/purchase/create"
+            className="w-full"
+            size="2"
+            iconStart={PlusIcon}
+          >
+            Create Purchase Bill
+          </ButtonLink>
+        )}
       </PageActions>
     </>
   );
