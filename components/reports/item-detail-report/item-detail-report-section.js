@@ -168,20 +168,6 @@ const StockDetailReportSection = () => {
               onSelect={setSelectedDate}
             />
           </div>
-          {item?.idx && item?.item_type === "product" && (
-            <ReportCardWrapper count={stockCount}>
-              <ReportCard
-                type="stock"
-                primaryUnit={overview?.primary_unit_title}
-                amount={overview?.quantity ?? 0}
-                description="Current Stock Quantity"
-              />
-              <ReportCard
-                amount={overview?.stock_value ?? 0}
-                description="Stock Value"
-              />
-            </ReportCardWrapper>
-          )}
           {!item?.idx ? (
             <NotFoundSection title="Select Item to View Report" type="items" />
           ) : !isLoading && stockCount < 1 ? (
