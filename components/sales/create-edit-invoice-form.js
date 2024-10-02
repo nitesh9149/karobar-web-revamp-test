@@ -406,9 +406,7 @@ function CreateEditInvoiceForm({
       setValue("roundOff", 0);
       setValue("totalAmount", "");
     }
-    if (prevSerialNumber) {
-      setValue("invoiceNumber", prevSerialNumber);
-    }
+
     if (updatedPartyDetails?.idx) {
       setValue("party", updatedPartyDetails);
     }
@@ -416,9 +414,14 @@ function CreateEditInvoiceForm({
     showAdditionalDetails,
     invoiceItems.length,
     setValue,
-    prevSerialNumber,
     updatedPartyDetails,
   ]);
+
+  useEffect(() => {
+    if (prevSerialNumber) {
+      setValue("invoiceNumber", prevSerialNumber);
+    }
+  }, [prevSerialNumber, setValue]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,

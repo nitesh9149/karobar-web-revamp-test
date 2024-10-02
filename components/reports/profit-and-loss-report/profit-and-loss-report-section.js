@@ -70,7 +70,7 @@ export const PROFIT_LOSS_DATA_MAP = [
   {
     accessor: "purchase_return",
     column: "Purchase Return",
-    symbol: "+",
+    symbol: "-",
     level: 2,
   },
   { accessor: "purchase_tax", column: "Tax Receivable", symbol: "-", level: 2 },

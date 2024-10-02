@@ -36,12 +36,12 @@ const DISCOUNT_REPORT_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
   {
     column: "Total Sales Amount",
-    accessor: (value) => value?.sales_amount,
+    accessor: (value) => value?.sale_discount,
     type: "amount",
   },
   {
     column: "Total Purchase Amount",
-    accessor: (value) => value?.purchase_amount,
+    accessor: (value) => value?.purchase_discount,
     type: "amount",
   },
 ];

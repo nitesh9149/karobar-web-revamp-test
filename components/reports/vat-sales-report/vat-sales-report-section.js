@@ -49,8 +49,8 @@ const VAT_REPORT_COLUMN_MAP = (type) => [
     type: "amount",
   },
   {
-    column: "VAT Amount",
-    accessor: (value) => value?.vat_amount,
+    column: "Tax Amount",
+    accessor: (value) => value?.tax_amount,
     type: "amount",
   },
   {
@@ -66,7 +66,6 @@ export const VAT_REPORT_TYPE_TITLE = {
 };
 
 const VATSalesReportSection = ({ type = "sale" }) => {
-  const router = useRouter();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -109,7 +108,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
-          title={`VAT ${VAT_REPORT_TYPE_TITLE[type]} Report`}
+          title={`Tax ${VAT_REPORT_TYPE_TITLE[type]} Report`}
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -148,12 +147,12 @@ const VATSalesReportSection = ({ type = "sale" }) => {
           />
           <ReportCard
             amount={overview?.vat_amount ?? 0}
-            description="VAT Amount"
+            description="Tax Amount"
           />
         </ReportCardWrapper>
         {!isLoading && salesCount < 1 ? (
           <NotFoundSection
-            title={`No VAT ${VAT_REPORT_TYPE_TITLE[type]} Data Found!`}
+            title={`No Tax ${VAT_REPORT_TYPE_TITLE[type]} Data Found!`}
           />
         ) : (
           <Table
@@ -166,7 +165,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                 <TableHead>Invoice No.</TableHead>
                 <TableHead>Party Name</TableHead>
                 <TableHead>Taxable Amount</TableHead>
-                <TableHead>VAT Amount</TableHead>
+                <TableHead>Tax Amount</TableHead>
                 <TableHead>Total Amount</TableHead>
               </TableRow>
             </TableHeader>
