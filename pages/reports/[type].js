@@ -94,11 +94,11 @@ const ReportTypePage = () => {
     case "discount":
       Comp = DiscountReportSection;
       break;
-    case "vat-sales":
+    case "tax-sales":
       Comp = VATSalesReportSection;
       type = "sale";
       break;
-    case "vat-purchase":
+    case "tax-purchase":
       Comp = VATSalesReportSection;
       type = "purchase";
       break;

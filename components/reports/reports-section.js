@@ -297,15 +297,15 @@ const getReportCards = (isPersonalFinance) => [
           "Check the total discounted amount made by each parties in purchase & sales.",
       },
       !isPersonalFinance && {
-        label: "VAT Sales",
+        label: "Tax Sales",
         value: "vatSales",
-        href: "vat-sales",
+        href: "tax-sales",
         description: "Check report of all Tax applicable sales.",
       },
       !isPersonalFinance && {
-        label: "VAT Purchase",
+        label: "Tax Purchase",
         value: "vatPurchase",
-        href: "vat-purchase",
+        href: "tax-purchase",
         description: "Check report of all Tax applicable purchase.",
       },
       !isPersonalFinance && {
