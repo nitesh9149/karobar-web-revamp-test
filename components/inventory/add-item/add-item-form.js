@@ -301,7 +301,7 @@ export const AddItemForm = ({
   }
 
   const showItemImageUpload =
-    (isEditMode && initialvalues?.item_image) || settings?.uploadImageItem;
+    (isEditMode && initialvalues?.item_image) || settings?.uploadItemImage;
   const showMRP =
     (isEditMode && Number(initialvalues?.market_price ?? 0)) || settings?.mrp;
   const showItemLocation =

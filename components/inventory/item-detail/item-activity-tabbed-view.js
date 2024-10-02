@@ -193,7 +193,7 @@ const TransactionRow = ({ transaction, item }) => {
     setAddStockDialogOpen(false);
     setDeleteConfirmationDialogOpen(false);
   };
-  const router = useRouter();
+
   const formattedNetQuantity = quantityFormatter(
     transaction?.net_quantity ?? 0
   );

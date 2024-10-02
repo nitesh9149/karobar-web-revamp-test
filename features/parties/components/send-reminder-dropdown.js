@@ -258,7 +258,7 @@ function ShareTransactionLinkDialog({
     }
   }
 
-  const shareableLink = `${process.env.NEXT_PUBLIC_KAROBAR_LINK_URL}/${shareCode}`;
+  const shareableLink = `${process.env.NEXT_PUBLIC_KAROBAR_LINK_URL}/code/${shareCode}`;
 
   return (
     <DialogContentBasic

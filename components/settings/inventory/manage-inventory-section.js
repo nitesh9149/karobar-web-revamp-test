@@ -91,10 +91,10 @@ export const ManageInventorySections = () => {
             <BodySm>Enable item image uploads to recognize item easily</BodySm>
           </CardBody>
           <Switch
-            defaultChecked={inventorySettings.uploadImageItem}
+            defaultChecked={inventorySettings.uploadItemImage}
             onCheckedChange={debounce((checked) => {
-              updateInventorySettings({ uploadImageItem: checked });
-              mutate({ meta: { upload_image_item: checked } });
+              updateInventorySettings({ uploadItemImage: checked });
+              mutate({ meta: { upload_item_image: checked } });
             })}
           />
         </Card>
