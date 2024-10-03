@@ -55,7 +55,7 @@ function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
     dateToDisplay = `${dateFormatter(from, {
       turnOffMapping: true,
       formatStr: fromFormatStr,
-    })}-${dateFormatter(to, {
+    })}- ${dateFormatter(to, {
       formatStr: standardFormatStr,
       turnOffMapping: true,
     })}`;
