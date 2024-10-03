@@ -71,6 +71,10 @@ export function AddTransactionDropdownMenu({
 
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense"
+  );
+
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
@@ -273,7 +277,7 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {party || hideExpense ? null : (
+        {party || hideExpense || !isPermissionCreateIncomeExpense ? null : (
           <IncomeExpenseDropdownMenuItem
             type="expense"
             open={expenseDialogOpen}
@@ -283,7 +287,10 @@ export function AddTransactionDropdownMenu({
           />
         )}
 
-        {party || hideIncome || !enableIncomeTransaction ? null : (
+        {party ||
+        hideIncome ||
+        !enableIncomeTransaction ||
+        !isPermissionCreateIncomeExpense ? null : (
           <IncomeExpenseDropdownMenuItem
             type="income"
             open={incomeDialogOpen}

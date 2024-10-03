@@ -42,6 +42,10 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
 
   const isPermissionViewSaleOrPurchase =
     useStaffPermissionCheck(viewPermissionKey);
+
+  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
+    "view_income_expense"
+  );
   return (
     <>
       <TableRow
@@ -89,35 +93,38 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
           />
         </PaymentDialogContent>
       </Dialog>
-      <Dialog
-        hidden={deleteConfirmationDialogOpen}
-        open={isIcomeExpenseOpen}
-        onOpenChange={setIncomeExpenseOpen}
-      >
-        <IncomeExpenseDialogContent
+
+      {isPermissionViewIncomeExpense && (
+        <Dialog
           hidden={deleteConfirmationDialogOpen}
-          editMode={true}
-          type={transaction.type}
+          open={isIcomeExpenseOpen}
+          onOpenChange={setIncomeExpenseOpen}
         >
-          <IncomeExpenseForm
-            editMode
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            initialDisableField
-            type={transaction?.type}
-            expenseDetail={transaction}
-            category={{
-              idx: transaction?.category,
-              name: transaction?.category_name || transaction?.category_title,
-              type: transaction?.type,
-            }}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setIncomeExpenseOpen(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog>
+          <IncomeExpenseDialogContent
+            hidden={deleteConfirmationDialogOpen}
+            editMode={true}
+            type={transaction.type}
+          >
+            <IncomeExpenseForm
+              editMode
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              initialDisableField
+              type={transaction?.type}
+              expenseDetail={transaction}
+              category={{
+                idx: transaction?.category,
+                name: transaction?.category_name || transaction?.category_title,
+                type: transaction?.type,
+              }}
+              paymentMethods={paymentMethods}
+              onSaveExpense={() => {
+                setIncomeExpenseOpen(false);
+              }}
+            />
+          </IncomeExpenseDialogContent>
+        </Dialog>
+      )}
       {isPermissionViewSaleOrPurchase && (
         <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
           <DialogContentBordered

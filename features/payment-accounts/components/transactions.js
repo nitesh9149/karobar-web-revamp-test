@@ -391,6 +391,10 @@ function TransactionRow({ transaction }) {
   const isPermissionViewSaleOrPurchase =
     useStaffPermissionCheck(viewPermissionKey);
 
+  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
+    "view_income_expense"
+  );
+
   return (
     <Fragment>
       <TableRow
@@ -525,37 +529,40 @@ function TransactionRow({ transaction }) {
         </Dialog>
       )}
 
-      {["income", "expense"].includes(transaction.type) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <IncomeExpenseDialogContent
-            hidden={showPrefixDialog || deleteConfirmationDialogOpen}
-            title={`Edit ${
-              transaction.type === "income" ? "Income" : "Expense"
-            }`}
-          >
-            <IncomeExpenseForm
-              editMode={true}
-              type={transaction.type}
-              paymentMethods={paymentAccounts}
-              expenseDetail={transaction}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              initialDisableField={true}
-              prevSerialNumber={data?.[transaction.type]}
-              category={{
-                idx: transaction.category,
-                name: transaction.category_name,
-                type: transaction.type,
-              }}
-              showPrefixDialog={showPrefixDialog}
-              togglePrefixDialog={setShowPrefixDialog}
-              onSaveExpense={() => {
-                setOpen(false);
-              }}
-            />
-          </IncomeExpenseDialogContent>
-        </Dialog>
-      )}
+      {["income", "expense"].includes(transaction.type) &&
+        isPermissionViewIncomeExpense && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <IncomeExpenseDialogContent
+              hidden={showPrefixDialog || deleteConfirmationDialogOpen}
+              title={`Edit ${
+                transaction.type === "income" ? "Income" : "Expense"
+              }`}
+            >
+              <IncomeExpenseForm
+                editMode={true}
+                type={transaction.type}
+                paymentMethods={paymentAccounts}
+                expenseDetail={transaction}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                initialDisableField={true}
+                prevSerialNumber={data?.[transaction.type]}
+                category={{
+                  idx: transaction.category,
+                  name: transaction.category_name,
+                  type: transaction.type,
+                }}
+                showPrefixDialog={showPrefixDialog}
+                togglePrefixDialog={setShowPrefixDialog}
+                onSaveExpense={() => {
+                  setOpen(false);
+                }}
+              />
+            </IncomeExpenseDialogContent>
+          </Dialog>
+        )}
 
       {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) &&
         isPermissionViewSaleOrPurchase && (

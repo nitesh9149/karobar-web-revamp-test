@@ -48,6 +48,7 @@ import {
   IncomeExpenseForm,
 } from "./add-edit-income-expense-form";
 import { DialogTrigger } from "@radix-ui/react-dialog";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function IncomeExpenseTable({
   type = "expense",
@@ -202,11 +203,28 @@ const IncomeExpenseTableRow = ({
   };
   const currencyFormatter = useCurrencyPositionFormatter();
   const imagesForPreview = expense.images.map((image) => image.image);
+
+  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
+    "view_income_expense"
+  );
+
+  const isPermissionEditIncomeExpense = useStaffPermissionCheck(
+    "edit_income_expense"
+  );
+
+  const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
+    "delete_income_expense"
+  );
+
   return (
     <>
       <TableRow
         className="cursor-pointer"
-        onClick={() => setShowExpenseDialog(true)}
+        onClick={() => {
+          if (isPermissionViewIncomeExpense) {
+            setShowExpenseDialog(true);
+          }
+        }}
       >
         <TableCell className="min-w-[80px]">
           <div className="flex flex-col gap-1">
@@ -238,33 +256,39 @@ const IncomeExpenseTableRow = ({
           <RemarkHoverCard remark={expense.note || TABLE_FALLBACK_TEXT} />
         </TableCell>
         <TableCell onClick={(e) => e.stopPropagation()}>
-          <AddEditIncomeExpenseDialog
-            type={type}
-            editMode
-            expenseDetail={expense}
-            category={{
-              idx: expense?.category,
-              name: expense?.category_name,
-              type: type,
-            }}
-            paymentMethods={paymentMethods}
-          >
-            <Tooltip>
-              <DialogTrigger asChild>
-                <TooltipTrigger asChild>
-                  <IconButton intent="ghost" size="2" label="Edit Expense Item">
-                    <EditIcon />
-                  </IconButton>
-                </TooltipTrigger>
-              </DialogTrigger>
+          {isPermissionEditIncomeExpense && (
+            <AddEditIncomeExpenseDialog
+              type={type}
+              editMode
+              expenseDetail={expense}
+              category={{
+                idx: expense?.category,
+                name: expense?.category_name,
+                type: type,
+              }}
+              paymentMethods={paymentMethods}
+            >
+              <Tooltip>
+                <DialogTrigger asChild>
+                  <TooltipTrigger asChild>
+                    <IconButton
+                      intent="ghost"
+                      size="2"
+                      label="Edit Expense Item"
+                    >
+                      <EditIcon />
+                    </IconButton>
+                  </TooltipTrigger>
+                </DialogTrigger>
 
-              <TooltipContent
-                title={`Edit ${INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}`}
-              />
-            </Tooltip>
-          </AddEditIncomeExpenseDialog>
+                <TooltipContent
+                  title={`Edit ${INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}`}
+                />
+              </Tooltip>
+            </AddEditIncomeExpenseDialog>
+          )}
 
-          <DeleteOperation type={type} expenseIdx={expense.idx} />
+         {isPermissionDeleteIncomeExpense && <DeleteOperation type={type} expenseIdx={expense.idx} />}
         </TableCell>
       </TableRow>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
