@@ -52,7 +52,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Total",
-    accessor: (value) => value?.total_amount ?? 0,
+    accessor: (value) => Math.abs(value?.total_amount ?? 0),
     type: "amount",
   },
   {
@@ -62,7 +62,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Due",
-    accessor: (value) => value?.balance_amount ?? 0,
+    accessor: (value) => Math.abs(value?.balance_amount ?? 0),
     type: "amount",
   },
   {
@@ -220,7 +220,6 @@ const PartyStatementReportSection = () => {
                       transaction={transaction}
                       paymentMethods={paymentMethods}
                       overviewBalance={overview?.balance}
-                      startDate={selectedDate?.from}
                     />
                   ))
                 )}
@@ -234,39 +233,24 @@ const PartyStatementReportSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, paymentMethods, startDate }) => {
+const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  if (
-    transaction?.type === "opening-balance" &&
-    transaction?.total_amount == 0
-  ) {
-    return null;
-  }
   return (
     <TransactionRowWrapper
       transaction={transaction}
       paymentMethods={paymentMethods}
     >
       <TableCell>
-        {transaction?.type === "opening-balance" ? (
-          startDate ? (
-            <DateTooltip date={startDate} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )
-        ) : transaction?.date ? (
+        {transaction?.date ? (
           <DateTooltip date={transaction.date} />
-        ) : null}
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
       </TableCell>
       <TableCell>
-        {transaction?.type === "opening-balance" ? (
-          transaction?.total > 0 ? (
-            "Receivable Opening Balance"
-          ) : (
-            "Payable Opening Balance"
-          )
-        ) : transaction?.type_title ? (
+        {transaction?.type_title ? (
           <TextHoverCard
+            className="max-w-44"
             text={`${transaction.type_title} ${
               transaction?.number ? `#${transaction.number}` : ""
             }`}
@@ -277,7 +261,7 @@ const TransactionRow = ({ transaction, paymentMethods, startDate }) => {
       </TableCell>
       <TableCell>
         {transaction?.total_amount
-          ? currencyPositionFormatter(transaction.total_amount ?? 0)
+          ? currencyPositionFormatter(Math.abs(transaction.total_amount ?? 0))
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
@@ -289,7 +273,7 @@ const TransactionRow = ({ transaction, paymentMethods, startDate }) => {
       </TableCell>
       <TableCell>
         {transaction?.balance_amount
-          ? currencyPositionFormatter(transaction.balance_amount ?? 0)
+          ? currencyPositionFormatter(Math.abs(transaction.balance_amount ?? 0))
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell
