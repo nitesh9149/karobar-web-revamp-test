@@ -250,6 +250,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       <TableCell>
         {transaction?.type_title ? (
           <TextHoverCard
+            className="max-w-44"
             text={`${transaction.type_title} ${
               transaction?.number ? `#${transaction.number}` : ""
             }`}
