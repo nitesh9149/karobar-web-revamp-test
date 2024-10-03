@@ -22,7 +22,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 
 export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -54,14 +54,21 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
+              <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Invoice No.</PDFTableHead>
               <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
-              <PDFTableHead>Taxable Amount</PDFTableHead>
-              <PDFTableHead>Tax Amount</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
+              <PDFTableHead>PAN No.</PDFTableHead>
+              <PDFTableHead>Taxable Amt</PDFTableHead>
+              <PDFTableHead>Tax Amt</PDFTableHead>
+              <PDFTableHead>Total Amt</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
+                <PDFTableCell>
+                  {report?.date
+                    ? dateFormatter(report.date, "MMM dd, yyyy")
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
                 <PDFTableCell>
                   {report?.number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
@@ -70,6 +77,9 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                     ? report.party_name
                     : TRANSACTION_PARTY_NAME_MAP[pdfProps?.type] ||
                       PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
+                  {report?.pan ? report.pan : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.after_discount_amount

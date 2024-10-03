@@ -31,10 +31,11 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { VATSalesPdf } from "./vat-sales-pdf";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
-import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { DateTooltip } from "@/components/date-tooltip";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
+  { column: "Date", accessor: (value) => value?.date, type: "date" },
   { column: "Invoice No.", accessor: (value) => value?.number },
   {
     column: "Party Name",
@@ -44,17 +45,21 @@ const VAT_REPORT_COLUMN_MAP = (type) => [
         : TRANSACTION_PARTY_NAME_MAP[type] || "",
   },
   {
-    column: "Taxable Amount",
+    column: "PAN No.",
+    accessor: (value) => value?.pan,
+  },
+  {
+    column: "Taxable Amt",
     accessor: (value) => value?.after_discount_amount,
     type: "amount",
   },
   {
-    column: "Tax Amount",
+    column: "Tax Amt",
     accessor: (value) => value?.tax_amount,
     type: "amount",
   },
   {
-    column: "Total Amount",
+    column: "Total Amt",
     accessor: (value) => value?.total,
     type: "amount",
   },
@@ -162,11 +167,13 @@ const VATSalesReportSection = ({ type = "sale" }) => {
           >
             <TableHeader>
               <TableRow>
+                <TableHead>Date</TableHead>
                 <TableHead>Invoice No.</TableHead>
                 <TableHead>Party Name</TableHead>
-                <TableHead>Taxable Amount</TableHead>
-                <TableHead>Tax Amount</TableHead>
-                <TableHead>Total Amount</TableHead>
+                <TableHead>PAN No.</TableHead>
+                <TableHead>Taxable Amt</TableHead>
+                <TableHead>Tax Amt</TableHead>
+                <TableHead>Total Amt</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -194,6 +201,13 @@ const TransactionRow = ({ transaction }) => {
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
+        {transaction?.date ? (
+          <DateTooltip date={transaction.date} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>
         {transaction?.number ? (
           <TextHoverCard text={transaction.number} />
         ) : (
@@ -205,6 +219,13 @@ const TransactionRow = ({ transaction }) => {
           ? transaction.party_name
           : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
             TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.pan ? (
+          <TextHoverCard text={transaction.pan} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
       </TableCell>
       <TableCell>
         {transaction?.after_discount_amount
