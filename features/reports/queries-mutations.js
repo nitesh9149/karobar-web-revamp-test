@@ -318,7 +318,12 @@ function useReportsPartyStatements(params, options) {
     initialPageParam: 1,
     queryKey: partyReportsKeys.partyStatementInfiniteList(params),
     getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
+      return lastPage.next
+        ? {
+            page: allPages.length + 1,
+            previous_total: lastPage?.previous_total,
+          }
+        : undefined;
     },
     queryFn: getReportsPartyStatement(params),
     ...options,
