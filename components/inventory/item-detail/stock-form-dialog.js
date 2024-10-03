@@ -65,7 +65,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function StockDialogContent({ title, children, ...props }) {
   return (
@@ -87,9 +86,10 @@ const stockSchema = z
   .object({
     quantity: z.any(),
     rate: z.coerce.number().optional(),
-    date: z.coerce.date(),
+    date: z.date(),
     note: z.string().optional(),
   })
+
   .refine((val) => val.quantity?.stock > 0, {
     message: "Stock Quantity is required",
     path: ["quantity"],
@@ -135,10 +135,6 @@ function StockForm({
       date: initialValues?.date ? new Date(initialValues.date) : new Date(),
       note: initialValues?.note || "",
     },
-  });
-
-  console.log({
-    date: initialValues?.date || new Date(),
   });
 
   const deleteTransactionMutation = useDeleteItemTransaction({
@@ -202,6 +198,7 @@ function StockForm({
       type,
       secondary_unit: quantity?.type === "secondary",
     };
+
     if (isEditMode) {
       return addReduceMutation.mutate({ id: initialValues.idx, ...payload });
     }
