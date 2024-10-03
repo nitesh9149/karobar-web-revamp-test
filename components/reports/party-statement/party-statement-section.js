@@ -46,7 +46,7 @@ import { NextSeo } from "next-seo";
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Particular",
+    column: "Transaction",
     accessor: (value) =>
       `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
   },
@@ -56,12 +56,12 @@ const PARTY_STATEMENT_COLUMN_MAP = [
     type: "amount",
   },
   {
-    column: "Debit",
-    accessor: (value) => value?.debit ?? 0,
+    column: "Rec/Paid",
+    accessor: (value) => value?.debit ?? value?.credit ?? 0,
     type: "amount",
   },
   {
-    column: "Credit",
+    column: "Due",
     accessor: (value) => value?.balance_amount ?? 0,
     type: "amount",
   },
@@ -281,8 +281,10 @@ const TransactionRow = ({ transaction, paymentMethods, startDate }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.debit
-          ? currencyPositionFormatter(transaction.debit ?? 0)
+        {transaction?.debit || transaction?.credit
+          ? currencyPositionFormatter(
+              transaction.debit ?? transaction.credit ?? 0
+            )
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
