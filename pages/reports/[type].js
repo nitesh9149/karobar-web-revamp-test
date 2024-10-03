@@ -113,9 +113,9 @@ const ReportTypePage = () => {
     <>
       <NextSeo
         title={`${section
-          .toLowerCase()
-          .replace(/-/g, " ")
-          .replace(/\b\w/g, (char) => char.toUpperCase())} Report`}
+          ?.toLowerCase()
+          ?.replace(/-/g, " ")
+          ?.replace(/\b\w/g, (char) => char.toUpperCase())} Report`}
       />
       <Page className="h-full">
         <Comp type={type} />

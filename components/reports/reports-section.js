@@ -191,6 +191,12 @@ const getReportCards = (isPersonalFinance) => [
         href: "all-transactions",
         description: "View all party transactions in a given time",
       },
+      !isPersonalFinance && {
+        label: "Profit And Loss",
+        value: "profitAndLoss",
+        href: "profit-and-loss",
+        description: "Check profit and loss report.",
+      },
     ],
   },
   {
@@ -307,12 +313,6 @@ const getReportCards = (isPersonalFinance) => [
         value: "vatPurchase",
         href: "tax-purchase",
         description: "Check report of all Tax applicable purchase.",
-      },
-      !isPersonalFinance && {
-        label: "Profit And Loss",
-        value: "profitAndLoss",
-        href: "profit-and-loss",
-        description: "Check profit and loss report.",
       },
     ],
   },

@@ -227,7 +227,7 @@ const ProfitAndLossReportSection = () => {
       </div>
       <iframe ref={targetRef} style={{ display: "none" }} />
       <div className="space-y-4">
-        <Table containerClassName="max-h-[calc(100vh-10rem)] overflow-y-auto">
+        <Table containerClassName="max-h-[calc(100vh-10rem)] overflow-y-scroll">
           <TableHeader>
             <TableHead>Particulars</TableHead>
             <TableHead className="text-right">Amount</TableHead>
