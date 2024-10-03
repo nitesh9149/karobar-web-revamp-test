@@ -220,7 +220,6 @@ const PartyStatementReportSection = () => {
                       transaction={transaction}
                       paymentMethods={paymentMethods}
                       overviewBalance={overview?.balance}
-                      startDate={selectedDate?.from}
                     />
                   ))
                 )}
@@ -234,38 +233,22 @@ const PartyStatementReportSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, paymentMethods, startDate }) => {
+const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  if (
-    transaction?.type === "opening-balance" &&
-    transaction?.total_amount == 0
-  ) {
-    return null;
-  }
   return (
     <TransactionRowWrapper
       transaction={transaction}
       paymentMethods={paymentMethods}
     >
       <TableCell>
-        {transaction?.type === "opening-balance" ? (
-          startDate ? (
-            <DateTooltip date={startDate} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )
-        ) : transaction?.date ? (
+        {transaction?.date ? (
           <DateTooltip date={transaction.date} />
-        ) : null}
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
       </TableCell>
       <TableCell>
-        {transaction?.type === "opening-balance" ? (
-          transaction?.total > 0 ? (
-            "Receivable Opening Balance"
-          ) : (
-            "Payable Opening Balance"
-          )
-        ) : transaction?.type_title ? (
+        {transaction?.type_title ? (
           <TextHoverCard
             text={`${transaction.type_title} ${
               transaction?.number ? `#${transaction.number}` : ""
