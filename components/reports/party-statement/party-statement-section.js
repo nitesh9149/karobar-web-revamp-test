@@ -52,7 +52,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Total",
-    accessor: (value) => value?.total_amount ?? 0,
+    accessor: (value) => Math.abs(value?.total_amount ?? 0),
     type: "amount",
   },
   {
@@ -62,7 +62,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Due",
-    accessor: (value) => value?.balance_amount ?? 0,
+    accessor: (value) => Math.abs(value?.balance_amount ?? 0),
     type: "amount",
   },
   {
@@ -250,6 +250,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       <TableCell>
         {transaction?.type_title ? (
           <TextHoverCard
+            className="max-w-44"
             text={`${transaction.type_title} ${
               transaction?.number ? `#${transaction.number}` : ""
             }`}
@@ -260,7 +261,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       </TableCell>
       <TableCell>
         {transaction?.total_amount
-          ? currencyPositionFormatter(transaction.total_amount ?? 0)
+          ? currencyPositionFormatter(Math.abs(transaction.total_amount ?? 0))
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
@@ -272,7 +273,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       </TableCell>
       <TableCell>
         {transaction?.balance_amount
-          ? currencyPositionFormatter(transaction.balance_amount ?? 0)
+          ? currencyPositionFormatter(Math.abs(transaction.balance_amount ?? 0))
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell
