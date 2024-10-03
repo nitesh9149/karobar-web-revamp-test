@@ -57,7 +57,12 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Rec/Paid",
-    accessor: (value) => value?.debit ?? value?.credit ?? 0,
+    accessor: (value) =>
+      value?.type === "party-opening-balance"
+        ? 0
+        : value?.debit > 0
+        ? value.debit
+        : value?.credit ?? 0,
     type: "amount",
   },
   {
@@ -265,10 +270,13 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.debit || transaction?.credit
-          ? currencyPositionFormatter(
-              transaction.debit ?? transaction.credit ?? 0
-            )
+        {transaction?.type === "opening-balance" ||
+        transaction?.type === "party-opening-balance"
+          ? TABLE_FALLBACK_TEXT
+          : transaction?.debit > 0
+          ? currencyPositionFormatter(transaction.debit ?? 0)
+          : transaction?.credit > 0
+          ? currencyPositionFormatter(transaction.credit ?? 0)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>

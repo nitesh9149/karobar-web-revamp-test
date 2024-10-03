@@ -102,10 +102,13 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.debit || report?.credit
-                    ? currencyPositionFormatter(
-                        report.debit || report.credit || 0
-                      )
+                  {report?.type === "opening-balance" ||
+                  report?.type === "party-opening-balance"
+                    ? PDF_FALLBACK_TEXT
+                    : report?.debit > 0
+                    ? currencyPositionFormatter(report.debit ?? 0)
+                    : report?.credit > 0
+                    ? currencyPositionFormatter(report.credit ?? 0)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
