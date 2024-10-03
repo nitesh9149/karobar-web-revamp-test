@@ -65,6 +65,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function StockDialogContent({ title, children, ...props }) {
   return (
@@ -106,6 +107,7 @@ function StockForm({
   ...props
 }) {
   const quantityFormatter = useQuantityFormatter();
+
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
@@ -130,9 +132,13 @@ function StockForm({
         : type === "add"
         ? Number(item?.purchase_price) || 0
         : Number(item?.sales_price) || 0,
-      date: initialValues?.date || new Date(),
+      date: initialValues?.date ? new Date(initialValues.date) : new Date(),
       note: initialValues?.note || "",
     },
+  });
+
+  console.log({
+    date: initialValues?.date || new Date(),
   });
 
   const deleteTransactionMutation = useDeleteItemTransaction({

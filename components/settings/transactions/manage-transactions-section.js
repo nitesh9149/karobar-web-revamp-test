@@ -203,8 +203,9 @@ const getTransactionSettingCards = (isPersonalFinance) => {
     isPersonalFinance
       ? null
       : {
-          title: "Enable Income Transaction",
-          description: "By enabling this you can add income transaction.",
+          title: "Enable Other Income Transaction",
+          description:
+            "By enabling this you can enable other income transaction.",
           value: "enableIncomeTransaction",
           mutateValue: "enable_income_transaction",
         },

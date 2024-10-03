@@ -54,7 +54,7 @@ function RecentTransactions() {
 
           <TableBody>
             {isLoading ? (
-              <TableSkeleton col={4} />
+              <TableSkeleton col={6} />
             ) : (
               transactions.map((transaction) => (
                 <TransactionRow

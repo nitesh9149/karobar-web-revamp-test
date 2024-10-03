@@ -324,10 +324,8 @@ function NepaliCalendar({
                       : null,
                     isSelected(date) &&
                       "bg-fill-primary text-primary-on-bg-fill",
-                    rangePosition === "rangeStart" &&
-                      "text-default rounded-r-none",
-                    rangePosition === "rangeEnd" &&
-                      "text-default rounded-l-none",
+                    rangePosition === "rangeStart" && "rounded-r-none",
+                    rangePosition === "rangeEnd" && "rounded-l-none",
                     rangePosition === "rangeMiddle" &&
                       "bg-surface-primary text-default rounded-none"
                   )}
