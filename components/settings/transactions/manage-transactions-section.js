@@ -230,12 +230,12 @@ function getOtherSettings(isPersonalFinance) {
           value: "enableRoundOff",
           mutateValue: "enable_round_off",
         },
-    {
-      title: "Amount (Upto Decimal Places)",
-      info: "info",
-      value: "decimalPlaces",
-      mutateValue: "decimal_places",
-    },
+    // {
+    //   title: "Amount (Upto Decimal Places)",
+    //   info: "info",
+    //   value: "decimalPlaces",
+    //   mutateValue: "decimal_places",
+    // },
   ];
 }
 
