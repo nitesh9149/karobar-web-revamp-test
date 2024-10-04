@@ -57,7 +57,7 @@ function getReportsLowStock(params) {
 
 function getReportsStockDetail(params) {
   return async ({ pageParam }) => {
-    const response = await authAxios.get("/reports/stock-detail/", {
+    const response = await authAxios.get("/reports/stock-detail-list/", {
       params: { page: pageParam, ...params },
     });
     return response.data;

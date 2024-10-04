@@ -46,7 +46,7 @@ const VAT_REPORT_COLUMN_MAP = (type) => [
   },
   {
     column: "PAN No.",
-    accessor: (value) => value?.pan,
+    accessor: (value) => value?.pan_number,
   },
   {
     column: "Taxable Amt",
@@ -221,8 +221,8 @@ const TransactionRow = ({ transaction }) => {
             TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.pan ? (
-          <TextHoverCard text={transaction.pan} />
+        {transaction?.pan_number ? (
+          <TextHoverCard text={transaction.pan_number} />
         ) : (
           TABLE_FALLBACK_TEXT
         )}
