@@ -79,7 +79,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                       PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.pan ? report.pan : PDF_FALLBACK_TEXT}
+                  {report?.pan_number ? report.pan_number : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.after_discount_amount
