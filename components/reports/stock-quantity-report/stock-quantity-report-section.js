@@ -88,6 +88,7 @@ const StockQuantityReportSection = () => {
       : null,
     end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
     ordering: "name",
+    item_type: "product",
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

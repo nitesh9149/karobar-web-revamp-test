@@ -72,6 +72,8 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                   report?.type === "sale" ||
                   report?.type === "purchase-return"
                     ? "-"
+                    : report?.type === "opening-stock"
+                    ? null
                     : "+"}{" "}
                   {quantityFormatter(report?.quantity ?? 0)}{" "}
                   {report?.unit_title || ""}
