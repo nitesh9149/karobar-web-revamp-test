@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
@@ -82,6 +83,11 @@ function Sidebar({
     }
   }, [pathname]);
 
+  const isPermissionBusinessCards =
+    useStaffPermissionCheck("use_business_cards");
+  const isPermissionGreetingsCards =
+    useStaffPermissionCheck("use_greeting_cards");
+
   return (
     <MotionConfig
       transition={{
@@ -134,7 +140,10 @@ function Sidebar({
 
           <div className="px-3 py-4">
             <ul className="flex-grow space-y-4">
-              {getSidebarOptions(business, settings).map((option) => {
+              {getSidebarOptions(business, settings, {
+                isPermissionBusinessCards: isPermissionBusinessCards,
+                isPermissionGreetingsCards: isPermissionGreetingsCards,
+              }).map((option) => {
                 if (!option) return null;
                 const { title, categories } = option;
                 return (
@@ -311,11 +320,10 @@ function SideBarItem({
   );
 }
 
-const getSidebarOptions = (business, settings) => {
+const getSidebarOptions = (business, settings, permissions) => {
   const isPersonalFinance = business.isPersonalFinance;
   const enabledIncomeTransaction =
     settings.transactionSettings.enableIncomeTransaction;
-
   return [
     {
       title: isPersonalFinance ? "Personal" : "Business",
@@ -1112,14 +1120,16 @@ const getSidebarOptions = (business, settings) => {
                 );
               },
               categories: [
-                {
+                permissions.isPermissionBusinessCards && {
                   title: "Business Cards",
                   href: "/business-tools/business-cards",
                 },
-                {
+
+                permissions.isPermissionGreetingsCards && {
                   title: "Greeting Cards",
                   href: "/business-tools/greeting-cards",
                 },
+
                 {
                   title: "Reminders",
                   href: "/business-tools/reminders",

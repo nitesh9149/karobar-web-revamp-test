@@ -2,11 +2,16 @@
 import React, { useState } from "react";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { EditIcon, PlusIcon } from "@/components/icons";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
 import { AddStaffDialogContent, AddStaffForm } from "./add-staff-form";
 import { Button } from "@/components/ui/button";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 export const ManageStaffsDialogs = ({
   staffDetails = null,
   rolePermissions,
@@ -18,22 +23,30 @@ export const ManageStaffsDialogs = ({
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
   const [invitationContent, setInvitationContent] = useState("");
 
+  const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
+
+  const isPermissionEditStaff = useStaffPermissionCheck("edit_staff");
+
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
         {!isEditMode ? (
           <DialogTrigger asChild>
-            <Button size="2" iconStart={PlusIcon}>
-              Add New Staff
-            </Button>
+            {isPermissionCreateStaff && (
+              <Button size="2" iconStart={PlusIcon}>
+                Add New Staff
+              </Button>
+            )}
           </DialogTrigger>
         ) : (
           <Tooltip>
             <TooltipTrigger asChild>
               <DialogTrigger asChild>
-                <IconButton intent="ghost" size="2">
-                  <EditIcon />
-                </IconButton>
+                {isPermissionEditStaff && (
+                  <IconButton intent="ghost" size="2">
+                    <EditIcon />
+                  </IconButton>
+                )}
               </DialogTrigger>
             </TooltipTrigger>
             <TooltipContent title="Edit Staff" />
