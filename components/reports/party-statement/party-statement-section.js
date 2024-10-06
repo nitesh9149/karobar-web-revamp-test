@@ -67,7 +67,10 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Due",
-    accessor: (value) => Math.abs(value?.balance_amount ?? 0),
+    accessor: (value) =>
+      value?.type === "payment-in" || value?.type === "payment-out"
+        ? 0
+        : Math.abs(value?.balance_amount ?? 0),
     type: "amount",
   },
   {
@@ -281,7 +284,10 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.balance_amount
+        {transaction?.type === "payment-in" ||
+        transaction?.type === "payment-out"
+          ? TABLE_FALLBACK_TEXT
+          : transaction?.balance_amount
           ? currencyPositionFormatter(Math.abs(transaction.balance_amount ?? 0))
           : TABLE_FALLBACK_TEXT}
       </TableCell>
