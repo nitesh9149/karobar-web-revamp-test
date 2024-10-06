@@ -25,11 +25,13 @@ function Calendar(props) {
 function StandardCalendar({
   className,
   classNames,
+  selected,
   showOutsideDays = true,
   ...props
 }) {
   return (
     <DayPicker
+      selected={typeof selected === "string" ? new Date(selected) : selected}
       showOutsideDays={showOutsideDays}
       className={cn(
         "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
