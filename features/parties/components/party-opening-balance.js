@@ -43,6 +43,7 @@ import { calculateBalanceType } from "../utils";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function PartyOpeningBalanceDialogContent({ title, children, hidden }) {
   return (
@@ -78,6 +79,7 @@ function PartyOpeningBalanceForm({
   const { toast } = useToast();
   const partyId = router.query.id;
   const [disabledView, setDisabledView] = useState(initialDisabledView);
+  const dateFormatter = useDateFormatter();
 
   const form = useForm({
     resolver: zodResolver(openingBalanceSchema),
@@ -111,6 +113,8 @@ function PartyOpeningBalanceForm({
       date: formatISO(values.date),
     });
   }
+
+  console.log("date", form.watch("date"), dateFormatter(form.watch("date")));
 
   return (
     <Form {...form}>
