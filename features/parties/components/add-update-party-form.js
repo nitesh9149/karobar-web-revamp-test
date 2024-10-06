@@ -82,20 +82,14 @@ const AddEditPartyForm = ({
   const partyId = router.query.id;
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
 
-  const {
-    isPersonalFinance,
-    uploadPartyImage,
-    partyCategory,
-    transactionLinkSharing,
-  } = useBusinessStore(
-    useShallow((state) => ({
-      isPersonalFinance: state.business.isPersonalFinance,
-      uploadPartyImage: state.settings.partySettings.uploadPartyImage,
-      partyCategory: state.settings.partySettings.partyCategory,
-      transactionLinkSharing:
-        state.settings.transactionSettings.transactionLinkSharing,
-    }))
-  );
+  const { isPersonalFinance, uploadPartyImage, partyCategory } =
+    useBusinessStore(
+      useShallow((state) => ({
+        isPersonalFinance: state.business.isPersonalFinance,
+        uploadPartyImage: state.settings.partySettings.uploadPartyImage,
+        partyCategory: state.settings.partySettings.partyCategory,
+      }))
+    );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
@@ -217,7 +211,6 @@ const AddEditPartyForm = ({
     !editMode &&
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
-    formData.append("share_link", Boolean(transactionLinkSharing));
     formData.append("pan_number", panNo);
 
     // formData.append(

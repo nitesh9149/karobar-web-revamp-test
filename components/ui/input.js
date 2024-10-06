@@ -288,23 +288,22 @@ const DatePicker = React.forwardRef(
             defaultMonth={date}
             mode="single"
             selected={date}
-            onSelect={(date) => {
+            onSelect={(dateValue) => {
+              const nextDate = dateValue ?? date;
               setOpen(false);
-              if (date) {
-                const currentDateAndTime = new Date();
-                const dateWithTimeAttached = new Date(
-                  date.getFullYear(),
-                  date.getMonth(),
-                  date.getDate(),
-                  currentDateAndTime.getHours(),
-                  currentDateAndTime.getMinutes(),
-                  currentDateAndTime.getSeconds(),
-                  currentDateAndTime.getMilliseconds()
-                );
-                setDate(dateWithTimeAttached);
-              } else {
-                setDate(null);
-              }
+
+              const currentDateAndTime = new Date();
+              const dateWithTimeAttached = new Date(
+                nextDate.getFullYear(),
+                nextDate.getMonth(),
+                nextDate.getDate(),
+                currentDateAndTime.getHours(),
+                currentDateAndTime.getMinutes(),
+                currentDateAndTime.getSeconds(),
+                currentDateAndTime.getMilliseconds()
+              );
+
+              setDate(dateWithTimeAttached);
             }}
             disabled={
               prevDateDisabled

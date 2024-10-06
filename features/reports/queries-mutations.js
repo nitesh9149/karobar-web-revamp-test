@@ -28,6 +28,7 @@ import {
   getIncomeExpenseOverview,
   getIncomeExpenseCategoriesOverview,
   getReportsProfitAndLoss,
+  getReportsStockDetail,
 } from "./services";
 
 export const reportKeys = {
@@ -169,14 +170,14 @@ export const stockReportsKeys = {
     "stock-rate",
     { ...params },
   ],
-  stockDetailInfiniteList: (params) => [
-    ...stockReportsKeys.all,
-    "stock-detail",
-    { ...params },
-  ],
   stockQuantityInfiniteList: (params) => [
     ...stockReportsKeys.all,
     "stock-quantity",
+    { ...params },
+  ],
+  stockDetailInfiniteList: (params) => [
+    ...stockReportsKeys.all,
+    "stock-detail",
     { ...params },
   ],
   stockRateInfiniteList: (params) => [
@@ -242,6 +243,17 @@ function useReportsStockQuantity(params, options) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     queryFn: getReportsStockQuantity(params),
+    ...options,
+  });
+}
+function useReportsStockDetail(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: stockReportsKeys.stockDetailInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsStockDetail(params),
     ...options,
   });
 }
@@ -318,7 +330,12 @@ function useReportsPartyStatements(params, options) {
     initialPageParam: 1,
     queryKey: partyReportsKeys.partyStatementInfiniteList(params),
     getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
+      return lastPage.next
+        ? {
+            page: allPages.length + 1,
+            previous_total: lastPage?.previous_total,
+          }
+        : undefined;
     },
     queryFn: getReportsPartyStatement(params),
     ...options,
@@ -459,4 +476,5 @@ export {
   useReportsDiscountOverview,
   useReportsIncomeExpenseOverview,
   useReportsIncomeExpenseCategoriesOverview,
+  useReportsStockDetail,
 };

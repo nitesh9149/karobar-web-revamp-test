@@ -17,16 +17,16 @@ import {
   TableSkeleton,
 } from "@/components/ui/table";
 import { NotFoundSection } from "../not-found-section";
-import {
-  inventoryKeys,
-  useInfiniteInventoryTransactionList,
-} from "@/query-mutations/inventory";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
-import { useReportsStockDetailOverview } from "@/features/reports/queries-mutations";
+import {
+  stockReportsKeys,
+  useReportsStockDetail,
+  useReportsStockDetailOverview,
+} from "@/features/reports/queries-mutations";
 import {
   DateRangeFilter,
   useDateRangeFilter,
@@ -35,11 +35,10 @@ import { format } from "date-fns";
 import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ItemDetailPdf } from "./item-detail-pdf";
-import { getInventoryTransactionList } from "@/services/inventory";
-import { ReportCard, ReportCardWrapper } from "../report-card";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
+import { getReportsStockDetail } from "@/features/reports/services";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -63,6 +62,8 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
         value?.type === "purchase-return" ||
         value?.type === "reduce"
           ? "-"
+          : value?.type === "opening-stock"
+          ? ""
           : "+"
       } ${Number(value?.quantity ?? 0)} ${value?.unit_title || ""}`,
   },
@@ -84,7 +85,7 @@ const StockDetailReportSection = () => {
   const filterObj = {
     page_size: 10,
     type: type === "all" ? null : type,
-    itemId: item?.idx || null,
+    item: item?.idx || null,
     ordering: "date",
     start_date: selectedDate?.from
       ? format(new Date(selectedDate.from), "yyyy-MM-dd")
@@ -95,7 +96,7 @@ const StockDetailReportSection = () => {
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfiniteInventoryTransactionList(
+    useReportsStockDetail(
       {
         ...filterObj,
       },
@@ -132,6 +133,7 @@ const StockDetailReportSection = () => {
         <div className="space-y-4">
           <ReportSectionHeaders
             title="Item Detail Report"
+            fileName={`${item?.name}_Detail`}
             filterObj={filterObj}
             disabled={isLoading || stockCount < 1}
             pdfProps={{
@@ -142,8 +144,8 @@ const StockDetailReportSection = () => {
               toDate: selectedDate?.to,
             }}
             columnMap={STOCK_QUANTITY_COLUMN_MAP(item?.item_type)}
-            fetchFn={getInventoryTransactionList}
-            querykeyFn={inventoryKeys.infiniteTransactionList}
+            fetchFn={getReportsStockDetail}
+            querykeyFn={stockReportsKeys.stockDetailInfiniteList}
             pdfComponent={ItemDetailPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
@@ -245,6 +247,8 @@ const TransactionRow = ({ transaction }) => {
         transaction?.type === "sale" ||
         transaction?.type === "purchase-return"
           ? "-"
+          : transaction?.type === "opening-stock"
+          ? null
           : "+"}{" "}
         {quantityFormatter(transaction?.quantity ?? 0)}{" "}
         {transaction?.unit_title || ""}

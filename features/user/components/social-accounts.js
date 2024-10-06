@@ -78,7 +78,7 @@ function UnableToUnLinkSocialAccountAlertDialog() {
       <AlertDialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
         <AlertDialogTrigger asChild>
           <Button ref={triggerRef} intent="plainError" iconStart={UnlinkIcon}>
-            UnLink
+            Unlink
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContentBasic
