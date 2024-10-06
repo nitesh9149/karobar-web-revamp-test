@@ -50,6 +50,7 @@ const ReportSectionHeaders = ({
   fetchFn,
   querykeyFn,
   disabled,
+  fileName = "",
   pdfComponent: PDFComponent = () => {},
 }) => {
   const [downloadMode, setDownloadMode] = useState("");
@@ -195,7 +196,7 @@ const ReportSectionHeaders = ({
         link.setAttribute(
           "download",
           `${getReportTitle({
-            title,
+            title: fileName ? fileName : title,
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
           })}.pdf`
@@ -239,7 +240,7 @@ const ReportSectionHeaders = ({
         XLSX.writeFile(
           workbook,
           `${getReportTitle({
-            title,
+            title: fileName ? fileName : title,
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
           })}.xlsx`
