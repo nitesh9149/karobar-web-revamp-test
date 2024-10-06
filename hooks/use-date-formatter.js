@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import NepaliDate from "nepali-date-converter";
 import { useShallow } from "zustand/react/shallow";
 
-const NEPALI_DATE_FORMAT_MAPPING = {
+export const NEPALI_DATE_FORMAT_MAPPING = {
   // need to add this on our custom nepaliDateParse which extends
   // nepali-date-converter parser
   [dateFormats.yyyymmdd]: "YYYY MMM DD",
