@@ -133,6 +133,7 @@ const StockDetailReportSection = () => {
         <div className="space-y-4">
           <ReportSectionHeaders
             title="Item Detail Report"
+            fileName={`${item?.name}_Detail`}
             filterObj={filterObj}
             disabled={isLoading || stockCount < 1}
             pdfProps={{

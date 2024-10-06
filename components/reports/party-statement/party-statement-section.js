@@ -135,6 +135,7 @@ const PartyStatementReportSection = () => {
         <div className="space-y-4">
           <ReportSectionHeaders
             title="Party Statement"
+            fileName={`${party?.name}_Statement`}
             filterObj={filterObj}
             disabled={isLoading || partiesCount < 1}
             pdfProps={{
