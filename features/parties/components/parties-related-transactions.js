@@ -241,6 +241,13 @@ function PartyTransactionRow({ isFetching, transaction, partyId }) {
   const isPermissionViewSaleOrPurchase =
     useStaffPermissionCheck(viewPermissionKey);
 
+  const viewPermissionKeyPayment =
+    transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
+
+  const isPermissionViewPayment = useStaffPermissionCheck(
+    viewPermissionKeyPayment
+  );
+
   return (
     <Fragment>
       <TableRow className="cursor-pointer" onClick={() => setOpen(true)}>
@@ -335,23 +342,26 @@ function PartyTransactionRow({ isFetching, transaction, partyId }) {
 
       {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(
         transaction.type
-      ) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <PaymentDialogContent
-            isEditMode
-            type={transaction.type}
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <PaymentForm
-              initialDisableField={true}
-              paymentDetails={transaction}
-              closeDialog={() => setOpen(false)}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            />
-          </PaymentDialogContent>
-        </Dialog>
-      )}
+      ) &&
+        isPermissionViewPayment && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <PaymentDialogContent
+              isEditMode
+              type={transaction.type}
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <PaymentForm
+                initialDisableField={true}
+                paymentDetails={transaction}
+                closeDialog={() => setOpen(false)}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+              />
+            </PaymentDialogContent>
+          </Dialog>
+        )}
 
       {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) &&
         isPermissionViewSaleOrPurchase && (

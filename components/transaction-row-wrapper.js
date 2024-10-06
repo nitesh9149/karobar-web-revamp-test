@@ -46,6 +46,13 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
     "view_income_expense"
   );
+
+  const viewPermissionKeyPayment =
+    transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
+
+  const isPermissionViewPayment = useStaffPermissionCheck(
+    viewPermissionKeyPayment
+  );
   return (
     <>
       <TableRow
@@ -76,23 +83,25 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
       >
         {children}
       </TableRow>
-      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          type={transaction?.type}
-          isEditMode
-        >
-          <PaymentForm
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            paymentDetails={transaction}
-            initialDisableField
-            closeDialog={() => {
-              setPaymentOpen(false);
-            }}
-          />
-        </PaymentDialogContent>
-      </Dialog>
+      {isPermissionViewPayment && (
+        <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+          <PaymentDialogContent
+            hidden={deleteConfirmationDialogOpen}
+            type={transaction?.type}
+            isEditMode
+          >
+            <PaymentForm
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              paymentDetails={transaction}
+              initialDisableField
+              closeDialog={() => {
+                setPaymentOpen(false);
+              }}
+            />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
 
       {isPermissionViewIncomeExpense && (
         <Dialog

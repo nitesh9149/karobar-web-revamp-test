@@ -32,6 +32,7 @@ import {
   PaymentForm,
 } from "./payment-form";
 import { useDeletePayment } from "@/features/payment/queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const PaymentActions = ({
   type = PAYMENT_TYPE.paymentIn,
@@ -47,23 +48,39 @@ const PaymentActions = ({
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
+
+  const editPermissionKey =
+    type === "payment-in" ? "edit_sale" : "edit_purchase";
+
+  const deletePermissionKey =
+    type === "payment-in" ? "delete_sale" : "delete_purchase";
+
+  const isPermissionEditPaymentInOrOut =
+    useStaffPermissionCheck(editPermissionKey);
+
+  const isPermissionDeleteSaleOrPurchase =
+    useStaffPermissionCheck(deletePermissionKey);
+    
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <IconButton
-                disabled={disabled}
-                label="payment actions"
-                intent={isPdfActions ? "neutralOutline" : "ghost"}
-              >
-                <VerticalDotsIcon />
-              </IconButton>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent title="More Actions" />
-        </Tooltip>
+        {(isPermissionEditPaymentInOrOut ||
+          isPermissionDeleteSaleOrPurchase) && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuTrigger asChild>
+                <IconButton
+                  disabled={disabled}
+                  label="payment actions"
+                  intent={isPdfActions ? "neutralOutline" : "ghost"}
+                >
+                  <VerticalDotsIcon />
+                </IconButton>
+              </DropdownMenuTrigger>
+            </TooltipTrigger>
+            <TooltipContent title="More Actions" />
+          </Tooltip>
+        )}
         <DropdownMenuContent align="end" hidden={dialogOpen}>
           {/* {isPdfActions && (
             <>
@@ -83,65 +100,69 @@ const PaymentActions = ({
               <DropdownMenuLabel>Actions</DropdownMenuLabel>
             </>
           )} */}
-          <Dialog
-            open={showPaymentDialog}
-            onOpenChange={() => {
-              setShowPaymentDialog(!showPaymentDialog);
-              handleDialogItemOpenChange(!showPaymentDialog);
-            }}
-          >
-            <DialogTrigger asChild>
-              <DropdownMenuItem
-                onSelect={(e) => {
-                  e.preventDefault();
-                }}
-              >
-                <>
-                  <DropdownMenuIcon>
-                    <EditIcon />
-                  </DropdownMenuIcon>
-                  Edit {PAYMENT_TYPE_TITLE[type]}
-                </>
-              </DropdownMenuItem>
-            </DialogTrigger>
-            <PaymentDialogContent type={type} isEditMode>
-              <PaymentForm
-                paymentDetails={paymentDetails}
-                closeDialog={() => {
-                  handleDialogItemOpenChange(false);
-                  setShowPaymentDialog(false);
-                }}
-              />
-            </PaymentDialogContent>
-          </Dialog>
-          <AlertDialog
-            open={showDeleteDialog}
-            onOpenChange={() => {
-              setShowDeleteDialog(!showDeleteDialog);
-              handleDialogItemOpenChange(!showDeleteDialog);
-            }}
-          >
-            <DeletePaymentAlertDialog
-              type={type}
-              isPdfActions={isPdfActions}
-              idx={paymentDetails?.idx}
-              afterSuccess={() => {
-                setShowDeleteDialog(false);
+          {isPermissionEditPaymentInOrOut && (
+            <Dialog
+              open={showPaymentDialog}
+              onOpenChange={() => {
+                setShowPaymentDialog(!showPaymentDialog);
+                handleDialogItemOpenChange(!showPaymentDialog);
               }}
             >
-              <DropdownMenuItem
-                intent="error"
-                onSelect={(e) => {
-                  e.preventDefault();
+              <DialogTrigger asChild>
+                <DropdownMenuItem
+                  onSelect={(e) => {
+                    e.preventDefault();
+                  }}
+                >
+                  <>
+                    <DropdownMenuIcon>
+                      <EditIcon />
+                    </DropdownMenuIcon>
+                    Edit {PAYMENT_TYPE_TITLE[type]}
+                  </>
+                </DropdownMenuItem>
+              </DialogTrigger>
+              <PaymentDialogContent type={type} isEditMode>
+                <PaymentForm
+                  paymentDetails={paymentDetails}
+                  closeDialog={() => {
+                    handleDialogItemOpenChange(false);
+                    setShowPaymentDialog(false);
+                  }}
+                />
+              </PaymentDialogContent>
+            </Dialog>
+          )}
+          {isPermissionDeleteSaleOrPurchase && (
+            <AlertDialog
+              open={showDeleteDialog}
+              onOpenChange={() => {
+                setShowDeleteDialog(!showDeleteDialog);
+                handleDialogItemOpenChange(!showDeleteDialog);
+              }}
+            >
+              <DeletePaymentAlertDialog
+                type={type}
+                isPdfActions={isPdfActions}
+                idx={paymentDetails?.idx}
+                afterSuccess={() => {
+                  setShowDeleteDialog(false);
                 }}
               >
-                <DropdownMenuIcon>
-                  <TrashIcon />
-                </DropdownMenuIcon>
-                Delete {PAYMENT_TYPE_TITLE[type]}
-              </DropdownMenuItem>
-            </DeletePaymentAlertDialog>
-          </AlertDialog>
+                <DropdownMenuItem
+                  intent="error"
+                  onSelect={(e) => {
+                    e.preventDefault();
+                  }}
+                >
+                  <DropdownMenuIcon>
+                    <TrashIcon />
+                  </DropdownMenuIcon>
+                  Delete {PAYMENT_TYPE_TITLE[type]}
+                </DropdownMenuItem>
+              </DeletePaymentAlertDialog>
+            </AlertDialog>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

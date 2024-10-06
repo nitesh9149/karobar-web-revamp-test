@@ -58,6 +58,7 @@ import { ImageGridWithPreviews } from "@/components/image-preview";
 import { TextHoverCard, RemarkHoverCard } from "@/components/hover-cards";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
@@ -223,11 +224,20 @@ const PaymentSection = ({ type }) => {
 const PaymentRow = ({ payment, type }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
+
+  const viewPermissionKey =
+    type === "payment-in" ? "view_sale" : "view_purchase";
+  const isPermissionViewSaleOrPurchase =
+    useStaffPermissionCheck(viewPermissionKey);
   return (
     <>
       <TableRow
         className="cursor-pointer"
-        onClick={() => setIsPaymentDialogOpen(true)}
+        onClick={() => {
+          if (isPermissionViewSaleOrPurchase) {
+            setIsPaymentDialogOpen(true);
+          }
+        }}
       >
         <TableCell>
           <div className="space-y-1">
@@ -267,7 +277,7 @@ const PaymentRow = ({ payment, type }) => {
           )}
         </TableCell>
         <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-          <Tooltip>
+          {isPermissionViewSaleOrPurchase && <Tooltip>
             <TooltipTrigger asChild>
               <IconButton
                 href={`/payment-invoice?paymentId=${payment.idx}`}
@@ -277,7 +287,7 @@ const PaymentRow = ({ payment, type }) => {
               </IconButton>
             </TooltipTrigger>
             <TooltipContent title="Preview Receipt" />
-          </Tooltip>
+          </Tooltip>}
           <PaymentActions type={type} paymentDetails={payment} />
         </TableCell>
       </TableRow>

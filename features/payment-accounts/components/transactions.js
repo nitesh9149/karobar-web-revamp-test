@@ -395,6 +395,13 @@ function TransactionRow({ transaction }) {
     "view_income_expense"
   );
 
+  const viewPermissionKeyPayment =
+    transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
+
+  const isPermissionViewPayment = useStaffPermissionCheck(
+    viewPermissionKeyPayment
+  );
+
   return (
     <Fragment>
       <TableRow
@@ -511,23 +518,26 @@ function TransactionRow({ transaction }) {
       )}
 
       {(transaction.type === PAYMENT_TYPE.paymentIn ||
-        transaction.type === PAYMENT_TYPE.paymentOut) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <PaymentDialogContent
-            isEditMode
-            type={transaction.type}
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <PaymentForm
-              initialDisableField
-              paymentDetails={transaction}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              closeDialog={() => setOpen(false)}
-            />
-          </PaymentDialogContent>
-        </Dialog>
-      )}
+        transaction.type === PAYMENT_TYPE.paymentOut) &&
+        isPermissionViewPayment && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <PaymentDialogContent
+              isEditMode
+              type={transaction.type}
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <PaymentForm
+                initialDisableField
+                paymentDetails={transaction}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                closeDialog={() => setOpen(false)}
+              />
+            </PaymentDialogContent>
+          </Dialog>
+        )}
 
       {["income", "expense"].includes(transaction.type) &&
         isPermissionViewIncomeExpense && (

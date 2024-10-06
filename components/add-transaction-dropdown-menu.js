@@ -161,23 +161,27 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        <PaymentInOutDropdownMenuItem
-          open={paymentInDialogOpen}
-          dataNotReady={isFetching}
-          onOpenChange={setPaymentInDialogOpen}
-          type={PAYMENT_TYPE.paymentIn}
-          paymentDetails={paymentDetails}
-          closeDropdownMenu={closeDropdownMenu}
-        />
+        {isPermissionCreateSale && (
+          <PaymentInOutDropdownMenuItem
+            open={paymentInDialogOpen}
+            dataNotReady={isFetching}
+            onOpenChange={setPaymentInDialogOpen}
+            type={PAYMENT_TYPE.paymentIn}
+            paymentDetails={paymentDetails}
+            closeDropdownMenu={closeDropdownMenu}
+          />
+        )}
 
-        <PaymentInOutDropdownMenuItem
-          dateNotReady={isFetching}
-          open={paymentOutDialogOpen}
-          onOpenChange={setPaymentOutDialogOpen}
-          type={PAYMENT_TYPE.paymentOut}
-          paymentDetails={paymentDetails}
-          closeDropdownMenu={closeDropdownMenu}
-        />
+        {isPermissionCreatePurchase && (
+          <PaymentInOutDropdownMenuItem
+            dateNotReady={isFetching}
+            open={paymentOutDialogOpen}
+            onOpenChange={setPaymentOutDialogOpen}
+            type={PAYMENT_TYPE.paymentOut}
+            paymentDetails={paymentDetails}
+            closeDropdownMenu={closeDropdownMenu}
+          />
+        )}
 
         {isPersonalFinance || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink

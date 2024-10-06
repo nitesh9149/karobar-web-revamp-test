@@ -108,6 +108,10 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     "create_income_expense"
   );
 
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
   return (
     <Fragment>
       <Popover open={open} onOpenChange={setOpen}>
@@ -222,20 +226,27 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
         onOpenChange={setPartyDialogOpen}
       />
 
-      <Dialog open={paymentInDialogOpen} onOpenChange={setPaymentInDialogOpen}>
-        <PaymentDialogContent type="payment-in" isEditMode={false}>
-          <PaymentForm closeDialog={() => setPaymentInDialogOpen(false)} />
-        </PaymentDialogContent>
-      </Dialog>
+      {isPermissionCreateSale && (
+        <Dialog
+          open={paymentInDialogOpen}
+          onOpenChange={setPaymentInDialogOpen}
+        >
+          <PaymentDialogContent type="payment-in" isEditMode={false}>
+            <PaymentForm closeDialog={() => setPaymentInDialogOpen(false)} />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
 
-      <Dialog
-        open={paymentOutDialogOpen}
-        onOpenChange={setPaymentOutDialogOpen}
-      >
-        <PaymentDialogContent type="payment-out" isEditMode={false}>
-          <PaymentForm closeDialog={() => setPaymentOutDialogOpen(false)} />
-        </PaymentDialogContent>
-      </Dialog>
+      {isPermissionCreatePurchase && (
+        <Dialog
+          open={paymentOutDialogOpen}
+          onOpenChange={setPaymentOutDialogOpen}
+        >
+          <PaymentDialogContent type="payment-out" isEditMode={false}>
+            <PaymentForm closeDialog={() => setPaymentOutDialogOpen(false)} />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
 
       {isPermissionCreateIncomeExpense && (
         <AddEditIncomeExpenseDialogWrapper
