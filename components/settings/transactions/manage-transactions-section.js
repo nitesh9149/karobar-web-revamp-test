@@ -186,12 +186,12 @@ const getTransactionSettingCards = (isPersonalFinance) => {
           value: "setCashSaleByDefault",
           mutateValue: "set_cash_sale_by_default",
         },
-    {
-      title: "Transaction Link Sharing",
-      description: "You can share transaction link to your parties.",
-      value: "transactionLinkSharing",
-      mutateValue: "transaction_link_sharing",
-    },
+    // {
+    //   title: "Transaction Link Sharing",
+    //   description: "You can share transaction link to your parties.",
+    //   value: "transactionLinkSharing",
+    //   mutateValue: "transaction_link_sharing",
+    // },
     {
       title: "Enable Due Date Reminder",
       description:

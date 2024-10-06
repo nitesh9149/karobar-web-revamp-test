@@ -258,8 +258,7 @@ function ShareTransactionLinkDialog({
     }
   }
 
-  const shareableLink = `${process.env.NEXT_PUBLIC_KAROBAR_LINK_URL}/code/${shareCode}`;
-
+  const shareableLink = `${process.env.NEXT_PUBLIC_KAROBAR_LINK_URL}/${shareCode}`;
   return (
     <DialogContentBasic
       className="max-w-xl"
