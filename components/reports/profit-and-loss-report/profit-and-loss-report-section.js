@@ -41,6 +41,7 @@ import { useUserStore } from "@/stores/user";
 import * as XLSX from "xlsx";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -84,6 +85,7 @@ export const PROFIT_LOSS_DATA_MAP = [
 
 const ProfitAndLossReportSection = () => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const dateFormatter = useDateFormatter();
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
@@ -109,10 +111,15 @@ const ProfitAndLossReportSection = () => {
           preferences,
           business,
           invoiceSettings,
+          dateFormatter,
           currencyPositionFormatter,
         }}
       >
-        <ProfitAndLossPdf reports={data} />
+        <ProfitAndLossPdf
+          reports={data}
+          fromDate={selectedDate?.from}
+          toDate={selectedDate?.to}
+        />
       </BridgeContextProvider>
     ),
   });
@@ -134,6 +141,7 @@ const ProfitAndLossReportSection = () => {
       iframe.contentWindow.print();
     };
   };
+
   const handleExcelExport = () => {
     const columns = ["Particulars", "Amount"];
     const transformedReports = PROFIT_LOSS_DATA_MAP.map((profitLoss) => {
@@ -170,10 +178,15 @@ const ProfitAndLossReportSection = () => {
           preferences,
           business,
           invoiceSettings,
+          dateFormatter,
           currencyPositionFormatter,
         }}
       >
-        <ProfitAndLossPdf reports={data} />
+        <ProfitAndLossPdf
+          reports={data}
+          fromDate={selectedDate?.from}
+          toDate={selectedDate?.to}
+        />
       </BridgeContextProvider>
     );
   }, [data, invoiceSettings, business, preferences, updateInstance]);

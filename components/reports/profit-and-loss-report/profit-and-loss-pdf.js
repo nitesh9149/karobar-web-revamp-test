@@ -7,13 +7,15 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
-import React from "react";
-import { ReportPDFSeparator } from "../reports-pdf-components";
+import { Document, Page, View } from "@react-pdf/renderer";
+import {
+  ReportPDFInfoSection,
+  ReportPDFSeparator,
+} from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import { PROFIT_LOSS_DATA_MAP } from "./profit-and-loss-report-section";
 
-export const ProfitAndLossPdf = ({ reports }) => {
+export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { currencyPositionFormatter } = useBridgeContext();
   return (
@@ -22,13 +24,11 @@ export const ProfitAndLossPdf = ({ reports }) => {
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
-          <View
-            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
-          >
-            <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>Profit And Loss Report</Text>
-            </View>
-          </View>
+          <ReportPDFInfoSection
+            title="Profit and Loss Report"
+            fromDate={fromDate}
+            toDate={toDate}
+          ></ReportPDFInfoSection>
           <ReportPDFSeparator />
           <PDFTable>
             <PDFTableHeaderRow>
