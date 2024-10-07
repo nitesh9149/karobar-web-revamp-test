@@ -251,7 +251,12 @@ function useReportsStockDetail(params, options) {
     initialPageParam: 1,
     queryKey: stockReportsKeys.stockDetailInfiniteList(params),
     getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
+      return lastPage.next
+        ? {
+            page: allPages.length + 1,
+            previous_total: lastPage?.previous_total,
+          }
+        : undefined;
     },
     queryFn: getReportsStockDetail(params),
     ...options,
