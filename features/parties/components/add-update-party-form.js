@@ -212,6 +212,7 @@ const AddEditPartyForm = ({
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
     formData.append("pan_number", panNo);
+    formData.append("share_link", true);
 
     // formData.append(
     //   "meta",
