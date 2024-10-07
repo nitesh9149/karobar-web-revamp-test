@@ -46,6 +46,10 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           value={capitalize(paymentDetails?.party_details?.name)}
         />
         <InfoText
+          label="PAN No:"
+          value={paymentDetails?.party_details?.pan_number}
+        />
+        <InfoText
           label="Phone No:"
           value={paymentDetails?.party_details?.phone_number}
         />
