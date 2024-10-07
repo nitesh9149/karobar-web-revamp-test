@@ -41,7 +41,9 @@ export const ProfitAndLossPdf = ({ reports }) => {
                   textPaddingLeft={profitLoss?.level === 2 ? 24 : 0}
                   fontWeight={
                     profitLoss.column === "Gross Profit" ||
-                    profitLoss.column === "Net Loss"
+                    profitLoss.column === "Net Loss" ||
+                    profitLoss.column === "Net Sale" ||
+                    profitLoss.column === "Net Purchase"
                       ? "600"
                       : "400"
                   }
@@ -60,7 +62,9 @@ export const ProfitAndLossPdf = ({ reports }) => {
                 <PDFTableCell
                   fontWeight={
                     profitLoss.column === "Gross Profit" ||
-                    profitLoss.column === "Net Loss"
+                    profitLoss.column === "Net Loss" ||
+                    profitLoss.column === "Net Sale" ||
+                    profitLoss.column === "Net Purchase"
                       ? "600"
                       : "400"
                   }

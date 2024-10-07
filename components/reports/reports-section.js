@@ -195,7 +195,7 @@ const getReportCards = (isPersonalFinance) => [
         label: "Profit And Loss",
         value: "profitAndLoss",
         href: "profit-and-loss",
-        description: "Check profit and loss report.",
+        description: "View your profit & loss in a given time",
       },
     ],
   },

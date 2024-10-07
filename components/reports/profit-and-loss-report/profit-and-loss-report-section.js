@@ -147,7 +147,9 @@ const ProfitAndLossReportSection = () => {
             ? data?.[profitLoss?.accessor] < 0
               ? "Net Loss"
               : "Net Profit"
-            : profitLoss.column,
+            : `${profitLoss.column} ${
+                profitLoss?.symbol ? `(${profitLoss.symbol})` : ""
+              }`,
         Amount: data[profitLoss.accessor ?? 0],
       };
     });
@@ -270,7 +272,9 @@ const ProfitAndLossReportSection = () => {
                       data?.gross_profit_loss > 0 && "text-primary-hover"
                     )}
                   >
-                    {currencyPositionFormatter(data?.gross_profit_loss ?? 0)}
+                    {currencyPositionFormatter(
+                      Math.abs(data?.gross_profit_loss ?? 0)
+                    )}
                   </TableCell>
                 </TableRow>
                 <TableRow>
@@ -304,7 +308,9 @@ const ProfitAndLossReportSection = () => {
                       data?.net_profit_loss > 0 && "text-primary-hover"
                     )}
                   >
-                    {currencyPositionFormatter(data?.net_profit_loss ?? 0)}
+                    {currencyPositionFormatter(
+                      Math.abs(data?.net_profit_loss ?? 0)
+                    )}
                   </TableCell>
                 </TableRow>
               </>
