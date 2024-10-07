@@ -77,14 +77,12 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
 ];
 
 const StockDetailReportSection = () => {
-  const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
   const [item, setItem] = useState("");
   const filterObj = {
     page_size: 10,
-    type: type === "all" ? null : type,
     item: item?.idx || null,
     ordering: "date",
     start_date: selectedDate?.from
@@ -102,16 +100,6 @@ const StockDetailReportSection = () => {
       },
       { enabled: !!item?.idx }
     );
-
-  const { data: overview } = useReportsStockDetailOverview(
-    {
-      ...filterObj,
-      item: item?.idx,
-    },
-    {
-      enabled: !!item?.idx,
-    }
-  );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
@@ -150,21 +138,6 @@ const StockDetailReportSection = () => {
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
             <ReportsItemCombobox autoFocus value={item} onChange={setItem} />
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger intent="outline">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="max-w-[250px]">
-                {itemActivityFilterOptions.map((option) => (
-                  <SelectItemWithItemText
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
             <DateRangeFilter
               selected={selectedDate}
               onSelect={setSelectedDate}
