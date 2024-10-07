@@ -88,6 +88,8 @@ function Sidebar({
   const isPermissionGreetingsCards =
     useStaffPermissionCheck("use_greeting_cards");
 
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+
   return (
     <MotionConfig
       transition={{
@@ -143,6 +145,7 @@ function Sidebar({
               {getSidebarOptions(business, settings, {
                 isPermissionBusinessCards: isPermissionBusinessCards,
                 isPermissionGreetingsCards: isPermissionGreetingsCards,
+                isPermissionViewItem: isPermissionViewItem,
               }).map((option) => {
                 if (!option) return null;
                 const { title, categories } = option;
@@ -444,7 +447,7 @@ const getSidebarOptions = (business, settings, permissions) => {
             ),
           href: "/parties",
         },
-        isPersonalFinance
+        isPersonalFinance || !permissions.isPermissionViewItem
           ? null
           : {
               title: "Inventory",

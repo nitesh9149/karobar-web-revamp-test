@@ -6,7 +6,7 @@ import {
   ComboboxLoader,
 } from "@/components/ui/combobox";
 import { FormControl } from "./ui/form";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { BodySm, BodyXs } from "./ui/typography";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useInfiniteInventoryList } from "@/query-mutations/inventory";
@@ -16,6 +16,7 @@ import { PlusIcon } from "./icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { capitalize, getFirstCharUpperCase } from "@/utils";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   { value, onChange, className, addNewRow, isInvoiceInput = false, ...props },
@@ -135,21 +136,36 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
             ))}
           </>
         ) : (
-          <ComboboxItem
-            className="border-b border-disabled rounded-none w-full"
-            value={{ idx: null, name: debouncedQuery }}
-            as="button"
-          >
-            <span className="mr-2">
-              <PlusIcon />
-            </span>
-            Add {query ? `"${query}" to items` : "new item"}
-          </ComboboxItem>
+          <ComboboxItemEmpty debouncedQuery={debouncedQuery} query={query} />
         )}
         {isFetchingNextPage && <ComboboxLoader />}
       </ComboboxContent>
     </Combobox>
   );
 });
+
+function ComboboxItemEmpty({ debouncedQuery, query }) {
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+  return (
+    <>
+      {!isPermissionCreateItem ? (
+        <ComboboxItem>No items found</ComboboxItem>
+      ) : (
+        <ComboboxItem
+          className="border-b border-disabled rounded-none w-full"
+          value={{ idx: null, name: debouncedQuery }}
+          as="button"
+        >
+          <Fragment>
+            <span className="mr-2">
+              <PlusIcon />
+            </span>
+            Add {query ? `"${query}" to items` : "new item"}
+          </Fragment>
+        </ComboboxItem>
+      )}
+    </>
+  );
+}
 ItemsComboBox.displayName = "ItemsComboBox";
 export { ItemsComboBox };

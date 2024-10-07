@@ -46,6 +46,7 @@ import { ImagePreview } from "@/components/image-preview";
 import { TextHoverCard } from "@/components/hover-cards";
 import { ItemQuantityTableCell } from "./item-quantity-table-cell";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function ItemsTable() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -58,6 +59,8 @@ export function ItemsTable() {
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const debouncedSearch = useDebounce(searchTerm);
+
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const {
     data: items,
@@ -192,9 +195,11 @@ export function ItemsTable() {
                 allItems.map((item) => (
                   <TableRow
                     key={item.idx}
-                    onClick={() =>
-                      router.push(`/inventory/item-detail/${item.idx}`)
-                    }
+                    onClick={() => {
+                      if (isPermissionViewItem) {
+                        router.push(`/inventory/item-detail/${item.idx}`);
+                      }
+                    }}
                     className="cursor-pointer"
                   >
                     <TableCell>

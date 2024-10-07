@@ -236,6 +236,8 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
 
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+
   function setOpen(open) {
     _setOpen(open);
     onOpenChange(open);
@@ -258,7 +260,10 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
       [ADD_SHORTCUT_ID.purchaseReturn]: "/purchase-return/create",
     }),
 
-    [ADD_SHORTCUT_ID.item]: "/inventory/add",
+    ...(isPermissionCreateItem && {
+      [ADD_SHORTCUT_ID.item]: "/inventory/add",
+    }),
+
     ...(isPermissionCreateSale && {
       [ADD_SHORTCUT_ID.quotation]: "/quotations/create",
     }),

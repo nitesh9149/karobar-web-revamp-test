@@ -65,6 +65,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function StockDialogContent({ title, children, ...props }) {
   return (
@@ -217,6 +218,10 @@ function StockForm({
   const transactionQuantity = initialValues?.secondary_unit
     ? Number(initialValues?.quantity) / Number(item?.conversion_rate)
     : Number(initialValues?.quantity) ?? 0;
+
+  const isPermissionEditStock = useStaffPermissionCheck("edit_adjustments");
+
+  const isPermissionDeleteStock = useStaffPermissionCheck("delete_adjustments");
 
   return (
     <Form {...form}>
@@ -408,52 +413,56 @@ function StockForm({
         <DialogFooterBordered>
           {disableField ? (
             <>
-              <AlertDialog
-                open={deleteConfirmationDialogOpen}
-                onOpenChange={setDeleteConfirmationDialogOpen}
-              >
-                <AlertDialogTrigger asChild>
-                  <Button
-                    className="-order-last"
-                    iconStart={FilledTrashIcon}
-                    intent="outline"
-                  >
-                    Delete
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContentBasic
-                  title={`Delete ${
-                    type === "add" ? "Added" : "Reduced"
-                  } Stock?`}
-                  description={`Are you sure you want to delete the ${
-                    type === "add" ? "added" : "reduced"
-                  } stock from this item?`}
+              {isPermissionDeleteStock && (
+                <AlertDialog
+                  open={deleteConfirmationDialogOpen}
+                  onOpenChange={setDeleteConfirmationDialogOpen}
                 >
-                  <AlertDialogFooter>
-                    <AlertDialogCancel asChild>
-                      <Button intent="outline" size="2">
-                        No, Keep
-                      </Button>
-                    </AlertDialogCancel>
-                    <ButtonWithLoader
-                      size="2"
-                      intent="danger"
-                      onClick={() =>
-                        deleteTransactionMutation.mutate(initialValues.idx)
-                      }
-                      disabledAndLoading={deleteTransactionMutation.isPending}
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      className="-order-last"
+                      iconStart={FilledTrashIcon}
+                      intent="outline"
                     >
-                      Yes, Delete
-                    </ButtonWithLoader>
-                  </AlertDialogFooter>
-                </AlertDialogContentBasic>
-              </AlertDialog>
-              <Button
-                iconStart={FilledEditIcon}
-                onClick={() => setDisableField(false)}
-              >
-                Edit Stock
-              </Button>
+                      Delete
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContentBasic
+                    title={`Delete ${
+                      type === "add" ? "Added" : "Reduced"
+                    } Stock?`}
+                    description={`Are you sure you want to delete the ${
+                      type === "add" ? "added" : "reduced"
+                    } stock from this item?`}
+                  >
+                    <AlertDialogFooter>
+                      <AlertDialogCancel asChild>
+                        <Button intent="outline" size="2">
+                          No, Keep
+                        </Button>
+                      </AlertDialogCancel>
+                      <ButtonWithLoader
+                        size="2"
+                        intent="danger"
+                        onClick={() =>
+                          deleteTransactionMutation.mutate(initialValues.idx)
+                        }
+                        disabledAndLoading={deleteTransactionMutation.isPending}
+                      >
+                        Yes, Delete
+                      </ButtonWithLoader>
+                    </AlertDialogFooter>
+                  </AlertDialogContentBasic>
+                </AlertDialog>
+              )}
+              {isPermissionEditStock && (
+                <Button
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisableField(false)}
+                >
+                  Edit Stock
+                </Button>
+              )}
             </>
           ) : (
             <>
