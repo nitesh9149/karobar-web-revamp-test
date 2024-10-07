@@ -183,7 +183,7 @@ const PaymentSection = ({ type }) => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[700px] overflow-y-auto"
+                containerClassName="max-h-[calc(100vh-14rem)] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>
