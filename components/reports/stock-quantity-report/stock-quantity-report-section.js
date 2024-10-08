@@ -62,7 +62,7 @@ const STOCK_QUANTITY_COLUMN_MAP = [
   },
   {
     column: "Closing Stock",
-    accessor: (value) => value?.net_quantity,
+    accessor: (value) => value?.closing_quantity,
     type: "quantity",
   },
 ];
@@ -182,7 +182,7 @@ const StockQuantityReportSection = () => {
                   ({
                     idx,
                     name,
-                    net_quantity,
+                    closing_quantity,
                     opening_stock,
                     quantity_in,
                     quantity_out,
@@ -221,7 +221,7 @@ const StockQuantityReportSection = () => {
                           : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>
-                        {quantityFormatter(net_quantity ?? 0)}{" "}
+                        {quantityFormatter(closing_quantity ?? 0)}{" "}
                         {primary_unit_title}
                       </TableCell>
                     </TableRow>

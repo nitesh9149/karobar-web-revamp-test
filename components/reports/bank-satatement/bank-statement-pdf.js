@@ -37,13 +37,7 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
-              label="Transaction"
-              width="65"
-              color="dark"
-              value={pdfProps?.transaction}
-            />
-            <ReportPDFLabelValueDisplay
-              label="Overall Balance"
+              label="Closing Balance"
               width="65"
               color="dark"
               weight="500"
@@ -62,6 +56,7 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Notes/Remarks</PDFTableHead>
               <PDFTableHead>Cash In</PDFTableHead>
               <PDFTableHead>Cash Out</PDFTableHead>
+              <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
@@ -86,6 +81,11 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>
                   {report?.money_out
                     ? currencyPositionFormatter(report.money_out)
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
+                  {report?.total
+                    ? currencyPositionFormatter(report.total)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>

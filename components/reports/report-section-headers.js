@@ -23,13 +23,22 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { format } from "date-fns";
 import { areDatesEqual } from "@/utils";
+import NepaliDate from "nepali-date-converter";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
-const getReportTitle = ({ title, fromDate, toDate }) => {
+const getReportTitle = ({ title, fromDate, toDate, calendarType }) => {
   const areDateValuesEqual = areDatesEqual(fromDate, toDate);
-  const formattedFromDate = fromDate ? format(fromDate, "yyyy-MM-dd") : null;
-  const formattedToDate = toDate ? format(toDate, "yyyy-MM-dd") : null;
+  const formattedFromDate = fromDate
+    ? calendarType === "BS"
+      ? NepaliDate.fromAD(new Date(fromDate)).format("YYYY-MM-DD")
+      : format(fromDate, "yyyy-MM-dd")
+    : null;
+  const formattedToDate = toDate
+    ? calendarType === "BS"
+      ? NepaliDate.fromAD(new Date(toDate)).format("YYYY-MM-DD")
+      : format(toDate, "yyyy-MM-dd")
+    : null;
   if (formattedFromDate && formattedToDate) {
     return areDateValuesEqual
       ? `${title}_${formattedFromDate}`
@@ -199,6 +208,7 @@ const ReportSectionHeaders = ({
             title: fileName ? fileName : title,
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
+            calendarType: preferences?.calendarType,
           })}.pdf`
         );
         document.body.appendChild(link);
@@ -222,7 +232,11 @@ const ReportSectionHeaders = ({
               column.type === "amount" || column.type === "quantity"
                 ? Number(accessedValue)
                 : column.type === "date"
-                ? new Date(accessedValue)
+                ? preferences?.calendarType === "BS"
+                  ? NepaliDate.fromAD(new Date(accessedValue)).format(
+                      "DD/MM/YYYY"
+                    )
+                  : new Date(accessedValue)
                 : accessedValue;
             transformedReport[column.column] = formattedValue;
           });
@@ -243,6 +257,7 @@ const ReportSectionHeaders = ({
             title: fileName ? fileName : title,
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
+            calendarType: preferences?.calendarType,
           })}.xlsx`
         );
       }

@@ -33,12 +33,7 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
             toDate={pdfProps.toDate}
           >
             <ReportPDFLabelValueDisplay
-              label="Transaction"
-              color="dark"
-              value={pdfProps?.transaction}
-            />
-            <ReportPDFLabelValueDisplay
-              label="Total Amount"
+              label="Closing Balance"
               color="dark"
               weight="500"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
@@ -56,6 +51,7 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Notes/Remarks</PDFTableHead>
               <PDFTableHead>Cash In</PDFTableHead>
               <PDFTableHead>Cash Out</PDFTableHead>
+              <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
@@ -80,6 +76,11 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>
                   {report?.money_out
                     ? currencyPositionFormatter(report.money_out)
+                    : PDF_FALLBACK_TEXT}
+                </PDFTableCell>
+                <PDFTableCell>
+                  {report?.total
+                    ? currencyPositionFormatter(report.total)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>

@@ -19,6 +19,7 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
+import { getItemQuantitySign } from "./item-detail-report-section";
 
 export const ItemDetailPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -68,13 +69,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                       PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type === "reduce" ||
-                  report?.type === "sale" ||
-                  report?.type === "purchase-return"
-                    ? "-"
-                    : report?.type === "opening-stock"
-                    ? null
-                    : "+"}{" "}
+                  {getItemQuantitySign(report?.quantity, report?.type)}{" "}
                   {quantityFormatter(report?.quantity ?? 0)}{" "}
                   {report?.unit_title || ""}
                 </PDFTableCell>

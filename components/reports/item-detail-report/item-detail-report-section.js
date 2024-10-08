@@ -25,7 +25,6 @@ import { TextHoverCard } from "@/components/hover-cards";
 import {
   stockReportsKeys,
   useReportsStockDetail,
-  useReportsStockDetailOverview,
 } from "@/features/reports/queries-mutations";
 import {
   DateRangeFilter,
@@ -57,15 +56,9 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   {
     column: "Quantity",
     accessor: (value) =>
-      `${
-        value?.type === "sale" ||
-        value?.type === "purchase-return" ||
-        value?.type === "reduce"
-          ? "-"
-          : value?.type === "opening-stock"
-          ? ""
-          : "+"
-      } ${Number(value?.quantity ?? 0)} ${value?.unit_title || ""}`,
+      `${getItemQuantitySign(value?.quantity, value?.type)} ${Number(
+        value?.quantity ?? 0
+      )} ${value?.unit_title || ""}`,
   },
   {
     column: "Closing Quantity",
@@ -77,14 +70,12 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
 ];
 
 const StockDetailReportSection = () => {
-  const [type, setType] = useState("all");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
   const [item, setItem] = useState("");
   const filterObj = {
     page_size: 10,
-    type: type === "all" ? null : type,
     item: item?.idx || null,
     ordering: "date",
     start_date: selectedDate?.from
@@ -102,16 +93,6 @@ const StockDetailReportSection = () => {
       },
       { enabled: !!item?.idx }
     );
-
-  const { data: overview } = useReportsStockDetailOverview(
-    {
-      ...filterObj,
-      item: item?.idx,
-    },
-    {
-      enabled: !!item?.idx,
-    }
-  );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
@@ -150,21 +131,6 @@ const StockDetailReportSection = () => {
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
             <ReportsItemCombobox autoFocus value={item} onChange={setItem} />
-            <Select value={type} onValueChange={setType}>
-              <SelectTrigger intent="outline">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="max-w-[250px]">
-                {itemActivityFilterOptions.map((option) => (
-                  <SelectItemWithItemText
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
             <DateRangeFilter
               selected={selectedDate}
               onSelect={setSelectedDate}
@@ -177,7 +143,7 @@ const StockDetailReportSection = () => {
           ) : (
             <Table
               ref={tableContainerRef}
-              containerClassName="max-h-[400px] overflow-y-auto"
+              containerClassName="max-h-[calc(100vh-15rem)]  overflow-y-auto"
               onTableContainerScroll={fetchMoreOnBottomReached}
             >
               <TableHeader>
@@ -243,13 +209,7 @@ const TransactionRow = ({ transaction }) => {
         />
       </TableCell>
       <TableCell>
-        {transaction?.type === "reduce" ||
-        transaction?.type === "sale" ||
-        transaction?.type === "purchase-return"
-          ? "-"
-          : transaction?.type === "opening-stock"
-          ? null
-          : "+"}{" "}
+        {getItemQuantitySign(transaction?.net_quantity, transaction?.type)}{" "}
         {quantityFormatter(transaction?.quantity ?? 0)}{" "}
         {transaction?.unit_title || ""}
       </TableCell>
@@ -265,35 +225,21 @@ const TransactionRow = ({ transaction }) => {
   );
 };
 
-const itemActivityFilterOptions = [
-  {
-    label: "All Transactions",
-    value: "all",
-  },
-  {
-    label: "Sales",
-    value: "sale",
-  },
-  {
-    label: "Purchase",
-    value: "purchase",
-  },
-  {
-    label: "Added Stock",
-    value: "add",
-  },
-  {
-    label: "Reduced Stock",
-    value: "reduce",
-  },
-  {
-    label: "Sales Return",
-    value: "sale-return",
-  },
-  {
-    label: "Purchase Return",
-    value: "purchase-return",
-  },
-];
-
-export { StockDetailReportSection };
+function getItemQuantitySign(quantity, type) {
+  if (type === "opening-stock" || type === "opening-stock-bd") {
+    if (quantity > 0) {
+      return "+";
+    }
+  } else if (
+    type === "sale" ||
+    type === "purchase-return" ||
+    type === "reduce"
+  ) {
+    return "-";
+  } else if (type === "purchase" || type === "sale-return" || type === "add") {
+    return "+";
+  } else {
+    return null;
+  }
+}
+export { StockDetailReportSection, getItemQuantitySign };

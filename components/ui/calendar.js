@@ -25,11 +25,13 @@ function Calendar(props) {
 function StandardCalendar({
   className,
   classNames,
+  selected,
   showOutsideDays = true,
   ...props
 }) {
   return (
     <DayPicker
+      selected={typeof selected === "string" ? new Date(selected) : selected}
       showOutsideDays={showOutsideDays}
       className={cn(
         "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
@@ -97,7 +99,11 @@ function NepaliCalendar({
   const [month, setMonth] = useState(() => {
     if (mode === "single") {
       return initiallySelected
-        ? NepaliDate.fromAD(initiallySelected)
+        ? NepaliDate.fromAD(
+            typeof initiallySelected === "string"
+              ? new Date(initiallySelected)
+              : initiallySelected
+          )
         : new NepaliDate();
     } else if (mode === "range") {
       const { from } = initiallySelected;
@@ -111,12 +117,19 @@ function NepaliCalendar({
   const [selected, setSelected] = useState(() => {
     if (mode === "single") {
       return initiallySelected
-        ? NepaliDate.fromAD(initiallySelected)
+        ? NepaliDate.fromAD(
+            typeof initiallySelected === "string"
+              ? new Date(initiallySelected)
+              : initiallySelected
+          )
         : undefined;
     } else if (mode === "range") {
       const { from, to } = initiallySelected;
       if (from && to) {
-        return { from: NepaliDate.fromAD(from), to: NepaliDate.fromAD(to) };
+        return {
+          from: NepaliDate.fromAD(from),
+          to: NepaliDate.fromAD(to),
+        };
       }
       return { from: undefined, to: undefined };
     }
@@ -242,7 +255,11 @@ function NepaliCalendar({
   useEffect(() => {
     if (mode === "single") {
       const selectedBSDate = initiallySelected
-        ? NepaliDate.fromAD(initiallySelected)
+        ? NepaliDate.fromAD(
+            typeof initiallySelected === "string"
+              ? new Date(initiallySelected)
+              : initiallySelected
+          )
         : undefined;
 
       setSelected(selectedBSDate);

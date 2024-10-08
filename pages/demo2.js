@@ -1,42 +1,14 @@
-import { Button } from "@/components/ui/button";
-import { Form, FormField, FormItem, FormLabel } from "@/components/ui/form";
-import { DatePicker } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
 import { Page } from "@/components/ui/page";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
 
 export default function Demo2() {
-  const dateFormatter = useDateFormatter();
-  const form = useForm({
-    defaultValues: {
-      date: null,
-    },
-  });
+  const [date, setDate] = useState("2024-10-06T07:22:53.947989Z");
 
-  function onSubmit(values) {
-    console.log({ values });
-  }
-
-  const date = form.watch("date");
   return (
     <Page>
-      <p>The date is {dateFormatter(date)}</p>
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <FormField
-            control={form.control}
-            name="date"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Date</FormLabel>
-                <DatePicker date={field.value} setDate={field.onChange} />
-              </FormItem>
-            )}
-          />
-          <Button type="submit">Submit</Button>
-        </form>
-      </Form>
+      <Calendar mode="single" selected={date} onSelect={setDate} />
     </Page>
   );
 }
