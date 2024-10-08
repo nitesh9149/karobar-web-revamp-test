@@ -56,15 +56,9 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   {
     column: "Quantity",
     accessor: (value) =>
-      `${
-        value?.type === "sale" ||
-        value?.type === "purchase-return" ||
-        value?.type === "reduce"
-          ? "-"
-          : value?.type === "opening-stock"
-          ? ""
-          : "+"
-      } ${Number(value?.quantity ?? 0)} ${value?.unit_title || ""}`,
+      `${getItemQuantitySign(value?.quantity, value?.type)} ${Number(
+        value?.quantity ?? 0
+      )} ${value?.unit_title || ""}`,
   },
   {
     column: "Closing Quantity",
@@ -215,13 +209,7 @@ const TransactionRow = ({ transaction }) => {
         />
       </TableCell>
       <TableCell>
-        {transaction?.type === "reduce" ||
-        transaction?.type === "sale" ||
-        transaction?.type === "purchase-return"
-          ? "-"
-          : transaction?.type === "opening-stock"
-          ? null
-          : "+"}{" "}
+        {getItemQuantitySign(transaction?.net_quantity, transaction?.type)}{" "}
         {quantityFormatter(transaction?.quantity ?? 0)}{" "}
         {transaction?.unit_title || ""}
       </TableCell>
@@ -237,35 +225,25 @@ const TransactionRow = ({ transaction }) => {
   );
 };
 
-const itemActivityFilterOptions = [
-  {
-    label: "All Transactions",
-    value: "all",
-  },
-  {
-    label: "Sales",
-    value: "sale",
-  },
-  {
-    label: "Purchase",
-    value: "purchase",
-  },
-  {
-    label: "Added Stock",
-    value: "add",
-  },
-  {
-    label: "Reduced Stock",
-    value: "reduce",
-  },
-  {
-    label: "Sales Return",
-    value: "sale-return",
-  },
-  {
-    label: "Purchase Return",
-    value: "purchase-return",
-  },
-];
-
-export { StockDetailReportSection };
+function getItemQuantitySign(quantity, type) {
+  if (type === "opening-stock" || type === "opening-stock-bd") {
+    if (quantity > 0) {
+      return "+";
+    }
+  } else if (
+    type === "sales" ||
+    type === "purchase-return" ||
+    type === "reduce"
+  ) {
+    return "-";
+  } else if (
+    type === "purchase" ||
+    type === "purchase-return" ||
+    type === "add"
+  ) {
+    return "+";
+  } else {
+    return null;
+  }
+}
+export { StockDetailReportSection, getItemQuantitySign };
