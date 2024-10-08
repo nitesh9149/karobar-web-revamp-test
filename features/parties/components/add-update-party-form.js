@@ -50,6 +50,7 @@ import {
 import { calculateBalanceType } from "../utils";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useBusinessStore } from "@/stores/business";
+import { useUserStore } from "@/stores/user";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
@@ -81,6 +82,8 @@ const AddEditPartyForm = ({
   const { toast } = useToast();
   const partyId = router.query.id;
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
+  const userCountryName = useUserStore((state) => state.user.country.name);
+  const isNepal = userCountryName === "Nepal";
 
   const { isPersonalFinance, uploadPartyImage, partyCategory } =
     useBusinessStore(
@@ -211,7 +214,7 @@ const AddEditPartyForm = ({
     !editMode &&
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
-    formData.append("pan_number", panNo);
+    isNepal && formData.append("pan_number", panNo);
     formData.append("share_link", true);
 
     // formData.append(
@@ -514,23 +517,30 @@ const AddEditPartyForm = ({
                     )}
                   />
 
-                  <FormField
-                    name="panNo"
-                    control={form.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>PAN No</FormLabel>
-                        <FormControl>
-                          <Input
-                            intent="transparent"
-                            placeholder="Enter pan number"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {isNepal && (
+                    <FormField
+                      name="panNo"
+                      control={form.control}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>PAN No</FormLabel>
+                          <FormControl>
+                            <Input
+                              min="0"
+                              type="number"
+                              intent="transparent"
+                              placeholder="Enter pan number"
+                              {...field}
+                              onChange={(e) =>
+                                field.onChange(e.target.value.slice(0, 9))
+                              }
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
 
                   {/* {(editMode ? partySpecificCustomFields : customFields)?.map(
                     ({ idx, field_name, field_type }) => {
