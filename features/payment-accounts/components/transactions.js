@@ -402,6 +402,10 @@ function TransactionRow({ transaction }) {
     viewPermissionKeyPayment
   );
 
+  const isPermissionEditDeleteTransactionAdjustment = useStaffPermissionCheck(
+    "edit_delete_transaction_adjustment"
+  );
+
   return (
     <Fragment>
       <TableRow
@@ -491,31 +495,34 @@ function TransactionRow({ transaction }) {
       )}
 
       {(transaction.type === "add-money" ||
-        transaction.type === "reduce-money") && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <BalanceDialogContent
-            hidden={deleteConfirmationDialogOpen}
-            title={`${
-              transaction.type === "add-money" ? "Added" : "Reduced"
-            } Money Detail`}
-          >
-            <AddOrReduceBalanceForm
-              editMode
-              transactionIdx={transaction.idx}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setOpen(false)}
-              adjustBalanceType={transaction.type}
-              defaultValues={{
-                account: transaction.from_account,
-                totalAmount: Math.abs(transaction.total_amount),
-                date: new Date(transaction.date),
-                remarks: transaction.note,
-              }}
-            />
-          </BalanceDialogContent>
-        </Dialog>
-      )}
+        transaction.type === "reduce-money") &&
+        isPermissionEditDeleteTransactionAdjustment && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <BalanceDialogContent
+              hidden={deleteConfirmationDialogOpen}
+              title={`${
+                transaction.type === "add-money" ? "Added" : "Reduced"
+              } Money Detail`}
+            >
+              <AddOrReduceBalanceForm
+                editMode
+                transactionIdx={transaction.idx}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                afterSuccess={() => setOpen(false)}
+                adjustBalanceType={transaction.type}
+                defaultValues={{
+                  account: transaction.from_account,
+                  totalAmount: Math.abs(transaction.total_amount),
+                  date: new Date(transaction.date),
+                  remarks: transaction.note,
+                }}
+              />
+            </BalanceDialogContent>
+          </Dialog>
+        )}
 
       {(transaction.type === PAYMENT_TYPE.paymentIn ||
         transaction.type === PAYMENT_TYPE.paymentOut) &&

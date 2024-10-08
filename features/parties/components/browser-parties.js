@@ -40,6 +40,7 @@ import {
 } from "../queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
@@ -69,12 +70,31 @@ function BrowseParties() {
   const debouncedQuery = useDebounce(query);
   const scrollableContainerRef = useRef();
 
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
+
+  const partyTypeParam = !isPermissionViewPartyCustomer
+    ? "supplier"
+    : !isPermissionViewPartySupplier
+    ? "customer"
+    : partyType;
+
+  const isPartyPermissionsApplied =
+    !isPermissionViewPartyCustomer || !isPermissionViewPartySupplier;
+
   const { data, hasNextPage, isLoading, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
       params: {
         search: debouncedQuery,
         category: partyCategory === ALL_PARTY_CATEGORY ? null : partyCategory,
-        party_type: partyType === ALL_PARTY_TYPE ? null : partyType,
+        party_type: isPartyPermissionsApplied
+          ? partyTypeParam
+          : partyType === ALL_PARTY_TYPE
+          ? null
+          : partyType,
         ordering: sortBy,
         amount_type: paymentType === ALL_PAYMENT ? null : paymentType,
       },
@@ -210,6 +230,18 @@ function PartyTypeFilter({ value, onValueChange }) {
     (state) => state.settings.partySettings.partyCategory
   );
 
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
+
+  const partyTypesByPermissions = !isPermissionViewPartyCustomer
+    ? partyTypes.filter((type) => type.value === "supplier")
+    : !isPermissionViewPartySupplier
+    ? partyTypes.filter((type) => type.value === "customer")
+    : partyTypes;
+
   return partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
@@ -219,7 +251,7 @@ function PartyTypeFilter({ value, onValueChange }) {
         <SelectItemWithItemText value={ALL_PARTY_TYPE}>
           All Party
         </SelectItemWithItemText>
-        {partyTypes.map((partyType) => (
+        {partyTypesByPermissions.map((partyType) => (
           <SelectItemWithItemText key={partyType.value} value={partyType.value}>
             {partyType.label}
           </SelectItemWithItemText>
@@ -227,7 +259,7 @@ function PartyTypeFilter({ value, onValueChange }) {
       </SelectContent>
     </Select>
   ) : (
-    partyTypes.map((partyType) => {
+    partyTypesByPermissions.map((partyType) => {
       const isSelected = partyType.value === value;
       return (
         <Button

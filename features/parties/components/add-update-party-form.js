@@ -50,6 +50,7 @@ import {
 import { calculateBalanceType } from "../utils";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useBusinessStore } from "@/stores/business";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
@@ -92,9 +93,22 @@ const AddEditPartyForm = ({
     );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
+
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
 
+  const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
+
+  const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
+
+  const partyTypesByPermissions = !isPermissionCreateCustomer
+    ? partyTypes.filter((type) => type.value === SUPPLIER)
+    : !isPermissionCreateSupplier
+    ? partyTypes.filter((type) => type.value === CUSTOMER)
+    : partyTypes;
+
   // const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
+
+  const defaultPartyType = !isPermissionCreateCustomer ? SUPPLIER : CUSTOMER;
 
   const form = useForm({
     resolver: zodResolver(partySchema),
@@ -106,7 +120,7 @@ const AddEditPartyForm = ({
         name: partyDetail?.category_name || "",
       },
       phoneNumber: partyDetail?.phone_number || "",
-      partyType: partyDetail?.party_type ?? CUSTOMER,
+      partyType: partyDetail?.party_type ?? defaultPartyType,
       panNo: partyDetail?.pan_number || "",
       paymentType: calculateBalanceType(+partyDetail?.opening_balance),
       partyAddress: partyDetail?.address ?? "",
@@ -359,7 +373,7 @@ const AddEditPartyForm = ({
                             );
                           }}
                         >
-                          {partyTypes.map(({ label, value }) => (
+                          {partyTypesByPermissions.map(({ label, value }) => (
                             <ButtonRadioItem
                               intent={
                                 field.value === value
