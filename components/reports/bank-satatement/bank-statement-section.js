@@ -66,7 +66,7 @@ const BANK_STATEMENT_COLUMN_MAP = [
   },
   {
     column: "Balance",
-    accessor: (value) => value?.total,
+    accessor: (value) => value?.total ?? 0,
     type: "amount",
   },
 ];
@@ -286,9 +286,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.total
-          ? currencyPositionFormatter(transaction.total)
-          : TABLE_FALLBACK_TEXT}
+        {currencyPositionFormatter(transaction?.total ?? 0)}
       </TableCell>
     </TransactionRowWrapper>
   );
