@@ -79,8 +79,8 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.running_balance
-                    ? currencyPositionFormatter(report.running_balance)
+                  {report?.total
+                    ? currencyPositionFormatter(report.total)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>
