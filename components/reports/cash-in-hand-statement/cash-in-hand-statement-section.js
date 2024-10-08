@@ -46,7 +46,7 @@ const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Cash Out", accessor: (value) => value?.money_out, type: "amount" },
   {
     column: "Balance",
-    accessor: (value) => value?.running_balance,
+    accessor: (value) => value?.total,
     type: "amount",
   },
 ];
@@ -206,8 +206,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.running_balance
-          ? currencyPositionFormatter(transaction.running_balance)
+        {transaction?.total
+          ? currencyPositionFormatter(transaction.total)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>
