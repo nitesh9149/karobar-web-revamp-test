@@ -304,13 +304,13 @@ const getReportCards = (isPersonalFinance) => [
       },
       !isPersonalFinance && {
         label: "Tax Sales",
-        value: "vatSales",
+        value: "taxSales",
         href: "tax-sales",
         description: "Check report of all Tax applicable sales.",
       },
       !isPersonalFinance && {
         label: "Tax Purchase",
-        value: "vatPurchase",
+        value: "taxPurchase",
         href: "tax-purchase",
         description: "Check report of all Tax applicable purchase.",
       },

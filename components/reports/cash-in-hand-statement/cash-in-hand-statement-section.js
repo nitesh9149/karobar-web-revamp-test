@@ -31,13 +31,6 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { CashInHandPdf } from "./cash-in-hand-pdf";
 import { DateTooltip } from "@/components/date-tooltip";
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 
@@ -51,6 +44,7 @@ const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Notes/Remarks", accessor: (value) => value?.note },
   { column: "Cash In", accessor: (value) => value?.money_in, type: "amount" },
   { column: "Cash Out", accessor: (value) => value?.money_out, type: "amount" },
+  { column: "Balance", accessor: (value) => value?.balance, type: "amount" },
 ];
 
 const CashInHandReportSection = () => {
@@ -58,13 +52,11 @@ const CashInHandReportSection = () => {
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
-  const [type, setType] = useState("all");
   const debouncedSearch = useDebounce(search);
 
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
-    type: type === "all" ? null : type,
     start_date: selectedDate?.from
       ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
@@ -104,9 +96,6 @@ const CashInHandReportSection = () => {
             totalEntries: salesCount,
             fromDate: selectedDate?.from,
             toDate: selectedDate?.to,
-            transaction:
-              transactionTypes.find((t) => t.value === type)?.label ||
-              "All Transactions",
             totalAmount: overview?.total_amount,
           }}
           columnMap={CASH_STATEMENT_COLUMN_MAP}
@@ -123,24 +112,12 @@ const CashInHandReportSection = () => {
               placeholder={`Search...`}
             />
           </div>
-          <Select value={type} onValueChange={setType}>
-            <SelectTrigger intent="outline">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-w-[250px]">
-              {transactionTypes.map((option) => (
-                <SelectItemWithItemText key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItemWithItemText>
-              ))}
-            </SelectContent>
-          </Select>
           <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
             amount={overview?.total_amount ?? 0}
-            description="Current Balance"
+            description="Closing Balance"
           />
         </ReportCardWrapper>
         {!isLoading && salesCount < 1 ? (
@@ -158,11 +135,12 @@ const CashInHandReportSection = () => {
                 <TableHead>Notes/Remarks</TableHead>
                 <TableHead>Cash In</TableHead>
                 <TableHead>Cash Out</TableHead>
+                <TableHead>Balance</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={5} />
+                <TableSkeleton col={6} />
               ) : (
                 salesData?.map((transaction) => (
                   <TransactionRow
@@ -172,7 +150,7 @@ const CashInHandReportSection = () => {
                   />
                 ))
               )}
-              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
+              {isFetchingNextPage && <TableSkeleton row={10} col={6} />}
             </TableBody>
           </Table>
         )}
@@ -223,6 +201,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           ? currencyPositionFormatter(transaction.money_out)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
+      <TableCell>
+        {transaction?.balance
+          ? currencyPositionFormatter(transaction.balance)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
     </TransactionRowWrapper>
   );
 };
@@ -263,10 +246,6 @@ export const transactionTypes = [
   {
     label: "Purchase Return",
     value: "purchase-return",
-  },
-  {
-    label: "Quotation",
-    value: "quotation",
   },
   { label: "Add Money", value: "add-money" },
   { label: "Reduce Money", value: "reduce-money" },

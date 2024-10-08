@@ -64,6 +64,11 @@ const BANK_STATEMENT_COLUMN_MAP = [
     accessor: (value) => value?.money_out,
     type: "amount",
   },
+  {
+    column: "Balance",
+    accessor: (value) => value?.balance,
+    type: "amount",
+  },
 ];
 
 const BankStatementReportSection = () => {
@@ -75,7 +80,6 @@ const BankStatementReportSection = () => {
     keyword: DATE_FILTERS.thisMonth,
   });
   const { data: paymentMethods } = usePaymentAccounts();
-  const [type, setType] = useState("all");
   const [bankAccount, setBankAccount] = useState(initialId || "");
   const [bankName, setBankName] = useState(initialName || "");
   const debouncedSearch = useDebounce(search);
@@ -84,7 +88,6 @@ const BankStatementReportSection = () => {
     search: debouncedSearch,
     page_size: 10,
     from_account: bankAccount ? bankAccount : null,
-    type: type === "all" ? null : type,
     start_date: selectedDate?.from
       ? format(selectedDate.from, "yyyy-MM-dd")
       : null,
@@ -137,9 +140,6 @@ const BankStatementReportSection = () => {
               totalEntries: transactionCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
-              transaction:
-                transactionTypes.find((t) => t.value === type)?.label ||
-                "All Transactions",
               bankName:
                 accounts?.find((account) => account?.idx === bankAccount)
                   ?.account_name || "",
@@ -185,21 +185,6 @@ const BankStatementReportSection = () => {
                   )}
                 </SelectContent>
               </Select>
-              <Select value={type} onValueChange={setType}>
-                <SelectTrigger intent="outline">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="max-w-[250px]" align="start">
-                  {transactionTypes.map((option) => (
-                    <SelectItemWithItemText
-                      key={option.value}
-                      value={option.value}
-                    >
-                      {option.label}
-                    </SelectItemWithItemText>
-                  ))}
-                </SelectContent>
-              </Select>
               <DateRangeFilter
                 selected={selectedDate}
                 onSelect={setSelectedDate}
@@ -212,7 +197,7 @@ const BankStatementReportSection = () => {
             ) : (
               <ReportCard
                 amount={overview?.total_amount ?? 0}
-                description="Overall Balance"
+                description="Closing Balance"
               />
             )}
           </ReportCardWrapper>
@@ -233,6 +218,7 @@ const BankStatementReportSection = () => {
                   <TableHead>Notes/Remarks</TableHead>
                   <TableHead>Money In</TableHead>
                   <TableHead>Money Out</TableHead>
+                  <TableHead>Balance</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -297,6 +283,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       <TableCell>
         {transaction?.money_out
           ? currencyPositionFormatter(transaction.money_out)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {transaction?.balance
+          ? currencyPositionFormatter(transaction.balance)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>
