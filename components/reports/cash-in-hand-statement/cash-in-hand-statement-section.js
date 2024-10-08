@@ -44,7 +44,11 @@ const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Notes/Remarks", accessor: (value) => value?.note },
   { column: "Cash In", accessor: (value) => value?.money_in, type: "amount" },
   { column: "Cash Out", accessor: (value) => value?.money_out, type: "amount" },
-  { column: "Balance", accessor: (value) => value?.balance, type: "amount" },
+  {
+    column: "Balance",
+    accessor: (value) => value?.running_balance,
+    type: "amount",
+  },
 ];
 
 const CashInHandReportSection = () => {
@@ -202,8 +206,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.balance
-          ? currencyPositionFormatter(transaction.balance)
+        {transaction?.running_balance
+          ? currencyPositionFormatter(transaction.running_balance)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>

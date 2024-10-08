@@ -84,8 +84,8 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.balance
-                    ? currencyPositionFormatter(report.balance)
+                  {report?.running_balance
+                    ? currencyPositionFormatter(report.running_balance)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
               </PDFTableRow>
