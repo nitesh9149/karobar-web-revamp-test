@@ -130,17 +130,25 @@ function getReportsVATSale({ type, ...params }) {
   };
 }
 function getReportsCashStatment(params) {
-  return async ({ pageParam }) => {
+  return async (props) => {
     const response = await authAxios.get("/reports/cash-statement/", {
-      params: { page: pageParam, ...params },
+      params: {
+        page: props?.pageParam?.page,
+        previous_total: props?.pageParam?.previous_total,
+        ...params,
+      },
     });
     return response.data;
   };
 }
 function getReportsBankStatment(params) {
-  return async ({ pageParam }) => {
+  return async (props) => {
     const response = await authAxios.get("/reports/bank-statement/", {
-      params: { page: pageParam, ...params },
+      params: {
+        page: props?.pageParam?.page,
+        previous_total: props?.pageParam?.previous_total,
+        ...params,
+      },
     });
     return response.data;
   };
