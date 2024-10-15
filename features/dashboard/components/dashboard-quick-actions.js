@@ -5,11 +5,15 @@ import { Fragment } from "react";
 import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { DialogTrigger } from "@/components/ui/dialog";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function DashboardQuickActions() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
   return (
     <Fragment>
@@ -32,21 +36,25 @@ function DashboardQuickActions() {
         </Fragment>
       ) : (
         <Fragment>
-          <ButtonLink
-            size="2"
-            iconStart={PlusIcon}
-            href="/sales-invoices/create"
-          >
-            Add Sales
-          </ButtonLink>
-          <ButtonLink
-            size="2"
-            intent="blue"
-            iconStart={PlusIcon}
-            href="/purchase/create"
-          >
-            Add Purchase
-          </ButtonLink>
+          {isPermissionCreateSale && (
+            <ButtonLink
+              size="2"
+              iconStart={PlusIcon}
+              href="/sales-invoices/create"
+            >
+              Add Sales
+            </ButtonLink>
+          )}
+          {isPermissionCreatePurchase && (
+            <ButtonLink
+              size="2"
+              intent="blue"
+              iconStart={PlusIcon}
+              href="/purchase/create"
+            >
+              Add Purchase
+            </ButtonLink>
+          )}
         </Fragment>
       )}
 

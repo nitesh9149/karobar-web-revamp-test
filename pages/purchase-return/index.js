@@ -9,6 +9,7 @@ import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
 import { NextSeo } from "next-seo";
@@ -49,6 +50,7 @@ export default function PurchaseReturnListPage() {
     !selectedDate.from &&
     !selectedDate.to;
 
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
   return (
     <>
       <NextSeo title="Purchase Return" />
@@ -86,7 +88,7 @@ export default function PurchaseReturnListPage() {
           title="Create Your First Purchase Return"
           description="Click on the create purchase return button and start managing your purchase returns."
           linkTitle="Create Purchase Return"
-          link="/purchase-return/create"
+          link={isPermissionCreatePurchase ? "/purchase-return/create" : ""}
         />
       )}
     </>

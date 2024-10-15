@@ -34,6 +34,8 @@ import {
   INVOICE_TYPE_TITLE,
 } from "../create-edit-invoice-form";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 function SalesTableActions({ children, idx, type }) {
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const {
@@ -44,33 +46,56 @@ function SalesTableActions({ children, idx, type }) {
   } = useDialogWithDropdown();
   const router = useRouter();
 
+  const editPermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "edit_sale"
+      : "edit_purchase";
+
+  const deletePermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "delete_sale"
+      : "delete_purchase";
+
+  const isPermissionEditSaleOrPurchase =
+    useStaffPermissionCheck(editPermissionKey);
+
+  const isPermissionDeleteSaleOrPurchase =
+    useStaffPermissionCheck(deletePermissionKey);
+
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-        <Tooltip>
-          <DropdownMenuTrigger asChild>
-            <TooltipTrigger asChild>{children}</TooltipTrigger>
-          </DropdownMenuTrigger>
-          <TooltipContent title="More Actions" />
-        </Tooltip>
+        {(isPermissionEditSaleOrPurchase ||
+          isPermissionDeleteSaleOrPurchase) && (
+          <Tooltip>
+            <DropdownMenuTrigger asChild>
+              <TooltipTrigger asChild>{children}</TooltipTrigger>
+            </DropdownMenuTrigger>
+            <TooltipContent title="More Actions" />
+          </Tooltip>
+        )}
         <DropdownMenuContent align="end" hidden={dialogOpen}>
-          <DropdownMenuItem
-            onSelect={() => router.push(INVOICE_TYPE_LINK[type] + "/" + idx)}
-          >
-            <DropdownMenuIcon>
-              <EditIcon />
-            </DropdownMenuIcon>
-            Edit {INVOICE_TYPE_TITLE[type]}
-          </DropdownMenuItem>
-          <AlertDialogDeleteInvoice
-            openDeleteModal={openDeleteModal}
-            setOpenDeleteModal={() => {
-              setOpenDeleteModal(!openDeleteModal);
-              handleDialogItemOpenChange(!openDeleteModal);
-            }}
-            type={type}
-            idx={idx}
-          />
+          {isPermissionEditSaleOrPurchase && (
+            <DropdownMenuItem
+              onSelect={() => router.push(INVOICE_TYPE_LINK[type] + "/" + idx)}
+            >
+              <DropdownMenuIcon>
+                <EditIcon />
+              </DropdownMenuIcon>
+              Edit {INVOICE_TYPE_TITLE[type]}
+            </DropdownMenuItem>
+          )}
+          {isPermissionDeleteSaleOrPurchase && (
+            <AlertDialogDeleteInvoice
+              openDeleteModal={openDeleteModal}
+              setOpenDeleteModal={() => {
+                setOpenDeleteModal(!openDeleteModal);
+                handleDialogItemOpenChange(!openDeleteModal);
+              }}
+              type={type}
+              idx={idx}
+            />
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </>

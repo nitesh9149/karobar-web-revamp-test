@@ -5,6 +5,7 @@ import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
 import { NextSeo } from "next-seo";
@@ -37,6 +38,8 @@ export default function QuotationListPage() {
     sortBy === sortByOptions[0].value &&
     !selectedDate.from &&
     !selectedDate.to;
+
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
 
   return (
     <>
@@ -73,7 +76,7 @@ export default function QuotationListPage() {
           title="Create Your First Quotation"
           description="Click on the create new quotation button and start managing your quotations."
           linkTitle="Create New Quotation"
-          link="/quotations/create"
+          link={isPermissionCreateSale ? "/quotations/create" : ""}
         />
       )}
     </>

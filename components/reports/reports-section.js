@@ -8,10 +8,26 @@ import { ReportNavigationSection } from "./report-navigation-section";
 import { PageNotSelectedState } from "./page-not-selected-state";
 import { Button } from "../ui/button";
 import { useBusinessStore } from "@/stores/business";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
-function filterCards(searchValue, activeButton, isPersonalFinance) {
-  const cards = getReportCards(isPersonalFinance);
-  console.log("ca", cards);
+function filterCards(
+  searchValue,
+  activeButton,
+  isPersonalFinance,
+  isPermissionViewBusinessStatusReports,
+  isPermissionViewIncomeExpenseReports,
+  isPermissionViewItemReports,
+  isPermissionViewPartyReports,
+  isPermissionViewTransactionReports
+) {
+  const cards = getReportCards(
+    isPersonalFinance,
+    isPermissionViewBusinessStatusReports,
+    isPermissionViewIncomeExpenseReports,
+    isPermissionViewItemReports,
+    isPermissionViewPartyReports,
+    isPermissionViewTransactionReports
+  );
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
   if (searchValue === "") {
     if (activeButton === "all") {
@@ -40,10 +56,31 @@ export const ReportsSection = () => {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+  const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
+    "view_business_status_reports"
+  );
+  const isPermissionViewIncomeExpenseReports = useStaffPermissionCheck(
+    "view_income_expense_reports"
+  );
+  const isPermissionViewItemReports =
+    useStaffPermissionCheck("view_item_reports");
+
+  const isPermissionViewPartyReports =
+    useStaffPermissionCheck("view_party_reports");
+
+  const isPermissionViewTransactionReports = useStaffPermissionCheck(
+    "view_transaction_reports"
+  );
+
   const filteredCards = filterCards(
     searchValue,
     activeButton,
-    isPersonalFinance
+    isPersonalFinance,
+    isPermissionViewBusinessStatusReports,
+    isPermissionViewIncomeExpenseReports,
+    isPermissionViewItemReports,
+    isPermissionViewPartyReports,
+    isPermissionViewTransactionReports
   );
   const handleNavigationClick = (value) => {
     setActiveButton(value);
@@ -148,8 +185,15 @@ const buttonsList = [
   { label: "Business Status", value: "businessStatus" },
 ];
 
-const getReportCards = (isPersonalFinance) => [
-  {
+const getReportCards = (
+  isPersonalFinance,
+  isPermissionViewBusinessStatusReports,
+  isPermissionViewIncomeExpenseReports,
+  isPermissionViewItemReports,
+  isPermissionViewPartyReports,
+  isPermissionViewTransactionReports
+) => [
+  isPermissionViewTransactionReports && {
     title: "Transaction Report",
     value: "transactions",
     cards: [
@@ -199,7 +243,7 @@ const getReportCards = (isPersonalFinance) => [
       },
     ],
   },
-  {
+  isPermissionViewPartyReports && {
     title: "Party Report",
     value: "parties",
     cards: [
@@ -217,39 +261,40 @@ const getReportCards = (isPersonalFinance) => [
       },
     ],
   },
-  !isPersonalFinance && {
-    title: "Inventory Report",
-    value: "inventory",
-    cards: [
-      {
-        label: "Item Detail Report",
-        value: "itemDetailReport",
-        href: "item-detail",
-        description: "Check stock, transaction of individual item.",
-      },
-      {
-        label: "Item Rate List Report",
-        value: "itemRateListReport",
-        href: "item-rate-list",
-        description:
-          "Shows all the item rates like, sales, purchase, MRP price etc...",
-      },
-      {
-        label: "Low Stock Summary Report",
-        value: "lowStockSummaryReport",
-        href: "low-stock-summary",
-        description: "View all items which are getting low on quantity",
-      },
-      {
-        label: "Stock Quantity Report",
-        value: "stockQuantityReport",
-        href: "stock-quantity",
-        description: "View opening & closing quantity of each item",
-      },
-    ],
-  },
+  !isPersonalFinance &&
+    isPermissionViewItemReports && {
+      title: "Inventory Report",
+      value: "inventory",
+      cards: [
+        {
+          label: "Item Detail Report",
+          value: "itemDetailReport",
+          href: "item-detail",
+          description: "Check stock, transaction of individual item.",
+        },
+        {
+          label: "Item Rate List Report",
+          value: "itemRateListReport",
+          href: "item-rate-list",
+          description:
+            "Shows all the item rates like, sales, purchase, MRP price etc...",
+        },
+        {
+          label: "Low Stock Summary Report",
+          value: "lowStockSummaryReport",
+          href: "low-stock-summary",
+          description: "View all items which are getting low on quantity",
+        },
+        {
+          label: "Stock Quantity Report",
+          value: "stockQuantityReport",
+          href: "stock-quantity",
+          description: "View opening & closing quantity of each item",
+        },
+      ],
+    },
 
-  {
+  isPermissionViewIncomeExpenseReports && {
     title: "Income Expense Report",
     value: "incomeExpense",
     cards: [
@@ -279,7 +324,7 @@ const getReportCards = (isPersonalFinance) => [
       },
     ],
   },
-  {
+  isPermissionViewBusinessStatusReports && {
     title: "Business Status",
     value: "businessStatus",
     cards: [

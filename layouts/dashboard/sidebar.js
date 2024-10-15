@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "Settings";
@@ -82,6 +83,15 @@ function Sidebar({
     }
   }, [pathname]);
 
+  const isPermissionBusinessCards =
+    useStaffPermissionCheck("use_business_cards");
+  const isPermissionGreetingsCards =
+    useStaffPermissionCheck("use_greeting_cards");
+
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+
+  const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
+
   return (
     <MotionConfig
       transition={{
@@ -134,7 +144,12 @@ function Sidebar({
 
           <div className="px-3 py-4">
             <ul className="flex-grow space-y-4">
-              {getSidebarOptions(business, settings).map((option) => {
+              {getSidebarOptions(business, settings, {
+                isPermissionBusinessCards: isPermissionBusinessCards,
+                isPermissionGreetingsCards: isPermissionGreetingsCards,
+                isPermissionViewItem: isPermissionViewItem,
+                isPermissionImportBulk: isPermissionImportBulk,
+              }).map((option) => {
                 if (!option) return null;
                 const { title, categories } = option;
                 return (
@@ -311,11 +326,10 @@ function SideBarItem({
   );
 }
 
-const getSidebarOptions = (business, settings) => {
+const getSidebarOptions = (business, settings, permissions) => {
   const isPersonalFinance = business.isPersonalFinance;
   const enabledIncomeTransaction =
     settings.transactionSettings.enableIncomeTransaction;
-
   return [
     {
       title: isPersonalFinance ? "Personal" : "Business",
@@ -436,7 +450,7 @@ const getSidebarOptions = (business, settings) => {
             ),
           href: "/parties",
         },
-        isPersonalFinance
+        isPersonalFinance || !permissions.isPermissionViewItem
           ? null
           : {
               title: "Inventory",
@@ -997,74 +1011,76 @@ const getSidebarOptions = (business, settings) => {
                 );
               },
             },
-            {
-              title: "Import Data",
-              Icon({ useFill }) {
-                return useFill ? (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    viewBox="0 0 18 18"
-                  >
-                    <mask
-                      id="mask0_2360_19447"
-                      style={{ maskType: "alpha" }}
-                      width="18"
-                      height="18"
-                      x="0"
-                      y="0"
-                      maskUnits="userSpaceOnUse"
-                    >
-                      <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-                    </mask>
-                    <g mask="url(#mask0_2360_19447)">
-                      <path
-                        fill="currentcolor"
-                        d="M8.25 11.119V13.5c0 .213.072.39.216.534A.726.726 0 009 14.25c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534v-2.381l.675.675a.75.75 0 00.253.168.637.637 0 00.281.047.78.78 0 00.516-.234.79.79 0 00.216-.525.687.687 0 00-.216-.525l-1.95-1.95a.658.658 0 00-.244-.16A.83.83 0 009 8.57a.83.83 0 00-.281.047.658.658 0 00-.244.159l-1.95 1.95a.687.687 0 00-.216.525c.007.2.085.375.235.525a.79.79 0 00.525.216c.2.006.375-.066.525-.216l.656-.656zM4.5 16.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 15V3c0-.413.147-.766.44-1.06.294-.293.648-.44 1.06-.44h5.381a1.48 1.48 0 011.05.431L14.57 5.57A1.481 1.481 0 0115 6.619V15c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9zM9.75 6c0 .213.072.39.216.534a.726.726 0 00.534.216h3L9.75 3v3z"
-                      ></path>
-                    </g>
-                  </svg>
-                ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    viewBox="0 0 18 18"
-                  >
-                    <mask
-                      id="mask0_2535_3040"
-                      style={{ maskType: "alpha" }}
-                      width="18"
-                      height="18"
-                      x="0"
-                      y="0"
-                      maskUnits="userSpaceOnUse"
-                    >
-                      <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-                    </mask>
-                    <g mask="url(#mask0_2535_3040)">
-                      <path
-                        fill="currentColor"
-                        d="M8.25 11.119V13.5c0 .213.072.39.216.534A.726.726 0 009 14.25c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534v-2.381l.675.675a.75.75 0 00.253.168.637.637 0 00.281.047.78.78 0 00.516-.234.79.79 0 00.216-.525.687.687 0 00-.216-.525l-1.95-1.95a.658.658 0 00-.244-.16A.83.83 0 009 8.57a.83.83 0 00-.281.047.658.658 0 00-.244.159l-1.95 1.95a.687.687 0 00-.216.525c.007.2.085.375.235.525a.79.79 0 00.525.216c.2.006.375-.066.525-.216l.656-.656zM4.5 16.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 15V3c0-.413.147-.766.44-1.06.294-.293.648-.44 1.06-.44h5.381a1.48 1.48 0 011.05.431L14.57 5.57A1.481 1.481 0 0115 6.619V15c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9zM9.75 6V3H4.5v12h9V6.75h-3a.726.726 0 01-.534-.216A.726.726 0 019.75 6z"
-                      ></path>
-                    </g>
-                  </svg>
-                );
-              },
-              categories: [
-                {
-                  title: "Import Parties",
-                  href: "/import-data/parties",
+            !permissions.isPermissionImportBulk
+              ? null
+              : {
+                  title: "Import Data",
+                  Icon({ useFill }) {
+                    return useFill ? (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        viewBox="0 0 18 18"
+                      >
+                        <mask
+                          id="mask0_2360_19447"
+                          style={{ maskType: "alpha" }}
+                          width="18"
+                          height="18"
+                          x="0"
+                          y="0"
+                          maskUnits="userSpaceOnUse"
+                        >
+                          <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                        </mask>
+                        <g mask="url(#mask0_2360_19447)">
+                          <path
+                            fill="currentcolor"
+                            d="M8.25 11.119V13.5c0 .213.072.39.216.534A.726.726 0 009 14.25c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534v-2.381l.675.675a.75.75 0 00.253.168.637.637 0 00.281.047.78.78 0 00.516-.234.79.79 0 00.216-.525.687.687 0 00-.216-.525l-1.95-1.95a.658.658 0 00-.244-.16A.83.83 0 009 8.57a.83.83 0 00-.281.047.658.658 0 00-.244.159l-1.95 1.95a.687.687 0 00-.216.525c.007.2.085.375.235.525a.79.79 0 00.525.216c.2.006.375-.066.525-.216l.656-.656zM4.5 16.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 15V3c0-.413.147-.766.44-1.06.294-.293.648-.44 1.06-.44h5.381a1.48 1.48 0 011.05.431L14.57 5.57A1.481 1.481 0 0115 6.619V15c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9zM9.75 6c0 .213.072.39.216.534a.726.726 0 00.534.216h3L9.75 3v3z"
+                          ></path>
+                        </g>
+                      </svg>
+                    ) : (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        viewBox="0 0 18 18"
+                      >
+                        <mask
+                          id="mask0_2535_3040"
+                          style={{ maskType: "alpha" }}
+                          width="18"
+                          height="18"
+                          x="0"
+                          y="0"
+                          maskUnits="userSpaceOnUse"
+                        >
+                          <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                        </mask>
+                        <g mask="url(#mask0_2535_3040)">
+                          <path
+                            fill="currentColor"
+                            d="M8.25 11.119V13.5c0 .213.072.39.216.534A.726.726 0 009 14.25c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534v-2.381l.675.675a.75.75 0 00.253.168.637.637 0 00.281.047.78.78 0 00.516-.234.79.79 0 00.216-.525.687.687 0 00-.216-.525l-1.95-1.95a.658.658 0 00-.244-.16A.83.83 0 009 8.57a.83.83 0 00-.281.047.658.658 0 00-.244.159l-1.95 1.95a.687.687 0 00-.216.525c.007.2.085.375.235.525a.79.79 0 00.525.216c.2.006.375-.066.525-.216l.656-.656zM4.5 16.5c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 15V3c0-.413.147-.766.44-1.06.294-.293.648-.44 1.06-.44h5.381a1.48 1.48 0 011.05.431L14.57 5.57A1.481 1.481 0 0115 6.619V15c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9zM9.75 6V3H4.5v12h9V6.75h-3a.726.726 0 01-.534-.216A.726.726 0 019.75 6z"
+                          ></path>
+                        </g>
+                      </svg>
+                    );
+                  },
+                  categories: [
+                    {
+                      title: "Import Parties",
+                      href: "/import-data/parties",
+                    },
+                    {
+                      title: "Import Items",
+                      href: "/import-data/items",
+                    },
+                  ],
                 },
-                {
-                  title: "Import Items",
-                  href: "/import-data/items",
-                },
-              ],
-            },
             {
               title: "Business Tools",
               Icon({ useFill }) {
@@ -1112,14 +1128,16 @@ const getSidebarOptions = (business, settings) => {
                 );
               },
               categories: [
-                {
+                permissions.isPermissionBusinessCards && {
                   title: "Business Cards",
                   href: "/business-tools/business-cards",
                 },
-                {
+
+                permissions.isPermissionGreetingsCards && {
                   title: "Greeting Cards",
                   href: "/business-tools/greeting-cards",
                 },
+
                 {
                   title: "Reminders",
                   href: "/business-tools/reminders",

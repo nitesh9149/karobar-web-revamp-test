@@ -6,9 +6,11 @@ import {
   EmptyFooter,
   EmptyTitle,
 } from "@/components/ui/empty-state";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import Image from "next/image";
 
 function ItemsEmptySection() {
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
   return (
     <Empty className="max-w-[400px] h-full flex flex-col items-center justify-center">
       <figure className="relative w-[226px] h-[226px]">
@@ -24,9 +26,11 @@ function ItemsEmptySection() {
         Click on the add new item button and start managing your items.
       </EmptyDescription>
       <EmptyFooter>
-        <ButtonLink size="2" iconStart={PlusIcon} href="/inventory/add">
-          Add New Item
-        </ButtonLink>
+        {isPermissionCreateItem && (
+          <ButtonLink size="2" iconStart={PlusIcon} href="/inventory/add">
+            Add New Item
+          </ButtonLink>
+        )}
         <ButtonLink
           size="2"
           intent="outline"

@@ -8,27 +8,34 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function SalesReturnPageAction() {
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   return (
     <>
       <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
         <Tooltip>
           <TooltipTrigger asChild>
-            <IconButton href="/settings/feature-settings/transactions" intent="neutralOutline">
+            <IconButton
+              href="/settings/feature-settings/transactions"
+              intent="neutralOutline"
+            >
               <SettingsIcon />
             </IconButton>
           </TooltipTrigger>
           <TooltipContent title="Transaction Settings" />
         </Tooltip>
-        <ButtonLink
-          href="/sales-return/create"
-          className="w-full"
-          size="2"
-          iconStart={PlusIcon}
-        >
-          Create Sales Return
-        </ButtonLink>
+        {isPermissionCreateSale && (
+          <ButtonLink
+            href="/sales-return/create"
+            className="w-full"
+            size="2"
+            iconStart={PlusIcon}
+          >
+            Create Sales Return
+          </ButtonLink>
+        )}
       </PageActions>
     </>
   );

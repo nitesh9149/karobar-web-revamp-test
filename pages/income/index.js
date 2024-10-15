@@ -29,6 +29,7 @@ import { DialogTrigger } from "@radix-ui/react-dialog";
 import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { Button } from "@/components/ui/button";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -78,6 +79,10 @@ export default function IncomesPage() {
     selectedPaymentMode === "all" &&
     !selectedDate.from &&
     !selectedDate.to;
+
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense"
+  );
 
   return (
     <>
@@ -144,20 +149,22 @@ export default function IncomesPage() {
                 incomes.
               </EmptyDescription>
             </EmptyHeader>
-            <EmptyFooter>
-              <AddEditIncomeExpenseDialog
-                type="income"
-                isSerialLoading={isSerialLoading || isSerialFetching}
-                paymentMethods={paymentMethods}
-                prevSerialNumber={prevSerialNumber}
-              >
-                <DialogTrigger asChild>
-                  <Button iconStart={PlusIcon} size="2">
-                    Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["income"]}
-                  </Button>
-                </DialogTrigger>
-              </AddEditIncomeExpenseDialog>
-            </EmptyFooter>
+            {isPermissionCreateIncomeExpense && (
+              <EmptyFooter>
+                <AddEditIncomeExpenseDialog
+                  type="income"
+                  isSerialLoading={isSerialLoading || isSerialFetching}
+                  paymentMethods={paymentMethods}
+                  prevSerialNumber={prevSerialNumber}
+                >
+                  <DialogTrigger asChild>
+                    <Button iconStart={PlusIcon} size="2">
+                      Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["income"]}
+                    </Button>
+                  </DialogTrigger>
+                </AddEditIncomeExpenseDialog>
+              </EmptyFooter>
+            )}
           </Empty>
         </section>
       )}

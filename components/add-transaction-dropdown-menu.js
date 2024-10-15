@@ -25,6 +25,7 @@ import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function AddTransactionDropdownMenu({
   party = false,
@@ -66,6 +67,14 @@ export function AddTransactionDropdownMenu({
     },
   };
 
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense"
+  );
+
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
@@ -78,7 +87,7 @@ export function AddTransactionDropdownMenu({
           expenseDialogOpen
         }
       >
-        {isPersonalFinance || hideSales ? null : (
+        {isPersonalFinance || hideSales || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
             party={party}
             href="/sales-invoices/create"
@@ -114,7 +123,9 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {isPersonalFinance || hidePurchase ? null : (
+        {isPersonalFinance ||
+        hidePurchase ||
+        !isPermissionCreatePurchase ? null : (
           <DropdownMenuItemLink
             party={party}
             href="/purchase/create"
@@ -150,25 +161,29 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        <PaymentInOutDropdownMenuItem
-          open={paymentInDialogOpen}
-          dataNotReady={isFetching}
-          onOpenChange={setPaymentInDialogOpen}
-          type={PAYMENT_TYPE.paymentIn}
-          paymentDetails={paymentDetails}
-          closeDropdownMenu={closeDropdownMenu}
-        />
+        {isPermissionCreateSale && (
+          <PaymentInOutDropdownMenuItem
+            open={paymentInDialogOpen}
+            dataNotReady={isFetching}
+            onOpenChange={setPaymentInDialogOpen}
+            type={PAYMENT_TYPE.paymentIn}
+            paymentDetails={paymentDetails}
+            closeDropdownMenu={closeDropdownMenu}
+          />
+        )}
 
-        <PaymentInOutDropdownMenuItem
-          dateNotReady={isFetching}
-          open={paymentOutDialogOpen}
-          onOpenChange={setPaymentOutDialogOpen}
-          type={PAYMENT_TYPE.paymentOut}
-          paymentDetails={paymentDetails}
-          closeDropdownMenu={closeDropdownMenu}
-        />
+        {isPermissionCreatePurchase && (
+          <PaymentInOutDropdownMenuItem
+            dateNotReady={isFetching}
+            open={paymentOutDialogOpen}
+            onOpenChange={setPaymentOutDialogOpen}
+            type={PAYMENT_TYPE.paymentOut}
+            paymentDetails={paymentDetails}
+            closeDropdownMenu={closeDropdownMenu}
+          />
+        )}
 
-        {isPersonalFinance ? null : (
+        {isPersonalFinance || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
             party={party}
             icon={
@@ -204,7 +219,7 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {isPersonalFinance ? null : (
+        {isPersonalFinance || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
             party={party}
             icon={
@@ -233,7 +248,7 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {isPersonalFinance ? null : (
+        {isPersonalFinance || !isPermissionCreatePurchase ? null : (
           <DropdownMenuItemLink
             party={party}
             icon={
@@ -266,7 +281,7 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {party || hideExpense ? null : (
+        {party || hideExpense || !isPermissionCreateIncomeExpense ? null : (
           <IncomeExpenseDropdownMenuItem
             type="expense"
             open={expenseDialogOpen}
@@ -276,7 +291,10 @@ export function AddTransactionDropdownMenu({
           />
         )}
 
-        {party || hideIncome || !enableIncomeTransaction ? null : (
+        {party ||
+        hideIncome ||
+        !enableIncomeTransaction ||
+        !isPermissionCreateIncomeExpense ? null : (
           <IncomeExpenseDropdownMenuItem
             type="income"
             open={incomeDialogOpen}

@@ -33,6 +33,7 @@ import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const businessProfileSchema = z
   .object({
@@ -161,6 +162,8 @@ const BusinessProfileForm = () => {
   }
 
   const [province, district] = form.watch(["province", "district"]);
+
+  const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
 
   return (
     <Form {...form}>
@@ -367,11 +370,11 @@ const BusinessProfileForm = () => {
             <TotalPaymentAccounts />
           </div>
         </div>
-        <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
+        {isPermissionEditBusiness && <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
           <ButtonWithLoader disabledAndLoading={isPending} type="submit">
             Save Details
           </ButtonWithLoader>
-        </div>
+        </div>}
       </form>
     </Form>
   );

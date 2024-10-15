@@ -21,6 +21,7 @@ import {
   useInfinitePartiesList,
 } from "@/features/parties/queries-mutations";
 import { INVOICE_TYPE_TITLE_CASH } from "./sales/create-edit-invoice-form";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const PartiesCombobox = React.forwardRef(function (
   {
@@ -41,9 +42,25 @@ const PartiesCombobox = React.forwardRef(function (
   const debouncedQuery = useDebounce(query);
   const currencyFormatter = useCurrencyPositionFormatter();
 
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
+
+  const partyTypeParam = !isPermissionViewPartyCustomer
+    ? "supplier"
+    : !isPermissionViewPartySupplier
+    ? "customer"
+    : "";
+
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
-      params: { search: debouncedQuery, ordering: "name" },
+      params: {
+        search: debouncedQuery,
+        ordering: "name",
+        party_type: partyTypeParam,
+      },
       gcTime: 0,
     });
 
@@ -68,7 +85,8 @@ const PartiesCombobox = React.forwardRef(function (
     onError: ({ response }) => {
       const errorMessage =
         response?.data?.detail?.non_field_errors?.[0] ??
-        response?.data?.detail?.name?.[0];
+        response?.data?.detail?.name?.[0] ??
+        response?.data?.detail;
       onChange("");
       return toast({
         intent: "destructiveOutline",

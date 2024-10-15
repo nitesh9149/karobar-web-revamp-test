@@ -21,8 +21,9 @@ import { Fragment, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
 import { useDeleteParty } from "../queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
-function ManagePartyDropdownMenu({ canDelete = false }) {
+function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
   const {
     dialogOpen,
     dropdownOpen,
@@ -31,6 +32,14 @@ function ManagePartyDropdownMenu({ canDelete = false }) {
   } = useDialogWithDropdown();
   const [deletePartyDialogOpen, setDeletePartyDialogOpen] = useState(false);
   const onDropdownSelect = (e) => e.preventDefault();
+
+  const isPermissionEditParty = useStaffPermissionCheck(
+    partyType === "customer" ? "edit_customer" : "edit_supplier"
+  );
+  const isPermissionDeleteParty = useStaffPermissionCheck(
+    partyType === "customer" ? "delete_customer" : "delete_supplier"
+  );
+  if (!isPermissionEditParty && !isPermissionDeleteParty) return null;
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -42,38 +51,42 @@ function ManagePartyDropdownMenu({ canDelete = false }) {
         <DropdownMenuContent hidden={dialogOpen}>
           <DropdownMenuLabel>Manage Party</DropdownMenuLabel>
 
-          <AddEditPartyWithCustomField
-            editMode
-            onOpenChange={handleDialogItemOpenChange}
-          >
-            <DropdownMenuItem onSelect={onDropdownSelect}>
-              <DropdownMenuIcon>
-                <EditIcon />
-              </DropdownMenuIcon>
-              Edit Party
-            </DropdownMenuItem>
-          </AddEditPartyWithCustomField>
-
-          <AlertDialog
-            open={deletePartyDialogOpen}
-            onOpenChange={(open) => {
-              setDeletePartyDialogOpen(open);
-              handleDialogItemOpenChange(open);
-            }}
-          >
-            <AlertDialogTrigger asChild>
-              <DropdownMenuItem onSelect={onDropdownSelect} intent="error">
+          {isPermissionEditParty && (
+            <AddEditPartyWithCustomField
+              editMode
+              onOpenChange={handleDialogItemOpenChange}
+            >
+              <DropdownMenuItem onSelect={onDropdownSelect}>
                 <DropdownMenuIcon>
-                  <TrashIcon />
+                  <EditIcon />
                 </DropdownMenuIcon>
-                Delete Party
+                Edit Party
               </DropdownMenuItem>
-            </AlertDialogTrigger>
-            <DeletePartyAlertDialog
-              canDelete={canDelete}
-              afterSuccess={() => setDeletePartyDialogOpen(false)}
-            />
-          </AlertDialog>
+            </AddEditPartyWithCustomField>
+          )}
+
+          {isPermissionDeleteParty && (
+            <AlertDialog
+              open={deletePartyDialogOpen}
+              onOpenChange={(open) => {
+                setDeletePartyDialogOpen(open);
+                handleDialogItemOpenChange(open);
+              }}
+            >
+              <AlertDialogTrigger asChild>
+                <DropdownMenuItem onSelect={onDropdownSelect} intent="error">
+                  <DropdownMenuIcon>
+                    <TrashIcon />
+                  </DropdownMenuIcon>
+                  Delete Party
+                </DropdownMenuItem>
+              </AlertDialogTrigger>
+              <DeletePartyAlertDialog
+                canDelete={canDelete}
+                afterSuccess={() => setDeletePartyDialogOpen(false)}
+              />
+            </AlertDialog>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </Fragment>

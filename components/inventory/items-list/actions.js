@@ -9,9 +9,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import React from "react";
 
 export function ItemListPageAction() {
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
   return (
     <>
       <PageActions>
@@ -36,9 +38,11 @@ export function ItemListPageAction() {
         >
           Import Items
         </ButtonLink>
-        <ButtonLink size="2" href="/inventory/add" iconStart={PlusIcon}>
-          Add New Item
-        </ButtonLink>
+        {isPermissionCreateItem && (
+          <ButtonLink size="2" href="/inventory/add" iconStart={PlusIcon}>
+            Add New Item
+          </ButtonLink>
+        )}
       </PageActions>
     </>
   );

@@ -10,6 +10,7 @@ import {
   AddUpdateAccountForm,
   AddUpdateAccountDialogContent,
 } from "./add-update-account-form";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function BrowseAccounts() {
   const { data, isLoading } = usePaymentAccounts();
@@ -18,11 +19,13 @@ export function BrowseAccounts() {
   const totalBalance =
     data?.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
 
+  const isPermissionAddAccount = useStaffPermissionCheck("add_account");
+
   return (
     <>
       <div className="flex items-center justify-between p-6">
         <HeadingLg>Manage Accounts ({data?.length ?? 0})</HeadingLg>
-        <AddAccountDialog />
+        {isPermissionAddAccount && <AddAccountDialog />}
       </div>
       <div className="py-4 px-6 flex items-center justify-between border-y border-y-border">
         <BodyMd>Total Balance:</BodyMd>
