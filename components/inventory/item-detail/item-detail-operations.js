@@ -66,10 +66,6 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
 
   const [isAddStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [isReduceStockDialogOpen, setReduceStockDialogOpen] = useState(false);
-  const [isAddBatchDialogOpen, setAddBatchDialogOpen] = useState(false);
-  const [isReduceBatchDialogOpen, setReduceBatchDialogOpen] = useState(false);
-  const [isAddSerialDialogOpen, setAddSerialDialogOpen] = useState(false);
-  const [isReduceSerialDialogOpen, setReduceSerialDialogOpen] = useState(false);
 
   function handleDropdownMenuItemSelect(event) {
     event.preventDefault();
@@ -139,19 +135,15 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
               </TooltipTrigger>
               <TooltipContent title="More Actions" />
             </Tooltip>
-          ) : (
-            <>
-              {isPermissionCreateStock && (
-                <Button
-                  iconEnd={ChevronDown}
-                  // className="flex-shrink-0"
-                  size="2"
-                >
-                  Adjust Stock
-                </Button>
-              )}
-            </>
-          )}
+          ) : isPermissionCreateStock ? (
+            <Button
+              iconEnd={ChevronDown}
+              // className="flex-shrink-0"
+              size="2"
+            >
+              Adjust Stock
+            </Button>
+          ) : null}
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
           {type === "tableAction" &&
