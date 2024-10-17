@@ -59,6 +59,7 @@ import { useBusinessStore } from "@/stores/business";
 import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -230,6 +231,23 @@ function PartyTransactionRow({ transaction, partyId }) {
   const balance = party_net_balance;
   const status = getTransactionStatus(total_amount, used_amount);
 
+  const viewPermissionKey =
+    transaction?.type === "sale" ||
+    transaction?.type === "sale-return" ||
+    transaction?.type === "estimate"
+      ? "view_sale"
+      : "view_purchase";
+
+  const isPermissionViewSaleOrPurchase =
+    useStaffPermissionCheck(viewPermissionKey);
+
+  const viewPermissionKeyPayment =
+    transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
+
+  const isPermissionViewPayment = useStaffPermissionCheck(
+    viewPermissionKeyPayment
+  );
+
   return (
     <Fragment>
       <TableRow className="cursor-pointer" onClick={() => setOpen(true)}>
@@ -324,47 +342,51 @@ function PartyTransactionRow({ transaction, partyId }) {
 
       {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(
         transaction.type
-      ) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <PaymentDialogContent
-            isEditMode
-            type={transaction.type}
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <PaymentForm
-              initialDisableField={true}
-              paymentDetails={transaction}
-              closeDialog={() => setOpen(false)}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            />
-          </PaymentDialogContent>
-        </Dialog>
-      )}
-
-      {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContentBordered
-            hidden={deleteConfirmationDialogOpen}
-            className="max-w-[1100px] bg-background"
-            title={
-              INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
-            }
-            headerClassName="bg-secondary"
-          >
-            <SalesDialogContent
-              idx={transaction.idx}
+      ) &&
+        isPermissionViewPayment && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <PaymentDialogContent
+              isEditMode
               type={transaction.type}
-              partyId={partyId}
-              openDeleteModal={deleteConfirmationDialogOpen}
-              setOpenDeleteModal={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => {
-                setOpen(false);
-              }}
-            />
-          </DialogContentBordered>
-        </Dialog>
-      )}
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <PaymentForm
+                initialDisableField={true}
+                paymentDetails={transaction}
+                closeDialog={() => setOpen(false)}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+              />
+            </PaymentDialogContent>
+          </Dialog>
+        )}
+
+      {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) &&
+        isPermissionViewSaleOrPurchase && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContentBordered
+              hidden={deleteConfirmationDialogOpen}
+              className="max-w-[1100px] bg-background"
+              title={
+                INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+              }
+              headerClassName="bg-secondary"
+            >
+              <SalesDialogContent
+                idx={transaction.idx}
+                type={transaction.type}
+                partyId={partyId}
+                openDeleteModal={deleteConfirmationDialogOpen}
+                setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+                afterSuccess={() => {
+                  setOpen(false);
+                }}
+              />
+            </DialogContentBordered>
+          </Dialog>
+        )}
     </Fragment>
   );
 }

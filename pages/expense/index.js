@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { useDateRangeFilter } from "@/components/date-range-filter";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -73,6 +74,10 @@ export default function ExpensesPage() {
     selectedPaymentMode === "all" &&
     !selectedDate.from &&
     !selectedDate.to;
+
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense"
+  );
   return (
     <>
       <NextSeo title="Expense" />
@@ -139,21 +144,23 @@ export default function ExpensesPage() {
               </EmptyDescription>
             </EmptyHeader>
 
-            <EmptyFooter>
-              <AddEditIncomeExpenseDialog
-                type="expense"
-                isDisableSaveAndAddnew={true}
-                isSerialLoading={isSerialLoading || isSerialFetching}
-                paymentMethods={paymentMethods}
-                prevSerialNumber={prevSerialNumber}
-              >
-                <DialogTrigger asChild>
-                  <Button iconStart={PlusIcon} size="2">
-                    Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["expense"]}
-                  </Button>
-                </DialogTrigger>
-              </AddEditIncomeExpenseDialog>
-            </EmptyFooter>
+            {isPermissionCreateIncomeExpense && (
+              <EmptyFooter>
+                <AddEditIncomeExpenseDialog
+                  type="expense"
+                  isDisableSaveAndAddnew={true}
+                  isSerialLoading={isSerialLoading || isSerialFetching}
+                  paymentMethods={paymentMethods}
+                  prevSerialNumber={prevSerialNumber}
+                >
+                  <DialogTrigger asChild>
+                    <Button iconStart={PlusIcon} size="2">
+                      Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["expense"]}
+                    </Button>
+                  </DialogTrigger>
+                </AddEditIncomeExpenseDialog>
+              </EmptyFooter>
+            )}
           </Empty>
         </section>
       )}

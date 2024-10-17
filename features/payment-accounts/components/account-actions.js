@@ -47,35 +47,47 @@ import {
   AddUpdateAccountForm,
   AddUpdateAccountDialogContent,
 } from "./add-update-account-form";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const AccountActions = ({ canDelete, isDetailLoading, type }) => {
+  const isPermissionEditAccount = useStaffPermissionCheck("edit_account");
+  const isPermissionDeleteAccount = useStaffPermissionCheck("delete_account");
+  const isPermissionCreateTransactionAdjustment = useStaffPermissionCheck(
+    "create_transaction_adjustment"
+  );
   return (
     <div className="flex gap-2">
       {type !== AccountType.enum.cash && (
         <>
-          <EditPaymentAccountDialog>
-            <IconButton disabled={isDetailLoading} intent="neutralOutline">
-              <EditIcon />
-            </IconButton>
-          </EditPaymentAccountDialog>
+          {isPermissionEditAccount && (
+            <EditPaymentAccountDialog>
+              <IconButton disabled={isDetailLoading} intent="neutralOutline">
+                <EditIcon />
+              </IconButton>
+            </EditPaymentAccountDialog>
+          )}
 
-          <DeletePaymentAccountAlertDialog canDelete={canDelete}>
-            <IconButton
-              disabled={isDetailLoading}
-              intent="neutralOutline"
-              className="text-icon-error hover:text-icon-error"
-            >
-              <TrashIcon />
-            </IconButton>
-          </DeletePaymentAccountAlertDialog>
+          {isPermissionDeleteAccount && (
+            <DeletePaymentAccountAlertDialog canDelete={canDelete}>
+              <IconButton
+                disabled={isDetailLoading}
+                intent="neutralOutline"
+                className="text-icon-error hover:text-icon-error"
+              >
+                <TrashIcon />
+              </IconButton>
+            </DeletePaymentAccountAlertDialog>
+          )}
         </>
       )}
 
-      <AdjustBalanceDropdownMenu>
-        <Button disabled={isDetailLoading} size="2" iconStart={SwapIcon}>
-          Adjust Balance
-        </Button>
-      </AdjustBalanceDropdownMenu>
+      {isPermissionCreateTransactionAdjustment && (
+        <AdjustBalanceDropdownMenu>
+          <Button disabled={isDetailLoading} size="2" iconStart={SwapIcon}>
+            Adjust Balance
+          </Button>
+        </AdjustBalanceDropdownMenu>
+      )}
     </div>
   );
 };

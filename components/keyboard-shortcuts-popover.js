@@ -19,6 +19,7 @@ import { AddEditPartyWithCustomField } from "@/features/parties/components/add-e
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { useHotkeys } from "react-hotkeys-hook";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
@@ -102,6 +103,14 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   useHotkeys("shift+r", () => push("/reports"));
   useHotkeys("shift+h", () => push("/help-and-supports"));
   useHotkeys("shift+k", () => setOpen((prev) => !prev));
+
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense"
+  );
+
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
   return (
     <Fragment>
@@ -217,26 +226,35 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
         onOpenChange={setPartyDialogOpen}
       />
 
-      <Dialog open={paymentInDialogOpen} onOpenChange={setPaymentInDialogOpen}>
-        <PaymentDialogContent type="payment-in" isEditMode={false}>
-          <PaymentForm closeDialog={() => setPaymentInDialogOpen(false)} />
-        </PaymentDialogContent>
-      </Dialog>
+      {isPermissionCreateSale && (
+        <Dialog
+          open={paymentInDialogOpen}
+          onOpenChange={setPaymentInDialogOpen}
+        >
+          <PaymentDialogContent type="payment-in" isEditMode={false}>
+            <PaymentForm closeDialog={() => setPaymentInDialogOpen(false)} />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
 
-      <Dialog
-        open={paymentOutDialogOpen}
-        onOpenChange={setPaymentOutDialogOpen}
-      >
-        <PaymentDialogContent type="payment-out" isEditMode={false}>
-          <PaymentForm closeDialog={() => setPaymentOutDialogOpen(false)} />
-        </PaymentDialogContent>
-      </Dialog>
+      {isPermissionCreatePurchase && (
+        <Dialog
+          open={paymentOutDialogOpen}
+          onOpenChange={setPaymentOutDialogOpen}
+        >
+          <PaymentDialogContent type="payment-out" isEditMode={false}>
+            <PaymentForm closeDialog={() => setPaymentOutDialogOpen(false)} />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
 
-      <AddEditIncomeExpenseDialogWrapper
-        type="expense"
-        open={expenseDialogOpen}
-        onOpenChange={setExpenseDialogOpen}
-      />
+      {isPermissionCreateIncomeExpense && (
+        <AddEditIncomeExpenseDialogWrapper
+          type="expense"
+          open={expenseDialogOpen}
+          onOpenChange={setExpenseDialogOpen}
+        />
+      )}
     </Fragment>
   );
 }

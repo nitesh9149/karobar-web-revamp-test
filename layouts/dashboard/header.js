@@ -58,6 +58,7 @@ import {
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import Link from "next/link";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -231,18 +232,41 @@ function GlobalSearch({ shortCuts }) {
 function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   const [open, _setOpen] = useState(false);
 
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+
   function setOpen(open) {
     _setOpen(open);
     onOpenChange(open);
   }
 
   const idUrlMapping = {
-    [ADD_SHORTCUT_ID.saleInvoice]: "/sales-invoices/create",
-    [ADD_SHORTCUT_ID.salesReturn]: "/sales-return/create",
-    [ADD_SHORTCUT_ID.purchaseInvoice]: "/purchase/create",
-    [ADD_SHORTCUT_ID.purchaseReturn]: "/purchase-return/create",
-    [ADD_SHORTCUT_ID.item]: "/inventory/add",
-    [ADD_SHORTCUT_ID.quotation]: "/quotations/create",
+    ...(isPermissionCreateSale && {
+      [ADD_SHORTCUT_ID.saleInvoice]: "/sales-invoices/create",
+    }),
+
+    ...(isPermissionCreateSale && {
+      [ADD_SHORTCUT_ID.salesReturn]: "/sales-return/create",
+    }),
+
+    ...(isPermissionCreatePurchase && {
+      [ADD_SHORTCUT_ID.purchaseInvoice]: "/purchase/create",
+    }),
+
+    ...(isPermissionCreatePurchase && {
+      [ADD_SHORTCUT_ID.purchaseReturn]: "/purchase-return/create",
+    }),
+
+    ...(isPermissionCreateItem && {
+      [ADD_SHORTCUT_ID.item]: "/inventory/add",
+    }),
+
+    ...(isPermissionCreateSale && {
+      [ADD_SHORTCUT_ID.quotation]: "/quotations/create",
+    }),
   };
 
   // if it doesn't have a url for respective Id, then we know that It has a corresponding dialog
@@ -254,19 +278,21 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
 
   return (
     <Fragment>
-      <li>
-        <Comp
-          href={url}
-          onClick={() => !url && setOpen(true)}
-          className="active:translate-y-0.5 transition-transform inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
-        >
-          <span className="text-icon-primary">{icon}</span>
-          <div className="space-y-1">
-            <BodySm className="text-default">{label}</BodySm>
-            <BodyXs>{keyCombination}</BodyXs>
-          </div>
-        </Comp>
-      </li>
+      {url && (
+        <li>
+          <Comp
+            href={url}
+            onClick={() => !url && setOpen(true)}
+            className="active:translate-y-0.5 transition-transform inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
+          >
+            <span className="text-icon-primary">{icon}</span>
+            <div className="space-y-1">
+              <BodySm className="text-default">{label}</BodySm>
+              <BodyXs>{keyCombination}</BodyXs>
+            </div>
+          </Comp>
+        </li>
+      )}
 
       {ADD_SHORTCUT_ID.expense === id && (
         <AddEditIncomeExpenseDialogWrapper

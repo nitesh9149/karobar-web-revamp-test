@@ -11,6 +11,7 @@ import {
 import { SalesDialogContent } from "./sales/sales-invoices/sales-table";
 import { INVOICE_TYPE_TITLE } from "./sales/create-edit-invoice-form";
 import { TableRow } from "./ui/table";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const cursorPointerTypes = [
   "payment-in",
@@ -31,6 +32,27 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+
+  const viewPermissionKey =
+    transaction?.type === "sale" ||
+    transaction?.type === "sale-return" ||
+    transaction?.type === "estimate"
+      ? "view_sale"
+      : "view_purchase";
+
+  const isPermissionViewSaleOrPurchase =
+    useStaffPermissionCheck(viewPermissionKey);
+
+  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
+    "view_income_expense"
+  );
+
+  const viewPermissionKeyPayment =
+    transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
+
+  const isPermissionViewPayment = useStaffPermissionCheck(
+    viewPermissionKeyPayment
+  );
   return (
     <>
       <TableRow
@@ -61,73 +83,80 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
       >
         {children}
       </TableRow>
-      <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
-        <PaymentDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          type={transaction?.type}
-          isEditMode
-        >
-          <PaymentForm
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            paymentDetails={transaction}
-            initialDisableField
-            closeDialog={() => {
-              setPaymentOpen(false);
-            }}
-          />
-        </PaymentDialogContent>
-      </Dialog>
-      <Dialog
-        hidden={deleteConfirmationDialogOpen}
-        open={isIcomeExpenseOpen}
-        onOpenChange={setIncomeExpenseOpen}
-      >
-        <IncomeExpenseDialogContent
-          hidden={deleteConfirmationDialogOpen}
-          editMode={true}
-          type={transaction.type}
-        >
-          <IncomeExpenseForm
-            editMode
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            initialDisableField
+      {isPermissionViewPayment && (
+        <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+          <PaymentDialogContent
+            hidden={deleteConfirmationDialogOpen}
             type={transaction?.type}
-            expenseDetail={transaction}
-            category={{
-              idx: transaction?.category,
-              name: transaction?.category_name || transaction?.category_title,
-              type: transaction?.type,
-            }}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setIncomeExpenseOpen(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog>
-      <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
-        <DialogContentBordered
-          hidden={deleteConfirmationDialogOpen || hideSalesModal}
-          className="max-w-[1100px] bg-background"
-          title={
-            INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
-          }
-          headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
-          onOpenAutoFocus={(event) => event.preventDefault}
+            isEditMode
+          >
+            <PaymentForm
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              paymentDetails={transaction}
+              initialDisableField
+              closeDialog={() => {
+                setPaymentOpen(false);
+              }}
+            />
+          </PaymentDialogContent>
+        </Dialog>
+      )}
+
+      {isPermissionViewIncomeExpense && (
+        <Dialog
+          hidden={deleteConfirmationDialogOpen}
+          open={isIcomeExpenseOpen}
+          onOpenChange={setIncomeExpenseOpen}
         >
-          <SalesDialogContent
-            idx={transaction.idx}
+          <IncomeExpenseDialogContent
+            hidden={deleteConfirmationDialogOpen}
+            editMode={true}
             type={transaction.type}
-            openDeleteModal={deleteConfirmationDialogOpen}
-            setOpenDeleteModal={setDeleteConfirmationDialogOpen}
-            afterSuccess={() => {
-              hideSalesModal(true);
-            }}
-          />
-        </DialogContentBordered>
-      </Dialog>
+          >
+            <IncomeExpenseForm
+              editMode
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              initialDisableField
+              type={transaction?.type}
+              expenseDetail={transaction}
+              category={{
+                idx: transaction?.category,
+                name: transaction?.category_name || transaction?.category_title,
+                type: transaction?.type,
+              }}
+              paymentMethods={paymentMethods}
+              onSaveExpense={() => {
+                setIncomeExpenseOpen(false);
+              }}
+            />
+          </IncomeExpenseDialogContent>
+        </Dialog>
+      )}
+      {isPermissionViewSaleOrPurchase && (
+        <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
+          <DialogContentBordered
+            hidden={deleteConfirmationDialogOpen || hideSalesModal}
+            className="max-w-[1100px] bg-background"
+            title={
+              INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
+            }
+            headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
+            onOpenAutoFocus={(event) => event.preventDefault}
+          >
+            <SalesDialogContent
+              idx={transaction.idx}
+              type={transaction.type}
+              openDeleteModal={deleteConfirmationDialogOpen}
+              setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => {
+                hideSalesModal(true);
+              }}
+            />
+          </DialogContentBordered>
+        </Dialog>
+      )}
     </>
   );
 };

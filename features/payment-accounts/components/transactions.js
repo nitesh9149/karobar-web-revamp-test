@@ -65,6 +65,7 @@ import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form"
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transactions-report/all-transactions-report-section";
 import { usePaymentAccounts } from "../queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -380,6 +381,31 @@ function TransactionRow({ transaction }) {
     "transfer-balance",
   ];
 
+  const viewPermissionKey =
+    transaction?.type === "sale" ||
+    transaction?.type === "sale-return" ||
+    transaction?.type === "estimate"
+      ? "view_sale"
+      : "view_purchase";
+
+  const isPermissionViewSaleOrPurchase =
+    useStaffPermissionCheck(viewPermissionKey);
+
+  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
+    "view_income_expense"
+  );
+
+  const viewPermissionKeyPayment =
+    transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
+
+  const isPermissionViewPayment = useStaffPermissionCheck(
+    viewPermissionKeyPayment
+  );
+
+  const isPermissionEditDeleteTransactionAdjustment = useStaffPermissionCheck(
+    "edit_delete_transaction_adjustment"
+  );
+
   return (
     <Fragment>
       <TableRow
@@ -469,105 +495,115 @@ function TransactionRow({ transaction }) {
       )}
 
       {(transaction.type === "add-money" ||
-        transaction.type === "reduce-money") && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <BalanceDialogContent
-            hidden={deleteConfirmationDialogOpen}
-            title={`${
-              transaction.type === "add-money" ? "Added" : "Reduced"
-            } Money Detail`}
-          >
-            <AddOrReduceBalanceForm
-              editMode
-              transactionIdx={transaction.idx}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setOpen(false)}
-              adjustBalanceType={transaction.type}
-              defaultValues={{
-                account: transaction.from_account,
-                totalAmount: Math.abs(transaction.total_amount),
-                date: new Date(transaction.date),
-                remarks: transaction.note,
-              }}
-            />
-          </BalanceDialogContent>
-        </Dialog>
-      )}
+        transaction.type === "reduce-money") &&
+        isPermissionEditDeleteTransactionAdjustment && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <BalanceDialogContent
+              hidden={deleteConfirmationDialogOpen}
+              title={`${
+                transaction.type === "add-money" ? "Added" : "Reduced"
+              } Money Detail`}
+            >
+              <AddOrReduceBalanceForm
+                editMode
+                transactionIdx={transaction.idx}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                afterSuccess={() => setOpen(false)}
+                adjustBalanceType={transaction.type}
+                defaultValues={{
+                  account: transaction.from_account,
+                  totalAmount: Math.abs(transaction.total_amount),
+                  date: new Date(transaction.date),
+                  remarks: transaction.note,
+                }}
+              />
+            </BalanceDialogContent>
+          </Dialog>
+        )}
 
       {(transaction.type === PAYMENT_TYPE.paymentIn ||
-        transaction.type === PAYMENT_TYPE.paymentOut) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <PaymentDialogContent
-            isEditMode
-            type={transaction.type}
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <PaymentForm
-              initialDisableField
-              paymentDetails={transaction}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              closeDialog={() => setOpen(false)}
-            />
-          </PaymentDialogContent>
-        </Dialog>
-      )}
-
-      {["income", "expense"].includes(transaction.type) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <IncomeExpenseDialogContent
-            hidden={showPrefixDialog || deleteConfirmationDialogOpen}
-            title={`Edit ${
-              transaction.type === "income" ? "Income" : "Expense"
-            }`}
-          >
-            <IncomeExpenseForm
-              editMode={true}
+        transaction.type === PAYMENT_TYPE.paymentOut) &&
+        isPermissionViewPayment && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <PaymentDialogContent
+              isEditMode
               type={transaction.type}
-              paymentMethods={paymentAccounts}
-              expenseDetail={transaction}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              initialDisableField={true}
-              prevSerialNumber={data?.[transaction.type]}
-              category={{
-                idx: transaction.category,
-                name: transaction.category_name,
-                type: transaction.type,
-              }}
-              showPrefixDialog={showPrefixDialog}
-              togglePrefixDialog={setShowPrefixDialog}
-              onSaveExpense={() => {
-                setOpen(false);
-              }}
-            />
-          </IncomeExpenseDialogContent>
-        </Dialog>
-      )}
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <PaymentForm
+                initialDisableField
+                paymentDetails={transaction}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                closeDialog={() => setOpen(false)}
+              />
+            </PaymentDialogContent>
+          </Dialog>
+        )}
 
-      {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContentBordered
-            hidden={deleteConfirmationDialogOpen}
-            className="max-w-[1100px] bg-background"
-            title={
-              INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
-            }
-            headerClassName="bg-secondary"
-          >
-            <SalesDialogContent
-              idx={transaction.idx}
-              type={transaction.type}
-              openDeleteModal={deleteConfirmationDialogOpen}
-              setOpenDeleteModal={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => {
-                setOpen(false);
-              }}
-            />
-          </DialogContentBordered>
-        </Dialog>
-      )}
+      {["income", "expense"].includes(transaction.type) &&
+        isPermissionViewIncomeExpense && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <IncomeExpenseDialogContent
+              hidden={showPrefixDialog || deleteConfirmationDialogOpen}
+              title={`Edit ${
+                transaction.type === "income" ? "Income" : "Expense"
+              }`}
+            >
+              <IncomeExpenseForm
+                editMode={true}
+                type={transaction.type}
+                paymentMethods={paymentAccounts}
+                expenseDetail={transaction}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                initialDisableField={true}
+                prevSerialNumber={data?.[transaction.type]}
+                category={{
+                  idx: transaction.category,
+                  name: transaction.category_name,
+                  type: transaction.type,
+                }}
+                showPrefixDialog={showPrefixDialog}
+                togglePrefixDialog={setShowPrefixDialog}
+                onSaveExpense={() => {
+                  setOpen(false);
+                }}
+              />
+            </IncomeExpenseDialogContent>
+          </Dialog>
+        )}
+
+      {Object.keys(INVOICE_TYPE_TITLE).includes(transaction.type) &&
+        isPermissionViewSaleOrPurchase && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContentBordered
+              hidden={deleteConfirmationDialogOpen}
+              className="max-w-[1100px] bg-background"
+              title={
+                INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+              }
+              headerClassName="bg-secondary"
+            >
+              <SalesDialogContent
+                idx={transaction.idx}
+                type={transaction.type}
+                openDeleteModal={deleteConfirmationDialogOpen}
+                setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+                afterSuccess={() => {
+                  setOpen(false);
+                }}
+              />
+            </DialogContentBordered>
+          </Dialog>
+        )}
     </Fragment>
   );
 }

@@ -54,6 +54,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function ItemOperationDropdown({ item, type = "detailAction" }) {
   const {
@@ -65,10 +66,6 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
 
   const [isAddStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [isReduceStockDialogOpen, setReduceStockDialogOpen] = useState(false);
-  const [isAddBatchDialogOpen, setAddBatchDialogOpen] = useState(false);
-  const [isReduceBatchDialogOpen, setReduceBatchDialogOpen] = useState(false);
-  const [isAddSerialDialogOpen, setAddSerialDialogOpen] = useState(false);
-  const [isReduceSerialDialogOpen, setReduceSerialDialogOpen] = useState(false);
 
   function handleDropdownMenuItemSelect(event) {
     event.preventDefault();
@@ -99,6 +96,23 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
     },
   });
 
+  const isPermissionEditItem = useStaffPermissionCheck("edit_item");
+
+  const isPermissionDeleteItem = useStaffPermissionCheck("delete_item");
+
+  const isPermissionCreateStock = useStaffPermissionCheck("create_adjustments");
+
+  if (
+    !isPermissionEditItem &&
+    !isPermissionDeleteItem &&
+    !isPermissionCreateStock
+  )
+    return null;
+
+  // if (!isPermissionEditItem && !isPermissionDeleteItem) {
+  //   type = null;
+  // }
+
   // if service type then no stock
   if (type === "detailAction" && item?.item_type === "service") return null;
 
@@ -121,7 +135,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
               </TooltipTrigger>
               <TooltipContent title="More Actions" />
             </Tooltip>
-          ) : (
+          ) : isPermissionCreateStock ? (
             <Button
               iconEnd={ChevronDown}
               // className="flex-shrink-0"
@@ -129,13 +143,15 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
             >
               Adjust Stock
             </Button>
-          )}
+          ) : null}
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
-          {type === "tableAction" && item?.item_type === "product" && (
-            <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
-          )}
-          {item?.item_type === "product" && (
+          {type === "tableAction" &&
+            item?.item_type === "product" &&
+            isPermissionCreateStock && (
+              <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
+            )}
+          {item?.item_type === "product" && isPermissionCreateStock && (
             <>
               <Dialog
                 open={isAddStockDialogOpen}
@@ -193,7 +209,10 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                   />
                 </StockDialogContent>
               </Dialog>
-              {type === "tableAction" && <DropdownMenuSeparator />}
+              {type === "tableAction" &&
+                (isPermissionEditItem || isPermissionDeleteItem) && (
+                  <DropdownMenuSeparator />
+                )}
             </>
           )}
           {/* {item?.tracking_type === "batch" && (
@@ -315,64 +334,69 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
               </Dialog>
             </>
           )} */}
-          {type === "tableAction" && (
-            <>
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <Link href={`/inventory/add?id=${item?.idx}`}>
-                  <DropdownMenuItem>
-                    <DropdownMenuIcon>
-                      <EditIcon />
-                    </DropdownMenuIcon>
-                    Edit Item
-                  </DropdownMenuItem>
-                </Link>
-                <AlertDialog
-                  open={openDeleteItem}
-                  onOpenChange={() => {
-                    setOpenDeleteItem(!openDeleteItem);
-                    handleDialogItemOpenChange(!openDeleteItem);
-                  }}
-                >
-                  <AlertDialogTrigger asChild>
-                    <DropdownMenuItem
-                      intent="error"
-                      onSelect={(e) => {
-                        e.preventDefault();
+          {type === "tableAction" &&
+            (isPermissionEditItem || isPermissionDeleteItem) && (
+              <>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  {isPermissionEditItem && (
+                    <Link href={`/inventory/add?id=${item?.idx}`}>
+                      <DropdownMenuItem>
+                        <DropdownMenuIcon>
+                          <EditIcon />
+                        </DropdownMenuIcon>
+                        Edit Item
+                      </DropdownMenuItem>
+                    </Link>
+                  )}
+                  {isPermissionDeleteItem && (
+                    <AlertDialog
+                      open={openDeleteItem}
+                      onOpenChange={() => {
+                        setOpenDeleteItem(!openDeleteItem);
+                        handleDialogItemOpenChange(!openDeleteItem);
                       }}
                     >
-                      <DropdownMenuIcon>
-                        <TrashIcon />
-                      </DropdownMenuIcon>
-                      Delete Item
-                    </DropdownMenuItem>
-                  </AlertDialogTrigger>
+                      <AlertDialogTrigger asChild>
+                        <DropdownMenuItem
+                          intent="error"
+                          onSelect={(e) => {
+                            e.preventDefault();
+                          }}
+                        >
+                          <DropdownMenuIcon>
+                            <TrashIcon />
+                          </DropdownMenuIcon>
+                          Delete Item
+                        </DropdownMenuItem>
+                      </AlertDialogTrigger>
 
-                  <AlertDialogContentBasic
-                    title="Delete Item?"
-                    description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
-                    className="max-w-[432px]"
-                  >
-                    <AlertDialogFooter>
-                      <AlertDialogCancel asChild>
-                        <Button size="2" intent="outline">
-                          No, Keep
-                        </Button>
-                      </AlertDialogCancel>
-                      <ButtonWithLoader
-                        disabledAndLoading={deleteItemMutation.isPending}
-                        onClick={() => deleteItemMutation.mutate(item.idx)}
-                        size="2"
-                        intent="secondary"
+                      <AlertDialogContentBasic
+                        title="Delete Item?"
+                        description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
+                        className="max-w-[432px]"
                       >
-                        Yes, Delete
-                      </ButtonWithLoader>
-                    </AlertDialogFooter>
-                  </AlertDialogContentBasic>
-                </AlertDialog>
-              </DropdownMenuGroup>
-            </>
-          )}
+                        <AlertDialogFooter>
+                          <AlertDialogCancel asChild>
+                            <Button size="2" intent="outline">
+                              No, Keep
+                            </Button>
+                          </AlertDialogCancel>
+                          <ButtonWithLoader
+                            disabledAndLoading={deleteItemMutation.isPending}
+                            onClick={() => deleteItemMutation.mutate(item.idx)}
+                            size="2"
+                            intent="secondary"
+                          >
+                            Yes, Delete
+                          </ButtonWithLoader>
+                        </AlertDialogFooter>
+                      </AlertDialogContentBasic>
+                    </AlertDialog>
+                  )}
+                </DropdownMenuGroup>
+              </>
+            )}
         </DropdownMenuContent>
       </DropdownMenu>
     </>
@@ -418,6 +442,12 @@ export function ItemActionDropdown({ item }) {
     },
   });
 
+  const isPermissionEditItem = useStaffPermissionCheck("edit_item");
+
+  const isPermissionDeleteItem = useStaffPermissionCheck("delete_item");
+
+  if (!isPermissionEditItem && !isPermissionDeleteItem) return;
+
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -431,56 +461,60 @@ export function ItemActionDropdown({ item }) {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent hidden={dialogOpen}>
-          <Link href={`/inventory/add?id=${item?.idx}`}>
-            <DropdownMenuItem>
-              <DropdownMenuIcon>
-                <EditIcon />
-              </DropdownMenuIcon>
-              Edit Item
-            </DropdownMenuItem>
-          </Link>
-          {/* <DropdownMenuSeparator /> */}
-          <AlertDialog
-            open={isDeleteDialogOpen}
-            onOpenChange={() => {
-              setDeleteDialogOpen(!isDeleteDialogOpen);
-              handleDialogItemOpenChange(!isDeleteDialogOpen);
-            }}
-          >
-            <AlertDialogTrigger asChild>
-              <DropdownMenuItem
-                intent="error"
-                onSelect={handleDropdownMenuItemSelect}
-              >
+          {isPermissionEditItem && (
+            <Link href={`/inventory/add?id=${item?.idx}`}>
+              <DropdownMenuItem>
                 <DropdownMenuIcon>
-                  <TrashIcon />
+                  <EditIcon />
                 </DropdownMenuIcon>
-                Delete Item
+                Edit Item
               </DropdownMenuItem>
-            </AlertDialogTrigger>
-
-            <AlertDialogContentBasic
-              title="Delete Item?"
-              description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
-              className="max-w-[432px]"
+            </Link>
+          )}
+          {/* <DropdownMenuSeparator /> */}
+          {isPermissionDeleteItem && (
+            <AlertDialog
+              open={isDeleteDialogOpen}
+              onOpenChange={() => {
+                setDeleteDialogOpen(!isDeleteDialogOpen);
+                handleDialogItemOpenChange(!isDeleteDialogOpen);
+              }}
             >
-              <AlertDialogFooter>
-                <AlertDialogCancel asChild>
-                  <Button size="2" intent="outline">
-                    No, Keep
-                  </Button>
-                </AlertDialogCancel>
-                <ButtonWithLoader
-                  disabledAndLoading={deleteItemMutation.isPending}
-                  onClick={() => deleteItemMutation.mutate(item.idx)}
-                  size="2"
-                  intent="secondary"
+              <AlertDialogTrigger asChild>
+                <DropdownMenuItem
+                  intent="error"
+                  onSelect={handleDropdownMenuItemSelect}
                 >
-                  Yes, Delete
-                </ButtonWithLoader>
-              </AlertDialogFooter>
-            </AlertDialogContentBasic>
-          </AlertDialog>
+                  <DropdownMenuIcon>
+                    <TrashIcon />
+                  </DropdownMenuIcon>
+                  Delete Item
+                </DropdownMenuItem>
+              </AlertDialogTrigger>
+
+              <AlertDialogContentBasic
+                title="Delete Item?"
+                description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
+                className="max-w-[432px]"
+              >
+                <AlertDialogFooter>
+                  <AlertDialogCancel asChild>
+                    <Button size="2" intent="outline">
+                      No, Keep
+                    </Button>
+                  </AlertDialogCancel>
+                  <ButtonWithLoader
+                    disabledAndLoading={deleteItemMutation.isPending}
+                    onClick={() => deleteItemMutation.mutate(item.idx)}
+                    size="2"
+                    intent="secondary"
+                  >
+                    Yes, Delete
+                  </ButtonWithLoader>
+                </AlertDialogFooter>
+              </AlertDialogContentBasic>
+            </AlertDialog>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </>

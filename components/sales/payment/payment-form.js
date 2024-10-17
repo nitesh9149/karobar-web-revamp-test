@@ -49,6 +49,7 @@ import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -305,6 +306,18 @@ const PaymentForm = ({
     createOrUpdatePaymentMutation.mutate(formData);
   }
 
+  const editPermissionKey =
+    type === "payment-in" ? "edit_sale" : "edit_purchase";
+
+  const deletePermissionKey =
+    type === "payment-in" ? "delete_sale" : "delete_purchase";
+
+  const isPermissionEditPaymentInOrOut =
+    useStaffPermissionCheck(editPermissionKey);
+
+  const isPermissionDeleteSaleOrPurchase =
+    useStaffPermissionCheck(deletePermissionKey);
+
   return (
     <>
       <Form {...form}>
@@ -455,13 +468,15 @@ const PaymentForm = ({
           <DialogFooterBordered>
             {disableField ? (
               <Fragment>
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                  className="order-1"
-                >
-                  Edit Details
-                </Button>
+                {isPermissionEditPaymentInOrOut && (
+                  <Button
+                    iconStart={FilledEditIcon}
+                    onClick={() => setDisableField(false)}
+                    className="order-1"
+                  >
+                    Edit Details
+                  </Button>
+                )}
 
                 {!isPersonalFinance && (
                   <ButtonLink
@@ -472,38 +487,43 @@ const PaymentForm = ({
                     Print
                   </ButtonLink>
                 )}
-                <AlertDialog
-                  open={deleteConfirmationDialogOpen}
-                  onOpenChange={setDeleteConfirmationDialogOpen}
-                >
-                  <DeletePaymentAlertDialog
-                    type={type}
-                    idx={paymentDetails?.idx}
-                    afterSuccess={() => {
-                      closeDialog();
-                    }}
+                {isPermissionDeleteSaleOrPurchase && (
+                  <AlertDialog
+                    open={deleteConfirmationDialogOpen}
+                    onOpenChange={setDeleteConfirmationDialogOpen}
                   >
-                    <Button
-                      className="-order-last mr-auto"
-                      iconStart={TrashIcon}
-                      intent="secondaryAccentBordered"
+                    <DeletePaymentAlertDialog
+                      type={type}
+                      idx={paymentDetails?.idx}
+                      afterSuccess={() => {
+                        closeDialog();
+                      }}
                     >
-                      Delete
-                    </Button>
-                  </DeletePaymentAlertDialog>
-                </AlertDialog>
+                      <Button
+                        className="-order-last mr-auto"
+                        iconStart={TrashIcon}
+                        intent="secondaryAccentBordered"
+                      >
+                        Delete
+                      </Button>
+                    </DeletePaymentAlertDialog>
+                  </AlertDialog>
+                )}
               </Fragment>
             ) : (
               <Fragment>
-                <ButtonWithLoader
-                  type="submit"
-                  intent="primary"
-                  disabledAndLoading={
-                    !isSaveAndNewMode && createOrUpdatePaymentMutation.isPending
-                  }
-                >
-                  {isEditMode ? "Update" : "Save"} {PAYMENT_TYPE_TITLE[type]}
-                </ButtonWithLoader>
+                {(isPermissionEditPaymentInOrOut || !isEditMode) && (
+                  <ButtonWithLoader
+                    type="submit"
+                    intent="primary"
+                    disabledAndLoading={
+                      !isSaveAndNewMode &&
+                      createOrUpdatePaymentMutation.isPending
+                    }
+                  >
+                    {isEditMode ? "Update" : "Save"} {PAYMENT_TYPE_TITLE[type]}
+                  </ButtonWithLoader>
+                )}
                 {isEditMode ? (
                   <DialogClose asChild>
                     <Button className="-order-1" intent="outline">

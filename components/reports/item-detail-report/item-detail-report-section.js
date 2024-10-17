@@ -231,16 +231,12 @@ function getItemQuantitySign(quantity, type) {
       return "+";
     }
   } else if (
-    type === "sales" ||
+    type === "sale" ||
     type === "purchase-return" ||
     type === "reduce"
   ) {
     return "-";
-  } else if (
-    type === "purchase" ||
-    type === "purchase-return" ||
-    type === "add"
-  ) {
+  } else if (type === "purchase" || type === "sale-return" || type === "add") {
     return "+";
   } else {
     return null;

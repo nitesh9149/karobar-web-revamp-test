@@ -22,7 +22,11 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ManageStaffsDialogs } from "./manage-staffs-dialogs";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useToast } from "@/hooks/use-toast";
@@ -30,6 +34,7 @@ import { useDeleteStaff } from "@/features/staffs/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DateTooltip } from "@/components/date-tooltip";
 import { rolePermissions } from "@/data/roles-permissions";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export const StaffsTable = ({
   staffsList,
@@ -46,6 +51,8 @@ export const StaffsTable = ({
       totalFetchedCount: staffsList?.length,
       totalDbRowCount: staffsCount,
     });
+
+  const isPermissionDeleteStaff = useStaffPermissionCheck("delete_staff");
 
   return (
     <>
@@ -135,11 +142,13 @@ export const StaffsTable = ({
                           }}
                           rolePermissions={{ ...rolePermissions }}
                         />
-                        <RemoveStaffDialog
-                          idx={idx}
-                          name={name}
-                          roleTitle={role_title}
-                        />
+                        {isPermissionDeleteStaff && (
+                          <RemoveStaffDialog
+                            idx={idx}
+                            name={name}
+                            roleTitle={role_title}
+                          />
+                        )}
                       </div>
                     )}
                   </TableCell>

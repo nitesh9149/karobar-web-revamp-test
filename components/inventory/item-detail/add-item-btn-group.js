@@ -10,15 +10,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Link from "next/link";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function AddItemBtnGroup() {
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+  if (!isPermissionCreateItem) return;
   return (
     <div className="flex ml-auto">
       <ButtonLink
-        href="/inventory/add"
         size="2"
-        className="rounded-tr-none rounded-br-none"
         iconStart={PlusIcon}
+        href="/inventory/add"
+        className="rounded-tr-none rounded-br-none"
       >
         Add Item
       </ButtonLink>

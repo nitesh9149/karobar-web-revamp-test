@@ -7,6 +7,7 @@ import { GoBackButton } from "@/components/ui/go-back-button";
 import { useRouter } from "next/router";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useBusinessStore } from "@/stores/business";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const SIDEBAR_WIDTH = 260;
 
@@ -28,6 +29,17 @@ function Sidebar() {
     }
   }, [pathname]);
 
+  const isPermissionEditInvoiceSettings = useStaffPermissionCheck(
+    "edit_invoice_settings"
+  );
+
+  const isPermissionEditItemSettings =
+    useStaffPermissionCheck("edit_item_settings");
+
+  const isPermissionEditPartySettings = useStaffPermissionCheck(
+    "edit_party_settings"
+  );
+
   return (
     <aside
       className="min-h-0 overflow-y-auto scrollbar-none md:block hidden flex-shrink-0 bg-background px-[18px] py-6"
@@ -38,7 +50,11 @@ function Sidebar() {
         <HeadingLg>Settings</HeadingLg>
       </div>
       <ul className="flex flex-col gap-1.5">
-        {getSettingLinks(business).map((props) =>
+        {getSettingLinks(business, {
+          isPermissionEditInvoiceSettings: isPermissionEditInvoiceSettings,
+          isPermissionEditItemSettings: isPermissionEditItemSettings,
+          isPermissionEditPartySettings: isPermissionEditPartySettings,
+        }).map((props) =>
           props ? (
             <SettingSidebarItem
               activeHref={activeHref}
@@ -63,7 +79,7 @@ function SettingSidebarItem({
 }) {
   const isExpandable = !!categories?.length;
   const findFirstHref =
-    isExpandable && categories.find((category) => category.href)?.href;
+    isExpandable && categories.find((category) => category?.href)?.href;
 
   const isActive = isExpandable
     ? categories.map((category) => category?.href).includes(activeHref)
@@ -181,7 +197,7 @@ function SettingSidebarItem({
   );
 }
 
-const getSettingLinks = (business) => {
+const getSettingLinks = (business, permission) => {
   const isPersonalFinance = business.isPersonalFinance;
   return [
     {
@@ -469,11 +485,13 @@ const getSettingLinks = (business) => {
       },
       title: "Feature Settings",
       categories: [
-        {
-          title: "Parties",
-          href: "/settings/feature-settings/parties",
-        },
-        isPersonalFinance
+        !permission?.isPermissionEditPartySettings
+          ? null
+          : {
+              title: "Parties",
+              href: "/settings/feature-settings/parties",
+            },
+        isPersonalFinance || !permission?.isPermissionEditItemSettings
           ? null
           : {
               title: "Inventory",
@@ -484,7 +502,7 @@ const getSettingLinks = (business) => {
           href: "/settings/feature-settings/transactions",
         },
 
-        isPersonalFinance
+        isPersonalFinance || !permission?.isPermissionEditInvoiceSettings
           ? null
           : {
               title: "Invoice Print",

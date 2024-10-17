@@ -58,15 +58,19 @@ const BANK_STATEMENT_COLUMN_MAP = [
   },
   { column: "Bank Name", accessor: (value) => value?.bank_name },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
-  { column: "Money In", accessor: (value) => value?.money_in, type: "amount" },
+  {
+    column: "Money In",
+    accessor: (value) => Math.abs(value?.money_in ?? 0),
+    type: "amount",
+  },
   {
     column: "Money Out",
-    accessor: (value) => value?.money_out,
+    accessor: (value) => Math.abs(value?.money_out ?? 0),
     type: "amount",
   },
   {
     column: "Balance",
-    accessor: (value) => value?.balance,
+    accessor: (value) => value?.total ?? 0,
     type: "amount",
   },
 ];
@@ -277,18 +281,16 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       </TableCell>
       <TableCell>
         {transaction?.money_in
-          ? currencyPositionFormatter(transaction.money_in)
+          ? currencyPositionFormatter(Math.abs(transaction.money_in))
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.money_out
-          ? currencyPositionFormatter(transaction.money_out)
+          ? currencyPositionFormatter(Math.abs(transaction.money_out))
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.balance
-          ? currencyPositionFormatter(transaction.balance)
-          : TABLE_FALLBACK_TEXT}
+        {currencyPositionFormatter(transaction?.total ?? 0)}
       </TableCell>
     </TransactionRowWrapper>
   );

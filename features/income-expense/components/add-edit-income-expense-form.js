@@ -39,6 +39,7 @@ import {
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
   income: "Income",
@@ -275,6 +276,14 @@ const IncomeExpenseForm = ({
     }
     createOrUpdateExpenseMutation.mutate(formData);
   }
+
+  const isPermissionEditIncomeExpense = useStaffPermissionCheck(
+    "edit_income_expense"
+  );
+
+  const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
+    "delete_income_expense"
+  );
   return (
     <>
       {(isLoading || isFetching) && editMode ? (
@@ -423,46 +432,52 @@ const IncomeExpenseForm = ({
             <DialogFooterBordered>
               {disableField ? (
                 <Fragment>
-                  <Button
-                    iconStart={FilledEditIcon}
-                    onClick={() => setDisableField(false)}
-                  >
-                    Edit Details
-                  </Button>
-                  <AlertDialog
-                    open={deleteConfirmationDialogOpen}
-                    onOpenChange={setDeleteConfirmationDialogOpen}
-                  >
-                    <AlertDialogTrigger asChild>
-                      <Button
-                        className="-order-last"
-                        intent="outline"
-                        iconStart={FilledTrashIcon}
-                      >
-                        Delete
-                      </Button>
-                    </AlertDialogTrigger>
-                    <DeleteIncomeExpenseItem
-                      type={type}
-                      expenseIdx={expenseDetail?.idx}
-                    />
-                  </AlertDialog>
+                  {isPermissionEditIncomeExpense && (
+                    <Button
+                      iconStart={FilledEditIcon}
+                      onClick={() => setDisableField(false)}
+                    >
+                      Edit Details
+                    </Button>
+                  )}
+                  {isPermissionDeleteIncomeExpense && (
+                    <AlertDialog
+                      open={deleteConfirmationDialogOpen}
+                      onOpenChange={setDeleteConfirmationDialogOpen}
+                    >
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          className="-order-last"
+                          intent="outline"
+                          iconStart={FilledTrashIcon}
+                        >
+                          Delete
+                        </Button>
+                      </AlertDialogTrigger>
+                      <DeleteIncomeExpenseItem
+                        type={type}
+                        expenseIdx={expenseDetail?.idx}
+                      />
+                    </AlertDialog>
+                  )}
                 </Fragment>
               ) : (
                 <Fragment>
-                  <ButtonWithLoader
-                    disabledAndLoading={
-                      !saveAndAddNewMode &&
-                      createOrUpdateExpenseMutation?.isPending
-                    }
-                    onClick={() => {
-                      setSaveAndAddNewMode(false);
-                    }}
-                    intent="primary"
-                    type="submit"
-                  >
-                    {!editMode ? `Save ${typeTitle}` : `Update ${typeTitle}`}
-                  </ButtonWithLoader>
+                  {(isPermissionEditIncomeExpense || !editMode) && (
+                    <ButtonWithLoader
+                      disabledAndLoading={
+                        !saveAndAddNewMode &&
+                        createOrUpdateExpenseMutation?.isPending
+                      }
+                      onClick={() => {
+                        setSaveAndAddNewMode(false);
+                      }}
+                      intent="primary"
+                      type="submit"
+                    >
+                      {!editMode ? `Save ${typeTitle}` : `Update ${typeTitle}`}
+                    </ButtonWithLoader>
+                  )}
                   {!editMode && !isDisableSaveAndAddnew && (
                     <ButtonWithLoader
                       disabledAndLoading={

@@ -39,6 +39,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { LockIcon, TrashIcon } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function CategoriesTableSection() {
   const [search, setSearch] = useState("");
@@ -48,6 +49,10 @@ export function CategoriesTableSection() {
   });
 
   const categoriesList = data || [];
+
+  const isPermissionDeleteItemCategory = useStaffPermissionCheck(
+    "edit_delete_item_category"
+  );
 
   return (
     <>
@@ -97,10 +102,12 @@ export function CategoriesTableSection() {
                               isEditMode={true}
                               category={{ idx, name, total_items }}
                             />
-                            <DeleteCategoryDialog
-                              idx={idx}
-                              totalItems={total_items}
-                            />
+                            {isPermissionDeleteItemCategory && (
+                              <DeleteCategoryDialog
+                                idx={idx}
+                                totalItems={total_items}
+                              />
+                            )}
                           </div>
                         )}
                       </TableCell>

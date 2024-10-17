@@ -49,8 +49,8 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead>Particular</PDFTableHead>
               <PDFTableHead>Notes/Remarks</PDFTableHead>
-              <PDFTableHead>Cash In</PDFTableHead>
-              <PDFTableHead>Cash Out</PDFTableHead>
+              <PDFTableHead>Money In</PDFTableHead>
+              <PDFTableHead>Money Out</PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
@@ -70,18 +70,16 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
                   {report?.money_in
-                    ? currencyPositionFormatter(report.money_in)
+                    ? currencyPositionFormatter(Math.abs(report.money_in))
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.money_out
-                    ? currencyPositionFormatter(report.money_out)
+                    ? currencyPositionFormatter(Math.abs(report.money_out))
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.balance
-                    ? currencyPositionFormatter(report.balance)
-                    : PDF_FALLBACK_TEXT}
+                  {currencyPositionFormatter(report?.total ?? 0)}
                 </PDFTableCell>
               </PDFTableRow>
             ))}
