@@ -22,10 +22,16 @@ export async function middleware(req) {
   });
 
   const user = await response?.json();
+  const softBlock = user?.soft_block == true;
   const appLockEnabled = user?.meta?.user_settings?.app_lock_enabled;
 
-  const isSettingUpAccount = Boolean(user?.idx && !user?.businesses?.length);
-  const isAuthenticated = Boolean(user?.idx && user?.businesses?.length);
+  const isSettingUpAccount = Boolean(
+    user?.idx && !user?.businesses?.length && !softBlock
+  );
+
+  const isAuthenticated = Boolean(
+    user?.idx && user?.businesses?.length && !softBlock
+  );
 
   const isAuthPage = req.nextUrl.pathname.startsWith("/login");
   const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
