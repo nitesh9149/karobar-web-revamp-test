@@ -5,7 +5,6 @@ import { useUserStore } from "@/stores/user";
 
 export function useNumberToWordFormatter() {
   const numberFormat = useUserStore((state) => state.preferences.numberFormat);
-
   const isIndianFormat = numberFormat === numberFormats.indian;
 
   const toWords = new ToWords({

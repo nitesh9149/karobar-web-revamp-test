@@ -149,10 +149,6 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
     isApplyDisabled = true;
   }
 
-  useEffect(() => {
-    console.log({ selectedRange });
-  }, [selectedRange]);
-
   return (
     <div className="rounded-4 bg-background border border-soft ">
       <div className="grid grid-cols-[154px_1fr]">
@@ -324,10 +320,7 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
             ? isAfter(parsedDate, range.from)
             : isBefore(parsedDate, range.to);
 
-          console.log("onBlur", parsedDate, customValidation);
-
           if (isValid(parsedDate) && customValidation) {
-            console.log("isValid(parsedDate) & customValidation", parsedDate);
             onChange(dateFormatter(parsedDate));
           } else {
             const date = endDate ? range.to : range.from;
