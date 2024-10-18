@@ -7,6 +7,7 @@ import { cn } from "@/utils";
 import { AddUserPhoneNumberCalloutCard } from "@/features/user/components/add-phone-number-callout-card";
 import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function PersonalCallOutCardSlider() {
   const containerRef = useRef();
@@ -32,6 +33,10 @@ function PersonalCallOutCardSlider() {
       });
     });
   }, [activeIndex]);
+
+  const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
+
+  if (!isPermissionEditBusiness && userPhoneNumber) return null;
 
   return businessProfileSetupComplete && userPhoneNumber ? null : (
     <div className="space-y-3">

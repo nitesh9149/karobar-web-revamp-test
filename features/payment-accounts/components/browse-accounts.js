@@ -13,7 +13,10 @@ import {
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function BrowseAccounts() {
-  const { data, isLoading } = usePaymentAccounts();
+  const isPermissionViewAccount = useStaffPermissionCheck("view_account");
+  const { data, isLoading } = usePaymentAccounts({
+    enabled: isPermissionViewAccount,
+  });
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const totalBalance =

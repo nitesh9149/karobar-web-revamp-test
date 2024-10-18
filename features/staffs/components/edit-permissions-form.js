@@ -61,9 +61,54 @@ const EditPermissionsForm = ({
       permissionsCategory: defaultPermissionCategory,
     },
   });
-  
+
   const onSubmit = (values) => {
-    setRolePermissionValues(values.permissionsCategory.flat());
+    const updatedRolePermissions = values.permissionsCategory.flat();
+
+    if (!updatedRolePermissions.includes("view_sale")) {
+      if (
+        updatedRolePermissions.includes("edit_sale") ||
+        updatedRolePermissions.includes("delete_sale")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Sale permission is required to edit or delete a sale.",
+        });
+        return;
+      }
+    }
+
+    if (!updatedRolePermissions.includes("view_purchase")) {
+      if (
+        updatedRolePermissions.includes("edit_purchase") ||
+        updatedRolePermissions.includes("delete_purchase")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Purchase permission is required to edit or delete a purchase.",
+        });
+        return;
+      }
+    }
+
+    if (!updatedRolePermissions.includes("view_income_expense")) {
+      if (
+        updatedRolePermissions.includes("edit_income_expense") ||
+        updatedRolePermissions.includes("delete_income_expense")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Income & Expenses permission is required to edit or delete income and expenses.",
+        });
+        return;
+      }
+    }
+
+    setRolePermissionValues(updatedRolePermissions);
+    savePermission();
     toast({ title: "Permissions updated successfully!" });
   };
 
@@ -172,9 +217,7 @@ const EditPermissionsForm = ({
           <DialogClose asChild>
             <Button intent="outline">Cancel</Button>
           </DialogClose>
-          <Button onClick={savePermission} type="submit">
-            Save Permission
-          </Button>
+          <Button type="submit">Save Permission</Button>
         </DialogFooterBordered>
       </form>
     </Form>
