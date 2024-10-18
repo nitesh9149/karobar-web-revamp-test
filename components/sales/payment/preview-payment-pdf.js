@@ -53,6 +53,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           label="Address:"
           value={paymentDetails?.party_details?.address}
         />
+
         <InfoText
           label="PAN No:"
           value={paymentDetails?.party_details?.pan_number}

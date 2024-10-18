@@ -18,10 +18,10 @@ export function AddItemBtnGroup() {
   return (
     <div className="flex ml-auto">
       <ButtonLink
-        href="/inventory/add"
         size="2"
-        className="rounded-tr-none rounded-br-none"
         iconStart={PlusIcon}
+        href="/inventory/add"
+        className="rounded-tr-none rounded-br-none"
       >
         Add Item
       </ButtonLink>

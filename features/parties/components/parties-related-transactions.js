@@ -208,7 +208,7 @@ function PartiesRelatedTransactions() {
   );
 }
 
-function PartyTransactionRow({ isFetching, transaction, partyId }) {
+function PartyTransactionRow({ transaction, partyId }) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 

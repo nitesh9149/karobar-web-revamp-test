@@ -83,6 +83,7 @@ const InvoiceDetailsection = ({
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isQuotation = invoiceDetails?.type === "estimate";
+
   return (
     <>
       {type === "standard" && (
@@ -580,14 +581,17 @@ const BillingDetailSection = ({ invoiceDetails }) => {
 
   const { currencyPositionFormatter } = useBridgeContext();
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
     0
   );
+
   const roundOff = Number(invoiceDetails?.details.round_off);
   const receivedAmount = Number(invoiceDetails?.used_amount);
   const subtotal = Number(invoiceDetails?.billing_total);
   const discountAmount = Number(invoiceDetails?.details.discount_amount);
+
   const discountPercent = discountAmount
     ? (discountAmount / subtotal) * 100
     : 0;
@@ -690,10 +694,12 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
 
   const { currencyPositionFormatter } = useBridgeContext();
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
     0
   );
+
   const roundOff = Number(invoiceDetails?.details.round_off);
   const receivedAmount = Number(invoiceDetails?.used_amount);
   const subtotal = Number(invoiceDetails?.billing_total);

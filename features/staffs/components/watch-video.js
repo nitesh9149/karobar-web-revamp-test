@@ -34,7 +34,7 @@ export const WatchVideo = ({ className }) => {
           </CalloutDescription>
         </div>
         <CalloutActionWrapper>
-          <WatchVideoDialog
+          {/* <WatchVideoDialog
             className="px-3 pb-2"
             intent="outline"
             size="2"
@@ -44,7 +44,7 @@ export const WatchVideo = ({ className }) => {
               "https://www.youtube.com/watch?v=SPb4om-KVeI&t=3s"
             )}
             title="आज नगद, भोली उधारो । Business को सबै हिसाब-किताब राख्न सजिलो र Free!"
-          />
+          /> */}
           <Button
             onClick={() => {
               setShowSection(false);

@@ -23,12 +23,12 @@ function ImportItemsSteps() {
             <DownloadSampleButton sample="item">
               Download Sample File
             </DownloadSampleButton>
-            <WatchVideoDialog
+            {/* <WatchVideoDialog
               size="2"
               title="Import Items"
               videoLabel="Watch Video"
               linkEmbed="-Yxr2dTbJnM"
-            />
+            /> */}
           </div>
         </ImportStep>
         <ImportStep

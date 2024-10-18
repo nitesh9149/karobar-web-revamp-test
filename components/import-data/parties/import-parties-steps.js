@@ -23,12 +23,12 @@ function ImportPartiesSteps() {
             <DownloadSampleButton sample="party">
               Download Sample File
             </DownloadSampleButton>
-            <WatchVideoDialog
+            {/* <WatchVideoDialog
               size="2"
               title="Parties Watch Video"
               linkEmbed="GK66jfthQF8?si=RBYb8d63lSGIU5q5"
               videoLabel="Watch Video"
-            />
+            /> */}
           </div>
         </ImportStep>
         <ImportStep
