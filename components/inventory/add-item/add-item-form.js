@@ -119,7 +119,9 @@ export const AddItemForm = ({
       const message =
         typeof errorObj === "string"
           ? errorObj
-          : errorObj?.non_field_errors?.[0] || errorObj?.field_errors?.[0];
+          : errorObj?.conversion_rate?.[0] ||
+            errorObj?.non_field_errors?.[0] ||
+            errorObj?.field_errors?.[0];
 
       if (message) {
         toast({
