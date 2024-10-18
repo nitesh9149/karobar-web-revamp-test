@@ -13,10 +13,12 @@ import { BodySm } from "./ui/typography";
 import { cn } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const PaymentSelect = React.forwardRef(
   ({ value, onChange, disabled, options = [] }, ref) => {
     const currencyFormatter = useCurrencyPositionFormatter();
+    const isPermissionViewAccount = useStaffPermissionCheck("view_account");
     return (
       <>
         <Select ref={ref} value={value} onValueChange={onChange}>
@@ -44,14 +46,16 @@ const PaymentSelect = React.forwardRef(
                       </HoverCardTrigger>
                       <HoverCardContent>{account_name}</HoverCardContent>
                     </HoverCard>
-                    <BodySm
-                      className={cn(
-                        "text-primary-hover ml-auto max-w-[150px] truncate",
-                        net_amount < 0 && "text-secondary-hover"
-                      )}
-                    >
-                      {currencyFormatter(Math.abs(net_amount ?? 0))}
-                    </BodySm>
+                    {isPermissionViewAccount && (
+                      <BodySm
+                        className={cn(
+                          "text-primary-hover ml-auto max-w-[150px] truncate",
+                          net_amount < 0 && "text-secondary-hover"
+                        )}
+                      >
+                        {currencyFormatter(Math.abs(net_amount ?? 0))}
+                      </BodySm>
+                    )}
                   </SelectJustifyBetween>
                 </SelectItem>
               ))
