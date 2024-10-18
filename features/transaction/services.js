@@ -1,7 +1,7 @@
 import { authAxios } from "@/lib/axios";
-import { sleep } from "@/utils";
 
 //type param is sent in this api according to need
+
 function getTransactions(params = {}) {
   return async ({ pageParam }) => {
     let queryString = `page=${pageParam}`;

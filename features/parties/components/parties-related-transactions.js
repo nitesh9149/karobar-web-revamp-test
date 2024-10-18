@@ -77,14 +77,19 @@ function PartiesRelatedTransactions() {
   const [filterBy, setFilterBy] = useState(ALL_TRANSACTIONS);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
+  const isDefaultParams =
+    debouncedQuery === "" && sortBy === sortByOptions[0].value;
+
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
       search: debouncedQuery,
       party: partyId,
       ordering: sortBy,
       type: filterBy === ALL_TRANSACTIONS ? null : filterBy,
+      isDefaultParams,
     });
 
+  const showBalance = data?.pages?.[0]?.showBalance;
   const totalTransactionsCount = data?.pages?.[0]?.count ?? 0;
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 
@@ -192,6 +197,7 @@ function PartiesRelatedTransactions() {
               ) : (
                 transactions?.map((transaction) => (
                   <PartyTransactionRow
+                    showBalance={showBalance}
                     isFetching={isFetching}
                     key={transaction.idx}
                     transaction={transaction}
@@ -208,7 +214,7 @@ function PartiesRelatedTransactions() {
   );
 }
 
-function PartyTransactionRow({ transaction, partyId }) {
+function PartyTransactionRow({ showBalance, transaction, partyId }) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -304,18 +310,24 @@ function PartyTransactionRow({ transaction, partyId }) {
           )}
         </TableCell>
         <TableCell
-          className={cn(
-            TRANSACTION_TYPE.saleReturn === transaction.type ||
-              TRANSACTION_TYPE.purchase === transaction.type ||
-              balance < 0
-              ? "text-error-hover"
-              : "",
-            "text-error-hover",
-            balance === 0 && "text-default",
-            balance > 0 && "text-primary-hover"
-          )}
+          className={
+            showBalance
+              ? cn(
+                  TRANSACTION_TYPE.saleReturn === transaction.type ||
+                    TRANSACTION_TYPE.purchase === transaction.type ||
+                    balance < 0
+                    ? "text-error-hover"
+                    : "",
+                  "text-error-hover",
+                  balance === 0 && "text-default",
+                  balance > 0 && "text-primary-hover"
+                )
+              : ""
+          }
         >
-          {currencyFormatter(Math.abs(balance))}
+          {showBalance
+            ? currencyFormatter(Math.abs(balance))
+            : TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
           {note ? <RemarkHoverCard remark={note} /> : TABLE_FALLBACK_TEXT}

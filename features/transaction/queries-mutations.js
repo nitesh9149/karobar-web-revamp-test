@@ -53,14 +53,22 @@ const transactionKeys = {
   detail: (id) => [...transactionKeys.details(), id],
 };
 
-function useInfiniteTransactions(params, options) {
+function useInfiniteTransactions({ isDefaultParams, ...params } = {}, options) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: transactionKeys.infiniteList(params),
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    queryFn: getTransactions(params),
+
+    queryFn: async (args) => {
+      const list = await getTransactions(params)(args);
+      const hasDefaultParamsSpecified = isDefaultParams !== undefined;
+      if (hasDefaultParamsSpecified) {
+        return { showBalance: isDefaultParams, ...list };
+      }
+      return list;
+    },
     placeholderData: keepPreviousData,
     ...options,
   });
