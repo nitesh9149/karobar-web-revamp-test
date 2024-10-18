@@ -37,6 +37,10 @@ function DashboardPage() {
   const isPermissionViewHomepageStats = useStaffPermissionCheck(
     "view_homepage_stats"
   );
+
+  const isPermissionViewTransactionReports = useStaffPermissionCheck(
+    "view_transaction_reports"
+  );
   return (
     <Page>
       <NextSeo title="Dashboard" />
@@ -54,7 +58,7 @@ function DashboardPage() {
           <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
             <div className="space-y-6">
               <CashFlowSection />
-              <RecentTransactions />
+              {isPermissionViewTransactionReports && <RecentTransactions />}
             </div>
             <div className="space-y-6">
               {isPermissionViewHomepageStats && <TotalBalanceSection />}
