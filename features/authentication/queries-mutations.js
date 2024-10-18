@@ -13,14 +13,18 @@ import {
   TRANSACTION_SETTINGS_KEY,
 } from "@/data/constants";
 import Cookies from "js-cookie";
+import { useUserStore } from "@/stores/user";
 
 function useLogout() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const reset = useUserStore((state) => state.reset);
 
   return useMutation({
     mutationFn: handleLogout,
     onSuccess: () => {
+      reset();
+
       queryClient.clear();
       Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
@@ -36,6 +40,7 @@ function useLogout() {
       localStorage.removeItem("isMultiusersVideo");
       router.push("/login");
     },
+
     onError: (error) => {
       console.log({ error });
     },

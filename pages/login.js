@@ -15,12 +15,16 @@ import {
   TRANSACTION_SETTINGS_KEY,
 } from "@/data/constants";
 import { useQueryClient } from "@tanstack/react-query";
+import { useUserStore } from "@/stores/user";
 
 export default function LoginPage() {
   const queryClient = useQueryClient();
   const [isMounted, setIsMounted] = useState(false);
+  const reset = useUserStore((state) => state.reset);
 
   useEffect(() => {
+    reset();
+
     Cookies.remove(BUSINESS_IDX);
     Cookies.remove(TOKEN_KEY);
     Cookies.remove(APPLOCK_STATUS);
@@ -36,7 +40,7 @@ export default function LoginPage() {
 
     queryClient.clear();
     setIsMounted(true);
-  }, [queryClient]);
+  }, [queryClient, reset]);
 
   return !isMounted ? (
     <RedirectLoader portal={false}>Getting things ready</RedirectLoader>
