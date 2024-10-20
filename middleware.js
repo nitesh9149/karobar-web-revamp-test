@@ -9,6 +9,7 @@ import {
 import * as jose from "jose";
 
 export async function middleware(req) {
+  console.log(req.nextUrl.pathname);
   const cookieStore = cookies();
 
   // Accessing all the relevant values

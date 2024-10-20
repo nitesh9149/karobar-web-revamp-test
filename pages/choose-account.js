@@ -77,7 +77,7 @@ function ChooseAccountPage() {
                   onClick={() => {
                     setAccount(business);
                     switchBusiness(business.business.idx, () => {
-                      router.push("/");
+                      router.replace("/");
                       queryClient.removeQueries({ queryKey: ["business"] });
                     });
                   }}

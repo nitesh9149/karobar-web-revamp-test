@@ -36,12 +36,12 @@ function LoginViaGoogle() {
                 Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
                   expires: 30,
                 });
-                router.push("/");
+                router.replace("/");
               } else {
-                router.push("/choose-account");
+                router.replace("/choose-account");
               }
             } else {
-              router.push("/account-setup");
+              router.replace("/account-setup");
             }
           },
         }

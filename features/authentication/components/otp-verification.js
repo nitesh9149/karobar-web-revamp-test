@@ -49,15 +49,15 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
           onSuccess: () => {
             if (data?.businesses?.length) {
               if (Cookies.get(BUSINESS_IDX)) {
-                router.push("/");
+                router.replace("/");
               } else if (data.businesses.length === 1) {
                 Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx);
-                router.push("/");
+                router.replace("/");
               } else {
-                router.push("/choose-account");
+                router.replace("/choose-account");
               }
             } else {
-              router.push("/account-setup");
+              router.replace("/account-setup");
               toast({ title: data.detail || "Otp verified Successfully" });
             }
             updateUserInfo(data);

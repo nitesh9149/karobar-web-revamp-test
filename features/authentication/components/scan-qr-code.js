@@ -78,9 +78,9 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
                   Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
                     expires: 30,
                   });
-                  router.push("/");
+                  router.replace("/");
                 } else {
-                  router.push("/choose-account");
+                  router.replace("/choose-account");
                 }
               },
             }
