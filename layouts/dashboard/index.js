@@ -16,7 +16,7 @@ import { ProtectedLayout } from "../protected";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useBusinessStore } from "@/stores/business";
 import { getUser } from "@/features/user/services";
-import { UAParser } from "ua-parser-js";
+import { getOS } from "@/hooks/use-os";
 
 function DashboardLayout({ children, className }) {
   return <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>;
@@ -60,12 +60,9 @@ function HeaderAndSidebar({ children, className }) {
   }, [router.pathname]);
 
   useEffect(() => {
-    const uaResult = new UAParser().getResult();
-    console.log("calling getUser() passing deviceInfo as a params");
     getUser({
       device_type: "Web",
-      device_os: uaResult.os.name.toUpperCase(),
-      device_name: uaResult.device.vendor,
+      device_os: getOS(),
     });
   }, []);
 

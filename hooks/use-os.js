@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 function isMacOS(userAgent) {
   const macosPattern = /(Macintosh)|(MacIntel)|(MacPPC)|(Mac68K)/i;
