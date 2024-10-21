@@ -31,7 +31,7 @@ const useUserStore = create(
         try {
           if (token) {
             set({ isUserLoading: true });
-            const user = await getUser(token);
+            const user = await getUser();
 
             const isUserCountryNepal =
               user?.country?.name === countries.nepal.name;

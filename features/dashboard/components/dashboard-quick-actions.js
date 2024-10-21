@@ -11,10 +11,9 @@ function DashboardQuickActions() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
-
   return (
     <Fragment>
       {isPersonalFinance ? (

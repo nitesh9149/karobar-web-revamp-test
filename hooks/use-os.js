@@ -56,7 +56,7 @@ function getOS() {
   return "undetermined";
 }
 
-export function useOs() {
+function useOs() {
   const [value, setValue] = useState("undetermined");
 
   useEffect(() => {
@@ -65,3 +65,5 @@ export function useOs() {
 
   return value;
 }
+
+export { useOs, getOS };
