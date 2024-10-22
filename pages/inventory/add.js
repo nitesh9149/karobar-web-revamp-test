@@ -146,4 +146,4 @@ const AddItemSkeleton = () => {
 };
 
 export default AddInventoryItemPage;
-DashboardLayoutWrapper(AddInventoryItemPage);
+DashboardLayoutWrapper(AddInventoryItemPage, "create_item");

@@ -33,8 +33,8 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
 
   const [selectedDate, setSelectedDate] = useState({
@@ -171,4 +171,5 @@ export default function IncomesPage() {
     </>
   );
 }
+
 DashboardLayoutWrapper(IncomesPage);

@@ -167,4 +167,5 @@ export default function ExpensesPage() {
     </>
   );
 }
-DashboardLayoutWrapper(ExpensesPage);
+
+DashboardLayoutWrapper(ExpensesPage, "view_income_expense");

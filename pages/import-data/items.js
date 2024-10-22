@@ -218,4 +218,4 @@ export default function ImportItemsPage() {
   );
 }
 
-DashboardLayoutWrapper(ImportItemsPage);
+DashboardLayoutWrapper(ImportItemsPage, "import_bulk");

@@ -31,6 +31,9 @@ function DashboardGreeting() {
 }
 
 function DashboardPage() {
+  const store = useBusinessStore();
+  console.log({ store });
+
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );

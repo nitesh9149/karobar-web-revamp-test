@@ -7,22 +7,16 @@ import {
   DetailView,
 } from "../browse-and-detail";
 
-export default function ItemsLayout({ children }) {
-  return (
-    <BrowseAndDetailLayout>
-      <BrowseView>
-        <BrowseItems />
-      </BrowseView>
-      <DetailView>{children}</DetailView>
-    </BrowseAndDetailLayout>
-  );
-}
-
-function ItemsLayoutWrapper(component) {
+function ItemsLayoutWrapper(component, permission) {
   component.getLayout = (page) => (
-    <ProtectedLayout>
+    <ProtectedLayout permission={permission}>
       <DashboardLayout>
-        <ItemsLayout>{page}</ItemsLayout>
+        <BrowseAndDetailLayout>
+          <BrowseView>
+            <BrowseItems />
+          </BrowseView>
+          <DetailView>{page}</DetailView>
+        </BrowseAndDetailLayout>
       </DashboardLayout>
     </ProtectedLayout>
   );

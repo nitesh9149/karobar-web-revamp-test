@@ -15,4 +15,4 @@ export default function ItemsListPage() {
   );
 }
 
-DashboardLayoutWrapper(ItemsListPage);
+DashboardLayoutWrapper(ItemsListPage, "view_item");

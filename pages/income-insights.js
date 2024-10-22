@@ -50,8 +50,6 @@ export default function IncomeInsightsPage() {
   );
 }
 
-DashboardLayoutWrapper(IncomeInsightsPage);
-
 function CategoriesBreakDownCard({ duration }) {
   const { data, isLoading, isPlaceholderData } = useIncomeCategoriesBreakdown({
     duration,
@@ -83,3 +81,5 @@ function CategoriesBreakDownCard({ duration }) {
     </DashboardCard>
   ) : null;
 }
+
+DashboardLayoutWrapper(IncomeInsightsPage);
