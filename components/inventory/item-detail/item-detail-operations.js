@@ -340,7 +340,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>Actions</DropdownMenuLabel>
                   {isPermissionEditItem && (
-                    <Link href={`/inventory/add?id=${item?.idx}`}>
+                    <Link href={`/inventory/${item?.idx}/edit`}>
                       <DropdownMenuItem>
                         <DropdownMenuIcon>
                           <EditIcon />
@@ -462,7 +462,7 @@ export function ItemActionDropdown({ item }) {
 
         <DropdownMenuContent hidden={dialogOpen}>
           {isPermissionEditItem && (
-            <Link href={`/inventory/add?id=${item?.idx}`}>
+            <Link href={`/inventory/${item?.idx}/edit`}>
               <DropdownMenuItem>
                 <DropdownMenuIcon>
                   <EditIcon />
