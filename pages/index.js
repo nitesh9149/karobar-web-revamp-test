@@ -37,6 +37,7 @@ function DashboardPage() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+
   const isPermissionViewHomepageStats = useStaffPermissionCheck(
     "view_homepage_stats"
   );

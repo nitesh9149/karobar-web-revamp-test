@@ -15,6 +15,8 @@ import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useBusinessStore } from "@/stores/business";
+import { getUser } from "@/features/user/services";
+import { getOS } from "@/hooks/use-os";
 
 function DashboardLayout({ children, className }) {
   return <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>;
@@ -56,6 +58,13 @@ function HeaderAndSidebar({ children, className }) {
       left: 0,
     });
   }, [router.pathname]);
+
+  useEffect(() => {
+    getUser({
+      device_type: "Web",
+      device_os: getOS(),
+    });
+  }, []);
 
   return (
     <div className="flex h-full">

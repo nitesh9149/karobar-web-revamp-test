@@ -53,6 +53,7 @@ function useOtpLogin({ onSuccess, onError = {} }) {
     onSuccess: (data) => {
       onSuccess?.(data);
     },
+
     onError: (error) => {
       onError?.(error);
     },

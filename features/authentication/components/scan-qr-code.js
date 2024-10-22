@@ -12,7 +12,6 @@ import { useEncryptData } from "@/features/user/queries-mutations";
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
-
   const { mutate: encryptDataFn } = useEncryptData();
 
   useEffect(() => {
