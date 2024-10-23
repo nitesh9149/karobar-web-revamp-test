@@ -107,6 +107,22 @@ const EditPermissionsForm = ({
       }
     }
 
+    if (!updatedRolePermissions.includes("view_account")) {
+      if (
+        updatedRolePermissions.includes("	edit_account") ||
+        updatedRolePermissions.includes("delete_account") ||
+        updatedRolePermissions.includes("edit_delete_transaction_adjustment") ||
+        updatedRolePermissions.includes("add_account") ||
+        updatedRolePermissions.includes("create_transaction_adjustment")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title: "The View Account permission is required to manage accounts.",
+        });
+        return;
+      }
+    }
+
     setRolePermissionValues(updatedRolePermissions);
     savePermission();
     toast({ title: "Permissions updated successfully!" });

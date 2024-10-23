@@ -56,29 +56,26 @@ export const ManageInventorySections = () => {
     }))
   );
 
-  const isPermissionViewItemCategory =
-    useStaffPermissionCheck("view_item_category");
-
   return (
     <>
       <div className="space-y-4 w-full">
-        {isPermissionViewItemCategory && (
-          <Card
-            href="/settings/feature-settings/inventory/categories"
-            className="flex-row items-center cursor-pointer"
-          >
-            <CardBody>
-              <BodyMd className="font-semibold">Manage Item Categories</BodyMd>
+        (
+        <Card
+          href="/settings/feature-settings/inventory/categories"
+          className="flex-row items-center cursor-pointer"
+        >
+          <CardBody>
+            <BodyMd className="font-semibold">Manage Item Categories</BodyMd>
 
-              <BodySm>
-                Manage Item Categories for inventory-related information
-              </BodySm>
-            </CardBody>
-            <IconButton label="Manage Item Categories" intent="ghost">
-              <CaretRight />
-            </IconButton>
-          </Card>
-        )}
+            <BodySm>
+              Manage Item Categories for inventory-related information
+            </BodySm>
+          </CardBody>
+          <IconButton label="Manage Item Categories" intent="ghost">
+            <CaretRight />
+          </IconButton>
+        </Card>
+        )
         <Card
           href="/settings/feature-settings/inventory/units"
           className="flex-row items-center cursor-pointer"

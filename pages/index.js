@@ -49,7 +49,7 @@ function DashboardPage() {
         <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
           <DashboardGreeting />
           <PageActions className="flex-row sm:ml-0 md:ml-auto">
-            <ToggleAmountVisibilityButton />
+            {isPermissionViewHomepageStats && <ToggleAmountVisibilityButton />}
             <DashboardQuickActions />
           </PageActions>
         </div>
@@ -57,7 +57,7 @@ function DashboardPage() {
         <Fragment>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
             <div className="space-y-6">
-              <CashFlowSection />
+              {isPermissionViewHomepageStats && <CashFlowSection />}
               {isPermissionViewTransactionReports && <RecentTransactions />}
             </div>
             <div className="space-y-6">

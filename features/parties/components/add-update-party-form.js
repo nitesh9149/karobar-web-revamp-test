@@ -103,11 +103,12 @@ const AddEditPartyForm = ({
 
   const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
 
-  const partyTypesByPermissions = !isPermissionCreateCustomer
-    ? partyTypes.filter((type) => type.value === SUPPLIER)
-    : !isPermissionCreateSupplier
-    ? partyTypes.filter((type) => type.value === CUSTOMER)
-    : partyTypes;
+  const partyTypesByPermissions =
+    !isPermissionCreateCustomer && !editMode
+      ? partyTypes.filter((type) => type.value === SUPPLIER)
+      : !isPermissionCreateSupplier && !editMode
+      ? partyTypes.filter((type) => type.value === CUSTOMER)
+      : partyTypes;
 
   // const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 

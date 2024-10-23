@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { PlusIcon } from "./icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { capitalize, getFirstCharUpperCase } from "@/utils";
+import { capitalize, cn, getFirstCharUpperCase } from "@/utils";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
@@ -43,6 +43,12 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       totalFetchedCount: items?.length,
       totalDbRowCount: itemsCount,
     });
+  const isPermissionViewPurchase = useStaffPermissionCheck("view_purchase");
+
+  const isPermissionViewSale = useStaffPermissionCheck("view_sale");
+
+  const isSaleOrPurchasePermmission =
+    !isPermissionViewPurchase || !isPermissionViewSale;
   return (
     <Combobox immediate value={value} onChange={onChange}>
       <FormControl>
@@ -75,19 +81,28 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
               disabled
               className="border-b border-disabled rounded-none"
             >
-              <div className="grid grid-cols-5 gap-x-3 w-full">
+              <div
+                className={cn(
+                  "grid grid-cols-5 gap-x-3 w-full",
+                  isSaleOrPurchasePermmission && "grid-cols-4"
+                )}
+              >
                 <BodyXs className="col-span-2 font-medium text-default-secondary">
                   Item Name
                 </BodyXs>
                 <BodyXs className="font-medium text-default-secondary">
                   Quantity
                 </BodyXs>
-                <BodyXs className="font-medium text-default-secondary">
-                  Sales Price
-                </BodyXs>
-                <BodyXs className="font-medium text-default-secondary">
-                  Purchase Price
-                </BodyXs>
+                {isPermissionViewSale && (
+                  <BodyXs className="font-medium text-default-secondary">
+                    Sales Price
+                  </BodyXs>
+                )}
+                {isPermissionViewPurchase && (
+                  <BodyXs className="font-medium text-default-secondary">
+                    Purchase Price
+                  </BodyXs>
+                )}
               </div>
             </ComboboxItem>
             {items?.map((item) => (
@@ -96,7 +111,12 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                 key={item.idx}
                 value={item}
               >
-                <div className="grid grid-cols-5 gap-x-3 items-center flex-grow">
+                <div
+                  className={cn(
+                    "grid grid-cols-5 gap-x-3 items-center flex-grow",
+                    isSaleOrPurchasePermmission && "grid-cols-4"
+                  )}
+                >
                   <div className="flex gap-3 items-center col-span-2">
                     <Avatar className="h-6">
                       <AvatarImage src={item?.item_image} alt={item?.name} />
@@ -117,20 +137,24 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                       </BodySm>
                     )}
                   </div>
-                  <div>
-                    <BodySm>
-                      {item?.sales_price
-                        ? currencyFormatter(item.sales_price)
-                        : TABLE_FALLBACK_TEXT}
-                    </BodySm>
-                  </div>
-                  <div>
-                    <BodySm>
-                      {item?.purchase_price && item?.item_type !== "service"
-                        ? currencyFormatter(item.purchase_price)
-                        : TABLE_FALLBACK_TEXT}
-                    </BodySm>
-                  </div>
+                  {isPermissionViewSale && (
+                    <div>
+                      <BodySm>
+                        {item?.sales_price
+                          ? currencyFormatter(item.sales_price)
+                          : TABLE_FALLBACK_TEXT}
+                      </BodySm>
+                    </div>
+                  )}
+                  {isPermissionViewPurchase && (
+                    <div>
+                      <BodySm>
+                        {item?.purchase_price && item?.item_type !== "service"
+                          ? currencyFormatter(item.purchase_price)
+                          : TABLE_FALLBACK_TEXT}
+                      </BodySm>
+                    </div>
+                  )}
                 </div>
               </ComboboxItem>
             ))}

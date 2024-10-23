@@ -12,12 +12,20 @@ import { Button } from "@/components/ui/button";
 import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
 import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function AddPartyBtnGroup() {
   const router = useRouter();
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+  const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
+
+  const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
+
+  const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
+
+  if (!isPermissionCreateCustomer && !isPermissionCreateSupplier) return null;
 
   return (
     <div className="flex">
@@ -25,13 +33,17 @@ export function AddPartyBtnGroup() {
         <Button
           size="2"
           iconStart={PlusIcon}
-          className={isPersonalFinance ? "" : "rounded-tr-none rounded-br-none"}
+          className={
+            isPersonalFinance || !isPermissionImportBulk
+              ? ""
+              : "rounded-tr-none rounded-br-none"
+          }
         >
           Add Party
         </Button>
       </AddEditPartyWithCustomField>
 
-      {!isPersonalFinance && (
+      {!isPersonalFinance && isPermissionImportBulk && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <IconButton
