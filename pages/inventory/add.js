@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { HeadingLg } from "@/components/ui/typography";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
   useAllInventoryCategories,
@@ -56,6 +57,9 @@ const AddInventoryItemPage = () => {
   const { data: categories, loading: isCategoriesLoading } =
     useAllInventoryCategories();
 
+  const isPermissionEditItemSettings =
+    useStaffPermissionCheck("edit_item_settings");
+
   //when add mode, general is selected by default
   const selectedCategory = categories?.find((category) => {
     if (categoryId) {
@@ -78,19 +82,21 @@ const AddInventoryItemPage = () => {
             <GoBackButton />
             <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
           </div>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton
-                intent="neutralOutline"
-                href="/settings/feature-settings/inventory"
-                label="Go to Inventory Settings"
-                size="2"
-              >
-                <SettingsIcon />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent title="Inventory Settings" />
-          </Tooltip>
+          {isPermissionEditItemSettings && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <IconButton
+                  intent="neutralOutline"
+                  href="/settings/feature-settings/inventory"
+                  label="Go to Inventory Settings"
+                  size="2"
+                >
+                  <SettingsIcon />
+                </IconButton>
+              </TooltipTrigger>
+              <TooltipContent title="Inventory Settings" />
+            </Tooltip>
+          )}
         </div>
         {isLoading || isUnitsLoading || isCategoriesLoading ? (
           <AddItemSkeleton />

@@ -101,7 +101,39 @@ function Sidebar({
   );
 
   const isPermissionViewAccount = useStaffPermissionCheck("view_account");
-  
+
+  const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
+    "view_business_status_reports"
+  );
+  const isPermissionViewIncomeExpenseReports = useStaffPermissionCheck(
+    "view_income_expense_reports"
+  );
+  const isPermissionViewItemReports =
+    useStaffPermissionCheck("view_item_reports");
+
+  const isPermissionViewPartyReports =
+    useStaffPermissionCheck("view_party_reports");
+
+  const isPermissionViewTransactionReports = useStaffPermissionCheck(
+    "view_transaction_reports"
+  );
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
+
+  const isPermissionViewStaff = useStaffPermissionCheck("view_staff");
+
+  const isShowPartiesMenu =
+    isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
+
+  const isShowReportsMenu =
+    isPermissionViewBusinessStatusReports ||
+    isPermissionViewIncomeExpenseReports ||
+    isPermissionViewItemReports ||
+    isPermissionViewPartyReports ||
+    isPermissionViewTransactionReports;
 
   return (
     <MotionConfig
@@ -164,6 +196,8 @@ function Sidebar({
                 isPermissionViewPurchase: isPermissionViewPurchase,
                 isPermissionViewIncomeExpense: isPermissionViewIncomeExpense,
                 isPermissionViewAccount: isPermissionViewAccount,
+                isShowReportsMenu: isShowReportsMenu,
+                isShowPartiesMenu: isShowPartiesMenu,
               }).map((option) => {
                 if (!option) return null;
                 const { title, categories } = option;
@@ -407,64 +441,66 @@ const getSidebarOptions = (business, settings, permissions) => {
             ),
           href: "/",
         },
-        {
-          title: "Parties",
-          Icon: ({ useFill }) =>
-            useFill ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                fill="none"
-                viewBox="0 0 18 18"
-              >
-                <mask
-                  id="mask0_2535_1951"
-                  style={{ maskType: "alpha" }}
-                  width="18"
-                  height="18"
-                  x="0"
-                  y="0"
-                  maskUnits="userSpaceOnUse"
-                >
-                  <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-                </mask>
-                <g mask="url(#mask0_2535_1951)">
-                  <path
-                    fill="currentColor"
-                    d="M9 9a2.889 2.889 0 01-2.119-.881A2.889 2.889 0 016 6c0-.825.294-1.531.881-2.119A2.889 2.889 0 019 3c.825 0 1.531.294 2.119.881C11.706 4.47 12 5.175 12 6c0 .825-.294 1.531-.881 2.119A2.889 2.889 0 019 9zm-6 4.5v-.6c0-.425.11-.816.328-1.172.219-.356.51-.628.872-.816a11.138 11.138 0 012.362-.871 10.32 10.32 0 014.875 0c.8.193 1.588.484 2.363.871.362.188.653.46.872.816.219.356.328.747.328 1.172v.6c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 13.5z"
-                  ></path>
-                </g>
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="18"
-                height="18"
-                fill="none"
-                viewBox="0 0 18 18"
-              >
-                <mask
-                  id="mask0_2531_8349"
-                  style={{ maskType: "alpha" }}
-                  width="18"
-                  height="18"
-                  x="0"
-                  y="0"
-                  maskUnits="userSpaceOnUse"
-                >
-                  <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-                </mask>
-                <g mask="url(#mask0_2531_8349)">
-                  <path
-                    fill="currentColor"
-                    d="M9 9a2.889 2.889 0 01-2.119-.881A2.889 2.889 0 016 6c0-.825.294-1.531.881-2.119A2.889 2.889 0 019 3c.825 0 1.531.294 2.119.881C11.706 4.47 12 5.175 12 6c0 .825-.294 1.531-.881 2.119A2.889 2.889 0 019 9zm-6 4.5v-.6c0-.425.11-.816.328-1.172.219-.356.51-.628.872-.816a11.138 11.138 0 012.362-.871 10.32 10.32 0 014.875 0c.8.193 1.588.484 2.363.871.362.188.653.46.872.816.219.356.328.747.328 1.172v.6c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 13.5zm1.5 0h9v-.6a.73.73 0 00-.375-.638 9.78 9.78 0 00-2.044-.759 8.703 8.703 0 00-4.162 0 9.78 9.78 0 00-2.044.76.73.73 0 00-.375.637v.6zm4.5-6c.412 0 .766-.147 1.06-.44.293-.294.44-.647.44-1.06 0-.412-.147-.766-.44-1.06A1.444 1.444 0 009 4.5c-.412 0-.766.147-1.06.44-.293.294-.44.647-.44 1.06 0 .412.147.766.44 1.06.294.293.647.44 1.06.44z"
-                  ></path>
-                </g>
-              </svg>
-            ),
-          href: "/parties",
-        },
+        !permissions.isShowPartiesMenu
+          ? null
+          : {
+              title: "Parties",
+              Icon: ({ useFill }) =>
+                useFill ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    viewBox="0 0 18 18"
+                  >
+                    <mask
+                      id="mask0_2535_1951"
+                      style={{ maskType: "alpha" }}
+                      width="18"
+                      height="18"
+                      x="0"
+                      y="0"
+                      maskUnits="userSpaceOnUse"
+                    >
+                      <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                    </mask>
+                    <g mask="url(#mask0_2535_1951)">
+                      <path
+                        fill="currentColor"
+                        d="M9 9a2.889 2.889 0 01-2.119-.881A2.889 2.889 0 016 6c0-.825.294-1.531.881-2.119A2.889 2.889 0 019 3c.825 0 1.531.294 2.119.881C11.706 4.47 12 5.175 12 6c0 .825-.294 1.531-.881 2.119A2.889 2.889 0 019 9zm-6 4.5v-.6c0-.425.11-.816.328-1.172.219-.356.51-.628.872-.816a11.138 11.138 0 012.362-.871 10.32 10.32 0 014.875 0c.8.193 1.588.484 2.363.871.362.188.653.46.872.816.219.356.328.747.328 1.172v.6c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 13.5z"
+                      ></path>
+                    </g>
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    fill="none"
+                    viewBox="0 0 18 18"
+                  >
+                    <mask
+                      id="mask0_2531_8349"
+                      style={{ maskType: "alpha" }}
+                      width="18"
+                      height="18"
+                      x="0"
+                      y="0"
+                      maskUnits="userSpaceOnUse"
+                    >
+                      <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                    </mask>
+                    <g mask="url(#mask0_2531_8349)">
+                      <path
+                        fill="currentColor"
+                        d="M9 9a2.889 2.889 0 01-2.119-.881A2.889 2.889 0 016 6c0-.825.294-1.531.881-2.119A2.889 2.889 0 019 3c.825 0 1.531.294 2.119.881C11.706 4.47 12 5.175 12 6c0 .825-.294 1.531-.881 2.119A2.889 2.889 0 019 9zm-6 4.5v-.6c0-.425.11-.816.328-1.172.219-.356.51-.628.872-.816a11.138 11.138 0 012.362-.871 10.32 10.32 0 014.875 0c.8.193 1.588.484 2.363.871.362.188.653.46.872.816.219.356.328.747.328 1.172v.6c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 13.5zm1.5 0h9v-.6a.73.73 0 00-.375-.638 9.78 9.78 0 00-2.044-.759 8.703 8.703 0 00-4.162 0 9.78 9.78 0 00-2.044.76.73.73 0 00-.375.637v.6zm4.5-6c.412 0 .766-.147 1.06-.44.293-.294.44-.647.44-1.06 0-.412-.147-.766-.44-1.06A1.444 1.444 0 009 4.5c-.412 0-.766.147-1.06.44-.293.294-.44.647-.44 1.06 0 .412.147.766.44 1.06.294.293.647.44 1.06.44z"
+                      ></path>
+                    </g>
+                  </svg>
+                ),
+              href: "/parties",
+            },
         isPersonalFinance || !permissions.isPermissionViewItem
           ? null
           : {
@@ -914,65 +950,67 @@ const getSidebarOptions = (business, settings, permissions) => {
           categories: [
             // Reports Item is in two places one under personal and one under management
             // So Don't forgot to edit in all occurences
-            {
-              title: "Reports",
-              href: "/reports",
-              Icon({ useFill }) {
-                return useFill ? (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    viewBox="0 0 18 18"
-                  >
-                    <mask
-                      id="mask0_6568_20030"
-                      style={{ maskType: "alpha" }}
-                      width="18"
-                      height="18"
-                      x="0"
-                      y="0"
-                      maskUnits="userSpaceOnUse"
-                    >
-                      <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-                    </mask>
-                    <g mask="url(#mask0_6568_20030)">
-                      <path
-                        fill="currentColor"
-                        d="M6 9a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 006 12.75c.213 0 .39-.072.534-.216A.726.726 0 006.75 12V9.75a.726.726 0 00-.216-.534A.726.726 0 006 9zm6-3.75a.726.726 0 00-.534.216.726.726 0 00-.216.534v6c0 .213.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 0012.75 12V6a.726.726 0 00-.216-.534A.726.726 0 0012 5.25zM9 10.5a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 009 12.75c.213 0 .39-.072.534-.216A.726.726 0 009.75 12v-.75a.726.726 0 00-.216-.534A.726.726 0 009 10.5zm-5.25 5.25c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V3.75c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h10.5c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v10.5c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44H3.75zM9 9c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534.726.726 0 00-.216-.534A.726.726 0 009 7.5a.726.726 0 00-.534.216.726.726 0 00-.216.534c0 .213.072.39.216.534A.726.726 0 009 9z"
-                      ></path>
-                    </g>
-                  </svg>
-                ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    viewBox="0 0 18 18"
-                  >
-                    <mask
-                      id="mask0_7635_98027"
-                      style={{ maskType: "alpha" }}
-                      width="18"
-                      height="18"
-                      x="0"
-                      y="0"
-                      maskUnits="userSpaceOnUse"
-                    >
-                      <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-                    </mask>
-                    <g mask="url(#mask0_7635_98027)">
-                      <path
-                        fill="currentColor"
-                        d="M6 9a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 006 12.75c.213 0 .39-.072.534-.216A.726.726 0 006.75 12V9.75a.726.726 0 00-.216-.534A.726.726 0 006 9zm6-3.75a.726.726 0 00-.534.216.726.726 0 00-.216.534v6c0 .213.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 0012.75 12V6a.726.726 0 00-.216-.534A.726.726 0 0012 5.25zM9 10.5a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 009 12.75c.213 0 .39-.072.534-.216A.726.726 0 009.75 12v-.75a.726.726 0 00-.216-.534A.726.726 0 009 10.5zm-5.25 5.25c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V3.75c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h10.5c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v10.5c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44H3.75zm0-1.5h10.5V3.75H3.75v10.5zM9 9c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534.726.726 0 00-.216-.534A.726.726 0 009 7.5a.726.726 0 00-.534.216.726.726 0 00-.216.534c0 .213.072.39.216.534A.726.726 0 009 9z"
-                      ></path>
-                    </g>
-                  </svg>
-                );
-              },
-            },
+            !permissions.isShowReportsMenu
+              ? null
+              : {
+                  title: "Reports",
+                  href: "/reports",
+                  Icon({ useFill }) {
+                    return useFill ? (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        viewBox="0 0 18 18"
+                      >
+                        <mask
+                          id="mask0_6568_20030"
+                          style={{ maskType: "alpha" }}
+                          width="18"
+                          height="18"
+                          x="0"
+                          y="0"
+                          maskUnits="userSpaceOnUse"
+                        >
+                          <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                        </mask>
+                        <g mask="url(#mask0_6568_20030)">
+                          <path
+                            fill="currentColor"
+                            d="M6 9a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 006 12.75c.213 0 .39-.072.534-.216A.726.726 0 006.75 12V9.75a.726.726 0 00-.216-.534A.726.726 0 006 9zm6-3.75a.726.726 0 00-.534.216.726.726 0 00-.216.534v6c0 .213.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 0012.75 12V6a.726.726 0 00-.216-.534A.726.726 0 0012 5.25zM9 10.5a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 009 12.75c.213 0 .39-.072.534-.216A.726.726 0 009.75 12v-.75a.726.726 0 00-.216-.534A.726.726 0 009 10.5zm-5.25 5.25c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V3.75c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h10.5c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v10.5c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44H3.75zM9 9c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534.726.726 0 00-.216-.534A.726.726 0 009 7.5a.726.726 0 00-.534.216.726.726 0 00-.216.534c0 .213.072.39.216.534A.726.726 0 009 9z"
+                          ></path>
+                        </g>
+                      </svg>
+                    ) : (
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        fill="none"
+                        viewBox="0 0 18 18"
+                      >
+                        <mask
+                          id="mask0_7635_98027"
+                          style={{ maskType: "alpha" }}
+                          width="18"
+                          height="18"
+                          x="0"
+                          y="0"
+                          maskUnits="userSpaceOnUse"
+                        >
+                          <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                        </mask>
+                        <g mask="url(#mask0_7635_98027)">
+                          <path
+                            fill="currentColor"
+                            d="M6 9a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 006 12.75c.213 0 .39-.072.534-.216A.726.726 0 006.75 12V9.75a.726.726 0 00-.216-.534A.726.726 0 006 9zm6-3.75a.726.726 0 00-.534.216.726.726 0 00-.216.534v6c0 .213.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 0012.75 12V6a.726.726 0 00-.216-.534A.726.726 0 0012 5.25zM9 10.5a.726.726 0 00-.534.216.726.726 0 00-.216.534V12c0 .213.072.39.216.534A.726.726 0 009 12.75c.213 0 .39-.072.534-.216A.726.726 0 009.75 12v-.75a.726.726 0 00-.216-.534A.726.726 0 009 10.5zm-5.25 5.25c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V3.75c0-.413.147-.766.44-1.06.294-.293.647-.44 1.06-.44h10.5c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v10.5c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44H3.75zm0-1.5h10.5V3.75H3.75v10.5zM9 9c.213 0 .39-.072.534-.216a.726.726 0 00.216-.534.726.726 0 00-.216-.534A.726.726 0 009 7.5a.726.726 0 00-.534.216.726.726 0 00-.216.534c0 .213.072.39.216.534A.726.726 0 009 9z"
+                          ></path>
+                        </g>
+                      </svg>
+                    );
+                  },
+                },
             {
               title: "Manage Staffs",
               href: "/manage-staffs",

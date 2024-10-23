@@ -74,17 +74,20 @@ export const ReportNavigationSection = ({
         ref={scrollRef}
         className="flex gap-3 overflow-x-auto scrollbar-none p-1"
       >
-        {buttonsList.map(({ label, value }) => (
-          <Button
-            className="flex-shrink-0"
-            onClick={() => onActiveChange(value)}
-            key={value}
-            intent={value === active ? "primary" : "neutralAccent"}
-            size="2"
-          >
-            {label}
-          </Button>
-        ))}
+        {buttonsList?.map((list) => {
+          if (!list) return;
+          return (
+            <Button
+              className="flex-shrink-0"
+              onClick={() => onActiveChange(list?.value)}
+              key={list?.value}
+              intent={list?.value === active ? "primary" : "neutralAccent"}
+              size="2"
+            >
+              {list?.label}
+            </Button>
+          );
+        })}
       </div>
       <motion.div
         style={{ display: nextBtnDisplay }}

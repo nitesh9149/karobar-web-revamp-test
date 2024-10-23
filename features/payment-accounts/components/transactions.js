@@ -470,29 +470,32 @@ function TransactionRow({ transaction }) {
         </TableCell>
       </TableRow>
 
-      {transaction.type === "transfer-balance" && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <BalanceDialogContent
-            title="Transfer Balance"
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <TransferBalanceForm
-              editMode
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setOpen(false)}
-              transactionIdx={transaction.idx}
-              defaultValues={{
-                transferFrom: transaction.from_account,
-                transferTo: transaction.to_account,
-                totalAmount: Number(transaction.total_amount),
-                date: new Date(transaction.date),
-                remarks: transaction.note,
-              }}
-            />
-          </BalanceDialogContent>
-        </Dialog>
-      )}
+      {transaction.type === "transfer-balance" &&
+        isPermissionEditDeleteTransactionAdjustment && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <BalanceDialogContent
+              title="Transfer Balance"
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <TransferBalanceForm
+                editMode
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                afterSuccess={() => setOpen(false)}
+                transactionIdx={transaction.idx}
+                defaultValues={{
+                  transferFrom: transaction.from_account,
+                  transferTo: transaction.to_account,
+                  totalAmount: Number(transaction.total_amount),
+                  date: new Date(transaction.date),
+                  remarks: transaction.note,
+                }}
+              />
+            </BalanceDialogContent>
+          </Dialog>
+        )}
 
       {(transaction.type === "add-money" ||
         transaction.type === "reduce-money") &&
