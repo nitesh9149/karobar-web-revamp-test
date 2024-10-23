@@ -4,6 +4,91 @@ import { useRouter } from "next/router";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
+const routePermissionMapping = {
+  "/sale-insights": "view_homepage_stats",
+  "/purchase-insights": "view_homepage_stats",
+  "/expense-insights": "view_homepage_stats",
+
+  "/manage-staffs": "view_staff",
+  "/parties": ["view_supplier", "view_customer"],
+
+  "/inventory": "view_item",
+  "/inventory/item-detail/[id]": "view_item",
+
+  "/inventory/add": "create_item",
+  "/inventory/[id]/edit": "edit_item",
+
+  "/purchase": "view_purchase",
+  "/purchase-return": "view_purchase",
+  "/payment-out": "view_purchase",
+
+  "/purchase/create": "create_purchase",
+  "/purchase-return/create": "create_purchase",
+
+  "/purchase/[id]/": "edit_purchase",
+  "/purchase-return/[id]/": "edit_purchase",
+
+  "/payment-in": "view_sale",
+  "/sales-return": "view_sale",
+  "/sales-invoices": "view_sale",
+
+  "/sales-invoices/create": "create_sale",
+  "/sales-return/create": "create_sale",
+
+  "/sales-invoices/[id]": "edit_sale",
+  "/sales-return/[id]": "edit_sale",
+
+  "/setting/business-profile": "edit_business",
+  "/settings/feature-settings/invoice-print": "edit_invoice_settings",
+
+  "/settings/feature-settings/inventory/categories": "edit_item_settings",
+  "/settings/feature-settings/inventory": "edit_item_settings",
+
+  "/settings/feature-settings/parties": "edit_party_settings",
+  "/settings/feature-settings/parties/categories": "edit_party_settings",
+
+  "/import-data/parties": "import_bulk",
+  "/import-data/items": "import_bulk",
+
+  "/business-tools/greeting-cards": "use_greeting_cards",
+  "/business-tools/greeting-cards/[slug]": "use_greeting_cards",
+  "/business-tools/business-cards": "use_business_cards",
+
+  "/manage-account": "view_account",
+  "/manage-account/[id]": "view_account",
+
+  "/income": "view_income_expense",
+  "/expense": "view_income_expense",
+
+  "/reports/party-statement": "view_party_reports",
+  "/reports/all-party": "view_party_reports",
+
+  "/reports/expense-transaction": "view_income_expense_reports",
+  "/reports/income-transaction": "view_income_expense_reports",
+  "/reports/income-category": "view_income_expense_reports",
+  "/reports/expense-category": "view_income_expense_reports",
+
+  "/reports/item-detail": "view_item_reports",
+  "/reports/item-rate-list": "view_item_reports",
+  "reports/low-stock-summary": "view_item_reports",
+  "/reports/stock-quantity": "view_item_reports",
+
+  "/reports/sales": "view_transaction_reports",
+  "/reports/purchase": "view_transaction_reports",
+  "/reports/sales-return": "view_transaction_reports",
+  "/reports/purchase-return": "view_transaction_reports",
+  "/reports/day-book": "view_transaction_reports",
+  "/reports/all-transactions": "view_transaction_reports",
+  "/reports/profit-and-loss": "view_transaction_reports",
+
+  "/reports/cash-in-hand-statement": "view_business_status_reports",
+  "/reports/bank-statement": "view_business_status_reports",
+  "/reports/discount": "view_business_status_reports",
+  "/reports/tax-sales": "view_business_status_reports",
+  "/reports/tax-purchase": "view_business_status_reports",
+};
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
@@ -14,6 +99,9 @@ function ProtectedLayout({ children }) {
       isUserLoading: state.isUserLoading,
     }))
   );
+
+  const permissionKey = routePermissionMapping[router.pathname];
+  const hasAccess = useStaffPermissionCheck(permissionKey);
 
   const { prepareForBusinessSwitch, business, fetchAndPopulateBusinessStore } =
     useBusinessStore(
@@ -31,9 +119,18 @@ function ProtectedLayout({ children }) {
     fetchAndPopulateBusinessStore();
   }, [fetchAndPopulateBusinessStore]);
 
+  useEffect(() => {
+    if (!hasAccess && !isUserLoading && permissionKey) {
+      // If the page being requested isnot accessible to the user
+      // Redirect to the dashboard page
+      router.replace("/");
+    }
+  }, [hasAccess, isUserLoading, permissionKey, router]);
+
   if (
     (!user && isUserLoading) ||
-    (!business && !isChooseAccountPage && !isAccountSetupPage)
+    (!business && !isChooseAccountPage && !isAccountSetupPage) ||
+    (!hasAccess && !isUserLoading && permissionKey)
   ) {
     return <RedirectLoader portal={false}>Getting things ready</RedirectLoader>;
   }

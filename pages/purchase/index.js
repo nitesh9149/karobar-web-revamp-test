@@ -95,4 +95,4 @@ export default function PurchaseListPage() {
   );
 }
 
-DashboardLayoutWrapper(PurchaseListPage);
+DashboardLayoutWrapper(PurchaseListPage, "view_purchase");

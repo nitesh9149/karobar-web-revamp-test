@@ -25,6 +25,7 @@ const ReportTypePage = () => {
   const section = router.query.type;
   let Comp;
   let type = "";
+
   switch (section) {
     case "sales":
       Comp = SalesReportSection;
@@ -109,6 +110,7 @@ const ReportTypePage = () => {
       Comp = SalesReportSection;
       break;
   }
+
   return (
     <>
       <NextSeo
@@ -125,4 +127,5 @@ const ReportTypePage = () => {
 };
 
 DashboardLayoutWrapper(ReportTypePage);
+
 export default ReportTypePage;

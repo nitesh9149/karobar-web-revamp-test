@@ -51,6 +51,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <PrinterIcon />
             Regular
           </Button>
+
           <ThermalPrintComingSoonDialog>
             <Button intent="neutralAccent" size="2">
               Thermal

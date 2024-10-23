@@ -150,5 +150,5 @@ function ItemInfo({ label, value }) {
   );
 }
 
-ItemsLayoutWrapper(ItemDetailPage);
+ItemsLayoutWrapper(ItemDetailPage, "view_item");
 export default ItemDetailPage;

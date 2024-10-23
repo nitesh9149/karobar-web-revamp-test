@@ -34,6 +34,7 @@ function DashboardPage() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+
   const isPermissionViewHomepageStats = useStaffPermissionCheck(
     "view_homepage_stats"
   );
@@ -47,7 +48,6 @@ function DashboardPage() {
       <AmountVisibilityProvider>
         <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
           <DashboardGreeting />
-
           <PageActions className="flex-row sm:ml-0 md:ml-auto">
             {isPermissionViewHomepageStats && <ToggleAmountVisibilityButton />}
             <DashboardQuickActions />

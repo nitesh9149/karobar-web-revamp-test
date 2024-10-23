@@ -247,4 +247,4 @@ export default function ImportPartiesPage() {
   );
 }
 
-DashboardLayoutWrapper(ImportPartiesPage);
+DashboardLayoutWrapper(ImportPartiesPage, "import_bulk");

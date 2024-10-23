@@ -15,6 +15,8 @@ import { useRouter } from "next/router";
 import { ProtectedLayout } from "../protected";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { useBusinessStore } from "@/stores/business";
+import { getUser } from "@/features/user/services";
+import { getOS } from "@/hooks/use-os";
 
 function DashboardLayout({ children, className }) {
   return <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>;
@@ -57,6 +59,13 @@ function HeaderAndSidebar({ children, className }) {
     });
   }, [router.pathname]);
 
+  useEffect(() => {
+    getUser({
+      device_type: "Web",
+      device_os: getOS(),
+    });
+  }, []);
+
   return (
     <div className="flex h-full">
       <Sidebar
@@ -87,17 +96,19 @@ function HeaderAndSidebar({ children, className }) {
   );
 }
 
-function DashboardLayoutWrapper(component) {
-  component.getLayout = (page) => (
-    <ProtectedLayout>
-      <DashboardLayout>{page}</DashboardLayout>
-    </ProtectedLayout>
-  );
+function DashboardLayoutWrapper(component, permission) {
+  component.getLayout = (page) => {
+    return (
+      <ProtectedLayout permission={permission}>
+        <DashboardLayout>{page}</DashboardLayout>
+      </ProtectedLayout>
+    );
+  };
 }
 
-function InvoiceLayoutWrapper(component) {
+function InvoiceLayoutWrapper(component, permission) {
   component.getLayout = (page) => (
-    <ProtectedLayout>
+    <ProtectedLayout permission={permission}>
       <DashboardLayout className="bg-secondary">{page}</DashboardLayout>
     </ProtectedLayout>
   );

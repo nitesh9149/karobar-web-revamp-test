@@ -1,7 +1,7 @@
 import { authAxios } from "@/lib/axios";
 
-async function getUser() {
-  const response = await authAxios.get("/user/");
+async function getUser(params) {
+  const response = await authAxios.get("/user/", { params });
   return response.data;
 }
 

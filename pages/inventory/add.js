@@ -14,7 +14,6 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
   useAllInventoryCategories,
   useAllInventoryUnits,
-  useInventoryItemDetail,
 } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
 import { NextSeo } from "next-seo";
@@ -23,7 +22,7 @@ import React from "react";
 import { useShallow } from "zustand/react/shallow";
 
 //convert to label, value format
-const transformTaxOptions = (data) => {
+export const transformTaxOptions = (data) => {
   if (!data || Object.keys(data).length === 0) return []; // Handle empty data case
 
   return data.map((obj) => {
@@ -40,11 +39,7 @@ const transformTaxOptions = (data) => {
 
 const AddInventoryItemPage = () => {
   const router = useRouter();
-  const itemId = router?.query?.id;
   const categoryId = router?.query?.category;
-  const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
-    enabled: !!itemId,
-  });
 
   const { inventorySettings, taxRate } = useBusinessStore(
     useShallow((state) => ({
@@ -64,8 +59,6 @@ const AddInventoryItemPage = () => {
   const selectedCategory = categories?.find((category) => {
     if (categoryId) {
       return category.idx === categoryId;
-    } else if (itemDetail) {
-      return category.idx === itemDetail.category;
     } else {
       return (
         category?.name?.toLowerCase().trim().split(" ").join("") === "general"
@@ -75,12 +68,12 @@ const AddInventoryItemPage = () => {
 
   return (
     <>
-      <NextSeo title={`${itemId ? "Update" : "Add"} Item`} />
+      <NextSeo title="Add Item" />
       <div className="max-w-[600px] m-auto py-4 md:py-6">
         <div className="flex items-center justify-between pb-6">
           <div className="flex items-center gap-1">
             <GoBackButton />
-            <HeadingLg>{itemId ? "Edit" : "Add New"} Item</HeadingLg>
+            <HeadingLg>Add New Item</HeadingLg>
           </div>
           {isPermissionEditItemSettings && (
             <Tooltip>
@@ -98,12 +91,11 @@ const AddInventoryItemPage = () => {
             </Tooltip>
           )}
         </div>
-        {isLoading || isUnitsLoading || isCategoriesLoading ? (
-          <AddItemSkeleton />
+        {isUnitsLoading || isCategoriesLoading ? (
+          <InventoryFormSkeleton />
         ) : (
           <AddItemForm
-            isEditMode={!!itemId}
-            initialvalues={itemDetail}
+            isEditMode={false}
             settings={inventorySettings}
             units={units}
             selectedCategory={selectedCategory}
@@ -124,7 +116,7 @@ const InputSkeleton = () => {
   );
 };
 
-const AddItemSkeleton = () => {
+export const InventoryFormSkeleton = () => {
   return (
     <div className="space-y-8 w-full lg:max-w-[620px]">
       <div className="space-y-6">
@@ -152,4 +144,4 @@ const AddItemSkeleton = () => {
 };
 
 export default AddInventoryItemPage;
-DashboardLayoutWrapper(AddInventoryItemPage);
+DashboardLayoutWrapper(AddInventoryItemPage, "create_item");

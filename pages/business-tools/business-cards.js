@@ -71,5 +71,5 @@ function BusinessCardsPage() {
   );
 }
 
-DashboardLayoutWrapper(BusinessCardsPage);
+DashboardLayoutWrapper(BusinessCardsPage, "use_business_cards");
 export default BusinessCardsPage;

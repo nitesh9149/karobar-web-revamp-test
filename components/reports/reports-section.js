@@ -1,4 +1,3 @@
-"use client";
 import React, { useState } from "react";
 import { BodyMd, BodySm, HeadingSm } from "../ui/typography";
 import Link from "next/link";

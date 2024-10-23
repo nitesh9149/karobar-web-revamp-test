@@ -12,7 +12,6 @@ import { useEncryptData } from "@/features/user/queries-mutations";
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
-
   const { mutate: encryptDataFn } = useEncryptData();
 
   useEffect(() => {
@@ -78,9 +77,9 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
                   Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
                     expires: 30,
                   });
-                  router.push("/");
+                  router.replace("/");
                 } else {
-                  router.push("/choose-account");
+                  router.replace("/choose-account");
                 }
               },
             }

@@ -1,14 +1,10 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import {
-  APPLOCK_STATUS,
-  BUSINESS_IDX,
-  PROFILE_TYPES,
-  TOKEN_KEY,
-} from "./data/constants";
+import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
 import * as jose from "jose";
 
 export async function middleware(req) {
+  console.log(req.nextUrl.pathname);
   const cookieStore = cookies();
 
   // Accessing all the relevant values
@@ -98,24 +94,24 @@ export async function middleware(req) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  const businessProfileType = business?.business?.profile_type;
+  // const businessProfileType = business?.business?.profile_type;
 
-  if (businessProfileType === PROFILE_TYPES.PERSONAL) {
-    const restrictedRoutes = [
-      "/inventory/",
-      "/sales/",
-      "/purchase/",
-      "/manage-staffs",
-      "/import-data/",
-      "/refer-and-earn",
-      "/recycle-bin",
-      "/settings/business-profile",
-    ];
-    const isRestricted = restrictedRoutes.some((route) =>
-      req.nextUrl.pathname.startsWith(route)
-    );
-    if (isRestricted) return NextResponse.redirect(new URL("/", req.url));
-  }
+  // if (businessProfileType === PROFILE_TYPES.PERSONAL) {
+  //   const restrictedRoutes = [
+  //     "/inventory/",
+  //     "/sales/",
+  //     "/purchase/",
+  //     "/manage-staffs",
+  //     "/import-data/",
+  //     "/refer-and-earn",
+  //     "/recycle-bin",
+  //     "/settings/business-profile",
+  //   ];
+  //   const isRestricted = restrictedRoutes.some((route) =>
+  //     req.nextUrl.pathname.startsWith(route)
+  //   );
+  //   if (isRestricted) return NextResponse.redirect(new URL("/", req.url));
+  // }
   return null;
 }
 

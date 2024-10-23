@@ -90,4 +90,4 @@ export default function SalesListPage() {
   );
 }
 
-DashboardLayoutWrapper(SalesListPage);
+DashboardLayoutWrapper(SalesListPage, "view_sale");

@@ -31,7 +31,7 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
-      <DialogTrigger>{children}</DialogTrigger>
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBase className="max-w-[400px]">
         <figure className="w-full aspect-[1.7] relative overflow-hidden">
           <Image
@@ -52,7 +52,7 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
           </BodySm>
         </div>
         <div className="pt-6 flex gap-3">
-          <DialogClose className="w-full">
+          <DialogClose asChild>
             <Button intent="outline" className="w-full">
               Close
             </Button>

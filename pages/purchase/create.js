@@ -87,4 +87,4 @@ export default function CreatePurchasePage() {
   );
 }
 
-InvoiceLayoutWrapper(CreatePurchasePage);
+InvoiceLayoutWrapper(CreatePurchasePage, "create_purchase");

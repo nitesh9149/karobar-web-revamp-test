@@ -178,7 +178,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={5} />
+                <TableSkeleton col={7} />
               ) : (
                 salesData?.map((transaction) => (
                   <TransactionRow
@@ -187,7 +187,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                   />
                 ))
               )}
-              {isFetchingNextPage && <TableSkeleton row={10} col={5} />}
+              {isFetchingNextPage && <TableSkeleton row={10} col={7} />}
             </TableBody>
           </Table>
         )}

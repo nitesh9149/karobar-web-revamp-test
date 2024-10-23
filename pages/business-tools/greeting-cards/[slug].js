@@ -87,4 +87,4 @@ export default function GreetingCardDetailpage() {
   );
 }
 
-DashboardLayoutWrapper(GreetingCardDetailpage);
+DashboardLayoutWrapper(GreetingCardDetailpage, "use_greeting_cards");

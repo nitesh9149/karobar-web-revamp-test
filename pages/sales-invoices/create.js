@@ -87,4 +87,4 @@ export default function CreateSalesPage() {
   );
 }
 
-InvoiceLayoutWrapper(CreateSalesPage);
+InvoiceLayoutWrapper(CreateSalesPage, "create_sale");

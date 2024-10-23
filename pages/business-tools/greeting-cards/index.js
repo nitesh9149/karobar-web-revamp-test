@@ -12,4 +12,4 @@ export default function GreetingCardsPage() {
   );
 }
 
-DashboardLayoutWrapper(GreetingCardsPage);
+DashboardLayoutWrapper(GreetingCardsPage, "use_greeting_cards");
