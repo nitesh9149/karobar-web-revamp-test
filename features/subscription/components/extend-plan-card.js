@@ -31,7 +31,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Image from "next/image";
-import { cn, getDaysBetweenDates } from "@/utils";
+import {
+  cn,
+  generateSignature,
+  generateTransactionUUID,
+  getDaysBetweenDates,
+} from "@/utils";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -52,21 +57,25 @@ function ExtendPlanCard() {
     new Date(user?.subscriptionExpiry)
   );
   return (
-    <Card className="p-6">
-      <CardBody className="gap-4 h-full">
-        <div className="flex gap-2.5">
-          <OrangeCrownIcon /> <HeadingSm>{proPlan?.title}</HeadingSm>
-        </div>
-        <Heading2Xl className="text-primary-hover">{remainingDays}</Heading2Xl>
-        <div className="flex justify-between items-start w-full">
-          <BodySm className="text-default">Days Remaining</BodySm>
+    <>
+      <Card className="p-6">
+        <CardBody className="gap-4 h-full">
+          <div className="flex gap-2.5">
+            <OrangeCrownIcon /> <HeadingSm>{proPlan?.title}</HeadingSm>
+          </div>
+          <Heading2Xl className="text-primary-hover">
+            {remainingDays}
+          </Heading2Xl>
+          <div className="flex justify-between items-start w-full">
+            <BodySm className="text-default">Days Remaining</BodySm>
 
-          <SubscriptionDialog proPlan={proPlan}>
-            <Button size="2">Extend Plan</Button>
-          </SubscriptionDialog>
-        </div>
-      </CardBody>
-    </Card>
+            <SubscriptionDialog proPlan={proPlan}>
+              <Button size="2">Extend Plan</Button>
+            </SubscriptionDialog>
+          </div>
+        </CardBody>
+      </Card>
+    </>
   );
 }
 function OrangeCrownIcon() {
@@ -188,8 +197,45 @@ function SubscriptionDialogContent({
 
   const usePaymentMutation = useCreatePayment({
     onSuccess: (data) => {
-      console.log("data", data);
-      window.open(data.khalti_data?.payment_url, "_blank");
+      if (data.payment_method === "khalti") {
+        window.open(data.khalti_data?.payment_url, "_self");
+      }
+      if (data.payment_method === "esewa") {
+        const totalAmount = price;
+        const transactionUUID = generateTransactionUUID();
+        const productCode = "EPAYTEST";
+        const path = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
+        const params = {
+          amount: totalAmount,
+          failure_url:
+            "https://karobar-updated-revamp.vercel.app/payment-process/",
+          product_delivery_charge: "0",
+          product_service_charge: "0",
+          product_code: "EPAYTEST",
+          signature: generateSignature(
+            totalAmount,
+            transactionUUID,
+            productCode
+          ),
+          signed_field_names: "total_amount,transaction_uuid,product_code",
+          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/${data.idx}/`,
+          tax_amount: "0",
+          total_amount: totalAmount,
+          transaction_uuid: transactionUUID,
+        };
+        const form = document.createElement("form");
+        form.setAttribute("method", "POST");
+        form.setAttribute("action", path);
+        for (var key in params) {
+          var hiddenField = document.createElement("input");
+          hiddenField.setAttribute("type", "hidden");
+          hiddenField.setAttribute("name", key);
+          hiddenField.setAttribute("value", params[key]);
+          form.appendChild(hiddenField);
+        }
+        document.body.appendChild(form);
+        form.submit();
+      }
     },
     onError: (error) => {},
   });

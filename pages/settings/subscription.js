@@ -6,6 +6,7 @@ import { BillingHistoryTable } from "@/features/subscription/components/billing-
 import { SubscriptionCards } from "@/features/subscription/components/subscription-cards";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { NextSeo } from "next-seo";
+import Script from "next/script";
 import { Fragment } from "react";
 
 export default function Subscriptionpage() {
@@ -38,6 +39,9 @@ export default function Subscriptionpage() {
           </section>
         </div>
       </Page>
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js" />
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js" />
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js" />
     </Fragment>
   );
 }

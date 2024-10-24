@@ -43,6 +43,14 @@ async function verifyKhalti(payload) {
   );
   return response.data;
 }
+
+async function verifyEsewa(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/${payload.paymentId}/verify-esewa/`,
+    { token: payload.paymentData }
+  );
+  return response.data;
+}
 export {
   verifyCoupon,
   getPackages,
@@ -50,4 +58,5 @@ export {
   getPayments,
   createPayment,
   verifyKhalti,
+  verifyEsewa,
 };

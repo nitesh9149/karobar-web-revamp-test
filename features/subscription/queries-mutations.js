@@ -5,6 +5,7 @@ import {
   getPackages,
   getPayments,
   verifyCoupon,
+  verifyEsewa,
   verifyKhalti,
 } from "./services";
 import { useUserStore } from "@/stores/user";
@@ -75,6 +76,18 @@ function useVerifyKhalti({ onSuccess, onError }) {
   });
 }
 
+function useVerifyEsewa({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyEsewa,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 export {
   useVerifyCoupon,
   usePackages,
@@ -82,4 +95,5 @@ export {
   useCreatePayment,
   useVerifyKhalti,
   usePackageDetail,
+  useVerifyEsewa,
 };
