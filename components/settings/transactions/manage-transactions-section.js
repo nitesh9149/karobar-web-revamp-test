@@ -127,50 +127,52 @@ export const ManageTransactionsSection = () => {
         </div>
       )}
 
-      <div className="space-y-2">
-        <BodyMd className="font-medium text-default-tertiary">
-          Others Settings
-        </BodyMd>
-        <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
-          {getOtherSettings(isPersonalFinance)
-            .filter(Boolean)
-            .map(({ title, info, value, mutateValue }) => (
-              <div
-                key={value}
-                className="flex items-center justify-between py-4 space-y-4"
-              >
-                <div className="flex gap-2 items-center">
-                  <BodyMd className="font-normal">{title}</BodyMd>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <IconButton intent="ghost" size="1" className="p-1.5">
-                        <InfoIcon />
-                      </IconButton>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-40" title={info} />
-                  </Tooltip>
+      {isPersonalFinance ? null : (
+        <div className="space-y-2">
+          <BodyMd className="font-medium text-default-tertiary">
+            Others Settings
+          </BodyMd>
+          <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
+            {getOtherSettings(isPersonalFinance)
+              .filter(Boolean)
+              .map(({ title, info, value, mutateValue }) => (
+                <div
+                  key={value}
+                  className="flex items-center justify-between py-4 space-y-4"
+                >
+                  <div className="flex gap-2 items-center">
+                    <BodyMd className="font-normal">{title}</BodyMd>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <IconButton intent="ghost" size="1" className="p-1.5">
+                          <InfoIcon />
+                        </IconButton>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-40" title={info} />
+                    </Tooltip>
+                  </div>
+                  {value === "decimalPlaces" ? (
+                    <DecimalPlacesSection
+                      value={transactionSettings.decimalPlaces}
+                      onChange={debounce((value) => {
+                        updateTransactionSettings({ decimalPlaces: value });
+                        mutate({ meta: { decimal_places: value } });
+                      }, 300)}
+                    />
+                  ) : (
+                    <Switch
+                      defaultChecked={transactionSettings?.[value] ?? false}
+                      onCheckedChange={debounce((checked) => {
+                        updateTransactionSettings({ [value]: checked });
+                        mutate({ meta: { [mutateValue]: checked } });
+                      }, 300)}
+                    />
+                  )}
                 </div>
-                {value === "decimalPlaces" ? (
-                  <DecimalPlacesSection
-                    value={transactionSettings.decimalPlaces}
-                    onChange={debounce((value) => {
-                      updateTransactionSettings({ decimalPlaces: value });
-                      mutate({ meta: { decimal_places: value } });
-                    }, 300)}
-                  />
-                ) : (
-                  <Switch
-                    defaultChecked={transactionSettings?.[value] ?? false}
-                    onCheckedChange={debounce((checked) => {
-                      updateTransactionSettings({ [value]: checked });
-                      mutate({ meta: { [mutateValue]: checked } });
-                    }, 300)}
-                  />
-                )}
-              </div>
-            ))}
+              ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -192,13 +194,15 @@ const getTransactionSettingCards = (isPersonalFinance) => {
     //   value: "transactionLinkSharing",
     //   mutateValue: "transaction_link_sharing",
     // },
-    {
-      title: "Enable Due Date Reminder",
-      description:
-        "You can record the due collection date for unpaid invoices.",
-      value: "enableDueDateRemainder",
-      mutateValue: "enable_due_date_remainder",
-    },
+    isPersonalFinance
+      ? null
+      : {
+          title: "Enable Due Date Reminder",
+          description:
+            "You can record the due collection date for unpaid invoices.",
+          value: "enableDueDateRemainder",
+          mutateValue: "enable_due_date_remainder",
+        },
 
     isPersonalFinance
       ? null
