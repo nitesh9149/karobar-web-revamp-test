@@ -13,6 +13,7 @@ const routePermissionMapping = {
 
   "/manage-staffs": "view_staff",
   "/parties": ["view_supplier", "view_customer"],
+  "/parties/[id]": ["view_supplier", "view_customer"],
 
   "/inventory": "view_item",
   "/inventory/item-detail/[id]": "view_item",
