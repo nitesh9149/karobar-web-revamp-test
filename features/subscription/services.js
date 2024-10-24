@@ -15,6 +15,15 @@ function getPackages(params) {
   };
 }
 
+function getPackageDetail(idx, params) {
+  return async () => {
+    const response = await authAxios.get(`/subscription/packages/${idx}/`, {
+      params,
+    });
+    return response.data;
+  };
+}
+
 function getPayments(params) {
   return async () => {
     const response = await authAxios.get("/subscription/payments/", { params });
@@ -28,11 +37,26 @@ async function createPayment(payload) {
 }
 
 async function verifyKhalti(payload) {
-  console.log("paylod", payload);
   const response = await authAxios.post(
     `/subscription/payments/${payload.purchaseOrderId}/verify-khalti/`,
     { pidx: payload.pidx }
   );
   return response.data;
 }
-export { verifyCoupon, getPackages, getPayments, createPayment, verifyKhalti };
+
+async function verifyEsewa(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/${payload.paymentId}/verify-esewa/`,
+    { token: payload.paymentData }
+  );
+  return response.data;
+}
+export {
+  verifyCoupon,
+  getPackages,
+  getPackageDetail,
+  getPayments,
+  createPayment,
+  verifyKhalti,
+  verifyEsewa,
+};
