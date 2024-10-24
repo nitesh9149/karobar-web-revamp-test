@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   createPayment,
+  getPackageDetail,
   getPackages,
   getPayments,
   verifyCoupon,
@@ -18,6 +19,17 @@ function usePackages(params = {}) {
   return useQuery({
     queryKey: ["subscription", "packages", "list", params],
     queryFn: getPackages(params),
+  });
+}
+
+function usePackageDetail(idx, params = {}) {
+  const [language] = useLanguage();
+  const user = useUserStore((state) => state.user);
+  params.country = user?.country.code;
+  params.language = language.languageCode;
+  return useQuery({
+    queryKey: ["subscription", "packages", "detail", params],
+    queryFn: getPackageDetail(idx, params),
   });
 }
 
@@ -69,4 +81,5 @@ export {
   usePayments,
   useCreatePayment,
   useVerifyKhalti,
+  usePackageDetail,
 };
