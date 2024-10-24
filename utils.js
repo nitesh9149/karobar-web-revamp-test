@@ -173,6 +173,7 @@ function snakeToCamelCase(obj) {
 
 // calculation for due date distance and overdue
 function getDueDuration(date, dueDate) {
+  console.log(date, dueDate);
   let dueDistance = dueDate
     ? formatDistance(new Date(date), new Date(dueDate))
     : "";
@@ -609,6 +610,49 @@ function areDatesEqual(date1, date2) {
 
   return isEqual(d1, d2);
 }
+const convertMsToDays = (ms) => {
+  const msInOneSecond = 1000;
+  const secondsInOneMinute = 60;
+  const minutesInOneHour = 60;
+  const hoursInOneDay = 24;
+
+  const minutesInOneDay = hoursInOneDay * minutesInOneHour;
+  const secondsInOneDay = secondsInOneMinute * minutesInOneDay;
+  const msInOneDay = msInOneSecond * secondsInOneDay;
+
+  return Math.ceil(ms / msInOneDay);
+};
+
+const getDaysBetweenDates = (dateOne, dateTwo) => {
+  let differenceInMs = dateTwo.getTime() - dateOne.getTime();
+
+  if (differenceInMs < 0) {
+    differenceInMs = 0;
+  }
+
+  return convertMsToDays(differenceInMs);
+};
+
+function generateTransactionUUID() {
+  const currentTime = new Date();
+  const formattedTime =
+    currentTime.toISOString().slice(2, 10).replace(/-/g, "") +
+    "-" +
+    currentTime.getHours() +
+    currentTime.getMinutes() +
+    currentTime.getSeconds();
+  return formattedTime;
+}
+
+function generateSignature(totalAmount, transactionUUID, productCode) {
+  const secretKey = "8gBm/:&EnhH.1/q";
+  const hash = CryptoJS.HmacSHA256(
+    `total_amount=${totalAmount},transaction_uuid=${transactionUUID},product_code=${productCode}`,
+    secretKey
+  );
+  const hashInBase64 = CryptoJS.enc.Base64.stringify(hash);
+  return hashInBase64;
+}
 
 export {
   cn,
@@ -645,4 +689,7 @@ export {
   getDateRangeFromFilterKeyword,
   getFilterKeywordFromDateRange,
   areDatesEqual,
+  getDaysBetweenDates,
+  generateTransactionUUID,
+  generateSignature,
 };
