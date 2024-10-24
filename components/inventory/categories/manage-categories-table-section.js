@@ -50,6 +50,10 @@ export function CategoriesTableSection() {
 
   const categoriesList = data || [];
 
+  const isPermissionDeleteItemCategory = useStaffPermissionCheck(
+    "edit_delete_item_category"
+  );
+
   return (
     <>
       <div className="pt-4">
@@ -94,15 +98,18 @@ export function CategoriesTableSection() {
                           </IconButton>
                         ) : (
                           <div className="flex">
-                            <AddCategoryDialog
-                              isEditMode={true}
-                              category={{ idx, name, total_items }}
-                            />
-
-                            <DeleteCategoryDialog
-                              idx={idx}
-                              totalItems={total_items}
-                            />
+                            {isPermissionDeleteItemCategory && (
+                              <AddCategoryDialog
+                                isEditMode={true}
+                                category={{ idx, name, total_items }}
+                              />
+                            )}
+                            {isPermissionDeleteItemCategory && (
+                              <DeleteCategoryDialog
+                                idx={idx}
+                                totalItems={total_items}
+                              />
+                            )}
                           </div>
                         )}
                       </TableCell>
