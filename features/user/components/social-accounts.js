@@ -34,6 +34,7 @@ export const SocialAccounts = () => {
       <BodyMd className="font-semibold border-b border-soft py-4 px-6">
         Link Account
       </BodyMd>
+
       <ul className="[&>*:last-child]:border-none">
         {availableSocialLinkOptions.map(({ icon, type }) => {
           const account = connectedAccounts.find(
@@ -274,14 +275,15 @@ function AppleConnectBtn() {
 }
 
 function useSocialLinkOptions() {
-  const os = useOs();
+  // const os = useOs();
 
   const socialLinkOptions = [
     { type: "google", icon: GoogleIcon },
-    { type: "apple", icon: AppleIcon },
+    // { type: "apple", icon: AppleIcon },
   ];
 
-  return ["macos", "ios"].includes(os)
-    ? socialLinkOptions
-    : socialLinkOptions.filter(({ type }) => type !== "apple");
+  return socialLinkOptions;
+  // return ["macos", "ios"].includes(os)
+  //   ? socialLinkOptions
+  //   : socialLinkOptions.filter(({ type }) => type !== "apple");
 }
