@@ -59,7 +59,6 @@ export const ManageInventorySections = () => {
   return (
     <>
       <div className="space-y-4 w-full">
-        (
         <Card
           href="/settings/feature-settings/inventory/categories"
           className="flex-row items-center cursor-pointer"
@@ -75,7 +74,6 @@ export const ManageInventorySections = () => {
             <CaretRight />
           </IconButton>
         </Card>
-        )
         <Card
           href="/settings/feature-settings/inventory/units"
           className="flex-row items-center cursor-pointer"

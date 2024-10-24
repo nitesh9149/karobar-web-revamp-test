@@ -45,10 +45,17 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
   const itemId = router.query.id;
+
+  const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(itemActivityFilterOptions[0].value);
   const [sortBy, setSortBy] = useState(itemActivitySortOptions[0].value);
-  const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
+
+  const isDefaultParams =
+    debouncedSearch == "" &&
+    filter === itemActivityFilterOptions[0].value &&
+    sortBy === itemActivitySortOptions[0].value;
+
   const {
     data: transactions,
     isLoading,
@@ -56,6 +63,7 @@ export function ItemActivityTabbedView({ item }) {
     isFetching,
     isFetchingNextPage,
   } = useInfiniteInventoryTransactionList({
+    isDefaultParams,
     itemId,
     show_quotations: true,
     q: debouncedSearch,
@@ -63,6 +71,7 @@ export function ItemActivityTabbedView({ item }) {
     ordering: sortBy,
   });
 
+  const showQuantity = transactions?.pages?.[0]?.showQuantity;
   const transactionsCount = transactions?.pages?.[0]?.count ?? 0;
   const transactionsData = transactions?.pages.flatMap((page) => page.results);
 
@@ -74,12 +83,7 @@ export function ItemActivityTabbedView({ item }) {
       totalDbRowCount: transactionsCount,
     });
 
-  const isInitialFetch =
-    transactions &&
-    !debouncedSearch &&
-    filter === itemActivityFilterOptions[0].value &&
-    sortBy === itemActivitySortOptions[0].value;
-
+  const isInitialFetch = transactions && isDefaultParams;
   return (
     <div>
       <div className="flex items-center pb-6">
@@ -163,6 +167,7 @@ export function ItemActivityTabbedView({ item }) {
               transactionsData?.map((transaction) => {
                 return (
                   <TransactionRow
+                    showQuantity={showQuantity}
                     key={transaction.idx}
                     transaction={transaction}
                     item={item}
@@ -179,7 +184,8 @@ export function ItemActivityTabbedView({ item }) {
     </div>
   );
 }
-const TransactionRow = ({ transaction, item }) => {
+
+const TransactionRow = ({ transaction, item, showQuantity }) => {
   const quantityFormatter = useQuantityFormatter();
   const [isSalesOpen, setSalesOpen] = useState(false);
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
@@ -280,20 +286,24 @@ const TransactionRow = ({ transaction, item }) => {
         </TableCell>
         {item?.item_type === "product" && (
           <TableCell className="min-w-28">
-            <Badge
-              intent={
-                transaction?.type === "estimate" &&
-                transaction?.net_quantity === 0
-                  ? "neutralSoft"
-                  : transaction?.net_quantity > 0
-                  ? "primarySoft"
-                  : "errorSoft"
-              }
-            >
-              {/* removed negative sign */}
-              {formattedNetQuantity.toString().replace(/^-/, "")}{" "}
-              {transaction?.primary_unit_title}
-            </Badge>
+            {showQuantity ? (
+              <Badge
+                intent={
+                  transaction?.type === "estimate" &&
+                  transaction?.net_quantity === 0
+                    ? "neutralSoft"
+                    : transaction?.net_quantity > 0
+                    ? "primarySoft"
+                    : "errorSoft"
+                }
+              >
+                {/* removed negative sign */}
+                {formattedNetQuantity.toString().replace(/^-/, "")}{" "}
+                {transaction?.primary_unit_title}
+              </Badge>
+            ) : (
+              TABLE_FALLBACK_TEXT
+            )}
           </TableCell>
         )}
         <TableCell>

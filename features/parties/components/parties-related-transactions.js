@@ -219,7 +219,12 @@ function PartiesRelatedTransactions({ partyType }) {
   );
 }
 
-function PartyTransactionRow({ showBalance, transaction, partyId, isPermissionEditParty }) {
+function PartyTransactionRow({
+  showBalance,
+  transaction,
+  partyId,
+  isPermissionEditParty,
+}) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
