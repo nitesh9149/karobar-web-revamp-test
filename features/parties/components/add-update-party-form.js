@@ -330,6 +330,8 @@ const AddEditPartyForm = ({
                       <FormControl>
                         <PhoneNumberInput
                           intent="transparent"
+                          minLength={7}
+                          maxLength={20}
                           placeholder="Enter party phone no."
                           {...field}
                         />
