@@ -50,11 +50,6 @@ function filterCards(
 }
 
 export const ReportsSection = () => {
-  const [searchValue, setSearchValue] = useState("");
-  const [activeButton, setActiveButton] = useState(buttonsList[0].value);
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
-  );
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
     "view_business_status_reports"
   );
@@ -69,6 +64,31 @@ export const ReportsSection = () => {
 
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
     "view_transaction_reports"
+  );
+
+  const buttonsList = [
+    { label: "All Reports", value: "all" },
+    !isPermissionViewTransactionReports
+      ? null
+      : { label: "Transactions", value: "transactions" },
+    !isPermissionViewPartyReports
+      ? null
+      : { label: "Parties", value: "parties" },
+    !isPermissionViewItemReports
+      ? null
+      : { label: "Inventory", value: "inventory" },
+    !isPermissionViewIncomeExpenseReports
+      ? null
+      : { label: "Income Expense", value: "incomeExpense" },
+    !isPermissionViewBusinessStatusReports
+      ? null
+      : { label: "Business Status", value: "businessStatus" },
+  ];
+  
+  const [searchValue, setSearchValue] = useState("");
+  const [activeButton, setActiveButton] = useState(buttonsList[0].value);
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
   );
 
   const filteredCards = filterCards(
@@ -174,15 +194,6 @@ const ArrowRight = () => {
     </svg>
   );
 };
-
-const buttonsList = [
-  { label: "All Reports", value: "all" },
-  { label: "Transactions", value: "transactions" },
-  { label: "Parties", value: "parties" },
-  { label: "Inventory", value: "inventory" },
-  { label: "Income Expense", value: "incomeExpense" },
-  { label: "Business Status", value: "businessStatus" },
-];
 
 const getReportCards = (
   isPersonalFinance,

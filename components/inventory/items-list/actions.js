@@ -14,30 +14,37 @@ import React from "react";
 
 export function ItemListPageAction() {
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+  const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
+  const isPermissionEditItemSettings =
+    useStaffPermissionCheck("edit_item_settings");
   return (
     <>
       <PageActions>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton
-              intent="neutralOutline"
-              href="/settings/feature-settings/inventory"
-              label="Go to Inventory Settings"
-              size="2"
-            >
-              <SettingsIcon />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent title="Inventory Settings" />
-        </Tooltip>
-        <ButtonLink
-          intent="outline"
-          href="/import-data/items"
-          size="2"
-          iconStart={ImportIcon}
-        >
-          Import Items
-        </ButtonLink>
+        {isPermissionEditItemSettings && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                intent="neutralOutline"
+                href="/settings/feature-settings/inventory"
+                label="Go to Inventory Settings"
+                size="2"
+              >
+                <SettingsIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Inventory Settings" />
+          </Tooltip>
+        )}
+        {isPermissionImportBulk && (
+          <ButtonLink
+            intent="outline"
+            href="/import-data/items"
+            size="2"
+            iconStart={ImportIcon}
+          >
+            Import Items
+          </ButtonLink>
+        )}
         {isPermissionCreateItem && (
           <ButtonLink size="2" href="/inventory/add" iconStart={PlusIcon}>
             Add New Item

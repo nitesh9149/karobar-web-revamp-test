@@ -370,11 +370,13 @@ const BusinessProfileForm = () => {
             <TotalPaymentAccounts />
           </div>
         </div>
-        {isPermissionEditBusiness && <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
-          <ButtonWithLoader disabledAndLoading={isPending} type="submit">
-            Save Details
-          </ButtonWithLoader>
-        </div>}
+        {isPermissionEditBusiness && (
+          <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
+            <ButtonWithLoader disabledAndLoading={isPending} type="submit">
+              Save Details
+            </ButtonWithLoader>
+          </div>
+        )}
       </form>
     </Form>
   );
@@ -387,6 +389,8 @@ function TotalPaymentAccounts() {
 
   // There will always be a cash payment account, So we need to exclude that
   const totalAccounts = paymentAccountsCount - 1;
+  const isPermissionViewAccount = useStaffPermissionCheck("view_account");
+  if (!isPermissionViewAccount) return null;
 
   return (
     <div className="flex flex-col gap-1">

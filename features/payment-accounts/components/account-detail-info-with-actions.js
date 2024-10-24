@@ -10,11 +10,16 @@ import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { AccountType } from "./add-update-account-form";
 import { NextSeo } from "next-seo";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function AccountDetailInfoWithActions() {
   const { data, isLoading } = usePaymentAccountDetail();
   const currencyFormatter = useCurrencyPositionFormatter();
   const type = data?.account_type;
+
+  const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
+    "view_business_status_reports"
+  );
   return (
     <>
       <NextSeo title={data?.account_name} />
@@ -59,7 +64,7 @@ function AccountDetailInfoWithActions() {
             </HeadingXl>
           </div>
 
-          {isLoading ? null : (
+          {isLoading || !isPermissionViewBusinessStatusReports ? null : (
             <ButtonLink
               intent="plain"
               className="p-0"
