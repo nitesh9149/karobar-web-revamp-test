@@ -60,7 +60,6 @@ function useInfiniteTransactions({ isDefaultParams, ...params } = {}, options) {
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-
     queryFn: async (args) => {
       const list = await getTransactions(params)(args);
       const hasDefaultParamsSpecified = isDefaultParams !== undefined;
@@ -69,6 +68,7 @@ function useInfiniteTransactions({ isDefaultParams, ...params } = {}, options) {
       }
       return list;
     },
+
     placeholderData: keepPreviousData,
     ...options,
   });

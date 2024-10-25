@@ -1,0 +1,135 @@
+import { Card, CardBody } from "@/components/ui/card";
+import { Page } from "@/components/ui/page";
+import {
+  BodyMd,
+  Heading2xl,
+  HeadingLg,
+  HeadingMd,
+} from "@/components/ui/typography";
+import {
+  useVerifyEsewa,
+  useVerifyKhalti,
+} from "@/features/subscription/queries-mutations";
+import { useRouter } from "next/router";
+import { useEffect } from "react";
+import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
+import paymentFailedLottie from "@/public/lottie-files/payment-failed.json";
+import Lottie from "lottie-react";
+import { Button } from "@/components/ui/button";
+
+const PaymentProcessPage = () => {
+  const router = useRouter();
+  const paymentId = router.query.id;
+  const paymentData = router.query.data;
+
+  const useVerifyEsewaMutation = useVerifyEsewa({
+    onSuccess: (data) => {
+      setTimeout(() => {
+        router.push("/");
+      }, 1000);
+    },
+    onError: (error) => {},
+  });
+
+  useEffect(() => {
+    const payload = {
+      paymentId: paymentId,
+      paymentData: paymentData,
+    };
+    if (paymentId) {
+      setTimeout(() => {
+        useVerifyEsewaMutation.mutate(payload);
+      }, 1000);
+    }
+  }, [paymentId, paymentData]);
+
+  return (
+    <>
+      <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
+        <Card className="w-[500px] shadow-2 border-none p-8">
+          {useVerifyEsewaMutation.isSuccess ? (
+            <CardBody className="items-center text-center p-4">
+              <Lottie
+                className="w-[220px] h-[220px] mx-auto -my-4"
+                animationData={paymentSuccessLottie}
+                loop={false}
+              />
+              <HeadingLg>Congratulations! 🎉</HeadingLg>
+              <BodyMd className="text-default-secondary">
+                You have successfully subscribed to our premium plan. Now you
+                are able to use more features to manage your business. Thank you
+                for choosing & supporting us.
+              </BodyMd>
+              <div className="flex items-center gap-3 p-4">
+                <span className="animate-spin">
+                  <svg
+                    aria-hidden
+                    focusable={false}
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="19"
+                    height="19"
+                    fill="none"
+                    viewBox="0 0 19 19"
+                  >
+                    <path
+                      fill="#65636D"
+                      fillRule="evenodd"
+                      d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+                      clipRule="evenodd"
+                    ></path>
+                  </svg>
+                </span>
+                <BodyMd className="font-medium">
+                  Redirecting to Dashboard
+                </BodyMd>
+              </div>
+            </CardBody>
+          ) : useVerifyEsewaMutation.isError ? (
+            <CardBody className="items-center text-center p-4">
+              <Lottie
+                className="w-[220px] h-[220px] mx-auto -my-4"
+                animationData={paymentFailedLottie}
+                loop={true}
+              />
+              <HeadingLg>Payment Failed!</HeadingLg>
+              <BodyMd className="text-default-secondary">
+                There&apos;s a technical problem occurred which resulted to your
+                failed payment. Please try again or contact our support center.
+              </BodyMd>
+              <div className="flex items-center gap-3 pt-2">
+                <Button>Try Again</Button>
+                <Button intent="outline">Contact Support</Button>
+              </div>
+            </CardBody>
+          ) : (
+            <CardBody className="flex-row gap-6 items-center">
+              <span className="animate-spin w-fit">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="42"
+                  height="42"
+                  fill="none"
+                  viewBox="0 0 42 42"
+                >
+                  <path
+                    fill="#65636D"
+                    fillRule="evenodd"
+                    d="M16.781 1.048a1.5 1.5 0 01-.971 1.878 18.336 18.336 0 00-7.951 5.069 18.505 18.505 0 00-4.408 8.37 18.58 18.58 0 00.295 9.466 18.487 18.487 0 004.92 8.075 18.318 18.318 0 008.25 4.558c3.098.772 6.342.717 9.412-.158 3.07-.875 5.86-2.54 8.095-4.832a18.496 18.496 0 004.65-8.236 1.487 1.487 0 011.817-1.067c.795.21 1.27 1.03 1.06 1.83a21.494 21.494 0 01-5.403 9.57 21.299 21.299 0 01-9.408 5.616 21.196 21.196 0 01-10.937.184 21.288 21.288 0 01-9.59-5.297A21.485 21.485 0 01.896 26.69a21.593 21.593 0 01-.343-11.003 21.506 21.506 0 015.123-9.726A21.31 21.31 0 0114.915.07c.784-.249 1.62.189 1.866.978z"
+                    clipRule="evenodd"
+                  ></path>
+                </svg>
+              </span>
+              <div>
+                <HeadingMd>Your subscription is being processed</HeadingMd>
+                <BodyMd>
+                  Please wait for a moment while we verify the payment.
+                </BodyMd>
+              </div>
+            </CardBody>
+          )}
+        </Card>
+      </Page>
+    </>
+  );
+};
+export default PaymentProcessPage;

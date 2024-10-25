@@ -1,9 +1,11 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   createPayment,
+  getPackageDetail,
   getPackages,
   getPayments,
   verifyCoupon,
+  verifyEsewa,
   verifyKhalti,
 } from "./services";
 import { useUserStore } from "@/stores/user";
@@ -18,6 +20,17 @@ function usePackages(params = {}) {
   return useQuery({
     queryKey: ["subscription", "packages", "list", params],
     queryFn: getPackages(params),
+  });
+}
+
+function usePackageDetail(idx, params = {}) {
+  const [language] = useLanguage();
+  const user = useUserStore((state) => state.user);
+  params.country = user?.country.code;
+  params.language = language.languageCode;
+  return useQuery({
+    queryKey: ["subscription", "packages", "detail", params],
+    queryFn: getPackageDetail(idx, params),
   });
 }
 
@@ -63,10 +76,24 @@ function useVerifyKhalti({ onSuccess, onError }) {
   });
 }
 
+function useVerifyEsewa({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyEsewa,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 export {
   useVerifyCoupon,
   usePackages,
   usePayments,
   useCreatePayment,
   useVerifyKhalti,
+  usePackageDetail,
+  useVerifyEsewa,
 };
