@@ -21,6 +21,7 @@ import {
   useSerialNumbers,
   useTransactionDetail,
 } from "@/features/transaction/queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
@@ -37,6 +38,10 @@ export default function EditSalesReturnPage() {
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
 
+    const isPermissionEditTransactionSettings = useStaffPermissionCheck(
+      "edit_transaction_settings"
+    );
+
   const isLoading =
     isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
   return (
@@ -45,7 +50,7 @@ export default function EditSalesReturnPage() {
       <Page className="bg-secondary">
         <PageHeader back title="Edit Sales Return">
           <PageActions>
-            <Tooltip>
+            {isPermissionEditTransactionSettings && <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
                   href="/settings/feature-settings/transactions"
@@ -55,7 +60,7 @@ export default function EditSalesReturnPage() {
                 </IconButton>
               </TooltipTrigger>
               <TooltipContent title="Transaction Settings" />
-            </Tooltip>
+            </Tooltip>}
           </PageActions>
         </PageHeader>
         <div className="min-h-16 mt-7 mb-8">

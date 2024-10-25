@@ -151,20 +151,11 @@ const PartiesCombobox = React.forwardRef(function (
         )}
       >
         {query.length > 0 && partiesCount < 1 ? (
-          <ComboboxItem
-            className="break-all"
-            value={
-              query?.toLowerCase() ===
-              INVOICE_TYPE_TITLE_CASH[type]?.toLowerCase()
-                ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
-                : { idx: null, name: debouncedQuery, balance: 0 }
-            }
-          >
-            <span className="mr-2">
-              <PlusIcon />
-            </span>
-            {`Add "${query}" to Parties`}
-          </ComboboxItem>
+          <ComboboxItemEmptyParties
+            debouncedQuery={debouncedQuery}
+            query={query}
+            type={type}
+          />
         ) : isLoading ? (
           <ComboboxLoader />
         ) : partiesCount < 1 && !viewOnCashItem ? (
@@ -225,6 +216,32 @@ const PartiesCombobox = React.forwardRef(function (
     </Combobox>
   );
 });
+
+function ComboboxItemEmptyParties({ debouncedQuery, query, type }) {
+  const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
+  return (
+    <>
+      {!isPermissionCreateCustomer ? (
+        <ComboboxEmpty />
+      ) : (
+        <ComboboxItem
+          className="break-all"
+          value={
+            query?.toLowerCase() ===
+            INVOICE_TYPE_TITLE_CASH[type]?.toLowerCase()
+              ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
+              : { idx: null, name: debouncedQuery, balance: 0 }
+          }
+        >
+          <span className="mr-2">
+            <PlusIcon />
+          </span>
+          {`Add "${query}" to Parties`}
+        </ComboboxItem>
+      )}
+    </>
+  );
+}
 
 PartiesCombobox.displayName = "PartiesCombobox";
 

@@ -15,6 +15,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export default function CreateSalesPage() {
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
@@ -46,6 +47,10 @@ export default function CreateSalesPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
+  const isPermissionEditTransactionSettings = useStaffPermissionCheck(
+    "edit_transaction_settings"
+  );
+
   const isLoading =
     isLoadingSerialNumber || isLoadingPaymentAccount || isPartyLoading;
 
@@ -55,17 +60,19 @@ export default function CreateSalesPage() {
       <Page>
         <PageHeader back title="Create Sales Invoice">
           <PageActions>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton
-                  href="/settings/feature-settings/transactions"
-                  intent="neutralOutline"
-                >
-                  <SettingsIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title="Transaction Settings" />
-            </Tooltip>
+            {isPermissionEditTransactionSettings && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    href="/settings/feature-settings/transactions"
+                    intent="neutralOutline"
+                  >
+                    <SettingsIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Transaction Settings" />
+              </Tooltip>
+            )}
           </PageActions>
         </PageHeader>
         <div className="min-h-16 mt-7 mb-8">
