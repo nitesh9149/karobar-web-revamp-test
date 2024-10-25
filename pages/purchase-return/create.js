@@ -15,6 +15,7 @@ import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export default function CreatePurchaseReturnPage() {
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
@@ -46,6 +47,10 @@ export default function CreatePurchaseReturnPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
+  const isPermissionEditTransactionSettings = useStaffPermissionCheck(
+    "edit_transaction_settings"
+  );
+
   const isLoading =
     isLoadingSerialNumber || isLoadingPaymentAccount || isPartyLoading;
 
@@ -55,17 +60,19 @@ export default function CreatePurchaseReturnPage() {
       <Page className="bg-secondary">
         <PageHeader back title="Create Purchase Return">
           <PageActions>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton
-                  href="/settings/feature-settings/transactions"
-                  intent="neutralOutline"
-                >
-                  <SettingsIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title="Transaction Settings" />
-            </Tooltip>
+            {isPermissionEditTransactionSettings && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    href="/settings/feature-settings/transactions"
+                    intent="neutralOutline"
+                  >
+                    <SettingsIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Transaction Settings" />
+              </Tooltip>
+            )}
           </PageActions>
         </PageHeader>
         <div className="min-h-16 mt-7 mb-8">

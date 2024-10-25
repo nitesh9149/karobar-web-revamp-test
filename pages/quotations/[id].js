@@ -25,20 +25,23 @@ import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export default function EditQuotationPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
-  const {
-    data: serialNumbers,
-    isLoading: isLoadingSerialNumber,
-  } = useSerialNumbers();
+  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
+    useSerialNumbers();
 
   const router = useRouter();
 
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
+
+  const isPermissionEditTransactionSettings = useStaffPermissionCheck(
+    "edit_transaction_settings"
+  );
 
   const isLoading =
     isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
@@ -48,17 +51,19 @@ export default function EditQuotationPage() {
       <Page className="bg-secondary">
         <PageHeader back title="Edit Quotation">
           <PageActions>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton
-                  href="/settings/feature-settings/transactions"
-                  intent="neutralOutline"
-                >
-                  <SettingsIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title="Transaction Settings" />
-            </Tooltip>
+            {isPermissionEditTransactionSettings && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    href="/settings/feature-settings/transactions"
+                    intent="neutralOutline"
+                  >
+                    <SettingsIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Transaction Settings" />
+              </Tooltip>
+            )}
           </PageActions>
         </PageHeader>
         <div className="min-h-16 mt-7 mb-8">
