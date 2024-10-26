@@ -61,9 +61,17 @@ function ExtendPlanCard() {
       <Card className="p-6">
         <CardBody className="gap-4 h-full">
           <div className="flex gap-2.5">
-            <OrangeCrownIcon /> <HeadingSm>{proPlan?.title}</HeadingSm>
+            <OrangeCrownIcon /> <HeadingSm>{proPlan?.title} Plan</HeadingSm>
           </div>
-          <Heading2Xl className="text-primary-hover">
+          <Heading2Xl
+            className={
+              remainingDays <= 15
+                ? "text-error"
+                : remainingDays <= 30
+                ? "text-warning-active"
+                : "text-primary-hover"
+            }
+          >
             {remainingDays}
           </Heading2Xl>
           <div className="flex justify-between items-start w-full">
@@ -279,7 +287,7 @@ function SubscriptionDialogContent({
             </svg>
             <div>
               <HeadingSm className="text-primary-on-bg-fill">
-                Karobar Pro
+                {proPlan?.title} Plan - 1 Year
               </HeadingSm>
               <BodySm className="text-primary-on-bg-fill">Mobile + Web</BodySm>
             </div>
@@ -295,7 +303,7 @@ function SubscriptionDialogContent({
             )}
           </div>
         </div>
-        {!fromIncreaseLimit && (
+        {/* {!fromIncreaseLimit && (
           <div className="border border-soft rounded-5 p-4 flex justify-between">
             <BodyMd>Extend for {durationLabel}</BodyMd>
             <CustomizeSubscriptionPlanDialog
@@ -309,7 +317,7 @@ function SubscriptionDialogContent({
               </Button>
             </CustomizeSubscriptionPlanDialog>
           </div>
-        )}
+        )} */}
 
         {!showCouponCode && (
           <Button
@@ -537,18 +545,18 @@ const paymentTypes = [
     value: "khalti",
     image: <Image src="/img/khalti.png" width="24" height="24" alt="khalti" />,
   },
-  {
-    label: "Connect IPS",
-    value: "connect_ips",
-    image: (
-      <Image
-        src="/img/connect-ips.png"
-        width="24"
-        height="24"
-        alt="Connect IPS"
-      />
-    ),
-  },
+  // {
+  //   label: "Connect IPS",
+  //   value: "connect_ips",
+  //   image: (
+  //     <Image
+  //       src="/img/connect-ips.png"
+  //       width="24"
+  //       height="24"
+  //       alt="Connect IPS"
+  //     />
+  //   ),
+  // },
 ];
 const durationTypes = [
   {

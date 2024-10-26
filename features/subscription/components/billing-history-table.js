@@ -19,10 +19,10 @@ function BillingHistoryTable() {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Plan Name</TableHead>
-          <TableHead>Start Date</TableHead>
-          <TableHead>End Date</TableHead>
-          <TableHead>Payment Method</TableHead>
+          <TableHead>Package Name</TableHead>
+          <TableHead>Purchase Date</TableHead>
+          <TableHead>Type</TableHead>
+          <TableHead>Method</TableHead>
           <TableHead>Amount</TableHead>
         </TableRow>
       </TableHeader>
@@ -36,7 +36,7 @@ function BillingHistoryTable() {
               <TableCell>
                 <div>
                   <BodySm className="text-default font-medium">
-                    {item.package_title} {item.payment_type_title}
+                    {item.package_title} Plan
                   </BodySm>
                   {/* {item.name.plan_detail && (
                   <BodySm>{item.name.plan_detail}</BodySm>
@@ -46,9 +46,7 @@ function BillingHistoryTable() {
               <TableCell>
                 <DateTooltip date={item.created_on} />
               </TableCell>
-              <TableCell>
-                <DateTooltip date={item.date} />
-              </TableCell>
+              <TableCell>{item.payment_type_title}</TableCell>
               <TableCell>{item.payment_method_title}</TableCell>
               <TableCell>{currencyFormatter(item.amount)}</TableCell>
             </TableRow>
