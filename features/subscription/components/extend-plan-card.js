@@ -410,6 +410,7 @@ function SubscriptionDialogContent({
                 disabledAndLoading={false}
                 type="submit"
                 intent="primary"
+                autoFocus
               >
                 Buy Now
               </ButtonWithLoader>
