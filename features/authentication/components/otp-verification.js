@@ -20,7 +20,6 @@ import {
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { ResendOtp } from "@/components/resend-otp";
-import { useTranslation } from "react-i18next";
 import { useUserStore } from "@/stores/user";
 import { useOtpLogin } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
@@ -30,7 +29,6 @@ const maxOtpLength = 6;
 export function OtpVerification({ country, phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
-  const { t } = useTranslation();
   const [otp, setOtp] = useState("");
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
   const encryptDataMutation = useEncryptData();
@@ -133,7 +131,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
 
         <form onSubmit={onSubmit}>
           <div className="space-y-2">
-            <HeadingXl>{t("otpVerification")}</HeadingXl>
+            <HeadingXl>OTP Verification</HeadingXl>
             <BodyLg as="p" className="font-normal text-default-secondary">
               We’ve sent you a 6-digit code at{" "}
               {`${country.dialCode} ${

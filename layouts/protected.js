@@ -131,6 +131,8 @@ function ProtectedLayout({ children }) {
     }
   }, [hasAccess, isUserLoading, permissionKey, router]);
 
+  console.log({ business });
+
   if (
     (!user && isUserLoading) ||
     (!business &&

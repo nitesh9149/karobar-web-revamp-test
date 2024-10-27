@@ -11,12 +11,9 @@ import { LoginViaGoogle } from "@/features/authentication/components/social-sign
 import { LoginViaQrCode } from "@/features/authentication/components/login-via-qr-code";
 import { OtpVerification } from "@/features/authentication/components/otp-verification";
 import { LoginSlider } from "./login-slider";
-import { LanguageSelect } from "@/components/language-select";
 import { REGION } from "@/config/region";
-import { useTranslation } from "react-i18next";
 
 function OnboardingFlow() {
-  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [country, setCountry] = useState(REGION.defaultCountry);
@@ -56,9 +53,9 @@ function OnboardingFlow() {
 
             <div className="space-y-8">
               <div className="space-y-3">
-                <Heading2xl>{t("getStarted")}</Heading2xl>
+                <Heading2xl>Let’s Get Started</Heading2xl>
                 <BodyLg className="text-default-secondary font-normal" as="p">
-                  {t("pleaseLoginToContinue")}
+                  Please Login to Continue
                 </BodyLg>
               </div>
               <div className="space-y-8">
