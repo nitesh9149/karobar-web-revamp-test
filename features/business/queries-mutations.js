@@ -1,4 +1,3 @@
-import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createBusiness,
@@ -8,6 +7,7 @@ import {
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
+import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { snakeToCamelCase } from "@/utils";
 
@@ -83,7 +83,6 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
       const businesses = data.businesses;
       // The first business will always be newly created one
       const newlyCreatedBusiness = businesses[0];
-
       updateUserInfo({ businesses });
 
       switchBusiness(newlyCreatedBusiness?.business?.idx, () => {

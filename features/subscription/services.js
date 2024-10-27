@@ -28,7 +28,6 @@ async function createPayment(payload) {
 }
 
 async function verifyKhalti(payload) {
-  console.log("paylod", payload);
   const response = await authAxios.post(
     `/subscription/payments/${payload.purchaseOrderId}/verify-khalti/`,
     { pidx: payload.pidx }

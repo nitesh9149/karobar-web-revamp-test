@@ -32,8 +32,6 @@ async function createInventoryItem({ formData }) {
 
 function updateInventoryItem(idx) {
   return async ({ formData, params }) => {
-    console.log("params", params);
-    console.log("form", formData);
     const response = await authAxios.patch(
       `/inventory-items/${idx}/`,
       formData,

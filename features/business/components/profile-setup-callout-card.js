@@ -178,7 +178,6 @@ function MultiStepBusinessForm({ afterSuccess }) {
     updateBusinessMutation.mutate(formData);
   }
 
-  console.log("errors", form.formState.errors);
   const businessType = form.watch("businessType");
   const [province, district] = form.watch(["province", "district"]);
 

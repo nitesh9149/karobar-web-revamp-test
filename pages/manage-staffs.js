@@ -8,14 +8,8 @@ import { NextSeo } from "next-seo";
 import { useInfiniteStaffs } from "@/features/staffs/queries-mutations";
 
 const ManageStaffsPage = () => {
-  const {
-    data,
-    isLoading,
-    hasNextPage,
-    fetchNextPage,
-    isFetching,
-    isFetchingNextPage,
-  } = useInfiniteStaffs();
+  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
+    useInfiniteStaffs();
   const staffList = data?.pages.flatMap((page) => page.results);
   const staffsCount = data?.pages?.[0]?.count ?? 0;
 

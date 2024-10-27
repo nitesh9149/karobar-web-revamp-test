@@ -32,9 +32,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   const { toast } = useToast();
   const { t } = useTranslation();
   const [otp, setOtp] = useState("");
-
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
-
   const encryptDataMutation = useEncryptData();
 
   const {
@@ -45,12 +43,15 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
     onSuccess: (data) => {
       encryptDataMutation.mutate(
         { unlocked: true },
+
         {
           onSuccess: () => {
-            if (data?.businesses?.length) {
-              if (Cookies.get(BUSINESS_IDX)) {
-                router.replace("/");
-              } else if (data.businesses.length === 1) {
+            const invitationCode = router.query.invitationCode;
+
+            if (invitationCode) {
+              router.replace(`/invitation/${invitationCode}`);
+            } else if (data?.businesses?.length) {
+              if (data.businesses.length === 1) {
                 Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx);
                 router.replace("/");
               } else {
@@ -58,15 +59,15 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               }
             } else {
               router.replace("/account-setup");
-              toast({ title: data.detail || "Otp verified Successfully" });
             }
+
             updateUserInfo(data);
             setOtp("");
+            toast({ title: data.detail || "Otp verified Successfully" });
           },
         }
       );
     },
-
     onError(error) {
       const errorObj = error?.response?.data?.detail;
       setOtp("");

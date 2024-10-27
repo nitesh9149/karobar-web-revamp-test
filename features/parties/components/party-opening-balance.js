@@ -114,8 +114,6 @@ function PartyOpeningBalanceForm({
     });
   }
 
-  console.log("date", form.watch("date"), dateFormatter(form.watch("date")));
-
   return (
     <Form {...form}>
       <form {...props} onSubmit={form.handleSubmit(onSubmit)}>

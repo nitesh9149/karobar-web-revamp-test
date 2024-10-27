@@ -84,8 +84,6 @@ const useUserStore = create(
             state?.preferences?.calendarType
           );
 
-          console.log({ hasPreferredCalendarType });
-
           return {
             user: { ...state.user, ...formattedData },
             ...(hasPreferredCalendarType

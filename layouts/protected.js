@@ -5,6 +5,7 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useInvitationDetail } from "@/features/staffs/queries-mutations";
 
 const routePermissionMapping = {
   "/sale-insights": "view_homepage_stats",
@@ -92,6 +93,7 @@ const routePermissionMapping = {
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
+  const { isLoading } = useInvitationDetail();
 
   const { user, isUserLoading } = useUserStore(
     useShallow((state) => ({
@@ -112,8 +114,9 @@ function ProtectedLayout({ children }) {
       }))
     );
 
-  const isChooseAccountPage = router.pathname === "/choose-account";
   const isAccountSetupPage = router.pathname === "/account-setup";
+  const isChooseAccountPage = router.pathname === "/choose-account";
+  const isStaffInvitationPage = router.pathname === "/invitation/[code]";
 
   useEffect(() => {
     fetchAndPopulateBusinessStore();
@@ -129,8 +132,12 @@ function ProtectedLayout({ children }) {
 
   if (
     (!user && isUserLoading) ||
-    (!business && !isChooseAccountPage && !isAccountSetupPage) ||
-    (!hasAccess && !isUserLoading && permissionKey)
+    (!business &&
+      !isChooseAccountPage &&
+      !isAccountSetupPage &&
+      !isStaffInvitationPage) ||
+    (!hasAccess && !isUserLoading && permissionKey) ||
+    isLoading
   ) {
     return <RedirectLoader portal={false}>Getting things ready</RedirectLoader>;
   }

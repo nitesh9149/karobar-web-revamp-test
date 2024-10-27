@@ -78,7 +78,9 @@ function PartiesRelatedTransactions() {
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   const isDefaultParams =
-    debouncedQuery === "" && sortBy === sortByOptions[0].value;
+    debouncedQuery === "" &&
+    sortBy === sortByOptions[0].value &&
+    filterBy === ALL_TRANSACTIONS;
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({

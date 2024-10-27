@@ -64,7 +64,6 @@ const UploadSignatureForm = ({
     });
     mutate({ meta: { show_signature_on_invoice: showOnInvoice } });
     const formData = new FormData();
-    console.log("si", signature);
     if (signature === "") {
       formData.append("signature", "");
     }
