@@ -21,10 +21,13 @@ export const ManageStaffsDialogs = ({
   const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
     useState(false);
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
-  const [invitationContent, setInvitationContent] = useState("");
+  const [invitationContent, setInvitationContent] = useState(null);
 
   const isPermissionEditStaff = useStaffPermissionCheck("edit_staff");
   const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
+
+  console.log({ invitationContent });
+
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
@@ -59,10 +62,11 @@ export const ManageStaffsDialogs = ({
             rolePermissions={rolePermissions}
             isEditMode={isEditMode}
             onSuccessfullCreate={(invitationContent) => {
+              console.log({ invitationContent });
               setShowAddStaffDialog(false);
               if (invitationContent) {
-                setInvitationContent(invitationContent);
                 setShowInviteLinkDialog(true);
+                setInvitationContent(invitationContent);
               }
             }}
             showViewPermissionsDialog={showViewPermissionsDialog}
@@ -70,17 +74,20 @@ export const ManageStaffsDialogs = ({
           />
         </AddStaffDialogContent>
       </Dialog>
-      <Dialog
-        open={showInviteLinkDialog}
-        onOpenChange={setShowInviteLinkDialog}
-      >
-        <InviteLinkDialogContent>
-          <InviteLink
-            name={invitationContent.name}
-            link={invitationContent.invitationCode}
-          />
-        </InviteLinkDialogContent>
-      </Dialog>
+
+      {invitationContent && (
+        <Dialog
+          open={showInviteLinkDialog}
+          onOpenChange={setShowInviteLinkDialog}
+        >
+          <InviteLinkDialogContent>
+            <InviteLink
+              name={invitationContent.name}
+              invitationCode={invitationContent.invitationCode}
+            />
+          </InviteLinkDialogContent>
+        </Dialog>
+      )}
     </>
   );
 };
