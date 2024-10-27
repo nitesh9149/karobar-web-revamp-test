@@ -10,11 +10,13 @@ import {
   Dialog,
   DialogBack,
   DialogClose,
+  DialogContentBasic,
   DialogContentBordered,
   DialogFooterBordered,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonLink, ButtonWithLoader } from "@/components/ui/button";
+import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
 import {
   Form,
   FormControl,
@@ -37,7 +39,7 @@ import {
   generateTransactionUUID,
   getDaysBetweenDates,
 } from "@/utils";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
@@ -47,6 +49,8 @@ import {
 } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useUserStore } from "@/stores/user";
+import Lottie from "lottie-react";
+import { useRouter } from "next/router";
 
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
@@ -118,6 +122,8 @@ function SubscriptionDialog({
   proPlan,
 }) {
   const [showCustomizeDialog, setShowCustomizeDialog] = useState(false);
+  const [congratulationsDialogOpen, setCongratulationsDialogOpen] =
+    useState(false);
   return (
     <Dialog
       open={openSubscriptionDialog}
@@ -129,7 +135,7 @@ function SubscriptionDialog({
           fromIncreaseLimit ? "Upgrade Limit" : "Extend Karobar Subscription"
         }
         className="max-w-[500px]"
-        hidden={showCustomizeDialog}
+        hidden={showCustomizeDialog || congratulationsDialogOpen}
         leadingNode={
           fromIncreaseLimit && (
             <DialogBack
@@ -143,6 +149,8 @@ function SubscriptionDialog({
         <SubscriptionDialogContent
           showCustomizeDialog={showCustomizeDialog}
           setShowCustomizeDialog={setShowCustomizeDialog}
+          congratulationsDialogOpen={congratulationsDialogOpen}
+          setCongratulationsDialogOpen={setCongratulationsDialogOpen}
           fromIncreaseLimit={fromIncreaseLimit}
           proPlan={proPlan}
         />
@@ -154,6 +162,8 @@ function SubscriptionDialog({
 function SubscriptionDialogContent({
   showCustomizeDialog,
   setShowCustomizeDialog,
+  congratulationsDialogOpen,
+  setCongratulationsDialogOpen,
   fromIncreaseLimit = false,
   proPlan,
 }) {
@@ -161,6 +171,8 @@ function SubscriptionDialogContent({
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [couponIdx, setCouponIdx] = useState("");
   const [price, setPrice] = useState(proPlan?.price);
+
+  const router = useRouter();
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -259,6 +271,12 @@ function SubscriptionDialogContent({
       // date: "",
     };
     usePaymentMutation.mutate(payload);
+  }
+  function activateSubscription() {
+    setCongratulationsDialogOpen(true);
+    setTimeout(() => {
+      router.push("/");
+    }, 3000);
   }
   return (
     <>
@@ -403,22 +421,88 @@ function SubscriptionDialogContent({
               )}
             />
             <DialogFooterBordered>
-              <DialogClose asChild>
-                <Button intent="outline">Cancel</Button>
-              </DialogClose>
-              <ButtonWithLoader
-                disabledAndLoading={false}
-                type="submit"
-                intent="primary"
-                autoFocus
-              >
-                Buy Now
-              </ButtonWithLoader>
+              {Number(price) === 0 ? (
+                <Button
+                  onClick={() => {
+                    activateSubscription();
+                  }}
+                  className="w-full"
+                >
+                  Activate Subcription
+                </Button>
+              ) : (
+                <Fragment>
+                  <DialogClose asChild>
+                    <Button intent="outline">Cancel</Button>
+                  </DialogClose>
+                  <ButtonWithLoader
+                    disabledAndLoading={false}
+                    type="submit"
+                    intent="primary"
+                    autoFocus
+                  >
+                    Buy Now
+                  </ButtonWithLoader>
+                </Fragment>
+              )}
             </DialogFooterBordered>
           </form>
         </Form>
       </div>
+      <CongratulationsDialog
+        congratulationsDialogOpen={congratulationsDialogOpen}
+        setCongratulationsDialogOpen={setCongratulationsDialogOpen}
+      />
     </>
+  );
+}
+
+function CongratulationsDialog({
+  congratulationsDialogOpen,
+  setCongratulationsDialogOpen,
+}) {
+  return (
+    <Dialog
+      open={congratulationsDialogOpen}
+      onOpenChange={setCongratulationsDialogOpen}
+    >
+      <DialogContentBasic title={" "} hideCross className="max-w-[500px]">
+        <CardBody className="items-center text-center p-4">
+          <Lottie
+            className="w-[220px] h-[220px] mx-auto -my-4"
+            animationData={paymentSuccessLottie}
+            loop={false}
+          />
+          <HeadingLg>Congratulations! 🎉</HeadingLg>
+          <BodyMd className="text-default-secondary">
+            You have successfully subscribed to our premium plan. Now you are
+            able to use more features to manage your business. Thank you for
+            choosing & supporting us.
+          </BodyMd>
+          <div className="flex items-center gap-3 p-4">
+            <span className="animate-spin">
+              <svg
+                aria-hidden
+                focusable={false}
+                xmlns="http://www.w3.org/2000/svg"
+                width="19"
+                height="19"
+                fill="none"
+                viewBox="0 0 19 19"
+              >
+                <path
+                  fill="#65636D"
+                  fillRule="evenodd"
+                  d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+                  clipRule="evenodd"
+                ></path>
+              </svg>
+            </span>
+            <BodyMd className="font-medium">Redirecting to Dashboard</BodyMd>
+          </div>
+        </CardBody>
+      </DialogContentBasic>
+    </Dialog>
   );
 }
 
