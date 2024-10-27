@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
+  activateTrial,
   createPayment,
   getPackageDetail,
   getPackages,
@@ -88,6 +89,18 @@ function useVerifyEsewa({ onSuccess, onError }) {
   });
 }
 
+function useActivateTrial({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: activateTrial,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 export {
   useVerifyCoupon,
   usePackages,
@@ -96,4 +109,5 @@ export {
   useVerifyKhalti,
   usePackageDetail,
   useVerifyEsewa,
+  useActivateTrial,
 };

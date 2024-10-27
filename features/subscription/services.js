@@ -51,6 +51,14 @@ async function verifyEsewa(payload) {
   );
   return response.data;
 }
+
+async function activateTrial(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/activate-trial/`,
+    payload
+  );
+  return response.data;
+}
 export {
   verifyCoupon,
   getPackages,
@@ -59,4 +67,5 @@ export {
   createPayment,
   verifyKhalti,
   verifyEsewa,
+  activateTrial,
 };

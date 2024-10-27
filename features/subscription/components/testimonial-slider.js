@@ -1,30 +1,46 @@
 import { cn } from "@/utils";
 import React, { useEffect, useState } from "react";
-import { BodyMd, HeadingLg } from "@/components/ui/typography";
+import {
+  BodyMd,
+  BodySm,
+  HeadingLg,
+  HeadingSm,
+} from "@/components/ui/typography";
 import Image from "next/image";
+import { Card, CardBody } from "@/components/ui/card";
+import Avatar from "@/components/avatar";
+import { IconButton } from "@/components/ui/icon-button";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 
-const onboardings = [
+const testimonials = [
   {
-    title: "Manage Business From All Device",
+    name: "Ram Karki",
+    business: "Hamro Pasal",
     description:
-      "Manage your business accounting & inventory easily from your laptop & mobile.",
+      "The creative agency has helped me to develop a consistent brand identity that has helped my business to stand out in a crowded market. They have also designed and developed a website for my business that is both user-friendly and visually appealing.",
+  },
+  {
+    name: "Hari Prasad",
+    business: "Sajilo Bazzar",
+    description:
+      " They have also designed and developed a website for my business that is both user-friendly and visually appealing.",
   },
 ];
 
-function LoginSlider() {
+function TestimonialSlider() {
   const [index, setIndex] = useState(0);
-  const sliderData = onboardings[index];
+  const sliderData = testimonials[index];
 
   useEffect(() => {
     let id = setTimeout(() => {
-      setIndex(index === onboardings.length - 1 ? 0 : index + 1);
+      setIndex(index === testimonials.length - 1 ? 0 : index + 1);
     }, 3000);
     return () => clearTimeout(id);
   }, [index]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col items-center">
+    <div className="flex flex-col gap-12 items-center justify-between h-full">
+      <div className="w-full h-full grid items-end">
         <figure className="w-full aspect-[1/0.6] relative ">
           <Image
             unoptimized
@@ -34,36 +50,83 @@ function LoginSlider() {
             className="w-full h-full object-contain"
           />
         </figure>
-
-        <div className="text-center max-w-[420px] w-full space-y-2">
-          <HeadingLg as="h2" className="text-24">
-            {sliderData.title}
-          </HeadingLg>
-          <BodyMd as="p" className="text-default-secondary">
-            {sliderData.description}
-          </BodyMd>
-        </div>
       </div>
 
-      <ol className="flex justify-center gap-x-2.5">
-        {onboardings.map(($, idx) => {
-          const active = idx == index;
-          return (
-            <li key={idx}>
-              <button
-                onClick={() => setIndex(idx)}
-                aria-label={`Move to onboarding slider at position ${idx}`}
-                className={cn(
-                  "w-2 h-2 transition-all duration-200 rounded-full bg-surface",
-                  active && "w-4 bg-fill-primary"
-                )}
-              />
-            </li>
-          );
-        })}
-      </ol>
+      <Card>
+        <CardBody className="gap-5 relative">
+          <div className="flex gap-2">
+            <StarIcon />
+            <StarIcon />
+            <StarIcon />
+            <StarIcon />
+            <StarIcon />
+          </div>
+          <BodyMd className="text-default-secondary">
+            {sliderData.description}
+          </BodyMd>
+          <div className="flex gap-3 items-center">
+            <Avatar
+              className="rounded-full h-[50px]"
+              src="https://www.mnp.ca/-/media/foundation/integrations/personnel/2020/12/16/13/57/personnel-image-4483.jpg?h=800&w=600&hash=9D5E5FCBEE00EB562DCD8AC8FDA8433D"
+            />
+            <div>
+              <HeadingSm>{sliderData.name}</HeadingSm>
+              <BodySm>{sliderData.business}</BodySm>
+            </div>
+          </div>
+          <div className="flex gap-3 absolute right-0 bottom-0">
+            <IconButton
+              intent="neutralOutline"
+              className="rounded-full focus:bg-fill-primary focus:text-primary-on-bg-fill focus:ring-0 focus:ring-offset-0 focus:border-none"
+              onClick={() => {
+                setIndex((prevIndex) => {
+                  if (prevIndex === 0) {
+                    return testimonials.length - 1;
+                  } else {
+                    return prevIndex - 1;
+                  }
+                });
+              }}
+            >
+              <ChevronLeft />
+            </IconButton>
+            <IconButton
+              intent="neutralOutline"
+              className="rounded-full focus:bg-fill-primary focus:text-primary-on-bg-fill focus:ring-0 focus:ring-offset-0 focus:border-none"
+              onClick={() => {
+                setIndex((prevIndex) => {
+                  if (prevIndex === testimonials.length - 1) {
+                    return 0;
+                  } else {
+                    return prevIndex + 1;
+                  }
+                });
+              }}
+            >
+              <ChevronRight />
+            </IconButton>
+          </div>
+        </CardBody>
+      </Card>
     </div>
   );
 }
 
-export { LoginSlider };
+function StarIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="18"
+      height="17"
+      fill="none"
+      viewBox="0 0 18 17"
+    >
+      <path
+        fill="#F7A23B"
+        d="M9 0l3.153 4.66 5.406 1.559-3.458 4.439.19 5.623L9 14.364l-5.29 1.917.189-5.623L.44 6.218 5.847 4.66 9 0z"
+      ></path>
+    </svg>
+  );
+}
+
+export { TestimonialSlider };
