@@ -1,4 +1,3 @@
-"use client";
 import React, { useState } from "react";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { EditIcon, PlusIcon } from "@/components/icons";
@@ -12,6 +11,7 @@ import { AddStaffDialogContent, AddStaffForm } from "./add-staff-form";
 import { Button } from "@/components/ui/button";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 export const ManageStaffsDialogs = ({
   staffDetails = null,
   rolePermissions,
@@ -23,10 +23,8 @@ export const ManageStaffsDialogs = ({
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
   const [invitationContent, setInvitationContent] = useState("");
 
-  const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
-
   const isPermissionEditStaff = useStaffPermissionCheck("edit_staff");
-
+  const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
@@ -79,7 +77,7 @@ export const ManageStaffsDialogs = ({
         <InviteLinkDialogContent>
           <InviteLink
             name={invitationContent.name}
-            link={`https://karobar.link/${invitationContent.invitationCode}`}
+            link={invitationContent.invitationCode}
           />
         </InviteLinkDialogContent>
       </Dialog>

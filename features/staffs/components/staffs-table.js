@@ -111,7 +111,7 @@ export const StaffsTable = ({
                           <InviteLinkDialogContent>
                             <InviteLink
                               name={name}
-                              link={`http://localhost:3000?invitationCode=${invitation_code}`}
+                              invitationCode={invitation_code}
                             />
                           </InviteLinkDialogContent>
                         </Dialog>

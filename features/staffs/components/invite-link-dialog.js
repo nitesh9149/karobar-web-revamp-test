@@ -2,25 +2,29 @@ import React from "react";
 import { BodySm, HeadingMd } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { DialogClose, DialogContentBasic } from "@/components/ui/dialog";
 import { writeToClipboard } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
+import { DialogClose, DialogContentBasic } from "@/components/ui/dialog";
 
 const InviteLinkDialogContent = ({ children }) => {
   return (
-    <DialogContentBasic title={" "} className="max-w-[500px]">
+    <DialogContentBasic className="max-w-[500px]">
       {children}
     </DialogContentBasic>
   );
 };
-const InviteLink = ({ name, link }) => {
+
+const InviteLink = ({ name, invitationCode }) => {
   const { toast } = useToast();
+
   async function handleCopy(text) {
     await writeToClipboard(text);
     toast({
       title: "Link copied to clipboard!",
     });
   }
+
+  const invitationLink = `https://join.karobar.link/${invitationCode}`;
 
   return (
     <div className="space-y-6">
@@ -194,8 +198,8 @@ const InviteLink = ({ name, link }) => {
         </div>
       </div>
       <div className="flex gap-1.5 items-center">
-        <Input value={link} readOnly />
-        <Button onClick={() => handleCopy(link)}>Copy</Button>
+        <Input value={invitationLink} readOnly />
+        <Button onClick={() => handleCopy(invitationLink)}>Copy</Button>
       </div>
       <DialogClose asChild>
         <Button intent="outline" className="w-full">
