@@ -33,10 +33,7 @@ export default function Subscriptionpage() {
               View Details
             </Button>
           </div> */}
-          <section>
-            <HeadingSm className="pb-3">Billing History</HeadingSm>
-            <BillingHistoryTable />
-          </section>
+          <BillingHistoryTable />
         </div>
       </Page>
       <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js" />

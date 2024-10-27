@@ -12,7 +12,8 @@ import { useEffect } from "react";
 import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
 import paymentFailedLottie from "@/public/lottie-files/payment-failed.json";
 import Lottie from "lottie-react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { ContactSupportDialog } from "@/components/contact-support-dialog";
 
 const PaymentProcessPage = () => {
   const router = useRouter();
@@ -22,7 +23,7 @@ const PaymentProcessPage = () => {
     onSuccess: (data) => {
       setTimeout(() => {
         router.push("/");
-      }, 1000);
+      }, 3000);
     },
     onError: (error) => {},
   });
@@ -35,7 +36,7 @@ const PaymentProcessPage = () => {
     if (purchaseOrderId) {
       setTimeout(() => {
         useVerifyKhaltiMutation.mutate(payload);
-      }, 1000);
+      }, 3000);
     }
   }, [purchaseOrderId, pidx]);
 
@@ -93,8 +94,10 @@ const PaymentProcessPage = () => {
                 failed payment. Please try again or contact our support center.
               </BodyMd>
               <div className="flex items-center gap-3 pt-2">
-                <Button>Try Again</Button>
-                <Button intent="outline">Contact Support</Button>
+                <ButtonLink href="/">Try Again</ButtonLink>
+                <ContactSupportDialog>
+                  <Button intent="outline">Contact Support</Button>
+                </ContactSupportDialog>
               </div>
             </CardBody>
           ) : (
