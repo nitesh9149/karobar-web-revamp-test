@@ -70,10 +70,11 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
             },
             {
               onSuccess() {
-                updateUserInfo({ ...data, token });
-                afterSuccess();
+                const invitationCode = router.query.invitationCode;
 
-                if (data.businesses.length === 1) {
+                if (invitationCode) {
+                  router.replace(`/invitation/${invitationCode}`);
+                } else if (data.businesses.length === 1) {
                   Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
                     expires: 30,
                   });
@@ -81,6 +82,9 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
                 } else {
                   router.replace("/choose-account");
                 }
+
+                updateUserInfo({ ...data, token });
+                afterSuccess();
               },
             }
           );

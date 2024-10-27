@@ -101,7 +101,7 @@ export default function JoinPage() {
               </DarkModeImage>
             </div>
             <div className="space-y-2">
-              <HeadingXl>Invitation to join as Manager</HeadingXl>
+              <HeadingXl>Invitation to join as {data.role}</HeadingXl>
               <BodyLg className="font-normal">
                 Only join the business you know
               </BodyLg>
