@@ -16,8 +16,9 @@ import {
 import { SubscriptionDialog } from "./extend-plan-card";
 import { useState } from "react";
 import { DecimalPlacesSection } from "@/components/settings/inventory/manage-inventory-section";
-import { usePackages } from "../queries-mutations";
+import { usePackageDetail, usePackages } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useUserStore } from "@/stores/user";
 
 function IncreaseLimitCard() {
   return (
@@ -68,8 +69,9 @@ function IncreaseLimitDialogContent({
   const [userNumber, setUserNumber] = useState(1);
   const [businessNumber, setBusinessNumber] = useState(1);
   const currencyFormatter = useCurrencyPositionFormatter();
-  const { data: packages } = usePackages();
-  const proPlan = packages?.find((pkg) => pkg.title === "Pro Plan");
+  const user = useUserStore((state) => state.user);
+  const proPackageIdx = user?.package;
+  const { data: proPlan } = usePackageDetail(proPackageIdx);
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div className="flex justify-between items-center p-4 bg-gradient-to-b from-[#26A579] to-[#129165] rounded-5">

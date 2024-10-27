@@ -43,6 +43,7 @@ const rolePermissions = {
     "edit_account",
     "delete_account",
     "view_account",
+    "view_staff",
     "create_transaction_adjustment",
     "edit_delete_transaction_adjustment",
     "view_homepage_stats",

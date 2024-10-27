@@ -63,7 +63,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
-function PartiesRelatedTransactions() {
+function PartiesRelatedTransactions({ partyType }) {
   const router = useRouter();
   const partyId = router.query.id;
 
@@ -101,6 +101,10 @@ function PartiesRelatedTransactions() {
     totalDbRowCount: totalTransactionsCount,
     totalFetchedCount: transactions.length,
   });
+
+  const isPermissionEditParty = useStaffPermissionCheck(
+    partyType === "customer" ? "edit_customer" : "edit_supplier"
+  );
 
   return (
     <div className="pt-7">
@@ -204,6 +208,7 @@ function PartiesRelatedTransactions() {
                     key={transaction.idx}
                     transaction={transaction}
                     partyId={partyId}
+                    isPermissionEditParty={isPermissionEditParty}
                   />
                 ))
               )}
@@ -216,7 +221,12 @@ function PartiesRelatedTransactions() {
   );
 }
 
-function PartyTransactionRow({ showBalance, transaction, partyId }) {
+function PartyTransactionRow({
+  showBalance,
+  transaction,
+  partyId,
+  isPermissionEditParty,
+}) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -336,23 +346,26 @@ function PartyTransactionRow({ showBalance, transaction, partyId }) {
         </TableCell>
       </TableRow>
 
-      {TRANSACTION_TYPE.partyOpeningBalance === transaction.type && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <PartyOpeningBalanceDialogContent
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <PartyOpeningBalanceForm
-              initialDisabledView
-              date={transaction.date}
-              balance={transaction.total_amount}
-              partyName={transaction.party_details.name}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setOpen(false)}
-            />
-          </PartyOpeningBalanceDialogContent>
-        </Dialog>
-      )}
+      {TRANSACTION_TYPE.partyOpeningBalance === transaction.type &&
+        isPermissionEditParty && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <PartyOpeningBalanceDialogContent
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <PartyOpeningBalanceForm
+                initialDisabledView
+                date={transaction.date}
+                balance={transaction.total_amount}
+                partyName={transaction.party_details.name}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                afterSuccess={() => setOpen(false)}
+              />
+            </PartyOpeningBalanceDialogContent>
+          </Dialog>
+        )}
 
       {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(
         transaction.type

@@ -11,6 +11,7 @@ import Image from "next/image";
 
 function ItemsEmptySection() {
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+  const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
   return (
     <Empty className="max-w-[400px] h-full flex flex-col items-center justify-center">
       <figure className="relative w-[226px] h-[226px]">
@@ -31,14 +32,16 @@ function ItemsEmptySection() {
             Add New Item
           </ButtonLink>
         )}
-        <ButtonLink
-          size="2"
-          intent="outline"
-          iconStart={ImportIcon}
-          href="/import-data/items"
-        >
-          Import Items
-        </ButtonLink>
+        {isPermissionImportBulk && (
+          <ButtonLink
+            size="2"
+            intent="outline"
+            iconStart={ImportIcon}
+            href="/import-data/items"
+          >
+            Import Items
+          </ButtonLink>
+        )}
       </EmptyFooter>
     </Empty>
   );

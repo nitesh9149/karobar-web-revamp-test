@@ -89,7 +89,7 @@ export function ItemsTable() {
 
   const isInitialFetch =
     allItems &&
-    !debouncedSearch &&
+    debouncedSearch === "" &&
     category === "all" &&
     type === "all" &&
     stock === "all" &&

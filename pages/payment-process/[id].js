@@ -6,44 +6,49 @@ import {
   HeadingLg,
   HeadingMd,
 } from "@/components/ui/typography";
-import { useVerifyKhalti } from "@/features/subscription/queries-mutations";
+import {
+  useVerifyEsewa,
+  useVerifyKhalti,
+} from "@/features/subscription/queries-mutations";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
 import paymentFailedLottie from "@/public/lottie-files/payment-failed.json";
 import Lottie from "lottie-react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { ContactSupportDialog } from "@/components/contact-support-dialog";
 
 const PaymentProcessPage = () => {
   const router = useRouter();
-  const purchaseOrderId = router.query.purchase_order_id;
-  const pidx = router.query.pidx;
-  const useVerifyKhaltiMutation = useVerifyKhalti({
+  const paymentId = router.query.id;
+  const paymentData = router.query.data;
+
+  const useVerifyEsewaMutation = useVerifyEsewa({
     onSuccess: (data) => {
       setTimeout(() => {
         router.push("/");
-      }, 1000);
+      }, 3000);
     },
     onError: (error) => {},
   });
 
   useEffect(() => {
     const payload = {
-      purchaseOrderId: purchaseOrderId,
-      pidx: pidx,
+      paymentId: paymentId,
+      paymentData: paymentData,
     };
-    if (purchaseOrderId) {
+    if (paymentId) {
       setTimeout(() => {
-        useVerifyKhaltiMutation.mutate(payload);
-      }, 1000);
+        useVerifyEsewaMutation.mutate(payload);
+      }, 3000);
     }
-  }, [purchaseOrderId, pidx]);
+  }, [paymentId, paymentData]);
 
   return (
     <>
       <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
         <Card className="w-[500px] shadow-2 border-none p-8">
-          {useVerifyKhaltiMutation.isSuccess ? (
+          {useVerifyEsewaMutation.isSuccess ? (
             <CardBody className="items-center text-center p-4">
               <Lottie
                 className="w-[220px] h-[220px] mx-auto -my-4"
@@ -80,7 +85,7 @@ const PaymentProcessPage = () => {
                 </BodyMd>
               </div>
             </CardBody>
-          ) : useVerifyKhaltiMutation.isError ? (
+          ) : useVerifyEsewaMutation.isError ? (
             <CardBody className="items-center text-center p-4">
               <Lottie
                 className="w-[220px] h-[220px] mx-auto -my-4"
@@ -93,8 +98,10 @@ const PaymentProcessPage = () => {
                 failed payment. Please try again or contact our support center.
               </BodyMd>
               <div className="flex items-center gap-3 pt-2">
-                <Button>Try Again</Button>
-                <Button intent="outline">Contact Support</Button>
+                <ButtonLink href="/">Try Again</ButtonLink>
+                <ContactSupportDialog>
+                  <Button intent="outline">Contact Support</Button>
+                </ContactSupportDialog>
               </div>
             </CardBody>
           ) : (

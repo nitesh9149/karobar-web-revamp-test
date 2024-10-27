@@ -75,6 +75,13 @@ export function AddTransactionDropdownMenu({
     "create_income_expense"
   );
 
+  if (
+    !isPermissionCreateSale &&
+    !isPermissionCreatePurchase &&
+    !isPermissionCreateIncomeExpense
+  )
+    return null;
+
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>

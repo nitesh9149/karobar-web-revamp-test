@@ -38,34 +38,44 @@ function DashboardPage() {
   );
 
   return (
-    <Fragment>
-      <Page>
-        <NextSeo title="Dashboard" />
-        <AmountVisibilityProvider>
-          <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
-            <DashboardGreeting />
-            <PageActions className="flex-row sm:ml-0 md:ml-auto">
-              <ToggleAmountVisibilityButton />
-              <DashboardQuickActions />
-            </PageActions>
+    <Page>
+      <NextSeo title="Dashboard" />
+      <AmountVisibilityProvider>
+        <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
+          <DashboardGreeting />
+          <PageActions className="flex-row sm:ml-0 md:ml-auto">
+            {isPermissionViewHomepageStats && <ToggleAmountVisibilityButton />}
+            <DashboardQuickActions />
+          </PageActions>
+        </div>
+        {isPermissionViewHomepageStats && <DashboardQuickStats />}
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
+          <div className="space-y-6">
+            {isPermissionViewHomepageStats && <CashFlowSection />}
+            {isPermissionViewTransactionReports && <RecentTransactions />}
           </div>
-          {isPermissionViewHomepageStats && <DashboardQuickStats />}
-          <Fragment>
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
-              <div className="space-y-6">
-                <CashFlowSection />
-                {isPermissionViewTransactionReports && <RecentTransactions />}
-              </div>
-              <div className="space-y-6">
-                {isPermissionViewHomepageStats && <TotalBalanceSection />}
-                {!isPersonalFinance && <PersonalCallOutCardSlider />}
-                <UpcomingReminders />
-              </div>
+          <div className="space-y-6">
+            {isPermissionViewHomepageStats && <TotalBalanceSection />}
+            {!isPersonalFinance && <PersonalCallOutCardSlider />}
+            <UpcomingReminders />
+          </div>
+        </div>
+        {isPermissionViewHomepageStats && <DashboardQuickStats />}
+        <Fragment>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
+            <div className="space-y-6">
+              <CashFlowSection />
+              {isPermissionViewTransactionReports && <RecentTransactions />}
             </div>
-          </Fragment>
-        </AmountVisibilityProvider>
-      </Page>
-    </Fragment>
+            <div className="space-y-6">
+              {isPermissionViewHomepageStats && <TotalBalanceSection />}
+              {!isPersonalFinance && <PersonalCallOutCardSlider />}
+              <UpcomingReminders />
+            </div>
+          </div>
+        </Fragment>
+      </AmountVisibilityProvider>
+    </Page>
   );
 }
 

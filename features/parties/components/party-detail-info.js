@@ -20,6 +20,7 @@ import { SendReminderDropdown } from "./send-reminder-dropdown";
 import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
 import { getPartyStatus } from "../utils";
 import { ImagePreview } from "@/components/image-preview";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "Payable",
@@ -27,16 +28,18 @@ const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.settled]: "Settled",
 };
 
-function PartyDetailInfo() {
+function PartyDetailInfo({ partyDetail, isLoading }) {
   const router = useRouter();
   const partyId = router.query.id;
   const currencyFormatter = useCurrencyPositionFormatter();
-  const { data: partyDetail, isLoading } = usePartyDetail(partyId);
 
   const partyStatus = getPartyStatus(partyDetail?.balance);
 
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
+
+  const isPermissionViewPartyReports =
+    useStaffPermissionCheck("view_party_reports");
 
   return (
     <Fragment>
@@ -102,7 +105,7 @@ function PartyDetailInfo() {
               />
             </Tooltip> */}
 
-            {!isLoading && (
+            {!isLoading && isPermissionViewPartyReports && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton

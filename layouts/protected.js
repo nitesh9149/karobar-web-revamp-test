@@ -14,6 +14,7 @@ const routePermissionMapping = {
 
   "/manage-staffs": "view_staff",
   "/parties": ["view_supplier", "view_customer"],
+  "/parties/[id]": ["view_supplier", "view_customer"],
 
   "/inventory": "view_item",
   "/inventory/item-detail/[id]": "view_item",
@@ -41,7 +42,7 @@ const routePermissionMapping = {
   "/sales-invoices/[id]": "edit_sale",
   "/sales-return/[id]": "edit_sale",
 
-  "/setting/business-profile": "edit_business",
+  "/settings/business-profile": "edit_business",
   "/settings/feature-settings/invoice-print": "edit_invoice_settings",
 
   "/settings/feature-settings/inventory/categories": "edit_item_settings",

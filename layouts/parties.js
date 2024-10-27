@@ -19,6 +19,7 @@ import { BrowseParties } from "@/features/parties/components/browser-parties";
 import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 import { useBusinessStore } from "@/stores/business";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();
@@ -49,6 +50,7 @@ function PartiesEmptyView() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
+  const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
   return (
     <Empty className="max-w-[400px] flex flex-col items-center">
       <figure className="relative w-[226px] h-[226px]">
@@ -71,7 +73,7 @@ function PartiesEmptyView() {
           </Button>
         </AddEditPartyWithCustomField>
 
-        {!isPersonalFinance && (
+        {!isPersonalFinance && isPermissionImportBulk && (
           <ButtonLink
             size="2"
             intent="outline"

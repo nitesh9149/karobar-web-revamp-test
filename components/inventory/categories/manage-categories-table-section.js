@@ -98,10 +98,12 @@ export function CategoriesTableSection() {
                           </IconButton>
                         ) : (
                           <div className="flex">
-                            <AddCategoryDialog
-                              isEditMode={true}
-                              category={{ idx, name, total_items }}
-                            />
+                            {isPermissionDeleteItemCategory && (
+                              <AddCategoryDialog
+                                isEditMode={true}
+                                category={{ idx, name, total_items }}
+                              />
+                            )}
                             {isPermissionDeleteItemCategory && (
                               <DeleteCategoryDialog
                                 idx={idx}

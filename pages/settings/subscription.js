@@ -6,6 +6,7 @@ import { BillingHistoryTable } from "@/features/subscription/components/billing-
 import { SubscriptionCards } from "@/features/subscription/components/subscription-cards";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { NextSeo } from "next-seo";
+import Script from "next/script";
 import { Fragment } from "react";
 
 export default function Subscriptionpage() {
@@ -16,7 +17,7 @@ export default function Subscriptionpage() {
         <PageHeader title="Manage Subscription" />
         <div className="md:max-w-[916px] flex flex-col gap-8">
           <SubscriptionCards />
-          <div className="flex justify-between bg-gradient-to-b from-[#26A579] to-[#129165] p-4 rounded-4">
+          {/* <div className="flex justify-between bg-gradient-to-b from-[#26A579] to-[#129165] p-4 rounded-4">
             <div className="flex gap-2">
               <OrangeRupeesIcon />
               <HeadingSm className="text-primary-on-bg-fill">
@@ -31,13 +32,13 @@ export default function Subscriptionpage() {
             >
               View Details
             </Button>
-          </div>
-          <section>
-            <HeadingSm className="pb-3">Billing History</HeadingSm>
-            <BillingHistoryTable />
-          </section>
+          </div> */}
+          <BillingHistoryTable />
         </div>
       </Page>
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js" />
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js" />
+      <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js" />
     </Fragment>
   );
 }

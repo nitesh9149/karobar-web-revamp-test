@@ -87,7 +87,16 @@ function Transactions() {
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const debouncedSearch = useDebounce(search);
 
+  // If api call is made using default params then It would be true otherwise false
+  const isDefaultParams =
+    sortBy === sortByOptions[0].value &&
+    !selectedRange.from &&
+    !selectedRange.to &&
+    transactionType === ALL_TRANSACTIONS &&
+    debouncedSearch === "";
+
   const transactionsQuery = useInfiniteTransactions({
+    isDefaultParams,
     from_account: accountId,
     search: debouncedSearch,
     ordering: sortBy,
@@ -98,17 +107,10 @@ function Transactions() {
     end_date: selectedRange.to ? formatBackendDate(selectedRange.to) : null,
   });
 
+  const showBalance = transactionsQuery.data?.pages?.[0]?.showBalance;
   const totalTransactionsCount = transactionsQuery.data?.pages?.[0]?.count ?? 0;
   const transactions =
     transactionsQuery.data?.pages?.flatMap((page) => page.results) ?? [];
-
-  // If api call is made using default params then It would be true otherwise false
-  const isDefaultParams =
-    sortBy === sortByOptions[0].value &&
-    !selectedRange.from &&
-    !selectedRange.to &&
-    transactionType === ALL_TRANSACTIONS &&
-    debouncedSearch === "";
 
   const [tableRef, fetchMoreOnBottomReached] = useFetchNextDataOnBottomReached({
     fetchNextPage: transactionsQuery.fetchNextPage,
@@ -346,6 +348,7 @@ function Transactions() {
                 transactions.map((transaction) => {
                   return (
                     <TransactionRow
+                      showBalance={showBalance}
                       key={transaction.idx}
                       transaction={transaction}
                     />
@@ -363,7 +366,7 @@ function Transactions() {
   );
 }
 
-function TransactionRow({ transaction }) {
+function TransactionRow({ transaction, showBalance }) {
   const { data } = useSerialNumbers();
   const [open, setOpen] = useState(false);
   const { data: paymentAccounts } = usePaymentAccounts();
@@ -452,14 +455,20 @@ function TransactionRow({ transaction }) {
           )}
         </TableCell>
         <TableCell
-          className={cn(
-            transaction.from_account_net_balance < 0
-              ? "text-error-hover"
-              : "text-primary-hover",
-            transaction.from_account_net_balance === 0 && "text-default"
-          )}
+          className={
+            showBalance
+              ? cn(
+                  transaction.from_account_net_balance < 0
+                    ? "text-error-hover"
+                    : "text-primary-hover",
+                  transaction.from_account_net_balance === 0 && "text-default"
+                )
+              : ""
+          }
         >
-          {currencyFormatter(Math.abs(transaction.from_account_net_balance))}
+          {showBalance
+            ? currencyFormatter(Math.abs(transaction.from_account_net_balance))
+            : TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
           {transaction?.note ? (
@@ -470,29 +479,32 @@ function TransactionRow({ transaction }) {
         </TableCell>
       </TableRow>
 
-      {transaction.type === "transfer-balance" && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <BalanceDialogContent
-            title="Transfer Balance"
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <TransferBalanceForm
-              editMode
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setOpen(false)}
-              transactionIdx={transaction.idx}
-              defaultValues={{
-                transferFrom: transaction.from_account,
-                transferTo: transaction.to_account,
-                totalAmount: Number(transaction.total_amount),
-                date: new Date(transaction.date),
-                remarks: transaction.note,
-              }}
-            />
-          </BalanceDialogContent>
-        </Dialog>
-      )}
+      {transaction.type === "transfer-balance" &&
+        isPermissionEditDeleteTransactionAdjustment && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <BalanceDialogContent
+              title="Transfer Balance"
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <TransferBalanceForm
+                editMode
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                afterSuccess={() => setOpen(false)}
+                transactionIdx={transaction.idx}
+                defaultValues={{
+                  transferFrom: transaction.from_account,
+                  transferTo: transaction.to_account,
+                  totalAmount: Number(transaction.total_amount),
+                  date: new Date(transaction.date),
+                  remarks: transaction.note,
+                }}
+              />
+            </BalanceDialogContent>
+          </Dialog>
+        )}
 
       {(transaction.type === "add-money" ||
         transaction.type === "reduce-money") &&

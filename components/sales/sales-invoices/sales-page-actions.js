@@ -12,20 +12,25 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function SalesInvoicesPageAction() {
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+  const isPermissionEditTransactionSettings = useStaffPermissionCheck(
+    "edit_transaction_settings"
+  );
   return (
     <>
       <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton
-              href="/settings/feature-settings/transactions"
-              intent="neutralOutline"
-            >
-              <SettingsIcon />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent title="Transaction Settings" />
-        </Tooltip>
+        {isPermissionEditTransactionSettings && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                href="/settings/feature-settings/transactions"
+                intent="neutralOutline"
+              >
+                <SettingsIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title="Transaction Settings" />
+          </Tooltip>
+        )}
         {isPermissionCreateSale && (
           <ButtonLink
             href="/sales-invoices/create"

@@ -55,7 +55,6 @@ export const ManageInventorySections = () => {
       updateInventorySettings: state.updateInventorySettings,
     }))
   );
-
   const isPermissionViewItemCategory =
     useStaffPermissionCheck("view_item_category");
 

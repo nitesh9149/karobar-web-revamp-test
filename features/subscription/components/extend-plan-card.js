@@ -31,36 +31,59 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import Image from "next/image";
-import { cn } from "@/utils";
+import {
+  cn,
+  generateSignature,
+  generateTransactionUUID,
+  getDaysBetweenDates,
+} from "@/utils";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
   useCreatePayment,
-  usePackages,
+  usePackageDetail,
   useVerifyCoupon,
 } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useUserStore } from "@/stores/user";
 
 function ExtendPlanCard() {
-  const { data: packages } = usePackages();
-  const proPlan = packages?.find((pkg) => pkg.title === "Pro Plan");
+  const user = useUserStore((state) => state.user);
+  const proPackageIdx = user?.package;
+  const { data: proPlan } = usePackageDetail(proPackageIdx);
+  const remainingDays = getDaysBetweenDates(
+    new Date(),
+    new Date(user?.subscriptionExpiry)
+  );
   return (
-    <Card className="p-6">
-      <CardBody className="gap-4 h-full">
-        <div className="flex gap-2.5">
-          <OrangeCrownIcon /> <HeadingSm>Karobar Plus</HeadingSm>
-        </div>
-        <Heading2Xl className="text-primary-hover">250</Heading2Xl>
-        <div className="flex justify-between items-start w-full">
-          <BodySm className="text-default">Days Remaining </BodySm>
+    <>
+      <Card className="p-6">
+        <CardBody className="gap-4 h-full">
+          <div className="flex gap-2.5">
+            <OrangeCrownIcon /> <HeadingSm>{proPlan?.title} Plan</HeadingSm>
+          </div>
+          <Heading2Xl
+            className={
+              remainingDays <= 15
+                ? "text-error"
+                : remainingDays <= 30
+                ? "text-warning-active"
+                : "text-primary-hover"
+            }
+          >
+            {remainingDays}
+          </Heading2Xl>
+          <div className="flex justify-between items-start w-full">
+            <BodySm className="text-default">Days Remaining</BodySm>
 
-          <SubscriptionDialog proPlan={proPlan}>
-            <Button size="2">Extend Plan</Button>
-          </SubscriptionDialog>
-        </div>
-      </CardBody>
-    </Card>
+            <SubscriptionDialog proPlan={proPlan}>
+              <Button size="2">Extend Plan</Button>
+            </SubscriptionDialog>
+          </div>
+        </CardBody>
+      </Card>
+    </>
   );
 }
 function OrangeCrownIcon() {
@@ -137,6 +160,7 @@ function SubscriptionDialogContent({
   const [showCouponCode, setShowCouponCode] = useState(false);
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [couponIdx, setCouponIdx] = useState("");
+  const [price, setPrice] = useState(proPlan?.price);
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -144,11 +168,14 @@ function SubscriptionDialogContent({
     onSuccess: (data) => {
       setApplyCouponCode(true);
       setCouponIdx(data.coupon);
+      setPrice(data?.payable_amount);
     },
-    onError: () => {
+    onError: ({ response }) => {
       form.setError("code", {
         type: "custom",
-        message: "The Coupon you entered is not valid.",
+        message:
+          response?.data?.detail?.code[0] ||
+          "The Coupon you entered is not valid.",
       });
     },
   });
@@ -178,7 +205,45 @@ function SubscriptionDialogContent({
 
   const usePaymentMutation = useCreatePayment({
     onSuccess: (data) => {
-      window.open(data.khalti_data?.payment_url, "_blank");
+      if (data.payment_method === "khalti") {
+        window.open(data.khalti_data?.payment_url, "_self");
+      }
+      if (data.payment_method === "esewa") {
+        const totalAmount = price;
+        const transactionUUID = generateTransactionUUID();
+        const productCode = "EPAYTEST";
+        const path = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
+        const params = {
+          amount: totalAmount,
+          failure_url:
+            "https://karobar-updated-revamp.vercel.app/payment-process/",
+          product_delivery_charge: "0",
+          product_service_charge: "0",
+          product_code: "EPAYTEST",
+          signature: generateSignature(
+            totalAmount,
+            transactionUUID,
+            productCode
+          ),
+          signed_field_names: "total_amount,transaction_uuid,product_code",
+          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/${data.idx}/`,
+          tax_amount: "0",
+          total_amount: totalAmount,
+          transaction_uuid: transactionUUID,
+        };
+        const form = document.createElement("form");
+        form.setAttribute("method", "POST");
+        form.setAttribute("action", path);
+        for (var key in params) {
+          var hiddenField = document.createElement("input");
+          hiddenField.setAttribute("type", "hidden");
+          hiddenField.setAttribute("name", key);
+          hiddenField.setAttribute("value", params[key]);
+          form.appendChild(hiddenField);
+        }
+        document.body.appendChild(form);
+        form.submit();
+      }
     },
     onError: (error) => {},
   });
@@ -186,7 +251,7 @@ function SubscriptionDialogContent({
   function onSubmit() {
     const { code, paymentMode, duration } = form.watch();
     const payload = {
-      amount: proPlan?.price,
+      amount: price,
       payment_method: paymentMode,
       payment_type: "extend",
       package: proPlan.idx,
@@ -222,16 +287,23 @@ function SubscriptionDialogContent({
             </svg>
             <div>
               <HeadingSm className="text-primary-on-bg-fill">
-                Karobar Pro
+                {proPlan?.title} Plan - 1 Year
               </HeadingSm>
               <BodySm className="text-primary-on-bg-fill">Mobile + Web</BodySm>
             </div>
           </div>
-          <HeadingLg className="text-primary-on-bg-fill">
-            {currencyFormatter(proPlan?.price)}
-          </HeadingLg>
+          <div className="text-right">
+            <HeadingLg className="text-primary-on-bg-fill">
+              {currencyFormatter(price)}
+            </HeadingLg>
+            {applyCouponCode && (
+              <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
+                {currencyFormatter(proPlan?.price)}
+              </HeadingSm>
+            )}
+          </div>
         </div>
-        {!fromIncreaseLimit && (
+        {/* {!fromIncreaseLimit && (
           <div className="border border-soft rounded-5 p-4 flex justify-between">
             <BodyMd>Extend for {durationLabel}</BodyMd>
             <CustomizeSubscriptionPlanDialog
@@ -245,7 +317,7 @@ function SubscriptionDialogContent({
               </Button>
             </CustomizeSubscriptionPlanDialog>
           </div>
-        )}
+        )} */}
 
         {!showCouponCode && (
           <Button
@@ -338,6 +410,7 @@ function SubscriptionDialogContent({
                 disabledAndLoading={false}
                 type="submit"
                 intent="primary"
+                autoFocus
               >
                 Buy Now
               </ButtonWithLoader>
@@ -473,18 +546,18 @@ const paymentTypes = [
     value: "khalti",
     image: <Image src="/img/khalti.png" width="24" height="24" alt="khalti" />,
   },
-  {
-    label: "Connect IPS",
-    value: "connect_ips",
-    image: (
-      <Image
-        src="/img/connect-ips.png"
-        width="24"
-        height="24"
-        alt="Connect IPS"
-      />
-    ),
-  },
+  // {
+  //   label: "Connect IPS",
+  //   value: "connect_ips",
+  //   image: (
+  //     <Image
+  //       src="/img/connect-ips.png"
+  //       width="24"
+  //       height="24"
+  //       alt="Connect IPS"
+  //     />
+  //   ),
+  // },
 ];
 const durationTypes = [
   {

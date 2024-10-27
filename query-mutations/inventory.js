@@ -59,7 +59,10 @@ export const inventoryKeys = {
 };
 
 // queries
-function useInfiniteInventoryList(params, options) {
+function useInfiniteInventoryList(
+  { isDefaultParams, ...params } = {},
+  options
+) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: inventoryKeys.infiniteList(params),
@@ -67,7 +70,15 @@ function useInfiniteInventoryList(params, options) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
-    queryFn: getInventoryItemList(params),
+    queryFn: async (args) => {
+      const list = getInventoryItemList(params)(args);
+      const hasDefaultParamsSpecified = isDefaultParams !== undefined;
+
+      if (hasDefaultParamsSpecified) {
+        return { showQuantity: isDefaultParams, ...list };
+      }
+      return list;
+    },
     ...options,
   });
 }
@@ -139,7 +150,10 @@ function useAllInventoryUnits() {
 }
 
 //inventory item transaction
-function useInfiniteInventoryTransactionList(params, options) {
+function useInfiniteInventoryTransactionList(
+  { isDefaultParams, ...params } = {},
+  options
+) {
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: inventoryKeys.infiniteTransactionList({
@@ -149,7 +163,16 @@ function useInfiniteInventoryTransactionList(params, options) {
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
-    queryFn: getInventoryTransactionList(params),
+
+    queryFn: async (args) => {
+      const list = await getInventoryTransactionList(params)(args);
+      const hasDefaultParamsSpecified = isDefaultParams !== undefined;
+      if (hasDefaultParamsSpecified) {
+        return { showQuantity: isDefaultParams, ...list };
+      }
+      return list;
+    },
+
     placeholderData: keepPreviousData,
     ...options,
   });
