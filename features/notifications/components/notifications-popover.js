@@ -77,9 +77,11 @@ const NotificationsPopover = () => {
   function hidePopover(event) {
     setIsHidePopover(event);
   }
+
   function closePopover() {
     setOpen(false);
   }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
@@ -561,7 +563,7 @@ function SupportMessageDialogContent({
   const { data: ticketDetail } = useTicketsDetail(ticketIdx, {
     enabled: ticketIdx ? true : false,
   });
-  
+
   let images = [];
   if (ticketDetail?.image_1) {
     images.push(ticketDetail.image_1);

@@ -94,7 +94,7 @@ const routePermissionMapping = {
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
-  const { isLoading } = useInvitationDetail();
+  const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
 
   const { user, isUserLoading } = useUserStore(
     useShallow((state) => ({
@@ -106,11 +106,12 @@ function ProtectedLayout({ children }) {
   const permissionKey = routePermissionMapping[router.pathname];
   const hasAccess = useStaffPermissionCheck(permissionKey);
 
-  const { prepareForBusinessSwitch, business, fetchAndPopulateBusinessStore } =
+  const { isBusinessInfoLoading, business, fetchAndPopulateBusinessStore } =
     useBusinessStore(
       useShallow((state) => ({
         business: state.business,
-        prepareForBusinessSwitch: state.prepareForBusinessSwitch,
+        // prepareForBusinessSwitch: state.prepareForBusinessSwitch,
+        isBusinessInfoLoading: state.isBusinessInfoLoading,
         fetchAndPopulateBusinessStore: state.fetchAndPopulateBusinessStore,
       }))
     );
@@ -125,13 +126,11 @@ function ProtectedLayout({ children }) {
 
   useEffect(() => {
     if (!hasAccess && !isUserLoading && permissionKey) {
-      // If the page being requested isnot accessible to the user
+      // If the page being requested is not accessible to the user
       // Redirect to the dashboard page
       router.replace("/");
     }
   }, [hasAccess, isUserLoading, permissionKey, router]);
-
-  console.log({ business });
 
   if (
     (!user && isUserLoading) ||
@@ -140,14 +139,18 @@ function ProtectedLayout({ children }) {
       !isAccountSetupPage &&
       !isStaffInvitationPage) ||
     (!hasAccess && !isUserLoading && permissionKey) ||
-    isLoading
+    isInvitationDetailLoading
   ) {
     return <RedirectLoader portal={false}>Getting things ready</RedirectLoader>;
   }
 
   return (
     <Fragment>
-      {prepareForBusinessSwitch && (
+      {/* If there is already a business selected then we can consider
+      business being switched. If we are going from not business to a business .
+      In that case we shouldn't show the following RedirectLoader
+       */}
+      {business && isBusinessInfoLoading && (
         <RedirectLoader>Switching Business...</RedirectLoader>
       )}
       {children}

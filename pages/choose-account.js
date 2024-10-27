@@ -23,6 +23,7 @@ import { useUserStore } from "@/stores/user";
 import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
 import { useQueryClient } from "@tanstack/react-query";
+import { RedirectLoader } from "@/components/redirect-loader";
 
 function ChooseAccountPage() {
   const router = useRouter();
@@ -35,6 +36,7 @@ function ChooseAccountPage() {
   return (
     <Fragment>
       <NextSeo title="Choose Account" />
+      {account && <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>}
       <div
         className={cn(
           "items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto"

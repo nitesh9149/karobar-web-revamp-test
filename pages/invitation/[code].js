@@ -29,6 +29,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
+import { RedirectLoader } from "@/components/redirect-loader";
 
 export default function JoinPage() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function JoinPage() {
   const { data, isError } = useInvitationDetail();
   const userBusinesses = useUserStore((state) => state.user.businesses);
 
-  const { mutate, isPending } = useHandleStaffInvitation(status, {
+  const { mutate, isPending, isSuccess } = useHandleStaffInvitation(status, {
     onSuccess: () => {
       if (status === "rejected") {
         router.push("/account-setup");
@@ -53,12 +54,17 @@ export default function JoinPage() {
   const showLoaderInAccept = status === "accepted" && isPending;
   const showLoaderInReject = status === "rejected" && isPending;
   const hasBusiness = userBusinesses.length > 0;
+
   return (
     <Fragment>
       <NextSeo title="Join Business" />
 
+      {isSuccess && (
+        <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>
+      )}
+
       <div className="bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto">
-        {isError && (
+        {isError ? (
           <Empty>
             <EmptyHeader>
               <EmptyTitle>Invalid or Expired Invitation Code</EmptyTitle>
@@ -78,9 +84,7 @@ export default function JoinPage() {
               </ButtonLink>
             </EmptyFooter>
           </Empty>
-        )}
-
-        {data && (
+        ) : (
           <div className="w-full md:max-w-[550px] md:p-12 bg-background rounded-5 md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:shadow-3 ">
             <div className="mb-16">
               <LightAndClassicModeImage>

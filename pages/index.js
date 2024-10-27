@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { Page, PageActions } from "@/components/ui/page";
 import { useUserStore } from "@/stores/user";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
@@ -60,20 +59,6 @@ function DashboardPage() {
             <UpcomingReminders />
           </div>
         </div>
-        {isPermissionViewHomepageStats && <DashboardQuickStats />}
-        <Fragment>
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
-            <div className="space-y-6">
-              <CashFlowSection />
-              {isPermissionViewTransactionReports && <RecentTransactions />}
-            </div>
-            <div className="space-y-6">
-              {isPermissionViewHomepageStats && <TotalBalanceSection />}
-              {!isPersonalFinance && <PersonalCallOutCardSlider />}
-              <UpcomingReminders />
-            </div>
-          </div>
-        </Fragment>
       </AmountVisibilityProvider>
     </Page>
   );

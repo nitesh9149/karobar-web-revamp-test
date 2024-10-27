@@ -7,7 +7,8 @@ import { create } from "zustand";
 const useBusinessStore = create((set) => ({
   role: null,
   business: null,
-  prepareForBusinessSwitch: false,
+  isBusinessInfoLoading: false,
+  // prepareForBusinessSwitch: false,
   permissions: null,
   settings: null,
 
@@ -23,11 +24,13 @@ const useBusinessStore = create((set) => ({
   async fetchAndPopulateBusinessStore() {
     const businessIdx = Cookies.get(BUSINESS_IDX);
     if (businessIdx) {
+      set({ isBusinessInfoLoading: true });
       const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
       const formattedData = snakeToCamelCase(data);
       Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
 
       set({
+        isBusinessInfoLoading: false,
         permissions: formattedData.permissions,
         role: formattedData.role,
         business: {
@@ -40,12 +43,14 @@ const useBusinessStore = create((set) => ({
   },
 
   async switchBusiness(businessIdx, cb) {
-    set({ prepareForBusinessSwitch: true });
+    set({ isBusinessInfoLoading: true });
+    // set({ prepareForBusinessSwitch: true });
     const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
     const formattedData = snakeToCamelCase(data);
 
     set({
-      prepareForBusinessSwitch: false,
+      // prepareForBusinessSwitch: false,
+      isBusinessInfoLoading: false,
       permissions: formattedData.permissions,
       role: formattedData.role,
       business: {
