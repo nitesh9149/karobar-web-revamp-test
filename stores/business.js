@@ -8,7 +8,6 @@ const useBusinessStore = create((set) => ({
   role: null,
   business: null,
   isBusinessInfoLoading: false,
-  // prepareForBusinessSwitch: false,
   permissions: null,
   settings: null,
 
@@ -44,12 +43,10 @@ const useBusinessStore = create((set) => ({
 
   async switchBusiness(businessIdx, cb) {
     set({ isBusinessInfoLoading: true });
-    // set({ prepareForBusinessSwitch: true });
     const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
     const formattedData = snakeToCamelCase(data);
 
     set({
-      // prepareForBusinessSwitch: false,
       isBusinessInfoLoading: false,
       permissions: formattedData.permissions,
       role: formattedData.role,
