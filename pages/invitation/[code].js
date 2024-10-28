@@ -65,14 +65,19 @@ export default function JoinPage() {
 
       <div className="bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto">
         {isError ? (
-          <Empty>
+          <Empty className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-[400px]">
+            <figure className="relative mx-auto aspect-square w-[300px]">
+              <Image
+                fill
+                alt="Broken Transaction Link"
+                src="/img/broken-link.png"
+                className="h-full w-full object-contain"
+              />
+            </figure>
             <EmptyHeader>
-              <EmptyTitle>Invalid or Expired Invitation Code</EmptyTitle>
+              <EmptyTitle>Invalid Transaction Link</EmptyTitle>
               <EmptyDescription>
-                Lorem ipsum dolor sit amet, consectetur adipisicing elit.
-                Debitis, quas voluptatibus! Aperiam impedit ea voluptatibus enim
-                excepturi tempora accusantium qui dolores corporis, deleniti
-                ipsum, quam unde at, voluptatem reiciendis quasi.
+                The link you received might be changed or not working.
               </EmptyDescription>
             </EmptyHeader>
 
