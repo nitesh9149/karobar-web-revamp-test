@@ -326,7 +326,6 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
             const date = endDate ? range.to : range.from;
             // if there is not any date selected as a range
             // then just default to empty string
-            console.log("same date", date ? dateFormatter(date) : "");
             onChange(date ? dateFormatter(date) : "");
           }
         }}

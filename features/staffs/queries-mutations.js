@@ -1,9 +1,12 @@
+import { useRouter } from "next/router";
 import {
   createStaff,
   deleteStaff,
+  getInvitationDetail,
   getPermissions,
   getStaffDetail,
   getStaffs,
+  handleStaffInvitation,
   updateStaff,
 } from "./services";
 import {
@@ -13,6 +16,9 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { useBusinessStore } from "@/stores/business";
+import { useUserStore } from "@/stores/user";
 
 function useInfiniteStaffs() {
   return useInfiniteQuery({
@@ -70,10 +76,75 @@ function useDeleteStaff({ onSuccess }) {
   });
 }
 
+// This is not tied to a particular business So
+// It will not have business as key in queryKey
+function useInvitationDetail() {
+  const router = useRouter();
+  const code = router.query.invitationCode || router.query.code;
+
+  return useQuery({
+    queryKey: ["invitation", "detail", code],
+    queryFn: () => getInvitationDetail(code),
+    enabled: Boolean(code),
+    staleTime: Infinity,
+  });
+}
+
+function useHandleStaffInvitation(
+  status,
+  { onSuccess, onError, ...options } = {}
+) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  const invitationCode = router.query.code || router.query.invitationCode;
+  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+
+  return useMutation({
+    mutationFn: (data) =>
+      handleStaffInvitation({ invitation_code: invitationCode }, data),
+    onSuccess: (data) => {
+      if (status === "accepted") {
+        const userDetails = data.user_details;
+        const businesses = userDetails.businesses;
+
+        // The first business will always be newly created one
+        const newlyCreatedBusiness = businesses[0];
+        updateUserInfo(userDetails);
+
+        switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
+          router.replace("/");
+          queryClient.removeQueries({ queryKey: ["business"] });
+        });
+      }
+      onSuccess?.(data);
+    },
+
+    onError: (error) => {
+      const errorObj = error.response?.data;
+
+      toast({
+        intent: "destructiveOutline",
+        title:
+          errorObj?.detail?.user?.[0] ??
+          errorObj?.detail ??
+          "Something went wrong!!",
+      });
+
+      onError(error);
+    },
+    ...options,
+  });
+}
+
 export {
+  useInvitationDetail,
   useCreateOrUpdateStaff,
   useInfiniteStaffs,
   usePermissions,
   useDeleteStaff,
   useStaffDetail,
+  useHandleStaffInvitation,
 };

@@ -1,7 +1,6 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect } from "react";
 import { OnboardingFlow } from "@/features/authentication/components/onboarding-flow";
 import { NextSeo } from "next-seo";
-import { RedirectLoader } from "@/components/redirect-loader";
 import Cookies from "js-cookie";
 import {
   AMOUNT_VISIBILITY_KEY,
@@ -19,7 +18,6 @@ import { useUserStore } from "@/stores/user";
 
 export default function LoginPage() {
   const queryClient = useQueryClient();
-  const [isMounted, setIsMounted] = useState(false);
   const reset = useUserStore((state) => state.reset);
 
   useEffect(() => {
@@ -39,12 +37,9 @@ export default function LoginPage() {
     localStorage.removeItem(APPLOCK_STATUS);
 
     queryClient.clear();
-    setIsMounted(true);
   }, [queryClient, reset]);
 
-  return !isMounted ? (
-    <RedirectLoader portal={false}>Getting things ready</RedirectLoader>
-  ) : (
+  return (
     <Fragment>
       <NextSeo title="Login" />
       <div className="2xl:grid place-items-center relative bg-background md:bg-secondary p-10 px-6 scrollbar-thin h-full overflow-y-auto">

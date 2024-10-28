@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import { Page, PageActions } from "@/components/ui/page";
 import { useUserStore } from "@/stores/user";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
@@ -21,14 +20,9 @@ import {
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
 import { EyeIcon } from "@/components/icons";
-import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
 import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-
-function DashboardGreeting() {
-  const userFullname = useUserStore((state) => state.user.fullName);
-  return <HeadingXl>Welcome {userFullname}</HeadingXl>;
-}
+import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
 
 function DashboardPage() {
   const isPersonalFinance = useBusinessStore(
@@ -38,10 +32,10 @@ function DashboardPage() {
   const isPermissionViewHomepageStats = useStaffPermissionCheck(
     "view_homepage_stats"
   );
-
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
     "view_transaction_reports"
   );
+
   return (
     <Page>
       <NextSeo title="Dashboard" />
@@ -54,22 +48,25 @@ function DashboardPage() {
           </PageActions>
         </div>
         {isPermissionViewHomepageStats && <DashboardQuickStats />}
-        <Fragment>
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
-            <div className="space-y-6">
-              {isPermissionViewHomepageStats && <CashFlowSection />}
-              {isPermissionViewTransactionReports && <RecentTransactions />}
-            </div>
-            <div className="space-y-6">
-              {isPermissionViewHomepageStats && <TotalBalanceSection />}
-              {!isPersonalFinance && <PersonalCallOutCardSlider />}
-              <UpcomingReminders />
-            </div>
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
+          <div className="space-y-6">
+            {isPermissionViewHomepageStats && <CashFlowSection />}
+            {isPermissionViewTransactionReports && <RecentTransactions />}
           </div>
-        </Fragment>
+          <div className="space-y-6">
+            {isPermissionViewHomepageStats && <TotalBalanceSection />}
+            {!isPersonalFinance && <PersonalCallOutCardSlider />}
+            <UpcomingReminders />
+          </div>
+        </div>
       </AmountVisibilityProvider>
     </Page>
   );
+}
+
+function DashboardGreeting() {
+  const userFullname = useUserStore((state) => state.user.fullName);
+  return <HeadingXl>Welcome {userFullname}</HeadingXl>;
 }
 
 function ToggleAmountVisibilityButton() {

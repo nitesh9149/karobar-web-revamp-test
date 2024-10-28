@@ -1,11 +1,11 @@
+import { useEffect } from "react";
+import { ThemeProvider } from "next-themes";
+import { useUserStore } from "@/stores/user";
 import { ToastProvider } from "@/components/ui/toast";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { ThemeProvider } from "next-themes";
-import { useUserStore } from "@/stores/user";
-import { useEffect } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const queryClient = new QueryClient({
   defaultOptions: {

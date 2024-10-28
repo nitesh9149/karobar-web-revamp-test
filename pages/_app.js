@@ -1,9 +1,9 @@
 import { Toaster } from "@/components/toaster";
 import { GlobalProviders } from "@/context/global";
-
 import { GeistSans } from "geist/font/sans";
 import { Fragment, useEffect } from "react";
 import { NextSeo } from "next-seo";
+
 import { i18n } from "@/config/i18n";
 
 import "../styles/globals.css";

@@ -8,35 +8,57 @@ function getStaffs() {
     return response.data;
   };
 }
+
 function getStaffDetail(idx) {
   return async () => {
     const response = await authAxios.get(`/staffs/${idx}`);
     return response.data;
   };
 }
+
 function getPermissions() {
   return async () => {
     const response = await authAxios.get("/permissions/");
     return response.data;
   };
 }
+
 async function createStaff(payload) {
   const response = await authAxios.post("/staffs/", payload);
   return response.data;
 }
+
 async function updateStaff({ idx, ...payload }) {
   const response = await authAxios.patch(`/staffs/${idx}/`, payload);
   return response.data;
 }
+
 async function deleteStaff(idx) {
   const response = await authAxios.delete(`/staffs/${idx}/`);
   return response.data;
 }
+
+async function getInvitationDetail(invitationCode) {
+  const response = await authAxios.get("/staffs/invitation-detail/", {
+    params: { invitation_code: invitationCode },
+  });
+  return response.data;
+}
+
+async function handleStaffInvitation(params, payload) {
+  const response = await authAxios.post("/staffs/handle-invitation/", payload, {
+    params,
+  });
+  return response?.data;
+}
+
 export {
   createStaff,
   updateStaff,
   getStaffs,
+  getInvitationDetail,
   getStaffDetail,
   getPermissions,
   deleteStaff,
+  handleStaffInvitation,
 };

@@ -14,13 +14,26 @@ import paymentFailedLottie from "@/public/lottie-files/payment-failed.json";
 import Lottie from "lottie-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 const PaymentProcessPage = () => {
   const router = useRouter();
   const purchaseOrderId = router.query.purchase_order_id;
   const pidx = router.query.pidx;
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
   const useVerifyKhaltiMutation = useVerifyKhalti({
-    onSuccess: (data) => {
+    onSuccess: (khaltiData) => {
+      const data = {
+        ...user,
+        subscription_expiry: khaltiData?.subscription_expiry,
+      };
+      updateUserInfo(data);
       setTimeout(() => {
         router.push("/");
       }, 3000);

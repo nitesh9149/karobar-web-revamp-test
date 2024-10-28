@@ -17,6 +17,8 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { useBusinessStore } from "@/stores/business";
 import { getUser } from "@/features/user/services";
 import { getOS } from "@/hooks/use-os";
+import { useInvitationDetail } from "@/features/staffs/queries-mutations";
+import { AcceptRejectStaffInvitationDialog } from "@/features/staffs/components/accept-reject-staff-invitation-dialog";
 
 function DashboardLayout({ children, className }) {
   return <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>;
@@ -25,6 +27,7 @@ function DashboardLayout({ children, className }) {
 function HeaderAndSidebar({ children, className }) {
   const router = useRouter();
   const containerRef = useRef();
+  const { data } = useInvitationDetail();
   const business = useBusinessStore((state) => state.business);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -53,46 +56,51 @@ function HeaderAndSidebar({ children, className }) {
   // The same container is being used for multiple pages, So the scroll position is restored across routes
   // In order to fix that we are explicitly scrolling it to the top whenever the path get's changed
   useLayoutEffect(() => {
-    containerRef.current.scrollTo({
-      top: 0,
-      left: 0,
-    });
+    containerRef.current.scrollTo({ top: 0, left: 0 });
   }, [router.pathname]);
 
   useEffect(() => {
-    getUser({
-      device_type: "Web",
-      device_os: getOS(),
-    });
+    getUser({ device_type: "Web", device_os: getOS() });
   }, []);
 
   return (
-    <div className="flex h-full">
-      <Sidebar
-        isOpen={isSidebarOpen}
-        closeSidebar={closeSidebar}
-        handleToggleSidebar={handleToggleSidebar}
-      />
-      <div className="min-h-0 min-w-0 flex flex-col h-full flex-grow">
-        <Header
+    <Fragment>
+      {data && (
+        <AcceptRejectStaffInvitationDialog
+          role={data.role}
+          logo={data.logo}
+          businessName={data.business_name}
+          sentBy={data.sent_by}
+        />
+      )}
+
+      <div className="flex h-full">
+        <Sidebar
           isOpen={isSidebarOpen}
+          closeSidebar={closeSidebar}
           handleToggleSidebar={handleToggleSidebar}
         />
+        <div className="min-h-0 min-w-0 flex flex-col h-full flex-grow">
+          <Header
+            isOpen={isSidebarOpen}
+            handleToggleSidebar={handleToggleSidebar}
+          />
 
-        <main
-          ref={containerRef}
-          className={cn(
-            "min-w-0 min-h-0 scrollbar-thin flex-grow  overflow-y-auto",
-            className
-          )}
-        >
-          <ErrorBoundary>
-            {/* Just render everything from scratch. If business Id get's changed */}
-            <Fragment key={business.idx}>{children}</Fragment>
-          </ErrorBoundary>
-        </main>
+          <main
+            ref={containerRef}
+            className={cn(
+              "min-w-0 min-h-0 scrollbar-thin flex-grow  overflow-y-auto",
+              className
+            )}
+          >
+            <ErrorBoundary>
+              {/* Just render everything from scratch. If business Id get's changed */}
+              <Fragment key={business.idx}>{children}</Fragment>
+            </ErrorBoundary>
+          </main>
+        </div>
       </div>
-    </div>
+    </Fragment>
   );
 }
 

@@ -1,10 +1,9 @@
+import * as jose from "jose";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
-import * as jose from "jose";
 
 export async function middleware(req) {
-  console.log(req.nextUrl.pathname);
   const cookieStore = cookies();
 
   // Accessing all the relevant values
@@ -31,13 +30,21 @@ export async function middleware(req) {
 
   const isAuthPage = req.nextUrl.pathname.startsWith("/login");
   const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
+  const isStaffInvitationPage = req.nextUrl.pathname.startsWith("/invitation");
+  const invitationCode = req.nextUrl.pathname.split("/").at(-1);
 
   if (isSettingUpAccount) {
-    if (!isAccountSetupPage) {
+    if (isStaffInvitationPage && invitationCode) {
+      return null;
+    } else if (!isAccountSetupPage) {
       return NextResponse.redirect(new URL("/account-setup", req.url));
     } else {
       return null;
     }
+  }
+
+  if (isAuthenticated && isAccountSetupPage) {
+    return NextResponse.redirect(new URL("/", req.url));
   }
 
   if (isAuthenticated && isAuthPage) {
@@ -46,8 +53,11 @@ export async function middleware(req) {
 
   if (!isAuthenticated) {
     if (!isAuthPage) {
-      return NextResponse.redirect(new URL("/login", req.url));
+      return NextResponse.redirect(
+        new URL(`/login${req.nextUrl.search}`, req.url)
+      );
     }
+
     return null;
   }
 
@@ -58,11 +68,16 @@ export async function middleware(req) {
     (business) => business.business.idx === businessIdx
   );
 
-  if (!business && !isChooseAccountPage) {
-    return NextResponse.redirect(new URL("/choose-account", req.url));
+  if (!business) {
+    if (invitationCode && isStaffInvitationPage) {
+      return null;
+    }
+    if (!isChooseAccountPage) {
+      return NextResponse.redirect(new URL("/choose-account", req.url));
+    }
   }
 
-  if (business && isChooseAccountPage) {
+  if (business && (isChooseAccountPage || isStaffInvitationPage)) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
@@ -94,24 +109,6 @@ export async function middleware(req) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  // const businessProfileType = business?.business?.profile_type;
-
-  // if (businessProfileType === PROFILE_TYPES.PERSONAL) {
-  //   const restrictedRoutes = [
-  //     "/inventory/",
-  //     "/sales/",
-  //     "/purchase/",
-  //     "/manage-staffs",
-  //     "/import-data/",
-  //     "/refer-and-earn",
-  //     "/recycle-bin",
-  //     "/settings/business-profile",
-  //   ];
-  //   const isRestricted = restrictedRoutes.some((route) =>
-  //     req.nextUrl.pathname.startsWith(route)
-  //   );
-  //   if (isRestricted) return NextResponse.redirect(new URL("/", req.url));
-  // }
   return null;
 }
 

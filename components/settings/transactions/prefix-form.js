@@ -75,7 +75,6 @@ const PrefixForm = ({ type, onClose, ...props }) => {
 
   const onSubmit = (values) => {
     const payload = { ...values, transaction_type: type };
-    console.log(payload);
     createOrUpdatePrefixMutation.mutate(payload);
   };
 

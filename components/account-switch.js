@@ -45,6 +45,7 @@ function AccountSwitch() {
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
   const businesses = useUserStore((state) => state.user.businesses);
+
   const [business, switchBusiness] = useBusinessStore(
     useShallow((state) => [state.business, state.switchBusiness])
   );

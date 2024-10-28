@@ -30,8 +30,11 @@ function LoginViaGoogle() {
         },
         {
           onSuccess() {
-            updateUserInfo(data);
-            if (data.businesses.length) {
+            const invitationCode = router.query.invitationCode;
+
+            if (invitationCode) {
+              router.replace(`/invitation/${invitationCode}`);
+            } else if (data.businesses.length) {
               if (data.businesses.length === 1) {
                 Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
                   expires: 30,
@@ -43,6 +46,7 @@ function LoginViaGoogle() {
             } else {
               router.replace("/account-setup");
             }
+            updateUserInfo(data);
           },
         }
       );
@@ -142,7 +146,6 @@ function LoginViaApple() {
         clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
         redirectURI={`${window.origin}/`}
         callback={(data) => {
-          console.log({ data });
           const accessToken = data?.authorization?.id_token;
           loginViaApple({
             access_token: accessToken,

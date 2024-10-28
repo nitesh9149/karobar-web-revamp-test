@@ -1,4 +1,3 @@
-"use client";
 import React, { useState } from "react";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { EditIcon, PlusIcon } from "@/components/icons";
@@ -12,6 +11,7 @@ import { AddStaffDialogContent, AddStaffForm } from "./add-staff-form";
 import { Button } from "@/components/ui/button";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 export const ManageStaffsDialogs = ({
   staffDetails = null,
   rolePermissions,
@@ -21,11 +21,12 @@ export const ManageStaffsDialogs = ({
   const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
     useState(false);
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
-  const [invitationContent, setInvitationContent] = useState("");
-
-  const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
+  const [invitationContent, setInvitationContent] = useState(null);
 
   const isPermissionEditStaff = useStaffPermissionCheck("edit_staff");
+  const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
+
+  console.log({ invitationContent });
 
   return (
     <>
@@ -61,10 +62,11 @@ export const ManageStaffsDialogs = ({
             rolePermissions={rolePermissions}
             isEditMode={isEditMode}
             onSuccessfullCreate={(invitationContent) => {
+              console.log({ invitationContent });
               setShowAddStaffDialog(false);
               if (invitationContent) {
-                setInvitationContent(invitationContent);
                 setShowInviteLinkDialog(true);
+                setInvitationContent(invitationContent);
               }
             }}
             showViewPermissionsDialog={showViewPermissionsDialog}
@@ -72,17 +74,20 @@ export const ManageStaffsDialogs = ({
           />
         </AddStaffDialogContent>
       </Dialog>
-      <Dialog
-        open={showInviteLinkDialog}
-        onOpenChange={setShowInviteLinkDialog}
-      >
-        <InviteLinkDialogContent>
-          <InviteLink
-            name={invitationContent.name}
-            link={`https://karobar.link/${invitationContent.invitationCode}`}
-          />
-        </InviteLinkDialogContent>
-      </Dialog>
+
+      {invitationContent && (
+        <Dialog
+          open={showInviteLinkDialog}
+          onOpenChange={setShowInviteLinkDialog}
+        >
+          <InviteLinkDialogContent>
+            <InviteLink
+              name={invitationContent.name}
+              invitationCode={invitationContent.invitationCode}
+            />
+          </InviteLinkDialogContent>
+        </Dialog>
+      )}
     </>
   );
 };

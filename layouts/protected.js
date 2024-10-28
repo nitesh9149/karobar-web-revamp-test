@@ -5,6 +5,7 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useInvitationDetail } from "@/features/staffs/queries-mutations";
 
 const routePermissionMapping = {
   "/sale-insights": "view_homepage_stats",
@@ -91,56 +92,148 @@ const routePermissionMapping = {
   "/reports/tax-purchase": "view_business_status_reports",
 };
 
+const personalFinanceRestrictedRoutes = [
+  "/inventory",
+  "/inventory/add",
+  "/inventory/item-detail/[id]",
+  "/inventory/[id]/edit",
+
+  "/sales-invoices",
+  "/sales-invoices/create",
+  "/sales-invoices/[id]",
+
+  "/payment-in",
+
+  "/quotations",
+  "/quotations/create",
+  "/quotations/[id]",
+
+  "/sales-return",
+  "/sales-return/create",
+  "/sales-return/[id]",
+
+  "/purchase",
+  "/purchase/create",
+  "/purchase/[id]",
+  "/payment-out",
+  "/purchase-return",
+  "/purchase-return/create",
+  "/purchase-return/[id]",
+
+  "/manage-staffs",
+
+  "/reports/sales",
+  "/reports/purchase",
+  "/reports/sales-return",
+  "/reports/purchase-return",
+  "/reports/profit-and-loss",
+  "/reports/item-detail",
+  "/reports/item-detail",
+  "/reports/item-rate-list",
+  "/reports/low-stock-summary",
+  "/reports/stock-quantity",
+  "/reports/discount",
+  "/reports/tax-sales",
+  "reports/tax-purchase",
+
+  "/import-data/parties",
+  "/import-data/items",
+
+  "/refer-and-earn",
+  "/recycle-bin",
+
+  "/settings/business-profile",
+  "/settings/feature-settings/inventory",
+  "/settings/feature-settings/invoice-print",
+];
+
 function ProtectedLayout({ children }) {
   const router = useRouter();
+  const asPathWithoutQuery = router.asPath?.split("?")[0];
+  const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
 
-  const { user, isUserLoading } = useUserStore(
+  const { isUserLoading } = useUserStore(
     useShallow((state) => ({
       user: state.user,
       isUserLoading: state.isUserLoading,
     }))
   );
 
-  const permissionKey = routePermissionMapping[router.pathname];
+  const extendedPathname = router.pathname ?? asPathWithoutQuery;
+  const permissionKey = routePermissionMapping[extendedPathname];
   const hasAccess = useStaffPermissionCheck(permissionKey);
 
-  const { prepareForBusinessSwitch, business, fetchAndPopulateBusinessStore } =
+  const isPersonalFinanceRestrictedRoute =
+    personalFinanceRestrictedRoutes.includes(extendedPathname);
+
+  const { business, isBusinessInfoLoading, fetchAndPopulateBusinessStore } =
     useBusinessStore(
       useShallow((state) => ({
         business: state.business,
-        prepareForBusinessSwitch: state.prepareForBusinessSwitch,
+        permissions: state.permissions,
+        isBusinessInfoLoading: state.isBusinessInfoLoading,
         fetchAndPopulateBusinessStore: state.fetchAndPopulateBusinessStore,
       }))
     );
 
-  const isChooseAccountPage = router.pathname === "/choose-account";
-  const isAccountSetupPage = router.pathname === "/account-setup";
+  // Initially business will be null so we need to fallback to an empty object
+  const { isPersonalFinance } = business || {};
 
   useEffect(() => {
     fetchAndPopulateBusinessStore();
   }, [fetchAndPopulateBusinessStore]);
 
+  // handle page restrictions for business using permissions list
   useEffect(() => {
-    if (!hasAccess && !isUserLoading && permissionKey) {
-      // If the page being requested isnot accessible to the user
+    if (!hasAccess && business && permissionKey && !isPersonalFinance) {
+      // If the page being requested is not accessible to the user
       // Redirect to the dashboard page
       router.replace("/");
     }
-  }, [hasAccess, isUserLoading, permissionKey, router]);
+  }, [hasAccess, permissionKey, router, isPersonalFinance, business]);
+
+  // Code inside the useEffect will only be executed user is in personal finance
+  useEffect(() => {
+    if (isPersonalFinance && business) {
+      if (isPersonalFinanceRestrictedRoute) {
+        router.replace("/");
+      }
+    }
+  }, [isPersonalFinance, router, business, isPersonalFinanceRestrictedRoute]);
+
+  const isPageWithoutBusinessRequired = [
+    "/account-setup",
+    "/choose-account",
+    "/invitation/[code]",
+  ].includes(router.pathname);
+
+  /*
+     Depending on the business being selected. 
+     It determines if a route is restricted or not
+  */
+  const isRestrictedToViewPage = isPersonalFinance
+    ? business && isPersonalFinanceRestrictedRoute
+    : business && !hasAccess && permissionKey;
 
   if (
-    (!user && isUserLoading) ||
-    (!business && !isChooseAccountPage && !isAccountSetupPage) ||
-    (!hasAccess && !isUserLoading && permissionKey)
+    isUserLoading ||
+    isInvitationDetailLoading ||
+    (!isPageWithoutBusinessRequired && !business) ||
+    isRestrictedToViewPage
   ) {
-    return <RedirectLoader portal={false}>Getting things ready</RedirectLoader>;
+    return <RedirectLoader portal={false}>Getting things Ready</RedirectLoader>;
   }
 
   return (
     <Fragment>
-      {prepareForBusinessSwitch && (
+      {/* If there is already a business selected then we can consider
+      business being switched. If we are going from not business to a business .
+      In that case we shouldn't show the following RedirectLoader
+       */}
+      {business && isBusinessInfoLoading && (
         <RedirectLoader>Switching Business...</RedirectLoader>
       )}
+
       {children}
     </Fragment>
   );
