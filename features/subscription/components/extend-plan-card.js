@@ -436,7 +436,7 @@ function SubscriptionDialogContent({
                     <Button intent="outline">Cancel</Button>
                   </DialogClose>
                   <ButtonWithLoader
-                    disabledAndLoading={false}
+                    disabledAndLoading={usePaymentMutation?.isPending}
                     type="submit"
                     intent="primary"
                     autoFocus
