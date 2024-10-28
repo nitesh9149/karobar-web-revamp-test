@@ -1,9 +1,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
+  activateTrial,
   createPayment,
+  getOffers,
   getPackageDetail,
   getPackages,
   getPayments,
+  getTestimonials,
   verifyCoupon,
   verifyEsewa,
   verifyKhalti,
@@ -38,6 +41,20 @@ function usePayments() {
   return useQuery({
     queryKey: ["subscription", "payments", "list"],
     queryFn: getPayments(),
+  });
+}
+
+function useTestimonials() {
+  return useQuery({
+    queryKey: ["subscription", "testimonials", "list"],
+    queryFn: getTestimonials(),
+  });
+}
+
+function useOffers() {
+  return useQuery({
+    queryKey: ["subscription", "offers", "list"],
+    queryFn: getOffers(),
   });
 }
 
@@ -88,6 +105,18 @@ function useVerifyEsewa({ onSuccess, onError }) {
   });
 }
 
+function useActivateTrial({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: activateTrial,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 export {
   useVerifyCoupon,
   usePackages,
@@ -96,4 +125,7 @@ export {
   useVerifyKhalti,
   usePackageDetail,
   useVerifyEsewa,
+  useActivateTrial,
+  useTestimonials,
+  useOffers
 };

@@ -55,6 +55,7 @@ function useFaqsCategories(params = {}) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
+    enabled: params.country ? true : false,
   });
 }
 

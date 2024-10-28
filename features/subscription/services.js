@@ -31,6 +31,20 @@ function getPayments(params) {
   };
 }
 
+function getTestimonials() {
+  return async () => {
+    const response = await authAxios.get("/subscription/configs/testimonials/");
+    return response.data;
+  };
+}
+
+function getOffers() {
+  return async () => {
+    const response = await authAxios.get("/subscription/configs/offers/");
+    return response.data;
+  };
+}
+
 async function createPayment(payload) {
   const response = await authAxios.post("/subscription/payments/", payload);
   return response.data;
@@ -51,6 +65,14 @@ async function verifyEsewa(payload) {
   );
   return response.data;
 }
+
+async function activateTrial(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/activate-trial/`,
+    payload
+  );
+  return response.data;
+}
 export {
   verifyCoupon,
   getPackages,
@@ -59,4 +81,7 @@ export {
   createPayment,
   verifyKhalti,
   verifyEsewa,
+  activateTrial,
+  getTestimonials,
+  getOffers,
 };
