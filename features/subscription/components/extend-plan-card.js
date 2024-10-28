@@ -51,6 +51,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useUserStore } from "@/stores/user";
 import Lottie from "lottie-react";
 import { useRouter } from "next/router";
+import { useShallow } from "zustand/react/shallow";
 
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
@@ -174,6 +175,13 @@ function SubscriptionDialogContent({
 
   const router = useRouter();
 
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
+
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const verifyCouponMutaion = useVerifyCoupon({
@@ -181,6 +189,13 @@ function SubscriptionDialogContent({
       setApplyCouponCode(true);
       setCouponIdx(data.coupon);
       setPrice(data?.payable_amount);
+      if (Number(data?.payable_amount) === 0) {
+        const userData = {
+          ...user,
+          subscription_expiry: data?.subscription_expiry,
+        };
+        updateUserInfo(userData);
+      }
     },
     onError: ({ response }) => {
       form.setError("code", {
@@ -385,41 +400,43 @@ function SubscriptionDialogContent({
                 )}
               />
             )}
-            <FormField
-              name="paymentMode"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem className="gap-2">
-                  <FormLabel className="text-16 font-semibold">
-                    Select Payment Method
-                  </FormLabel>
-                  <FormControl>
-                    <ButtonRadioGroup
-                      value={field.value}
-                      aria-labelledby="paymentMode"
-                      onValueChange={field.onChange}
-                    >
-                      {paymentTypes.map(({ label, value, image }) => (
-                        <ButtonRadioItem
-                          intent="outline"
-                          className={cn(
-                            "hover:border-primary-solid",
-                            field.value === value &&
-                              "border-primary-solid bg-surface-primary"
-                          )}
-                          key={value}
-                          value={value}
-                        >
-                          {image}
-                          {label}
-                        </ButtonRadioItem>
-                      ))}
-                    </ButtonRadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {Number(price) > 0 && (
+              <FormField
+                name="paymentMode"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem className="gap-2">
+                    <FormLabel className="text-16 font-semibold">
+                      Select Payment Method
+                    </FormLabel>
+                    <FormControl>
+                      <ButtonRadioGroup
+                        value={field.value}
+                        aria-labelledby="paymentMode"
+                        onValueChange={field.onChange}
+                      >
+                        {paymentTypes.map(({ label, value, image }) => (
+                          <ButtonRadioItem
+                            intent="outline"
+                            className={cn(
+                              "hover:border-primary-solid",
+                              field.value === value &&
+                                "border-primary-solid bg-surface-primary"
+                            )}
+                            key={value}
+                            value={value}
+                          >
+                            {image}
+                            {label}
+                          </ButtonRadioItem>
+                        ))}
+                      </ButtonRadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <DialogFooterBordered>
               {Number(price) === 0 ? (
                 <Button
