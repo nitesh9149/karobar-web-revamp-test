@@ -84,6 +84,7 @@ const AddStaffForm = ({
   let selectedRole = roleTypes.find(
     (element) => element.value == form.watch().role
   );
+
   rolePermissions[selectedRole?.value] = isEditMode
     ? staffDetails?.staffPermissions
     : rolesP[selectedRole?.value];

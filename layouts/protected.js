@@ -1,5 +1,5 @@
-import { RedirectLoader } from "@/components/redirect-loader";
 import { Fragment, useEffect } from "react";
+import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
@@ -13,6 +13,7 @@ const routePermissionMapping = {
   "/expense-insights": "view_homepage_stats",
 
   "/manage-staffs": "view_staff",
+
   "/parties": ["view_supplier", "view_customer"],
   "/parties/[id]": ["view_supplier", "view_customer"],
 
@@ -66,6 +67,14 @@ const routePermissionMapping = {
 
   "/reports/party-statement": "view_party_reports",
   "/reports/all-party": "view_party_reports",
+
+  "/reports": [
+    "view_business_status_reports",
+    "view_income_expense_reports",
+    "view_item_reports",
+    "view_party_reports",
+    "view_transaction_reports",
+  ],
 
   "/reports/expense-transaction": "view_income_expense_reports",
   "/reports/income-transaction": "view_income_expense_reports",
@@ -151,20 +160,17 @@ function ProtectedLayout({ children }) {
   const router = useRouter();
   const asPathWithoutQuery = router.asPath?.split("?")[0];
   const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
+  const user = useUserStore((state) => state.user);
 
-  const { isUserLoading } = useUserStore(
-    useShallow((state) => ({
-      user: state.user,
-      isUserLoading: state.isUserLoading,
-    }))
-  );
+  const permissionKey =
+    routePermissionMapping[router.pathname] ||
+    routePermissionMapping[asPathWithoutQuery];
 
-  const extendedPathname = router.pathname ?? asPathWithoutQuery;
-  const permissionKey = routePermissionMapping[extendedPathname];
   const hasAccess = useStaffPermissionCheck(permissionKey);
 
   const isPersonalFinanceRestrictedRoute =
-    personalFinanceRestrictedRoutes.includes(extendedPathname);
+    personalFinanceRestrictedRoutes.includes(router.pathname) ||
+    personalFinanceRestrictedRoutes.includes(asPathWithoutQuery);
 
   const { business, isBusinessInfoLoading, fetchAndPopulateBusinessStore } =
     useBusinessStore(
@@ -211,12 +217,14 @@ function ProtectedLayout({ children }) {
      Depending on the business being selected. 
      It determines if a route is restricted or not
   */
-  const isRestrictedToViewPage = isPersonalFinance
-    ? business && isPersonalFinanceRestrictedRoute
-    : business && !hasAccess && permissionKey;
+  const isRestrictedToViewPage = Boolean(
+    isPersonalFinance
+      ? business && isPersonalFinanceRestrictedRoute
+      : business && !hasAccess && permissionKey
+  );
 
   if (
-    isUserLoading ||
+    !user ||
     isInvitationDetailLoading ||
     (!isPageWithoutBusinessRequired && !business) ||
     isRestrictedToViewPage

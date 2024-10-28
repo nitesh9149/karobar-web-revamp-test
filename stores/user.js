@@ -8,7 +8,6 @@ import { persist } from "zustand/middleware";
 
 const initialState = {
   user: null,
-  isUserLoading: true,
   preferences: {
     dateFormat: REGION.dateFormat,
     currency: REGION.defaultCurrency,
@@ -28,41 +27,36 @@ const useUserStore = create(
 
       async populateUser() {
         const token = Cookies.get(TOKEN_KEY);
-        try {
-          if (token) {
-            set({ isUserLoading: true });
-            const user = await getUser();
 
-            const isUserCountryNepal =
-              user?.country?.name === countries.nepal.name;
+        if (token) {
+          const user = await getUser();
 
-            set((state) => {
-              const hasPreferredCalendarType = Boolean(
-                state.preferences.calendarType
-              );
+          const isUserCountryNepal =
+            user?.country?.name === countries.nepal.name;
 
-              return {
-                user: {
-                  ...state.user,
-                  ...snakeToCamelCase(user),
-                },
+          set((state) => {
+            const hasPreferredCalendarType = Boolean(
+              state.preferences.calendarType
+            );
 
-                ...(hasPreferredCalendarType
-                  ? {}
-                  : {
-                      preferences: {
-                        ...state.preferences,
-                        calendarType: isUserCountryNepal
-                          ? calendarTypes.bs
-                          : REGION.calendarType,
-                      },
-                    }),
-                isUserLoading: false,
-              };
-            });
-          }
-        } catch (error) {
-          set({ isUserLoading: false });
+            return {
+              user: {
+                ...state.user,
+                ...snakeToCamelCase(user),
+              },
+
+              ...(hasPreferredCalendarType
+                ? {}
+                : {
+                    preferences: {
+                      ...state.preferences,
+                      calendarType: isUserCountryNepal
+                        ? calendarTypes.bs
+                        : REGION.calendarType,
+                    },
+                  }),
+            };
+          });
         }
       },
 
