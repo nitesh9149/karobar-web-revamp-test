@@ -17,14 +17,25 @@ import paymentFailedLottie from "@/public/lottie-files/payment-failed.json";
 import Lottie from "lottie-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
 
 const PaymentProcessPage = () => {
   const router = useRouter();
   const paymentId = router.query.id;
   const paymentData = router.query.data;
 
+  const { updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
+
   const useVerifyEsewaMutation = useVerifyEsewa({
-    onSuccess: (data) => {
+    onSuccess: (esewaData) => {
+      console.log("esewaData",esewaData)
+      const data = { subscription_expired: esewaData?.subscription_expiry };
+      updateUserInfo(data);
       setTimeout(() => {
         router.push("/");
       }, 3000);
