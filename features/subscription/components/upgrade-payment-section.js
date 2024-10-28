@@ -20,8 +20,8 @@ import {
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import { useState } from "react";
-import { useActivateTrial } from "../queries-mutations";
+import { Fragment, useEffect, useState } from "react";
+import { useActivateTrial, useOffers } from "../queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useToast } from "@/hooks/use-toast";
 
@@ -88,12 +88,8 @@ function UpgradePaymentSection() {
             </HeadingSm> */}
               </div>
             </div>
-            {/* <div className="flex justify-between bg-surface-error rounded-4 p-3">
-            <BodySm className="text-error">
-              Limited Time Offer 10% Discount 🔥
-            </BodySm>
-            <BodySm className="text-error font-medium">10h : 50m : 18s</BodySm>
-          </div> */}
+            <OffersCard />
+
             {/* <div className="bg-surface-info border-info rounded-4 p-3 space-y-1.5">
             <HeadingSm>Claim your Refer Discount 🎉</HeadingSm>
             <BodySm className="pb-1">
@@ -226,8 +222,8 @@ function ViewFeatureDialog({ children }) {
       >
         <ul>
           {featuresList.map((list, index) => (
-            <>
-              <li key={index} className="flex items-center py-4 gap-4">
+            <Fragment key={index}>
+              <li className="flex items-center py-4 gap-4">
                 <figure className="relative h-9 aspect-square">
                   <Image fill alt="feature" src={list.icon} />
                 </figure>
@@ -236,11 +232,8 @@ function ViewFeatureDialog({ children }) {
                   <BodySm>{list.description}</BodySm>
                 </div>
               </li>
-              <hr
-                key={index}
-                className="border-soft w-[89%] ml-auto last:hidden"
-              ></hr>
-            </>
+              <hr className="border-soft w-[89%] ml-auto last:hidden"></hr>
+            </Fragment>
           ))}
         </ul>
       </DialogContentBasic>
@@ -376,6 +369,48 @@ function ActivatingTrialDialog({
         </div>
       </DialogContentBasic>
     </Dialog>
+  );
+}
+
+function OffersCard() {
+  const [timeLeft, setTimeLeft] = useState("");
+  const { data, isLoading } = useOffers();
+  const targetDate = data?.expiry;
+
+  useEffect(() => {
+    // Function to calculate remaining time
+    const calculateTimeLeft = () => {
+      const now = new Date();
+      const difference = new Date(targetDate) - now;
+
+      if (difference > 0) {
+        const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((difference / (1000 * 60)) % 60);
+        const seconds = Math.floor((difference / 1000) % 60);
+
+        setTimeLeft(
+          `${String(hours).padStart(2, "0")}h : ${String(minutes).padStart(
+            2,
+            "0"
+          )}m : ${String(seconds).padStart(2, "0")}s`
+        );
+      } else {
+        setTimeLeft("00h : 00m : 00s");
+      }
+    };
+    // Update every second
+    const timer = setInterval(calculateTimeLeft, 1000);
+
+    // Cleanup the interval on component unmount
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  if (isLoading) return null;
+  return (
+    <div className="flex justify-between bg-surface-error rounded-4 p-3">
+      <BodySm className="text-error">{data?.title}</BodySm>
+      <BodySm className="text-error font-medium">{timeLeft}</BodySm>
+    </div>
   );
 }
 

@@ -173,7 +173,6 @@ function snakeToCamelCase(obj) {
 
 // calculation for due date distance and overdue
 function getDueDuration(date, dueDate) {
-  console.log(date, dueDate);
   let dueDistance = dueDate
     ? formatDistance(new Date(date), new Date(dueDate))
     : "";

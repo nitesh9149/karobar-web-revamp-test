@@ -26,8 +26,6 @@ export const ManageStaffsDialogs = ({
   const isPermissionEditStaff = useStaffPermissionCheck("edit_staff");
   const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
 
-  console.log({ invitationContent });
-
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
@@ -62,7 +60,6 @@ export const ManageStaffsDialogs = ({
             rolePermissions={rolePermissions}
             isEditMode={isEditMode}
             onSuccessfullCreate={(invitationContent) => {
-              console.log({ invitationContent });
               setShowAddStaffDialog(false);
               if (invitationContent) {
                 setShowInviteLinkDialog(true);

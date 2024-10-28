@@ -2,8 +2,10 @@ import { cn } from "@/utils";
 import { UpgradePaymentSection } from "./upgrade-payment-section";
 import { FaqsSection } from "./Faqs-section";
 import { TestimonialSlider } from "./testimonial-slider";
+import { useTestimonials } from "../queries-mutations";
 
 function UpgradePlanSection() {
+  const { data: testimonials, isLoading } = useTestimonials();
   return (
     <div className="w-full max-w-7xl mx-auto space-y-8">
       <section
@@ -13,8 +15,7 @@ function UpgradePlanSection() {
       >
         <UpgradePaymentSection />
         <div className="md:block hidden bg-tertiary rounded-5 p-12">
-          {/* slider */}
-          <TestimonialSlider />
+          {!isLoading && <TestimonialSlider testimonials={testimonials} />}
         </div>
       </section>
       <FaqsSection />

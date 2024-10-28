@@ -31,6 +31,20 @@ function getPayments(params) {
   };
 }
 
+function getTestimonials() {
+  return async () => {
+    const response = await authAxios.get("/subscription/configs/testimonials/");
+    return response.data;
+  };
+}
+
+function getOffers() {
+  return async () => {
+    const response = await authAxios.get("/subscription/configs/offers/");
+    return response.data;
+  };
+}
+
 async function createPayment(payload) {
   const response = await authAxios.post("/subscription/payments/", payload);
   return response.data;
@@ -68,4 +82,6 @@ export {
   verifyKhalti,
   verifyEsewa,
   activateTrial,
+  getTestimonials,
+  getOffers,
 };

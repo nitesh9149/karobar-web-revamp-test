@@ -12,24 +12,11 @@ import Avatar from "@/components/avatar";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 
-const testimonials = [
-  {
-    name: "Ram Karki",
-    business: "Hamro Pasal",
-    description:
-      "The creative agency has helped me to develop a consistent brand identity that has helped my business to stand out in a crowded market. They have also designed and developed a website for my business that is both user-friendly and visually appealing.",
-  },
-  {
-    name: "Hari Prasad",
-    business: "Sajilo Bazzar",
-    description:
-      " They have also designed and developed a website for my business that is both user-friendly and visually appealing.",
-  },
-];
-
-function TestimonialSlider() {
+function TestimonialSlider({ testimonials }) {
   const [index, setIndex] = useState(0);
   const sliderData = testimonials[index];
+
+  const stars = Array(sliderData?.stars).fill(<StarIcon />);
 
   useEffect(() => {
     let id = setTimeout(() => {
@@ -45,8 +32,8 @@ function TestimonialSlider() {
           <Image
             unoptimized
             fill
-            alt={`Login Slider ${index + 1}`}
-            src={`/img/login-slider-${index + 1}.png`}
+            alt={`Testimonial Slider ${index + 1}`}
+            src={sliderData?.photo}
             className="w-full h-full object-contain"
           />
         </figure>
@@ -55,15 +42,11 @@ function TestimonialSlider() {
       <Card>
         <CardBody className="gap-5 relative">
           <div className="flex gap-2">
-            <StarIcon />
-            <StarIcon />
-            <StarIcon />
-            <StarIcon />
-            <StarIcon />
+            {stars.map((star, index) => (
+              <span key={index}>{star}</span>
+            ))}
           </div>
-          <BodyMd className="text-default-secondary">
-            {sliderData.description}
-          </BodyMd>
+          <BodyMd className="text-default-secondary">{sliderData.text}</BodyMd>
           <div className="flex gap-3 items-center">
             <Avatar
               className="rounded-full h-[50px]"
