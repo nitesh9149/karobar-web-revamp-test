@@ -25,16 +25,19 @@ const PaymentProcessPage = () => {
   const paymentId = router.query.id;
   const paymentData = router.query.data;
 
-  const { updateUserInfo } = useUserStore(
+  const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
+      user: state.user,
       updateUserInfo: state.updateUserInfo,
     }))
   );
 
   const useVerifyEsewaMutation = useVerifyEsewa({
     onSuccess: (esewaData) => {
-      console.log("esewaData",esewaData)
-      const data = { subscription_expired: esewaData?.subscription_expiry };
+      const data = {
+        ...user,
+        subscription_expiry: esewaData?.subscription_expiry,
+      };
       updateUserInfo(data);
       setTimeout(() => {
         router.push("/");

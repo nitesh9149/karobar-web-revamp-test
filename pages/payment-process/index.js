@@ -21,15 +21,18 @@ const PaymentProcessPage = () => {
   const router = useRouter();
   const purchaseOrderId = router.query.purchase_order_id;
   const pidx = router.query.pidx;
-  const { updateUserInfo } = useUserStore(
+  const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
+      user: state.user,
       updateUserInfo: state.updateUserInfo,
     }))
   );
   const useVerifyKhaltiMutation = useVerifyKhalti({
     onSuccess: (khaltiData) => {
-      console.log("khaltiData", khaltiData);
-      const data = { subscription_expired: khaltiData?.subscription_expiry };
+      const data = {
+        ...user,
+        subscription_expiry: khaltiData?.subscription_expiry,
+      };
       updateUserInfo(data);
       setTimeout(() => {
         router.push("/");
