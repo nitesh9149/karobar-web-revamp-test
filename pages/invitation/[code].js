@@ -40,7 +40,14 @@ export default function JoinPage() {
   const { mutate, isPending, isSuccess } = useHandleStaffInvitation(status, {
     onSuccess: () => {
       if (status === "rejected") {
-        router.push("/account-setup");
+        let href;
+
+        if (hasBusiness) {
+          href = "/choose-account";
+        } else {
+          href = "/account-setup";
+        }
+        router.push(href);
       }
     },
   });
