@@ -21,13 +21,26 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
-import { useActivateTrial, useOffers } from "../queries-mutations";
+import { useActivateTrial, useOffers, useProPlan } from "../queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useToast } from "@/hooks/use-toast";
+import { SubscriptionDialog } from "./extend-plan-card";
+import { useShallow } from "zustand/react/shallow";
 
-function UpgradePaymentSection() {
+function UpgradePaymentSection({ proPlan }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const router = useRouter();
+  const user = useUserStore((state) => state.user);
+
+  const isPlanExpired =
+    user?.subscription === "paid" && user?.subscriptionExpired;
+
+  const isTrialExpired =
+    user?.subscription !== "paid" && user?.trialUser && user?.trialExpired;
+
+  const splicedFeatures = proPlan?.pros.slice(0, 5);
+  const allFeatures = proPlan?.pros;
+
   return (
     <div className="md:px-[44px] md:py-[38px] flex justify-center">
       <div className="max-w-[472px] w-full">
@@ -41,9 +54,19 @@ function UpgradePaymentSection() {
             Back
           </Button>
           <div className="space-y-3">
-            <Heading2Xl>Upgrade to Pro Plan</Heading2Xl>
+            <Heading2Xl>
+              {isTrialExpired
+                ? "Trial Completed"
+                : isPlanExpired
+                ? "Subscription Expired"
+                : "Upgrade to Pro Plan"}
+            </Heading2Xl>
             <BodyLg className="text-default-secondary font-normal" as="p">
-              Web Version of Karobar is only available for Pro Users.
+              {isTrialExpired
+                ? "Hope you liked your trial, please upgrade to the pro version to keep using the web version."
+                : isPlanExpired
+                ? "Your subscription has been expired. To regain access to all features, you should renew your subscription."
+                : "Web Version of Karobar is only available for Pro Users."}
             </BodyLg>
           </div>
           <div className="space-y-4">
@@ -71,7 +94,7 @@ function UpgradePaymentSection() {
                 </svg>
                 <div>
                   <HeadingSm className="text-primary-on-bg-fill">
-                    Karobar Pro
+                    {proPlan?.title} Plan - 1 Year
                   </HeadingSm>
                   <BodySm className="text-primary-on-bg-fill">
                     Mobile + Web
@@ -80,7 +103,7 @@ function UpgradePaymentSection() {
               </div>
               <div className="text-right">
                 <HeadingLg className="text-primary-on-bg-fill">
-                  {currencyFormatter("1600")}
+                  {currencyFormatter(proPlan?.price)}
                 </HeadingLg>
 
                 {/* <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
@@ -105,28 +128,14 @@ function UpgradePaymentSection() {
           <div className="space-y-4">
             <HeadingSm>Included features</HeadingSm>
             <ul className="space-y-3">
-              <li className="flex gap-2">
-                <CheckCircle />
-                <BodyMd>Mobile and Web Both</BodyMd>
-              </li>
-              <li className="flex gap-2">
-                <CheckCircle />
-                <BodyMd>Create Unlimited Invoices</BodyMd>
-              </li>
-              <li className="flex gap-2">
-                <CheckCircle />
-                <BodyMd>Manage Inventory Easily</BodyMd>
-              </li>
-              <li className="flex gap-2">
-                <CheckCircle />
-                <BodyMd>Recycle Bin</BodyMd>
-              </li>
-              <li className="flex gap-2">
-                <CheckCircle />
-                <BodyMd>Hide Karobar Branding</BodyMd>
-              </li>
+              {splicedFeatures?.map((feature, index) => (
+                <li key={index} className="flex gap-2">
+                  <CheckCircle />
+                  <BodyMd>{feature?.title}</BodyMd>
+                </li>
+              ))}
             </ul>
-            <ViewFeatureDialog>
+            <ViewFeatureDialog features={allFeatures}>
               <Button intent="plain" iconEnd={ChevronDown} className="p-0">
                 View All Features
               </Button>
@@ -143,12 +152,20 @@ function UpgradePaymentSection() {
                 <BodySm>Trusted by 2 Lakh+ Businesses </BodySm>
               </div>
             </div>
-            <Button className="w-full h-12 rounded-5">Upgrade Now</Button>
-            <FreeTrialDialog>
-              <Button intent="outline" className="w-full h-12 rounded-5">
-                Start 7 Days Trial
-              </Button>
-            </FreeTrialDialog>
+            <SubscriptionDialog
+              proPlan={proPlan}
+              type={isPlanExpired ? "renewal" : "purchase"}
+            >
+              <Button className="w-full h-12 rounded-5">Upgrade Now</Button>
+            </SubscriptionDialog>
+
+            {!isTrialExpired && !isPlanExpired && (
+              <FreeTrialDialog>
+                <Button intent="outline" className="w-full h-12 rounded-5">
+                  Start 7 Days Trial
+                </Button>
+              </FreeTrialDialog>
+            )}
           </div>
         </div>
       </div>
@@ -210,7 +227,7 @@ function EditorChoiceIcon() {
   );
 }
 
-function ViewFeatureDialog({ children }) {
+function ViewFeatureDialog({ features, children }) {
   const [openDialog, setOpenDialog] = useState(false);
 
   return (
@@ -221,15 +238,15 @@ function ViewFeatureDialog({ children }) {
         className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
       >
         <ul>
-          {featuresList.map((list, index) => (
+          {features?.map((feature, index) => (
             <Fragment key={index}>
               <li className="flex items-center py-4 gap-4">
                 <figure className="relative h-9 aspect-square">
-                  <Image fill alt="feature" src={list.icon} />
+                  <Image fill alt={feature?.title} src={feature?.icon} />
                 </figure>
                 <div className="space-y-1">
-                  <BodyMd className="font-medium">{list.title}</BodyMd>
-                  <BodySm>{list.description}</BodySm>
+                  <BodyMd className="font-medium">{feature?.title}</BodyMd>
+                  <BodySm>{feature?.short_description}</BodySm>
                 </div>
               </li>
               <hr className="border-soft w-[89%] ml-auto last:hidden"></hr>
@@ -244,12 +261,24 @@ function ViewFeatureDialog({ children }) {
 function FreeTrialDialog({ children }) {
   const [openDialog, setOpenDialog] = useState(false);
   const [openActivatingDialog, setOpenActivatingDialog] = useState(false);
-  const user = useUserStore((state) => state.user);
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
+  const router = useRouter()
   const { toast } = useToast();
-  const router = useRouter();
+
   const useActivateTrialMutation = useActivateTrial({
     onSuccess: (data) => {
       setOpenActivatingDialog(true);
+      const updatedUserData = {
+        ...user,
+        trial_user: data?.trial_user,
+        meta: { trial_expiry_date: data?.trial_expiry_date },
+      };
+      updateUserInfo(updatedUserData);
       setTimeout(() => {
         router.push("/");
       }, 3000);
@@ -414,46 +443,4 @@ function OffersCard() {
   );
 }
 
-const featuresList = [
-  {
-    title: "Free forever for Mobile",
-    description: "Available Platform: Android, iOS",
-    icon: "https://media.revamp-beta.karobarapp.com/pacakges/fi_5408505_EuRxKpa.png",
-  },
-  {
-    title: "Free forever for Mobile",
-    description: "Available Platform: Android, iOS",
-    icon: "https://media.revamp-beta.karobarapp.com/pacakges/fi_5408505_EuRxKpa.png",
-  },
-  {
-    title: "Free forever for Mobile",
-    description: "Available Platform: Android, iOS",
-    icon: "https://media.revamp-beta.karobarapp.com/pacakges/fi_5408505_EuRxKpa.png",
-  },
-  {
-    title: "Free forever for Mobile",
-    description: "Available Platform: Android, iOS",
-    icon: "https://media.revamp-beta.karobarapp.com/pacakges/fi_5408505_EuRxKpa.png",
-  },
-  {
-    title: "Free forever for Mobile",
-    description: "Available Platform: Android, iOS",
-    icon: "https://media.revamp-beta.karobarapp.com/pacakges/fi_5408505_EuRxKpa.png",
-  },
-  {
-    title: "Free forever for Mobile",
-    description: "Available Platform: Android, iOS",
-    icon: "https://media.revamp-beta.karobarapp.com/pacakges/fi_5408505_EuRxKpa.png",
-  },
-  {
-    title: "Free forever for Mobile",
-    description: "Available Platform: Android, iOS",
-    icon: "https://media.revamp-beta.karobarapp.com/pacakges/fi_5408505_EuRxKpa.png",
-  },
-  {
-    title: "Free forever for Mobile",
-    description: "Available Platform: Android, iOS",
-    icon: "https://media.revamp-beta.karobarapp.com/pacakges/fi_5408505_EuRxKpa.png",
-  },
-];
 export { UpgradePaymentSection };
