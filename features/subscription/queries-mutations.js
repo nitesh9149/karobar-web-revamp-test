@@ -6,6 +6,7 @@ import {
   getPackageDetail,
   getPackages,
   getPayments,
+  getProPlan,
   getTestimonials,
   verifyCoupon,
   verifyEsewa,
@@ -55,6 +56,18 @@ function useOffers() {
   return useQuery({
     queryKey: ["subscription", "offers", "list"],
     queryFn: getOffers(),
+  });
+}
+
+function useProPlan(params = {}) {
+  const [language] = useLanguage();
+  const user = useUserStore((state) => state.user);
+  params.country = user?.country.code;
+  params.language = language.languageCode;
+
+  return useQuery({
+    queryKey: ["subscription", "packages", "pro-plan", "list", params],
+    queryFn: getProPlan(params),
   });
 }
 
@@ -127,5 +140,6 @@ export {
   useVerifyEsewa,
   useActivateTrial,
   useTestimonials,
-  useOffers
+  useOffers,
+  useProPlan
 };

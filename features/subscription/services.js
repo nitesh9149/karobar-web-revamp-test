@@ -45,6 +45,15 @@ function getOffers() {
   };
 }
 
+function getProPlan(params) {
+  return async () => {
+    const response = await authAxios.get("/subscription/packages/pro-plan/", {
+      params,
+    });
+    return response.data;
+  };
+}
+
 async function createPayment(payload) {
   const response = await authAxios.post("/subscription/payments/", payload);
   return response.data;
@@ -84,4 +93,5 @@ export {
   activateTrial,
   getTestimonials,
   getOffers,
+  getProPlan,
 };

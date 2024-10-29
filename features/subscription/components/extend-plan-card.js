@@ -44,7 +44,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
   useCreatePayment,
-  usePackageDetail,
+  useProPlan,
   useVerifyCoupon,
 } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -58,9 +58,7 @@ function ExtendPlanCard() {
 
   const isTrialuser = user?.trialUser && user?.subscription === "free";
 
-  const proPackageIdx = user?.package;
-
-  const { data: proPlan } = usePackageDetail(proPackageIdx);
+  const { data: proPlan } = useProPlan();
 
   const expiryDate = isTrialuser
     ? user?.meta?.trialExpiryDate
@@ -91,8 +89,13 @@ function ExtendPlanCard() {
           <div className="flex justify-between items-start w-full">
             <BodySm className="text-default">Days Remaining</BodySm>
 
-            <SubscriptionDialog proPlan={proPlan}>
-              <Button size="2">Extend Plan</Button>
+            <SubscriptionDialog
+              proPlan={proPlan}
+              type={isTrialuser ? "purchase" : "extend"}
+            >
+              <Button size="2">
+                {isTrialuser ? "Upgrade Plan" : "Extend Plan"}
+              </Button>
             </SubscriptionDialog>
           </div>
         </CardBody>
@@ -129,11 +132,25 @@ function SubscriptionDialog({
   openSubscriptionDialog,
   setOpenSubscriptionDialog,
   fromIncreaseLimit = false,
+  type,
   proPlan,
 }) {
   const [showCustomizeDialog, setShowCustomizeDialog] = useState(false);
   const [congratulationsDialogOpen, setCongratulationsDialogOpen] =
     useState(false);
+  let dialogTitle = "";
+  switch (type) {
+    case "extend":
+      dialogTitle = "Extend Karobar Subscription";
+      break;
+    case "purchase":
+      dialogTitle = "Buy Karobar Subscription";
+      break;
+    case "renewal":
+      dialogTitle = "Renew Karobar Subscription";
+      break;
+  }
+
   return (
     <Dialog
       open={openSubscriptionDialog}
@@ -141,9 +158,7 @@ function SubscriptionDialog({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title={
-          fromIncreaseLimit ? "Upgrade Limit" : "Extend Karobar Subscription"
-        }
+        title={fromIncreaseLimit ? "Upgrade Limit" : dialogTitle}
         className="max-w-[500px]"
         hidden={showCustomizeDialog || congratulationsDialogOpen}
         leadingNode={
@@ -163,6 +178,7 @@ function SubscriptionDialog({
           setCongratulationsDialogOpen={setCongratulationsDialogOpen}
           fromIncreaseLimit={fromIncreaseLimit}
           proPlan={proPlan}
+          type={type}
         />
       </DialogContentBordered>
     </Dialog>
@@ -176,6 +192,7 @@ function SubscriptionDialogContent({
   setCongratulationsDialogOpen,
   fromIncreaseLimit = false,
   proPlan,
+  type,
 }) {
   const [showCouponCode, setShowCouponCode] = useState(false);
   const [applyCouponCode, setApplyCouponCode] = useState(false);
@@ -267,6 +284,7 @@ function SubscriptionDialogContent({
         const form = document.createElement("form");
         form.setAttribute("method", "POST");
         form.setAttribute("action", path);
+
         for (var key in params) {
           var hiddenField = document.createElement("input");
           hiddenField.setAttribute("type", "hidden");
@@ -286,7 +304,7 @@ function SubscriptionDialogContent({
     const payload = {
       amount: price,
       payment_method: paymentMode,
-      payment_type: "extend",
+      payment_type: type,
       package: proPlan.idx,
       coupon: couponIdx || "",
       // date: "",
@@ -303,7 +321,6 @@ function SubscriptionDialogContent({
     setTimeout(() => {
       router.push("/");
     }, 3000);
-    
   }
   return (
     <>
