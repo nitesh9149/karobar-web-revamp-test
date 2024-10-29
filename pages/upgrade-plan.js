@@ -1,6 +1,6 @@
-import { UpgradePlanSection } from "@/features/subscription/components/upgrade-plan-section";
 import { NextSeo } from "next-seo";
 import { Fragment } from "react";
+import { UpgradePlanSection } from "@/features/subscription/components/upgrade-plan-section";
 
 export default function UpgradePlanPage() {
   return (
