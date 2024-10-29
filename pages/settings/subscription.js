@@ -5,11 +5,14 @@ import { HeadingSm } from "@/components/ui/typography";
 import { BillingHistoryTable } from "@/features/subscription/components/billing-history-table";
 import { SubscriptionCards } from "@/features/subscription/components/subscription-cards";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
+import { useUserStore } from "@/stores/user";
 import { NextSeo } from "next-seo";
 import Script from "next/script";
 import { Fragment } from "react";
 
 export default function Subscriptionpage() {
+  const user = useUserStore((state) => state.user);
+  const isTrialuser = user?.trialUser && user?.subscription === "free";
   return (
     <Fragment>
       <NextSeo title="Manage Subscription" />
@@ -33,7 +36,7 @@ export default function Subscriptionpage() {
               View Details
             </Button>
           </div> */}
-          <BillingHistoryTable />
+          {!isTrialuser && <BillingHistoryTable />}
         </div>
       </Page>
       <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js" />
