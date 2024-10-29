@@ -3,6 +3,7 @@ import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { NextSeo } from "next-seo";
 import Script from "next/script";
 import { Fragment } from "react";
+import { UpgradePlanSection } from "@/features/subscription/components/upgrade-plan-section";
 
 function UpgradePlanPage() {
   return (
