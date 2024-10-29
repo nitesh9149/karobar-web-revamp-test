@@ -55,18 +55,27 @@ import { useShallow } from "zustand/react/shallow";
 
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
+
+  const isTrialuser = user?.trialUser && user?.subscription === "free";
+
   const proPackageIdx = user?.package;
+
   const { data: proPlan } = usePackageDetail(proPackageIdx);
-  const remainingDays = getDaysBetweenDates(
-    new Date(),
-    new Date(user?.subscriptionExpiry)
-  );
+
+  const expiryDate = isTrialuser
+    ? user?.meta?.trialExpiryDate
+    : user?.subscriptionExpiry;
+
+  const remainingDays = getDaysBetweenDates(new Date(), new Date(expiryDate));
   return (
     <>
       <Card className="p-6">
         <CardBody className="gap-4 h-full">
           <div className="flex gap-2.5">
-            <OrangeCrownIcon /> <HeadingSm>{proPlan?.title} Plan</HeadingSm>
+            <OrangeCrownIcon />{" "}
+            <HeadingSm>
+              {isTrialuser ? "Karobar Trial" : `${proPlan?.title} Plan`}
+            </HeadingSm>
           </div>
           <Heading2Xl
             className={
@@ -172,6 +181,7 @@ function SubscriptionDialogContent({
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [couponIdx, setCouponIdx] = useState("");
   const [price, setPrice] = useState(proPlan?.price);
+  const [updatedExpiryDate, setUpdatedExpiryDate] = useState("");
 
   const router = useRouter();
 
@@ -190,11 +200,7 @@ function SubscriptionDialogContent({
       setCouponIdx(data.coupon);
       setPrice(data?.payable_amount);
       if (Number(data?.payable_amount) === 0) {
-        const userData = {
-          ...user,
-          subscription_expiry: data?.subscription_expiry,
-        };
-        updateUserInfo(userData);
+        setUpdatedExpiryDate(data?.subscription_expiry);
       }
     },
     onError: ({ response }) => {
@@ -289,9 +295,15 @@ function SubscriptionDialogContent({
   }
   function activateSubscription() {
     setCongratulationsDialogOpen(true);
+    const userData = {
+      ...user,
+      subscription_expiry: updatedExpiryDate,
+    };
+    updateUserInfo(userData);
     setTimeout(() => {
       router.push("/");
     }, 3000);
+    
   }
   return (
     <>
