@@ -126,10 +126,6 @@ const AddStaffForm = ({
     if (isEditMode) {
       data.idx = staffDetails?.idx;
     }
-    // toast({
-    //   intent: "destructiveOutline",
-    //   title: "Adding Multi User is Restricted on the Beta Version",
-    // });
     createOrUpdateStaffMutation.mutate(data);
   }
 

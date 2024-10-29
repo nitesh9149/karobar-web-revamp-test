@@ -7,7 +7,7 @@ import {
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
-import { useToast } from "@/hooks/use-toast";
+import { toast, useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { snakeToCamelCase } from "@/utils";
 
@@ -93,6 +93,10 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
       onSuccess?.(data);
     },
     onError(error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
+      });
       onError?.(error);
     },
     ...options,

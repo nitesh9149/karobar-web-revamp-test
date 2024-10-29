@@ -51,21 +51,31 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useUserStore } from "@/stores/user";
 import Lottie from "lottie-react";
 import { useRouter } from "next/router";
+import { useShallow } from "zustand/react/shallow";
 
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
+
+  const isTrialuser = user?.trialUser && user?.subscription === "free";
+
   const proPackageIdx = user?.package;
+
   const { data: proPlan } = usePackageDetail(proPackageIdx);
-  const remainingDays = getDaysBetweenDates(
-    new Date(),
-    new Date(user?.subscriptionExpiry)
-  );
+
+  const expiryDate = isTrialuser
+    ? user?.meta?.trialExpiryDate
+    : user?.subscriptionExpiry;
+
+  const remainingDays = getDaysBetweenDates(new Date(), new Date(expiryDate));
   return (
     <>
       <Card className="p-6">
         <CardBody className="gap-4 h-full">
           <div className="flex gap-2.5">
-            <OrangeCrownIcon /> <HeadingSm>{proPlan?.title} Plan</HeadingSm>
+            <OrangeCrownIcon />{" "}
+            <HeadingSm>
+              {isTrialuser ? "Karobar Trial" : `${proPlan?.title} Plan`}
+            </HeadingSm>
           </div>
           <Heading2Xl
             className={
@@ -171,8 +181,16 @@ function SubscriptionDialogContent({
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [couponIdx, setCouponIdx] = useState("");
   const [price, setPrice] = useState(proPlan?.price);
+  const [updatedExpiryDate, setUpdatedExpiryDate] = useState("");
 
   const router = useRouter();
+
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    }))
+  );
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -181,6 +199,9 @@ function SubscriptionDialogContent({
       setApplyCouponCode(true);
       setCouponIdx(data.coupon);
       setPrice(data?.payable_amount);
+      if (Number(data?.payable_amount) === 0) {
+        setUpdatedExpiryDate(data?.subscription_expiry);
+      }
     },
     onError: ({ response }) => {
       form.setError("code", {
@@ -274,9 +295,15 @@ function SubscriptionDialogContent({
   }
   function activateSubscription() {
     setCongratulationsDialogOpen(true);
+    const userData = {
+      ...user,
+      subscription_expiry: updatedExpiryDate,
+    };
+    updateUserInfo(userData);
     setTimeout(() => {
       router.push("/");
     }, 3000);
+    
   }
   return (
     <>
@@ -385,41 +412,43 @@ function SubscriptionDialogContent({
                 )}
               />
             )}
-            <FormField
-              name="paymentMode"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem className="gap-2">
-                  <FormLabel className="text-16 font-semibold">
-                    Select Payment Method
-                  </FormLabel>
-                  <FormControl>
-                    <ButtonRadioGroup
-                      value={field.value}
-                      aria-labelledby="paymentMode"
-                      onValueChange={field.onChange}
-                    >
-                      {paymentTypes.map(({ label, value, image }) => (
-                        <ButtonRadioItem
-                          intent="outline"
-                          className={cn(
-                            "hover:border-primary-solid",
-                            field.value === value &&
-                              "border-primary-solid bg-surface-primary"
-                          )}
-                          key={value}
-                          value={value}
-                        >
-                          {image}
-                          {label}
-                        </ButtonRadioItem>
-                      ))}
-                    </ButtonRadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {Number(price) > 0 && (
+              <FormField
+                name="paymentMode"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem className="gap-2">
+                    <FormLabel className="text-16 font-semibold">
+                      Select Payment Method
+                    </FormLabel>
+                    <FormControl>
+                      <ButtonRadioGroup
+                        value={field.value}
+                        aria-labelledby="paymentMode"
+                        onValueChange={field.onChange}
+                      >
+                        {paymentTypes.map(({ label, value, image }) => (
+                          <ButtonRadioItem
+                            intent="outline"
+                            className={cn(
+                              "hover:border-primary-solid",
+                              field.value === value &&
+                                "border-primary-solid bg-surface-primary"
+                            )}
+                            key={value}
+                            value={value}
+                          >
+                            {image}
+                            {label}
+                          </ButtonRadioItem>
+                        ))}
+                      </ButtonRadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <DialogFooterBordered>
               {Number(price) === 0 ? (
                 <Button
