@@ -30,6 +30,12 @@ export async function middleware(req) {
   }
 
   // only authenticated user request will be handled by code below:
+  const isPaymentProcessPage = isPage(req, "/payment-process");
+
+  if (isPaymentProcessPage) {
+    return null;
+  }
+
   const hasBusinesses = Boolean(user.businesses.length);
   const isAccountSetupPage = isPage(req, "/account-setup");
   const isStaffInvitationPage = isPage(req, "/invitation");
