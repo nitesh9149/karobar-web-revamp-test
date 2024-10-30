@@ -69,9 +69,9 @@ function UpgradePaymentSection({ proPlan }) {
               </Heading2Xl>
               <BodyLg className="text-default-secondary font-normal" as="p">
                 {isTrialExpired
-                  ? "Hope you liked your trial, please upgrade to the pro version to keep using the web version."
+                  ? "We hope you enjoyed your trial! Upgrade to the Pro version to continue using the web version and unlock all premium features."
                   : isPlanExpired
-                  ? "Your subscription has been expired. To regain access to all features, you should renew your subscription."
+                  ? "Your subscription has expired. Renew now to use all the premium features of Karobar!"
                   : "Web Version of Karobar is only available for Pro Users."}
               </BodyLg>
             </div>
@@ -112,9 +112,11 @@ function UpgradePaymentSection({ proPlan }) {
                     {currencyFormatter(proPlan?.price)}
                   </HeadingLg>
 
-                  {/* <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
-              {currencyFormatter("1600")}
-            </HeadingSm> */}
+                  {Number(proPlan?.discount_from) > 0 && (
+                    <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
+                      {currencyFormatter(proPlan?.discount_from)}
+                    </HeadingSm>
+                  )}
                 </div>
               </div>
               <OffersCard offerExpiryDate={proPlan?.offer_expiry} />
@@ -241,7 +243,7 @@ function ViewFeatureDialog({ features, children }) {
     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBasic
-        title="All Features"
+        title="Premium Features"
         className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
       >
         <ul>
@@ -308,44 +310,35 @@ function FreeTrialDialog({ children }) {
         <DialogTrigger asChild>{children}</DialogTrigger>
         <DialogContentBordered
           hidden={openActivatingDialog}
-          title="All Features"
+          title="Activate Trial Version"
           className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
         >
           <div className="space-y-4">
             <BodyMd>
-              By starting your free trial, you agree to the terms and conditions
-              outlined below:
+              By starting your free trial, you agree to the following terms and
+              conditions:
             </BodyMd>
-            <ol className="list-decimal ml-4">
+            <ol className="list-decimal ml-4 space-y-1">
               <li>
-                <span className="font-medium">Duration:</span> Your free trial
-                period for our Pro features will last for [X] days from the date
-                of activation.
+                <span className="font-medium">Duration: </span> The free trial
+                of the web version is valid for 7 days from the date of
+                activation.
               </li>
               <li>
-                <span className="font-medium">Access to Pro Features:</span>
-                During the trial period, you&apos;ll have access to all Pro
-                features but some feature will be limited that you cannot create
-                multiple businesses, add staffs and users.
+                <span className="font-medium">
+                  Access to Premium Features:{" "}
+                </span>
+                During the trial, you will have full access to all premium
+                features in the Karobar app. To continue using these features
+                after the trial ends, you can upgrade to a premium subscription.
               </li>
               <li>
-                <span className="font-medium">Data Safety:</span> We assure you
-                that your data will be safe and securely stored. In the event
-                that you choose not to continue with a paid plan after the trial
-                ends, your data will be retained and accessible in the free
-                version on mobile devices.
-              </li>
-              <li>
-                <span className="font-medium">Renewal:</span> At the end of the
-                trial period, your access to Pro features will be restricted
-                unless you choose to subscribe to a paid plan.
+                <span className="font-medium">Data Safety: </span> Your data
+                will be securely stored throughout the trial period. If you
+                decide not to upgrade after the trial, you will still have free
+                access to all your data through the mobile app.
               </li>
             </ol>
-            <BodyMd>
-              By clicking &quot;Start Free Trial&quot; you acknowledge that you
-              have read and agree to abide by the terms and conditions outlined
-              above.
-            </BodyMd>
             <DialogFooterBordered>
               <DialogClose asChild>
                 <Button intent="outline">Cancel</Button>
@@ -448,8 +441,8 @@ function OffersCard({ offerExpiryDate }) {
 }
 
 const mainFeatures = [
-  { title: "5 Businesses + 5 Staffs" },
   { title: "Unlimited Transactions & Inventory" },
+  { title: "5 Businesses + 5 Staffs" },
   { title: "Use on Both Mobile & Web" },
 ];
 
