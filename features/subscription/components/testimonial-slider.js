@@ -69,10 +69,9 @@ function TestimonialCardSlider({ testimonials }) {
         </div>
         <BodyMd className="text-default-secondary">{sliderData?.text}</BodyMd>
         <div className="flex gap-3 items-center">
-          <Avatar
-            className="rounded-full h-[50px]"
-            src="https://www.mnp.ca/-/media/foundation/integrations/personnel/2020/12/16/13/57/personnel-image-4483.jpg?h=800&w=600&hash=9D5E5FCBEE00EB562DCD8AC8FDA8433D"
-          />
+          <figure className="relative h-[50px] aspect-square">
+            <Image alt={sliderData?.name} src={sliderData?.photo} fill className="rounded-full object-cover" />
+          </figure>
           <div>
             <HeadingSm>{sliderData?.name}</HeadingSm>
             <BodySm>{sliderData?.business}</BodySm>
