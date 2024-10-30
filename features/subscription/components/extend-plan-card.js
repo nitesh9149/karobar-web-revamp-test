@@ -358,9 +358,11 @@ function SubscriptionDialogContent({
             <HeadingLg className="text-primary-on-bg-fill">
               {currencyFormatter(price)}
             </HeadingLg>
-            {applyCouponCode && (
+            {(applyCouponCode || Number(proPlan?.discount_from) > 0) && (
               <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
-                {currencyFormatter(proPlan?.price)}
+                {currencyFormatter(
+                  applyCouponCode ? proPlan?.price : proPlan?.discount_from
+                )}
               </HeadingSm>
             )}
           </div>
