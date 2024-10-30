@@ -67,10 +67,15 @@ function TestimonialCardSlider({ testimonials }) {
             <span key={index}>{star}</span>
           ))}
         </div>
-        <BodyMd className="text-default-secondary">{sliderData?.text}</BodyMd>
+        <BodyMd className="text-default-secondary h-[95px]">{sliderData?.text}</BodyMd>
         <div className="flex gap-3 items-center">
           <figure className="relative h-[50px] aspect-square">
-            <Image alt={sliderData?.name} src={sliderData?.photo} fill className="rounded-full object-cover" />
+            <Image
+              alt={sliderData?.name}
+              src={sliderData?.photo}
+              fill
+              className="rounded-full object-cover"
+            />
           </figure>
           <div>
             <HeadingSm>{sliderData?.name}</HeadingSm>

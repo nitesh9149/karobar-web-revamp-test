@@ -21,15 +21,18 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
-import { useActivateTrial, useOffers, useProPlan } from "../queries-mutations";
+import { useActivateTrial } from "../queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useToast } from "@/hooks/use-toast";
 import { SubscriptionDialog } from "./extend-plan-card";
 import { useShallow } from "zustand/react/shallow";
+import { useLogout } from "@/features/authentication/queries-mutations";
+import { RedirectLoader } from "@/components/redirect-loader";
 
 function UpgradePaymentSection({ proPlan }) {
+  const { mutate: logout, isSuccess, isPending } = useLogout();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const router = useRouter();
+
   const user = useUserStore((state) => state.user);
 
   const isPlanExpired =
@@ -38,82 +41,85 @@ function UpgradePaymentSection({ proPlan }) {
   const isTrialExpired =
     user?.subscription !== "paid" && user?.trialUser && user?.trialExpired;
 
-  const splicedFeatures = proPlan?.pros.slice(0, 5);
   const allFeatures = proPlan?.pros;
 
   return (
-    <div className="md:px-[44px] md:py-[38px] flex justify-center">
-      <div className="max-w-[472px] w-full">
-        <div className="space-y-8">
-          <Button
-            onClick={() => router.back()}
-            intent="ghost"
-            iconStart={ChevronLeft}
-            className="p-0"
-          >
-            Back
-          </Button>
-          <div className="space-y-3">
-            <Heading2Xl>
-              {isTrialExpired
-                ? "Trial Completed"
-                : isPlanExpired
-                ? "Subscription Expired"
-                : "Upgrade to Pro Plan"}
-            </Heading2Xl>
-            <BodyLg className="text-default-secondary font-normal" as="p">
-              {isTrialExpired
-                ? "Hope you liked your trial, please upgrade to the pro version to keep using the web version."
-                : isPlanExpired
-                ? "Your subscription has been expired. To regain access to all features, you should renew your subscription."
-                : "Web Version of Karobar is only available for Pro Users."}
-            </BodyLg>
-          </div>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center p-4 bg-gradient-to-b from-[#26A579] to-[#129165] rounded-5">
-              <div className="flex gap-3">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="44"
-                  height="44"
-                  fill="none"
-                  viewBox="0 0 44 44"
-                >
-                  <path
-                    fill="#fff"
-                    d="M41.9 7.06l-2.244 22.455H4.345L2.102 7.86c-.052-.73.86-1.1 1.332-.542L13.97 18.764 21.352 6.63a.756.756 0 011.293 0l7.382 12.134 10.54-12.246c.473-.558 1.384-.189 1.332.542z"
-                  ></path>
-                  <path
-                    fill="#fff"
-                    d="M41.47 7.06c-.074.747-.151 1.49-.224 2.238-.18 1.792-.357 3.584-.537 5.371-.215 2.157-.43 4.319-.65 6.476-.184 1.865-.373 3.734-.558 5.599-.06.619-.124 1.237-.185 1.852-.03.292-.081.588-.086.88 0 .013-.004.026-.004.04l.43-.43H5.788c-.46 0-.924-.026-1.38 0h-.06l.43.43c-.06-.564-.116-1.13-.176-1.694-.146-1.4-.292-2.801-.434-4.202-.185-1.8-.374-3.6-.559-5.401-.184-1.766-.365-3.528-.55-5.294l-.4-3.872-.102-.996a2.536 2.536 0 01-.022-.19c-.017-.262.142-.403.365-.39a.299.299 0 01.164.068c.03.022.051.052.077.082a.659.659 0 01.052.056c.086.09.167.18.253.275.34.37.679.735 1.014 1.104 1.113 1.208 2.226 2.42 3.339 3.627 1.212 1.315 2.419 2.63 3.63 3.944.714.774 1.427 1.551 2.14 2.325l.104.116c.193.206.537.142.674-.086.864-1.418 1.728-2.836 2.591-4.258 1.337-2.2 2.677-4.396 4.014-6.596.257-.421.49-.877.777-1.28.194-.271.451-.168.615.103l.404.661c1.267 2.084 2.535 4.168 3.802 6.248 1.023 1.676 2.041 3.356 3.064 5.032.017.025.034.055.052.081.133.224.49.301.674.086.387-.451.774-.898 1.16-1.349.916-1.061 1.827-2.123 2.742-3.184l3.21-3.73 2.573-2.99c.232-.271.465-.542.7-.812.048-.056.095-.112.147-.168l.077-.086a.272.272 0 01.172-.073.345.345 0 01.19.039c.12.068.167.18.158.348-.021.554.838.554.86 0 .038-1.1-1.345-1.65-2.076-.834-.15.168-.292.34-.434.507-.778.903-1.551 1.805-2.329 2.707l-3.261 3.79c-.997 1.156-1.99 2.312-2.986 3.468-.336.39-.675.782-1.01 1.173-.16.184-.344.365-.486.563l-.021.025c.223.03.451.056.674.086l-.786-1.293-1.87-3.068c-.738-1.212-1.473-2.423-2.212-3.635-.606-.997-1.212-1.994-1.822-2.99-.176-.293-.357-.585-.533-.877-.128-.215-.245-.43-.447-.585-.597-.468-1.4-.24-1.778.374-.12.193-.237.391-.357.589-.541.885-1.079 1.774-1.62 2.66-.726 1.198-1.457 2.393-2.183 3.592l-2.02 3.321-1.117 1.84-.051.085c.223-.03.451-.056.675-.086-.525-.567-1.049-1.138-1.573-1.706-1.165-1.263-2.329-2.53-3.493-3.794l-3.58-3.888-1.869-2.029c-.245-.266-.584-.442-.954-.416-.64.043-1.173.58-1.134 1.237.008.16.034.322.051.481l.336 3.219c.167 1.675.343 3.364.515 5.053.194 1.856.383 3.712.576 5.564l.49 4.723.258 2.488.012.111c.026.232.177.43.43.43h33.868c.46 0 .92.008 1.38 0h.06c.249 0 .408-.198.43-.43.072-.747.15-1.49.223-2.239.18-1.791.356-3.583.537-5.37.215-2.158.43-4.319.649-6.476.184-1.865.373-3.734.558-5.599.06-.619.125-1.237.185-1.852.03-.292.077-.588.086-.88 0-.013.004-.026.004-.04.022-.231-.215-.429-.43-.429-.244 0-.4.198-.425.43zM4.343 32.433h35.312V36.6c0 .636-.516 1.151-1.152 1.151H5.496a1.152 1.152 0 01-1.152-1.151v-4.168z"
-                  ></path>
-                  <path
-                    fill="#fff"
-                    d="M4.344 32.863h33.868c.46 0 .924.026 1.38 0h.06l-.43-.43c0 1.388.03 2.78 0 4.168a.73.73 0 01-.73.722H7.146c-.546 0-1.096.013-1.641 0a.727.727 0 01-.727-.722c-.004-.228 0-.455 0-.683v-3.485c0-.554-.859-.554-.859 0v3.58c0 .253-.017.51.013.764.103.868.838 1.405 1.676 1.405H37c.502 0 1.01.013 1.512 0a1.604 1.604 0 001.577-1.49c.017-.241.004-.486.004-.723v-3.532a.437.437 0 00-.43-.43H5.798c-.46 0-.92-.008-1.38 0h-.06c-.567-.004-.567.856-.013.856z"
-                  ></path>
-                </svg>
-                <div>
-                  <HeadingSm className="text-primary-on-bg-fill">
-                    {proPlan?.title} Plan - 1 Year
-                  </HeadingSm>
-                  <BodySm className="text-primary-on-bg-fill">
-                    Mobile + Web
-                  </BodySm>
+    <Fragment>
+      {(isPending || isSuccess) && (
+        <RedirectLoader>Logging out.</RedirectLoader>
+      )}
+      <div className="md:px-[34px] md:py-[20px] flex justify-center">
+        <div className="max-w-[472px] w-full">
+          <div className="space-y-5">
+            <Button
+              onClick={() => logout()}
+              intent="ghost"
+              iconStart={ChevronLeft}
+              className="p-0 -mb-2"
+            >
+              Back
+            </Button>
+            <div className="space-y-2">
+              <Heading2Xl>
+                {isTrialExpired
+                  ? "Trial Completed"
+                  : isPlanExpired
+                  ? "Subscription Expired"
+                  : "Upgrade to Pro Plan"}
+              </Heading2Xl>
+              <BodyLg className="text-default-secondary font-normal" as="p">
+                {isTrialExpired
+                  ? "Hope you liked your trial, please upgrade to the pro version to keep using the web version."
+                  : isPlanExpired
+                  ? "Your subscription has been expired. To regain access to all features, you should renew your subscription."
+                  : "Web Version of Karobar is only available for Pro Users."}
+              </BodyLg>
+            </div>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center p-4 bg-gradient-to-b from-[#26A579] to-[#129165] rounded-5">
+                <div className="flex gap-3">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="44"
+                    height="44"
+                    fill="none"
+                    viewBox="0 0 44 44"
+                  >
+                    <path
+                      fill="#fff"
+                      d="M41.9 7.06l-2.244 22.455H4.345L2.102 7.86c-.052-.73.86-1.1 1.332-.542L13.97 18.764 21.352 6.63a.756.756 0 011.293 0l7.382 12.134 10.54-12.246c.473-.558 1.384-.189 1.332.542z"
+                    ></path>
+                    <path
+                      fill="#fff"
+                      d="M41.47 7.06c-.074.747-.151 1.49-.224 2.238-.18 1.792-.357 3.584-.537 5.371-.215 2.157-.43 4.319-.65 6.476-.184 1.865-.373 3.734-.558 5.599-.06.619-.124 1.237-.185 1.852-.03.292-.081.588-.086.88 0 .013-.004.026-.004.04l.43-.43H5.788c-.46 0-.924-.026-1.38 0h-.06l.43.43c-.06-.564-.116-1.13-.176-1.694-.146-1.4-.292-2.801-.434-4.202-.185-1.8-.374-3.6-.559-5.401-.184-1.766-.365-3.528-.55-5.294l-.4-3.872-.102-.996a2.536 2.536 0 01-.022-.19c-.017-.262.142-.403.365-.39a.299.299 0 01.164.068c.03.022.051.052.077.082a.659.659 0 01.052.056c.086.09.167.18.253.275.34.37.679.735 1.014 1.104 1.113 1.208 2.226 2.42 3.339 3.627 1.212 1.315 2.419 2.63 3.63 3.944.714.774 1.427 1.551 2.14 2.325l.104.116c.193.206.537.142.674-.086.864-1.418 1.728-2.836 2.591-4.258 1.337-2.2 2.677-4.396 4.014-6.596.257-.421.49-.877.777-1.28.194-.271.451-.168.615.103l.404.661c1.267 2.084 2.535 4.168 3.802 6.248 1.023 1.676 2.041 3.356 3.064 5.032.017.025.034.055.052.081.133.224.49.301.674.086.387-.451.774-.898 1.16-1.349.916-1.061 1.827-2.123 2.742-3.184l3.21-3.73 2.573-2.99c.232-.271.465-.542.7-.812.048-.056.095-.112.147-.168l.077-.086a.272.272 0 01.172-.073.345.345 0 01.19.039c.12.068.167.18.158.348-.021.554.838.554.86 0 .038-1.1-1.345-1.65-2.076-.834-.15.168-.292.34-.434.507-.778.903-1.551 1.805-2.329 2.707l-3.261 3.79c-.997 1.156-1.99 2.312-2.986 3.468-.336.39-.675.782-1.01 1.173-.16.184-.344.365-.486.563l-.021.025c.223.03.451.056.674.086l-.786-1.293-1.87-3.068c-.738-1.212-1.473-2.423-2.212-3.635-.606-.997-1.212-1.994-1.822-2.99-.176-.293-.357-.585-.533-.877-.128-.215-.245-.43-.447-.585-.597-.468-1.4-.24-1.778.374-.12.193-.237.391-.357.589-.541.885-1.079 1.774-1.62 2.66-.726 1.198-1.457 2.393-2.183 3.592l-2.02 3.321-1.117 1.84-.051.085c.223-.03.451-.056.675-.086-.525-.567-1.049-1.138-1.573-1.706-1.165-1.263-2.329-2.53-3.493-3.794l-3.58-3.888-1.869-2.029c-.245-.266-.584-.442-.954-.416-.64.043-1.173.58-1.134 1.237.008.16.034.322.051.481l.336 3.219c.167 1.675.343 3.364.515 5.053.194 1.856.383 3.712.576 5.564l.49 4.723.258 2.488.012.111c.026.232.177.43.43.43h33.868c.46 0 .92.008 1.38 0h.06c.249 0 .408-.198.43-.43.072-.747.15-1.49.223-2.239.18-1.791.356-3.583.537-5.37.215-2.158.43-4.319.649-6.476.184-1.865.373-3.734.558-5.599.06-.619.125-1.237.185-1.852.03-.292.077-.588.086-.88 0-.013.004-.026.004-.04.022-.231-.215-.429-.43-.429-.244 0-.4.198-.425.43zM4.343 32.433h35.312V36.6c0 .636-.516 1.151-1.152 1.151H5.496a1.152 1.152 0 01-1.152-1.151v-4.168z"
+                    ></path>
+                    <path
+                      fill="#fff"
+                      d="M4.344 32.863h33.868c.46 0 .924.026 1.38 0h.06l-.43-.43c0 1.388.03 2.78 0 4.168a.73.73 0 01-.73.722H7.146c-.546 0-1.096.013-1.641 0a.727.727 0 01-.727-.722c-.004-.228 0-.455 0-.683v-3.485c0-.554-.859-.554-.859 0v3.58c0 .253-.017.51.013.764.103.868.838 1.405 1.676 1.405H37c.502 0 1.01.013 1.512 0a1.604 1.604 0 001.577-1.49c.017-.241.004-.486.004-.723v-3.532a.437.437 0 00-.43-.43H5.798c-.46 0-.92-.008-1.38 0h-.06c-.567-.004-.567.856-.013.856z"
+                    ></path>
+                  </svg>
+                  <div>
+                    <HeadingSm className="text-primary-on-bg-fill">
+                      {proPlan?.title} Plan - 1 Year
+                    </HeadingSm>
+                    <BodySm className="text-primary-on-bg-fill">
+                      Mobile + Web
+                    </BodySm>
+                  </div>
                 </div>
-              </div>
-              <div className="text-right">
-                <HeadingLg className="text-primary-on-bg-fill">
-                  {currencyFormatter(proPlan?.price)}
-                </HeadingLg>
+                <div className="text-right">
+                  <HeadingLg className="text-primary-on-bg-fill">
+                    {currencyFormatter(proPlan?.price)}
+                  </HeadingLg>
 
-                {/* <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
+                  {/* <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
               {currencyFormatter("1600")}
             </HeadingSm> */}
+                </div>
               </div>
-            </div>
-            <OffersCard />
+              <OffersCard offerExpiryDate={proPlan?.offer_expiry} />
 
-            {/* <div className="bg-surface-info border-info rounded-4 p-3 space-y-1.5">
+              {/* <div className="bg-surface-info border-info rounded-4 p-3 space-y-1.5">
             <HeadingSm>Claim your Refer Discount 🎉</HeadingSm>
             <BodySm className="pb-1">
               Congratulations, you can get 10% off on any Karobar
@@ -123,53 +129,54 @@ function UpgradePaymentSection({ proPlan }) {
               Copy Coupon Code
             </Button>
           </div> */}
-          </div>
-
-          <div className="space-y-4">
-            <HeadingSm>Included features</HeadingSm>
-            <ul className="space-y-3">
-              {splicedFeatures?.map((feature, index) => (
-                <li key={index} className="flex gap-2">
-                  <CheckCircle />
-                  <BodyMd>{feature?.title}</BodyMd>
-                </li>
-              ))}
-            </ul>
-            <ViewFeatureDialog features={allFeatures}>
-              <Button intent="plain" iconEnd={ChevronDown} className="p-0">
-                View All Features
-              </Button>
-            </ViewFeatureDialog>
-          </div>
-          <hr className="border-soft"></hr>
-          <div className="space-y-4">
-            <div className="flex justify-center gap-4">
-              <div className="flex gap-1">
-                <ShieldIcon /> <BodySm>100% Secure</BodySm>
-              </div>
-              <div className="flex gap-1">
-                <EditorChoiceIcon />
-                <BodySm>Trusted by 2 Lakh+ Businesses </BodySm>
-              </div>
             </div>
-            <SubscriptionDialog
-              proPlan={proPlan}
-              type={isPlanExpired ? "renewal" : "purchase"}
-            >
-              <Button className="w-full h-12 rounded-5">Upgrade Now</Button>
-            </SubscriptionDialog>
 
-            {!isTrialExpired && !isPlanExpired && (
-              <FreeTrialDialog>
-                <Button intent="outline" className="w-full h-12 rounded-5">
-                  Start 7 Days Trial
+            <div className="space-y-3">
+              <HeadingSm>Included features</HeadingSm>
+              <ul className="space-y-2">
+                {mainFeatures?.map((feature, index) => (
+                  <li key={index} className="flex gap-2">
+                    <CheckCircle />
+                    <BodyMd>{feature?.title}</BodyMd>
+                  </li>
+                ))}
+              </ul>
+              <ViewFeatureDialog features={allFeatures}>
+                <Button intent="plain" iconEnd={ChevronDown} className="p-0">
+                  View All Features
                 </Button>
-              </FreeTrialDialog>
-            )}
+              </ViewFeatureDialog>
+            </div>
+            <hr className="border-soft"></hr>
+            <div className="space-y-4">
+              <div className="flex justify-center gap-4">
+                <div className="flex gap-1">
+                  <ShieldIcon /> <BodySm>100% Secure</BodySm>
+                </div>
+                <div className="flex gap-1">
+                  <EditorChoiceIcon />
+                  <BodySm>Trusted by 2 Lakhs+ Businesses </BodySm>
+                </div>
+              </div>
+              <SubscriptionDialog
+                proPlan={proPlan}
+                type={isPlanExpired ? "renewal" : "purchase"}
+              >
+                <Button className="w-full h-12 rounded-5">Upgrade Now</Button>
+              </SubscriptionDialog>
+
+              {!isTrialExpired && !isPlanExpired && (
+                <FreeTrialDialog>
+                  <Button intent="outline" className="w-full h-12 rounded-5">
+                    Start 7 Days Trial
+                  </Button>
+                </FreeTrialDialog>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </Fragment>
   );
 }
 function ShieldIcon() {
@@ -267,7 +274,7 @@ function FreeTrialDialog({ children }) {
       updateUserInfo: state.updateUserInfo,
     }))
   );
-  const router = useRouter()
+  const router = useRouter();
   const { toast } = useToast();
 
   const useActivateTrialMutation = useActivateTrial({
@@ -401,17 +408,15 @@ function ActivatingTrialDialog({
   );
 }
 
-function OffersCard() {
+function OffersCard({ offerExpiryDate }) {
   const [timeLeft, setTimeLeft] = useState("");
-  const { data, isLoading } = useOffers();
-  const targetDate = data?.expiry;
+  const targetDate = offerExpiryDate;
+  const now = new Date();
+  const difference = new Date(targetDate) - now;
 
   useEffect(() => {
     // Function to calculate remaining time
     const calculateTimeLeft = () => {
-      const now = new Date();
-      const difference = new Date(targetDate) - now;
-
       if (difference > 0) {
         const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
         const minutes = Math.floor((difference / (1000 * 60)) % 60);
@@ -423,8 +428,6 @@ function OffersCard() {
             "0"
           )}m : ${String(seconds).padStart(2, "0")}s`
         );
-      } else {
-        setTimeLeft("00h : 00m : 00s");
       }
     };
     // Update every second
@@ -432,15 +435,22 @@ function OffersCard() {
 
     // Cleanup the interval on component unmount
     return () => clearInterval(timer);
-  }, [targetDate]);
+  }, [targetDate, difference]);
 
-  if (isLoading) return null;
+  if (!offerExpiryDate || difference <= 0) return null;
+
   return (
     <div className="flex justify-between bg-surface-error rounded-4 p-3">
-      <BodySm className="text-error">{data?.title}</BodySm>
+      <BodySm className="text-error">Limited Time Offer 🔥</BodySm>
       <BodySm className="text-error font-medium">{timeLeft}</BodySm>
     </div>
   );
 }
+
+const mainFeatures = [
+  { title: "5 Businesses + 5 Staffs" },
+  { title: "Unlimited Transactions & Inventory" },
+  { title: "Use on Both Mobile & Web" },
+];
 
 export { UpgradePaymentSection };
