@@ -236,11 +236,8 @@ function PartyTypeFilter({ value, onValueChange }) {
   const isPermissionViewPartySupplier =
     useStaffPermissionCheck("view_supplier");
 
-  const partyTypesByPermissions = !isPermissionViewPartyCustomer
-    ? partyTypes.filter((type) => type.value === "supplier")
-    : !isPermissionViewPartySupplier
-    ? partyTypes.filter((type) => type.value === "customer")
-    : partyTypes;
+  if (!isPermissionViewPartyCustomer || !isPermissionViewPartySupplier)
+    return null;
 
   return partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>
@@ -251,7 +248,7 @@ function PartyTypeFilter({ value, onValueChange }) {
         <SelectItemWithItemText value={ALL_PARTY_TYPE}>
           All Party
         </SelectItemWithItemText>
-        {partyTypesByPermissions.map((partyType) => (
+        {partyTypes.map((partyType) => (
           <SelectItemWithItemText key={partyType.value} value={partyType.value}>
             {partyType.label}
           </SelectItemWithItemText>
@@ -259,7 +256,7 @@ function PartyTypeFilter({ value, onValueChange }) {
       </SelectContent>
     </Select>
   ) : (
-    partyTypesByPermissions.map((partyType) => {
+    partyTypes.map((partyType) => {
       const isSelected = partyType.value === value;
       return (
         <Button
