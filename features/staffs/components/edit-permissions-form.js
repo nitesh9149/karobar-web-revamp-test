@@ -122,6 +122,20 @@ const EditPermissionsForm = ({
         return;
       }
     }
+    if (!updatedRolePermissions.includes("view_staff")) {
+      if (
+        updatedRolePermissions.includes("create_staff") ||
+        updatedRolePermissions.includes("edit_staff") ||
+        updatedRolePermissions.includes("delete_staff")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Staff permission is required to create, edit or delete staff.",
+        });
+        return;
+      }
+    }
 
     setRolePermissionValues(updatedRolePermissions);
     savePermission();
