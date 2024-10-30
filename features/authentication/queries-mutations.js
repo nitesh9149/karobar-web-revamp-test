@@ -16,7 +16,6 @@ import Cookies from "js-cookie";
 import { useUserStore } from "@/stores/user";
 
 function useLogout() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const reset = useUserStore((state) => state.reset);
 
@@ -38,7 +37,7 @@ function useLogout() {
       localStorage.removeItem(STAFF_ROLES);
       localStorage.removeItem(APPLOCK_STATUS);
       localStorage.removeItem("isMultiusersVideo");
-      router.push("/login");
+      window.location.reload();
     },
 
     onError: (error) => {

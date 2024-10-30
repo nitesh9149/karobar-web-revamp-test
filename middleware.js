@@ -69,6 +69,7 @@ export async function middleware(req) {
   const isUpgradePlanPage = isPage(req, "/upgrade-plan");
 
   console.log({
+    pathname: req.nextUrl.pathname,
     subscription,
     trialExpired,
     subscriptionExpired,
@@ -137,115 +138,6 @@ export async function middleware(req) {
 
   return null;
 }
-
-// export async function middleware(req) {
-//   const cookieStore = cookies();
-
-//   // Accessing all the relevant values
-//   const token = cookieStore.get(TOKEN_KEY)?.value;
-//   const businessIdx = cookies().get(BUSINESS_IDX)?.value;
-//   const encryptedAppLockStatus = cookies().get(APPLOCK_STATUS)?.value;
-
-//   // middleware will not run often So there will be no any issue for fetching user
-//   const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/user/", {
-//     headers: { Authorization: `Token ${token}` },
-//   });
-
-//   const user = await response?.json();
-//   const softBlock = user?.soft_block == true;
-//   const appLockEnabled = user?.meta?.user_settings?.app_lock_enabled;
-
-//   const isSettingUpAccount = Boolean(
-//     user?.idx && !user?.businesses?.length && !softBlock
-//   );
-
-//   const isAuthenticated = Boolean(
-//     user?.idx && user?.businesses?.length && !softBlock
-//   );
-
-//   const isAuthPage = req.nextUrl.pathname.startsWith("/login");
-//   const isAccountSetupPage = req.nextUrl.pathname.startsWith("/account-setup");
-//   const isStaffInvitationPage = req.nextUrl.pathname.startsWith("/invitation");
-//   const invitationCode = req.nextUrl.pathname.split("/").at(-1);
-
-//   if (isSettingUpAccount) {
-//     if (isStaffInvitationPage && invitationCode) {
-//       return null;
-//     } else if (!isAccountSetupPage) {
-//       return NextResponse.redirect(new URL("/account-setup", req.url));
-//     } else {
-//       return null;
-//     }
-//   }
-
-//   if (isAuthenticated && isAccountSetupPage) {
-//     return NextResponse.redirect(new URL("/", req.url));
-//   }
-
-//   if (isAuthenticated && isAuthPage) {
-//     return NextResponse.redirect(new URL("/", req.url));
-//   }
-
-//   if (!isAuthenticated) {
-//     if (!isAuthPage) {
-//       return NextResponse.redirect(
-//         new URL(`/login${req.nextUrl.search}`, req.url)
-//       );
-//     }
-
-//     return null;
-//   }
-
-//   const isChooseAccountPage =
-//     req.nextUrl.pathname.startsWith("/choose-account");
-
-//   const business = user.businesses.find(
-//     (business) => business.business.idx === businessIdx
-//   );
-
-//   if (!business) {
-//     if (invitationCode && isStaffInvitationPage) {
-//       return null;
-//     }
-//     if (!isChooseAccountPage) {
-//       return NextResponse.redirect(new URL("/choose-account", req.url));
-//     }
-//   }
-
-//   if (business && (isChooseAccountPage || isStaffInvitationPage)) {
-//     return NextResponse.redirect(new URL("/", req.url));
-//   }
-
-//   const isAppLockPage = req.nextUrl.pathname.startsWith("/lock");
-
-//   const decryptedAppLockStatus = encryptedAppLockStatus
-//     ? jose.decodeJwt(encryptedAppLockStatus)
-//     : null;
-
-//   if (!appLockEnabled && isAppLockPage) {
-//     return NextResponse.redirect(new URL("/", req.url));
-//   }
-
-//   if (
-//     business &&
-//     appLockEnabled &&
-//     !decryptedAppLockStatus?.unlocked &&
-//     !isAppLockPage
-//   ) {
-//     return NextResponse.redirect(new URL("/lock", req.url));
-//   }
-
-//   if (
-//     isAppLockPage &&
-//     business &&
-//     appLockEnabled &&
-//     decryptedAppLockStatus?.unlocked
-//   ) {
-//     return NextResponse.redirect(new URL("/", req.url));
-//   }
-
-//   return null;
-// }
 
 export const config = {
   // this make sure that middleware is only run for pages
