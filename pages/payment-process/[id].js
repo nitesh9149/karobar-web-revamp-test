@@ -1,15 +1,7 @@
 import { Card, CardBody } from "@/components/ui/card";
 import { Page } from "@/components/ui/page";
-import {
-  BodyMd,
-  Heading2xl,
-  HeadingLg,
-  HeadingMd,
-} from "@/components/ui/typography";
-import {
-  useVerifyEsewa,
-  useVerifyKhalti,
-} from "@/features/subscription/queries-mutations";
+import { BodyMd, HeadingLg, HeadingMd } from "@/components/ui/typography";
+import { useVerifyEsewa } from "@/features/subscription/queries-mutations";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
