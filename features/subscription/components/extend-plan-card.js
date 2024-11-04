@@ -56,7 +56,14 @@ import { useShallow } from "zustand/react/shallow";
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
 
-  const isTrialuser = user?.trialUser && user?.subscription === "free";
+  let isTrialuser =
+    Boolean(user.trialUser) || Boolean(user.packageDetail?.platform !== "all");
+
+  if (user.packageDetail?.platform === "all") {
+    isTrialuser = false;
+  }
+
+  console.log({ isTrialuser });
 
   const { data: proPlan } = useProPlan();
 

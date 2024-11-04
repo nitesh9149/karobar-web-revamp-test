@@ -36,10 +36,14 @@ function UpgradePaymentSection({ proPlan }) {
   const user = useUserStore((state) => state.user);
 
   const isPlanExpired =
-    user?.subscription === "paid" && user?.subscriptionExpired;
+    user?.subscription === "paid" &&
+    user?.subscriptionExpired &&
+    user.packageDetail?.platform === "all";
 
   const isTrialExpired =
-    user?.subscription !== "paid" && user?.trialUser && user?.trialExpired;
+    user.packageDetail?.platform !== "all" &&
+    user?.trialUser &&
+    user?.trialExpired;
 
   const allFeatures = proPlan?.pros;
 
@@ -120,9 +124,7 @@ function UpgradePaymentSection({ proPlan }) {
                 </div>
               </div>
 
-              {proPlan?.offer_expiry ? (
-                <OffersCard offerExpiryDate={proPlan?.offer_expiry} />
-              ) : null}
+              <OffersCard offerExpiryDate={proPlan?.offer_expiry} />
 
               {/* <div className="bg-surface-info border-info rounded-4 p-3 space-y-1.5">
             <HeadingSm>Claim your Refer Discount 🎉</HeadingSm>
@@ -407,26 +409,32 @@ function ActivatingTrialDialog({
 }
 
 function OffersCard({ offerExpiryDate }) {
-  const [timeLeft, setTimeLeft] = useState("d:h:m:s");
+  const [timeLeft, setTimeLeft] = useState("");
+  const targetDate = offerExpiryDate;
+  const now = new Date();
+  const difference = new Date(targetDate) - now;
 
   useEffect(() => {
     // function to calculate remaining time
     const calculateTimeLeft = () => {
-      const now = new Date();
-      const targetDate = new Date(offerExpiryDate);
-      const diff = targetDate - now;
+      if (difference > 0) {
+        // add days
 
-      if (diff > 0) {
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const minutes = Math.floor((diff / (1000 * 60)) % 60);
-        const seconds = Math.floor((diff / 1000) % 60);
+        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((difference / (1000 * 60)) % 60);
+        const seconds = Math.floor((difference / 1000) % 60);
 
-        setTimeLeft(
-          `${days}d : ${String(hours).padStart(2, "0")}h : ${String(
-            minutes
-          ).padStart(2, "0")}m : ${String(seconds).padStart(2, "0")}s`
-        );
+        const parts = [];
+        const padTimeUnits = (unit) => unit.toString().padStart(2, "0");
+
+        if (days > 0) parts.push(`${days}d`);
+        if (hours > 0 || days > 0) parts.push(`${padTimeUnits(hours)}h`);
+        if (minutes > 0 || hours > 0 || days > 0)
+          parts.push(`${padTimeUnits(minutes)}m`);
+        parts.push(`${padTimeUnits(seconds)}s`);
+
+        setTimeLeft(parts.join(":"));
       }
     };
 
@@ -435,7 +443,9 @@ function OffersCard({ offerExpiryDate }) {
 
     // Cleanup the interval on component unmount
     return () => clearInterval(timer);
-  }, [offerExpiryDate]);
+  }, [difference]);
+
+  if (!offerExpiryDate || difference <= 0) return null;
 
   return (
     <div className="flex justify-between bg-surface-error rounded-4 p-3">

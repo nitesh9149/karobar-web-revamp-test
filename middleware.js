@@ -68,32 +68,31 @@ export async function middleware(req) {
   }
 
   // Handle subscription related redirects
-  const subscription = user.subscription;
   const trialExpired = user.trial_expired;
   const subscriptionExpired = user.subscription_expired;
 
-  const isTrialUser = Boolean(subscription === "free" && user.trial_user);
-  const isPaidUser = Boolean(user.package_detail?.platform === "all");
+  const isTrialUser = Boolean(user.trial_user);
+  const isWebPaidUser = Boolean(user.package_detail?.platform === "all");
   const isUpgradePlanPage = isPage(req, "/upgrade-plan");
 
-  if (isPaidUser && subscription === "paid" && subscriptionExpired) {
-    if (isUpgradePlanPage) {
-      return null;
-    } else {
-      return NextResponse.redirect(new URL("/upgrade-plan", req.url));
-    }
-  }
-
-  if (subscription !== "paid") {
-    if (isTrialUser && trialExpired) {
+  if (isWebPaidUser) {
+    if (subscriptionExpired) {
       if (isUpgradePlanPage) {
         return null;
       } else {
         return NextResponse.redirect(new URL("/upgrade-plan", req.url));
       }
     }
-
-    if (!isTrialUser) {
+  } else {
+    if (isTrialUser) {
+      if (trialExpired) {
+        if (isUpgradePlanPage) {
+          return null;
+        } else {
+          return NextResponse.redirect(new URL("/upgrade-plan", req.url));
+        }
+      }
+    } else {
       if (isUpgradePlanPage) {
         return null;
       } else {
