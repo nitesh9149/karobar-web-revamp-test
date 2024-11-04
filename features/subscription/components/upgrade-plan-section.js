@@ -9,9 +9,11 @@ function UpgradePlanSection() {
   const { data: proPlan, isLoading: isLoadingProPlan } = useProPlan();
   const { data: testimonials, isLoading: isLoadingTestimonials } =
     useTestimonials();
+
   if (isLoadingProPlan || isLoadingTestimonials) {
     return <RedirectLoader portal={false}>Getting things Ready</RedirectLoader>;
   }
+
   return (
     <div className="w-full max-w-7xl mx-auto space-y-8">
       <section

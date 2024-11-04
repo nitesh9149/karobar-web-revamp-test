@@ -11,7 +11,7 @@ import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { REGION } from "@/config/region";
 import { useRouter } from "next/router";
 import { cn } from "@/utils";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";

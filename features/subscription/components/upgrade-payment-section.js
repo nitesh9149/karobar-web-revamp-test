@@ -65,14 +65,14 @@ function UpgradePaymentSection({ proPlan }) {
                   ? "Trial Completed"
                   : isPlanExpired
                   ? "Subscription Expired"
-                  : "Upgrade to Pro Plan"}
+                  : "Upgrade to Web Version"}
               </Heading2Xl>
               <BodyLg className="text-default-secondary font-normal" as="p">
                 {isTrialExpired
-                  ? "We hope you enjoyed your trial! Upgrade to the Pro version to continue using the web version and unlock all premium features."
+                  ? "We hope you enjoyed your trial! Upgrade to our diamond plan to continue using the web version."
                   : isPlanExpired
                   ? "Your subscription has expired. Renew now to use all the premium features of Karobar!"
-                  : "Web Version of Karobar is only available for Pro Users."}
+                  : "Karobar web is available on our diamond plan only."}
               </BodyLg>
             </div>
             <div className="space-y-4">
@@ -119,7 +119,10 @@ function UpgradePaymentSection({ proPlan }) {
                   )}
                 </div>
               </div>
-              <OffersCard offerExpiryDate={proPlan?.offer_expiry} />
+
+              {proPlan?.offer_expiry ? (
+                <OffersCard offerExpiryDate={proPlan?.offer_expiry} />
+              ) : null}
 
               {/* <div className="bg-surface-info border-info rounded-4 p-3 space-y-1.5">
             <HeadingSm>Claim your Refer Discount 🎉</HeadingSm>
@@ -170,7 +173,7 @@ function UpgradePaymentSection({ proPlan }) {
               {!isTrialExpired && !isPlanExpired && (
                 <FreeTrialDialog>
                   <Button intent="outline" className="w-full h-12 rounded-5">
-                    Start 7 Days Trial
+                    Start 7 Days Free Trial
                   </Button>
                 </FreeTrialDialog>
               )}
@@ -237,10 +240,10 @@ function EditorChoiceIcon() {
 }
 
 function ViewFeatureDialog({ features, children }) {
-  const [openDialog, setOpenDialog] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
-    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBasic
         title="Premium Features"
@@ -268,16 +271,17 @@ function ViewFeatureDialog({ features, children }) {
 }
 
 function FreeTrialDialog({ children }) {
+  const router = useRouter();
+  const { toast } = useToast();
   const [openDialog, setOpenDialog] = useState(false);
   const [openActivatingDialog, setOpenActivatingDialog] = useState(false);
+
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
     }))
   );
-  const router = useRouter();
-  const { toast } = useToast();
 
   const useActivateTrialMutation = useActivateTrial({
     onSuccess: (data) => {
@@ -304,6 +308,7 @@ function FreeTrialDialog({ children }) {
     const payload = { user_idx: user?.idx };
     useActivateTrialMutation.mutate(payload);
   }
+
   return (
     <>
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
@@ -320,20 +325,20 @@ function FreeTrialDialog({ children }) {
             </BodyMd>
             <ol className="list-decimal ml-4 space-y-1">
               <li>
-                <span className="font-medium">Duration: </span> The free trial
-                of the web version is valid for 7 days from the date of
+                <span className="font-medium">Duration 🕒: </span> The free
+                trial of the web version is valid for 7 days from the date of
                 activation.
               </li>
               <li>
                 <span className="font-medium">
-                  Access to Premium Features:{" "}
+                  Access to Premium Features 👑:{" "}
                 </span>
                 During the trial, you will have full access to all premium
                 features in the Karobar app. To continue using these features
                 after the trial ends, you can upgrade to a premium subscription.
               </li>
               <li>
-                <span className="font-medium">Data Safety: </span> Your data
+                <span className="font-medium">Data Safety 🛡️: </span> Your data
                 will be securely stored throughout the trial period. If you
                 decide not to upgrade after the trial, you will still have free
                 access to all your data through the mobile app.
@@ -402,35 +407,35 @@ function ActivatingTrialDialog({
 }
 
 function OffersCard({ offerExpiryDate }) {
-  const [timeLeft, setTimeLeft] = useState("");
-  const targetDate = offerExpiryDate;
-  const now = new Date();
-  const difference = new Date(targetDate) - now;
+  const [timeLeft, setTimeLeft] = useState("d:h:m:s");
 
   useEffect(() => {
-    // Function to calculate remaining time
+    // function to calculate remaining time
     const calculateTimeLeft = () => {
-      if (difference > 0) {
-        const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-        const minutes = Math.floor((difference / (1000 * 60)) % 60);
-        const seconds = Math.floor((difference / 1000) % 60);
+      const now = new Date();
+      const targetDate = new Date(offerExpiryDate);
+      const diff = targetDate - now;
+
+      if (diff > 0) {
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
 
         setTimeLeft(
-          `${String(hours).padStart(2, "0")}h : ${String(minutes).padStart(
-            2,
-            "0"
-          )}m : ${String(seconds).padStart(2, "0")}s`
+          `${days}d : ${String(hours).padStart(2, "0")}h : ${String(
+            minutes
+          ).padStart(2, "0")}m : ${String(seconds).padStart(2, "0")}s`
         );
       }
     };
+
     // Update every second
     const timer = setInterval(calculateTimeLeft, 1000);
 
     // Cleanup the interval on component unmount
     return () => clearInterval(timer);
-  }, [targetDate, difference]);
-
-  if (!offerExpiryDate || difference <= 0) return null;
+  }, [offerExpiryDate]);
 
   return (
     <div className="flex justify-between bg-surface-error rounded-4 p-3">

@@ -1,11 +1,6 @@
 import { Card, CardBody } from "@/components/ui/card";
 import { Page } from "@/components/ui/page";
-import {
-  BodyMd,
-  Heading2xl,
-  HeadingLg,
-  HeadingMd,
-} from "@/components/ui/typography";
+import { BodyMd, HeadingLg, HeadingMd } from "@/components/ui/typography";
 import { useVerifyKhalti } from "@/features/subscription/queries-mutations";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
@@ -15,22 +10,17 @@ import Lottie from "lottie-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { useUserStore } from "@/stores/user";
-import { useShallow } from "zustand/react/shallow";
+import { SIDEBAR_KEY } from "@/data/constants";
 
 const PaymentProcessPage = () => {
   const router = useRouter();
-  const purchaseOrderId = router.query.purchase_order_id;
   const pidx = router.query.pidx;
-  const { user, updateUserInfo } = useUserStore(
-    useShallow((state) => ({
-      user: state.user,
-      updateUserInfo: state.updateUserInfo,
-    }))
-  );
-  const useVerifyKhaltiMutation = useVerifyKhalti({
+  const purchaseOrderId = router.query.purchase_order_id;
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+
+  const { mutate, isSuccess, isError } = useVerifyKhalti({
     onSuccess: (khaltiData) => {
       const data = {
-        ...user,
         subscription_expiry: khaltiData?.subscription_expiry,
         package: khaltiData?.package,
         subscription: khaltiData?.subscription,
@@ -40,31 +30,28 @@ const PaymentProcessPage = () => {
         router.push("/");
       }, 3000);
     },
-    onError: (error) => {},
   });
 
   useEffect(() => {
-    const payload = {
-      purchaseOrderId: purchaseOrderId,
-      pidx: pidx,
-    };
-    if (purchaseOrderId) {
-      setTimeout(() => {
-        useVerifyKhaltiMutation.mutate(payload);
-      }, 3000);
+    if (purchaseOrderId && pidx) {
+      mutate({ pidx: pidx, purchaseOrderId: purchaseOrderId });
     }
-  }, [purchaseOrderId, pidx]);
+  }, [purchaseOrderId, pidx, mutate]);
+
+  useEffect(() => {
+    localStorage.setItem(SIDEBAR_KEY, true);
+  }, []);
 
   return (
     <>
       <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
         <Card className="w-[500px] shadow-2 border-none p-8">
-          {useVerifyKhaltiMutation.isSuccess ? (
+          {isSuccess ? (
             <CardBody className="items-center text-center p-4">
               <Lottie
-                className="w-[220px] h-[220px] mx-auto -my-4"
-                animationData={paymentSuccessLottie}
                 loop={false}
+                animationData={paymentSuccessLottie}
+                className="w-[220px] h-[220px] mx-auto -my-4"
               />
               <HeadingLg>Congratulations! 🎉</HeadingLg>
               <BodyMd className="text-default-secondary">
@@ -96,7 +83,7 @@ const PaymentProcessPage = () => {
                 </BodyMd>
               </div>
             </CardBody>
-          ) : useVerifyKhaltiMutation.isError ? (
+          ) : isError ? (
             <CardBody className="items-center text-center p-4">
               <Lottie
                 className="w-[220px] h-[220px] mx-auto -my-4"

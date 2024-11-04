@@ -71,19 +71,12 @@ export async function middleware(req) {
   const subscription = user.subscription;
   const trialExpired = user.trial_expired;
   const subscriptionExpired = user.subscription_expired;
+
   const isTrialUser = Boolean(subscription === "free" && user.trial_user);
+  const isPaidUser = Boolean(user.package_detail?.platform === "all");
   const isUpgradePlanPage = isPage(req, "/upgrade-plan");
 
-  console.log({
-    pathname: req.nextUrl.pathname,
-    subscription,
-    trialExpired,
-    subscriptionExpired,
-    isTrialUser,
-    isUpgradePlanPage,
-  });
-
-  if (subscription === "paid" && subscriptionExpired) {
+  if (isPaidUser && subscription === "paid" && subscriptionExpired) {
     if (isUpgradePlanPage) {
       return null;
     } else {

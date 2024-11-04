@@ -1,14 +1,7 @@
-import { cn } from "@/utils";
 import React, { useEffect, useState } from "react";
-import {
-  BodyMd,
-  BodySm,
-  HeadingLg,
-  HeadingSm,
-} from "@/components/ui/typography";
+import { BodyMd, BodySm, HeadingSm } from "@/components/ui/typography";
 import Image from "next/image";
 import { Card, CardBody } from "@/components/ui/card";
-import Avatar from "@/components/avatar";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 
@@ -59,6 +52,7 @@ function TestimonialCardSlider({ testimonials }) {
     }, 3000);
     return () => clearTimeout(id);
   }, [index, testimonials?.length]);
+
   return (
     <Card>
       <CardBody className="gap-5 relative">
@@ -67,7 +61,9 @@ function TestimonialCardSlider({ testimonials }) {
             <span key={index}>{star}</span>
           ))}
         </div>
-        <BodyMd className="text-default-secondary h-[95px]">{sliderData?.text}</BodyMd>
+        <BodyMd className="text-default-secondary h-[75px] overflow-hidden">
+          {sliderData?.text}
+        </BodyMd>
         <div className="flex gap-3 items-center">
           <figure className="relative h-[50px] aspect-square">
             <Image

@@ -11,6 +11,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import { SIDEBAR_KEY } from "@/data/constants";
 
 const PaymentProcessPage = () => {
   const router = useRouter();
@@ -51,6 +52,10 @@ const PaymentProcessPage = () => {
       }, 3000);
     }
   }, [paymentId, paymentData]);
+
+  useEffect(() => {
+    localStorage.setItem(SIDEBAR_KEY, true);
+  }, []);
 
   return (
     <>
