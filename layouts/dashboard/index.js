@@ -19,6 +19,7 @@ import { getUser } from "@/features/user/services";
 import { getOS } from "@/hooks/use-os";
 import { useInvitationDetail } from "@/features/staffs/queries-mutations";
 import { AcceptRejectStaffInvitationDialog } from "@/features/staffs/components/accept-reject-staff-invitation-dialog";
+import { toast } from "@/hooks/use-toast";
 
 function DashboardLayout({ children, className }) {
   return <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>;
@@ -27,7 +28,7 @@ function DashboardLayout({ children, className }) {
 function HeaderAndSidebar({ children, className }) {
   const router = useRouter();
   const containerRef = useRef();
-  const { data } = useInvitationDetail();
+  const { data, error } = useInvitationDetail();
   const business = useBusinessStore((state) => state.business);
 
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -62,6 +63,16 @@ function HeaderAndSidebar({ children, className }) {
   useEffect(() => {
     getUser({ device_type: "Web", device_os: getOS() });
   }, []);
+
+  useEffect(() => {
+    if (error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
+      });
+      router.replace("/");
+    }
+  }, [error, router]);
 
   return (
     <Fragment>
