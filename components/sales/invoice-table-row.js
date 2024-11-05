@@ -53,6 +53,7 @@ const InvoiceTableRow = ({
   const [secondaryUnitSalesPrice, setSecondaryUnitSalesPrice] = useState(
     transactionItem?.secondary_unit_sales_price || 0
   );
+  const [isInitialMount, setIsInitialMount] = useState(true);
 
   const inputRef = useRef();
 
@@ -127,7 +128,7 @@ const InvoiceTableRow = ({
   ]);
 
   useEffect(() => {
-    if (editMode) {
+    if (editMode && isInitialMount) {
       const units = [];
       if (itemField?.name?.primary_unit_title) {
         units.push({ title: itemField?.name?.primary_unit_title, value: 0 });
@@ -142,6 +143,7 @@ const InvoiceTableRow = ({
       if (isSecondaryUnitEnabled) {
         onUnitChange(itemField?.name?.conversion_rate);
       }
+      setIsInitialMount(false);
     }
   }, [
     editMode,
@@ -149,6 +151,7 @@ const InvoiceTableRow = ({
     itemField?.name?.primary_unit_title,
     itemField?.name?.secondary_unit_title,
     isSecondaryUnitEnabled,
+    isInitialMount,
   ]);
 
   return (
