@@ -32,6 +32,9 @@ const PaymentProcessPage = () => {
         subscription_expiry: esewaData?.subscription_expiry,
         package: esewaData?.package,
         subscription: esewaData?.subscription,
+        package_detail: {
+          platform: esewaData?.platform,
+        },
       };
       updateUserInfo(data);
       setTimeout(() => {

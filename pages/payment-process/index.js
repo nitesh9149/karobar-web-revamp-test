@@ -24,6 +24,9 @@ const PaymentProcessPage = () => {
         subscription_expiry: khaltiData?.subscription_expiry,
         package: khaltiData?.package,
         subscription: khaltiData?.subscription,
+        package_detail: {
+          platform: khaltiData?.platform,
+        },
       };
       updateUserInfo(data);
       setTimeout(() => {
