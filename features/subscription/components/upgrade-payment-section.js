@@ -297,8 +297,9 @@ function FreeTrialDialog({ children }) {
         meta: { trial_expiry_date: data?.trial_expiry_date },
       };
       updateUserInfo(updatedUserData);
+
       setTimeout(() => {
-        router.push("/");
+        window.location.reload();
       }, 3000);
     },
     onError: ({ response }) => {
