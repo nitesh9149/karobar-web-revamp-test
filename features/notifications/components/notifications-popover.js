@@ -212,6 +212,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
     web_redirect_url,
     object_idx,
     created_on,
+    meta,
   } = card;
   const timeAgo = formatDistanceToNow(new Date(created_on));
   // const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
@@ -317,23 +318,26 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
-            <Dialog
-              onOpenChange={(event) => {
-                hidePopover(event);
-              }}
-            >
-              <DialogTrigger asChild>
-                <Button size="2" intent="outline">
-                  Send Invite Link Again
-                </Button>
-              </DialogTrigger>
-              <DialogContentBasic title={" "} className="max-w-[500px]">
-                <StaffRejectedDialogContent
-                  notificationType={notification_type}
-                  idx={object_idx}
-                />
-              </DialogContentBasic>
-            </Dialog>
+            {meta?.staff_name && meta?.invitation_code && (
+              <Dialog
+                onOpenChange={(event) => {
+                  hidePopover(event);
+                }}
+              >
+                <DialogTrigger asChild>
+                  <Button size="2" intent="outline">
+                    Send Invite Link Again
+                  </Button>
+                </DialogTrigger>
+                <DialogContentBasic title={" "} className="max-w-[500px]">
+                  <StaffRejectedDialogContent
+                    staffName={meta?.staff_name}
+                    invitationCode={meta?.invitation_code}
+                  />
+                </DialogContentBasic>
+              </Dialog>
+            )}
+
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
@@ -478,9 +482,8 @@ const NotificationCardSkeleton = () => {
   );
 };
 
-function StaffRejectedDialogContent({ idx }) {
-  // const { data: staffDetail } = useStaffDetail(idx);
-  return <InviteLink name={"Nitesh"} link={`https://karobar.link/abcd`} />;
+function StaffRejectedDialogContent({ staffName, invitationCode }) {
+  return <InviteLink name={staffName} invitationCode={invitationCode} />;
 }
 
 function ReadMoreParagraph({ body }) {
