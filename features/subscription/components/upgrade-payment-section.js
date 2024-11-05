@@ -28,6 +28,7 @@ import { SubscriptionDialog } from "./extend-plan-card";
 import { useShallow } from "zustand/react/shallow";
 import { useLogout } from "@/features/authentication/queries-mutations";
 import { RedirectLoader } from "@/components/redirect-loader";
+import { cn } from "@/utils";
 
 function UpgradePaymentSection({ proPlan }) {
   const { mutate: logout, isSuccess, isPending } = useLogout();
@@ -169,7 +170,9 @@ function UpgradePaymentSection({ proPlan }) {
                 proPlan={proPlan}
                 type={isPlanExpired ? "renewal" : "purchase"}
               >
-                <Button className="w-full h-12 rounded-5">Upgrade Now</Button>
+                <ShinyButton className="w-full rounded-5 h-12">
+                  Upgrade Now
+                </ShinyButton>
               </SubscriptionDialog>
 
               {!isTrialExpired && !isPlanExpired && (
@@ -460,5 +463,20 @@ const mainFeatures = [
   { title: "5 Businesses + 5 Staffs" },
   { title: "Use on Both Mobile & Web" },
 ];
+
+function ShinyButton({ className, children, ...props }) {
+  return (
+    <Button className={cn("relative overflow-hidden", className)} {...props}>
+      <span
+        className="absolute top-0 left-0 w-[200px] h-full animate-shiny -translate-x-[100%]"
+        style={{
+          background:
+            "linear-gradient(to right,rgba(255,255,255, 0) 30%,rgba(255,255,255, .4),rgba(255,255,255, 0) 70%)",
+        }}
+      />
+      <span className="relative">{children}</span>
+    </Button>
+  );
+}
 
 export { UpgradePaymentSection };
