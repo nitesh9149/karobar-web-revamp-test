@@ -15,7 +15,7 @@ import {
   DialogFooterBordered,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button, ButtonLink, ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
 import {
   Form,
@@ -325,6 +325,7 @@ function SubscriptionDialogContent({
       subscription_expiry: updatedExpiryDate,
     };
     updateUserInfo(userData);
+
     setTimeout(() => {
       router.push("/");
     }, 3000);
