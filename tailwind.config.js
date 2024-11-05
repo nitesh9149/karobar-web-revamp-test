@@ -156,6 +156,9 @@ module.exports = {
     },
     extend: {
       keyframes: {
+        shiny: {
+          "100%": { transform: "translateX(200%)" },
+        },
         "caret-blink": {
           "0%,70%,100%": { opacity: "1" },
           "20%,50%": { opacity: "0" },
@@ -180,6 +183,7 @@ module.exports = {
         },
       },
       animation: {
+        shiny: "shiny 3s linear infinite",
         "caret-blink": "caret-blink 1.25s ease-out infinite",
         "accordion-down": "accordion-down 300ms cubic-bezier(0.87, 0, 0.13, 1)",
         "accordion-up": "accordion-up 300ms cubic-bezier(0.87, 0, 0.13, 1)",
