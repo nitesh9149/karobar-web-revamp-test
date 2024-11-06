@@ -29,14 +29,14 @@ function useImageDropzone({ onDrop, maxSize = 2097152, ...options }) {
 
       // Check if any file has a name longer than 200 characters
       const hasLongNameFile = acceptedFiles.some(
-        (file) => file.name.length > 200
+        (file) => file.name.length > 100
       );
 
       if (hasLongNameFile) {
         toast({
           intent: "destructiveOutline",
           title:
-            "One or more files have names that are too long. Please use names with 200 characters or fewer.",
+            "One or more files have names that are too long. Please use names with 100 characters or fewer.",
         });
         return; // Skip all files
       }
