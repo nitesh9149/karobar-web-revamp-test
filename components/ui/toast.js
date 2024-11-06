@@ -5,9 +5,7 @@ import { cva } from "class-variance-authority";
 
 const ToastProvider = ({ children, ...props }) => {
   return (
-    <ToastPrimitives.Provider duration={3000} {...props}>
-      {children}
-    </ToastPrimitives.Provider>
+    <ToastPrimitives.Provider {...props}>{children}</ToastPrimitives.Provider>
   );
 };
 
