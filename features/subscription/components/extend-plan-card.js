@@ -320,14 +320,14 @@ function SubscriptionDialogContent({
   }
   function activateSubscription() {
     setCongratulationsDialogOpen(true);
-    const userData = {
-      ...user,
-      subscription_expiry: updatedExpiryDate,
-    };
-    updateUserInfo(userData);
+    // const userData = {
+    //   ...user,
+    //   subscription_expiry: updatedExpiryDate,
+    // };
+    // updateUserInfo(userData);
 
     setTimeout(() => {
-      router.push("/");
+      window.location.reload();
     }, 3000);
   }
   return (
@@ -426,12 +426,13 @@ function SubscriptionDialogContent({
                           placeholder="Enter code here"
                           {...field}
                         />
-                        <Button
+                        <ButtonWithLoader
+                          disabledAndLoading={verifyCouponMutaion.isPending}
                           onClick={handleCouponCode}
                           disabled={field.value ? false : true}
                         >
                           Apply
-                        </Button>
+                        </ButtonWithLoader>
                       </div>
                     </FormControl>
                     <FormMessage />
