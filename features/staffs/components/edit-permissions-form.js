@@ -107,6 +107,58 @@ const EditPermissionsForm = ({
       }
     }
 
+    if (!updatedRolePermissions.includes("view_item")) {
+      if (
+        updatedRolePermissions.includes("edit_item") ||
+        updatedRolePermissions.includes("delete_item")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title: "The View Item permission is required to edit or delete item.",
+        });
+        return;
+      }
+    }
+
+    if (!updatedRolePermissions.includes("view_item_category")) {
+      if (updatedRolePermissions.includes("edit_delete_item_category")) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Item Category permission is required to edit or delete item category.",
+        });
+        return;
+      }
+    }
+
+    if (!updatedRolePermissions.includes("view_customer")) {
+      if (
+        updatedRolePermissions.includes("edit_customer") ||
+        updatedRolePermissions.includes("delete_customer")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Customer permission is required to edit or delete customer.",
+        });
+        return;
+      }
+    }
+
+    if (!updatedRolePermissions.includes("view_supplier")) {
+      if (
+        updatedRolePermissions.includes("edit_supplier") ||
+        updatedRolePermissions.includes("delete_supplier")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Supplier permission is required to edit or delete supplier.",
+        });
+        return;
+      }
+    }
+
     if (!updatedRolePermissions.includes("view_account")) {
       if (
         updatedRolePermissions.includes("	edit_account") ||
@@ -122,6 +174,7 @@ const EditPermissionsForm = ({
         return;
       }
     }
+
     if (!updatedRolePermissions.includes("view_staff")) {
       if (
         updatedRolePermissions.includes("create_staff") ||

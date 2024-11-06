@@ -300,11 +300,12 @@ const PDFCompactHeaderSection = () => {
 };
 
 function getFontFamily(value) {
+  const character = Array.isArray(value) ? value[0] : value;
+
   // Devanagari Unicode range
   const devanagariRegex = /[\u0900-\u097F]/;
-
   // Check if the value contains any Devanagari characters
-  if (devanagariRegex.test(value)) {
+  if (devanagariRegex.test(character)) {
     return "Devanagari";
   } else {
     return "Geist";
