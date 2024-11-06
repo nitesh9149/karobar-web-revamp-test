@@ -292,6 +292,4 @@ const MultiImageUploadWithDeletedImagesId = ({
   );
 };
 
-export const MultiImageUpload = () => null;
-
 export { MultiImageUploadOnDeletionOrder, MultiImageUploadWithDeletedImagesId };
