@@ -1,11 +1,15 @@
-"use client";
-
 import * as React from "react";
 import * as ToastPrimitives from "@radix-ui/react-toast";
 import { cn } from "@/utils";
 import { cva } from "class-variance-authority";
 
-const ToastProvider = ToastPrimitives.Provider;
+const ToastProvider = ({ children, ...props }) => {
+  return (
+    <ToastPrimitives.Provider duration={3000} {...props}>
+      {children}
+    </ToastPrimitives.Provider>
+  );
+};
 
 const ToastViewport = React.forwardRef(({ className, ...props }, ref) => (
   <ToastPrimitives.Viewport
