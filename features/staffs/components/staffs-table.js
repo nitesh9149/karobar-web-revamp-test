@@ -139,7 +139,7 @@ export const StaffsTable = ({
                             idx: idx,
                             name: name,
                             role: role,
-                            staffPermissions: meta?.permissions,
+                            staffPermissions: meta?.permissions || [],
                           }}
                           rolePermissions={{ ...rolePermissions }}
                         />
