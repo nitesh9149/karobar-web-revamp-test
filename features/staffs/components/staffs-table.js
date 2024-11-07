@@ -1,5 +1,4 @@
-"use client";
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import {
   Table,
   TableBody,
@@ -35,6 +34,7 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { DateTooltip } from "@/components/date-tooltip";
 import { rolePermissions } from "@/data/roles-permissions";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useUserStore } from "@/stores/user";
 
 export const StaffsTable = ({
   staffsList,
@@ -77,6 +77,7 @@ export const StaffsTable = ({
               ({
                 idx,
                 name,
+                user,
                 role,
                 role_title,
                 status,
@@ -146,6 +147,7 @@ export const StaffsTable = ({
                           <RemoveStaffDialog
                             idx={idx}
                             name={name}
+                            user={user}
                             roleTitle={role_title}
                           />
                         )}
@@ -165,16 +167,34 @@ export const StaffsTable = ({
   );
 };
 
-const RemoveStaffDialog = ({ idx, name, roleTitle }) => {
+const RemoveStaffDialog = ({ idx, user, name, roleTitle }) => {
   const { toast } = useToast();
+  const userIdx = useUserStore((state) => state.user.idx);
+
   const { isPending, mutate } = useDeleteStaff({
-    onSuccess() {
+    onError: (error) => {
       toast({
-        intent: "successOutline",
-        title: "Staff Deleted Successfullly!",
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
       });
     },
+
+    onSuccess() {
+      toast({
+        title: "Staff Deleted Successfullly!",
+      });
+
+      // When user associated with staff is same as of
+      // currently logged in user, reload application
+      // (middleware will handle rest of the part)
+      if (user === userIdx) {
+        // Currently logged in user just got removed from selected business, So we need to remove the business idx
+        // which get's sent along to server
+        window.location.reload();
+      }
+    },
   });
+
   function removeStaff() {
     mutate(idx);
   }

@@ -3,7 +3,7 @@ import {
   DarkModeImage,
   LightAndClassicModeImage,
 } from "@/components/image-mode";
-import { ButtonLink, ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonLink, ButtonWithLoader } from "@/components/ui/button";
 import {
   BodyLg,
   BodyMd,
@@ -30,6 +30,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { RedirectLoader } from "@/components/redirect-loader";
+import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 
 export default function JoinPage() {
   const router = useRouter();
@@ -82,9 +83,10 @@ export default function JoinPage() {
               />
             </figure>
             <EmptyHeader>
-              <EmptyTitle>Invalid Transaction Link</EmptyTitle>
+              <EmptyTitle>Invalid Join Link</EmptyTitle>
               <EmptyDescription>
-                The link you received might be changed or not working.
+                The invitation link you received is invalid, please ask the
+                business to send you the new link again.
               </EmptyDescription>
             </EmptyHeader>
 
@@ -138,27 +140,35 @@ export default function JoinPage() {
                 </BodyMd>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-x-3">
-              <ButtonWithLoader
-                size="2"
-                className="order-last"
-                iconStart={AcceptIcon}
-                disabled={showLoaderInReject}
-                disabledAndLoading={showLoaderInAccept}
-                onClick={() => handleInvitationStatus("accepted")}
-              >
-                Accept
-              </ButtonWithLoader>
-              <ButtonWithLoader
-                size="2"
-                intent="dangerOutline"
-                iconStart={RejectIcon}
-                disabled={showLoaderInAccept}
-                disabledAndLoading={showLoaderInReject}
-                onClick={() => handleInvitationStatus("rejected")}
-              >
-                Reject
-              </ButtonWithLoader>
+            <div className="flex items-center gap-x-3 justify-between">
+              <LogoutAlertDialog>
+                <Button size="2" intent="danger">
+                  Logout
+                </Button>
+              </LogoutAlertDialog>
+
+              <div className="flex items-center gap-x-3">
+                <ButtonWithLoader
+                  size="2"
+                  className="order-last"
+                  iconStart={AcceptIcon}
+                  disabled={showLoaderInReject}
+                  disabledAndLoading={showLoaderInAccept}
+                  onClick={() => handleInvitationStatus("accepted")}
+                >
+                  Accept
+                </ButtonWithLoader>
+                <ButtonWithLoader
+                  size="2"
+                  intent="dangerOutline"
+                  iconStart={RejectIcon}
+                  disabled={showLoaderInAccept}
+                  disabledAndLoading={showLoaderInReject}
+                  onClick={() => handleInvitationStatus("rejected")}
+                >
+                  Reject
+                </ButtonWithLoader>
+              </div>
             </div>
           </div>
         )}

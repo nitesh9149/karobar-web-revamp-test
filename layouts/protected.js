@@ -48,6 +48,7 @@ const routePermissionMapping = {
 
   "/settings/feature-settings/inventory/categories": "edit_item_settings",
   "/settings/feature-settings/inventory": "edit_item_settings",
+  "/settings/feature-settings/inventory/units": "edit_item_settings",
 
   "/settings/feature-settings/parties": "edit_party_settings",
   "/settings/feature-settings/parties/categories": "edit_party_settings",
@@ -83,7 +84,7 @@ const routePermissionMapping = {
 
   "/reports/item-detail": "view_item_reports",
   "/reports/item-rate-list": "view_item_reports",
-  "reports/low-stock-summary": "view_item_reports",
+  "/reports/low-stock-summary": "view_item_reports",
   "/reports/stock-quantity": "view_item_reports",
 
   "/reports/sales": "view_transaction_reports",
@@ -99,6 +100,18 @@ const routePermissionMapping = {
   "/reports/discount": "view_business_status_reports",
   "/reports/tax-sales": "view_business_status_reports",
   "/reports/tax-purchase": "view_business_status_reports",
+
+  "/settings/feature-settings/transactions": "edit_transaction_settings",
+  "/settings/feature-settings/transactions/prefix/sale":
+    "edit_transaction_settings",
+  "/settings/feature-settings/transactions/manage-income-categories":
+    "edit_transaction_settings",
+  "/settings/feature-settings/transactions/prefix/sale-return":
+    "edit_transaction_settings",
+  "/settings/feature-settings/transactions/prefix/payment-in":
+    "edit_transaction_settings",
+  "/settings/feature-settings/transactions/prefix/estimate":
+    "edit_transaction_settings",
 };
 
 const personalFinanceRestrictedRoutes = [
@@ -159,6 +172,7 @@ const personalFinanceRestrictedRoutes = [
 function ProtectedLayout({ children }) {
   const router = useRouter();
   const asPathWithoutQuery = router.asPath?.split("?")[0];
+
   const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
   const user = useUserStore((state) => state.user);
 

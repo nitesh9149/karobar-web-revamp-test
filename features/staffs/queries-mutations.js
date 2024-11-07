@@ -63,7 +63,7 @@ function useCreateOrUpdateStaff({ isEditMode = false, onSuccess, onError }) {
   });
 }
 
-function useDeleteStaff({ onSuccess }) {
+function useDeleteStaff({ onSuccess, ...options }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: deleteStaff,
@@ -73,6 +73,7 @@ function useDeleteStaff({ onSuccess }) {
       });
       onSuccess?.(data);
     },
+    ...options,
   });
 }
 

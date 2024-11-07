@@ -22,9 +22,11 @@ const useBusinessStore = create((set) => ({
 
   async fetchAndPopulateBusinessStore() {
     const businessIdx = Cookies.get(BUSINESS_IDX);
+
     if (businessIdx) {
       set({ isBusinessInfoLoading: true });
       const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
+
       const formattedData = snakeToCamelCase(data);
       Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
 

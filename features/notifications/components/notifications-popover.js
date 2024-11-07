@@ -318,7 +318,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
-            {meta?.staff_name && meta?.invitation_code && (
+            {/* {meta?.staff_name && meta?.invitation_code && (
               <Dialog
                 onOpenChange={(event) => {
                   hidePopover(event);
@@ -336,8 +336,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   />
                 </DialogContentBasic>
               </Dialog>
-            )}
-
+            )} */}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
