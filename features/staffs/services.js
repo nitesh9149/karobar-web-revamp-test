@@ -52,6 +52,11 @@ async function handleStaffInvitation(params, payload) {
   return response?.data;
 }
 
+async function handleStaffLeave() {
+  const response = await authAxios.delete("/staffs/leave-business/");
+  return response?.data;
+}
+
 export {
   createStaff,
   updateStaff,
@@ -60,5 +65,6 @@ export {
   getStaffDetail,
   getPermissions,
   deleteStaff,
+  handleStaffLeave,
   handleStaffInvitation,
 };

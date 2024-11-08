@@ -7,6 +7,7 @@ import {
   getStaffDetail,
   getStaffs,
   handleStaffInvitation,
+  handleStaffLeave,
   updateStaff,
 } from "./services";
 import {
@@ -140,6 +141,28 @@ function useHandleStaffInvitation(
   });
 }
 
+function useHandleStaffLeave() {
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: handleStaffLeave,
+    onError: (error) => {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
+      });
+    },
+
+    onSuccess: (data) => {
+      // middleware will handle rest of the part
+      window.location.reload();
+      toast({
+        title: data?.detail ?? "Left the business successfully",
+      });
+    },
+  });
+}
+
 export {
   useInvitationDetail,
   useCreateOrUpdateStaff,
@@ -147,5 +170,6 @@ export {
   usePermissions,
   useDeleteStaff,
   useStaffDetail,
+  useHandleStaffLeave,
   useHandleStaffInvitation,
 };
