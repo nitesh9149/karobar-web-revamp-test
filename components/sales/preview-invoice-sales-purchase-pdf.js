@@ -716,9 +716,7 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
     <View style={{ ...pdfStyle.flexCol, rowGap: 5 * scale }}>
       {invoiceDetails?.billing_total > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
-          <PDFBodySmCompact>
-            Sub Total:
-          </PDFBodySmCompact>
+          <PDFBodySmCompact>Sub Total:</PDFBodySmCompact>
           <PDFBodyNormalCompact>
             {currencyPositionFormatter(subtotal)}
           </PDFBodyNormalCompact>
@@ -773,9 +771,7 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
       )}
 
       <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
-        <PDFBodySmCompact>
-          Total Amount:
-        </PDFBodySmCompact>
+        <PDFBodySmCompact>Total Amount:</PDFBodySmCompact>
         <PDFBodyNormalCompact>
           {currencyPositionFormatter(
             totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount)

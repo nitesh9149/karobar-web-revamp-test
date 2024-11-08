@@ -54,7 +54,6 @@ const UploadSignatureForm = ({
     onSuccess: () => {
       form.reset();
     },
-    error: () => {},
   });
 
   function onSubmit(values) {

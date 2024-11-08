@@ -3,8 +3,8 @@ import { IconButton } from "@/components/ui/icon-button";
 import Image from "next/image";
 import { HeadingSm } from "@/components/ui/typography";
 import { cn } from "@/utils";
-import { useDropzone } from "react-dropzone";
 import { useCallback } from "react";
+import { useImageDropzone } from "@/hooks/use-image-dropzone";
 
 export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
   const onDrop = useCallback(
@@ -19,10 +19,7 @@ export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
     [onChange]
   );
 
-  const { getRootProps, getInputProps, inputRef, rootRef } = useDropzone({
-    accept: {
-      "image/*": [".jpeg", ".jpg", ".png"],
-    },
+  const { getRootProps, getInputProps, inputRef, rootRef } = useImageDropzone({
     multiple: false,
     maxSize: 1024 * 1024 * 5,
     maxFiles: 1,
