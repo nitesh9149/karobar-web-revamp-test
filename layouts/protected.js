@@ -39,11 +39,13 @@ const routePermissionMapping = {
 
   "/sales-invoices/create": "create_sale",
   "/sales-return/create": "create_sale",
+  "/quotations/create": "create_sale",
+  "/quotations/convert-to-sale/[id]": "create_sale",
 
   "/sales-invoices/[id]": "edit_sale",
   "/sales-return/[id]": "edit_sale",
+  "/quotations/[id]": "edit_sale",
 
-  // "/settings/business-profile": "edit_business",
   "/settings/feature-settings/invoice-print": "edit_invoice_settings",
 
   "/settings/feature-settings/inventory/categories": "edit_item_settings",

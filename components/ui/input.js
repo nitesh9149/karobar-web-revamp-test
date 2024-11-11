@@ -72,64 +72,68 @@ const Input = React.forwardRef(
 
 Input.displayName = "Input";
 
-const SearchInput = React.forwardRef(function SearchInput(
-  { value, onValueChange, className, placeholder = "Search", ...props },
-  ref
-) {
-  const handleInputChange = (event) => onValueChange(event.target.value);
+const SearchInput = React.forwardRef(
+  (
+    { value, onValueChange, className, placeholder = "Search", ...props },
+    ref
+  ) => {
+    const handleInputChange = (event) => onValueChange(event.target.value);
 
-  return (
-    <div className="relative flex-grow flex items-stretch">
-      <div className="text-icon-icon pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
-        <SearchIcon />
-      </div>
-      <Input
-        ref={ref}
-        value={value}
-        onChange={handleInputChange}
-        className={cn("px-10 w-full", className)}
-        placeholder={placeholder}
-        {...props}
-      />
-      {value && (
-        <button
-          onClick={(event) => {
-            event.stopPropagation();
-            onValueChange("");
-          }}
-          className="text-icon-icon outline-none focus:ring-1 focus:ring-focus flex items-center justify-center absolute inset-y-0 right-2"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            fill="none"
-            viewBox="0 0 20 20"
+    return (
+      <div className="relative flex-grow flex items-stretch">
+        <div className="text-icon-icon pointer-events-none absolute inset-y-0 pl-3 left-0 flex items-center">
+          <SearchIcon />
+        </div>
+        <Input
+          ref={ref}
+          value={value}
+          onChange={handleInputChange}
+          className={cn("px-10 w-full", className)}
+          placeholder={placeholder}
+          {...props}
+        />
+        {value && (
+          <button
+            onClick={(event) => {
+              event.stopPropagation();
+              onValueChange("");
+            }}
+            className="text-icon-icon outline-none focus:ring-1 focus:ring-focus flex items-center justify-center absolute inset-y-0 right-2"
           >
-            <mask
-              id="mask0_8356_14543"
-              style={{ maskType: "alpha" }}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
               width="20"
               height="20"
-              x="0"
-              y="0"
-              maskUnits="userSpaceOnUse"
+              fill="none"
+              viewBox="0 0 20 20"
             >
-              <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
-            </mask>
-            <g mask="url(#mask0_8356_14543)">
-              <path
-                fill="currentColor"
-                d="M10 11.167l-2.417 2.416a.79.79 0 01-.583.23.79.79 0 01-.583-.23.79.79 0 01-.23-.583.79.79 0 01.23-.583L8.833 10 6.417 7.604a.79.79 0 01-.23-.583.79.79 0 01.23-.583.79.79 0 01.583-.23.79.79 0 01.583.23L10 8.854l2.396-2.416a.79.79 0 01.583-.23.79.79 0 01.584.23c.166.166.25.364.25.593 0 .23-.084.42-.25.573L11.146 10l2.416 2.417a.79.79 0 01.23.583.79.79 0 01-.23.583.811.811 0 01-.593.25.745.745 0 01-.573-.25L10 11.167z"
-              ></path>
-            </g>
-          </svg>
-          <VisuallyHidden>Clear Search</VisuallyHidden>
-        </button>
-      )}
-    </div>
-  );
-});
+              <mask
+                id="mask0_8356_14543"
+                style={{ maskType: "alpha" }}
+                width="20"
+                height="20"
+                x="0"
+                y="0"
+                maskUnits="userSpaceOnUse"
+              >
+                <path fill="#D9D9D9" d="M0 0H20V20H0z"></path>
+              </mask>
+              <g mask="url(#mask0_8356_14543)">
+                <path
+                  fill="currentColor"
+                  d="M10 11.167l-2.417 2.416a.79.79 0 01-.583.23.79.79 0 01-.583-.23.79.79 0 01-.23-.583.79.79 0 01.23-.583L8.833 10 6.417 7.604a.79.79 0 01-.23-.583.79.79 0 01.23-.583.79.79 0 01.583-.23.79.79 0 01.583.23L10 8.854l2.396-2.416a.79.79 0 01.583-.23.79.79 0 01.584.23c.166.166.25.364.25.593 0 .23-.084.42-.25.573L11.146 10l2.416 2.417a.79.79 0 01.23.583.79.79 0 01-.23.583.811.811 0 01-.593.25.745.745 0 01-.573-.25L10 11.167z"
+                ></path>
+              </g>
+            </svg>
+            <VisuallyHidden>Clear Search</VisuallyHidden>
+          </button>
+        )}
+      </div>
+    );
+  }
+);
+
+SearchInput.displayName = "SearchInput";
 
 const PositiveDecimalInput = React.forwardRef(
   ({ onChange, decimalPlace = 2, ...props }, ref) => {
