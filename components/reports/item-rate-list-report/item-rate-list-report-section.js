@@ -42,6 +42,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "@/components/icons";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/router";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
@@ -111,6 +112,9 @@ const StockRateListReportSection = () => {
     });
 
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -200,9 +204,11 @@ const StockRateListReportSection = () => {
                     <TableRow
                       key={idx}
                       className="cursor-pointer"
-                      onClick={() =>
-                        router.push(`/inventory/item-detail/${idx}`)
-                      }
+                      onClick={() => {
+                        if (isPermissionViewItem) {
+                          router.push(`/inventory/item-detail/${idx}`);
+                        }
+                      }}
                     >
                       <TableCell>
                         {name ? (

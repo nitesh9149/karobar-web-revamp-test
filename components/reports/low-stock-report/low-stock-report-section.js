@@ -33,6 +33,7 @@ import {
 import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsLowStock } from "@/features/reports/services";
 import { useRouter } from "next/router";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -86,6 +87,8 @@ const LowStockReportSection = () => {
     });
 
   const quantityFormatter = useQuantityFormatter();
+
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -159,9 +162,11 @@ const LowStockReportSection = () => {
                     <TableRow
                       key={idx}
                       className="cursor-pointer"
-                      onClick={() =>
-                        router.push(`/inventory/item-detail/${idx}`)
-                      }
+                      onClick={() => {
+                        if (isPermissionViewItem) {
+                          router.push(`/inventory/item-detail/${idx}`);
+                        }
+                      }}
                     >
                       <TableCell>
                         {name ? (

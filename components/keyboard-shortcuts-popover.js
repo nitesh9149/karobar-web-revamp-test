@@ -39,6 +39,18 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     setExpenseDialogOpen(false);
   }
 
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense"
+  );
+
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
+  const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
+
+  const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
+
   useHotkeys("alt+s", () => push("/sales-invoices/create"), {
     enabled: !isPersonalFinance,
   });
@@ -68,15 +80,27 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("alt+i", () => {
-    closeAllDialog();
-    setPaymentInDialogOpen((prev) => !prev);
-  });
+  useHotkeys(
+    "alt+i",
+    () => {
+      closeAllDialog();
+      setPaymentInDialogOpen((prev) => !prev);
+    },
+    {
+      enabled: isPermissionCreateSale,
+    }
+  );
 
-  useHotkeys("alt+o", () => {
-    closeAllDialog();
-    setPaymentOutDialogOpen((prev) => !prev);
-  });
+  useHotkeys(
+    "alt+o",
+    () => {
+      closeAllDialog();
+      setPaymentOutDialogOpen((prev) => !prev);
+    },
+    {
+      enabled: isPermissionCreatePurchase,
+    }
+  );
 
   useHotkeys(
     "alt+e",
@@ -84,13 +108,19 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
       closeAllDialog();
       setExpenseDialogOpen((prev) => !prev);
     },
-    { preventDefault: true }
+    { preventDefault: true, enabled: isPermissionCreateIncomeExpense }
   );
 
-  useHotkeys("alt+n", () => {
-    closeAllDialog();
-    setPartyDialogOpen((prev) => !prev);
-  });
+  useHotkeys(
+    "alt+n",
+    () => {
+      closeAllDialog();
+      setPartyDialogOpen((prev) => !prev);
+    },
+    {
+      enabled: isPermissionCreateCustomer || isPermissionCreateSupplier,
+    }
+  );
 
   useHotkeys("shift+m", () => {
     handleToggleSidebar();
@@ -103,14 +133,6 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   useHotkeys("shift+r", () => push("/reports"));
   useHotkeys("shift+h", () => push("/help-and-supports"));
   useHotkeys("shift+k", () => setOpen((prev) => !prev));
-
-  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
-    "create_income_expense"
-  );
-
-  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-
-  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
   return (
     <Fragment>
@@ -226,35 +248,26 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
         onOpenChange={setPartyDialogOpen}
       />
 
-      {isPermissionCreateSale && (
-        <Dialog
-          open={paymentInDialogOpen}
-          onOpenChange={setPaymentInDialogOpen}
-        >
-          <PaymentDialogContent type="payment-in" isEditMode={false}>
-            <PaymentForm closeDialog={() => setPaymentInDialogOpen(false)} />
-          </PaymentDialogContent>
-        </Dialog>
-      )}
+      <Dialog open={paymentInDialogOpen} onOpenChange={setPaymentInDialogOpen}>
+        <PaymentDialogContent type="payment-in" isEditMode={false}>
+          <PaymentForm closeDialog={() => setPaymentInDialogOpen(false)} />
+        </PaymentDialogContent>
+      </Dialog>
 
-      {isPermissionCreatePurchase && (
-        <Dialog
-          open={paymentOutDialogOpen}
-          onOpenChange={setPaymentOutDialogOpen}
-        >
-          <PaymentDialogContent type="payment-out" isEditMode={false}>
-            <PaymentForm closeDialog={() => setPaymentOutDialogOpen(false)} />
-          </PaymentDialogContent>
-        </Dialog>
-      )}
+      <Dialog
+        open={paymentOutDialogOpen}
+        onOpenChange={setPaymentOutDialogOpen}
+      >
+        <PaymentDialogContent type="payment-out" isEditMode={false}>
+          <PaymentForm closeDialog={() => setPaymentOutDialogOpen(false)} />
+        </PaymentDialogContent>
+      </Dialog>
 
-      {isPermissionCreateIncomeExpense && (
-        <AddEditIncomeExpenseDialogWrapper
-          type="expense"
-          open={expenseDialogOpen}
-          onOpenChange={setExpenseDialogOpen}
-        />
-      )}
+      <AddEditIncomeExpenseDialogWrapper
+        type="expense"
+        open={expenseDialogOpen}
+        onOpenChange={setExpenseDialogOpen}
+      />
     </Fragment>
   );
 }

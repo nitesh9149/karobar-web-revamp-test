@@ -931,7 +931,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       { label: "Keyboard Shortcuts", key: "Shift + K" },
       { label: "Toggle Sidebar", key: "Shift + M" },
       { label: "Close Dialog", key: "Esc" },
-      { label: "Open Global Search", key: isAppleOs ? "(⌘) + K" : "Ctrl + K" },
+      // { label: "Open Global Search", key: isAppleOs ? "(⌘) + K" : "Ctrl + K" },
       // filter null
     ].filter(Boolean),
   };

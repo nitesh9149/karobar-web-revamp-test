@@ -34,6 +34,7 @@ import { getReportsAllParty } from "@/features/reports/services";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ALL_PARTY_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -54,8 +55,6 @@ const ALL_PARTY_COLUMN_MAP = [
 ];
 
 const ALlPartyReportSection = () => {
-  const router = useRouter();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [dueType, setDueType] = useState("all");
   const [partyType, setPartyType] = useState("all");
@@ -184,32 +183,18 @@ const ALlPartyReportSection = () => {
               {isLoading ? (
                 <TableSkeleton col={4} />
               ) : (
-                partiesData?.map(({ idx, name, phone_number, amount }) => (
-                  <TableRow
-                    key={idx}
-                    className="cursor-pointer"
-                    onClick={() => router.push(`/parties/${idx}`)}
-                  >
-                    <TableCell>
-                      {name ? (
-                        <TextHoverCard className="max-w-[500px]" text={name} />
-                      ) : (
-                        TABLE_FALLBACK_TEXT
-                      )}
-                    </TableCell>
-                    <TableCell>{phone_number || TABLE_FALLBACK_TEXT}</TableCell>
-                    <TableCell>
-                      {Number(amount) > 0
-                        ? currencyPositionFormatter(amount ?? 0)
-                        : TABLE_FALLBACK_TEXT}
-                    </TableCell>
-                    <TableCell>
-                      {Number(amount) < 0
-                        ? currencyPositionFormatter(Math.abs(amount ?? 0))
-                        : TABLE_FALLBACK_TEXT}
-                    </TableCell>
-                  </TableRow>
-                ))
+                partiesData?.map(
+                  ({ idx, name, phone_number, amount, party_type }) => (
+                    <AllPartiesReportTableRow
+                      key={idx}
+                      idx={idx}
+                      name={name}
+                      phoneNumber={phone_number}
+                      amount={amount}
+                      partyType={party_type}
+                    />
+                  )
+                )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={4} />}
             </TableBody>
@@ -220,6 +205,52 @@ const ALlPartyReportSection = () => {
   );
 };
 
+function AllPartiesReportTableRow({
+  idx,
+  name,
+  phoneNumber,
+  amount,
+  partyType,
+}) {
+  const router = useRouter();
+
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+
+  const isPermissionViewParty = useStaffPermissionCheck(
+    partyType === "supplier" ? "view_supplier" : "view_customer"
+  );
+
+  return (
+    <TableRow
+      key={idx}
+      className="cursor-pointer"
+      onClick={() => {
+        if (isPermissionViewParty) {
+          router.push(`/parties/${idx}`);
+        }
+      }}
+    >
+      <TableCell>
+        {name ? (
+          <TextHoverCard className="max-w-[500px]" text={name} />
+        ) : (
+          TABLE_FALLBACK_TEXT
+        )}
+      </TableCell>
+      <TableCell>{phoneNumber || TABLE_FALLBACK_TEXT}</TableCell>
+      <TableCell>
+        {Number(amount) > 0
+          ? currencyPositionFormatter(amount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {Number(amount) < 0
+          ? currencyPositionFormatter(Math.abs(amount ?? 0))
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+    </TableRow>
+  );
+}
 const partyTypes = [
   {
     label: "Customer",
