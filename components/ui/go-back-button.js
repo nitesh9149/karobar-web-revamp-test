@@ -1,7 +1,8 @@
 import { useRouter } from "next/router";
 import { IconButton } from "./icon-button";
+import { cn } from "@/utils";
 
-function GoBackButton() {
+function GoBackButton({ className }) {
   const { back } = useRouter();
   return (
     <IconButton
@@ -9,7 +10,7 @@ function GoBackButton() {
       size="2"
       onClick={back}
       intent="neutralSoft"
-      className="bg-transparent"
+      className={cn("bg-transparent", className)}
     >
       <svg
         className="text-icon-icon"

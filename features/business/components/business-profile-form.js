@@ -11,7 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { CaretRight, ChevronDown } from "@/components/icons";
+import { CaretRight, ChevronDown, FilledTrashIcon } from "@/components/icons";
 import { Button, ButtonLink, ButtonWithLoader } from "@/components/ui/button";
 import { BodyMd, BodySm, HeadingSm } from "@/components/ui/typography";
 import {
@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useShallow } from "zustand/react/shallow";
 import { useHandleStaffLeave } from "@/features/staffs/queries-mutations";
+import Link from "next/link";
 
 const businessProfileSchema = z
   .object({
@@ -404,7 +405,7 @@ function DangerZoneSection() {
     setExpanded(!expanded);
   }
 
-  return role === "Admin" ? null : (
+  return (
     <section className="mt-8 border border-soft bg-background rounded-4">
       <button
         onClick={toggleExpanded}
@@ -416,7 +417,37 @@ function DangerZoneSection() {
 
       {expanded && (
         <div className="border-t border-soft">
-          <LeaveBusinessAlertDialog />
+          {role === "Admin" ? (
+            <Link
+              href="/settings/business-profile/delete"
+              className="w-full text-left p-4 flex items-center gap-x-3"
+            >
+              <div className="flex flex-shrink-0 text-icon-error items-center justify-center size-12 rounded-3 bg-surface-error">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="18"
+                  fill="none"
+                  viewBox="0 0 16 18"
+                  className="text-icon-error"
+                >
+                  <path
+                    fill="currentColor"
+                    d="M3 18q-.824 0-1.412-.587A1.93 1.93 0 0 1 1 16V3a.97.97 0 0 1-.712-.288A.97.97 0 0 1 0 2q0-.424.288-.712A.97.97 0 0 1 1 1h4q0-.424.287-.712A.97.97 0 0 1 6 0h4q.424 0 .713.288Q11 .575 11 1h4q.424 0 .713.288Q16 1.575 16 2q0 .424-.287.712A.97.97 0 0 1 15 3v13q0 .824-.588 1.413A1.93 1.93 0 0 1 13 18zm2-4h2V5H5zm4 0h2V5H9z"
+                  ></path>
+                </svg>
+              </div>
+
+              <div className="flex flex-col gap-y-1">
+                <HeadingSm>Delete Business Profile</HeadingSm>
+                <BodySm>
+                  Your business profile will be deleted permanently.
+                </BodySm>
+              </div>
+            </Link>
+          ) : (
+            <LeaveBusinessAlertDialog />
+          )}
         </div>
       )}
     </section>

@@ -1,7 +1,4 @@
-import { ChevronRight } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import { Page, PageHeader } from "@/components/ui/page";
-import { HeadingSm } from "@/components/ui/typography";
 import { BillingHistoryTable } from "@/features/subscription/components/billing-history-table";
 import { SubscriptionCards } from "@/features/subscription/components/subscription-cards";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
