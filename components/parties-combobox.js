@@ -22,6 +22,7 @@ import {
 } from "@/features/parties/queries-mutations";
 import { INVOICE_TYPE_TITLE_CASH } from "./sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 const PartiesCombobox = React.forwardRef(function (
   {
@@ -40,26 +41,12 @@ const PartiesCombobox = React.forwardRef(function (
 ) {
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
-  const currencyFormatter = useCurrencyPositionFormatter();
-
-  const isPermissionViewPartyCustomer =
-    useStaffPermissionCheck("view_customer");
-
-  const isPermissionViewPartySupplier =
-    useStaffPermissionCheck("view_supplier");
-
-  const partyTypeParam = !isPermissionViewPartyCustomer
-    ? "supplier"
-    : !isPermissionViewPartySupplier
-    ? "customer"
-    : "";
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfinitePartiesList({
       params: {
         search: debouncedQuery,
         ordering: "name",
-        party_type: partyTypeParam,
       },
       gcTime: 0,
     });
@@ -184,31 +171,9 @@ const PartiesCombobox = React.forwardRef(function (
                 </div>
               </ComboboxItem>
             )}
-            {partiesData?.map((party) => (
-              <ComboboxItem key={party.idx} value={party}>
-                <div className="flex gap-2 justify-start items-center mr-2">
-                  <figure className="size-[24px] relative overflow-hidden flex-shrink-0">
-                    <Image
-                      src={party?.party_image || "/img/avatar.png"}
-                      alt={`avatar of ${party.name}`}
-                      fill
-                      style={{ objectFit: "cover" }}
-                      className="rounded-3"
-                    />
-                  </figure>
-                  {party.name}
-                </div>
-                <BodySm
-                  className={cn(
-                    "text-primary ml-auto text-nowrap",
-                    party.balance === 0 && "text-default",
-                    party.balance < 0 && "text-error"
-                  )}
-                >
-                  {currencyFormatter(Math.abs(party?.balance ?? 0))}
-                </BodySm>
-              </ComboboxItem>
-            ))}
+            {partiesData?.map((party) => {
+              return <PartiesListComboboxItem key={party.idx} party={party} />;
+            })}
           </>
         )}
         {isFetchingNextPage && <ComboboxLoader />}
@@ -216,6 +181,43 @@ const PartiesCombobox = React.forwardRef(function (
     </Combobox>
   );
 });
+
+function PartiesListComboboxItem({ party }) {
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const isPermissionViewParty = useStaffPermissionCheck(
+    `view_${party?.party_type}`
+  );
+  return (
+    <ComboboxItem value={party}>
+      <div className="flex gap-2 justify-start items-center mr-2">
+        <figure className="size-[24px] relative overflow-hidden flex-shrink-0">
+          <Image
+            src={party?.party_image || "/img/avatar.png"}
+            alt={`avatar of ${party.name}`}
+            fill
+            style={{ objectFit: "cover" }}
+            className="rounded-3"
+          />
+        </figure>
+        {party.name}
+      </div>
+      {isPermissionViewParty ? (
+        <BodySm
+          className={cn(
+            "text-primary ml-auto text-nowrap",
+            party.balance === 0 && "text-default",
+            party.balance < 0 && "text-error"
+          )}
+        >
+          {currencyFormatter(Math.abs(party?.balance ?? 0))}
+        </BodySm>
+      ) : (
+        <div className="ml-auto">{TABLE_FALLBACK_TEXT}</div>
+      )}
+    </ComboboxItem>
+  );
+}
 
 function ComboboxItemEmptyParties({ debouncedQuery, query, type }) {
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");

@@ -120,6 +120,21 @@ const EditPermissionsForm = ({
       }
     }
 
+    if (!updatedRolePermissions.includes("view_item")) {
+      if (
+        updatedRolePermissions.includes("create_adjustments") ||
+        updatedRolePermissions.includes("edit_adjustments") ||
+        updatedRolePermissions.includes("delete_adjustments")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Item permission is required to create, edit or delete adjustments.",
+        });
+        return;
+      }
+    }
+
     if (!updatedRolePermissions.includes("view_item_category")) {
       if (updatedRolePermissions.includes("edit_delete_item_category")) {
         toast({

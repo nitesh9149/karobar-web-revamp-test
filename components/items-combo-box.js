@@ -9,7 +9,7 @@ import { FormControl } from "./ui/form";
 import React, { Fragment, useState } from "react";
 import { BodySm, BodyXs } from "./ui/typography";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useInfiniteInventoryList } from "@/query-mutations/inventory";
+import { useInfiniteInventorySearchList } from "@/query-mutations/inventory";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { PlusIcon } from "./icons";
@@ -28,7 +28,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const debouncedQuery = useDebounce(query);
 
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
-    useInfiniteInventoryList({
+    useInfiniteInventorySearchList({
       search: debouncedQuery,
       ordering: "name",
     });
@@ -43,12 +43,12 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       totalFetchedCount: items?.length,
       totalDbRowCount: itemsCount,
     });
-  const isPermissionViewPurchase = useStaffPermissionCheck("view_purchase");
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
-  const isPermissionViewSale = useStaffPermissionCheck("view_sale");
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
 
   const isSaleOrPurchasePermmission =
-    !isPermissionViewPurchase || !isPermissionViewSale;
+    !isPermissionCreatePurchase || !isPermissionCreateSale;
   return (
     <Combobox immediate value={value} onChange={onChange}>
       <FormControl>
@@ -93,12 +93,12 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                 <BodyXs className="font-medium text-default-secondary">
                   Quantity
                 </BodyXs>
-                {isPermissionViewSale && (
+                {isPermissionCreateSale && (
                   <BodyXs className="font-medium text-default-secondary">
                     Sales Price
                   </BodyXs>
                 )}
-                {isPermissionViewPurchase && (
+                {isPermissionCreatePurchase && (
                   <BodyXs className="font-medium text-default-secondary">
                     Purchase Price
                   </BodyXs>
@@ -137,7 +137,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                       </BodySm>
                     )}
                   </div>
-                  {isPermissionViewSale && (
+                  {isPermissionCreateSale && (
                     <div>
                       <BodySm>
                         {item?.sales_price
@@ -146,7 +146,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                       </BodySm>
                     </div>
                   )}
-                  {isPermissionViewPurchase && (
+                  {isPermissionCreatePurchase && (
                     <div>
                       <BodySm>
                         {item?.purchase_price && item?.item_type !== "service"

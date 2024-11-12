@@ -21,6 +21,7 @@ import {
   updateItemStock,
   updateSerialNumber,
   getInventoryReportsOverview,
+  getInventoryItemSearchList,
 } from "@/services/inventory";
 import {
   keepPreviousData,
@@ -42,6 +43,12 @@ export const inventoryKeys = {
 
   list: (filters) => [...inventoryKeys.lists(), { filters }],
   infiniteList: (filters) => [...inventoryKeys.lists(), "infinite", filters],
+  infiniteSearchList: (filters) => [
+    ...inventoryKeys.lists(),
+    "infinite",
+    "search",
+    filters,
+  ],
 
   infiniteTransactionList: (filters) => [
     ...inventoryKeys.all,
@@ -72,6 +79,30 @@ function useInfiniteInventoryList(
     placeholderData: keepPreviousData,
     queryFn: async (args) => {
       const list = getInventoryItemList(params)(args);
+      const hasDefaultParamsSpecified = isDefaultParams !== undefined;
+
+      if (hasDefaultParamsSpecified) {
+        return { showQuantity: isDefaultParams, ...list };
+      }
+      return list;
+    },
+    ...options,
+  });
+}
+
+function useInfiniteInventorySearchList(
+  { isDefaultParams, ...params } = {},
+  options
+) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: inventoryKeys.infiniteSearchList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
+    queryFn: async (args) => {
+      const list = getInventoryItemSearchList(params)(args);
       const hasDefaultParamsSpecified = isDefaultParams !== undefined;
 
       if (hasDefaultParamsSpecified) {
@@ -402,4 +433,5 @@ export {
   useRestoreItem,
   useDeleteItemPermanently,
   useDeleteItemTransaction,
+  useInfiniteInventorySearchList,
 };
