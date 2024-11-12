@@ -9,6 +9,15 @@ function getInventoryItemList(params) {
   };
 }
 
+function getInventoryItemSearchList(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/inventory-items/search-items/", {
+      params: { ...params, page: pageParam },
+    });
+    return response.data;
+  };
+}
+
 function getInventoryReportsOverview(params) {
   return async () => {
     const response = await authAxios.get(`/reports/stock-summary-overview/`, {
@@ -215,4 +224,5 @@ export {
   deleteItemPermanently,
   deleteItemTransaction,
   updateItemStock,
+  getInventoryItemSearchList,
 };
