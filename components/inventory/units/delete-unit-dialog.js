@@ -23,6 +23,7 @@ function DeleteUnitDialog({ idx }) {
   const { toast } = useToast();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [canDelete, setCanDelete] = useState(false);
+  const [hasPermission, setHasPermission] = useState(true);
 
   const deleteUnitMutation = useDeleteInventoryUnit(idx, {
     canDelete,
@@ -51,9 +52,13 @@ function DeleteUnitDialog({ idx }) {
         });
       }
 
+      if (response?.status === 403) {
+        setHasPermission(false);
+      }
+
       if (!canDelete && response?.status != 400) {
         toast({
-          message: "Something went wrong",
+          title: response?.data?.detail || "Something went wrong",
           intent: "destructiveOutline",
         });
       }
@@ -113,19 +118,23 @@ function DeleteUnitDialog({ idx }) {
           </AlertDialogFooter>
         </AlertDialogContentBasic>
       ) : (
-        <AlertDialogContentBasic
-          title="Cannot Delete Measuring Unit"
-          description="This Unit cannot be deleted as it still contains items. Please remove all items from this unit before attempting to delete it."
-          className="max-w-[420px]"
-        >
-          <AlertDialogFooter>
-            <AlertDialogCancel asChild>
-              <Button size="2" intent="outline">
-                Okay, Got it
-              </Button>
-            </AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContentBasic>
+        <>
+          {hasPermission && (
+            <AlertDialogContentBasic
+              title="Cannot Delete Measuring Unit"
+              description="This Unit cannot be deleted as it still contains items. Please remove all items from this unit before attempting to delete it."
+              className="max-w-[420px]"
+            >
+              <AlertDialogFooter>
+                <AlertDialogCancel asChild>
+                  <Button size="2" intent="outline">
+                    Okay, Got it
+                  </Button>
+                </AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContentBasic>
+          )}
+        </>
       )}
     </AlertDialog>
   );

@@ -15,6 +15,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
 import Link from "next/link";
 import { useBusinessStore } from "@/stores/business";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export const ManageTransactionsSection = () => {
   const { mutate } = useUpdateTransactionSettings();
@@ -27,6 +28,10 @@ export const ManageTransactionsSection = () => {
         updateTransactionSettings: state.updateTransactionSettings,
       }))
     );
+
+  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
+    "view_income_expense"
+  );
 
   return (
     <div className="space-y-8 w-full">
@@ -48,33 +53,38 @@ export const ManageTransactionsSection = () => {
               />
             </Card>
           ))}
-        {transactionSettings.enableIncomeTransaction && (
+        {transactionSettings.enableIncomeTransaction &&
+          isPermissionViewIncomeExpense && (
+            <Card
+              href="/settings/feature-settings/transactions/manage-income-categories"
+              className="flex-row items-center"
+            >
+              <CardBody>
+                <BodyMd className="font-semibold">
+                  Manage Income Categories
+                </BodyMd>
+              </CardBody>
+
+              <IconButton label="Manage Invoice Styles" intent="ghost">
+                <CaretRight />
+              </IconButton>
+            </Card>
+          )}
+        {isPermissionViewIncomeExpense && (
           <Card
-            href="/settings/feature-settings/transactions/manage-income-categories"
+            href="/settings/feature-settings/transactions/manage-expense-categories"
             className="flex-row items-center"
           >
             <CardBody>
               <BodyMd className="font-semibold">
-                Manage Income Categories
+                Manage Expense Categories
               </BodyMd>
             </CardBody>
-
             <IconButton label="Manage Invoice Styles" intent="ghost">
               <CaretRight />
             </IconButton>
           </Card>
         )}
-        <Card
-          href="/settings/feature-settings/transactions/manage-expense-categories"
-          className="flex-row items-center"
-        >
-          <CardBody>
-            <BodyMd className="font-semibold">Manage Expense Categories</BodyMd>
-          </CardBody>
-          <IconButton label="Manage Invoice Styles" intent="ghost">
-            <CaretRight />
-          </IconButton>
-        </Card>
       </div>
       {!isPersonalFinance && (
         <div>
