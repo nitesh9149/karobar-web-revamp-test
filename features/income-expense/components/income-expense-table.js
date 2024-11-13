@@ -288,7 +288,9 @@ const IncomeExpenseTableRow = ({
             </AddEditIncomeExpenseDialog>
           )}
 
-         {isPermissionDeleteIncomeExpense && <DeleteOperation type={type} expenseIdx={expense.idx} />}
+          {isPermissionDeleteIncomeExpense && (
+            <DeleteOperation type={type} expenseIdx={expense.idx} />
+          )}
         </TableCell>
       </TableRow>
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
@@ -300,6 +302,7 @@ const IncomeExpenseTableRow = ({
             editMode
             type={type}
             expenseDetail={expense}
+            initialDisableField={!isPermissionEditIncomeExpense}
             category={{
               idx: expense?.category,
               name: expense?.category_name,

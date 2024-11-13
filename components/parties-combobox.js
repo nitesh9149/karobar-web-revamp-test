@@ -82,6 +82,8 @@ const PartiesCombobox = React.forwardRef(function (
     },
   });
 
+  const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
+
   return (
     <Combobox
       by="idx"
@@ -97,7 +99,12 @@ const PartiesCombobox = React.forwardRef(function (
         }
         onChange(value);
         if (value?.idx === null) {
-          createPartyMutation.mutate({ formData: { name: query } });
+          createPartyMutation.mutate({
+            formData: {
+              name: query,
+              party_type: isPermissionCreateCustomer ? "customer" : "supplier",
+            },
+          });
         }
       }}
     >
@@ -189,7 +196,9 @@ function PartiesListComboboxItem({ party }) {
     `view_${party?.party_type}`
   );
   return (
-    <ComboboxItem value={party}>
+    <ComboboxItem
+      value={isPermissionViewParty ? party : { ...party, balance: null }}
+    >
       <div className="flex gap-2 justify-start items-center mr-2">
         <figure className="size-[24px] relative overflow-hidden flex-shrink-0">
           <Image
@@ -221,11 +230,11 @@ function PartiesListComboboxItem({ party }) {
 
 function ComboboxItemEmptyParties({ debouncedQuery, query, type }) {
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
+  const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
+
   return (
     <>
-      {!isPermissionCreateCustomer ? (
-        <ComboboxEmpty />
-      ) : (
+      {isPermissionCreateCustomer || isPermissionCreateSupplier ? (
         <ComboboxItem
           className="break-all"
           value={
@@ -240,6 +249,8 @@ function ComboboxItemEmptyParties({ debouncedQuery, query, type }) {
           </span>
           {`Add "${query}" to Parties`}
         </ComboboxItem>
+      ) : (
+        <ComboboxEmpty />
       )}
     </>
   );

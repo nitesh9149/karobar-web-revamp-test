@@ -42,6 +42,7 @@ import {
 } from "@/features/income-expense/queries-mutations";
 import Image from "next/image";
 import { useState } from "react";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
   const { data, isLoading } = useAllIncomeExpenseCategories({
@@ -53,6 +54,18 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
   });
   const currencyFormatter = useCurrencyPositionFormatter();
   const categoriesList = data || [];
+
+  const isPermissionEditIncomeExpense = useStaffPermissionCheck(
+    "edit_income_expense"
+  );
+
+  const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
+    "delete_income_expense"
+  );
+
+  const isPermissionEditAndDeleteIncomeExpense =
+    isPermissionEditIncomeExpense && isPermissionDeleteIncomeExpense;
+
   return (
     <>
       {isLoading || categoriesList?.length > 0 ? (
@@ -61,7 +74,9 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
             <TableRow>
               <TableHead>Category Name</TableHead>
               <TableHead>Total Amount</TableHead>
-              <TableHead className="text-right">Action</TableHead>
+              {isPermissionEditAndDeleteIncomeExpense && (
+                <TableHead className="text-right">Action</TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -80,22 +95,28 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
                         )}
                       </TableCell>
                       <TableCell>{currencyFormatter(total_amount)}</TableCell>
-                      <TableCell>
-                        <div className="flex justify-end">
-                          <EditIncomeExpenseCategoryDialog
-                            category={{
-                              idx: idx,
-                              name: name,
-                              type: type,
-                            }}
-                          />
-                          <DeleteCategoryModal
-                            type={type}
-                            isExpenseList={total_transactions > 0}
-                            categoryIdx={idx}
-                          />
-                        </div>
-                      </TableCell>
+                      {isPermissionEditAndDeleteIncomeExpense && (
+                        <TableCell>
+                          <div className="flex justify-end">
+                            {isPermissionEditIncomeExpense && (
+                              <EditIncomeExpenseCategoryDialog
+                                category={{
+                                  idx: idx,
+                                  name: name,
+                                  type: type,
+                                }}
+                              />
+                            )}
+                            {isPermissionDeleteIncomeExpense && (
+                              <DeleteCategoryModal
+                                type={type}
+                                isExpenseList={total_transactions > 0}
+                                categoryIdx={idx}
+                              />
+                            )}
+                          </div>
+                        </TableCell>
+                      )}
                     </TableRow>
                   );
                 }
