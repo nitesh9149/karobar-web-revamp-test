@@ -27,6 +27,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { ThermalPrintComingSoonDialog } from "./coming-soon-dialog";
 import { Button } from "@/components/ui/button";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
@@ -38,6 +39,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
   const { mutate } = useUpdateInvoiceSettings();
+
+  const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
 
   return (
     <div className="space-y-4 w-full">
@@ -74,32 +77,34 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             </IconButton>
           </SettingsCardWrapper>
         </Link>
-        <Dialog
-          open={showSignatureDialog}
-          onOpenChange={setShowSignatureDialog}
-        >
-          <DialogTrigger asChild>
-            <SettingsCardWrapper
-              className="cursor-pointer"
-              title="Signature"
-              description="Add your signature or create one for invoices"
-            >
-              <IconButton label="Manage signature" intent="ghost">
-                <CaretRight />
-              </IconButton>
-            </SettingsCardWrapper>
-          </DialogTrigger>
-          <UploadSignatureDialogContent title="Add Signature for Invoices">
-            <UploadSignatureForm
-              initialvalues={{
-                showOnInvoice: invoiceSettings.showSignatureOnInvoice,
-              }}
-              mutate={mutate}
-              updateInvoiceSetting={updateInvoiceSettings}
-              onClose={() => setShowSignatureDialog(false)}
-            />
-          </UploadSignatureDialogContent>
-        </Dialog>
+        {isPermissionEditBusiness && (
+          <Dialog
+            open={showSignatureDialog}
+            onOpenChange={setShowSignatureDialog}
+          >
+            <DialogTrigger asChild>
+              <SettingsCardWrapper
+                className="cursor-pointer"
+                title="Signature"
+                description="Add your signature or create one for invoices"
+              >
+                <IconButton label="Manage signature" intent="ghost">
+                  <CaretRight />
+                </IconButton>
+              </SettingsCardWrapper>
+            </DialogTrigger>
+            <UploadSignatureDialogContent title="Add Signature for Invoices">
+              <UploadSignatureForm
+                initialvalues={{
+                  showOnInvoice: invoiceSettings.showSignatureOnInvoice,
+                }}
+                mutate={mutate}
+                updateInvoiceSetting={updateInvoiceSettings}
+                onClose={() => setShowSignatureDialog(false)}
+              />
+            </UploadSignatureDialogContent>
+          </Dialog>
+        )}
 
         <Dialog>
           <DialogTrigger asChild>
