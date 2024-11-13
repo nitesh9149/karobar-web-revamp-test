@@ -36,7 +36,6 @@ import { PageActions, PageHeader } from "@/components/ui/page";
 
 const PrefixTable = ({ type }) => {
   const { data, isLoading } = useSerialNumbers();
-
   const prefixes = extractPrefixOptions(data?.[type], false);
 
   return (
@@ -99,6 +98,7 @@ const DeletePrefixSection = ({ type, prefix }) => {
       return setShowDeleteDialog(false);
     },
     onError: ({ response }) => {
+      console.log("scoped onError callback");
       const message = response?.data?.detail?.prefix?.[0];
 
       toast({

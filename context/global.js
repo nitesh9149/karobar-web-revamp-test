@@ -16,11 +16,14 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({
     onError: (error) => {
       if (error?.response?.status === 403) {
-        toast({
-          intent: "destructiveOutline",
-          title:
-            error?.response?.data?.detail ??
-            "Seem's like you no longer have permission to perform this action",
+        // For running it after per hook based onError callback
+        setTimeout(() => {
+          toast({
+            intent: "destructiveOutline",
+            title:
+              error?.response?.data?.detail ??
+              "Seem's like you no longer have permission to perform this action",
+          });
         });
       }
     },
