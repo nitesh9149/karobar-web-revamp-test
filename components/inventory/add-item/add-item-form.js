@@ -461,6 +461,7 @@ export const AddItemForm = ({
                       onChange={(value) => {
                         field.onChange(value);
                       }}
+                      isEditMode={isEditMode}
                     />
                   </FormItem>
                 )}
