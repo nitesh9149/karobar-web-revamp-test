@@ -81,7 +81,6 @@ const IncomeExpenseForm = ({
   type = "expense",
   isSerialLoading,
   isDisableSaveAndAddnew,
-  readOnlyMode = false,
   expenseDetail = { image_1: null, image_2: null, image_3: null },
   prevSerialNumber,
   category,
