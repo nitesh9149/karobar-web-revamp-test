@@ -70,6 +70,8 @@ const routePermissionMapping = {
   "/settings/feature-settings/transactions/manage-expense-categories":
     "view_income_expense",
   "/settings/feature-settings/inventory/categories": "view_income_expense",
+  "/settings/feature-settings/transactions/manage-income-categories":
+    "view_income_expense",
 
   "/reports/party-statement": "view_party_reports",
   "/reports/all-party": "view_party_reports",
