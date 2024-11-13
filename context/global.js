@@ -5,9 +5,27 @@ import { ToastProvider } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  MutationCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { toast } from "@/hooks/use-toast";
 
 const queryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      if (error?.response?.status === 403) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            error?.response?.data?.detail ??
+            "Seem's like you no longer have permission to perform this action",
+        });
+      }
+    },
+  }),
+
   defaultOptions: {
     queries: {
       retry: 0,
