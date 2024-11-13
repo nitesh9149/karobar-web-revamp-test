@@ -21,6 +21,7 @@ export const MeasuringUnitSection = ({
   cantChange = true,
   selectedPrimaryUnit,
   selectedSecondaryUnit,
+  isEditMode,
 }) => {
   const [isDialogOpen, setDialogOpen] = useState(false);
   return (
@@ -45,6 +46,7 @@ export const MeasuringUnitSection = ({
             action={onChange}
             initialvalues={value}
             type={type}
+            isEditMode={isEditMode}
             selectedPrimaryUnit={selectedPrimaryUnit}
             selectedSecondaryUnit={selectedSecondaryUnit}
             onClose={() => setDialogOpen(false)}

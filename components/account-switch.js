@@ -150,7 +150,7 @@ function AccountSwitch() {
           }
         >
           {businesses?.map(
-            ({ business: { idx, name, photo, profileType } }) => (
+            ({ role, business: { idx, name, photo, profileType } }) => (
               <SelectItem key={idx} hideIcon className="px-2" value={idx}>
                 <div className="flex items-start gap-2">
                   <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
@@ -187,7 +187,14 @@ function AccountSwitch() {
                         />
                       )}
                     </Tooltip>
-                    <BodyXs className="capitalize">{profileType}</BodyXs>
+
+                    <p className="flex items-center gap-x-1">
+                      <BodyXs as="span" className="capitalize">
+                        {profileType}
+                      </BodyXs>
+                      <span className="bg-fill size-1 rounded-full"></span>
+                      <BodyXs as="span">{role}</BodyXs>
+                    </p>
                   </div>
                 </div>
               </SelectItem>

@@ -38,8 +38,12 @@ export async function middleware(req) {
 
   const hasBusinesses = Boolean(user.businesses.length);
   const isAccountSetupPage = isPage(req, "/account-setup");
+
   const isStaffInvitationPage = isPage(req, "/invitation");
-  const invitationCode = req.nextUrl.pathname.split("/").at(-1);
+
+  const invitationCode = isStaffInvitationPage
+    ? req.nextUrl.pathname.split("/").at(-1)
+    : req.nextUrl.searchParams.get("invitationCode");
 
   if (!hasBusinesses) {
     if (isAccountSetupPage || (isStaffInvitationPage && invitationCode)) {
@@ -60,10 +64,19 @@ export async function middleware(req) {
   if (!business) {
     // We need to clear the business Idx cookie in the client so that It wouldn't make request
     // for role and permission with removed business
-    if (invitationCode && isStaffInvitationPage) {
-      const response = NextResponse.next();
-      response.cookies.delete(BUSINESS_IDX);
-      return response;
+
+    if (invitationCode) {
+      if (isStaffInvitationPage) {
+        const response = NextResponse.next();
+        response.cookies.delete(BUSINESS_IDX);
+        return response;
+      } else {
+        const response = NextResponse.redirect(
+          new URL(`/invitation/${invitationCode}`, req.url)
+        );
+        response.cookies.delete(BUSINESS_IDX);
+        return response;
+      }
     } else if (!isChooseAccountPage) {
       const response = NextResponse.redirect(
         new URL("/choose-account", req.url)
