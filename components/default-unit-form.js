@@ -102,6 +102,7 @@ const DefaultUnitForm = ({
                   <FormItem>
                     <FormLabel>Primary Unit</FormLabel>
                     <UnitsComboBox
+                      isEditMode={isEditMode}
                       value={field.value}
                       onChange={(value) => {
                         if (!value) {
@@ -126,6 +127,7 @@ const DefaultUnitForm = ({
                   <FormItem>
                     <FormLabel>Secondary Unit</FormLabel>
                     <UnitsComboBox
+                      isEditMode={isEditMode}
                       value={field.value}
                       onChange={(value) => {
                         if (!value) {
@@ -243,12 +245,20 @@ const DefaultUnitForm = ({
 };
 
 const UnitsComboBox = forwardRef(function (
-  { value, onChange, units, placeholder, disabledUnit },
+  { value, onChange, units, placeholder, disabledUnit, isEditMode = false },
   ref
 ) {
   const [open, setOpen] = useState(false);
-  const filteredUnits = units?.filter((unit) => unit.idx !== disabledUnit);
-  const displayValue = filteredUnits?.find((unit) => unit.idx === value);
+  const filteredUnits = units?.filter((unit) => {
+    if (isEditMode) {
+      // In edit mode, exclude selected value
+      return unit.idx !== disabledUnit && unit.idx !== value;
+    } else {
+      // In non-edit mode, only exclude other unit value
+      return unit.idx !== disabledUnit;
+    }
+  });
+  const displayValue = units?.find((unit) => unit.idx === value);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
