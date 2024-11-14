@@ -51,10 +51,10 @@ const AddCategoryForm = ({
       },
 
       onError: (error) => {
-        form.setError("name", {
-          message: error?.response?.data?.detail?.name?.[0],
-          type: "custom",
-        });
+        const message = error?.response?.data?.detail?.name?.[0];
+        if (message) {
+          form.setError("name", { type: "custom", message });
+        }
       },
     }
   );

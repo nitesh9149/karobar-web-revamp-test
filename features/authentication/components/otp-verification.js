@@ -72,10 +72,11 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
       toast({
         intent: "destructiveOutline",
         title:
-          errorObj.phone_number?.[0] ||
-          errorObj?.otp?.[0] ||
-          error?.message ||
-          "Something Went Wrong",
+          typeof errorObj === "string"
+            ? errorObj
+            : errorObj.phone_number?.[0] ||
+              errorObj?.otp?.[0] ||
+              "Something Went Wrong",
       });
     },
   });

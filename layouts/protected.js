@@ -48,7 +48,7 @@ const routePermissionMapping = {
 
   "/settings/feature-settings/invoice-print": "edit_invoice_settings",
 
-  "/settings/feature-settings/inventory/categories": "edit_item_settings",
+  "/settings/feature-settings/inventory/categories": "view_item_category",
   "/settings/feature-settings/inventory": "edit_item_settings",
   "/settings/feature-settings/inventory/units": "edit_item_settings",
 
@@ -67,9 +67,11 @@ const routePermissionMapping = {
 
   "/income": "view_income_expense",
   "/expense": "view_income_expense",
+
+  "/settings/feature-settings/transactions/manage-income-categories":
+    "view_income_expense",
   "/settings/feature-settings/transactions/manage-expense-categories":
     "view_income_expense",
-  "/settings/feature-settings/inventory/categories": "view_income_expense",
 
   "/reports/party-statement": "view_party_reports",
   "/reports/all-party": "view_party_reports",
@@ -108,8 +110,6 @@ const routePermissionMapping = {
 
   "/settings/feature-settings/transactions": "edit_transaction_settings",
   "/settings/feature-settings/transactions/prefix/sale":
-    "edit_transaction_settings",
-  "/settings/feature-settings/transactions/manage-income-categories":
     "edit_transaction_settings",
   "/settings/feature-settings/transactions/prefix/sale-return":
     "edit_transaction_settings",
@@ -186,6 +186,7 @@ function ProtectedLayout({ children }) {
     routePermissionMapping[asPathWithoutQuery];
 
   const hasAccess = useStaffPermissionCheck(permissionKey);
+  console.log({ permissionKey, hasAccess });
 
   const isPersonalFinanceRestrictedRoute =
     personalFinanceRestrictedRoutes.includes(router.pathname) ||

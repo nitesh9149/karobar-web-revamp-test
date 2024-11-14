@@ -45,22 +45,31 @@ const useBusinessStore = create((set) => ({
 
   async switchBusiness(businessIdx, cb) {
     set({ isBusinessInfoLoading: true });
-    const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
-    const formattedData = snakeToCamelCase(data);
+    try {
+      const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
+      const formattedData = snakeToCamelCase(data);
 
-    set({
-      isBusinessInfoLoading: false,
-      permissions: formattedData.permissions,
-      role: formattedData.role,
-      business: {
-        ...formattedData.business,
-        isPersonalFinance: formattedData.business.profileType === "personal",
-      },
-      settings: formattedData.business.meta,
-    });
+      set({
+        isBusinessInfoLoading: false,
+        permissions: formattedData.permissions,
+        role: formattedData.role,
+        business: {
+          ...formattedData.business,
+          isPersonalFinance: formattedData.business.profileType === "personal",
+        },
+        settings: formattedData.business.meta,
+      });
 
-    Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
-    cb();
+      Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
+      cb();
+    } catch (error) {
+      set({ isBusinessInfoLoading: false });
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
+      });
+      window.location.reload();
+    }
   },
 
   updatePartySettings(updatedInfo) {
