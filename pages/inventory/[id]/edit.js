@@ -20,6 +20,7 @@ import { useRouter } from "next/router";
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
 import { InventoryFormSkeleton, transformTaxOptions } from "../add";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const EditInventoryItemPage = () => {
   const router = useRouter();
@@ -43,6 +44,9 @@ const EditInventoryItemPage = () => {
     (category) => category.idx === itemDetail?.category
   );
 
+  const isPermissionEditItemSettings =
+    useStaffPermissionCheck("edit_item_settings");
+
   return (
     <>
       <NextSeo title="Edit Item" />
@@ -52,19 +56,21 @@ const EditInventoryItemPage = () => {
             <GoBackButton />
             <HeadingLg>Edit Item</HeadingLg>
           </div>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton
-                intent="neutralOutline"
-                href="/settings/feature-settings/inventory"
-                label="Go to Inventory Settings"
-                size="2"
-              >
-                <SettingsIcon />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent title="Inventory Settings" />
-          </Tooltip>
+          {isPermissionEditItemSettings && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <IconButton
+                  intent="neutralOutline"
+                  href="/settings/feature-settings/inventory"
+                  label="Go to Inventory Settings"
+                  size="2"
+                >
+                  <SettingsIcon />
+                </IconButton>
+              </TooltipTrigger>
+              <TooltipContent title="Inventory Settings" />
+            </Tooltip>
+          )}
         </div>
         {isLoading || isUnitsLoading || isCategoriesLoading ? (
           <InventoryFormSkeleton />

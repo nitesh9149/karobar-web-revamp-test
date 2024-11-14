@@ -31,6 +31,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { DiscountPdf } from "./discount-pdf";
 import { useRouter } from "next/router";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const DISCOUNT_REPORT_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -47,7 +48,6 @@ const DISCOUNT_REPORT_COLUMN_MAP = [
 ];
 
 const DiscountReportSection = () => {
-  const router = useRouter();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -84,7 +84,6 @@ const DiscountReportSection = () => {
       totalDbRowCount: salesCount,
     });
 
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -145,32 +144,21 @@ const DiscountReportSection = () => {
                 <TableSkeleton col={3} />
               ) : (
                 salesData?.map(
-                  ({ idx, name, sale_discount, purchase_discount }) => (
-                    <TableRow
+                  ({
+                    idx,
+                    name,
+                    sale_discount,
+                    purchase_discount,
+                    party_type = null,
+                  }) => (
+                    <DiscountReportTableRow
                       key={idx}
-                      className="cursor-pointer"
-                      onClick={() =>
-                        idx ? router.push(`/parties/${idx}`) : null
-                      }
-                    >
-                      <TableCell>
-                        {name ? (
-                          <TextHoverCard text={name} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {sale_discount
-                          ? currencyPositionFormatter(sale_discount ?? 0)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                      <TableCell>
-                        {purchase_discount
-                          ? currencyPositionFormatter(purchase_discount ?? 0)
-                          : TABLE_FALLBACK_TEXT}
-                      </TableCell>
-                    </TableRow>
+                      idx={idx}
+                      name={name}
+                      saleDiscount={sale_discount}
+                      purchaseDiscount={purchase_discount}
+                      partyType={party_type}
+                    />
                   )
                 )
               )}
@@ -182,5 +170,40 @@ const DiscountReportSection = () => {
     </div>
   );
 };
+
+function DiscountReportTableRow({
+  idx,
+  name,
+  saleDiscount,
+  purchaseDiscount,
+  partyType,
+}) {
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const router = useRouter();
+  const isPermissionViewParty = useStaffPermissionCheck(`view_${partyType}`);
+
+  return (
+    <TableRow
+      className="cursor-pointer"
+      onClick={() =>
+        idx && isPermissionViewParty ? router.push(`/parties/${idx}`) : null
+      }
+    >
+      <TableCell>
+        {name ? <TextHoverCard text={name} /> : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {saleDiscount
+          ? currencyPositionFormatter(saleDiscount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+      <TableCell>
+        {purchaseDiscount
+          ? currencyPositionFormatter(purchaseDiscount ?? 0)
+          : TABLE_FALLBACK_TEXT}
+      </TableCell>
+    </TableRow>
+  );
+}
 
 export { DiscountReportSection };

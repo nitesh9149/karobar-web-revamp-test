@@ -531,6 +531,7 @@ const InvoiceTableRow = ({
         showItemDialog={showItemDialog}
         setShowItemDialog={(val) => {
           setShowItemDialog(val);
+          form.setValue(`invoiceItems.${index}.name`, "");
         }}
         onItemCreate={(data) => {
           setIsTotalDiscountFocused(false);

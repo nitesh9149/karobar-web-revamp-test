@@ -64,19 +64,11 @@ const AddnewItemForm = ({
     }))
   );
 
-  const { data: categories } = useAllInventoryCategories();
-
-  const defaultCategory = categories?.find((category) => {
-    return (
-      category?.name?.toLowerCase().trim().split(" ").join("") === "general"
-    );
-  });
-  
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
     defaultValues: {
       name: initialvalues?.name || "",
-      category: "",
+      category: initialvalues?.category || "",
       itemType: itemTypes[0].value,
       primaryUnit: inventorySettings?.defaultUnit?.primaryUnit || "",
       secondaryUnit: inventorySettings?.defaultUnit?.secondaryUnit || "",
@@ -90,12 +82,6 @@ const AddnewItemForm = ({
       openingStock: "",
     },
   });
-
-  const { setValue } = form;
-
-  useEffect(() => {
-    setValue("category", defaultCategory);
-  }, [defaultCategory, setValue]);
 
   const [watchPrimaryUnit, watchSecondaryUnit] = form.watch([
     "primaryUnit",
