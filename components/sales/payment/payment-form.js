@@ -370,9 +370,10 @@ const PaymentForm = ({
                     <FormItem>
                       <div className="flex items-center justify-between">
                         <FormLabel>Party Name</FormLabel>
-                        {field.value && (
-                          <AmountIndicator value={field.value?.balance} />
-                        )}
+                        {typeof field.value?.balance === "number" &&
+                          !isNaN(field.value?.balance) && (
+                            <AmountIndicator value={field.value?.balance} />
+                          )}
                       </div>
                       <PartiesCombobox
                         {...field}
