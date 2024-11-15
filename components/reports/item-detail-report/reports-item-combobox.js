@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/combobox";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { useInfiniteInventoryList } from "@/query-mutations/inventory";
+import { useInfiniteInventorySearchList } from "@/query-mutations/inventory";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const ReportsItemCombobox = React.forwardRef(function (
@@ -29,7 +29,7 @@ const ReportsItemCombobox = React.forwardRef(function (
   const debouncedQuery = useDebounce(query);
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfiniteInventoryList(
+    useInfiniteInventorySearchList(
       { search: debouncedQuery, ordering: "-created_on" },
       { gcTime: 0 }
     );
