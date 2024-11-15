@@ -7,12 +7,28 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
   MutationCache,
+  QueryCache,
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
 
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (error?.response?.status === 403) {
+        // For running it after per hook based onError callback
+        setTimeout(() => {
+          toast({
+            intent: "destructiveOutline",
+            title:
+              error?.response?.data?.detail ??
+              "Seem's like you no longer have permission to perform this action",
+          });
+        });
+      }
+    },
+  }),
   mutationCache: new MutationCache({
     onError: (error) => {
       if (error?.response?.status === 403) {
