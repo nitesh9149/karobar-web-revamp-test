@@ -6,7 +6,9 @@ import Image from "next/image";
 function ServerError() {
   return (
     <div className="flex min-h-full items-center justify-center">
-      <div className="max-w-[500px] mx-auto text-center">
+      <div 
+      className="max-w-[500px] mx-auto text-center"
+      >
         <figure className="relative w-[300px] aspect-square mx-auto">
           <Image
             fill
