@@ -190,11 +190,18 @@ function CreateEditInvoiceForm({
     ? transactionDetail?.details?.tax_percent
     : "None";
 
+
+  const isPermissionViewParty = useStaffPermissionCheck(
+    `view_${transactionDetail?.party_details?.party_type}`
+  );
+
   const defaultParty = transactionDetail?.party
     ? {
         idx: transactionDetail?.party,
         name: transactionDetail?.party_details.name,
-        balance: transactionDetail?.party_details.balance,
+        balance: isPermissionViewParty
+          ? transactionDetail?.party_details.balance
+          : null,
       }
     : editMode || transactionSettings.setCashSaleByDefault
     ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }

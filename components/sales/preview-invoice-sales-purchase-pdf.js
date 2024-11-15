@@ -84,6 +84,15 @@ const InvoiceDetailsection = ({
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isQuotation = invoiceDetails?.type === "estimate";
 
+  const isPermissionViewParty = useStaffPermissionCheckInPdf(
+    `view_${invoiceDetails?.party_details?.party_type}`
+  );
+
+  const showPartyBalanceOnInvoice =
+    invoiceSettings?.showPartyBalanceOnInvoice &&
+    invoiceDetails?.party_details?.balance &&
+    isPermissionViewParty;
+
   return (
     <>
       {type === "standard" && (
@@ -108,19 +117,18 @@ const InvoiceDetailsection = ({
               label="PAN No:"
               value={invoiceDetails?.party_details?.pan_number}
             />
-            {invoiceSettings?.showPartyBalanceOnInvoice &&
-              invoiceDetails?.party_details?.balance && (
-                <InfoText
-                  label="Balance:"
-                  value={
-                    currencyPositionFormatter(
-                      Math.abs(invoiceDetails?.party_details?.balance)
-                    ) +
-                    " " +
-                    `(${balanceLabel})`
-                  }
-                />
-              )}
+            {showPartyBalanceOnInvoice && (
+              <InfoText
+                label="Balance:"
+                value={
+                  currencyPositionFormatter(
+                    Math.abs(invoiceDetails?.party_details?.balance)
+                  ) +
+                  " " +
+                  `(${balanceLabel})`
+                }
+              />
+            )}
           </View>
           <View style={pdfStyle.paymentDetailCol}>
             <InfoText
@@ -199,19 +207,18 @@ const InvoiceDetailsection = ({
             label="PAN No"
             value={invoiceDetails?.party_details?.pan_number}
           />
-          {invoiceSettings?.showPartyBalanceOnInvoice &&
-            invoiceDetails?.party_details?.balance && (
-              <InfoTextCompact
-                label="Balance"
-                value={
-                  currencyPositionFormatter(
-                    Math.abs(invoiceDetails?.party_details?.balance)
-                  ) +
-                  " " +
-                  `(${balanceLabel})`
-                }
-              />
-            )}
+          {showPartyBalanceOnInvoice && (
+            <InfoTextCompact
+              label="Balance"
+              value={
+                currencyPositionFormatter(
+                  Math.abs(invoiceDetails?.party_details?.balance)
+                ) +
+                " " +
+                `(${balanceLabel})`
+              }
+            />
+          )}
         </View>
       )}
     </>
@@ -965,5 +972,15 @@ const CompactPreviewInvoicePdf = ({
     </Document>
   );
 };
+
+function useStaffPermissionCheckInPdf(permission) {
+  const { permissions } = useBridgeContext();
+
+  if (typeof permission === "string") {
+    return permissions?.includes(permission);
+  } else if (Array.isArray(permission)) {
+    return permission.some((p) => permissions?.includes(p));
+  }
+}
 
 export { StandardPreviewInvoicePdf, CompactPreviewInvoicePdf };

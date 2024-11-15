@@ -44,6 +44,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function PartyOpeningBalanceDialogContent({ title, children, hidden }) {
   return (
@@ -68,7 +69,7 @@ function PartyOpeningBalanceForm({
   date,
   balance,
   partyName,
-
+  partyType,
   initialDisabledView,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
@@ -98,6 +99,9 @@ function PartyOpeningBalanceForm({
       });
     },
   });
+  const isPermissionDeleteParty = useStaffPermissionCheck(
+    `delete_${partyType}`
+  );
 
   function onSubmit(values) {
     const debitOrCredit =
@@ -199,19 +203,21 @@ function PartyOpeningBalanceForm({
               >
                 Edit Details
               </Button>
-              <AlertDialog
-                open={deleteConfirmationDialogOpen}
-                onOpenChange={setDeleteConfirmationDialogOpen}
-              >
-                <AlertDialogTrigger asChild>
-                  <Button iconStart={FilledTrashIcon} intent="outline">
-                    Delete
-                  </Button>
-                </AlertDialogTrigger>
-                <DeletePartyOpeningBalanceAlertDialogContent
-                  partyName={partyName}
-                />
-              </AlertDialog>
+              {isPermissionDeleteParty && (
+                <AlertDialog
+                  open={deleteConfirmationDialogOpen}
+                  onOpenChange={setDeleteConfirmationDialogOpen}
+                >
+                  <AlertDialogTrigger asChild>
+                    <Button iconStart={FilledTrashIcon} intent="outline">
+                      Delete
+                    </Button>
+                  </AlertDialogTrigger>
+                  <DeletePartyOpeningBalanceAlertDialogContent
+                    partyName={partyName}
+                  />
+                </AlertDialog>
+              )}
             </Fragment>
           ) : (
             <Fragment>
