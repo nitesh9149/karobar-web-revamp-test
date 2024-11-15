@@ -205,6 +205,7 @@ function PartiesRelatedTransactions({ partyType }) {
                   <PartyTransactionRow
                     showBalance={showBalance}
                     isFetching={isFetching}
+                    partyType={partyType}
                     key={transaction.idx}
                     transaction={transaction}
                     partyId={partyId}
@@ -223,6 +224,7 @@ function PartiesRelatedTransactions({ partyType }) {
 
 function PartyTransactionRow({
   showBalance,
+  partyType,
   transaction,
   partyId,
   isPermissionEditParty,
@@ -356,6 +358,7 @@ function PartyTransactionRow({
                 initialDisabledView
                 date={transaction.date}
                 balance={transaction.total_amount}
+                partyType={partyType}
                 partyName={transaction.party_details.name}
                 deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
                 setDeleteConfirmationDialogOpen={

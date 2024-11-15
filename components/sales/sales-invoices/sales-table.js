@@ -362,6 +362,10 @@ const SalesDialogContent = ({
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
 
+  const isPermissionViewParty = useStaffPermissionCheck(
+    `view_${invoiceDetails?.party_details?.party_type}`
+  );
+
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
     (account) => account.idx == invoiceSettings?.defaultAccount
@@ -489,20 +493,23 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {Math.abs(invoiceDetails?.party_details.balance) > 0 && (
-                      <li className="flex">
-                        <BodyMd className="text-default-secondary w-[90px]">
-                          Balance:
-                        </BodyMd>
-                        <BodyMd className={cn("font-medium", balanceClassName)}>
-                          {currencyFormatter(
-                            Math.abs(invoiceDetails?.party_details.balance)
-                          )}
-                          &nbsp;
-                        </BodyMd>
-                        {`(${balanceLabel})`}
-                      </li>
-                    )}
+                    {Math.abs(invoiceDetails?.party_details.balance) > 0 &&
+                      isPermissionViewParty && (
+                        <li className="flex">
+                          <BodyMd className="text-default-secondary w-[90px]">
+                            Balance:
+                          </BodyMd>
+                          <BodyMd
+                            className={cn("font-medium", balanceClassName)}
+                          >
+                            {currencyFormatter(
+                              Math.abs(invoiceDetails?.party_details.balance)
+                            )}
+                            &nbsp;
+                          </BodyMd>
+                          {`(${balanceLabel})`}
+                        </li>
+                      )}
                   </ul>
                   <ul className="space-y-3">
                     <li className="flex">

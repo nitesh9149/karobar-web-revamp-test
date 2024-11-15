@@ -39,10 +39,11 @@ const PreviewInvoice = () => {
   const dateFormatter = useDateFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
-  const { business, invoiceSettings } = useBusinessStore(
+  const { business, invoiceSettings, permissions } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
+      permissions: state.permissions,
     }))
   );
 
@@ -83,6 +84,7 @@ const PreviewInvoice = () => {
     );
 
   const contextValues = {
+    permissions,
     preferences,
     business,
     invoiceSettings,
