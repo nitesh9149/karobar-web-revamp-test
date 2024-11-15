@@ -102,9 +102,7 @@ function PartiesRelatedTransactions({ partyType }) {
     totalFetchedCount: transactions.length,
   });
 
-  const isPermissionEditParty = useStaffPermissionCheck(
-    partyType === "customer" ? "edit_customer" : "edit_supplier"
-  );
+  const isPermissionViewParty = useStaffPermissionCheck(`view_${partyType}`);
 
   return (
     <div className="pt-7">
@@ -209,7 +207,7 @@ function PartiesRelatedTransactions({ partyType }) {
                     key={transaction.idx}
                     transaction={transaction}
                     partyId={partyId}
-                    isPermissionEditParty={isPermissionEditParty}
+                    isPermissionViewParty={isPermissionViewParty}
                   />
                 ))
               )}
@@ -227,7 +225,7 @@ function PartyTransactionRow({
   partyType,
   transaction,
   partyId,
-  isPermissionEditParty,
+  isPermissionViewParty,
 }) {
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -349,7 +347,7 @@ function PartyTransactionRow({
       </TableRow>
 
       {TRANSACTION_TYPE.partyOpeningBalance === transaction.type &&
-        isPermissionEditParty && (
+        isPermissionViewParty && (
           <Dialog open={open} onOpenChange={setOpen}>
             <PartyOpeningBalanceDialogContent
               hidden={deleteConfirmationDialogOpen}

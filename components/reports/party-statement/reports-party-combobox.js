@@ -14,7 +14,7 @@ import {
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
+import { useInfinitePartiesSearchList } from "@/features/parties/queries-mutations";
 
 const ReportsPartyCombobox = React.forwardRef(function (
   {
@@ -34,7 +34,7 @@ const ReportsPartyCombobox = React.forwardRef(function (
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfinitePartiesList({
+    useInfinitePartiesSearchList({
       params: { search: debouncedQuery },
       gcTime: 0,
     });

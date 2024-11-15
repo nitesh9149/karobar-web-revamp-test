@@ -102,6 +102,7 @@ function PartyOpeningBalanceForm({
   const isPermissionDeleteParty = useStaffPermissionCheck(
     `delete_${partyType}`
   );
+  const isPermissionEditParty = useStaffPermissionCheck(`edit_${partyType}`);
 
   function onSubmit(values) {
     const debitOrCredit =
@@ -196,13 +197,15 @@ function PartyOpeningBalanceForm({
         <DialogFooterBordered>
           {disabledView ? (
             <Fragment>
-              <Button
-                className="order-last"
-                iconStart={FilledEditIcon}
-                onClick={() => setDisabledView(false)}
-              >
-                Edit Details
-              </Button>
+              {isPermissionEditParty && (
+                <Button
+                  className="order-last"
+                  iconStart={FilledEditIcon}
+                  onClick={() => setDisabledView(false)}
+                >
+                  Edit Details
+                </Button>
+              )}
               {isPermissionDeleteParty && (
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}

@@ -18,7 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   useCreateOrUpdateParty,
-  useInfinitePartiesList,
+  useInfinitePartiesSearchList,
 } from "@/features/parties/queries-mutations";
 import { INVOICE_TYPE_TITLE_CASH } from "./sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
@@ -43,7 +43,7 @@ const PartiesCombobox = React.forwardRef(function (
   const debouncedQuery = useDebounce(query);
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
-    useInfinitePartiesList({
+    useInfinitePartiesSearchList({
       params: {
         search: debouncedQuery,
         ordering: "name",

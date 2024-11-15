@@ -28,6 +28,15 @@ function getPartiesList(params) {
   };
 }
 
+function getPartiesSearchList(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/parties/search-parties/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
 function getPartyDetail(idx) {
   return async () => {
     const response = await authAxios.get(`/parties/${idx}/`);
@@ -114,6 +123,7 @@ async function deletePartyOpeningBalance(idx) {
 
 export {
   getPartiesList,
+  getPartiesSearchList,
   getPartyDetail,
   getPartyCategories,
   createParty,

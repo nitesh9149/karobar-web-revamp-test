@@ -9,6 +9,7 @@ import {
   deletePartySettingCustomField,
   enableShareLinkAndGenerateShareCode,
   getPartiesList,
+  getPartiesSearchList,
   getPartyCategories,
   getPartyDetail,
   partyBulkCreate,
@@ -37,6 +38,12 @@ export const partyKeys = {
 
   list: (filters) => [...partyKeys.lists(), { filters }],
   infiniteList: (filters) => [...partyKeys.lists(), "infinite", filters],
+  infiniteSearchList: (filters) => [
+    ...partyKeys.lists(),
+    "infinite",
+    "search",
+    filters,
+  ],
   categoryList: (filters) => [...partyKeys.categoryLists(), filters],
 
   details: () => [...partyKeys.all, "detail"],
@@ -52,6 +59,19 @@ function useInfinitePartiesList({ params, ...options } = {}) {
     },
     placeholderData: keepPreviousData,
     queryFn: getPartiesList(params),
+    ...options,
+  });
+}
+
+function useInfinitePartiesSearchList({ params, ...options } = {}) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: partyKeys.infiniteSearchList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
+    queryFn: getPartiesSearchList(params),
     ...options,
   });
 }
@@ -270,6 +290,7 @@ function useDeletePartyOpeningBalance({ onSuccess, ...options } = {}) {
 export {
   usePartyDetail,
   useInfinitePartiesList,
+  useInfinitePartiesSearchList,
   usePartiesList,
   usePartyCategories,
   useCreateOrUpdatePartyCategory,
