@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { BodyLg, BodyMd, HeadingXl } from "@/components/ui/typography";
 import {
   DarkModeImage,
@@ -7,6 +7,8 @@ import {
 } from "@/components/image-mode";
 import { ProfileTypeRadioGroup } from "@/components/profile-type-radio-group";
 import { REGION } from "@/config/region";
+import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
+import { LogoutIcon } from "@/components/icons";
 
 function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
   function handleFormSubmit(event) {
@@ -80,7 +82,12 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
             later.
           </BodyMd>
         </div>
-        <div className="mt-16 flex items-center justify-end">
+        <div className="mt-16 flex items-center justify-between">
+          <LogoutAlertDialog>
+            <Button size="2" intent="plainError" iconStart={LogoutIcon}>
+              Logout
+            </Button>
+          </LogoutAlertDialog>
           <ButtonWithLoader size="2" type="submit">
             Continue
           </ButtonWithLoader>
