@@ -211,7 +211,7 @@ function ShareTransactionLinkDialog({
     editMode: true,
     onSuccess() {
       toast({
-        title: "Turn off Link Sharing",
+        title: "Turned off Link Sharing",
       });
     },
   });
