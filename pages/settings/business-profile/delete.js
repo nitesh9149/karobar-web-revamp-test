@@ -40,7 +40,6 @@ function DeleteBusinessPage() {
 
   function handleFormSubmit(values) {
     const { businessName } = values;
-    console.log({ businessName });
   }
 
   // There are the values derived from our state

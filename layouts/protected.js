@@ -187,7 +187,6 @@ function ProtectedLayout({ children }) {
     routePermissionMapping[asPathWithoutQuery];
 
   const hasAccess = useStaffPermissionCheck(permissionKey);
-  console.log({ permissionKey, hasAccess });
 
   const isPersonalFinanceRestrictedRoute =
     personalFinanceRestrictedRoutes.includes(router.pathname) ||

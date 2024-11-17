@@ -23,11 +23,11 @@ import { EyeIcon } from "@/components/icons";
 import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
+import { useEffect } from "react";
 import { useRouter } from "next/router";
 
 function DashboardPage() {
   const router = useRouter();
-  console.log({ router });
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
@@ -38,6 +38,12 @@ function DashboardPage() {
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
     "view_transaction_reports"
   );
+
+  useEffect(() => {
+    if (router.query.profile) {
+      router.replace("/");
+    }
+  }, [router]);
 
   return (
     <Page>

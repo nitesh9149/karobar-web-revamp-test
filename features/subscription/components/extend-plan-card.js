@@ -63,8 +63,6 @@ function ExtendPlanCard() {
     isTrialuser = false;
   }
 
-  console.log({ isTrialuser });
-
   const { data: proPlan } = useProPlan();
 
   const expiryDate = isTrialuser

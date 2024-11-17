@@ -98,7 +98,6 @@ const DeletePrefixSection = ({ type, prefix }) => {
       return setShowDeleteDialog(false);
     },
     onError: ({ response }) => {
-      console.log("scoped onError callback");
       const message = response?.data?.detail?.prefix?.[0];
 
       toast({

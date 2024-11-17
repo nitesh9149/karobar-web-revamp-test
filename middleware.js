@@ -13,6 +13,7 @@ async function getUserDetail(token) {
 }
 
 export async function middleware(req) {
+  console.log({ pathname: req.nextUrl.pathname });
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_KEY)?.value;
 
