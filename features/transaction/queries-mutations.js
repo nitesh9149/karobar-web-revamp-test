@@ -26,6 +26,7 @@ import { dashboardKeys } from "../dashboard/queries-mutations";
 import {
   cashRelatedReportKeys,
   partyReportsKeys,
+  stockReportsKeys,
   transactionRelatedKeys,
 } from "../reports/queries-mutations";
 import { inventoryKeys } from "@/query-mutations/inventory";
@@ -235,6 +236,10 @@ function useInvalidateAllQueriesRelatedToTransaction({
     queryClient.invalidateQueries({ queryKey: transactionKeys.overView() });
     queryClient.invalidateQueries({ queryKey: transactionRelatedKeys.all });
     queryClient.invalidateQueries({ queryKey: cashRelatedReportKeys.all });
+
+    queryClient.invalidateQueries({
+      queryKey: stockReportsKeys.stockDetailInfiniteList(),
+    });
 
     if (invalidateSerialNumbers) {
       queryClient.invalidateQueries({
