@@ -10,6 +10,9 @@ import {
   usePDFStyle,
 } from "@/components/pdf-components";
 import { capitalize } from "@/utils";
+import { getPartyStatus } from "@/features/parties/utils";
+import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
+import { useStaffPermissionCheckInPdf } from "../preview-invoice-sales-purchase-pdf";
 
 const InfoText = ({ label, value }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -32,8 +35,19 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { dateFormatter } = useBridgeContext();
+  const { dateFormatter, currencyPositionFormatter, invoiceSettings } =
+    useBridgeContext();
   const { pdfStyle } = usePDFStyle();
+  const partyStatus = getPartyStatus(paymentDetails?.party_details.balance);
+  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const isPermissionViewParty = useStaffPermissionCheckInPdf(
+    `view_${paymentDetails?.party_details?.party_type}`
+  );
+
+  const showPartyBalanceOnInvoice =
+    invoiceSettings?.showPartyBalanceOnInvoice &&
+    paymentDetails?.party_details?.balance &&
+    isPermissionViewParty;
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={pdfStyle.paymentDetailCol}>
@@ -58,6 +72,18 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           label="PAN No:"
           value={paymentDetails?.party_details?.pan_number}
         />
+        {showPartyBalanceOnInvoice && (
+          <InfoText
+            label="Balance:"
+            value={
+              currencyPositionFormatter(
+                Math.abs(paymentDetails?.party_details?.balance)
+              ) +
+              " " +
+              `(${balanceLabel})`
+            }
+          />
+        )}
       </View>
       <View style={pdfStyle.paymentDetailCol}>
         <InfoText label="Voucher No:" value={paymentDetails?.number} />

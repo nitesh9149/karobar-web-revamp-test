@@ -337,10 +337,11 @@ const SalesDialogContent = ({
   const targetRef = useRef(null);
   const router = useRouter();
 
-  const { business, invoiceSettings } = useBusinessStore(
+  const { business, invoiceSettings, permissions } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
+      permissions: state.permissions,
     }))
   );
 
@@ -355,6 +356,8 @@ const SalesDialogContent = ({
     type === "sale" || type === "sale-return" || type === "estimate"
       ? "delete_sale"
       : "delete_purchase";
+
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
 
   const isPermissionEditSaleOrPurchase =
     useStaffPermissionCheck(editPermissionKey);
@@ -400,6 +403,7 @@ const SalesDialogContent = ({
   const amountDue = totalAmount - receivedAmount;
 
   const contextValues = {
+    permissions,
     preferences,
     business,
     invoiceSettings,
@@ -739,9 +743,13 @@ const SalesDialogContent = ({
             </DialogContentBorderedScrollableArea>
           </div>
           <DialogFooterBordered
-            className={isQuotation ? "justify-between" : "justify-end"}
+            className={
+              isQuotation && isPermissionCreateSale
+                ? "justify-between"
+                : "justify-end"
+            }
           >
-            {isQuotation && (
+            {isQuotation && isPermissionCreateSale && (
               <ButtonLink
                 iconStart={AutoRenewIcon}
                 intent="ghost"
