@@ -10,6 +10,7 @@ import { Fragment } from "react";
 export default function Subscriptionpage() {
   const user = useUserStore((state) => state.user);
   const isTrialuser = user?.trialUser && user?.subscription === "free";
+
   return (
     <Fragment>
       <NextSeo title="Manage Subscription" />

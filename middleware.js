@@ -91,11 +91,13 @@ export async function middleware(req) {
   }
 
   // Handle subscription related redirects
-  const trialExpired = user.trial_expired;
-  const subscriptionExpired = user.subscription_expired;
+  const subscriptionData = business.subscription_data;
 
-  const isTrialUser = Boolean(user.trial_user);
-  const isWebPaidUser = Boolean(user.package_detail?.platform === "all");
+  const trialExpired = subscriptionData.trial_expired;
+  const subscriptionExpired = subscriptionData.subscription_expired;
+
+  const isTrialUser = Boolean(subscriptionData.trial_user);
+  const isWebPaidUser = Boolean(subscriptionData.platform === "all");
   const isUpgradePlanPage = isPage(req, "/upgrade-plan");
 
   if (isWebPaidUser) {
@@ -156,7 +158,6 @@ export async function middleware(req) {
   ) {
     return NextResponse.redirect(new URL("/", req.url));
   }
-
   return null;
 }
 
