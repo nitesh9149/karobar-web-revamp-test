@@ -36,6 +36,7 @@ const routePermissionMapping = {
   "/payment-in": "view_sale",
   "/sales-return": "view_sale",
   "/sales-invoices": "view_sale",
+  "/quotations": "view_sale",
 
   "/sales-invoices/create": "create_sale",
   "/sales-return/create": "create_sale",
