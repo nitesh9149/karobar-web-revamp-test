@@ -983,4 +983,8 @@ function useStaffPermissionCheckInPdf(permission) {
   }
 }
 
-export { StandardPreviewInvoicePdf, CompactPreviewInvoicePdf };
+export {
+  StandardPreviewInvoicePdf,
+  CompactPreviewInvoicePdf,
+  useStaffPermissionCheckInPdf,
+};
