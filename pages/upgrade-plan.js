@@ -21,6 +21,7 @@ function UpgradePlanPage() {
       >
         {isAdmin ? <UpgradePlanSection /> : <SubscriptionExpiry />}
       </div>
+
       <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js" />
       <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js" />
       <Script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js" />

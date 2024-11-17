@@ -23,8 +23,11 @@ import { EyeIcon } from "@/components/icons";
 import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
+import { useRouter } from "next/router";
 
 function DashboardPage() {
+  const router = useRouter();
+  console.log({ router });
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );

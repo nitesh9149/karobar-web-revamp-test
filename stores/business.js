@@ -28,7 +28,6 @@ const useBusinessStore = create((set) => ({
       const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
 
       const formattedData = snakeToCamelCase(data);
-      Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
 
       set({
         isBusinessInfoLoading: false,
@@ -48,7 +47,6 @@ const useBusinessStore = create((set) => ({
     try {
       const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
       const formattedData = snakeToCamelCase(data);
-
       set({
         isBusinessInfoLoading: false,
         permissions: formattedData.permissions,

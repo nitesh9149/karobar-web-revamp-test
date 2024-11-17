@@ -29,38 +29,26 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { getFirstCharUpperCase } from "@/utils";
+import { getFirstCharUpperCase, setBusinessCookieAndReload } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useBusinessStore } from "@/stores/business";
-import { useShallow } from "zustand/react/shallow";
-import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/router";
 
 function AccountSwitch() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
-  const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
+  const business = useBusinessStore((state) => state.business);
   const businesses = useUserStore((state) => state.user.businesses);
 
-  const [business, switchBusiness] = useBusinessStore(
-    useShallow((state) => [state.business, state.switchBusiness])
-  );
+  const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
+  const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
 
   return (
     <>
       <Select
         value={business}
         open={accountSwitchOpen}
-        onValueChange={(idx) => {
-          switchBusiness(idx, () => {
-            router.push("/");
-            queryClient.removeQueries({ queryKey: ["business"] });
-          });
-        }}
+        onValueChange={(idx) => setBusinessCookieAndReload(idx)}
         onOpenChange={setAccountSwitchOpen}
       >
         <SelectTrigger

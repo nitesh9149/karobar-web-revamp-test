@@ -8,6 +8,7 @@ import {
   LAST_USED_PREFIX_KEY,
   YEAR_DATES,
   TRANSACTION_STATUS,
+  BUSINESS_IDX,
 } from "./data/constants";
 import {
   endOfMonth,
@@ -24,6 +25,7 @@ import {
 } from "date-fns";
 import { calendarTypes } from "./config/region";
 import NepaliDate from "nepali-date-converter";
+import Cookies from "js-cookie";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -653,6 +655,11 @@ function generateSignature(totalAmount, transactionUUID, productCode) {
   return hashInBase64;
 }
 
+function setBusinessCookieAndReload(idx) {
+  Cookies.set(BUSINESS_IDX, idx, { expires: 30 });
+  window.location.href = "/";
+}
+
 export {
   cn,
   sleep,
@@ -691,4 +698,5 @@ export {
   getDaysBetweenDates,
   generateTransactionUUID,
   generateSignature,
+  setBusinessCookieAndReload,
 };

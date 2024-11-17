@@ -9,7 +9,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { toast, useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
-import { snakeToCamelCase } from "@/utils";
+import { snakeToCamelCase, setBusinessCookieAndReload } from "@/utils";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -74,8 +74,8 @@ function useUpdateBusinessInfo({ onSuccess, onError }) {
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
 
   return useMutation({
     mutationFn: createBusiness,
@@ -85,11 +85,14 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
       const newlyCreatedBusiness = businesses[0];
       updateUserInfo({ businesses });
 
-      switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
-        router.push("/");
-        queryClient.removeQueries({ queryKey: ["business"] });
-      });
-
+      if (router.pathname === "/account-setup") {
+        switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
+          router.push("/");
+          queryClient.removeQueries({ queryKey: ["business"] });
+        });
+      } else {
+        setBusinessCookieAndReload(newlyCreatedBusiness?.business?.idx);
+      }
       onSuccess?.(data);
     },
     onError(error) {

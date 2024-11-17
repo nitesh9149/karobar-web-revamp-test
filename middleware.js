@@ -19,7 +19,6 @@ export async function middleware(req) {
   const user = await getUserDetail(token);
   const softBlock = user.soft_block === true;
   const authenticated = Boolean(user?.idx) && !softBlock;
-
   const isLoginPage = isPage(req, "/login");
 
   if (!authenticated) {
@@ -32,9 +31,7 @@ export async function middleware(req) {
   // only authenticated user request will be handled by code below:
   const isPaymentProcessPage = isPage(req, "/payment-process");
 
-  if (isPaymentProcessPage) {
-    return null;
-  }
+  if (isPaymentProcessPage) return null;
 
   const hasBusinesses = Boolean(user.businesses.length);
   const isAccountSetupPage = isPage(req, "/account-setup");

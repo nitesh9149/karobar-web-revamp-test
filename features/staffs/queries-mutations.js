@@ -18,8 +18,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
+import { setBusinessCookieAndReload } from "@/utils";
+import { useBusinessStore } from "@/stores/business";
 
 function useInfiniteStaffs() {
   return useInfiniteQuery({
@@ -116,10 +117,14 @@ function useHandleStaffInvitation(
         const newlyCreatedBusiness = businesses[0];
         updateUserInfo(userDetails);
 
-        switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
-          router.replace("/");
-          queryClient.removeQueries({ queryKey: ["business"] });
-        });
+        if (router.route === "/invitation/[code]") {
+          switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
+            router.replace("/");
+            queryClient.removeQueries({ queryKey: ["business"] });
+          });
+        } else {
+          setBusinessCookieAndReload(newlyCreatedBusiness?.business?.idx);
+        }
       }
       onSuccess?.(data);
     },

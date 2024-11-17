@@ -1,9 +1,15 @@
-import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
+import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
+import { LogoutIcon } from "@/components/icons";
+import { useRouter } from "next/router";
+import Cookies from "js-cookie";
+import { BUSINESS_IDX } from "@/data/constants";
 
 function SubscriptionExpiry() {
+  const router = useRouter();
+
   return (
     <article className="md:p-12 text-center md:border md:border-soft rounded-4 w-full max-w-[500px] bg-background mx-auto">
       <figure className="mx-auto relative size-[150px]">
@@ -20,13 +26,16 @@ function SubscriptionExpiry() {
         business admin to renew its subscription to keep using the app.
       </BodyMd>
       <div className="flex flex-col gap-4">
-        <ButtonLink
+        <Button
           size="2"
-          href="/choose-account"
           iconStart={SwitchBusinessIcon}
+          onClick={() => {
+            Cookies.remove(BUSINESS_IDX);
+            router.replace("/choose-account");
+          }}
         >
           Switch Business
-        </ButtonLink>
+        </Button>
 
         <LogoutAlertDialog>
           <Button size="2" iconStart={LogoutIcon} intent="plainError">

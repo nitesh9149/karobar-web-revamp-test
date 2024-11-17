@@ -20,18 +20,19 @@ import { NextSeo } from "next-seo";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
-import { useBusinessStore } from "@/stores/business";
-import { useRouter } from "next/router";
-import { useQueryClient } from "@tanstack/react-query";
 import { RedirectLoader } from "@/components/redirect-loader";
+import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/router";
+import { useBusinessStore } from "@/stores/business";
 
 function ChooseAccountPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [account, setAccount] = useState(null);
+
   const user = useUserStore((state) => state.user);
-  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
   const businesses = user.businesses;
+  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
 
   return (
     <Fragment>
