@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { Button, ButtonAsInput, ButtonWithLoader } from "../ui/button";
 import {
+  DialogClose,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
@@ -450,9 +451,9 @@ const AddnewItemForm = ({
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            <Button type="submit" intent="outline">
-              Cancel
-            </Button>
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
             <ButtonWithLoader intent="primary" type="submit">
               Save
             </ButtonWithLoader>
