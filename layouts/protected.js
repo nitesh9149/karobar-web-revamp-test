@@ -192,15 +192,20 @@ function ProtectedLayout({ children }) {
     personalFinanceRestrictedRoutes.includes(router.pathname) ||
     personalFinanceRestrictedRoutes.includes(asPathWithoutQuery);
 
-  const { business, isBusinessInfoLoading, fetchAndPopulateBusinessStore } =
-    useBusinessStore(
-      useShallow((state) => ({
-        business: state.business,
-        permissions: state.permissions,
-        isBusinessInfoLoading: state.isBusinessInfoLoading,
-        fetchAndPopulateBusinessStore: state.fetchAndPopulateBusinessStore,
-      }))
-    );
+  const {
+    role,
+    business,
+    isBusinessInfoLoading,
+    fetchAndPopulateBusinessStore,
+  } = useBusinessStore(
+    useShallow((state) => ({
+      role: state.role,
+      business: state.business,
+      permissions: state.permissions,
+      isBusinessInfoLoading: state.isBusinessInfoLoading,
+      fetchAndPopulateBusinessStore: state.fetchAndPopulateBusinessStore,
+    }))
+  );
 
   // Initially business will be null so we need to fallback to an empty object
   const { isPersonalFinance } = business || {};
@@ -227,6 +232,19 @@ function ProtectedLayout({ children }) {
     }
   }, [isPersonalFinance, router, business, isPersonalFinanceRestrictedRoute]);
 
+  // This will check for pages which need's admine role and isn't tied to a particular
+  // permission key
+  const isPagesWithBusinessAdminRoleReq = ["/settings/subscription"].includes(
+    router.pathname || asPathWithoutQuery
+  );
+
+  // Page check for other than business admin
+  useEffect(() => {
+    if (role !== "Admin" && isPagesWithBusinessAdminRoleReq) {
+      router.replace("/");
+    }
+  }, [isPagesWithBusinessAdminRoleReq, role, router]);
+
   const isPageWithoutBusinessRequired = [
     "/account-setup",
     "/choose-account",
@@ -237,11 +255,13 @@ function ProtectedLayout({ children }) {
      Depending on the business being selected. 
      It determines if a route is restricted or not
   */
-  const isRestrictedToViewPage = Boolean(
-    isPersonalFinance
-      ? business && isPersonalFinanceRestrictedRoute
-      : business && !hasAccess && permissionKey
-  );
+  const isRestrictedToViewPage =
+    Boolean(
+      isPersonalFinance
+        ? business && isPersonalFinanceRestrictedRoute
+        : business && !hasAccess && permissionKey
+    ) ||
+    (role !== "Admin" && isPagesWithBusinessAdminRoleReq);
 
   if (
     !user ||

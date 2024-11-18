@@ -1,5 +1,5 @@
-import { Button, ButtonLink } from "@/components/ui/button";
-import { BodyMd, HeadingLg } from "@/components/ui/typography";
+import { Button } from "@/components/ui/button";
+import { HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { LogoutIcon } from "@/components/icons";
@@ -11,7 +11,7 @@ function SubscriptionExpiry() {
   const router = useRouter();
 
   return (
-    <article className="md:p-12 text-center md:border md:border-soft rounded-4 w-full max-w-[500px] bg-background mx-auto">
+    <article className="md:p-12 md:border md:border-soft rounded-4 w-full max-w-[550px] bg-background mx-auto">
       <figure className="mx-auto relative size-[150px]">
         <Image
           fill
@@ -20,14 +20,35 @@ function SubscriptionExpiry() {
           className="object-contain"
         />
       </figure>
-      <HeadingLg className="mt-10">Business Subscription Expired</HeadingLg>
-      <BodyMd as="p" className="mt-3 mb-6 text-default-secondary">
+      <HeadingLg className="mt-10 text-center">
+        Business Upgrade Needed
+      </HeadingLg>
+
+      <div className="space-y-4 text-default-secondary mt-4 mb-6">
+        <p>You cannot access this business for one of the following reasons:</p>
+        <ol className="space-y-2.5 list-decimal list-inside">
+          <li>
+            The business subscription has expired, and you need to ask the admin
+            to renew it.
+          </li>
+          <li>
+            Alternatively, the business is currently on the Gold plan, but the
+            Karobar web version requires a Diamond plan, so you need to request
+            the admin to upgrade.
+          </li>
+          <li>
+            Lastly, the web version trial has expired, and the business admin
+            needs to upgrade to a paid web version plan.
+          </li>
+        </ol>
+      </div>
+
+      {/* <BodyMd as="p" className="mt-3 mb-6 text-default-secondary">
         Your current business subscription has been expired. Please ask the
         business admin to renew its subscription to keep using the app.
-      </BodyMd>
+      </BodyMd> */}
       <div className="flex flex-col gap-4">
         <Button
-          size="2"
           iconStart={SwitchBusinessIcon}
           onClick={() => {
             Cookies.remove(BUSINESS_IDX);
@@ -38,7 +59,7 @@ function SubscriptionExpiry() {
         </Button>
 
         <LogoutAlertDialog>
-          <Button size="2" iconStart={LogoutIcon} intent="plainError">
+          <Button iconStart={LogoutIcon} intent="plainError">
             Logout
           </Button>
         </LogoutAlertDialog>

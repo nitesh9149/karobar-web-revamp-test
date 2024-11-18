@@ -9,7 +9,7 @@ import { Fragment } from "react";
 
 function UpgradePlanPage() {
   const role = useBusinessStore((state) => state.role);
-  const isAdmin = role === "Admin";
+  const isAdmin = false ?? role === "Admin";
   return (
     <Fragment>
       <NextSeo title="Upgrade Plan" />

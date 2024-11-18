@@ -1,12 +1,7 @@
 import React, { Fragment, useRef, useState } from "react";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-import {
-  AppleIcon,
-  GoogleIcon,
-  LinkIcon,
-  UnlinkIcon,
-} from "@/components/icons";
+import { GoogleIcon, LinkIcon, UnlinkIcon } from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -62,8 +57,6 @@ function SocialAccountStatus({ type, account }) {
         <UnableToUnLinkSocialAccountAlertDialog />
       ) : type === "google" ? (
         <GoogleConnectBtn />
-      ) : type === "apple" ? (
-        <AppleConnectBtn />
       ) : null}
     </Fragment>
   );
@@ -166,7 +159,7 @@ function UnlinkSocialAccountAlertDialog({ type }) {
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button intent="plainError" iconStart={UnlinkIcon}>
-          UnLink
+          Unlink
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
