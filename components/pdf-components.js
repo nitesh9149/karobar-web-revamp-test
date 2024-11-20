@@ -98,8 +98,16 @@ const usePDFStyle = () => {
       height: 28 * scale,
       borderRadius: 4,
     },
-    karobarLogo: { width: 78 * scale, height: 24 * scale },
-    compactKarobarLogo: { width: 63 * scale, height: 18 * scale },
+    karobarLogo: {
+      width: 78 * scale,
+      height: 24 * scale,
+      objectFit: "contain",
+    },
+    compactKarobarLogo: {
+      width: 63 * scale,
+      height: 20 * scale,
+      objectFit: "contain",
+    },
     signature: {
       width: 80 * scale,
       height: 50 * scale,
