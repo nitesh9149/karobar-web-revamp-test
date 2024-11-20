@@ -20,6 +20,7 @@ import { BridgeContextProvider } from "@/context/bridge-context";
 import {
   CompactPreviewInvoicePdf,
   StandardPreviewInvoicePdf,
+  ThermalPreviewInvoicePdf,
 } from "./preview-invoice-sales-purchase-pdf";
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
@@ -64,10 +65,27 @@ const PreviewInvoice = () => {
     }
   };
 
+  const contextValues = {
+    permissions,
+    preferences,
+    business,
+    invoiceSettings,
+    dateFormatter,
+    currencyPositionFormatter,
+    numberToWordFormatter,
+  };
+
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
 
   const previewInvoiceStyle =
-    defaultInvoiceStyle.style === "compact" ? (
+    invoiceSettings?.defaultPrintType === "thermal" ? (
+      <ThermalPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+        isLoading={isLoading}
+      />
+    ) : defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
@@ -82,16 +100,6 @@ const PreviewInvoice = () => {
         isLoading={isLoading}
       />
     );
-
-  const contextValues = {
-    permissions,
-    preferences,
-    business,
-    invoiceSettings,
-    dateFormatter,
-    currencyPositionFormatter,
-    numberToWordFormatter,
-  };
 
   return (
     <>

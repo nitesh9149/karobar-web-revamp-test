@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -37,10 +37,32 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     }))
   );
 
+  const [printType, setPrintType] = useState(invoiceSettings?.defaultPrintType);
+
+  const [pageSizes, setPageSizes] = useState(pageSizesRegular);
+
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
   const { mutate } = useUpdateInvoiceSettings();
 
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
+
+  useEffect(() => {
+    setPageSizes(printType === "thermal" ? pageSizesThermal : pageSizesRegular);
+  }, [printType]);
+
+  function handlePrintType(type) {
+    setPrintType(type);
+    updateInvoiceSettings({
+      defaultPrintType: type,
+      printPageSize: type === "thermal" ? "inch3" : "a4",
+    });
+    mutate({
+      meta: {
+        default_print_type: type,
+        print_page_size: type === "thermal" ? "inch3" : "a4",
+      },
+    });
+  }
 
   return (
     <div className="space-y-4 w-full">
@@ -50,16 +72,37 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         description="You can select printing type as your preferences."
       >
         <div className="flex gap-2">
-          <Button intent="primaryAccentBordered" size="2">
+          <Button
+            intent={
+              printType === "regular"
+                ? "primaryAccentBordered"
+                : "neutralAccent"
+            }
+            onClick={() => {
+              handlePrintType("regular");
+            }}
+            size="2"
+          >
             <PrinterIcon />
             Regular
           </Button>
 
-          <ThermalPrintComingSoonDialog>
-            <Button intent="neutralAccent" size="2">
-              Thermal
-            </Button>
-          </ThermalPrintComingSoonDialog>
+          {/* <ThermalPrintComingSoonDialog>
+            
+          </ThermalPrintComingSoonDialog> */}
+          <Button
+            onClick={() => {
+              handlePrintType("thermal");
+            }}
+            intent={
+              printType === "thermal"
+                ? "primaryAccentBordered"
+                : "neutralAccent"
+            }
+            size="2"
+          >
+            Thermal
+          </Button>
         </div>
       </SettingsCardWrapper>
       {/* invoices section */}
@@ -160,9 +203,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           description="To adjust page size, choose from two preset options"
         >
           <Select
-            defaultValue={
-              invoiceSettings?.printPageSize || pageSizesRegular[0].value
-            }
+            key={invoiceSettings?.printPageSize}
+            defaultValue={invoiceSettings?.printPageSize || pageSizes[0].value}
             onValueChange={debounce((value) => {
               updateInvoiceSettings({ printPageSize: value });
               mutate({ meta: { print_page_size: value } });
@@ -172,7 +214,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               <SelectValue placeholder="Page Size" />
             </SelectTrigger>
             <SelectContent>
-              {pageSizesRegular.map(({ label, value }) => (
+              {pageSizes.map(({ label, value }) => (
                 <SelectItemWithItemText key={value} value={value}>
                   {label}
                 </SelectItemWithItemText>
@@ -553,7 +595,7 @@ const pageSizesRegular = [
 ];
 
 const pageSizesThermal = [
-  { label: "2 inch (58 mm)", value: "2" },
-  { label: "3 inch (80 mm)", value: "3" },
-  { label: "4 inch (100 mm)", value: "4" },
+  { label: "2 inch (58 mm)", value: "inch2" },
+  { label: "3 inch (80 mm)", value: "inch3" },
+  { label: "4 inch (100 mm)", value: "inch4" },
 ];

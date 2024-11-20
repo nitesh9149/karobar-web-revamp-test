@@ -1,22 +1,30 @@
 import { Document, Page, View, Image, Text } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
+  DottedLine,
   PDFBodyMd,
+  PDFBodyMdThermal,
   PDFBodyNormal,
   PDFBodyNormalCompact,
   PDFBodySm,
   PDFBodySmCompact,
+  PDFBodySmThermal,
   PDFCompactHeaderSection,
   PDFHeaderSection,
+  PDFHeadingLgThermal,
   PDFHeadingMd,
   PDFHeadingXL,
   PDFInvoiceTable,
   PDFInvoiceTableCell,
   PDFInvoiceTableCellCompact,
+  PDFInvoiceTableCellThermal,
   PDFInvoiceTableHead,
   PDFInvoiceTableHeadCompact,
+  PDFInvoiceTableHeadThermal,
   PDFInvoiceTableSubcell,
+  PDFInvoiceTableSubcellThermal,
   PDFTableRow,
+  PDFThermalHeaderSection,
   PDFTitle,
   usePDFStyle,
 } from "@/components/pdf-components";
@@ -68,6 +76,24 @@ const InfoTextCompact = ({ label, value }) => {
       <View style={{ width: 85 * scale }}>
         <PDFBodyMd>{value}</PDFBodyMd>
       </View>
+    </View>
+  );
+};
+
+const InfoTextThermal = ({ label, value }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  if (!value) return null;
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexRow,
+        justifyContent: "space-between",
+        alignItems: "center",
+        width: "100%",
+      }}
+    >
+      <PDFBodySmThermal>{label}</PDFBodySmThermal>
+      <PDFBodyMdThermal>{value}</PDFBodyMdThermal>
     </View>
   );
 };
@@ -222,6 +248,93 @@ const InvoiceDetailsection = ({
         </View>
       )}
     </>
+  );
+};
+const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
+  const { dateFormatter } = useBridgeContext();
+  const { pdfStyle, scale } = usePDFStyle();
+  const { currencyPositionFormatter } = useBridgeContext();
+  const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
+  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const isQuotation = invoiceDetails?.type === "estimate";
+
+  const isPermissionViewParty = useStaffPermissionCheckInPdf(
+    `view_${invoiceDetails?.party_details?.party_type}`
+  );
+
+  const showPartyBalanceOnInvoice =
+    invoiceSettings?.showPartyBalanceOnInvoice &&
+    invoiceDetails?.party_details?.balance &&
+    isPermissionViewParty;
+
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexCol,
+        alignItems: "center",
+        width: "100%",
+        gap: 4 * scale,
+      }}
+    >
+      <InfoTextThermal
+        label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
+        value={invoiceDetails?.number}
+      />
+      <InfoTextThermal
+        label="Invoice Date:"
+        value={
+          invoiceDetails?.date
+            ? dateFormatter(new Date(invoiceDetails.date))
+            : null
+        }
+      />
+      <InfoTextThermal
+        label="Payment Mode:"
+        value={invoiceDetails?.from_account_name}
+      />
+      <InfoTextThermal
+        label={isQuotation ? "Valid Upto:" : "Due Date:"}
+        value={
+          invoiceDetails?.due_date
+            ? dateFormatter(new Date(invoiceDetails.due_date))
+            : null
+        }
+      />
+
+      <DottedLine />
+
+      <InfoTextThermal
+        label="Party:"
+        value={
+          capitalize(invoiceDetails?.party_details.name) ||
+          INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type]
+        }
+      />
+      <InfoTextThermal
+        label="Phone No:"
+        value={invoiceDetails?.party_details?.phone_number}
+      />
+      <InfoTextThermal
+        label="Address:"
+        value={invoiceDetails?.party_details?.address}
+      />
+      <InfoTextThermal
+        label="PAN No:"
+        value={invoiceDetails?.party_details?.pan_number}
+      />
+      {showPartyBalanceOnInvoice && (
+        <InfoTextThermal
+          label="Balance:"
+          value={
+            currencyPositionFormatter(
+              Math.abs(invoiceDetails?.party_details?.balance)
+            ) +
+            " " +
+            `(${balanceLabel})`
+          }
+        />
+      )}
+    </View>
   );
 };
 
@@ -409,6 +522,117 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings }) => {
   );
 };
 
+const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
+  const { currencyPositionFormatter } = useBridgeContext();
+  const showDiscountColumn = billingItems?.some(
+    (item) => Number(item.discount_amount) > 0
+  );
+  const { scale } = usePDFStyle();
+  return (
+    <View>
+      <View
+        wrap={false}
+        style={{
+          display: "flex",
+          flexDirection: "row",
+          overflow: "hidden",
+          borderBottom: "0.5px dashed black",
+        }}
+      >
+        <PDFInvoiceTableHeadThermal flexBasis="35%" textAlign="left">
+          Item
+        </PDFInvoiceTableHeadThermal>
+        <PDFInvoiceTableHeadThermal flexBasis="19%">
+          Qty
+        </PDFInvoiceTableHeadThermal>
+        <PDFInvoiceTableHeadThermal flexBasis="23%" textAlign="right">
+          Rate
+        </PDFInvoiceTableHeadThermal>
+        <PDFInvoiceTableHeadThermal flexBasis="23%" textAlign="right">
+          Amount
+        </PDFInvoiceTableHeadThermal>
+      </View>
+
+      {billingItems?.map((item) => {
+        const normalAmount = Number(item.quantity) * Number(item.rate);
+        const discountAmount = Number(item.discount_amount);
+        const discountPercent = discountAmount
+          ? (discountAmount / normalAmount) * 100
+          : 0;
+        const discountedAmount = normalAmount - discountAmount;
+        const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
+        const itemTotal = normalAmount - discountAmount + taxAmount;
+        return (
+          <View
+            wrap={false}
+            key={item?.idx}
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              overflow: "hidden",
+              borderBottom: "0.5px dashed black",
+            }}
+          >
+            <PDFInvoiceTableCellThermal
+              hasDiscount={showDiscountColumn}
+              flexBasis="35%"
+              textAlign="left"
+            >
+              <View
+                style={{ display: "flex", flexDirection: "column", gap: 2 }}
+              >
+                <View>
+                  <PDFBodyMdThermal>{item.item_name}</PDFBodyMdThermal>
+                </View>
+                {showDiscountColumn && (
+                  <View
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      justifyContent: "flex-start",
+                      gap: 1 * scale,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: "black",
+                        fontSize: 3 * scale,
+                      }}
+                    >
+                      Discount:
+                    </Text>
+
+                    <PDFInvoiceTableSubcellThermal>
+                      {currencyPositionFormatter(discountAmount)} (
+                      {Number(discountPercent.toFixed(2))}%)
+                    </PDFInvoiceTableSubcellThermal>
+                  </View>
+                )}
+              </View>
+            </PDFInvoiceTableCellThermal>
+            <PDFInvoiceTableCellThermal flexBasis="19%">
+              {Number(item.quantity)}{" "}
+              {invoiceSettings?.showItemUnitOnInvoice && (
+                <Text>
+                  {item?.secondary_unit
+                    ? item?.secondary_unit_title
+                    : item.primary_unit_title}
+                </Text>
+              )}
+            </PDFInvoiceTableCellThermal>
+            <PDFInvoiceTableCellThermal flexBasis="23%" textAlign="right">
+              {currencyPositionFormatter(item.rate)}
+            </PDFInvoiceTableCellThermal>
+            <PDFInvoiceTableCellThermal flexBasis="23%" textAlign="right">
+              {currencyPositionFormatter(itemTotal)}
+            </PDFInvoiceTableCellThermal>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
 const AmountDetailSection = ({ invoiceDetails }) => {
   const { numberToWordFormatter } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
@@ -435,6 +659,19 @@ const AmountDetailSectionCompact = ({ invoiceDetails }) => {
           {numberToWordFormatter(invoiceDetails?.total_amount ?? 0)}
         </PDFBodySmCompact>
       </View>
+    </View>
+  );
+};
+
+const AmountDetailSectionThermal = ({ invoiceDetails }) => {
+  const { numberToWordFormatter } = useBridgeContext();
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View style={{ ...pdfStyle.flexRow, gap: 1 * scale, flexWrap: "wrap" }}>
+      <PDFHeadingMd fontSize={4 * scale}>Amount in Words: </PDFHeadingMd>
+      <PDFBodyMdThermal>
+        {numberToWordFormatter(invoiceDetails?.total_amount ?? 0)}
+      </PDFBodyMdThermal>
     </View>
   );
 };
@@ -485,6 +722,21 @@ const TermsSectionCompact = ({ invoiceSettings }) => {
     <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
       <PDFHeadingMd fontSize={7 * scale}>Terms &amp; Conditions</PDFHeadingMd>
       <PDFBodySmCompact>{invoiceSettings.termsAndConditions}</PDFBodySmCompact>
+    </View>
+  );
+};
+
+const TermsSectionThermal = ({ invoiceSettings }) => {
+  const { scale } = usePDFStyle();
+  if (
+    !invoiceSettings?.termsAndConditions ||
+    !invoiceSettings?.showTermsAndConditionOnInvoice
+  )
+    return null;
+  return (
+    <View style={{ display: "flex", flexDirection: "column", gap: 5 * scale }}>
+      <PDFBodyMdThermal>{invoiceSettings.termsAndConditions}</PDFBodyMdThermal>
+      <DottedLine />
     </View>
   );
 };
@@ -805,6 +1057,124 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
   );
 };
 
+const BillingDetailSectionThermal = ({ invoiceDetails }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const isQuotation = invoiceDetails?.type === "estimate";
+  const amountDueStyle = {
+    ...pdfStyle.flexRow,
+    ...pdfStyle.justifyBetween,
+  };
+
+  const { currencyPositionFormatter } = useBridgeContext();
+  const additionalCharges = invoiceDetails?.details.meta.additional_charges;
+
+  const totalCharges = additionalCharges?.reduce(
+    (total, curr) => total + Number(curr.charge),
+    0
+  );
+
+  const roundOff = Number(invoiceDetails?.details.round_off);
+  const receivedAmount = Number(invoiceDetails?.used_amount);
+  const subtotal = Number(invoiceDetails?.billing_total);
+  const discountAmount = Number(invoiceDetails?.details.discount_amount);
+  const discountedAmount = subtotal - discountAmount;
+  const discountPercent = discountAmount
+    ? (discountAmount / subtotal) * 100
+    : 0;
+  const taxAmount =
+    discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
+  const totalAmount = Number(invoiceDetails?.total_amount);
+  const amountDue = totalAmount - receivedAmount;
+  return (
+    <View style={{ ...pdfStyle.flexCol, rowGap: 4 * scale }}>
+      {invoiceDetails?.billing_total > 0 && (
+        <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+          <PDFBodySmThermal>Sub Total:</PDFBodySmThermal>
+          <PDFBodyMdThermal>
+            {currencyPositionFormatter(subtotal)}
+          </PDFBodyMdThermal>
+        </View>
+      )}
+      {Number(invoiceDetails?.details.discount_amount) > 0 && (
+        <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+          <PDFBodySmThermal>
+            Discount ({Number(discountPercent.toFixed(2))}%):
+          </PDFBodySmThermal>
+          <PDFBodyMdThermal>
+            {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
+          </PDFBodyMdThermal>
+        </View>
+      )}
+      {invoiceDetails?.details.tax_percent !== null && (
+        <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+          <PDFBodySmThermal>
+            Tax ({Number(invoiceDetails?.details.tax_percent)}%):
+          </PDFBodySmThermal>
+          <PDFBodyMdThermal>
+            {currencyPositionFormatter(taxAmount)}
+          </PDFBodyMdThermal>
+        </View>
+      )}
+      {additionalCharges?.map((charge, i) => (
+        <View
+          key={i}
+          style={{
+            ...pdfStyle.flexRow,
+            ...pdfStyle.justifyBetween,
+            alignItems: "flex-start",
+          }}
+        >
+          <View style={{ minWidth: "90px", maxWidth: "120px" }}>
+            <PDFBodySmThermal>{charge.title}</PDFBodySmThermal>
+          </View>
+          <PDFBodyMdThermal>
+            {currencyPositionFormatter(charge.charge)}
+          </PDFBodyMdThermal>
+        </View>
+      ))}
+      {Math.abs(roundOff) > 0 && (
+        <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+          <PDFBodySmThermal>
+            Round Off {Number(roundOff) > 0 ? "(+)" : "(-)"}:
+          </PDFBodySmThermal>
+          <PDFBodyMdThermal>
+            {currencyPositionFormatter(Math.abs(roundOff))}
+          </PDFBodyMdThermal>
+        </View>
+      )}
+
+      <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+        <PDFBodySmThermal>Total Amount:</PDFBodySmThermal>
+        <PDFBodyMdThermal>
+          {currencyPositionFormatter(
+            totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount)
+          )}
+        </PDFBodyMdThermal>
+      </View>
+      {!isQuotation && (
+        <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
+          <PDFBodySmThermal>
+            {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+          </PDFBodySmThermal>
+          <PDFBodyMdThermal>
+            {currencyPositionFormatter(receivedAmount)}
+          </PDFBodyMdThermal>
+        </View>
+      )}
+      {amountDue > 0 && !isQuotation && (
+        <View style={amountDueStyle}>
+          <PDFHeadingLgThermal fontSize={4 * scale}>
+            Amount Due:
+          </PDFHeadingLgThermal>
+          <PDFHeadingLgThermal fontSize={4 * scale}>
+            {currencyPositionFormatter(amountDue)}
+          </PDFHeadingLgThermal>
+        </View>
+      )}
+    </View>
+  );
+};
+
 const SignatureSection = () => {
   const { business, invoiceSettings } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
@@ -834,6 +1204,34 @@ const SignatureSection = () => {
   );
 };
 
+const SignatureSectionThermal = () => {
+  const { business, invoiceSettings } = useBridgeContext();
+  const { pdfStyle } = usePDFStyle();
+
+  if (!invoiceSettings?.showSignatureOnInvoice) return null;
+
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexCol,
+        alignItems: "flex-end",
+        marginTop: 8,
+        alignSelf: "flex-end",
+      }}
+    >
+      <View style={pdfStyle.thermalSignature}>
+        {business?.signature && (
+          <Image
+            alt="business signature"
+            style={pdfStyle.thermalSignature}
+            src={business.signature}
+          />
+        )}
+      </View>
+      <PDFBodyMdThermal>Authorized Signature</PDFBodyMdThermal>
+    </View>
+  );
+};
 const INVOICE_PDF_TYPE_TITLE = {
   sale: "SALES INVOICE",
   "sale-return": "SALES RETURN",
@@ -973,6 +1371,60 @@ const CompactPreviewInvoicePdf = ({
   );
 };
 
+const ThermalPreviewInvoicePdf = ({
+  invoiceSettings,
+  invoiceDetails,
+  isLoading,
+}) => {
+  const { pdfStyle, pageSize, scale } = usePDFStyle();
+
+  if (isLoading) return <Document></Document>;
+  return (
+    <Document>
+      <Page size={"A7"} style={pdfStyle.thermalPage} wrap={false}>
+        <PDFThermalHeaderSection />
+        <PDFTitle fontSize={5 * scale}>
+          {INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type]}
+        </PDFTitle>
+        <DottedLine />
+        <InvoiceDetailsectionThermal
+          invoiceDetails={invoiceDetails}
+          invoiceSettings={invoiceSettings}
+        />
+
+        <DottedLine />
+        {invoiceDetails?.items.length > 0 && (
+          <InvoiceTableThermal
+            billingItems={invoiceDetails?.items}
+            invoiceSettings={invoiceSettings}
+          />
+        )}
+        <View style={{ ...pdfStyle.flexCol, gap: 5 * scale }}>
+          <BillingDetailSectionThermal invoiceDetails={invoiceDetails} />
+        </View>
+        <DottedLine />
+
+        <AmountDetailSectionThermal invoiceDetails={invoiceDetails} />
+        <DottedLine />
+        <TermsSectionThermal invoiceSettings={invoiceSettings} />
+
+        <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-end" }}>
+          {!invoiceSettings?.hideKarobarBranding && (
+            <View>
+              <Image
+                style={pdfStyle.thermalKarobarLogo}
+                src="/img/karobar-branding.png"
+                alt="logo of Karobar"
+              />
+            </View>
+          )}
+          <SignatureSectionThermal />
+        </View>
+      </Page>
+    </Document>
+  );
+};
+
 function useStaffPermissionCheckInPdf(permission) {
   const { permissions } = useBridgeContext();
 
@@ -987,4 +1439,5 @@ export {
   StandardPreviewInvoicePdf,
   CompactPreviewInvoicePdf,
   useStaffPermissionCheckInPdf,
+  ThermalPreviewInvoicePdf,
 };
