@@ -47,7 +47,6 @@ function OnboardingFlow() {
                     />
                   </DarkModeImage>
                 </div>
-                {/* <LanguageSelect /> */}
               </div>
             </div>
 
