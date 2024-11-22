@@ -210,10 +210,10 @@
   --primary-6: #b0e0cc;
   --primary-7: #8fcfb9;
   --primary-8: #56ba9f;
-  --primary-10: #26a579;
-  --primary-11: #129165;
+  --primary-9: #29ad82;
+  --primary-10: #129165;
+  --primary-11: #08875b;
   --primary-12: #007347;
-  --primary-9: #3ab98d;
 
   --primary-alpha-1: rgba(5, 192, 130, 0.02);
   --primary-alpha-2: rgba(1, 223, 112, 0.06);
@@ -223,6 +223,7 @@
   --primary-alpha-6: rgba(0, 155, 90, 0.31);
   --primary-alpha-7: rgba(0, 146, 95, 0.44);
   --primary-alpha-8: rgba(0, 151, 111, 0.66);
+
   --primary-alpha-9: rgba(0, 146, 107, 0.84);
   --primary-alpha-10: rgba(0, 132, 97, 0.86);
   --primary-alpha-11: rgba(0, 107, 77, 0.9);
@@ -531,7 +532,7 @@ html[data-theme="dark"] {
   --primary-6: #184635;
   --primary-7: #1e5e48;
   --primary-8: #238b6f;
-  --primary-9: #3ab98d;
+  --primary-9: #29ad82;
   --primary-10: #25ba92;
   --primary-11: #1fd8a4;
   --primary-12: #adf0d4;
