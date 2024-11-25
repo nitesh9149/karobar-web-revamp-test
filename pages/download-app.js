@@ -18,5 +18,6 @@ function DownloadAppPage() {
     </Fragment>
   );
 }
+
 ProtectedLayoutWrapper(DownloadAppPage);
 export default DownloadAppPage;

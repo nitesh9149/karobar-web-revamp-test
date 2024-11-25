@@ -18,5 +18,6 @@ function MobileInvitationPage() {
     </Fragment>
   );
 }
+
 ProtectedLayoutWrapper(MobileInvitationPage);
 export default MobileInvitationPage;

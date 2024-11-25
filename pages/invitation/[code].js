@@ -16,8 +16,8 @@ import Image from "next/image";
 import Avatar from "@/components/avatar";
 import { useRouter } from "next/router";
 import {
-  useHandleStaffInvitation,
   useInvitationDetail,
+  useHandleStaffInvitation,
 } from "@/features/staffs/queries-mutations";
 import { getFirstCharUpperCase } from "@/utils";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";

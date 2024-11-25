@@ -66,4 +66,4 @@ function useOs() {
   return value;
 }
 
-export { useOs, getOS };
+export { useOs, getOS, isAndroid, isIOS };

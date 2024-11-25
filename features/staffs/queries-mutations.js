@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useUserStore } from "@/stores/user";
 import { setBusinessCookieAndReload } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
+import { getOS } from "@/hooks/use-os";
 
 function useInfiniteStaffs() {
   return useInfiniteQuery({
@@ -118,8 +119,14 @@ function useHandleStaffInvitation(
         updateUserInfo(userDetails);
 
         if (router.route === "/invitation/[code]") {
+          const os = getOS();
+
           switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
-            router.replace("/");
+            if (os === "android" || os === "ios") {
+              router.replace("/mobile-invitation");
+            } else {
+              router.replace("/");
+            }
             queryClient.removeQueries({ queryKey: ["business"] });
           });
         } else {
