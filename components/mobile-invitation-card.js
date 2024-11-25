@@ -5,18 +5,12 @@ import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { DownloadIcon, LogoutIcon } from "@/components/icons";
 import { LightModeImage } from "./image-mode";
 import { REGION } from "@/config/region";
+import { LightOrDarkModeLogo } from "./download-app-card";
 
 function MobileInvitationCard() {
   return (
     <article className="md:p-12 md:border md:border-soft rounded-4 w-full max-w-[550px] bg-background mx-auto">
-      <LightModeImage>
-        <Image
-          alt="Logo for karobar"
-          width={132}
-          height={24}
-          src={REGION.logo.light}
-        />
-      </LightModeImage>
+      <LightOrDarkModeLogo />
       <HeadingLg className="mt-10">Business Invitation Accepted</HeadingLg>
 
       <div className="space-y-4 text-default-secondary mt-5 mb-8">
