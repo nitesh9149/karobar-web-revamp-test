@@ -1,4 +1,3 @@
-import { BusinessPhotoUpload } from "@/components/business-photo-upload";
 import {
   CallIcon,
   LocationIcon,
@@ -6,8 +5,9 @@ import {
   PersonIcon,
   StoreIcon,
 } from "@/components/icons";
-import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { InputwithIcons } from "@/components/ui/input";
+import { BusinessPhotoUpload } from "@/components/business-photo-upload";
 
 function BusinessForm({ handleValueChange, formValues, removeFile }) {
   return (
