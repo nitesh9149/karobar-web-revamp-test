@@ -8,6 +8,7 @@ import { i18n } from "@/config/i18n";
 import "../styles/globals.css";
 import "../styles/icons.css";
 import mixpanel from "@/lib/mixpanel";
+import mp from "mixpanel-browser";
 import { useRouter } from "next/router";
 import { capitalize } from "lodash";
 
