@@ -18,7 +18,9 @@ export default function QuotationListPage() {
     from: undefined,
     range: undefined,
   });
+
   const debouncedSearchValue = useDebounce(searchTerm);
+
   const { data, isLoading, hasNextPage, fetchNextPage } =
     useInfiniteTransactions({
       type: "estimate",
@@ -28,6 +30,7 @@ export default function QuotationListPage() {
       end_date: formatBackendDate(selectedDate?.to),
       ordering: sortBy,
     });
+
   const quotationList = data?.pages.flatMap((page) => page.results);
   const quotationCount = data?.pages?.[0]?.count ?? 0;
 
@@ -40,7 +43,6 @@ export default function QuotationListPage() {
     !selectedDate.to;
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-
   return (
     <>
       <NextSeo title="Quotations" />

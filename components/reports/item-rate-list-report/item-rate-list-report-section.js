@@ -43,6 +43,7 @@ import { ChevronDown } from "@/components/icons";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
@@ -196,6 +197,7 @@ const StockRateListReportSection = () => {
                   ({
                     idx,
                     name,
+                    type,
                     sales_price,
                     purchase_price,
                     market_price,

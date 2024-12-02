@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { CaretRight, InfoIcon, MinusIcon, PlusIcon } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -45,6 +45,7 @@ import { useShallow } from "zustand/react/shallow";
 import { debounce, snakeToCamelCase } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export const ManageInventorySections = () => {
   const { mutate } = useUpdateInventorySettings();
@@ -55,6 +56,7 @@ export const ManageInventorySections = () => {
       updateInventorySettings: state.updateInventorySettings,
     }))
   );
+
   const isPermissionViewItemCategory =
     useStaffPermissionCheck("view_item_category");
 
@@ -98,6 +100,7 @@ export const ManageInventorySections = () => {
           <Switch
             defaultChecked={inventorySettings.uploadItemImage}
             onCheckedChange={debounce((checked) => {
+              mixpanel.trackInventorySettings({ uploadImage: checked });
               updateInventorySettings({ uploadItemImage: checked });
               mutate({ meta: { upload_item_image: checked } });
             })}
@@ -109,21 +112,27 @@ export const ManageInventorySections = () => {
           Pricing & Inventory Management
         </BodyMd>
         <div className="px-4 bg-background rounded-4 border border-soft divide-y divide-soft">
-          {pricingOptions.map(({ title, info, value, mutateValue }) => {
-            return (
-              <div key={value} className="py-5">
-                <InventorySettingsCard
-                  title={title}
-                  info={info}
-                  checked={inventorySettings?.[value] || false}
-                  onChange={(checked) => {
-                    updateInventorySettings({ [value]: checked });
-                    mutate({ meta: { [mutateValue]: checked } });
-                  }}
-                />
-              </div>
-            );
-          })}
+          {pricingOptions.map(
+            ({ title, info, value, mutateValue, trackingName }) => {
+              return (
+                <div key={value} className="py-5">
+                  <InventorySettingsCard
+                    title={title}
+                    info={info}
+                    checked={inventorySettings?.[value] || false}
+                    onChange={(checked) => {
+                      mixpanel.trackInventorySettings({
+                        [trackingName]: checked,
+                      });
+                      updateInventorySettings({ [value]: checked });
+                      mutate({ meta: { [mutateValue]: checked } });
+                    }}
+                  />
+                </div>
+              );
+            }
+          )}
+
           <DefaultUnitSection
             inventorySettings={inventorySettings}
             updateInventorySettings={updateInventorySettings}
@@ -342,6 +351,11 @@ const InventorySettingsCard = ({
 
 export const DecimalPlacesSection = ({ value, onChange }) => {
   const [quantity, setQuantity] = useState(value ?? 1);
+
+  useEffect(() => {
+    mixpanel.trackInventorySettings({ quantityDecimalPlaces: quantity });
+  }, [quantity]);
+
   return (
     <div className="flex items-center gap-2">
       <IconButton
@@ -443,6 +457,7 @@ const DefaultUnitSection = ({
           info="If your inventory items majorly have the same unit, you can enable it to set the default primary & secondary unit for all new items so that you don't have to add the item unit again. You also can change the unit of the items which doesn't need to have this default unit too."
           checked={isDefaultUnitSelected}
           onChange={(checked) => {
+            mixpanel.trackInventorySettings({ defaultUnit: checked });
             if (checked) {
               setDialogOpen(true);
             } else {
@@ -491,8 +506,10 @@ const pricingOptions = [
     title: "Wholesale Price",
     value: "wholesalePrice",
     mutateValue: "wholesale_price",
+    trackingName: "wholesalePrice",
     info: "Turn on this setting to enable wholesale pricing for items. Item will be billed at wholesale price if the quantity is greater than or equal to the minimum wholesale quantity.",
   },
+
   // {
   //   title: "Item Wise Tax",
   //   value: "itemWiseTax",
@@ -503,11 +520,13 @@ const pricingOptions = [
     title: "MRP",
     value: "mrp",
     mutateValue: "mrp",
+    trackingName: "mrp",
     info: "Turn on this setting to store the MRP of the item too. You can use it to send the quotation of the items to the customers.",
   },
   {
     title: "Item Location",
     value: "itemLocation",
+    trackingName: "itemLocation",
     mutateValue: "item_location",
     info: "You can enable this feature if you want to store the location of the item too. Later you can use this information to find the item in your store.",
   },

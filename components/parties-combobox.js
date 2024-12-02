@@ -23,6 +23,7 @@ import {
 import { INVOICE_TYPE_TITLE_CASH } from "./sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import mixpanel from "@/lib/mixpanel";
 
 const PartiesCombobox = React.forwardRef(function (
   {
@@ -67,8 +68,18 @@ const PartiesCombobox = React.forwardRef(function (
   const createPartyMutation = useCreateOrUpdateParty({
     mode: "add",
     onSuccess: (response) => {
+      mixpanel.trackCreateParty({
+        type: response.party_type,
+        email: response.email,
+        address: response.address,
+        category: response.category_name,
+        image: response.party_image,
+        openingBalanceAmount: response.opening_balance,
+        panNumber: response.pan_number,
+      });
       onChange(response);
     },
+
     onError: ({ response }) => {
       const errorMessage =
         response?.data?.detail?.non_field_errors?.[0] ??

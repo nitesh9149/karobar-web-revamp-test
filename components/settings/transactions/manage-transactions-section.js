@@ -16,10 +16,10 @@ import { useUpdateTransactionSettings } from "@/query-mutations/transaction-sett
 import Link from "next/link";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export const ManageTransactionsSection = () => {
   const { mutate } = useUpdateTransactionSettings();
-
   const { isPersonalFinance, transactionSettings, updateTransactionSettings } =
     useBusinessStore(
       useShallow((state) => ({
@@ -38,7 +38,7 @@ export const ManageTransactionsSection = () => {
       <div className="space-y-4">
         {getTransactionSettingCards(isPersonalFinance)
           .filter(Boolean)
-          .map(({ title, description, value, mutateValue }) => (
+          .map(({ title, description, value, mutateValue, trackingName }) => (
             <Card key={value} className="flex-row items-center">
               <CardBody>
                 <BodyMd className="font-semibold">{title}</BodyMd>
@@ -47,6 +47,9 @@ export const ManageTransactionsSection = () => {
               <Switch
                 defaultChecked={transactionSettings?.[value] ?? false}
                 onCheckedChange={debounce((checked) => {
+                  mixpanel.trackTransactionSettings({
+                    [trackingName]: checked,
+                  });
                   updateTransactionSettings({ [value]: checked });
                   mutate({ meta: { [mutateValue]: checked } });
                 }, 300)}
@@ -104,6 +107,9 @@ export const ManageTransactionsSection = () => {
                   transactionSettings?.enableTransactionPrefixes || false
                 }
                 onCheckedChange={debounce((checked) => {
+                  mixpanel.trackTransactionSettings({
+                    transactionPrefix: checked,
+                  });
                   updateTransactionSettings({
                     enableTransactionPrefixes: checked,
                   });
@@ -145,7 +151,7 @@ export const ManageTransactionsSection = () => {
           <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
             {getOtherSettings(isPersonalFinance)
               .filter(Boolean)
-              .map(({ title, info, value, mutateValue }) => (
+              .map(({ title, info, value, mutateValue, trackingName }) => (
                 <div
                   key={value}
                   className="flex items-center justify-between py-4 space-y-4"
@@ -173,6 +179,9 @@ export const ManageTransactionsSection = () => {
                     <Switch
                       defaultChecked={transactionSettings?.[value] ?? false}
                       onCheckedChange={debounce((checked) => {
+                        mixpanel.trackTransactionSettings({
+                          [trackingName]: checked,
+                        });
                         updateTransactionSettings({ [value]: checked });
                         mutate({ meta: { [mutateValue]: checked } });
                       }, 300)}
@@ -197,6 +206,7 @@ const getTransactionSettingCards = (isPersonalFinance) => {
             "By enabling this setting, every transaction will be recorded as cash transaction.",
           value: "setCashSaleByDefault",
           mutateValue: "set_cash_sale_by_default",
+          trackingName: "defaultCashSale",
         },
     // {
     //   title: "Transaction Link Sharing",
@@ -212,6 +222,7 @@ const getTransactionSettingCards = (isPersonalFinance) => {
             "You can record the due collection date for unpaid invoices.",
           value: "enableDueDateRemainder",
           mutateValue: "enable_due_date_remainder",
+          trackingName: "enableDueDate",
         },
 
     isPersonalFinance
@@ -222,6 +233,7 @@ const getTransactionSettingCards = (isPersonalFinance) => {
             "By enabling this you can enable other income transaction.",
           value: "enableIncomeTransaction",
           mutateValue: "enable_income_transaction",
+          trackingName: "incomeTransaction",
         },
   ];
 };
@@ -235,6 +247,7 @@ function getOtherSettings(isPersonalFinance) {
           info: "info",
           value: "enableAdditionalCharges",
           mutateValue: "enable_additional_charges",
+          trackingName: "additionalCharges",
         },
     isPersonalFinance
       ? null
@@ -243,6 +256,7 @@ function getOtherSettings(isPersonalFinance) {
           info: "info",
           value: "enableRoundOff",
           mutateValue: "enable_round_off",
+          trackingName: "roundOff",
         },
     // {
     //   title: "Amount (Upto Decimal Places)",

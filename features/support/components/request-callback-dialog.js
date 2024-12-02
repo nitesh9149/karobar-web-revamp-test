@@ -10,7 +10,7 @@ function RequestCallbackDialog({ children }) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBasic title={" "} className="max-w-[500px]">
+      <DialogContentBasic className="max-w-[500px]">
         <RequestCallbackForm />
       </DialogContentBasic>
     </Dialog>

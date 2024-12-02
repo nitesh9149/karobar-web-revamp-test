@@ -3,13 +3,16 @@ import { GlobalProviders } from "@/context/global";
 import { GeistSans } from "geist/font/sans";
 import { Fragment, useEffect } from "react";
 import { NextSeo } from "next-seo";
-
 import { i18n } from "@/config/i18n";
 
 import "../styles/globals.css";
 import "../styles/icons.css";
+import mixpanel from "@/lib/mixpanel";
+import { useRouter } from "next/router";
+import { capitalize } from "lodash";
 
 function MyApp({ Component, pageProps }) {
+  const router = useRouter();
   /*
     We also need to support font family for component rendered using portal,
     So on client side we use useEffect to add className on bady tag. 
@@ -22,8 +25,32 @@ function MyApp({ Component, pageProps }) {
     document.body.classList.add(GeistSans.className);
   }, []);
 
-  const getLayout = Component.getLayout ?? ((page) => page);
+  useEffect(() => {
+    mixpanel.init();
+  }, []);
 
+  useEffect(() => {
+    const route = router.route;
+    const segments = route.slice(1).split("/");
+
+    let eventName = "";
+
+    for (const segment of segments) {
+      if (segment.split("-").length > 1) {
+        for (const word of segment.split("-")) {
+          eventName += capitalize(word);
+        }
+      } else if (/\[.+?\]/.test(segment)) {
+        eventName += "Detail";
+      } else {
+        eventName += capitalize(segment);
+      }
+    }
+
+    mixpanel.trackPageView(eventName);
+  }, [router.route]);
+
+  const getLayout = Component.getLayout ?? ((page) => page);
   return (
     // Since these page's are SSG. We need to make sure that the fontFamily on static html page
     // and after the react runs sideEffect are same and doesn't cause any flicker issue

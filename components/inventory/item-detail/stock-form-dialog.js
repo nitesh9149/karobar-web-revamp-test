@@ -66,6 +66,7 @@ import {
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function StockDialogContent({ title, children, ...props }) {
   return (
@@ -116,8 +117,8 @@ function StockForm({
     }))
   );
 
-  const [disableField, setDisableField] = useState(isEditMode);
   const { toast } = useToast();
+  const [disableField, setDisableField] = useState(isEditMode);
 
   const form = useForm({
     resolver: zodResolver(stockSchema),
@@ -191,17 +192,24 @@ function StockForm({
 
   function onSubmit(values) {
     const { quantity, rate, note, date } = values;
+
+    mixpanel.trackCreateItemTransaction({
+      type: `${type}-stock`,
+      quantity,
+      rate,
+    });
+
     const payload = {
-      rate: convertToFloat(rate),
       note,
       date,
+      rate: convertToFloat(rate),
       quantity: Number(quantity?.stock ?? 0),
       type,
       secondary_unit: quantity?.type === "secondary",
     };
 
     if (isEditMode) {
-      return addReduceMutation.mutate({ id: initialValues.idx, ...payload });
+      payload.id = initialValues.idx;
     }
     addReduceMutation.mutate(payload);
   }
@@ -220,7 +228,6 @@ function StockForm({
     : Number(initialValues?.quantity) ?? 0;
 
   const isPermissionEditStock = useStaffPermissionCheck("edit_adjustments");
-
   const isPermissionDeleteStock = useStaffPermissionCheck("delete_adjustments");
 
   return (

@@ -7,7 +7,6 @@ import {
   CommandItem,
   CommandItemIndicator,
   CommandList,
-  CommandSeparator,
 } from "@/components/ui/command";
 import {
   DropdownMenuRadioGroup,
@@ -26,13 +25,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import mixpanel from "@/lib/mixpanel";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 
 const SortByOptions = ({ value, onChange }) => {
   return (
-    <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
+    <DropdownMenuRadioGroup
+      value={value}
+      onValueChange={(nextValue) => {
+        onChange(nextValue);
+        mixpanel.trackSortInventory(nextValue);
+      }}
+    >
       {sortByOptions.map(({ label, value }) => (
         <DropdownMenuRadioItem key={label} value={value}>
           {label}
@@ -41,38 +47,6 @@ const SortByOptions = ({ value, onChange }) => {
     </DropdownMenuRadioGroup>
   );
 };
-
-// const CategorySelect = ({ value, onChange, intent = "fill" }) => {
-//   const { data: categoriesList } = useAllInventoryCategories();
-//   return (
-//     <Select value={value} onValueChange={onChange}>
-//       <SelectTrigger intent={intent} className="flex-shrink-0">
-//         <SelectValue aria-label={value} placeholder="Category">
-//           {value === "all"
-//             ? "All Categories"
-//             : categoriesList?.find((c) => c.idx === value)?.name}
-//         </SelectValue>
-//       </SelectTrigger>
-//       <SelectContent className="min-w-[230px]">
-//         <SelectItem value="all">All Categories</SelectItem>
-//         {categoriesList?.map(({ idx, name }) => (
-//           <SelectItem key={idx} value={idx}>
-//             {name}
-//           </SelectItem>
-//         ))}
-//         {/* <SelectSeparator />
-//         <Link className="flex items-center gap-x-2 py-2" href="/">
-//           <span className="text-icon-active">
-//             <ManageCategoryIcon />
-//           </span>
-//           <BodySm as="span" className="font-medium text-14 text-default">
-//             Manage Categories
-//           </BodySm>
-//         </Link> */}
-//       </SelectContent>
-//     </Select>
-//   );
-// };
 
 const CategorySelect = ({
   value,
@@ -123,8 +97,9 @@ const CategorySelect = ({
                   key={option.idx}
                   value={option.name}
                   onSelect={() => {
-                    onChange(isSelected ? "" : option.idx);
                     setOpen(false);
+                    onChange(isSelected ? "" : option.idx);
+                    mixpanel.trackFilterInventoryByCategory();
                   }}
                 >
                   <CommandItemIndicator isSelected={isSelected} />

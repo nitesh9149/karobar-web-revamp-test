@@ -11,6 +11,7 @@ import { partyColumns } from "./parties/parties-table";
 import { useShallow } from "zustand/react/shallow";
 import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
+import mixpanel from "@/lib/mixpanel";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -100,6 +101,11 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
     (acceptedFiles, fileRejections) => {
       setError("");
       setLoading(true);
+
+      mixpanel.trackImportAction({
+        isParty: type === PARTIES,
+        uploadFile: true,
+      });
 
       if (fileRejections.length > 0) {
         const rejectionError = fileRejections[0].errors[0];

@@ -1,3 +1,4 @@
+import mixpanel from "@/lib/mixpanel";
 import {
   createInventoryUnit,
   deleteInventoryUnit,
@@ -44,6 +45,10 @@ function useCreateOrUpdateInventoryUnit({
   return useMutation({
     mutationFn: isEditMode ? updateInventoryUnit(unitId) : createInventoryUnit,
     onSuccess(data) {
+      if (!isEditMode) {
+        mixpanel.trackCreateUnit({ name: data.name, short: data.short });
+      }
+
       queryClient.invalidateQueries({
         queryKey: ["inventory", "unit", "list"],
       });

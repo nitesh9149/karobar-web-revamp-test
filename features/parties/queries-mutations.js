@@ -28,6 +28,7 @@ import {
 import { useRouter } from "next/router";
 import { transactionKeys } from "../transaction/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
+import mixpanel from "@/lib/mixpanel";
 
 export const partyKeys = {
   all: ["business", "party"],
@@ -107,6 +108,10 @@ function useCreateOrUpdatePartyCategory(editMode, { onSuccess, onError }) {
   return useMutation({
     mutationFn: editMode ? updatePartyCategory : createPartyCategory,
     onSuccess: (data) => {
+      if (!editMode) {
+        mixpanel.trackCreateCategory({ name: data.name, type: "party" });
+      }
+
       queryClient.invalidateQueries({ queryKey: partyKeys.categoryLists() });
       onSuccess?.(data);
     },

@@ -41,7 +41,6 @@ function AddEditPartyWithCustomField({
           customFieldDialogOpen={customFieldDialogOpen}
           setCustomFieldDialogOpen={setCustomFieldDialogOpen}
           afterSuccess={() => {
-            // For now call onOpenChange  on success
             onOpenChange?.(false);
             setAddEditPartyDialogOpen(false);
           }}

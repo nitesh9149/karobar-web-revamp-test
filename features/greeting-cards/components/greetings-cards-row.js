@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { HeadingMd } from "@/components/ui/typography";
+import mixpanel from "@/lib/mixpanel";
 import { scrollTo } from "@/utils";
 import { motion, useScroll } from "framer-motion";
 import Image from "next/image";
@@ -8,10 +9,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 function GreetingCardsRow({ title, cards }) {
-  const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
-  const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const scrollRef = useRef(null);
   const { scrollXProgress } = useScroll({ container: scrollRef });
+  const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
+  const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
+
   useEffect(() => {
     return scrollXProgress.on("change", (latest) => {
       if (latest) {
@@ -31,6 +33,7 @@ function GreetingCardsRow({ title, cards }) {
       }
     });
   }, [scrollXProgress]);
+
   return (
     <div>
       <header className="flex items-center justify-between pb-4">
@@ -67,6 +70,9 @@ function GreetingCardsRow({ title, cards }) {
             key={idx}
             className="relative w-[230px] shrink-0 aspect-[23/25] overflow-hidden rounded-4 border border-soft"
             href={`/business-tools/greeting-cards/` + idx}
+            onClick={() => {
+              mixpanel.trackViewGreetingCardAction({ idx });
+            }}
           >
             <Image alt={caption} fill className="object-cover" src={image} />
           </Link>

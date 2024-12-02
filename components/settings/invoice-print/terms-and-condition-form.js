@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/text-area";
+import mixpanel from "@/lib/mixpanel";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -51,10 +52,19 @@ const TermsAndConditionsForm = ({
 
   function onSubmit(values) {
     const { terms, showOnInvoice } = values;
+
+    mixpanel.trackInvoiceSettings({
+      showTermsAndConditions:
+        initialvalues?.showOnInvoice !== showOnInvoice ? showOnInvoice : null,
+      changeTermsAndConditionsMessage:
+        initialvalues?.terms !== terms ? terms != null : null,
+    });
+
     updateInvoiceSetting({
       termsAndConditions: terms,
       showTermsAndConditionOnInvoice: showOnInvoice,
     });
+
     mutate({
       meta: {
         terms_and_conditions: terms,

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { UnfoldIcon } from "@/components/icons";
 import {
   Table,
@@ -47,19 +47,18 @@ import { TextHoverCard } from "@/components/hover-cards";
 import { ItemQuantityTableCell } from "./item-quantity-table-cell";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export function ItemsTable() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [stock, setStock] = useState(stockOptions[0].value);
-  const [type, setType] = useState(typeOptions[0].value);
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [category, setCategory] = useState("all");
   const router = useRouter();
+  const [category, setCategory] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [type, setType] = useState(typeOptions[0].value);
+  const [stock, setStock] = useState(stockOptions[0].value);
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   const currencyFormatter = useCurrencyPositionFormatter();
-
   const debouncedSearch = useDebounce(searchTerm);
-
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const {
@@ -95,6 +94,12 @@ export function ItemsTable() {
     stock === "all" &&
     sortBy === sortByOptions[0].value;
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackSearchInventory();
+    }
+  }, [debouncedSearch]);
+
   if (isInitialFetch && !isFetching && itemsCount === 0) {
     return <ItemsEmptySection />;
   }
@@ -120,7 +125,14 @@ export function ItemsTable() {
               onChange={(value) => setCategory(value)}
               placeholder="All Categories"
             />
-            <Select value={stock} onValueChange={setStock}>
+
+            <Select
+              value={stock}
+              onValueChange={(nextValue) => {
+                setStock(nextValue);
+                mixpanel.trackFilterInventoryByStock(nextValue);
+              }}
+            >
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="Stock">
                   {stockOptions.find((option) => option.value === stock)?.label}
@@ -134,7 +146,13 @@ export function ItemsTable() {
                 ))}
               </SelectContent>
             </Select>
-            <Select value={type} onValueChange={setType}>
+            <Select
+              value={type}
+              onValueChange={(newType) => {
+                setType(newType);
+                mixpanel.trackFilterInventoryByType(newType);
+              }}
+            >
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="Type">
                   {typeOptions.find((option) => option.value === type)?.label}

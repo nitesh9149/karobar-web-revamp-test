@@ -132,18 +132,21 @@ function OrangeCrownIcon() {
     </svg>
   );
 }
+
 function SubscriptionDialog({
+  type,
+  proPlan,
   children,
   openSubscriptionDialog,
   setOpenSubscriptionDialog,
   fromIncreaseLimit = false,
-  type,
-  proPlan,
 }) {
   const [showCustomizeDialog, setShowCustomizeDialog] = useState(false);
   const [congratulationsDialogOpen, setCongratulationsDialogOpen] =
     useState(false);
+
   let dialogTitle = "";
+
   switch (type) {
     case "extend":
       dialogTitle = "Extend Karobar Subscription";
@@ -316,6 +319,7 @@ function SubscriptionDialogContent({
     };
     usePaymentMutation.mutate(payload);
   }
+
   function activateSubscription() {
     setCongratulationsDialogOpen(true);
     // const userData = {
@@ -491,10 +495,10 @@ function SubscriptionDialogContent({
                     <Button intent="outline">Cancel</Button>
                   </DialogClose>
                   <ButtonWithLoader
-                    disabledAndLoading={usePaymentMutation?.isPending}
+                    autoFocus
                     type="submit"
                     intent="primary"
-                    autoFocus
+                    disabledAndLoading={usePaymentMutation?.isPending}
                   >
                     Buy Now
                   </ButtonWithLoader>

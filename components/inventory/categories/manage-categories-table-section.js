@@ -7,7 +7,7 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SearchInput } from "@/components/ui/input";
 import {
   Empty,
@@ -40,6 +40,7 @@ import { LockIcon, TrashIcon } from "@/components/icons";
 import { useToast } from "@/hooks/use-toast";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export function CategoriesTableSection() {
   const [search, setSearch] = useState("");
@@ -53,6 +54,12 @@ export function CategoriesTableSection() {
   const isPermissionDeleteItemCategory = useStaffPermissionCheck(
     "edit_delete_item_category"
   );
+
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackSearchCategory({ itemCategory: true });
+    }
+  }, [debouncedSearch]);
 
   return (
     <>

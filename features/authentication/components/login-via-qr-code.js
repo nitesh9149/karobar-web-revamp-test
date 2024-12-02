@@ -7,6 +7,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { RedirectLoader } from "@/components/redirect-loader";
+import mixpanel from "@/lib/mixpanel";
 
 export function LoginViaQrCode() {
   const [id, setId] = useState(null);
@@ -24,11 +25,12 @@ export function LoginViaQrCode() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button
-            style={{
-              backgroundColor: "var(--neutral-12)",
-            }}
             iconStart={ScanQrCodeIcon}
+            style={{ backgroundColor: "var(--neutral-12)" }}
             className="text-inverse hover:opacity-95 active:opacity-100"
+            onClick={() => {
+              mixpanel.trackLogin("qr");
+            }}
           >
             Login by Scanning QR Code
           </Button>

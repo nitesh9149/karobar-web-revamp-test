@@ -1,3 +1,4 @@
+import { useRef, useState } from "react";
 import { Page } from "@/components/ui/page";
 import { GreetingForm } from "@/features/greeting-cards/components/greeting-form";
 import { DownloadIcon } from "@/components/icons";
@@ -8,26 +9,27 @@ import Error from "next/error";
 import { NextSeo } from "next-seo";
 import { SelectGreetingCard } from "@/features/greeting-cards/components/select-greeting-card";
 import { HeadingMd } from "@/components/ui/typography";
-import { useRef, useState } from "react";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useGreetingCardsDetail } from "@/features/greeting-cards/queries-mutations";
 
 export default function GreetingCardDetailpage() {
-  let defaultValues = {
+  const router = useRouter();
+  const slug = router.query.slug;
+  const selectGreetingCardRef = useRef();
+  const [formValues, setFormValues] = useState({
     businessName: "",
     businessAddress: "",
     contactNumber: "",
     businessImage: "",
     message: "",
-  };
-  const [formValues, setFormValues] = useState(defaultValues);
-  const selectGreetingCardRef = useRef();
-  const router = useRouter();
-  const slug = router.query.slug;
+  });
+
   const { data: cardDetail, isLoading, isError } = useGreetingCardsDetail(slug);
+
   if (isError) {
     return <Error statusCode={404} />;
   }
+
   function handleValueChange(e) {
     if (e.target.type == "file") {
       setFormValues((v) => ({ ...v, [e.target.id]: e.target.files[0] }));
@@ -44,6 +46,7 @@ export default function GreetingCardDetailpage() {
       selectGreetingCardRef.current.downloadCard();
     }
   }
+
   return (
     <Page>
       <NextSeo title={cardDetail?.category_title} />
@@ -54,11 +57,9 @@ export default function GreetingCardDetailpage() {
           )}
           <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
             <Button
-              onClick={(e) => {
-                downloadCard();
-              }}
-              className="rounded-5 w-full sm:w-fit"
               iconStart={DownloadIcon}
+              onClick={() => downloadCard()}
+              className="rounded-5 w-full sm:w-fit"
             >
               Download Card
             </Button>
@@ -87,4 +88,4 @@ export default function GreetingCardDetailpage() {
   );
 }
 
-DashboardLayoutWrapper(GreetingCardDetailpage, "use_greeting_cards");
+DashboardLayoutWrapper(GreetingCardDetailpage);

@@ -36,6 +36,7 @@ import { getPartyStatus } from "../utils";
 import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import mixpanel from "@/lib/mixpanel";
 
 const WHATS_APP_LINE_BREAK = "%0A";
 
@@ -103,6 +104,10 @@ function SendReminderDropdown({
         >
           <DropdownMenuItem
             onSelect={() => {
+              mixpanel.trackViewPartyAction({
+                sendReminderUsingWhatsApp: true,
+              });
+
               if (!partyPhoneNumber) {
                 toast({
                   intent: "destructiveOutline",
@@ -138,6 +143,7 @@ function SendReminderDropdown({
               <DropdownMenuItem
                 onSelect={(event) => {
                   event.preventDefault();
+                  mixpanel.trackViewPartyAction({ setReminder: true });
                 }}
               >
                 <DropdownMenuIcon>
@@ -170,14 +176,16 @@ function SendReminderDropdown({
               if (open === false) {
                 setDropdownOpen(false);
               }
-
               setShareTransactionLinkDialogOpen(open);
             }}
           >
             <DialogTrigger asChild>
               <DropdownMenuItem
-                onSelect={(event) => event.preventDefault()}
                 className="text-primary font-medium"
+                onSelect={(e) => {
+                  e.preventDefault();
+                  mixpanel.trackViewPartyAction({ shareTransactionLink: true });
+                }}
               >
                 <DropdownMenuIcon className="text-icon-primary">
                   <ShareIcon />

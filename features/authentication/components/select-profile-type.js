@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import Image from "next/image";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { BodyLg, BodyMd, HeadingXl } from "@/components/ui/typography";
@@ -9,12 +10,17 @@ import { ProfileTypeRadioGroup } from "@/components/profile-type-radio-group";
 import { REGION } from "@/config/region";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { LogoutIcon } from "@/components/icons";
+import mixpanel from "@/lib/mixpanel";
 
 function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
   function handleFormSubmit(event) {
     event.preventDefault();
     afterSubmit();
   }
+
+  useEffect(() => {
+    mixpanel.trackSelectProfile({ profile: profileType });
+  }, [profileType]);
 
   return (
     <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">

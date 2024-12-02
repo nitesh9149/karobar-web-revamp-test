@@ -24,6 +24,7 @@ import { RedirectLoader } from "@/components/redirect-loader";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
+import mixpanel from "@/lib/mixpanel";
 
 function ChooseAccountPage() {
   const router = useRouter();
@@ -79,6 +80,7 @@ function ChooseAccountPage() {
                   intent={active ? "primaryAccentBordered" : "outline"}
                   onClick={() => {
                     setAccount(business);
+                    mixpanel.trackSwitchProfile();
                     switchBusiness(business.business.idx, () => {
                       // Next.js caches the response so that we don't make further request
                       // for the same source but we want our middleware logic to run for further

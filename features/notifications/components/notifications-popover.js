@@ -29,16 +29,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContentBasic,
-  DialogContentBordered,
-  DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  InviteLink,
-  InviteLinkDialogContent,
-} from "@/features/staffs/components/invite-link-dialog";
-import { AddEditReminderForm } from "@/features/reminders/components/add-edit-reminder-form";
-import { useStaffDetail } from "@/features/staffs/queries-mutations";
+import { InviteLink } from "@/features/staffs/components/invite-link-dialog";
 import { IFrameWithFallback } from "@/components/iframe";
 import { getYoutubeIdFromEmbedLink } from "@/utils";
 import {
@@ -47,11 +40,11 @@ import {
 } from "@/features/support/components/support-message-dialog";
 import { useTicketsDetail } from "@/features/support/queries-mutations";
 import { useKeyPress } from "@/hooks/use-key-press";
+import mixpanel from "@/lib/mixpanel";
 
 const NotificationsPopover = () => {
   const [open, setOpen] = useState(false);
   const [isHidePopover, setIsHidePopover] = useState(false);
-
   const [notificationType, setNotificationType] = useState(
     notificationsTypes[0].value
   );
@@ -92,7 +85,6 @@ const NotificationsPopover = () => {
             </IconButton>
           </TooltipTrigger>
         </PopoverTrigger>
-
         <TooltipContent title="Notifications" />
       </Tooltip>
 
@@ -196,6 +188,7 @@ function NotificationUnreadIcon() {
     </svg>
   );
 }
+
 const notificationsTypes = [
   { label: "All Notifications", value: "all" },
   { label: "My Business", value: "business" },
@@ -209,6 +202,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
     body,
     image,
     link,
+    idx,
     web_redirect_url,
     object_idx,
     created_on,
@@ -253,8 +247,21 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 <Image fill src={image} className="object-cover" alt={title} />
               </figure>
             )}
+
             {link && (
-              <ButtonLink href={link} target="_blank" intent="primary" size="2">
+              <ButtonLink
+                href={link}
+                target="_blank"
+                intent="primary"
+                size="2"
+                onClick={() => {
+                  mixpanel.trackNotificationAction({
+                    idx,
+                    openLink: true,
+                    type: notification_type,
+                  });
+                }}
+              >
                 Open Link
               </ButtonLink>
             )}
@@ -293,8 +300,8 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <figure className="relative w-12 h-12 flex-shrink-0">
             <Image
               fill
-              src="/notificatiion-icons/staff-joined.png"
               alt={title}
+              src="/notificatiion-icons/staff-joined.png"
             />
           </figure>
           <div className="space-y-3">
@@ -402,7 +409,18 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 }}
               >
                 <DialogTrigger asChild>
-                  <Button size="2">Watch Video</Button>
+                  <Button
+                    size="2"
+                    onClick={() => {
+                      mixpanel.trackNotificationAction({
+                        idx,
+                        watchVideo: true,
+                        type: notification_type,
+                      });
+                    }}
+                  >
+                    Watch Video
+                  </Button>
                 </DialogTrigger>
 
                 <DialogContentBasic
@@ -435,12 +453,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             <ReadMoreParagraph body={body} />
             {web_redirect_url && (
               <ButtonLink
+                size="2"
+                intent="primary"
                 href={web_redirect_url}
                 onClick={() => {
                   closePopover();
+                  mixpanel.trackNotificationAction({
+                    idx,
+                    tryNow: true,
+                    type: notification_type,
+                  });
                 }}
-                intent="primary"
-                size="2"
               >
                 Try Now
               </ButtonLink>
@@ -489,6 +512,7 @@ function ReadMoreParagraph({ body }) {
   const [showReadMore, setShowReadMore] = useState(
     body.length > 200 ? true : false
   );
+
   const truncateText = body.slice(0, 200);
 
   function handleReadMore() {
@@ -502,10 +526,10 @@ function ReadMoreParagraph({ body }) {
 
       {showReadMore && (
         <Button
-          onClick={handleReadMore}
-          intent="plain"
           size="2"
+          intent="plain"
           className="p-0 h-auto"
+          onClick={handleReadMore}
         >
           Read More
         </Button>

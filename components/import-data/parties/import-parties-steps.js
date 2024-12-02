@@ -19,10 +19,12 @@ function ImportPartiesSteps() {
               src={"/img/party-sample.png"}
             />
           </figure>
+
           <div className="flex md:flex-row flex-col gap-3 mt-4">
             <DownloadSampleButton sample="party">
               Download Sample File
             </DownloadSampleButton>
+
             {/* <WatchVideoDialog
               size="2"
               title="Parties Watch Video"

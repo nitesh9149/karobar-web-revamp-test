@@ -15,6 +15,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { useSendFeedback } from "@/features/support/queries-mutations";
 import { MultiImageUploadOnDeletionOrder } from "@/components/multi-image-upload";
+import mixpanel from "@/lib/mixpanel";
 
 export const FeedbackForm = ({ submitSuccess }) => {
   const form = useForm({
@@ -25,6 +26,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
     },
   });
   const { toast } = useToast();
+
   const feedbackMutation = useSendFeedback({
     onSuccess: () => {
       toast({
@@ -32,6 +34,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
         title: "Thank you for sending us your feedback!",
       });
       submitSuccess();
+      mixpanel.trackContactDetailsAction({ giveFeedback: true });
     },
     onError: (error) => {
       toast({
@@ -40,6 +43,7 @@ export const FeedbackForm = ({ submitSuccess }) => {
       });
     },
   });
+
   function onSubmit(data) {
     let formData = new FormData();
     formData.append("feedback", data.feedback);

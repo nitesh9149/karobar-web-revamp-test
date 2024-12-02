@@ -26,10 +26,12 @@ import {
   useFaqsCategories,
 } from "@/features/support/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
+import mixpanel from "@/lib/mixpanel";
 
 function FaqCategoriesListSection() {
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
+
   const faqs = useFaqs({ search: debouncedSearchValue, page_size: 6 });
   const faqsCount = faqs?.data?.pages?.[0]?.count ?? 0;
   const faqsSearchList =
@@ -48,10 +50,10 @@ function FaqCategoriesListSection() {
         </BodyMd>
         <div className="max-w-[350px] mx-auto">
           <SearchInput
+            size="slim"
             value={searchValue}
             onValueChange={setSearchValue}
             placeholder="Search help topic"
-            size="slim"
           />
         </div>
       </header>
@@ -118,7 +120,13 @@ function FaqCategoriesListSection() {
             ) : (
               <>
                 {cardList?.map(({ title, body, icon, idx }) => (
-                  <Link key={idx} href={`/help-and-supports/${idx}`}>
+                  <Link
+                    key={idx}
+                    href={`/help-and-supports/${idx}`}
+                    onClick={() => {
+                      mixpanel.trackViewFaqCategory(idx);
+                    }}
+                  >
                     <div className="border border-soft p-6 rounded-5 hover:bg-secondary hover:border-hover h-full">
                       <Image
                         className="w-[36px] h-[36px] object-contain"

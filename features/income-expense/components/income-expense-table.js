@@ -49,6 +49,7 @@ import {
 } from "./add-edit-income-expense-form";
 import { DialogTrigger } from "@radix-ui/react-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function IncomeExpenseTable({
   type = "expense",
@@ -224,6 +225,7 @@ const IncomeExpenseTableRow = ({
           if (isPermissionViewIncomeExpense) {
             setShowExpenseDialog(true);
           }
+          mixpanel.trackViewTransactionDetail(type);
         }}
       >
         <TableCell className="min-w-[80px]">

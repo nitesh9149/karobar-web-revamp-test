@@ -6,12 +6,12 @@ import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdow
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function DashboardQuickActions() {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
-
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
   return (
@@ -40,6 +40,7 @@ function DashboardQuickActions() {
               size="2"
               iconStart={PlusIcon}
               href="/sales-invoices/create"
+              onClick={() => mixpanel.trackTransactionCTA("sale")}
             >
               Add Sales
             </ButtonLink>
@@ -50,6 +51,7 @@ function DashboardQuickActions() {
               intent="blue"
               iconStart={PlusIcon}
               href="/purchase/create"
+              onClick={() => mixpanel.trackTransactionCTA("purchase")}
             >
               Add Purchase
             </ButtonLink>

@@ -36,6 +36,7 @@ export default function SalesReturnPage() {
       ordering: sortBy,
       invoice_status: status === statusOptions[0].value ? "" : status,
     });
+
   const salesReturnList = data?.pages.flatMap((page) => page.results);
   const salesReturnCount = data?.pages?.[0]?.count ?? 0;
 

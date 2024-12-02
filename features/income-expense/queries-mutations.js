@@ -18,6 +18,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import mixpanel from "@/lib/mixpanel";
 
 const incomeExpenseKeys = {
   all: ["business", "income-expense"],
@@ -65,25 +66,33 @@ function useIncomeExpenseTransactionsOverview(params) {
     queryFn: getIncomeExpenseTransactionOverview(params),
   });
 }
+
 function useIncomeExpenseCategoriesOverview(params) {
   return useQuery({
     queryKey: ["income-expense-category", "overview", params],
     queryFn: getIncomeExpenseCategoryOverview(params),
   });
 }
+
 // mutations
 function useCreateOrUpdateIncomeExpenseCategory({
   mode = "add",
   onSuccess,
   onError,
 }) {
+  const editMode = mode === "edit";
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn:
-      mode === "edit"
-        ? updateIncomeExpenseCategory
-        : createIncomeExpenseCategory,
+    mutationFn: editMode
+      ? updateIncomeExpenseCategory
+      : createIncomeExpenseCategory,
+
     onSuccess: (data) => {
+      if (!editMode) {
+        mixpanel.trackCreateCategory({ type: data.type, name: data.name });
+      }
+
       queryClient.invalidateQueries({
         queryKey: incomeExpenseKeys.categoryLists(),
       });
@@ -124,6 +133,15 @@ function useCreateOrUpdateIncomeExpense(
   return useMutation({
     mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
+      if (!editMode) {
+        mixpanel.trackCreateTransaction({
+          type: data.type,
+          category: data.category,
+          note: Boolean(data.note),
+          amount: data.total_amount,
+        });
+      }
+
       invalidateQueriesRelatedToTransaction();
       onSuccess?.(data);
     },

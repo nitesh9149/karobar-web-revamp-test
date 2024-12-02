@@ -39,6 +39,7 @@ import { ItemCategoriesCombobox } from "../item-categories-combobox";
 import { LowStockSection } from "./low-stock-section";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import mixpanel from "@/lib/mixpanel";
 
 export const AddItemForm = ({
   isEditMode = false,

@@ -23,6 +23,7 @@ import { ResendOtp } from "@/components/resend-otp";
 import { useUserStore } from "@/stores/user";
 import { useOtpLogin } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 const maxOtpLength = 6;
 
@@ -105,6 +106,10 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
       phone_number: phoneNumber,
     });
   }, [otp, otpLoginFn, phoneNumber]);
+
+  useEffect(() => {
+    mixpanel.trackPageView("otpVerification");
+  }, []);
 
   return (
     <>

@@ -1,10 +1,10 @@
+import Script from "next/script";
 import { SubscriptionExpiry } from "@/features/subscription/components/subscription-expiry";
 import { UpgradePlanSection } from "@/features/subscription/components/upgrade-plan-section";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import { NextSeo } from "next-seo";
-import Script from "next/script";
 import { Fragment } from "react";
 
 function UpgradePlanPage() {

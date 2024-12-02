@@ -8,6 +8,7 @@ import Avatar from "@/components/avatar";
 import { BrowseCard } from "@/components/browse-card";
 import { getPartyStatus } from "../utils";
 import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
+import mixpanel from "@/lib/mixpanel";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "To Give",
@@ -27,7 +28,11 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
 
   return (
     <li className="flex flex-col">
-      <BrowseCard active={active} href={`/parties/${idx}`}>
+      <BrowseCard
+        active={active}
+        href={`/parties/${idx}`}
+        onClick={() => mixpanel.trackViewPartyDetails(false)}
+      >
         <div className="flex items-start gap-3">
           <Avatar
             size="2"
