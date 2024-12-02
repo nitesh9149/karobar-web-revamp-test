@@ -12,7 +12,7 @@ import {
   EmptyDescription,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import { SearchInput } from "@/components/ui/input";
+import { SearchInputWithTransactionTracking } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -52,7 +52,7 @@ import {
   PaymentDialogContent,
   PaymentForm,
 } from "@/components/sales/payment/payment-form";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
@@ -66,6 +66,7 @@ import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-tabl
 import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transactions-report/all-transactions-report-section";
 import { usePaymentAccounts } from "../queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -265,7 +266,7 @@ function Transactions() {
         <HeadingSm>Transactions Activity ({totalTransactionsCount})</HeadingSm>
         <div className="flex flex-wrap gap-3">
           <div className="w-full sm:max-w-[220px]">
-            <SearchInput
+            <SearchInputWithTransactionTracking
               value={search}
               onValueChange={setSearch}
               size="slim"
@@ -273,7 +274,13 @@ function Transactions() {
             />
           </div>
 
-          <Select value={transactionType} onValueChange={setTransactionType}>
+          <Select
+            value={transactionType}
+            onValueChange={(type) => {
+              setTransactionType(type);
+              mixpanel.trackFilterTransactionByType(type);
+            }}
+          >
             <SelectTrigger intent="outline">
               <SelectValue placeholder="Transactions" />
             </SelectTrigger>
@@ -286,7 +293,7 @@ function Transactions() {
             </SelectContent>
           </Select>
 
-          <DateRangeFilter
+          <DateRangeFilterWithTransactionTracking
             side="left"
             selected={selectedRange}
             onSelect={setSelectedRange}
@@ -415,6 +422,7 @@ function TransactionRow({ transaction, showBalance }) {
         className="cursor-pointer"
         onClick={() => {
           setOpen(true);
+          mixpanel.trackViewTransactionDetail(transaction.type);
         }}
       >
         <TableCell>

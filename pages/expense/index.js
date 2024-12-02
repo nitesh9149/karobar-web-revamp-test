@@ -63,8 +63,10 @@ export default function ExpensesPage() {
       ordering: sortBy,
       category: category === "all" ? null : category,
     });
+
   const incomeExpenseList = data?.pages.flatMap((page) => page.results);
   const incomeExpenseCount = data?.pages?.[0]?.count ?? 0;
+
   const isInitialFetch =
     !isLoading &&
     !incomeExpenseList?.length &&

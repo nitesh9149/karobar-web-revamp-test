@@ -1,4 +1,4 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import {
   Combobox,
   ComboboxContent,
@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateInventoryCategory } from "@/query-mutations/inventory-categories";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/utils";
+import mixpanel from "@/lib/mixpanel";
 
 export const ItemCategoriesCombobox = forwardRef(function (
   {
@@ -47,6 +48,12 @@ export const ItemCategoriesCombobox = forwardRef(function (
       });
     },
   });
+
+  useEffect(() => {
+    if (debouncedQuery) {
+      mixpanel.trackSearchCategory({ itemCategory: true });
+    }
+  }, [debouncedQuery]);
 
   return (
     <Combobox

@@ -14,6 +14,7 @@ import {
 } from "@/data/constants";
 import Cookies from "js-cookie";
 import { useUserStore } from "@/stores/user";
+import mixpanel from "@/lib/mixpanel";
 
 function useLogout() {
   const queryClient = useQueryClient();
@@ -23,6 +24,7 @@ function useLogout() {
     mutationFn: handleLogout,
     onSuccess: () => {
       reset();
+      mixpanel.reset();
 
       queryClient.clear();
       Cookies.remove(BUSINESS_IDX);

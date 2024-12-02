@@ -8,30 +8,8 @@ import {
 } from "@/components/icons";
 import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useEffect } from "react";
 
-function BusinessForm({
-  handleValueChange,
-  formValues,
-  setFormValues,
-  removeFile,
-  user,
-  businessData,
-}) {
-  useEffect(() => {
-    if (businessData) {
-      setFormValues({
-        yourName: user.fullName || "",
-        businessName: businessData?.name || "",
-        businessAddress: businessData?.address || "",
-        contactNumber: businessData?.phone_number || "",
-        businessEmail: businessData?.email || "",
-        businessImage: businessData?.photo || "",
-      });
-    }
-  }, [businessData, user, setFormValues]);
-
-  let { businessImage } = formValues;
+function BusinessForm({ handleValueChange, formValues, removeFile }) {
   return (
     <form>
       <div className="w-full md:max-w-[400px] 2xl:w-[400px] flex flex-col gap-y-6">
@@ -96,7 +74,7 @@ function BusinessForm({
           <BusinessPhotoUpload
             id="businessImage"
             name="businessImage"
-            value={businessImage}
+            value={formValues.businessImage}
             onChange={handleValueChange}
             removeFile={removeFile}
             type="file"

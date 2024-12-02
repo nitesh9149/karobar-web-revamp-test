@@ -25,6 +25,7 @@ import {
   useEncryptData,
   useUnlockAppLock,
 } from "../queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 const maxOtpLength = 4;
 
@@ -43,6 +44,7 @@ const ChangePinForm = ({ afterSuccess }) => {
 
   const createAppLockMutation = useCreateAppLock({
     onSuccess: () => {
+      mixpanel.trackAppSettings({ changePin: true });
       afterSuccess();
       toast({
         title: "App Lock Pin Updated Successfully",
@@ -230,6 +232,7 @@ function CreatePinForm({ afterSuccess }) {
 
   const { mutate: createAppLock, isPending } = useCreateAppLock({
     onSuccess: () => {
+      mixpanel.trackAppSettings({ appLock: true });
       encryptDataFn({ unlocked: true });
     },
   });
@@ -327,6 +330,7 @@ function DisablePinForm({ afterSuccess }) {
   const { mutate: disableAppLockFn, isPending } = useDisableAppLock({
     onSuccess(data) {
       Cookies.remove(APPLOCK_STATUS);
+      mixpanel.trackAppSettings({ appLock: false });
       afterSuccess(data);
       updateUserInfo({
         ...user,

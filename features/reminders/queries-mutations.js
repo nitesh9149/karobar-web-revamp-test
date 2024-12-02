@@ -10,6 +10,7 @@ import {
   editReminder,
   getReminders,
 } from "./services";
+import mixpanel from "@/lib/mixpanel";
 
 export const reminderKeys = {
   all: ["business", "reminder"],
@@ -38,6 +39,13 @@ function useCreateOrEditReminder({ editMode, onSuccess, onError }) {
   return useMutation({
     mutationFn: editMode ? editReminder : addReminder,
     onSuccess(data) {
+      if (!editMode) {
+        mixpanel.trackCreateReminder({
+          type: data.type,
+          frequency: data.frequency,
+        });
+      }
+
       queryClient.invalidateQueries({ queryKey: reminderKeys.lists() });
       onSuccess?.(data);
     },

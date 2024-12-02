@@ -36,6 +36,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useUpdateBusinessInfo } from "../queries-mutations";
 import { useBusinessStore } from "@/stores/business";
+import mixpanel from "@/lib/mixpanel";
 
 function BusinessProfileCompleteCicularProgressBar() {
   let progress = 0;
@@ -119,7 +120,9 @@ function BusinessProfileSetUpCalloutCard() {
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <PersonalCallOutCardCtaButton>
+            <PersonalCallOutCardCtaButton
+              onClick={() => mixpanel.trackCompleteProfile()}
+            >
               Complete Profile
             </PersonalCallOutCardCtaButton>
           </DialogTrigger>

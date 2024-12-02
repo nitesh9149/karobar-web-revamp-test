@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import Link from "next/link";
+import mixpanel from "@/lib/mixpanel";
 
 function DashboardQuickStatCard({
   icon,
@@ -29,6 +30,7 @@ function DashboardQuickStatCard({
         <Link
           href={href}
           className={cn("flex-grow basis-[204px] p-4 rounded-5", className)}
+          onClick={() => mixpanel.trackBusinessStat(value)}
         >
           {icon}
           <div className="pt-7 flex flex-col gap-1">

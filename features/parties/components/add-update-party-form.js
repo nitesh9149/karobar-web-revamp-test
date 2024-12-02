@@ -52,6 +52,7 @@ import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserStore } from "@/stores/user";
+import mixpanel from "@/lib/mixpanel";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
@@ -96,11 +97,8 @@ const AddEditPartyForm = ({
     );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
-
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
-
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
-
   const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
 
   const partyTypesByPermissions =
@@ -150,6 +148,18 @@ const AddEditPartyForm = ({
   const createOrUpdateMutation = useCreateOrUpdateParty({
     editMode,
     onSuccess: (data) => {
+      if (!editMode) {
+        mixpanel.trackCreateParty({
+          type: data.party_type,
+          email: data.email,
+          address: data.address,
+          category: data.category_name,
+          image: data.party_image,
+          openingBalanceAmount: data.opening_balance,
+          panNumber: data.pan_number,
+        });
+      }
+
       toast({
         title: `Party ${editMode ? "updated" : "added"} successfully!`,
         description: `${data.name} has been ${
@@ -701,6 +711,12 @@ const PartyCategoryCombobox = forwardRef(function (
         toast({ title: message, intent: "destructiveOutline" });
       },
     });
+
+  useEffect(() => {
+    if (debouncedQuery) {
+      mixpanel.trackSearchCategory({ partyCategory: true });
+    }
+  }, [debouncedQuery]);
 
   return (
     <Combobox

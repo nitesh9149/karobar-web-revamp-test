@@ -15,7 +15,7 @@ export default function Tutorials() {
           <BrowseTutorialsList />
           <NeedAssistanceSection />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <ContactFollowGroupSection />
+            <ContactFollowGroupSection />
           </div>
         </div>
       </section>

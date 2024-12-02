@@ -190,7 +190,6 @@ function CreateEditInvoiceForm({
     ? transactionDetail?.details?.tax_percent
     : "None";
 
-
   const isPermissionViewParty = useStaffPermissionCheck(
     `view_${transactionDetail?.party_details?.party_type}`
   );
@@ -395,6 +394,7 @@ function CreateEditInvoiceForm({
   const showAdditionalDetails = invoiceItems?.some(
     (item) => Number(item.quantity) > 0 || Number(item.rate) > 0
   );
+
   useEffect(() => {
     if (!showAdditionalDetails && invoiceItems.length) {
       setShowDiscount(false);

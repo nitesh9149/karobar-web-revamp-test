@@ -1,7 +1,9 @@
+import mixpanel from "@/lib/mixpanel";
 import { ButtonLink } from "./ui/button";
 import { HeadingSm } from "./ui/typography";
 
 function FollowUsSection({ about }) {
+  console.log({ about });
   return (
     <div className="p-6 bg-secondary border border-soft rounded-5">
       <HeadingSm className="pb-5">Follow us on</HeadingSm>
@@ -21,6 +23,9 @@ function FollowUsSection({ about }) {
                     : `https://${type}.com/${value}`
                 }
                 iconStart={socialIcons[type]}
+                onClick={() => {
+                  mixpanel.trackContactDetailsAction({ type });
+                }}
               >
                 {value}
               </ButtonLink>

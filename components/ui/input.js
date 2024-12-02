@@ -9,6 +9,7 @@ import { isBefore } from "date-fns";
 import VisuallyHidden from "./visually-hidden";
 import { cva } from "class-variance-authority";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import mixpanel from "@/lib/mixpanel";
 
 const inputVariants = cva(
   "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
@@ -134,6 +135,24 @@ const SearchInput = React.forwardRef(
 );
 
 SearchInput.displayName = "SearchInput";
+
+const SearchInputWithTransactionTracking = React.forwardRef(
+  ({ onValueChange, ...props }, ref) => {
+    return (
+      <SearchInput
+        ref={ref}
+        onValueChange={(value) => {
+          onValueChange(value);
+          mixpanel.trackSearchTransaction();
+        }}
+        {...props}
+      />
+    );
+  }
+);
+
+SearchInputWithTransactionTracking.displayName =
+  "SearchInputWithTransactionTracking";
 
 const PositiveDecimalInput = React.forwardRef(
   ({ onChange, decimalPlace = 2, ...props }, ref) => {
@@ -353,6 +372,7 @@ TimePicker.displayName = "TimePicker";
 export {
   Input,
   SearchInput,
+  SearchInputWithTransactionTracking,
   InputwithIcons,
   DatePicker,
   inputVariants,

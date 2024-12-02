@@ -14,6 +14,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useUpdatePartySettings } from "../queries-mutations";
 import { debounce } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
+import mixpanel from "@/lib/mixpanel";
 
 const ManagePartiesSections = () => {
   const { mutate } = useUpdatePartySettings();
@@ -66,6 +67,7 @@ const ManagePartiesSections = () => {
             <Switch
               defaultChecked={partyCategory}
               onCheckedChange={debounce((checked) => {
+                mixpanel.trackPartySettings({ partyCategory: checked });
                 updatePartySettings({ partyCategory: checked });
                 mutate({ meta: { party_category: checked } });
               })}
@@ -75,7 +77,12 @@ const ManagePartiesSections = () => {
           {partyCategory && (
             <>
               <CardSeparator />
-              <div className="w-full flex justify-between items-center">
+              <div
+                onClick={() =>
+                  mixpanel.trackPartySettings({ manageCategory: true })
+                }
+                className="w-full flex justify-between items-center"
+              >
                 <ButtonLink
                   size="2"
                   intent="plain"
@@ -108,9 +115,8 @@ const ManagePartiesSections = () => {
         <Switch
           defaultChecked={uploadPartyImage}
           onCheckedChange={debounce((checked) => {
-            updatePartySettings({
-              uploadPartyImage: checked,
-            });
+            mixpanel.trackPartySettings({ uploadImage: checked });
+            updatePartySettings({ uploadPartyImage: checked });
             mutate({ meta: { upload_party_image: checked } });
           })}
         />

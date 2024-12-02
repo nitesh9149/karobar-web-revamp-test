@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import { PartiesCard, PartiesCardSkeleton } from "./parties-card";
@@ -41,6 +41,7 @@ import {
 import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
@@ -122,6 +123,25 @@ function BrowseParties() {
     hasNextPage,
     isFetchingNextPage,
   });
+
+  useEffect(() => {
+    // when debouncedQuery catches up the query then only we want to emit an search_party event
+    if (debouncedQuery) {
+      mixpanel.trackSearchParty();
+    }
+  }, [debouncedQuery]);
+
+  useEffect(() => {
+    mixpanel.trackSortParty(sortBy);
+  }, [sortBy]);
+
+  useEffect(() => {
+    mixpanel.trackFilterPartyByPartyType(partyType);
+  }, [partyType]);
+
+  useEffect(() => {
+    mixpanel.trackFilterPartyByPaymentType(paymentType);
+  }, [paymentType]);
 
   return (
     <>

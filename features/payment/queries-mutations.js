@@ -5,6 +5,7 @@ import {
   useInvalidateAllQueriesRelatedToTransaction,
 } from "../transaction/queries-mutations";
 import { partyKeys } from "../parties/queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 function useDeletePayment(
   paymentId,
@@ -51,16 +52,23 @@ function useCreateOrUpdatePayment({
       // all the query which has an object with search property on it
       // for futher information about fuzzy matching you can visit this link
       // https://github.com/TanStack/query/discussions/3316
-
       queryClient.removeQueries({
         queryKey: partyKeys.infiniteList({ search: "" }),
         exact: true,
       });
 
       invalidateQueriesRelatedToTransaction();
+
       if (isEditMode) {
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(paymentId),
+        });
+      } else {
+        mixpanel.trackCreateTransaction({
+          type: data.type,
+          note: Boolean(data.note),
+          party: Boolean(data.party),
+          amount: data.total_amount,
         });
       }
       onSuccess?.(data);

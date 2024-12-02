@@ -11,6 +11,7 @@ import { useUserStore } from "@/stores/user";
 import { useLoginViaApple, useLoginViaGoogle } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
 import AppleSignInButton from "react-apple-signin-auth";
+import mixpanel from "@/lib/mixpanel";
 
 function LoginViaGoogle() {
   const router = useRouter();
@@ -78,7 +79,10 @@ function LoginViaGoogle() {
       <ButtonWithLoader
         intent="neutralAccent"
         iconStart={GoogleIcon}
-        onClick={() => login()}
+        onClick={() => {
+          login();
+          mixpanel.trackLogin("google");
+        }}
         disabledAndLoading={isPending || unlockAppMutation.isPending}
       >
         Continue with Google

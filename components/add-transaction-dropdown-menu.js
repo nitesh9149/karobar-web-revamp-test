@@ -26,6 +26,7 @@ import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export function AddTransactionDropdownMenu({
   party = false,
@@ -96,6 +97,7 @@ export function AddTransactionDropdownMenu({
       >
         {isPersonalFinance || hideSales || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
+            type="sale"
             party={party}
             href="/sales-invoices/create"
             icon={
@@ -134,6 +136,7 @@ export function AddTransactionDropdownMenu({
         hidePurchase ||
         !isPermissionCreatePurchase ? null : (
           <DropdownMenuItemLink
+            type="purchase"
             party={party}
             href="/purchase/create"
             icon={
@@ -192,6 +195,7 @@ export function AddTransactionDropdownMenu({
 
         {isPersonalFinance || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
+            type="estimate"
             party={party}
             icon={
               <svg
@@ -229,6 +233,7 @@ export function AddTransactionDropdownMenu({
         {isPersonalFinance || !isPermissionCreateSale ? null : (
           <DropdownMenuItemLink
             party={party}
+            type="sale-return"
             icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -258,6 +263,7 @@ export function AddTransactionDropdownMenu({
         {isPersonalFinance || !isPermissionCreatePurchase ? null : (
           <DropdownMenuItemLink
             party={party}
+            type="purchase-return"
             icon={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -315,7 +321,7 @@ export function AddTransactionDropdownMenu({
   );
 }
 
-function DropdownMenuItemLink({ party, href, icon, children }) {
+function DropdownMenuItemLink({ type, party, href, icon, children }) {
   const router = useRouter();
 
   return (
@@ -328,6 +334,7 @@ function DropdownMenuItemLink({ party, href, icon, children }) {
           const partyId = router.query.id;
           params.set("partyId", partyId);
         }
+        mixpanel.trackTransactionCTA(type);
         router.push(`${href}?${params.toString()}`);
       }}
     >
@@ -366,7 +373,12 @@ function IncomeExpenseDropdownMenuItem({
       }}
     >
       <DialogTrigger asChild>
-        <DropdownMenuItem onSelect={(event) => event.preventDefault()}>
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+            mixpanel.trackTransactionCTA(type);
+          }}
+        >
           <DropdownMenuIcon>
             {type === "income" ? (
               <svg
@@ -453,6 +465,7 @@ function PaymentInOutDropdownMenuItem({
         <DropdownMenuItem
           onSelect={(event) => {
             event.preventDefault();
+            mixpanel.trackTransactionCTA(type);
           }}
         >
           <DropdownMenuIcon>

@@ -18,21 +18,20 @@ import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export default function CreateSalesPage() {
+  const router = useRouter();
+  const partyId = router.query.partyId;
+
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
     useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
-    data: serialNumbers,
     type: "sale",
+    data: serialNumbers,
   });
-
-  const router = useRouter();
-
-  const partyId = router.query.partyId;
 
   const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
     partyId,
-    { enabled: partyId ? true : false }
+    { enabled: Boolean(partyId) }
   );
 
   const createInvoiceSelectedparty = {
@@ -94,4 +93,4 @@ export default function CreateSalesPage() {
   );
 }
 
-InvoiceLayoutWrapper(CreateSalesPage, "create_sale");
+InvoiceLayoutWrapper(CreateSalesPage);

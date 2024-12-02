@@ -45,7 +45,6 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
   const itemId = router.query.id;
-
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(itemActivityFilterOptions[0].value);
   const [sortBy, setSortBy] = useState(itemActivitySortOptions[0].value);

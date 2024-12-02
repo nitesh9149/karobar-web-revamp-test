@@ -94,6 +94,7 @@ import { getPartyStatus } from "@/features/parties/utils";
 import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function SalesTable({
   type,
@@ -204,7 +205,10 @@ const SalesTableRow = ({ sale, isQuotation }) => {
     <>
       <TableRow
         className="cursor-pointer"
-        onClick={() => setShowSalesDialog(true)}
+        onClick={() => {
+          setShowSalesDialog(true);
+          mixpanel.trackViewTransactionDetail(type);
+        }}
       >
         <TableCell>
           <div className="flex flex-col gap-1">

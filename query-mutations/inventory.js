@@ -30,6 +30,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import mixpanel from "@/lib/mixpanel";
 
 export const inventoryKeys = {
   all: ["business", "inventory"],
@@ -133,15 +134,40 @@ function useCreateOrUpdateInventoryItem({ idx, onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: idx ? updateInventoryItem(idx) : createInventoryItem,
+
     onSuccess(data) {
-      queryClient.invalidateQueries({
-        queryKey: inventoryKeys.lists(),
-      });
-      idx &&
+      try {
+        if (!idx) {
+          mixpanel.trackCreateItem({
+            category: data.category,
+            type: data.item_type,
+            openingStock: data.opening_stock,
+            salePrice: data.sales_price,
+            purchasePrice: data.purchase_price,
+            secondaryUnitSalesPrice: data.secondary_unit_sales_price,
+            unit: data.primary_unit,
+            secondaryUnit: data.secondary_unit,
+            lowStockAlert: data.low_stock,
+            image: data.item_image,
+            wholesalePrice: data.wholesale_price,
+            mrp: data.market_price,
+            code: data.code,
+            location: data.location,
+            description: data.description,
+          });
+        }
+
         queryClient.invalidateQueries({
-          queryKey: inventoryKeys.detail(idx),
+          queryKey: inventoryKeys.lists(),
         });
-      onSuccess?.(data);
+        idx &&
+          queryClient.invalidateQueries({
+            queryKey: inventoryKeys.detail(idx),
+          });
+        onSuccess?.(data);
+      } catch (error) {
+        console.log({ error });
+      }
     },
     onError(errorResponse) {
       onError(errorResponse);
@@ -245,6 +271,7 @@ function useAddReduceStock({ idx, isEditMode = false, onSuccess, onError }) {
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.detail(idx),
       });
+      console.log("useAddReduceStock", { data });
       onSuccess?.(data);
     },
     onError(errorResponse) {

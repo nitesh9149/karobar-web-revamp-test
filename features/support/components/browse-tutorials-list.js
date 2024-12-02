@@ -18,6 +18,7 @@ import { FeaturedTutorials } from "./featured-tutorials";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useTutorials } from "@/features/support/queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 function BrowseTutorialsList() {
   const [isActiveCategory, SetIsActiveCategory] = useState("all-videos");
   const [searchValue, setSearchValue] = useState("");
@@ -96,7 +97,17 @@ function BrowseTutorialsList() {
                   return (
                     <Dialog key={idx}>
                       <DialogTrigger asChild>
-                        <div className="flex items-center justify-between border border-border rounded-5 p-4 cursor-pointer">
+                        <div
+                          className="flex items-center justify-between border border-border rounded-5 p-4 cursor-pointer"
+                          onClick={() => {
+                            if (video_link && title) {
+                              mixpanel.trackWatchTutorialVideo({
+                                title,
+                                link: video_link,
+                              });
+                            }
+                          }}
+                        >
                           <BodyLg className="font-medium">{title}</BodyLg>
                           <span className="material-symbols-outlined filled-icon text-primary">
                             play_circle
@@ -104,10 +115,7 @@ function BrowseTutorialsList() {
                         </div>
                       </DialogTrigger>
                       {video_link && (
-                        <DialogContentBasic
-                          title={" "}
-                          className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0"
-                        >
+                        <DialogContentBasic className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
                           <IFrameWithFallback linkEmbed={link} title={title} />
                         </DialogContentBasic>
                       )}

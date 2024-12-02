@@ -1,7 +1,7 @@
 "use client";
 import { UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { SearchInput } from "@/components/ui/input";
+import { SearchInputWithTransactionTracking } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +9,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 
 const sortByOptions = [
   {
@@ -43,7 +43,7 @@ function Filter({
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
         <div className="w-full md:max-w-[326px]">
-          <SearchInput
+          <SearchInputWithTransactionTracking
             value={searchTerm}
             size="slim"
             onValueChange={setSearchTerm}
@@ -51,7 +51,10 @@ function Filter({
           />
         </div>
         <div className="flex flex-wrap gap-3 flex-1">
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilterWithTransactionTracking
+            selected={selectedDate}
+            onSelect={setSelectedDate}
+          />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

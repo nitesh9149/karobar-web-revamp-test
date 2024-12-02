@@ -19,7 +19,6 @@ import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import { cn, convertToFloat } from "@/utils";
 import {
-  useAllInventoryCategories,
   useAllInventoryUnits,
   useCreateOrUpdateInventoryItem,
 } from "@/query-mutations/inventory";

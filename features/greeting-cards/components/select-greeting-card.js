@@ -1,6 +1,6 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { GreetingCard } from "./greeting-card";
-import { MotionConfig, motion } from "framer-motion";
+import { MotionConfig, frame, motion } from "framer-motion";
 import { BodyMd, BodyXs, HeadingLg } from "@/components/ui/typography";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
@@ -9,16 +9,23 @@ import { Switch } from "@/components/ui/switch";
 import { toPng } from "html-to-image";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { Skeleton } from "@/components/ui/skeleton";
+import mixpanel from "@/lib/mixpanel";
 
 const SelectGreetingCard = React.forwardRef(
   ({ formValues, cardData, isLoading }, ref) => {
+    const contentEl = useRef([]);
+    const [index, setIndex] = useState(1);
     const [selectedFrame, setSelectedFrame] = useState(1);
     const [toggleKarobarLogoHide, setToggleKarobarLogoHide] = useState(false);
-    let [index, setIndex] = useState(1);
+
     useEffect(() => {
       setSelectedFrame(index + 1);
     }, [index]);
-    const contentEl = useRef([]);
+
+    useEffect(() => {
+      mixpanel.trackEditGreetingCardAction({ frame: selectedFrame });
+    }, [selectedFrame]);
+
     useImperativeHandle(ref, () => ({
       downloadCard: () => {
         toPng(contentEl.current[index], { cacheBust: false })
@@ -31,6 +38,7 @@ const SelectGreetingCard = React.forwardRef(
           .catch((err) => {});
       },
     }));
+
     const frameOptions = [
       {
         id: 1,
@@ -162,6 +170,7 @@ const SelectGreetingCard = React.forwardRef(
         ),
       },
     ];
+
     return (
       <div className="w-full sm:w-[555px] border border-soft bg-secondary rounded-6 p-3 sm:p-7">
         <header className="flex justify-between items-center pb-5">
@@ -260,7 +269,12 @@ const SelectGreetingCard = React.forwardRef(
           <Switch
             aria-label="Hide or display karobar logo"
             checked={toggleKarobarLogoHide}
-            onCheckedChange={setToggleKarobarLogoHide}
+            onCheckedChange={(checked) => {
+              setToggleKarobarLogoHide(checked);
+              mixpanel.trackEditGreetingCardAction({
+                hideAppBranding: checked,
+              });
+            }}
           />
         </div>
       </div>

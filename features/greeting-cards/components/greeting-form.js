@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/text-area";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { useToast } from "@/hooks/use-toast";
+import mixpanel from "@/lib/mixpanel";
 import { useBusinessStore } from "@/stores/business";
 import { writeToClipboard } from "@/utils";
 import { useEffect } from "react";
@@ -46,7 +47,10 @@ function GreetingForm({
             startIcon={<StoreIcon />}
             placeholder="Enter business name"
             value={formValues?.businessName}
-            onChange={handleValueChange}
+            onChange={(e) => {
+              handleValueChange(e);
+              mixpanel.trackEditGreetingCardAction({ changeMessage: true });
+            }}
           />
         </div>
         <div className="flex flex-col gap-1">

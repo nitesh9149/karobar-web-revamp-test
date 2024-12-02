@@ -60,6 +60,7 @@ import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdow
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -148,9 +149,13 @@ function PartiesRelatedTransactions({ partyType }) {
                   </DropdownMenuRadioGroup>
 
                   <DropdownMenuLabel>Filter By</DropdownMenuLabel>
+
                   <DropdownMenuRadioGroup
                     value={filterBy}
-                    onValueChange={setFilterBy}
+                    onValueChange={(value) => {
+                      setFilterBy(value);
+                      mixpanel.trackFilterTransactionByType(value);
+                    }}
                   >
                     {filterByOptions.map(({ label, value }) => (
                       <DropdownMenuRadioItem key={value} value={value}>
@@ -268,7 +273,13 @@ function PartyTransactionRow({
 
   return (
     <Fragment>
-      <TableRow className="cursor-pointer" onClick={() => setOpen(true)}>
+      <TableRow
+        className="cursor-pointer"
+        onClick={() => {
+          setOpen(true);
+          mixpanel.trackViewTransactionDetail(transaction.type);
+        }}
+      >
         <TableCell>
           <div className="flex flex-col gap-1">
             <BodySm>

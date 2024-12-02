@@ -23,7 +23,9 @@ export default function SalesListPage() {
     from: undefined,
     range: undefined,
   });
+
   const debouncedSearchValue = useDebounce(searchTerm);
+
   const { data, isLoading, hasNextPage, fetchNextPage } =
     useInfiniteTransactions({
       type: "sale",
@@ -34,8 +36,10 @@ export default function SalesListPage() {
       ordering: sortBy,
       invoice_status: status === statusOptions[0].value ? "" : status,
     });
+
   const salesList = data?.pages.flatMap((page) => page.results);
   const salesCount = data?.pages?.[0]?.count ?? 0;
+
   const isInitialFetch =
     !isLoading &&
     !salesList.length &&
@@ -46,6 +50,7 @@ export default function SalesListPage() {
     !selectedDate.to;
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
   return (
     <>
       <NextSeo title="Sales Invoices" />

@@ -31,6 +31,7 @@ function AddEditReminderForm({
   onSaveReminder,
   className,
 }) {
+  const { toast } = useToast();
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -46,11 +47,9 @@ function AddEditReminderForm({
     },
   });
 
-  const { toast } = useToast();
-
   const createOrEditReminderMutation = useCreateOrEditReminder({
     editMode,
-    onSuccess: (data) => {
+    onSuccess: () => {
       form.reset();
       onSaveReminder();
       toast({
@@ -217,6 +216,7 @@ function AddEditReminderForm({
     </Form>
   );
 }
+
 const schema = z.object({
   title: z.string().min(1, {
     message: "Please enter reminder title",
@@ -238,4 +238,5 @@ const reminderPeriods = [
   // { label: "Daily", value: "daily" },
   // { label: "Weekly", value: "weekly" },
 ];
+
 export { AddEditReminderForm };

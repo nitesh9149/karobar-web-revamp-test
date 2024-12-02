@@ -13,7 +13,7 @@ import {
   EmptyFooter,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import { SearchInput } from "@/components/ui/input";
+import { SearchInputWithTransactionTracking } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
 import { formatBackendDate } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
@@ -59,6 +59,7 @@ import { TextHoverCard, RemarkHoverCard } from "@/components/hover-cards";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
@@ -115,10 +116,10 @@ const PaymentSection = ({ type }) => {
           <div className="space-y-4">
             <div className="flex flex-wrap gap-3">
               <div className="w-full sm:max-w-80">
-                <SearchInput
+                <SearchInputWithTransactionTracking
+                  size="slim"
                   value={search}
                   onValueChange={(value) => setSearch(value)}
-                  size="slim"
                   placeholder={`Search ${PAYMENT_TYPE_TITLE[
                     type
                   ].toLowerCase()} ...`}
@@ -148,7 +149,7 @@ const PaymentSection = ({ type }) => {
                 </SelectContent>
               </Select>
 
-              <DateRangeFilter
+              <DateRangeFilterWithTransactionTracking
                 selected={selectedDate}
                 onSelect={setSelectedDate}
               />
@@ -237,6 +238,7 @@ const PaymentRow = ({ payment, type }) => {
           if (isPermissionViewSaleOrPurchase) {
             setIsPaymentDialogOpen(true);
           }
+          mixpanel.trackViewTransactionDetail(type);
         }}
       >
         <TableCell>
@@ -277,17 +279,19 @@ const PaymentRow = ({ payment, type }) => {
           )}
         </TableCell>
         <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-          {isPermissionViewSaleOrPurchase && <Tooltip>
-            <TooltipTrigger asChild>
-              <IconButton
-                href={`/payment-invoice?paymentId=${payment.idx}`}
-                intent="ghost"
-              >
-                <PdfIcon />
-              </IconButton>
-            </TooltipTrigger>
-            <TooltipContent title="Preview Receipt" />
-          </Tooltip>}
+          {isPermissionViewSaleOrPurchase && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <IconButton
+                  href={`/payment-invoice?paymentId=${payment.idx}`}
+                  intent="ghost"
+                >
+                  <PdfIcon />
+                </IconButton>
+              </TooltipTrigger>
+              <TooltipContent title="Preview Receipt" />
+            </Tooltip>
+          )}
           <PaymentActions type={type} paymentDetails={payment} />
         </TableCell>
       </TableRow>

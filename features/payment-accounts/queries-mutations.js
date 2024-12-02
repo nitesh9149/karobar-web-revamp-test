@@ -16,6 +16,7 @@ import {
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { transactionKeys } from "../transaction/queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 const paymentAccountKeys = {
   all: ["business", "payment-account"],
@@ -77,7 +78,7 @@ function usePaymentAccountDetail() {
   });
 }
 
-function useAddOrUpdatePaymentAccount({ editMode, onSuccess, onError }) {
+function useAddOrUpdatePaymentAccount({ editMode, onSuccess }) {
   const router = useRouter();
   const accountId = router.query.id;
 
@@ -90,16 +91,13 @@ function useAddOrUpdatePaymentAccount({ editMode, onSuccess, onError }) {
         : createPaymentAccount(payload);
     },
 
-    onError(error) {
-      onError?.(error);
-    },
-
     onSuccess(data) {
       if (editMode) {
         queryClient.invalidateQueries({
           queryKey: paymentAccountKeys.detail(accountId),
         });
       } else {
+        mixpanel.trackCreateAccount({ accountType: data.account_type });
         router.push(`/manage-account/${data.idx}`);
       }
       queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
@@ -143,6 +141,13 @@ function useAdjustBalance({ onSuccess, onError }) {
       queryClient.invalidateQueries({
         queryKey: transactionKeys.lists(),
       });
+
+      mixpanel.trackCreateTransaction({
+        type: data.type,
+        note: Boolean(data.note),
+        amount: data.total_amount,
+      });
+
       onSuccess?.(data);
     },
     onError: (error) => {

@@ -55,6 +55,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export function ItemOperationDropdown({ item, type = "detailAction" }) {
   const {
@@ -340,7 +341,12 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>Actions</DropdownMenuLabel>
                   {isPermissionEditItem && (
-                    <Link href={`/inventory/${item?.idx}/edit`}>
+                    <Link
+                      href={`/inventory/${item?.idx}/edit`}
+                      onClick={() => {
+                        mixpanel.trackViewItemAction({ edit: true });
+                      }}
+                    >
                       <DropdownMenuItem>
                         <DropdownMenuIcon>
                           <EditIcon />
@@ -362,6 +368,9 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                           intent="error"
                           onSelect={(e) => {
                             e.preventDefault();
+                            mixpanel.trackViewItemAction({
+                              deleteAction: true,
+                            });
                           }}
                         >
                           <DropdownMenuIcon>
@@ -462,7 +471,12 @@ export function ItemActionDropdown({ item }) {
 
         <DropdownMenuContent hidden={dialogOpen}>
           {isPermissionEditItem && (
-            <Link href={`/inventory/${item?.idx}/edit`}>
+            <Link
+              href={`/inventory/${item?.idx}/edit`}
+              onClick={() => {
+                mixpanel.trackViewItemAction({ edit: true });
+              }}
+            >
               <DropdownMenuItem>
                 <DropdownMenuIcon>
                   <EditIcon />
@@ -483,7 +497,10 @@ export function ItemActionDropdown({ item }) {
               <AlertDialogTrigger asChild>
                 <DropdownMenuItem
                   intent="error"
-                  onSelect={handleDropdownMenuItemSelect}
+                  onSelect={(e) => {
+                    handleDropdownMenuItemSelect(e);
+                    mixpanel.trackViewItemAction({ deleteAction: true });
+                  }}
                 >
                   <DropdownMenuIcon>
                     <TrashIcon />

@@ -23,8 +23,9 @@ export default function RemindersPage() {
   const [period, setPeriod] = useState("once");
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
-    range: undefined,
+    to: undefined,
   });
+
   const debouncedSearchValue = useDebounce(searchTerm);
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
@@ -46,6 +47,7 @@ export default function RemindersPage() {
       range: undefined,
     });
   }
+
   const reminderList = data?.pages.flatMap((page) => page.results);
 
   const isInitialFetchUpcoming =

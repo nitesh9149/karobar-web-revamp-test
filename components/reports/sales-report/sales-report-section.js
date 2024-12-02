@@ -183,12 +183,13 @@ const SalesReportSection = ({ type = "sale" }) => {
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
-                value={search}
-                onValueChange={(value) => setSearch(value)}
                 size="slim"
-                placeholder={`Search...`}
+                value={search}
+                placeholder="Search..."
+                onValueChange={(value) => setSearch(value)}
               />
             </div>
+
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="All Status" />

@@ -1,4 +1,5 @@
 import { AMOUNT_VISIBILITY_KEY } from "@/data/constants";
+import mixpanel from "@/lib/mixpanel";
 import {
   createContext,
   useCallback,
@@ -15,6 +16,7 @@ function AmountVisibilityProvider({ children }) {
   );
 
   useEffect(() => {
+    mixpanel.trackShowHideHomepageStats(amountVisibility);
     localStorage.setItem(AMOUNT_VISIBILITY_KEY, amountVisibility);
   }, [amountVisibility]);
 

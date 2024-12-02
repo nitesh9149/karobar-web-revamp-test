@@ -12,6 +12,7 @@ import {
 import { useUserStore } from "@/stores/user";
 import { calendarTypes } from "@/config/region";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import mixpanel from "@/lib/mixpanel";
 
 function useDateRangeFilter({
   keyword = DATE_FILTERS.allDate,
@@ -81,4 +82,27 @@ function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
   );
 }
 
-export { useDateRangeFilter, DateRangeFilter };
+function DateRangeFilterWithTransactionTracking({
+  side,
+  selected,
+  onSelect,
+  disabled = false,
+}) {
+  return (
+    <DateRangeFilter
+      side={side}
+      selected={selected}
+      onSelect={(dateRange) => {
+        onSelect(dateRange);
+        mixpanel.trackFilterTransactionByDate(dateRange);
+      }}
+      disabled={disabled}
+    />
+  );
+}
+
+export {
+  useDateRangeFilter,
+  DateRangeFilter,
+  DateRangeFilterWithTransactionTracking,
+};
