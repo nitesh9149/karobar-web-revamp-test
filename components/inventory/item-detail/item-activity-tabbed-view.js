@@ -41,6 +41,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transaction
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
@@ -215,7 +216,9 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
     <>
       <TableRow
         className="cursor-pointer"
-        onClick={() =>
+        onClick={() => {
+          mixpanel.trackViewItemTransaction(transaction.type);
+
           transaction.type === "add" || transaction.type === "reduce"
             ? setAddStockDialogOpen(true)
             : transaction?.type === "sale" ||
@@ -224,8 +227,8 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
               transaction?.type === "estimate" ||
               transaction?.type === "purchase-return"
             ? setSalesOpen(true)
-            : null
-        }
+            : null;
+        }}
       >
         <TableCell className="min-w-28">
           <div className="space-y-1">

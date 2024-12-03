@@ -26,10 +26,6 @@ function MyApp({ Component, pageProps }) {
   }, []);
 
   useEffect(() => {
-    mixpanel.init();
-  }, []);
-
-  useEffect(() => {
     const route = router.route;
     const segments = route.slice(1).split("/");
 

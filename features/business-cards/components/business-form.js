@@ -8,6 +8,12 @@ import {
 } from "@/components/icons";
 import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import mixpanel from "@/lib/mixpanel";
+import { debounce } from "@/utils";
+
+const debouncedTrackHandler = debounce((properties) => {
+  mixpanel.trackEditBusinessCardAction(properties);
+});
 
 function BusinessForm({ handleValueChange, formValues, removeFile }) {
   return (
@@ -21,7 +27,10 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             startIcon={<PersonIcon />}
             placeholder="Enter your name"
             value={formValues?.yourName}
-            onChange={handleValueChange}
+            onChange={(e) => {
+              handleValueChange(e);
+              debouncedTrackHandler({ name: Boolean(e.target.value) });
+            }}
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -32,7 +41,10 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             startIcon={<StoreIcon />}
             placeholder="Enter business name"
             value={formValues?.businessName}
-            onChange={handleValueChange}
+            onChange={(e) => {
+              handleValueChange(e);
+              debouncedTrackHandler({ businessName: Boolean(e.target.value) });
+            }}
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -43,7 +55,12 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             value={formValues?.businessAddress}
             startIcon={<LocationIcon />}
             placeholder="Enter business address"
-            onChange={handleValueChange}
+            onChange={(e) => {
+              handleValueChange(e);
+              debouncedTrackHandler({
+                businessAddress: Boolean(e.target.value),
+              });
+            }}
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -52,7 +69,10 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             id="contactNumber"
             name="contactNumber"
             value={formValues?.contactNumber}
-            onChange={handleValueChange}
+            onChange={(e) => {
+              handleValueChange(e);
+              debouncedTrackHandler({ phoneNumber: Boolean(e.target.value) });
+            }}
             startIcon={<CallIcon />}
             maxLength="17"
             placeholder="Enter your contact number"
@@ -64,7 +84,10 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             id="businessEmail"
             name="businessEmail"
             value={formValues?.businessEmail}
-            onChange={handleValueChange}
+            onChange={(e) => {
+              handleValueChange(e);
+              debouncedTrackHandler({ email: Boolean(e.target.value) });
+            }}
             startIcon={<MailIcon />}
             placeholder="Enter business email"
           />
@@ -75,7 +98,10 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             id="businessImage"
             name="businessImage"
             value={formValues.businessImage}
-            onChange={handleValueChange}
+            onChange={(e) => {
+              handleValueChange(e);
+              debouncedTrackHandler({ logo: Boolean(e.target.files[0]) });
+            }}
             removeFile={removeFile}
             type="file"
             accept="image/*"
