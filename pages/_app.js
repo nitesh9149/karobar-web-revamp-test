@@ -8,7 +8,6 @@ import { i18n } from "@/config/i18n";
 import "../styles/globals.css";
 import "../styles/icons.css";
 import mixpanel from "@/lib/mixpanel";
-import mp from "mixpanel-browser";
 import { useRouter } from "next/router";
 import { capitalize } from "lodash";
 
@@ -49,7 +48,7 @@ function MyApp({ Component, pageProps }) {
 
   const getLayout = Component.getLayout ?? ((page) => page);
   return (
-    // Since these page's are SSG. We need to make sure that the fontFamily on static html page
+    // Since these page's are SSG. We need to make sure that the fontFamily on pre-rendered page
     // and after the react runs sideEffect are same and doesn't cause any flicker issue
     <Fragment>
       <NextSeo defaultTitle="Karobar" titleTemplate="%s | Karobar" />
