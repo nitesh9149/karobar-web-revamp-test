@@ -1,4 +1,3 @@
-import { BusinessPhotoUpload } from "@/components/business-photo-upload";
 import {
   CallIcon,
   LocationIcon,
@@ -6,10 +5,11 @@ import {
   PersonIcon,
   StoreIcon,
 } from "@/components/icons";
-import { InputwithIcons } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import mixpanel from "@/lib/mixpanel";
 import { debounce } from "@/utils";
+import { InputwithIcons } from "@/components/ui/input";
+import { BusinessPhotoUpload } from "@/components/business-photo-upload";
 
 const debouncedTrackHandler = debounce((properties) => {
   mixpanel.trackEditBusinessCardAction(properties);

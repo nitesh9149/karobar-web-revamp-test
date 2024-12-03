@@ -47,9 +47,9 @@ function useCreateOrUpdateSales({
           note: data.note,
           party: Boolean(data.party),
           items: data.items?.length > 0,
-          itemsCount: data.items.length || 0,
+          itemsCount: data.items?.length || 0,
           category: data.category,
-          images: data.images.length > 0,
+          images: data.images?.length > 0,
           tax: Boolean(data.details?.tax),
           dueDate: Boolean(data.due_date),
           roundOff: Boolean(data.details.round_off),
@@ -130,7 +130,7 @@ function useCreateOrUpdateQuotation({
           dueDate: Boolean(data.due_date),
           images: data.images.length > 0,
           party: Boolean(data.party),
-          items: data.items.length > 0,
+          items: data.items?.length > 0,
           itemsCount: data.items?.length,
         });
       }
