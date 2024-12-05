@@ -43,6 +43,16 @@ const PaymentProcessPage = () => {
     },
   });
 
+  console.log({
+    purchaseOrderId,
+    pidx,
+    router,
+    searchParamsObj,
+    isSuccess,
+    error,
+    isError,
+  });
+
   useEffect(() => {
     if (purchaseOrderId && pidx) {
       mutate({ pidx: pidx, purchaseOrderId: purchaseOrderId });
