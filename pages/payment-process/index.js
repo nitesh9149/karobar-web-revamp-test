@@ -36,6 +36,7 @@ const PaymentProcessPage = () => {
           platform: khaltiData?.platform,
         },
       };
+
       updateUserInfo(data);
       setTimeout(() => {
         router.push("/");

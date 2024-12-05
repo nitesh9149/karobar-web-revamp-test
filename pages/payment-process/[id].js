@@ -12,8 +12,10 @@ import { SubscriptionProcessingCard } from "@/features/subscription/components/s
 
 const PaymentProcessPage = () => {
   const router = useRouter();
+
   const paymentId = router.query.id;
   const paymentData = router.query.data;
+  console.log({ router });
 
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({

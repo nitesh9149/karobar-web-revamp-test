@@ -265,7 +265,7 @@ function SubscriptionDialogContent({
             productCode
           ),
           signed_field_names: "total_amount,transaction_uuid,product_code",
-          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/${data.idx}/`,
+          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/${data.idx}/?payment-method=esewa&plan=${data.package_title}&coupon=${data.coupon}`,
           tax_amount: "0",
           total_amount: totalAmount,
           transaction_uuid: transactionUUID,
