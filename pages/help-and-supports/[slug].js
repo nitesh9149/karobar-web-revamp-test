@@ -43,7 +43,16 @@ export default function HelpAndSupportsDetailPage() {
                     collapsible
                   >
                     {data?.faqs.map(({ question, answer, idx, video_link }) => (
-                      <AccordionItem key={idx} value={idx}>
+                      <AccordionItem
+                        key={idx}
+                        value={idx}
+                        onClick={() => {
+                          mixpanel.trackViewFaq({
+                            faqIdx: idx,
+                            categoryIdx: slug,
+                          });
+                        }}
+                      >
                         <AccordionTrigger>
                           <HeadingMd className="py-4 font-medium">
                             {question}

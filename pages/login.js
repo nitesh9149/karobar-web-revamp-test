@@ -15,8 +15,11 @@ import {
 } from "@/data/constants";
 import { useQueryClient } from "@tanstack/react-query";
 import { useUserStore } from "@/stores/user";
+import { useRouter } from "next/router";
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const queryClient = useQueryClient();
   const reset = useUserStore((state) => state.reset);
 
@@ -26,7 +29,6 @@ export default function LoginPage() {
     Cookies.remove(BUSINESS_IDX);
     Cookies.remove(TOKEN_KEY);
     Cookies.remove(APPLOCK_STATUS);
-
     localStorage.removeItem("isMultiusersVideo");
     localStorage.removeItem(SIDEBAR_KEY);
     localStorage.removeItem(PREFERENCES_KEY);

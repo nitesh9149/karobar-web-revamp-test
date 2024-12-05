@@ -40,6 +40,12 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
     isPending,
   } = useOtpLogin({
     onSuccess: (data) => {
+      mixpanel.identify(data.idx, {
+        name: data.full_name,
+        email: data.email,
+        phoneNumber: data.phone_number,
+      });
+
       encryptDataMutation.mutate(
         { unlocked: true },
 
@@ -67,6 +73,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
         }
       );
     },
+
     onError(error) {
       const errorObj = error?.response?.data?.detail;
       setOtp("");

@@ -24,9 +24,11 @@ function useLogout() {
     mutationFn: handleLogout,
     onSuccess: () => {
       reset();
+
       mixpanel.reset();
 
       queryClient.clear();
+
       Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
       Cookies.remove(APPLOCK_STATUS);
@@ -39,6 +41,7 @@ function useLogout() {
       localStorage.removeItem(STAFF_ROLES);
       localStorage.removeItem(APPLOCK_STATUS);
       localStorage.removeItem("isMultiusersVideo");
+
       window.location.reload();
     },
 
