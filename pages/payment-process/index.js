@@ -10,7 +10,7 @@ import { SubscriptionErrorCard } from "@/features/subscription/components/subscr
 import { SubscriptionProcessingCard } from "@/features/subscription/components/subscription-processing-card";
 
 function getSearchParamsObjFromMalformedAsPath(malformedAsPath) {
-  const asPath = malformedAsPath.replace("%3Fpidx%3D", "&pidx=");
+  const asPath = malformedAsPath.replace("?pidx", "&pidx");
   const searchParams = new URLSearchParams(asPath.split("?")[1]);
   return Object.fromEntries(searchParams.entries());
 }
