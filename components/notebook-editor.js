@@ -1,7 +1,7 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import TextareaAutosize from "react-textarea-autosize";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { GoBackButton } from "./ui/go-back-button";
 import { IconButton } from "./ui/icon-button";
 import { CalendarIcon, CheckIcon, TrashIconRed } from "./icons";
@@ -16,28 +16,83 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "./ui/alert-dialog";
+import {
+  useCreateOrUpdateNoteBook,
+  useDeleteNotebook,
+} from "@/query-mutations/notebook";
+import { useRouter } from "next/router";
 
-export function NotebookEditor({ editMode = false, id, title, description }) {
+export function NotebookEditor({
+  editMode = false,
+  idx,
+  title,
+  body,
+  date = new Date(),
+}) {
   const { toast } = useToast();
+
   const { register, handleSubmit } = useForm({
-    defaultValues: { title: title ?? "", description: description ?? "" },
+    defaultValues: { title: title ?? "", body: body ?? "" },
   });
 
   const dateFormatter = useDateFormatter();
+  const router = useRouter();
+
+  const createOrUpdateNotebookMutation = useCreateOrUpdateNoteBook({
+    idx: editMode ? idx : null,
+    onSuccess: () => {
+      toast({
+        title: `Note ${editMode ? "updated" : "created"} successfully`,
+      });
+      router.push("/business-tools/notebook");
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      toast({
+        intent: "destructiveOutline",
+        title: errorObj || "Something went wrong",
+      });
+    },
+  });
+  const deleteNotebookMutation = useDeleteNotebook({
+    onSuccess: () => {
+      toast({
+        title: `Note deleted`,
+      });
+      router.push("/business-tools/notebook");
+    },
+    onError: ({ response }) => {
+      const errorObj = response?.data?.detail;
+      toast({
+        intent: "destructiveOutline",
+        title: errorObj || "Something went wrong",
+      });
+    },
+  });
+
+  function deleteNotebook() {
+    deleteNotebookMutation.mutate(idx);
+  }
 
   function onSubmit(values) {
-    const { title, description } = values;
+    const { title, body } = values;
 
     if (!title) {
       toast({
-        title: "title is required",
+        title: "Title is required",
         intent: "destructiveOutline",
       });
+      return;
+    }
+    if (!body) {
+      toast({
+        title: "Description is required",
+        intent: "destructiveOutline",
+      });
+      return;
     }
 
-    toast({
-      title: "Submitted Successfully",
-    });
+    createOrUpdateNotebookMutation.mutate(values);
   }
 
   return (
@@ -66,9 +121,16 @@ export function NotebookEditor({ editMode = false, id, title, description }) {
                         No, Keep
                       </Button>
                     </AlertDialogCancel>
-                    <Button size="2" intent="danger">
+                    <ButtonWithLoader
+                      onClick={() => {
+                        deleteNotebook();
+                      }}
+                      disabledAndLoading={deleteNotebookMutation.isPending}
+                      size="2"
+                      intent="danger"
+                    >
                       Yes, Delete
-                    </Button>
+                    </ButtonWithLoader>
                   </AlertDialogFooter>
                 </AlertDialogContentBasic>
               </AlertDialog>
@@ -92,14 +154,14 @@ export function NotebookEditor({ editMode = false, id, title, description }) {
 
           <BodySm className="text-default-tertiary mt-2.5 mb-8 flex items-center gap-x-1.5">
             <CalendarIcon />
-            {dateFormatter(new Date())}
+            {dateFormatter(date)}
           </BodySm>
 
           <TextareaAutosize
-            id="description"
+            id="body"
             placeholder="Type here to write your note..."
             className="text-default w-full resize-none appearance-none overflow-hidden bg-transparent focus:outline-none text-16 font-normal placeholder:text-default-tertiary "
-            {...register("description")}
+            {...register("body")}
           />
         </div>
       </form>

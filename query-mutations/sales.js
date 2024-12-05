@@ -130,7 +130,7 @@ function useCreateOrUpdateQuotation({
           dueDate: Boolean(data.due_date),
           images: data.images.length > 0,
           party: Boolean(data.party),
-          items: data.items.length > 0,
+          items: data.items?.length > 0,
           itemsCount: data.items?.length,
         });
       }

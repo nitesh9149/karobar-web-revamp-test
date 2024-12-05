@@ -20,6 +20,7 @@ const ReportsPartyCombobox = React.forwardRef(function (
   {
     value,
     viewOnCashItem = false,
+    showPartyBalance = true,
     disabled,
     onChange,
     placeholder = "Search for party",
@@ -102,15 +103,17 @@ const ReportsPartyCombobox = React.forwardRef(function (
                   </figure>
                   {party.name}
                 </div>
-                <BodySm
-                  className={cn(
-                    "text-primary ml-auto text-nowrap",
-                    party.balance === 0 && "text-default",
-                    party.balance < 0 && "text-error"
-                  )}
-                >
-                  {currencyFormatter(Math.abs(party?.balance ?? 0))}
-                </BodySm>
+                {showPartyBalance && (
+                  <BodySm
+                    className={cn(
+                      "text-primary ml-auto text-nowrap",
+                      party.balance === 0 && "text-default",
+                      party.balance < 0 && "text-error"
+                    )}
+                  >
+                    {currencyFormatter(Math.abs(party?.balance ?? 0))}
+                  </BodySm>
+                )}
               </ComboboxItem>
             ))}
           </>
