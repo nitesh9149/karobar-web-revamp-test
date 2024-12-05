@@ -42,9 +42,9 @@ function GreetingCardLists() {
         <PageHeader title="Browse Greeting Cards" />
         <div className="w-full sm:w-fit">
           <SearchInput
+            size="slim"
             value={searchValue}
             onValueChange={setSearchValue}
-            size="slim"
             placeholder="Search greeting cards"
           />
         </div>
@@ -71,6 +71,7 @@ function GreetingCardLists() {
     </>
   );
 }
+
 function EmptyState() {
   return (
     <div className="h-full grid place-content-center">
@@ -93,4 +94,5 @@ function EmptyState() {
     </div>
   );
 }
+
 export { GreetingCardLists };

@@ -45,8 +45,8 @@ function BusinessCardsPage() {
         <div className="flex-grow 2xl:flex-grow-0">
           <BusinessForm
             formValues={formValues}
-            handleValueChange={handleValueChange}
             removeFile={removeFile}
+            handleValueChange={handleValueChange}
           />
         </div>
         <div className="overflow-x-auto w-full sm:w-fit px-1 pb-1">

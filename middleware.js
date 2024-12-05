@@ -174,9 +174,6 @@ export async function middleware(req) {
   return null;
 }
 
-// export async function middleware(req) {
-//   return null;
-// }
 export const config = {
   // this make sure that middleware is only run for pages
   matcher: "/((?!api|static|.*\\..*|_next).*)",

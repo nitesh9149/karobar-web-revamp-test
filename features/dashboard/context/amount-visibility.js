@@ -1,11 +1,11 @@
 import { AMOUNT_VISIBILITY_KEY } from "@/data/constants";
 import mixpanel from "@/lib/mixpanel";
 import {
-  createContext,
+  useState,
+  useEffect,
   useCallback,
   useContext,
-  useEffect,
-  useState,
+  createContext,
 } from "react";
 
 const AmountVisibilityContext = createContext();

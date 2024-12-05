@@ -94,6 +94,7 @@ function useVerifyCoupon({ onSuccess, onError }) {
     },
   });
 }
+
 function useVerifyKhalti({ onSuccess, onError }) {
   return useMutation({
     mutationFn: verifyKhalti,
@@ -141,5 +142,5 @@ export {
   useActivateTrial,
   useTestimonials,
   useOffers,
-  useProPlan
+  useProPlan,
 };

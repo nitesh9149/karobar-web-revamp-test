@@ -82,6 +82,7 @@ async function activateTrial(payload) {
   );
   return response.data;
 }
+
 export {
   verifyCoupon,
   getPackages,

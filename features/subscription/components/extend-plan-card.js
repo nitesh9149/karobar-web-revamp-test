@@ -50,8 +50,6 @@ import {
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useUserStore } from "@/stores/user";
 import Lottie from "lottie-react";
-import { useRouter } from "next/router";
-import { useShallow } from "zustand/react/shallow";
 
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
@@ -208,15 +206,6 @@ function SubscriptionDialogContent({
   const [price, setPrice] = useState(proPlan?.price);
   const [updatedExpiryDate, setUpdatedExpiryDate] = useState("");
 
-  const router = useRouter();
-
-  const { user, updateUserInfo } = useUserStore(
-    useShallow((state) => ({
-      user: state.user,
-      updateUserInfo: state.updateUserInfo,
-    }))
-  );
-
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const verifyCouponMutaion = useVerifyCoupon({
@@ -247,14 +236,7 @@ function SubscriptionDialogContent({
     },
   });
 
-  const { setValue } = form;
-
   const couponCode = form.watch("code");
-  const duration = form.watch("duration");
-
-  const { label: durationLabel } = durationTypes.find(
-    (type) => type.value === duration
-  );
 
   function handleCouponCode() {
     const payload = { package: proPlan.idx, code: couponCode };
@@ -265,8 +247,7 @@ function SubscriptionDialogContent({
     onSuccess: (data) => {
       if (data.payment_method === "khalti") {
         window.open(data.khalti_data?.payment_url, "_self");
-      }
-      if (data.payment_method === "esewa") {
+      } else if (data.payment_method === "esewa") {
         const totalAmount = price;
         const transactionUUID = generateTransactionUUID();
         const productCode = "EPAYTEST";
@@ -284,12 +265,14 @@ function SubscriptionDialogContent({
             productCode
           ),
           signed_field_names: "total_amount,transaction_uuid,product_code",
-          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/${data.idx}/`,
+          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/${data.idx}/?payment-method=esewa&plan=${data.package_title}&coupon=${data.coupon}`,
           tax_amount: "0",
           total_amount: totalAmount,
           transaction_uuid: transactionUUID,
         };
+
         const form = document.createElement("form");
+
         form.setAttribute("method", "POST");
         form.setAttribute("action", path);
 
@@ -300,11 +283,11 @@ function SubscriptionDialogContent({
           hiddenField.setAttribute("value", params[key]);
           form.appendChild(hiddenField);
         }
+
         document.body.appendChild(form);
         form.submit();
       }
     },
-    onError: (error) => {},
   });
 
   function onSubmit() {
@@ -315,18 +298,12 @@ function SubscriptionDialogContent({
       payment_type: type,
       package: proPlan.idx,
       coupon: couponIdx || "",
-      // date: "",
     };
     usePaymentMutation.mutate(payload);
   }
 
   function activateSubscription() {
     setCongratulationsDialogOpen(true);
-    // const userData = {
-    //   ...user,
-    //   subscription_expiry: updatedExpiryDate,
-    // };
-    // updateUserInfo(userData);
 
     setTimeout(() => {
       window.location.reload();

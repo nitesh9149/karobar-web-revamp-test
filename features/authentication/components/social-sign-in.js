@@ -25,6 +25,12 @@ function LoginViaGoogle() {
     isPending,
   } = useLoginViaGoogle({
     onSuccess: (data) => {
+      mixpanel.identify(data.idx, {
+        name: data.full_name,
+        email: data.email,
+        phoneNumber: data.phone_number,
+      });
+
       unlockAppMutation.mutate(
         {
           unlocked: true,
