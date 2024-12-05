@@ -36,6 +36,7 @@ const InvoiceTableRow = ({
   transactionItem,
   type,
   setIsTotalDiscountFocused,
+  deletedItems,
   setDeletedItems,
 }) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
@@ -171,6 +172,14 @@ const InvoiceTableRow = ({
                   className={cn("relative min-w-[25rem]")}
                   onChange={(data) => {
                     onChange(data);
+                    const hasItemsToRemove = deletedItems.some(
+                      (item) => item.itemIdx === data.idx
+                    );
+                    if (hasItemsToRemove) {
+                      setDeletedItems((prevItems) =>
+                        prevItems.filter((item) => item.itemIdx !== data.idx)
+                      );
+                    }
                     setIsTotalDiscountFocused(false);
                     setIsDiscountAmountFocused(false);
                     if (data?.idx === null) {
@@ -511,7 +520,13 @@ const InvoiceTableRow = ({
                 }}
                 onDeleteClick={() => {
                   if (itemField.idx) {
-                    setDeletedItems((prevData) => [...prevData, itemField.idx]);
+                    setDeletedItems((prevData) => [
+                      ...prevData,
+                      {
+                        itemTransaction: itemField.idx,
+                        itemIdx: itemField?.name.idx,
+                      },
+                    ]);
                   }
                   remove(index);
                   setIsTotalDiscountFocused(false);

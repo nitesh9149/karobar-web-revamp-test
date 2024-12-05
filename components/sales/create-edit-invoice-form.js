@@ -712,8 +712,8 @@ function CreateEditInvoiceForm({
     formData.append("total_amount", data.totalAmount);
 
     if (deletedItems.length > 0 && billingItems.length > 0) {
-      deletedItems.forEach((deletedItemsId) => {
-        formData.append("deleted_items", deletedItemsId);
+      deletedItems.forEach((deletedItem) => {
+        formData.append("deleted_items", deletedItem?.itemTransaction);
       });
     }
 
@@ -875,6 +875,7 @@ function CreateEditInvoiceForm({
               transactionSettings={transactionSettings}
               taxRate={taxRate}
               transactionDetail={transactionDetail}
+              deletedItems={deletedItems}
               setDeletedItems={setDeletedItems}
               clearAdditionalDetails={() => {
                 setShowDiscount(false);
