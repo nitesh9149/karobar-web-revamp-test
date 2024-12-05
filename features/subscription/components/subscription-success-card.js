@@ -13,6 +13,7 @@ function SubscriptionSuccessCard({ plan, coupon, paymentMethod }) {
       payment_method: paymentMethod,
     });
   }, [coupon, paymentMethod, plan]);
+
   return (
     <CardBody className="items-center text-center p-4">
       <Lottie

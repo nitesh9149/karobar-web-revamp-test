@@ -106,6 +106,7 @@ function ExtendPlanCard() {
     </>
   );
 }
+
 function OrangeCrownIcon() {
   return (
     <svg
@@ -655,6 +656,7 @@ const schema = z.object({
   code: z.string().optional(),
   paymentMode: z.string().min(1, { message: "Payment mode is required" }),
 });
+
 const paymentTypes = [
   {
     label: "eSewa",
@@ -666,19 +668,8 @@ const paymentTypes = [
     value: "khalti",
     image: <Image src="/img/khalti.png" width="24" height="24" alt="khalti" />,
   },
-  // {
-  //   label: "Connect IPS",
-  //   value: "connect_ips",
-  //   image: (
-  //     <Image
-  //       src="/img/connect-ips.png"
-  //       width="24"
-  //       height="24"
-  //       alt="Connect IPS"
-  //     />
-  //   ),
-  // },
 ];
+
 const durationTypes = [
   {
     label: "6 Months",
