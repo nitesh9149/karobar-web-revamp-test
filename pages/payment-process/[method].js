@@ -13,6 +13,7 @@ import { CardBody } from "@/components/ui/card";
 import { BodyMd, HeadingLg, HeadingMd } from "@/components/ui/typography";
 import mixpanel from "@/lib/mixpanel";
 import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
+import paymentFailedLottie from "@/public/lottie-files/payment-failed.json";
 import Lottie from "lottie-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
@@ -96,6 +97,7 @@ const PaymentProcessPage = () => {
 
   // Since hook can't be conditionally rendered, we need to conditionally render
   // the value returned by the hook
+
   const mutation =
     method === "khalti" ? verifyKhaltiMutation : verifyEsewaMutation;
 
