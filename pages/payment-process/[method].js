@@ -103,7 +103,6 @@ const PaymentProcess = () => {
   const coupon = searchParamsObj.coupon;
   const paymentData = searchParamsObj.data;
   const purchaseOrderId = searchParamsObj.purchase_order_id;
-  const paymentMethod = searchParamsObj.payment_method;
 
   // based on the payment method, we will consider the
   // mutation to be used.
@@ -126,7 +125,7 @@ const PaymentProcess = () => {
     }
   }, [method, paymentId, paymentData, mutate, purchaseOrderId]);
 
-  const sharedProperties = { coupon, plan, paymentMethod };
+  const sharedProperties = { coupon, plan, paymentMethod: method };
 
   return (
     <>
