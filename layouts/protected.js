@@ -238,17 +238,9 @@ function ProtectedLayout({ children }) {
     router.pathname || asPathWithoutQuery
   );
 
-  console.log({
-    role,
-    business,
-    asPathWithoutQuery,
-    pathname: router.pathname,
-    isPagesWithBusinessAdminRoleReq,
-  });
-
   // Page check for other than business admin
   useEffect(() => {
-    if (role !== "Admin" && isPagesWithBusinessAdminRoleReq) {
+    if (role && role !== "Admin" && isPagesWithBusinessAdminRoleReq) {
       router.replace("/");
     }
   }, [isPagesWithBusinessAdminRoleReq, role, router]);
