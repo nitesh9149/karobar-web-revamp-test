@@ -20,7 +20,7 @@ import {
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import Image from "next/image";
 import { useRouter } from "next/router";
-import { Fragment, useEffect, useState } from "react";
+import { forwardRef, Fragment, useEffect, useState } from "react";
 import { useActivateTrial } from "../queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useToast } from "@/hooks/use-toast";
@@ -465,9 +465,16 @@ const mainFeatures = [
   { title: "Use on Both Mobile & Web" },
 ];
 
-function ShinyButton({ className, children, ...props }) {
+const ShinyButton = forwardRef(function (
+  { className, children, ...props },
+  ref
+) {
   return (
-    <Button className={cn("relative overflow-hidden", className)} {...props}>
+    <Button
+      ref={ref}
+      className={cn("relative overflow-hidden", className)}
+      {...props}
+    >
       <span
         className="absolute top-0 left-0 w-[200px] h-full animate-shiny -translate-x-[100%]"
         style={{
@@ -478,6 +485,8 @@ function ShinyButton({ className, children, ...props }) {
       <span className="relative">{children}</span>
     </Button>
   );
-}
+});
+
+ShinyButton.displayName = "ShinyButton";
 
 export { UpgradePaymentSection };

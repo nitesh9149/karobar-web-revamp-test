@@ -13,164 +13,168 @@ async function getUserDetail(token) {
   return await response.json();
 }
 
+// export async function middleware(req) {
+//   const cookieStore = cookies();
+//   const token = cookieStore.get(TOKEN_KEY)?.value;
+//   const userAgent = req.headers.get("user-agent");
+
+//   const user = await getUserDetail(token);
+//   const softBlock = user.soft_block === true;
+//   const authenticated = Boolean(user?.idx) && !softBlock;
+//   const isLoginPage = isPage(req, "/login");
+
+//   if (!authenticated) {
+//     if (isLoginPage) return null;
+//     return NextResponse.redirect(
+//       new URL(`/login${req.nextUrl.search}`, req.url)
+//     );
+//   }
+
+//   // only authenticated user request will be handled by code below:
+//   const isPaymentProcessPage = isPage(req, "/payment-process");
+
+//   if (isPaymentProcessPage) {
+//     return null;
+//   }
+
+//   const hasBusinesses = Boolean(user.businesses.length);
+
+//   const isAccountSetupPage = isPage(req, "/account-setup");
+//   const isStaffInvitationPage = isPage(req, "/invitation");
+
+//   const invitationCode = isStaffInvitationPage
+//     ? req.nextUrl.pathname.split("/").at(-1)
+//     : req.nextUrl.searchParams.get("invitationCode");
+
+//   if (!hasBusinesses) {
+//     if (isAccountSetupPage || (isStaffInvitationPage && invitationCode)) {
+//       return null;
+//     } else {
+//       return NextResponse.redirect(new URL("/account-setup", req.url));
+//     }
+//   }
+
+//   // only user with business Idx will be handled below:
+//   const businessIdx = cookieStore.get(BUSINESS_IDX)?.value;
+//   const business = user.businesses.find(
+//     (business) => business.business.idx === businessIdx
+//   );
+
+//   const isChooseAccountPage = isPage(req, "/choose-account");
+
+//   if (!business) {
+//     // We need to clear the business Idx cookie in the client
+//     // so that It wouldn't make request for role and permission with
+//     // removed business
+//     if (invitationCode) {
+//       if (isStaffInvitationPage) {
+//         const response = NextResponse.next();
+//         response.cookies.delete(BUSINESS_IDX);
+//         return response;
+//       } else {
+//         const response = NextResponse.redirect(
+//           new URL(`/invitation/${invitationCode}`, req.url)
+//         );
+//         response.cookies.delete(BUSINESS_IDX);
+//         return response;
+//       }
+//     } else if (!isChooseAccountPage) {
+//       const response = NextResponse.redirect(
+//         new URL("/choose-account", req.url)
+//       );
+//       response.cookies.delete(BUSINESS_IDX);
+//       return response;
+//     } else {
+//       const response = NextResponse.next();
+//       response.cookies.delete(BUSINESS_IDX);
+//       return response;
+//     }
+//   }
+
+//   // At this point of code business will always be defined
+//   const isMobileDevice = isIOS(userAgent) || isAndroid(userAgent);
+
+//   if (isMobileDevice) {
+//     const isDownloadMobileAppPage = isPage(req, "/download-app");
+//     const isMobileInvitationPage = isPage(req, "/mobile-invitation");
+
+//     if (isDownloadMobileAppPage || isMobileInvitationPage) {
+//       return null;
+//     } else {
+//       return NextResponse.redirect(new URL("/download-app", req.url));
+//     }
+//   }
+
+//   // Handle subscription related redirects
+//   const subscriptionData = business.subscription_data;
+//   const trialExpired = subscriptionData.trial_expired;
+//   const subscriptionExpired = subscriptionData.subscription_expired;
+//   const isTrialUser = Boolean(subscriptionData.trial_user);
+//   const isWebPaidUser = Boolean(subscriptionData.platform === "all");
+//   const isUpgradePlanPage = isPage(req, "/upgrade-plan");
+
+//   if (isWebPaidUser) {
+//     if (subscriptionExpired) {
+//       if (isUpgradePlanPage) {
+//         return null;
+//       } else {
+//         return NextResponse.redirect(new URL("/upgrade-plan", req.url));
+//       }
+//     }
+//   } else {
+//     if (isTrialUser) {
+//       if (trialExpired) {
+//         if (isUpgradePlanPage) {
+//           return null;
+//         } else {
+//           return NextResponse.redirect(new URL("/upgrade-plan", req.url));
+//         }
+//       }
+//     } else {
+//       if (isUpgradePlanPage) {
+//         return null;
+//       } else {
+//         return NextResponse.redirect(new URL("/upgrade-plan", req.url));
+//       }
+//     }
+//   }
+
+//   const isAppLockPage = isPage(req, "/lock");
+//   const appLockEnabled = user.meta.user_settings.app_lock_enabled;
+//   const encryptedAppLockStatus = cookieStore.get(APPLOCK_STATUS)?.value;
+//   const decryptedAppLockStatus = encryptedAppLockStatus
+//     ? jose.decodeJwt(encryptedAppLockStatus)
+//     : null;
+
+//   if (isAppLockPage) {
+//     if (appLockEnabled) {
+//       if (decryptedAppLockStatus?.unlocked) {
+//         return NextResponse.redirect(new URL("/", req.url));
+//       } else {
+//         return null;
+//       }
+//     } else {
+//       return NextResponse.redirect(new URL("/", req.url));
+//     }
+//   }
+
+//   if (appLockEnabled && !decryptedAppLockStatus?.unlocked) {
+//     return NextResponse.redirect(new URL("/lock", req.url));
+//   }
+
+//   if (
+//     isLoginPage ||
+//     isAccountSetupPage ||
+//     isChooseAccountPage ||
+//     isStaffInvitationPage ||
+//     isUpgradePlanPage
+//   ) {
+//     return NextResponse.redirect(new URL("/", req.url));
+//   }
+//   return null;
+// }
+
 export async function middleware(req) {
-  const cookieStore = cookies();
-  const token = cookieStore.get(TOKEN_KEY)?.value;
-  const userAgent = req.headers.get("user-agent");
-
-  const user = await getUserDetail(token);
-  const softBlock = user.soft_block === true;
-  const authenticated = Boolean(user?.idx) && !softBlock;
-  const isLoginPage = isPage(req, "/login");
-
-  if (!authenticated) {
-    if (isLoginPage) return null;
-    return NextResponse.redirect(
-      new URL(`/login${req.nextUrl.search}`, req.url)
-    );
-  }
-
-  // only authenticated user request will be handled by code below:
-  const isPaymentProcessPage = isPage(req, "/payment-process");
-
-  if (isPaymentProcessPage) {
-    return null;
-  }
-
-  const hasBusinesses = Boolean(user.businesses.length);
-
-  const isAccountSetupPage = isPage(req, "/account-setup");
-  const isStaffInvitationPage = isPage(req, "/invitation");
-
-  const invitationCode = isStaffInvitationPage
-    ? req.nextUrl.pathname.split("/").at(-1)
-    : req.nextUrl.searchParams.get("invitationCode");
-
-  if (!hasBusinesses) {
-    if (isAccountSetupPage || (isStaffInvitationPage && invitationCode)) {
-      return null;
-    } else {
-      return NextResponse.redirect(new URL("/account-setup", req.url));
-    }
-  }
-
-  // only user with business Idx will be handled below:
-  const businessIdx = cookieStore.get(BUSINESS_IDX)?.value;
-  const business = user.businesses.find(
-    (business) => business.business.idx === businessIdx
-  );
-
-  const isChooseAccountPage = isPage(req, "/choose-account");
-
-  if (!business) {
-    // We need to clear the business Idx cookie in the client
-    // so that It wouldn't make request for role and permission with
-    // removed business
-    if (invitationCode) {
-      if (isStaffInvitationPage) {
-        const response = NextResponse.next();
-        response.cookies.delete(BUSINESS_IDX);
-        return response;
-      } else {
-        const response = NextResponse.redirect(
-          new URL(`/invitation/${invitationCode}`, req.url)
-        );
-        response.cookies.delete(BUSINESS_IDX);
-        return response;
-      }
-    } else if (!isChooseAccountPage) {
-      const response = NextResponse.redirect(
-        new URL("/choose-account", req.url)
-      );
-      response.cookies.delete(BUSINESS_IDX);
-      return response;
-    } else {
-      const response = NextResponse.next();
-      response.cookies.delete(BUSINESS_IDX);
-      return response;
-    }
-  }
-
-  // At this point of code business will always be defined
-  const isMobileDevice = isIOS(userAgent) || isAndroid(userAgent);
-
-  if (isMobileDevice) {
-    const isDownloadMobileAppPage = isPage(req, "/download-app");
-    const isMobileInvitationPage = isPage(req, "/mobile-invitation");
-
-    if (isDownloadMobileAppPage || isMobileInvitationPage) {
-      return null;
-    } else {
-      return NextResponse.redirect(new URL("/download-app", req.url));
-    }
-  }
-
-  // Handle subscription related redirects
-  const subscriptionData = business.subscription_data;
-  const trialExpired = subscriptionData.trial_expired;
-  const subscriptionExpired = subscriptionData.subscription_expired;
-  const isTrialUser = Boolean(subscriptionData.trial_user);
-  const isWebPaidUser = Boolean(subscriptionData.platform === "all");
-  const isUpgradePlanPage = isPage(req, "/upgrade-plan");
-
-  if (isWebPaidUser) {
-    if (subscriptionExpired) {
-      if (isUpgradePlanPage) {
-        return null;
-      } else {
-        return NextResponse.redirect(new URL("/upgrade-plan", req.url));
-      }
-    }
-  } else {
-    if (isTrialUser) {
-      if (trialExpired) {
-        if (isUpgradePlanPage) {
-          return null;
-        } else {
-          return NextResponse.redirect(new URL("/upgrade-plan", req.url));
-        }
-      }
-    } else {
-      if (isUpgradePlanPage) {
-        return null;
-      } else {
-        return NextResponse.redirect(new URL("/upgrade-plan", req.url));
-      }
-    }
-  }
-
-  const isAppLockPage = isPage(req, "/lock");
-  const appLockEnabled = user.meta.user_settings.app_lock_enabled;
-  const encryptedAppLockStatus = cookieStore.get(APPLOCK_STATUS)?.value;
-  const decryptedAppLockStatus = encryptedAppLockStatus
-    ? jose.decodeJwt(encryptedAppLockStatus)
-    : null;
-
-  if (isAppLockPage) {
-    if (appLockEnabled) {
-      if (decryptedAppLockStatus?.unlocked) {
-        return NextResponse.redirect(new URL("/", req.url));
-      } else {
-        return null;
-      }
-    } else {
-      return NextResponse.redirect(new URL("/", req.url));
-    }
-  }
-
-  if (appLockEnabled && !decryptedAppLockStatus?.unlocked) {
-    return NextResponse.redirect(new URL("/lock", req.url));
-  }
-
-  if (
-    isLoginPage ||
-    isAccountSetupPage ||
-    isChooseAccountPage ||
-    isStaffInvitationPage ||
-    isUpgradePlanPage
-  ) {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
   return null;
 }
 
