@@ -129,6 +129,7 @@ function useCreateOrUpdateIncomeExpense(
     useInvalidateAllQueriesRelatedToTransaction({
       invalidateSerialNumbers,
     });
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
@@ -143,6 +144,9 @@ function useCreateOrUpdateIncomeExpense(
       }
 
       invalidateQueriesRelatedToTransaction();
+      queryClient.invalidateQueries({
+        queryKey: ["bill-gallery", "detail"],
+      });
       onSuccess?.(data);
     },
     onError: (error) => {

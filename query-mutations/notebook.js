@@ -14,7 +14,6 @@ import {
 } from "@tanstack/react-query";
 
 function useInfiniteNotebook(params = {}) {
-  console.log("parms", params);
   return useInfiniteQuery({
     initialPageParam: 1,
     queryKey: ["notebook", "list", "infinite", params],

@@ -42,6 +42,7 @@ function BillGalleryPage() {
   const [billType, setBillType] = useState(ALL_TRANSACTIONS);
   const [party, setParty] = useState("");
   const [range, setRange] = useDateRangeFilter();
+  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
 
   const { data, isLoading } = useInfiniteBillGallery({
     transaction_type: billType === ALL_TRANSACTIONS ? "" : billType,
@@ -113,13 +114,15 @@ function BillGalleryPage() {
                       </DialogTrigger>
 
                       <DialogContentBordered
+                        hidden={isIcomeExpenseOpen}
                         title="Bill Preview"
                         className="max-w-[700px]"
                       >
                         <GalleryBillDialogContent
                           idx={idx}
                           image={image}
-                          transactionIdx={"33fyi9E3aDVwAZkUVwSfJG"}
+                          isIcomeExpenseOpen={isIcomeExpenseOpen}
+                          setIncomeExpenseOpen={setIncomeExpenseOpen}
                         />
                       </DialogContentBordered>
                     </Dialog>

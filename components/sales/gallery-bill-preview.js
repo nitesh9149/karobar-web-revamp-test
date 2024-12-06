@@ -2,17 +2,40 @@ import {
   Dialog,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
+  DialogTrigger,
 } from "../ui/dialog";
 import { Button, ButtonLink } from "../ui/button";
 import { DownloadIcon, EyeIcon, InfoIcon } from "../icons";
 import { useBillGaleryDetail } from "@/query-mutations/bill-gallery";
 import Image from "next/image";
 import { axios } from "@/lib/axios";
-import { IncomeExpenseDialogContent, IncomeExpenseForm } from "@/features/income-expense/components/add-edit-income-expense-form";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { BodyXs } from "../ui/typography";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useState } from "react";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
-const GalleryBillDialogContent = ({ idx, image }) => {
-  const { data: galleryDetail } = useBillGaleryDetail(idx);
-  console.log("gallery", galleryDetail?.bill_info);
+const GalleryBillDialogContent = ({
+  idx,
+  image,
+  isIcomeExpenseOpen,
+  setIncomeExpenseOpen,
+}) => {
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
+  const dateFormatter = useDateFormatter();
+  const { data: galleryDetail, isLoading } = useBillGaleryDetail(idx);
+  const transaction = galleryDetail?.bill_info;
+  const isIncomeExpense =
+    transaction?.type === "income" || transaction?.type === "expense";
+
+  const { data: paymentMethods } = usePaymentAccounts({
+    enabled: isIncomeExpense,
+  });
 
   function downloadImage(image) {
     const imageUrl = image;
@@ -30,12 +53,11 @@ const GalleryBillDialogContent = ({ idx, image }) => {
     });
   }
 
-  const salesTransactionLink = `/sales-invoices/preview-invoice?invoiceId=${galleryDetail?.bill_info?.transaction_id}`;
-  const paymentTransactionLink = `/payment-invoice?paymentId=${galleryDetail?.bill_info?.transaction_id}`;
+  const salesTransactionLink = `/sales-invoices/preview-invoice?invoiceId=${transaction?.idx}`;
+  const paymentTransactionLink = `/payment-invoice?paymentId=${transaction?.idx}`;
 
   const fullTransactionLink =
-    galleryDetail?.bill_info.transaction_type === "Payment In" ||
-    galleryDetail?.bill_info.transaction_type === "Payment Out"
+    transaction?.type === "payment-in" || transaction?.type === "payment-out"
       ? paymentTransactionLink
       : salesTransactionLink;
 
@@ -65,43 +87,99 @@ const GalleryBillDialogContent = ({ idx, image }) => {
         >
           Download Bill
         </Button>
-        <Button
-          iconStart={InfoIcon}
-          size="2"
-          intent="outline"
-          className="ml-auto"
-        >
-          Bill Info
-        </Button>
-        <ButtonLink href={fullTransactionLink} iconStart={EyeIcon} size="2">
-          View Full Transaction
-        </ButtonLink>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              iconStart={InfoIcon}
+              disabled={isLoading}
+              size="2"
+              intent="outline"
+              className="ml-auto"
+            >
+              Bill Info
+            </Button>
+          </PopoverTrigger>
+
+          <PopoverContent
+            align="start"
+            sideOffset={20}
+            alignOffset={-20}
+            className="w-[214px] border border-soft bg-background p-2"
+          >
+            <ul className="space-y-2">
+              <li className="flex gap-4">
+                <BodyXs className="w-[80px]">Transaction:</BodyXs>
+                <BodyXs className="text-default">
+                  {transaction?.type_name}
+                </BodyXs>
+              </li>
+              <li className="flex gap-4">
+                <BodyXs className="w-[80px]">Invoice ID:</BodyXs>
+                <BodyXs className="text-default">#{transaction?.number}</BodyXs>
+              </li>
+              {transaction?.party_details?.name && (
+                <li className="flex gap-4">
+                  <BodyXs className="w-[80px]">Party:</BodyXs>
+                  <BodyXs className="text-default">
+                    {transaction?.party_details?.name}
+                  </BodyXs>
+                </li>
+              )}
+              {transaction?.date && (
+                <li className="flex gap-4">
+                  <BodyXs className="w-[80px]">Added Date:</BodyXs>
+                  <BodyXs className="text-default">
+                    {dateFormatter(transaction?.created_on)}
+                  </BodyXs>
+                </li>
+              )}
+            </ul>
+          </PopoverContent>
+        </Popover>
+        {isIncomeExpense ? (
+          <Dialog
+            hidden={deleteConfirmationDialogOpen}
+            open={isIcomeExpenseOpen}
+            onOpenChange={setIncomeExpenseOpen}
+          >
+            <DialogTrigger asChild>
+              <Button iconStart={EyeIcon} size="2">
+                View Full Transaction
+              </Button>
+            </DialogTrigger>
+            <IncomeExpenseDialogContent
+              hidden={deleteConfirmationDialogOpen}
+              editMode={true}
+              type={transaction?.type}
+            >
+              <IncomeExpenseForm
+                editMode
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                initialDisableField
+                type={transaction?.type}
+                expenseDetail={transaction}
+                category={{
+                  idx: transaction?.category,
+                  name:
+                    transaction?.category_name || transaction?.category_title,
+                  type: transaction?.type,
+                }}
+                paymentMethods={paymentMethods}
+                onSaveExpense={() => {
+                  setIncomeExpenseOpen(false);
+                }}
+              />
+            </IncomeExpenseDialogContent>
+          </Dialog>
+        ) : (
+          <ButtonLink href={fullTransactionLink} iconStart={EyeIcon} size="2">
+            View Full Transaction
+          </ButtonLink>
+        )}
       </DialogFooterBordered>
-      {/* <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
-        <IncomeExpenseDialogContent
-          hidden={showPrefixDialog}
-          title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
-        >
-          <IncomeExpenseForm
-            editMode
-            type={type}
-            expenseDetail={expense}
-            initialDisableField={!isPermissionEditIncomeExpense}
-            category={{
-              idx: expense?.category,
-              name: expense?.category_name,
-              type: type,
-            }}
-            openCategoryDialog={openCategoryDialog}
-            showPrefixDialog={showPrefixDialog}
-            togglePrefixDialog={togglePrefixDialog}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setShowExpenseDialog(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog> */}
     </>
   );
 };

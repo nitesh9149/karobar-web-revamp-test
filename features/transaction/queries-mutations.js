@@ -241,6 +241,10 @@ function useInvalidateAllQueriesRelatedToTransaction({
       queryKey: stockReportsKeys.stockDetailInfiniteList(),
     });
 
+    queryClient.invalidateQueries({
+      queryKey: ["bill-gallery", "list", "infinite"],
+    });
+
     if (invalidateSerialNumbers) {
       queryClient.invalidateQueries({
         queryKey: transactionKeys.serialNumbers(),
