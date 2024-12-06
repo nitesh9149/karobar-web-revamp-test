@@ -68,6 +68,7 @@ function ExtendPlanCard() {
     : user?.subscriptionExpiry;
 
   const remainingDays = getDaysBetweenDates(new Date(), new Date(expiryDate));
+
   return (
     <>
       <Card className="p-6">
@@ -255,8 +256,7 @@ function SubscriptionDialogContent({
         const path = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
         const params = {
           amount: totalAmount,
-          failure_url:
-            "https://karobar-updated-revamp.vercel.app/payment-process/esewa",
+          failure_url: `https://karobar-updated-revamp.vercel.app/payment-process/esewa?pidx=${data.idx}`,
           product_delivery_charge: "0",
           product_service_charge: "0",
           product_code: "EPAYTEST",
@@ -266,7 +266,11 @@ function SubscriptionDialogContent({
             productCode
           ),
           signed_field_names: "total_amount,transaction_uuid,product_code",
-          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/esewa/?pidx=${data.idx}&payment-method=esewa&plan=${data.package_title}&coupon=${data.coupon}`,
+          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/esewa/?pidx=${
+            data.idx
+          }&payment-method=esewa&plan=${data.package_title}&coupon=${
+            data.coupon ?? ""
+          }`,
           tax_amount: "0",
           total_amount: totalAmount,
           transaction_uuid: transactionUUID,

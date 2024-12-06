@@ -179,8 +179,8 @@ function ProtectedLayout({ children }) {
   const router = useRouter();
   const asPathWithoutQuery = router.asPath?.split("?")[0];
 
-  const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
   const user = useUserStore((state) => state.user);
+  const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
 
   const permissionKey =
     routePermissionMapping[router.pathname] ||
@@ -237,6 +237,14 @@ function ProtectedLayout({ children }) {
   const isPagesWithBusinessAdminRoleReq = ["/settings/subscription"].includes(
     router.pathname || asPathWithoutQuery
   );
+
+  console.log({
+    role,
+    business,
+    asPathWithoutQuery,
+    pathname: router.pathname,
+    isPagesWithBusinessAdminRoleReq,
+  });
 
   // Page check for other than business admin
   useEffect(() => {
