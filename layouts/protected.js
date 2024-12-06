@@ -179,8 +179,8 @@ function ProtectedLayout({ children }) {
   const router = useRouter();
   const asPathWithoutQuery = router.asPath?.split("?")[0];
 
-  const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
   const user = useUserStore((state) => state.user);
+  const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
 
   const permissionKey =
     routePermissionMapping[router.pathname] ||
@@ -240,7 +240,7 @@ function ProtectedLayout({ children }) {
 
   // Page check for other than business admin
   useEffect(() => {
-    if (role !== "Admin" && isPagesWithBusinessAdminRoleReq) {
+    if (role && role !== "Admin" && isPagesWithBusinessAdminRoleReq) {
       router.replace("/");
     }
   }, [isPagesWithBusinessAdminRoleReq, role, router]);
