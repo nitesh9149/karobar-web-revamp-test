@@ -24,8 +24,8 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
       setOpen(false);
     },
     onError: ({ response }) => {
-      const message =
-        response?.data?.detail?.user?.[0] ?? "Something went wrong";
+      const message = response?.data?.user?.[0] ?? "Something went wrong";
+      console.log({ response });
       toast({ intent: "destructiveOutline", title: message });
     },
   });

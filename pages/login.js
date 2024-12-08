@@ -1,7 +1,6 @@
 import { Fragment, useEffect } from "react";
-import { OnboardingFlow } from "@/features/authentication/components/onboarding-flow";
-import { NextSeo } from "next-seo";
 import Cookies from "js-cookie";
+import { NextSeo } from "next-seo";
 import {
   AMOUNT_VISIBILITY_KEY,
   APPLOCK_STATUS,
@@ -13,13 +12,11 @@ import {
   TOKEN_KEY,
   TRANSACTION_SETTINGS_KEY,
 } from "@/data/constants";
-import { useQueryClient } from "@tanstack/react-query";
 import { useUserStore } from "@/stores/user";
-import { useRouter } from "next/router";
+import { useQueryClient } from "@tanstack/react-query";
+import { OnboardingFlow } from "@/features/authentication/components/onboarding-flow";
 
 export default function LoginPage() {
-  const router = useRouter();
-
   const queryClient = useQueryClient();
   const reset = useUserStore((state) => state.reset);
 
@@ -27,6 +24,9 @@ export default function LoginPage() {
     reset();
 
     Cookies.remove(BUSINESS_IDX);
+
+    const token = Cookies.get(TOKEN_KEY);
+
     Cookies.remove(TOKEN_KEY);
     Cookies.remove(APPLOCK_STATUS);
     localStorage.removeItem("isMultiusersVideo");
