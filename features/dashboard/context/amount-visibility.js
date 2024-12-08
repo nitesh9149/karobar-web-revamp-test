@@ -1,12 +1,6 @@
-import { AMOUNT_VISIBILITY_KEY } from "@/data/constants";
 import mixpanel from "@/lib/mixpanel";
-import {
-  useState,
-  useEffect,
-  useCallback,
-  useContext,
-  createContext,
-} from "react";
+import { AMOUNT_VISIBILITY_KEY } from "@/data/constants";
+import { useState, useEffect, useContext, createContext } from "react";
 
 const AmountVisibilityContext = createContext();
 
@@ -16,13 +10,14 @@ function AmountVisibilityProvider({ children }) {
   );
 
   useEffect(() => {
-    mixpanel.trackShowHideHomepageStats(amountVisibility);
     localStorage.setItem(AMOUNT_VISIBILITY_KEY, amountVisibility);
   }, [amountVisibility]);
 
-  const toggleAmountVisibility = useCallback(() => {
-    setAmountVisibility((prev) => !prev);
-  }, []);
+  const toggleAmountVisibility = () => {
+    const value = !amountVisibility;
+    mixpanel.trackShowHideHomepageStats(amountVisibility);
+    setAmountVisibility(value);
+  };
 
   return (
     <AmountVisibilityContext.Provider
