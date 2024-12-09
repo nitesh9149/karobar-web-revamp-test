@@ -38,6 +38,12 @@ function useCreateOrUpdateNoteBook({ idx, onSuccess, onError }) {
     mutationFn: idx ? updateNotebook(idx) : createNotebook,
     onSuccess: (data) => {
       onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: ["notebook", "list", "infinite"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["notebook", "detail"],
+      });
     },
     onError: (error) => {
       onError?.(error);

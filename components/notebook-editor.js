@@ -150,6 +150,7 @@ export function NotebookEditor({
             placeholder="Enter title of note..."
             className="text-default w-full resize-none appearance-none overflow-hidden bg-transparent focus:outline-none text-24 font-bold placeholder:text-default-tertiary "
             {...register("title")}
+            maxLength="300"
           />
 
           <BodySm className="text-default-tertiary mt-2.5 mb-8 flex items-center gap-x-1.5">
