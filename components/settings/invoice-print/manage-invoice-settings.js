@@ -42,6 +42,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
+
   return (
     <div className="space-y-4 w-full">
       <SettingsCardWrapper

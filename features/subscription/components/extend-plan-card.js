@@ -50,6 +50,7 @@ import {
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useUserStore } from "@/stores/user";
 import Lottie from "lottie-react";
+import mixpanel from "@/lib/mixpanel";
 
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
@@ -68,7 +69,6 @@ function ExtendPlanCard() {
     : user?.subscriptionExpiry;
 
   const remainingDays = getDaysBetweenDates(new Date(), new Date(expiryDate));
-
   return (
     <>
       <Card className="p-6">
@@ -171,22 +171,18 @@ function SubscriptionDialog({
         hidden={showCustomizeDialog || congratulationsDialogOpen}
         leadingNode={
           fromIncreaseLimit && (
-            <DialogBack
-              onClick={() => {
-                setOpenSubscriptionDialog(false);
-              }}
-            />
+            <DialogBack onClick={() => setOpenSubscriptionDialog(false)} />
           )
         }
       >
         <SubscriptionDialogContent
+          type={type}
+          proPlan={proPlan}
+          fromIncreaseLimit={fromIncreaseLimit}
           showCustomizeDialog={showCustomizeDialog}
           setShowCustomizeDialog={setShowCustomizeDialog}
           congratulationsDialogOpen={congratulationsDialogOpen}
           setCongratulationsDialogOpen={setCongratulationsDialogOpen}
-          fromIncreaseLimit={fromIncreaseLimit}
-          proPlan={proPlan}
-          type={type}
         />
       </DialogContentBordered>
     </Dialog>
@@ -194,21 +190,31 @@ function SubscriptionDialog({
 }
 
 function SubscriptionDialogContent({
+  type,
+  proPlan,
   showCustomizeDialog,
   setShowCustomizeDialog,
   congratulationsDialogOpen,
   setCongratulationsDialogOpen,
   fromIncreaseLimit = false,
-  proPlan,
-  type,
 }) {
   const [showCouponCode, setShowCouponCode] = useState(false);
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [couponIdx, setCouponIdx] = useState("");
   const [price, setPrice] = useState(proPlan?.price);
   const [updatedExpiryDate, setUpdatedExpiryDate] = useState("");
-
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      code: "",
+      paymentMode: "esewa",
+      duration: "1-y",
+    },
+  });
+
+  const couponCode = form.watch("code");
 
   const verifyCouponMutaion = useVerifyCoupon({
     onSuccess: (data) => {
@@ -229,23 +235,12 @@ function SubscriptionDialogContent({
     },
   });
 
-  const form = useForm({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      code: "",
-      paymentMode: "esewa",
-      duration: "1-y",
-    },
-  });
-
-  const couponCode = form.watch("code");
-
   function handleCouponCode() {
     const payload = { package: proPlan.idx, code: couponCode };
     verifyCouponMutaion.mutate(payload);
   }
 
-  const usePaymentMutation = useCreatePayment({
+  const createPaymentMutation = useCreatePayment({
     onSuccess: (data) => {
       if (data.payment_method === "khalti") {
         window.open(data.khalti_data?.payment_url, "_self");
@@ -296,15 +291,22 @@ function SubscriptionDialogContent({
   });
 
   function onSubmit() {
-    const { code, paymentMode, duration } = form.watch();
-    const payload = {
+    const { paymentMode } = form.getValues();
+
+    mixpanel.trackBuySubscriptionCTA({
+      plan: proPlan.title,
+      paymentMethod: paymentMode,
+      isExtend: type === "extend",
+      applyCoupon: Boolean(couponIdx),
+    });
+
+    createPaymentMutation.mutate({
       amount: price,
       payment_method: paymentMode,
       payment_type: type,
       package: proPlan.idx,
       coupon: couponIdx || "",
-    };
-    usePaymentMutation.mutate(payload);
+    });
   }
 
   function activateSubscription() {
@@ -314,6 +316,7 @@ function SubscriptionDialogContent({
       window.location.reload();
     }, 3000);
   }
+
   return (
     <>
       <div className="flex flex-col gap-4 pt-4">
@@ -411,9 +414,9 @@ function SubscriptionDialogContent({
                           {...field}
                         />
                         <ButtonWithLoader
-                          disabledAndLoading={verifyCouponMutaion.isPending}
                           onClick={handleCouponCode}
                           disabled={field.value ? false : true}
+                          disabledAndLoading={verifyCouponMutaion.isPending}
                         >
                           Apply
                         </ButtonWithLoader>
@@ -464,10 +467,8 @@ function SubscriptionDialogContent({
             <DialogFooterBordered>
               {Number(price) === 0 ? (
                 <Button
-                  onClick={() => {
-                    activateSubscription();
-                  }}
                   className="w-full"
+                  onClick={() => activateSubscription()}
                 >
                   Activate Subcription
                 </Button>
@@ -480,7 +481,7 @@ function SubscriptionDialogContent({
                     autoFocus
                     type="submit"
                     intent="primary"
-                    disabledAndLoading={usePaymentMutation?.isPending}
+                    disabledAndLoading={createPaymentMutation?.isPending}
                   >
                     Buy Now
                   </ButtonWithLoader>

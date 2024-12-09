@@ -274,11 +274,12 @@ function CreateEditInvoiceForm({
 
   const invoiceItems = form.watch("invoiceItems");
 
+  const hasAnyBillingItemQuantityOrRate = invoiceItems.some(
+    (billingItem) => billingItem.quantity || billingItem.rate
+  );
+
   const isTotalAmountDisabled =
-    invoiceItems.length > 0 &&
-    (invoiceItems[0].quantity || invoiceItems[0].rate)
-      ? true
-      : false;
+    invoiceItems.length > 0 && hasAnyBillingItemQuantityOrRate ? true : false;
 
   const watchTotalAmount = form.watch("totalAmount");
 

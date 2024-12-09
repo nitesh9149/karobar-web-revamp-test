@@ -182,6 +182,8 @@ function ProtectedLayout({ children }) {
   const user = useUserStore((state) => state.user);
   const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
 
+  console.log({ user });
+
   const permissionKey =
     routePermissionMapping[router.pathname] ||
     routePermissionMapping[asPathWithoutQuery];
@@ -206,6 +208,8 @@ function ProtectedLayout({ children }) {
       fetchAndPopulateBusinessStore: state.fetchAndPopulateBusinessStore,
     }))
   );
+
+  console.log({ business });
 
   // Initially business will be null so we need to fallback to an empty object
   const { isPersonalFinance } = business || {};

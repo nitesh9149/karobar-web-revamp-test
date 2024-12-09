@@ -1,4 +1,3 @@
-import { useRouter } from "next/router";
 import { appleLogin, googleLogin, handleLogout, otpLogin } from "./services";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -26,7 +25,6 @@ function useLogout() {
       reset();
 
       mixpanel.reset();
-
       queryClient.clear();
 
       Cookies.remove(BUSINESS_IDX);
