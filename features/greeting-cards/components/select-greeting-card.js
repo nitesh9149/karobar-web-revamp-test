@@ -14,17 +14,8 @@ import mixpanel from "@/lib/mixpanel";
 const SelectGreetingCard = React.forwardRef(
   ({ formValues, cardData, isLoading }, ref) => {
     const contentEl = useRef([]);
-    const [index, setIndex] = useState(1);
-    const [selectedFrame, setSelectedFrame] = useState(1);
+    const [selectedFrame, setSelectedFrame] = useState(2);
     const [toggleKarobarLogoHide, setToggleKarobarLogoHide] = useState(false);
-
-    useEffect(() => {
-      setSelectedFrame(index + 1);
-    }, [index]);
-
-    useEffect(() => {
-      mixpanel.trackEditGreetingCardAction({ frame: selectedFrame });
-    }, [selectedFrame]);
 
     useImperativeHandle(ref, () => ({
       downloadCard: () => {
@@ -171,6 +162,10 @@ const SelectGreetingCard = React.forwardRef(
       },
     ];
 
+    // we are calculating index based value for selected frame in order to make it easier
+    // to calculate x coordinates of slider
+    const index = selectedFrame - 1;
+
     return (
       <div className="w-full sm:w-[555px] border border-soft bg-secondary rounded-6 p-3 sm:p-7">
         <header className="flex justify-between items-center pb-5">
@@ -178,9 +173,11 @@ const SelectGreetingCard = React.forwardRef(
           <div className="flex">
             <IconButton
               onClick={() => {
-                setIndex(index - 1);
+                const nextFrame = selectedFrame - 1;
+                setSelectedFrame(nextFrame);
+                mixpanel.trackEditGreetingCardAction({ frame: nextFrame });
               }}
-              disabled={index === 0}
+              disabled={selectedFrame === 1}
               intent="neutralSoft"
               label="Business card icon for left slide"
               className="rounded-tr-none rounded-br-none border-r-[1px] border-soft"
@@ -188,13 +185,15 @@ const SelectGreetingCard = React.forwardRef(
               <ChevronLeft />
             </IconButton>
             <IconButton
-              onClick={() => {
-                setIndex(index + 1);
-              }}
-              disabled={!(index + 1 < frameOptions.length)}
               intent="neutralSoft"
               label="Business card icon for right slide"
               className="rounded-tl-none rounded-bl-none"
+              disabled={selectedFrame === frameOptions.length}
+              onClick={() => {
+                const nextFrame = selectedFrame + 1;
+                setSelectedFrame(nextFrame);
+                mixpanel.trackEditGreetingCardAction({ frame: nextFrame });
+              }}
             >
               <ChevronRight />
             </IconButton>
@@ -205,7 +204,11 @@ const SelectGreetingCard = React.forwardRef(
             transition={{ duration: 0.7, ease: [0.32, 0.72, 0, 1] }}
           >
             <div className="relative w-full sm:w-[500px] overflow-hidden mb-6 mx-auto shadow-2 rounded-4">
-              <motion.div animate={{ x: `-${index * 100}%` }} className="flex">
+              <motion.div
+                initial={false}
+                className="flex"
+                animate={{ x: `-${index * 100}%` }}
+              >
                 {frameOptions.map(({ id }, index) => (
                   <GreetingCard
                     key={id}
@@ -247,6 +250,7 @@ const SelectGreetingCard = React.forwardRef(
         <div className="flex gap-2 sm:gap-3 overflow-x-auto p-1 mb-8 scrollbar-thin">
           {frameOptions.map(({ id, frame }) => (
             <button
+              key={id}
               className={cn(
                 "rounded-4 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft",
                 selectedFrame == id
@@ -255,9 +259,8 @@ const SelectGreetingCard = React.forwardRef(
               )}
               onClick={() => {
                 setSelectedFrame(id);
-                setIndex(id - 1);
+                mixpanel.trackEditGreetingCardAction({ frame: id });
               }}
-              key={id}
             >
               {frame}
               <VisuallyHidden>Select Frame</VisuallyHidden>
