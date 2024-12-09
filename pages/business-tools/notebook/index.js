@@ -3,10 +3,11 @@ import {
   useDateRangeFilter,
 } from "@/components/date-range-filter";
 import { CalendarIcon, PlusIcon } from "@/components/icons";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
+  EmptyFooter,
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
@@ -34,60 +35,78 @@ export default function NotebookPage() {
   });
   const notebookList = data?.pages.flatMap((page) => page.results);
 
+  const isInitialFetch =
+    !debouncedQuery &&
+    !isLoading &&
+    !notebookList.length &&
+    !range.from &&
+    !range.to;
+
   const dateFormatter = useDateFormatter();
 
   return (
     <Page>
       <PageHeader title="Notebook">
-        <PageActions className="ml-auto">
-          <ButtonLink
-            size="2"
-            iconStart={PlusIcon}
-            href="/business-tools/notebook/create"
-          >
-            Create Note
-          </ButtonLink>
-        </PageActions>
-      </PageHeader>
-
-      <div className="space-y-6 py-8">
-        <div className="flex items-center gap-x-3">
-          <div className="max-w-96">
-            <SearchInput
-              size="slim"
-              value={query}
-              onValueChange={setQuery}
-              placeholder="Search notes..."
-            />
-          </div>
-          <DateRangeFilter selected={range} onSelect={setRange} />
-        </div>
-        {notebookList?.length || isLoading ? (
-          <ul className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-            {isLoading
-              ? [...Array(8).keys()].map((id) => <NotebookSkeleton key={id} />)
-              : notebookList?.map(({ idx, title, body, created_on }) => (
-                  <li key={idx}>
-                    <Link
-                      href={`/business-tools/notebook/edit/${idx}`}
-                      className="block p-4 rounded-5 border border-soft"
-                    >
-                      <BodyMd className="font-medium line-clamp-2">
-                        {title}
-                      </BodyMd>
-                      <BodyXs className="flex items-center gap-x-1.5 mt-2 mb-4">
-                        <CalendarIcon />
-                        {dateFormatter(created_on)}
-                      </BodyXs>
-                      <BodySm className="h-[118px] line-clamp-6">{body}</BodySm>
-                    </Link>
-                  </li>
-                ))}
-          </ul>
-        ) : (
-          <NoNotesEmptyView />
+        {!isInitialFetch && (
+          <PageActions className="ml-auto">
+            <ButtonLink
+              size="2"
+              iconStart={PlusIcon}
+              href="/business-tools/notebook/create"
+            >
+              Create Note
+            </ButtonLink>
+          </PageActions>
         )}
-      </div>
+      </PageHeader>
+      {!isInitialFetch ? (
+        <div className="space-y-6 py-8">
+          <div className="flex items-center gap-x-3">
+            <div className="max-w-96">
+              <SearchInput
+                size="slim"
+                value={query}
+                onValueChange={setQuery}
+                placeholder="Search notes..."
+              />
+            </div>
+            <DateRangeFilter selected={range} onSelect={setRange} />
+          </div>
+          {notebookList?.length || isLoading ? (
+            <ul className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+              {isLoading
+                ? [...Array(8).keys()].map((id) => (
+                    <NotebookSkeleton key={id} />
+                  ))
+                : notebookList?.map(({ idx, title, body, created_on }) => (
+                    <li key={idx}>
+                      <Link
+                        href={`/business-tools/notebook/edit/${idx}`}
+                        className="block p-4 rounded-5 border border-soft"
+                      >
+                        <BodyMd className="font-medium line-clamp-2">
+                          {title}
+                        </BodyMd>
+                        <BodyXs className="flex items-center gap-x-1.5 mt-2 mb-4">
+                          <CalendarIcon />
+                          {dateFormatter(created_on)}
+                        </BodyXs>
+                        <BodySm className="h-[118px] line-clamp-6">
+                          {body}
+                        </BodySm>
+                      </Link>
+                    </li>
+                  ))}
+            </ul>
+          ) : (
+            <NoNotesEmptyView />
+          )}
+        </div>
+      ) : (
+        <div className="py-10">
+          <InitialEmptyNotesState />
+        </div>
+      )}
     </Page>
   );
 }
@@ -125,4 +144,53 @@ function NoNotesEmptyView() {
     </Empty>
   );
 }
+
+function InitialEmptyNotesState() {
+  return (
+    <section className="h-full grid place-content-center pt-20">
+      <Empty className="max-w-[450px]">
+        <div className="m-auto pb-6 flex justify-center">
+          <Image
+            className="w-[200px] h-[222px] object-contain"
+            src="/img/empty-gallery.png"
+            width={200}
+            height={222}
+            alt="empty gallery image"
+          />
+        </div>
+        <EmptyHeader>
+          <EmptyTitle className="font-semibold">No Notes here yet!</EmptyTitle>
+          <EmptyDescription>
+            Keep track of your ideas, tasks, and business notes all in one
+            place. Start jotting down your thoughts now.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyFooter>
+          <ButtonLink
+            iconStart={AddNotesIcon}
+            href="/business-tools/notebook/create"
+          >
+            Create your First Notes
+          </ButtonLink>
+        </EmptyFooter>
+      </Empty>
+    </section>
+  );
+}
+
+const AddNotesIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="13"
+    height="14"
+    fill="none"
+    viewBox="0 0 13 14"
+  >
+    <path
+      fill="#fff"
+      d="M9.705 10.333v1.372q0 .118.089.207a.283.283 0 0 0 .413 0 .28.28 0 0 0 .088-.207v-1.372h1.372q.117 0 .206-.088a.283.283 0 0 0 0-.413.28.28 0 0 0-.206-.088h-1.372V8.372a.28.28 0 0 0-.089-.207.28.28 0 0 0-.206-.088.28.28 0 0 0-.206.088.28.28 0 0 0-.089.207v1.372H8.333a.28.28 0 0 0-.206.088.283.283 0 0 0 0 .413.28.28 0 0 0 .206.088zm-8.167 1.334a1.16 1.16 0 0 1-.85-.354 1.16 1.16 0 0 1-.355-.852V1.54q0-.498.354-.852a1.16 1.16 0 0 1 .851-.354h8.923q.498 0 .852.354t.354.852V4.91q0 .212-.144.357a.48.48 0 0 1-.357.143.48.48 0 0 1-.356-.143.48.48 0 0 1-.143-.357V1.54a.2.2 0 0 0-.065-.141.2.2 0 0 0-.14-.065H1.537a.2.2 0 0 0-.14.065.2.2 0 0 0-.065.14v8.924q0 .076.064.14.065.065.141.065H4.91q.213 0 .356.143a.48.48 0 0 1 .144.357q0 .212-.144.356a.48.48 0 0 1-.356.144zm-.205-1V1.333 5.46v-.05zm1.5-2.077q0 .213.144.356a.48.48 0 0 0 .356.144h1.678q.212 0 .357-.144a.48.48 0 0 0 .143-.356.48.48 0 0 0-.143-.357.49.49 0 0 0-.357-.143H3.333a.48.48 0 0 0-.356.144.48.48 0 0 0-.144.356m0-2.59q0 .213.144.356a.48.48 0 0 0 .356.144H7.16q.213 0 .356-.144A.48.48 0 0 0 7.66 6a.48.48 0 0 0-.144-.356.48.48 0 0 0-.356-.144H3.333a.48.48 0 0 0-.356.144.48.48 0 0 0-.144.356m0-2.59q0 .212.144.357a.48.48 0 0 0 .356.143h5.334q.212 0 .356-.143a.48.48 0 0 0 .144-.357.48.48 0 0 0-.144-.356.48.48 0 0 0-.356-.144H3.333a.48.48 0 0 0-.356.144.48.48 0 0 0-.144.357M10 13.04q-1.249 0-2.124-.876A2.9 2.9 0 0 1 7 10.039q0-1.25.876-2.125A2.9 2.9 0 0 1 10 7.04q1.248 0 2.124.875Q13 8.79 13 10.04q0 1.248-.876 2.124a2.9 2.9 0 0 1-2.124.876"
+    ></path>
+  </svg>
+);
+
 DashboardLayoutWrapper(NotebookPage);

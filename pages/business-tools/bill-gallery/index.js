@@ -14,16 +14,12 @@ import {
 } from "@/components/ui/select";
 import Image from "next/image";
 import { BodySm } from "@/components/ui/typography";
-import { DownloadIcon, EyeIcon } from "@/components/icons";
+import { EyeIcon } from "@/components/icons";
 import {
   Dialog,
-  DialogContentBase,
   DialogContentBordered,
-  DialogContentBorderedScrollableArea,
-  DialogFooterBordered,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { useInfiniteBillGallery } from "@/query-mutations/bill-gallery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReportsPartyCombobox } from "@/components/reports/party-statement/reports-party-combobox";

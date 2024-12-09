@@ -31,7 +31,7 @@ export function NotebookEditor({
 }) {
   const { toast } = useToast();
 
-  const { register, handleSubmit } = useForm({
+  const { register, handleSubmit, watch } = useForm({
     defaultValues: { title: title ?? "", body: body ?? "" },
   });
 
@@ -70,6 +70,8 @@ export function NotebookEditor({
     },
   });
 
+  const form = watch();
+
   function deleteNotebook() {
     deleteNotebookMutation.mutate(idx);
   }
@@ -101,45 +103,53 @@ export function NotebookEditor({
         <div className="flex md:pb-6 pb-4 items-center gap-x-3 justify-between">
           <GoBackButton />
           <div className="flex items-center gap-x-3">
-            <Tooltip>
-              <AlertDialog>
-                <TooltipTrigger asChild>
-                  <AlertDialogTrigger asChild>
-                    <IconButton intent="neutralOutline">
-                      <TrashIconRed />
-                    </IconButton>
-                  </AlertDialogTrigger>
-                </TooltipTrigger>
-                <AlertDialogContentBasic
-                  title="Delete Note?"
-                  className="max-w-md"
-                  description="Are you sure you want to delete this note from notebook?"
-                >
-                  <AlertDialogFooter>
-                    <AlertDialogCancel asChild>
-                      <Button size="2" intent="outline">
-                        No, Keep
-                      </Button>
-                    </AlertDialogCancel>
-                    <ButtonWithLoader
-                      onClick={() => {
-                        deleteNotebook();
-                      }}
-                      disabledAndLoading={deleteNotebookMutation.isPending}
-                      size="2"
-                      intent="danger"
-                    >
-                      Yes, Delete
-                    </ButtonWithLoader>
-                  </AlertDialogFooter>
-                </AlertDialogContentBasic>
-              </AlertDialog>
-              <TooltipContent title="Delete Note" />
-            </Tooltip>
+            {editMode && (
+              <Tooltip>
+                <AlertDialog>
+                  <TooltipTrigger asChild>
+                    <AlertDialogTrigger asChild>
+                      <IconButton intent="neutralOutline">
+                        <TrashIconRed />
+                      </IconButton>
+                    </AlertDialogTrigger>
+                  </TooltipTrigger>
+                  <AlertDialogContentBasic
+                    title="Delete Note?"
+                    className="max-w-md"
+                    description="Are you sure you want to delete this note from notebook?"
+                  >
+                    <AlertDialogFooter>
+                      <AlertDialogCancel asChild>
+                        <Button size="2" intent="outline">
+                          No, Keep
+                        </Button>
+                      </AlertDialogCancel>
+                      <ButtonWithLoader
+                        onClick={() => {
+                          deleteNotebook();
+                        }}
+                        disabledAndLoading={deleteNotebookMutation.isPending}
+                        size="2"
+                        intent="danger"
+                      >
+                        Yes, Delete
+                      </ButtonWithLoader>
+                    </AlertDialogFooter>
+                  </AlertDialogContentBasic>
+                </AlertDialog>
+                <TooltipContent title="Delete Note" />
+              </Tooltip>
+            )}
 
-            <Button type="submit" size="2" iconStart={CheckIcon}>
+            <ButtonWithLoader
+              disabled={!form.title || !form.body}
+              disabledAndLoading={createOrUpdateNotebookMutation.isPending}
+              type="submit"
+              size="2"
+              iconStart={CheckIcon}
+            >
               Save Note
-            </Button>
+            </ButtonWithLoader>
           </div>
         </div>
 
