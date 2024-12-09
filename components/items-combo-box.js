@@ -70,7 +70,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       </FormControl>
       <ComboboxContent
         anchor="bottom start"
-        className="min-w-[550px] px-0 bg-secondary scrollbar-thin z-50"
+        className="w-[650px] px-0 bg-secondary scrollbar-thin z-50"
         onScroll={fetchMoreOnBottomReached}
         ref={selectContainerRef}
         afterLeave={() => setQuery("")}
@@ -83,11 +83,11 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
             >
               <div
                 className={cn(
-                  "grid grid-cols-5 gap-x-3 w-full",
+                  "grid grid-cols-6 gap-x-3 w-full",
                   isSaleOrPurchasePermmission && "grid-cols-4"
                 )}
               >
-                <BodyXs className="col-span-2 font-medium text-default-secondary">
+                <BodyXs className="col-span-3 font-medium text-default-secondary">
                   Item Name
                 </BodyXs>
                 <BodyXs className="font-medium text-default-secondary">
@@ -113,18 +113,18 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
               >
                 <div
                   className={cn(
-                    "grid grid-cols-5 gap-x-3 items-center flex-grow",
+                    "grid grid-cols-6 gap-x-3 items-center flex-grow",
                     isSaleOrPurchasePermmission && "grid-cols-4"
                   )}
                 >
-                  <div className="flex gap-3 items-center col-span-2">
+                  <div className="flex gap-3 items-center col-span-3">
                     <Avatar className="h-6">
                       <AvatarImage src={item?.item_image} alt={item?.name} />
                       <AvatarFallback className="text-14">
                         {getFirstCharUpperCase(item?.name)}
                       </AvatarFallback>
                     </Avatar>
-                    <BodySm className="max-w-32 truncate flex-grow">
+                    <BodySm>
                       {capitalize(item?.name)}
                     </BodySm>
                   </div>

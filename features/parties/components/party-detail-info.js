@@ -21,6 +21,7 @@ import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
 import { getPartyStatus } from "../utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "Payable",
@@ -111,6 +112,9 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                   <IconButton
                     intent="neutralOutline"
                     href={`/reports/party-statement?partyId=${partyId}&partyName=${partyDetail?.name}`}
+                    onClick={() =>
+                      mixpanel.trackViewPartyAction({ viewReport: true })
+                    }
                   >
                     <PdfIcon />
                   </IconButton>

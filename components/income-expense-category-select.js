@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FormControl } from "./ui/form";
 import {
   Combobox,
@@ -12,6 +12,8 @@ import {
   useAllIncomeExpenseCategories,
   useCreateOrUpdateIncomeExpenseCategory,
 } from "@/features/income-expense/queries-mutations";
+import { useDebounce } from "@/hooks/use-debounce";
+import mixpanel from "@/lib/mixpanel";
 
 export const IncomeExpenseCategorySelect = React.forwardRef(function (
   {
@@ -26,6 +28,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
 ) {
   const { toast } = useToast();
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query);
   const { data: categoryData } = useAllIncomeExpenseCategories({
     params: { type },
   });
@@ -61,6 +64,15 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       );
     },
   });
+
+  useEffect(() => {
+    if (debouncedQuery) {
+      mixpanel.trackSearchCategory({
+        expenseCategory: type === "expense" || null,
+        incomeCategory: type === "income" || null,
+      });
+    }
+  }, [debouncedQuery, type]);
 
   return (
     <Combobox

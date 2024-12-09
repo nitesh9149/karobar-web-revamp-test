@@ -35,6 +35,7 @@ import { PROFILE_TYPES } from "@/data/constants";
 import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useBusinessStore } from "@/stores/business";
+import mixpanel from "@/lib/mixpanel";
 
 function AccountSwitch() {
   const business = useBusinessStore((state) => state.business);
@@ -48,7 +49,10 @@ function AccountSwitch() {
       <Select
         value={business}
         open={accountSwitchOpen}
-        onValueChange={(idx) => setBusinessCookieAndReload(idx)}
+        onValueChange={(idx) => {
+          setBusinessCookieAndReload(idx);
+          mixpanel.trackSwitchProfile();
+        }}
         onOpenChange={setAccountSwitchOpen}
       >
         <SelectTrigger
@@ -123,13 +127,14 @@ function AccountSwitch() {
               <SelectSeparator />
               <div className="flex px-2 items-center justify-center">
                 <Button
+                  intent="ghost"
+                  iconStart={PlusIcon}
+                  className="w-full text-14"
                   onClick={() => {
+                    mixpanel.trackCreateProfile();
                     setOpenProfileTypeDialog(true);
                     setAccountSwitchOpen(false);
                   }}
-                  intent="ghost"
-                  className="w-full text-14"
-                  iconStart={PlusIcon}
                 >
                   Create New Profile
                 </Button>

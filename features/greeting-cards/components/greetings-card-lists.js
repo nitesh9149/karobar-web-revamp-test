@@ -1,3 +1,4 @@
+import mixpanel from "@/lib/mixpanel";
 import { GreetingCardsRow } from "@/features/greeting-cards/components/greetings-cards-row";
 import {
   Empty,
@@ -9,12 +10,13 @@ import { SearchInput } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page";
 import { useDebounce } from "@/hooks/use-debounce";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useGreetingCards } from "../queries-mutations";
 
 function GreetingCardLists() {
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
+
   const { data } = useGreetingCards({
     params: {
       country: "np",
@@ -22,10 +24,17 @@ function GreetingCardLists() {
       search: debouncedSearchValue,
     },
   });
+
   const greetingCardsCollection = data?.results;
   const allGreetingCards = greetingCardsCollection?.flatMap(
     (card) => card.cards
   );
+
+  useEffect(() => {
+    if (debouncedSearchValue) {
+      mixpanel.trackSearchGreetingsCard();
+    }
+  }, [debouncedSearchValue]);
 
   return (
     <>
@@ -33,9 +42,9 @@ function GreetingCardLists() {
         <PageHeader title="Browse Greeting Cards" />
         <div className="w-full sm:w-fit">
           <SearchInput
+            size="slim"
             value={searchValue}
             onValueChange={setSearchValue}
-            size="slim"
             placeholder="Search greeting cards"
           />
         </div>
@@ -62,6 +71,7 @@ function GreetingCardLists() {
     </>
   );
 }
+
 function EmptyState() {
   return (
     <div className="h-full grid place-content-center">
@@ -84,4 +94,5 @@ function EmptyState() {
     </div>
   );
 }
+
 export { GreetingCardLists };

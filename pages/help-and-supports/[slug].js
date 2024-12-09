@@ -15,14 +15,12 @@ import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { NextSeo } from "next-seo";
 import { useFaqCategoryDetail } from "@/features/support/queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();
   const slug = router.query.slug;
-
-  const { data, isLoading } = useFaqCategoryDetail(slug, {
-    platform: "web",
-  });
+  const { data, isLoading } = useFaqCategoryDetail(slug, { platform: "web" });
 
   return (
     <>
@@ -45,7 +43,16 @@ export default function HelpAndSupportsDetailPage() {
                     collapsible
                   >
                     {data?.faqs.map(({ question, answer, idx, video_link }) => (
-                      <AccordionItem key={idx} value={idx}>
+                      <AccordionItem
+                        key={idx}
+                        value={idx}
+                        onClick={() => {
+                          mixpanel.trackViewFaq({
+                            faqIdx: idx,
+                            categoryIdx: slug,
+                          });
+                        }}
+                      >
                         <AccordionTrigger>
                           <HeadingMd className="py-4 font-medium">
                             {question}
@@ -57,10 +64,16 @@ export default function HelpAndSupportsDetailPage() {
                           </BodyMd>
                           {video_link && (
                             <WatchVideoDialog
+                              title={question}
                               className="mt-4"
                               videoLabel="Watch Video"
+                              onClick={() => {
+                                mixpanel.trackWatchFaqVideo({
+                                  faqIdx: idx,
+                                  videoLink: video_link,
+                                });
+                              }}
                               linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
-                              title={question}
                             />
                           )}
                         </AccordionContent>

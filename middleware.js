@@ -2,6 +2,7 @@ import * as jose from "jose";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
+import { isAndroid, isIOS } from "./hooks/use-os";
 
 const isPage = (req, url) => req.nextUrl.pathname.startsWith(url);
 
@@ -13,9 +14,9 @@ async function getUserDetail(token) {
 }
 
 export async function middleware(req) {
-  console.log({ pathname: req.nextUrl.pathname });
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_KEY)?.value;
+  const userAgent = req.headers.get("user-agent");
 
   const user = await getUserDetail(token);
   const softBlock = user.soft_block === true;
@@ -32,11 +33,13 @@ export async function middleware(req) {
   // only authenticated user request will be handled by code below:
   const isPaymentProcessPage = isPage(req, "/payment-process");
 
-  if (isPaymentProcessPage) return null;
+  if (isPaymentProcessPage) {
+    return null;
+  }
 
   const hasBusinesses = Boolean(user.businesses.length);
-  const isAccountSetupPage = isPage(req, "/account-setup");
 
+  const isAccountSetupPage = isPage(req, "/account-setup");
   const isStaffInvitationPage = isPage(req, "/invitation");
 
   const invitationCode = isStaffInvitationPage
@@ -60,9 +63,9 @@ export async function middleware(req) {
   const isChooseAccountPage = isPage(req, "/choose-account");
 
   if (!business) {
-    // We need to clear the business Idx cookie in the client so that It wouldn't make request
-    // for role and permission with removed business
-
+    // We need to clear the business Idx cookie in the client
+    // so that It wouldn't make request for role and permission with
+    // removed business
     if (invitationCode) {
       if (isStaffInvitationPage) {
         const response = NextResponse.next();
@@ -88,12 +91,24 @@ export async function middleware(req) {
     }
   }
 
+  // At this point of code business will always be defined
+  const isMobileDevice = isIOS(userAgent) || isAndroid(userAgent);
+
+  if (isMobileDevice) {
+    const isDownloadMobileAppPage = isPage(req, "/download-app");
+    const isMobileInvitationPage = isPage(req, "/mobile-invitation");
+
+    if (isDownloadMobileAppPage || isMobileInvitationPage) {
+      return null;
+    } else {
+      return NextResponse.redirect(new URL("/download-app", req.url));
+    }
+  }
+
   // Handle subscription related redirects
   const subscriptionData = business.subscription_data;
-
   const trialExpired = subscriptionData.trial_expired;
   const subscriptionExpired = subscriptionData.subscription_expired;
-
   const isTrialUser = Boolean(subscriptionData.trial_user);
   const isWebPaidUser = Boolean(subscriptionData.platform === "all");
   const isUpgradePlanPage = isPage(req, "/upgrade-plan");

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { HeadingLg } from "@/components/ui/typography";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
@@ -45,6 +45,7 @@ import {
   useDeletePartyCategory,
   usePartyCategories,
 } from "../queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 export const PartiesCategories = () => {
   const [query, setQuery] = useState("");
@@ -56,6 +57,13 @@ export const PartiesCategories = () => {
   });
 
   const isInitialParams = debouncedQuery === "";
+
+  useEffect(() => {
+    if (debouncedQuery) {
+      mixpanel.trackSearchCategory({ partyCategory: true });
+    }
+  }, [debouncedQuery]);
+
   return (
     <div className="w-full">
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">

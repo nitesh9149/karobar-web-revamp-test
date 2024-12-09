@@ -28,8 +28,11 @@ import { useBusinessStore } from "@/stores/business";
 import { ThermalPrintComingSoonDialog } from "./coming-soon-dialog";
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
+  const { mutate } = useUpdateInvoiceSettings();
+
   const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
     useShallow((state) => ({
       invoiceSettings: state.settings.invoiceSettings,
@@ -42,8 +45,6 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const [pageSizes, setPageSizes] = useState(pageSizesRegular);
 
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
-  const { mutate } = useUpdateInvoiceSettings();
-
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
 
   useEffect(() => {
@@ -205,10 +206,11 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           <Select
             key={invoiceSettings?.printPageSize}
             defaultValue={invoiceSettings?.printPageSize || pageSizes[0].value}
-            onValueChange={debounce((value) => {
+            onValueChange={(value) => {
+              mixpanel.trackInvoiceSettings({ pageSize: value });
               updateInvoiceSettings({ printPageSize: value });
               mutate({ meta: { print_page_size: value } });
-            }, 300)}
+            }}
           >
             <SelectTrigger intent="ghost">
               <SelectValue placeholder="Page Size" />
@@ -225,69 +227,75 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       </InvoiceSettingsSectionWrapper>
       {/* customization section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
-        {customizationOptions.map(({ title, value, mutateValue }) => (
-          <div
-            key={value}
-            className={cn(
-              value === "defaultAccount"
-                ? !invoiceSettings?.showBankAccountOnInvoice
-                  ? "hidden"
+        {customizationOptions.map(
+          ({ title, value, mutateValue, trackingName }) => (
+            <div
+              key={value}
+              className={cn(
+                value === "defaultAccount"
+                  ? !invoiceSettings?.showBankAccountOnInvoice
+                    ? "hidden"
+                    : "w-full px-4 py-5 flex justify-between items-center"
                   : "w-full px-4 py-5 flex justify-between items-center"
-                : "w-full px-4 py-5 flex justify-between items-center"
-            )}
-          >
-            {value === "defaultAccount" ? (
-              <>
-                {title}
-                <Select
-                  defaultValue={
-                    invoiceSettings.defaultAccount ||
-                    paymentMethods?.find(
-                      (method) => method?.account_type === "cash"
-                    )?.idx ||
-                    ""
-                  }
-                  onValueChange={debounce((value) => {
-                    updateInvoiceSettings({ defaultAccount: value });
-                    mutate({ meta: { default_account: value } });
-                  }, 300)}
-                >
-                  <SelectTrigger intent="ghost">
-                    <SelectValue placeholder="None" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {paymentMethods?.length > 0 ? (
-                      paymentMethods.map(({ idx, account_name }) => {
-                        return (
-                          <SelectItemWithItemText key={idx} value={idx}>
-                            {account_name === "Cash" ? "None" : account_name}
-                          </SelectItemWithItemText>
-                        );
-                      })
-                    ) : (
-                      <div className="grid place-content-center text-14 text-default">
-                        No results Found.
-                      </div>
-                    )}
-                  </SelectContent>
-                </Select>
-              </>
-            ) : (
-              <>
-                <BodyMd className="font-normal">{title}</BodyMd>
-                <Switch
-                  aria-label={title}
-                  defaultChecked={invoiceSettings?.[value]}
-                  onCheckedChange={debounce((checked) => {
-                    const mutateData = { [value]: checked };
-                    updateInvoiceSettings({ [value]: checked });
-                    mutate({ meta: { [mutateValue]: checked } });
-                  }, 300)}
-                />
-              </>
-            )}
-          </div>
-        ))}
+              )}
+            >
+              {value === "defaultAccount" ? (
+                <>
+                  {title}
+                  <Select
+                    defaultValue={
+                      invoiceSettings.defaultAccount ||
+                      paymentMethods?.find(
+                        (method) => method?.account_type === "cash"
+                      )?.idx ||
+                      ""
+                    }
+                    onValueChange={debounce((value) => {
+                      updateInvoiceSettings({ defaultAccount: value });
+                      mutate({ meta: { default_account: value } });
+                    }, 300)}
+                  >
+                    <SelectTrigger intent="ghost">
+                      <SelectValue placeholder="None" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {paymentMethods?.length > 0 ? (
+                        paymentMethods.map(({ idx, account_name }) => {
+                          return (
+                            <SelectItemWithItemText key={idx} value={idx}>
+                              {account_name === "Cash" ? "None" : account_name}
+                            </SelectItemWithItemText>
+                          );
+                        })
+                      ) : (
+                        <div className="grid place-content-center text-14 text-default">
+                          No results Found.
+                        </div>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </>
+              ) : (
+                <>
+                  <BodyMd className="font-normal">{title}</BodyMd>
+                  <Switch
+                    aria-label={title}
+                    defaultChecked={invoiceSettings?.[value]}
+                    onCheckedChange={debounce((checked) => {
+                      if (trackingName) {
+                        mixpanel.trackInvoiceSettings({
+                          [trackingName]: checked,
+                        });
+                      }
+                      updateInvoiceSettings({ [value]: checked });
+                      mutate({ meta: { [mutateValue]: checked } });
+                    }, 300)}
+                  />
+                </>
+              )}
+            </div>
+          )
+        )}
       </InvoiceSettingsSectionWrapper>
     </div>
   );
@@ -520,31 +528,31 @@ const customizationOptions = [
     title: "Show Business Logo on Invoice",
     value: "showBusinessLogoOnInvoice",
     mutateValue: "show_business_logo_on_invoice",
+    trackingName: "showBusinessLogo",
   },
   {
     title: "Show Phone Number on Invoice",
     value: "showPhoneNumberOnInvoice",
     mutateValue: "show_phone_number_on_invoice",
+    trackingName: "showPhoneNumber",
   },
   {
     title: "Show Address on Invoice",
     value: "showAddressOnInvoice",
     mutateValue: "show_address_on_invoice",
+    trackingName: "showAddress",
   },
   {
     title: "Show Email on Invoice",
     value: "showEmailOnInvoice",
     mutateValue: "show_email_on_invoice",
-  },
-  {
-    title: "Show Signature on Invoice",
-    value: "showSignatureOnInvoice",
-    mutateValue: "show_signature_on_invoice",
+    trackingName: "showEmail",
   },
   {
     title: "Show Bank Account on Invoice",
     value: "showBankAccountOnInvoice",
     mutateValue: "show_bank_account_on_invoice",
+    trackingName: "showBankAccount",
   },
   {
     title: "Select Default Account",
@@ -555,11 +563,13 @@ const customizationOptions = [
     title: "Show Registration No. on Invoice",
     value: "showPanNumberOnInvoice",
     mutateValue: "show_pan_number_on_invoice",
+    trackingName: "showRegistrationNumber",
   },
   {
     title: "Show Party Balance on Invoice",
     value: "showPartyBalanceOnInvoice",
     mutateValue: "show_party_balance_on_invoice",
+    trackingName: "showPartyBalance",
   },
   // {
   //   title: "Show Item Description on Invoice",
@@ -575,11 +585,13 @@ const customizationOptions = [
     title: "Show Item Unit on Invoice",
     value: "showItemUnitOnInvoice",
     mutateValue: "show_item_unit_on_invoice",
+    trackingName: "showItemUnit",
   },
   {
     title: "Hide Karobar Branding",
     value: "hideKarobarBranding",
     mutateValue: "hide_karobar_branding",
+    trackingName: "hideKarobarBranding",
   },
 ];
 

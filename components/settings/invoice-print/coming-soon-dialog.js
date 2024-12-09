@@ -11,6 +11,7 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { usePostFeatureWaitList } from "@/query-mutations/invoice-settings";
 import { useToast } from "@/hooks/use-toast";
+import mixpanel from "@/lib/mixpanel";
 
 const ThermalPrintComingSoonDialog = ({ children }) => {
   const [isOpen, setOpen] = useState(false);
@@ -23,8 +24,8 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
       setOpen(false);
     },
     onError: ({ response }) => {
-      const message =
-        response?.data?.detail?.user?.[0] ?? "Something went wrong";
+      const message = response?.data?.user?.[0] ?? "Something went wrong";
+      console.log({ response });
       toast({ intent: "destructiveOutline", title: message });
     },
   });
@@ -59,11 +60,13 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
           </DialogClose>
           <ButtonWithLoader
             disabledAndLoading={postFeatureWaitList.isPending}
-            onClick={() =>
+            onClick={() => {
+              mixpanel.trackNotifyMe({ thermalPrinter: true });
+
               postFeatureWaitList.mutate({
                 feature: "thermal_invoice_print",
-              })
-            }
+              });
+            }}
             className="w-full"
           >
             Notify Me

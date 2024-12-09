@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { BodyMd, BodySm } from "@/components/ui/typography";
-import { cn } from "@/utils";
+import { cn, debounce } from "@/utils";
 import Image from "next/image";
 import React, { Fragment, useEffect, useState } from "react";
 import { SelectValue } from "@radix-ui/react-select";
@@ -58,9 +58,10 @@ import {
 import { useLanguage } from "@/hooks/use-language";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import mixpanel from "@/lib/mixpanel";
 
 const GeneralSettingsSection = () => {
-  const [language, setLanguage] = useLanguage();
+  // const [language, setLanguage] = useLanguage();
 
   const { preferences, updateUserPreferences } = useUserStore(
     useShallow((state) => ({
@@ -169,8 +170,9 @@ const GeneralSettingsSection = () => {
                       key={curr.code}
                       value={curr}
                       onSelect={() => {
-                        updateUserPreferences({ currency: curr });
                         setCurrencyPopoverOpen(false);
+                        mixpanel.trackAppSettings({ currency: curr.code });
+                        updateUserPreferences({ currency: curr });
                       }}
                     >
                       <CommandItemIndicator isSelected={curr === currency} />
@@ -200,6 +202,9 @@ const GeneralSettingsSection = () => {
             aria-describedby="currencyPosition"
             value={currencyPosition}
             onChange={(selectedCurrencyPosition) => {
+              mixpanel.trackAppSettings({
+                currencyPosition: selectedCurrencyPosition,
+              });
               updateUserPreferences({
                 currencyPosition: selectedCurrencyPosition,
               });
@@ -227,6 +232,7 @@ const GeneralSettingsSection = () => {
             aria-describedby="calendarType"
             value={calendarType}
             onValueChange={(selectedCalendarType) => {
+              mixpanel.trackAppSettings({ calendar: selectedCalendarType });
               updateUserPreferences({ calendarType: selectedCalendarType });
             }}
           >
@@ -260,6 +266,7 @@ const GeneralSettingsSection = () => {
             aria-describedby="dateFormat"
             value={dateFormat}
             onChange={(value) => {
+              mixpanel.trackAppSettings({ dateFormat: value });
               updateUserPreferences({ dateFormat: value });
             }}
             options={Object.keys(dateFormats).map((key) => ({
@@ -287,6 +294,7 @@ const GeneralSettingsSection = () => {
             value: numberFormats[key],
           }))}
           onChange={(selectedNumberFormat) => {
+            mixpanel.trackAppSettings({ numberFormat: selectedNumberFormat });
             updateUserPreferences({ numberFormat: selectedNumberFormat });
           }}
         />
@@ -343,10 +351,10 @@ function AppLockSection() {
 
                 <DialogTrigger asChild>
                   <IconButton
+                    size="3"
+                    intent="ghost"
                     label="Open Pin Dialog"
                     aria-describedby="pinDialog"
-                    intent="ghost"
-                    size="3"
                   >
                     <CaretRight />
                   </IconButton>
@@ -412,7 +420,10 @@ const ThemeItems = () => {
     <ButtonRadioGroup
       aria-label="Theme Switcher"
       value={theme}
-      onValueChange={setTheme}
+      onValueChange={(theme) => {
+        setTheme(theme);
+        mixpanel.trackAppSettings({ appearance: theme });
+      }}
       loop={false}
       className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
     >

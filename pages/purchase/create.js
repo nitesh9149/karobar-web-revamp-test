@@ -27,12 +27,11 @@ export default function CreatePurchasePage() {
   });
 
   const router = useRouter();
-
   const partyId = router.query.partyId;
 
   const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
     partyId,
-    { enabled: partyId ? true : false }
+    { enabled: Boolean(partyId) }
   );
 
   const createInvoiceSelectedparty = {

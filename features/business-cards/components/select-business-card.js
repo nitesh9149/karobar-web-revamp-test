@@ -1,4 +1,3 @@
-"use client";
 import { ChevronLeft, ChevronRight, DownloadIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { HeadingLg } from "@/components/ui/typography";
@@ -15,16 +14,20 @@ import {
 } from "./business-card-simple";
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
+import mixpanel from "@/lib/mixpanel";
 
 const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
-  const [isColor, setIsColor] = useState("#3AB98D");
-  const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
-  const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const scrollRef = useRef(null);
   const standardCardRef = useRef(null);
   const simpleCardRef = useRef(null);
-  let [index, setIndex] = useState(0);
+
+  const [index, setIndex] = useState(0);
+  const [isColor, setIsColor] = useState(selectColorButtons[0].color);
+
+  const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
+  const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const { scrollXProgress } = useScroll({ container: scrollRef });
+
   useEffect(() => {
     return scrollXProgress.on("change", (latest) => {
       if (latest) {
@@ -44,6 +47,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
       }
     });
   }, [scrollXProgress]);
+
   let cards = [
     {
       id: 1,
@@ -77,6 +81,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
       ),
     },
   ];
+
   const htmlToImageConvert = (index) => {
     let dynamicRef = null;
     switch (index) {
@@ -97,11 +102,13 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
       })
       .catch((err) => {});
   };
+
   function restoreToDefault() {
     setIsColor(selectColorButtons[0].color);
     setIndex(0);
     restoreToDefaultForm();
   }
+
   return (
     <Fragment>
       <div className="w-full border border-soft bg-secondary rounded-6 p-3 sm:p-7">
@@ -109,18 +116,26 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
           <HeadingLg>Select Card Style</HeadingLg>
           <div className="flex">
             <IconButton
-              onClick={() => setIndex(index - 1)}
-              disabled={index === 0}
               intent="neutralSoft"
+              disabled={index === 0}
+              onClick={() => {
+                const prevFrameIndex = index - 1;
+                setIndex(prevFrameIndex);
+                mixpanel.trackEditBusinessCardAction({ frame: prevFrameIndex });
+              }}
               label="Business card icon for left slide"
               className="rounded-tr-none rounded-br-none border-r-[1px] border-soft"
             >
               <ChevronLeft />
             </IconButton>
             <IconButton
-              onClick={() => setIndex(index + 1)}
-              disabled={!(index + 1 < cards.length)}
               intent="neutralSoft"
+              onClick={() => {
+                const nextFrameIndex = index + 1;
+                setIndex(nextFrameIndex);
+                mixpanel.trackEditBusinessCardAction({ frame: nextFrameIndex });
+              }}
+              disabled={!(index + 1 < cards.length)}
               label="Business card icon for right slide"
               className="rounded-tl-none rounded-bl-none"
             >
@@ -176,19 +191,18 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
           className="flex gap-2 sm:gap-3 overflow-x-auto p-1"
           style={{ scrollbarWidth: "none" }}
         >
-          {selectColorButtons.map(({ color }) => (
+          {selectColorButtons.map(({ color }, index) => (
             <IconButton
               key={color}
-              onClick={(e) => {
+              intent="primary"
+              onClick={() => {
+                mixpanel.trackEditBusinessCardAction({ cardStyle: index });
                 setIsColor(color);
               }}
-              aria-checked={isColor === color}
               style={{ backgroundColor: color }}
-              className={cn(
+              className={
                 "w-[52px] h-[39px] sm:w-[64px] sm:h-[48px] rounded-5 leading-4 flex-shrink-0"
-              )}
-              intent="primary"
-              label="checkicon"
+              }
             >
               <span
                 aria-hidden
@@ -212,11 +226,12 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
           Restore to Default
         </Button>
         <Button
+          iconStart={DownloadIcon}
+          className="rounded-5 w-full sm:w-fit"
           onClick={() => {
             htmlToImageConvert(index);
+            mixpanel.trackViewBusinessCardAction({ download: true });
           }}
-          className="rounded-5 w-full sm:w-fit"
-          iconStart={DownloadIcon}
         >
           Download Business Card
         </Button>
@@ -229,6 +244,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
     </Fragment>
   );
 };
+
 const selectColorButtons = [
   {
     color: "#3AB98D",
@@ -250,6 +266,7 @@ const selectColorButtons = [
   { color: "#e4d00a" },
   { color: "#756ab6" },
 ];
+
 const colorShades = {
   "#3AB98D": "#129165",
   "#E54666": "#ca244d",
@@ -261,4 +278,5 @@ const colorShades = {
   "#e4d00a": "#b6a608",
   "#756ab6": "#5d5491",
 };
+
 export { SelectBusinessCard };

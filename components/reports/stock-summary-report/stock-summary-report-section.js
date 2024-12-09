@@ -40,6 +40,7 @@ import {
 import { getReportsStockSummary } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import mixpanel from "@/lib/mixpanel";
 
 const STOCK_SUMMARY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },

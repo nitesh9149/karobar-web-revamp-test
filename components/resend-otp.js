@@ -6,6 +6,7 @@ import { ButtonWithLoader } from "./ui/button";
 import { Fragment } from "react";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { sendOtpRequest } from "@/features/authentication/services";
+import mixpanel from "@/lib/mixpanel";
 
 function ResendOtp({ country, phoneNumber }) {
   const { toast } = useToast();
@@ -28,8 +29,9 @@ function ResendOtp({ country, phoneNumber }) {
   });
 
   function handleResend() {
+    mixpanel.trackResendOtp();
     resendOtpFn({
-      // The country passed as a props will get higher precedence against
+      // The country passed as a props will get higher priority against
       // the country configured in user
       country: (country ?? userCountry).code,
       phone_number: phoneNumber,

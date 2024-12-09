@@ -13,6 +13,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { inventoryKeys } from "./inventory";
+import mixpanel from "@/lib/mixpanel";
 
 const inventoryCategoryKeys = {
   all: ["business", "inventory-category"],
@@ -55,6 +56,10 @@ function useCreateOrUpdateInventoryCategory({
   return useMutation({
     mutationFn: isEditMode ? updateInventoryCategory : createInventoryCategory,
     onSuccess: (data) => {
+      if (!isEditMode) {
+        mixpanel.trackCreateCategory({ type: "item", name: data.name });
+      }
+
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.categoryLists(),
       });

@@ -1,24 +1,30 @@
 import React, { useState } from "react";
 import { ButtonWithLoader } from "../ui/button";
 import { DownloadIcon } from "../icons";
+import mixpanel from "@/lib/mixpanel";
 
 function DownloadSampleButton({ sample, ...props }) {
   const [downloading, setDownloading] = useState(false);
-  if (!sample) throw new Error("sample must be passed");
 
   async function handleDownloadSample() {
     setDownloading(true);
+    const isPartySample = sample === "party";
+
     const link = document.createElement("a");
-    link.href =
-      sample === "party"
-        ? "/img/Import Parties Sample.xlsx"
-        : sample === "item"
-        ? "/img/Import Items Sample.xlsx"
-        : null;
-    link.download =
-      sample === "party"
-        ? "Import Parties Sample.xlsx"
-        : "Import Items Sample.xlsx";
+
+    link.href = isPartySample
+      ? "/img/Import Parties Sample.xlsx"
+      : "/img/Import Items Sample.xlsx";
+
+    link.download = isPartySample
+      ? "Import Parties Sample.xlsx"
+      : "Import Items Sample.xlsx";
+
+    mixpanel.trackImportAction({
+      isParty: isPartySample,
+      downloadSample: true,
+    });
+
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -27,11 +33,11 @@ function DownloadSampleButton({ sample, ...props }) {
 
   return (
     <ButtonWithLoader
-      onClick={handleDownloadSample}
       size="2"
-      disabledAndLoading={downloading}
-      iconStart={DownloadIcon}
       intent="outline"
+      iconStart={DownloadIcon}
+      onClick={handleDownloadSample}
+      disabledAndLoading={downloading}
       {...props}
     />
   );

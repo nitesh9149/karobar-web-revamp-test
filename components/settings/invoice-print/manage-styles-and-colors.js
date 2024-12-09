@@ -14,6 +14,7 @@ import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { InvoiceStyleCompact, InvoiceStyleStandard } from "./invoice-style";
+import mixpanel from "@/lib/mixpanel";
 
 export const ManageStylesAndColorsSection = () => {
   const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
@@ -26,10 +27,12 @@ export const ManageStylesAndColorsSection = () => {
   const [selectedStyle, setSelectedStyle] = useState(
     invoiceSettings?.defaultInvoiceStyle?.style || styleOptions[0]?.value
   );
+
   const scrollRef = useRef();
   const [currentColor, setCurrentColor] = useState(
     invoiceSettings?.defaultInvoiceStyle?.color || colorOptions[0].color
   );
+
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
   const { scrollXProgress } = useScroll({ container: scrollRef });
@@ -73,6 +76,7 @@ export const ManageStylesAndColorsSection = () => {
           <ButtonRadioGroup
             value={selectedStyle}
             onValueChange={debounce((value) => {
+              mixpanel.trackInvoiceSettings({ invoiceType: value });
               setSelectedStyle(value);
               updateInvoiceSettings({
                 defaultInvoiceStyle: {
@@ -159,6 +163,7 @@ export const ManageStylesAndColorsSection = () => {
                 <IconButton
                   key={color}
                   onClick={debounce(() => {
+                    mixpanel.trackInvoiceSettings({ color });
                     setCurrentColor(color);
                     updateInvoiceSettings({
                       defaultInvoiceStyle: {

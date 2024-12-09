@@ -8,6 +8,7 @@ import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
 import { useEncryptData } from "@/features/user/queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();
@@ -62,6 +63,12 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
         if (type === "login_verified") {
           const { data } = await axios.get("/user/", {
             headers: { Authorization: `Token ${token}` },
+          });
+
+          mixpanel.identify(data.idx, {
+            name: data.full_name,
+            email: data.email,
+            phoneNumber: data.phone_number,
           });
 
           encryptDataFn(

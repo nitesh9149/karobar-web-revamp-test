@@ -40,9 +40,7 @@ const InvoiceStyleStandard = ({ currentColor }) => {
                 Kathmandu, Nepal
               </BodyMd>
             </div>
-            <BodyMd className="text-[#65636d] text-14">
-              Reg No. 12342343
-            </BodyMd>
+            <BodyMd className="text-[#65636d] text-14">Reg No. 12342343</BodyMd>
           </div>
         </div>
         <figure className="relative w-[120px] aspect-[141/44]">
@@ -231,11 +229,15 @@ const InvoiceStyleStandard = ({ currentColor }) => {
             <BodySm className="text-[#211f26] font-medium">Rs. 513</BodySm>
           </div>
           <div className="flex">
-            <BodySm className="w-[150px] text-[#65636d]">Received Amount</BodySm>
+            <BodySm className="w-[150px] text-[#65636d]">
+              Received Amount
+            </BodySm>
             <BodySm className="text-[#211f26] font-medium">Rs. 100</BodySm>
           </div>
           <div className="flex border-y border-[#C3C3C3] border-dotted py-1">
-            <HeadingMd className="w-[150px] text-[#211f26]">Amount Due</HeadingMd>
+            <HeadingMd className="w-[150px] text-[#211f26]">
+              Amount Due
+            </HeadingMd>
             <HeadingMd className="text-[#211f26]">Rs. 413</HeadingMd>
           </div>
         </div>
@@ -273,7 +275,9 @@ const InvoiceStyleCompact = () => {
           />
         </figure>
       </div>
-      <HeadingMd className="text-center text-[#211f26]">SALES INVOICE</HeadingMd>
+      <HeadingMd className="text-center text-[#211f26]">
+        SALES INVOICE
+      </HeadingMd>
       <div className="flex justify-between flex-wrap">
         <div className="flex w-[33%] gap-2">
           <BodySm className="text-[#65636D] mb-2">Invoice No.</BodySm>
@@ -334,7 +338,10 @@ const InvoiceStyleCompact = () => {
         <TableBody>
           {sampleInvoiceData.map((item, index) => {
             return (
-              <TableRow key={index} className="border-[#1C0037] border-opacity-10">
+              <TableRow
+                key={index}
+                className="border-[#1C0037] border-opacity-10"
+              >
                 <TableCell className="border-r text-center py-[6px] border-[#1C0037] border-opacity-10 text-[13px] bg-white text-[#211f26]">
                   {index + 1}
                 </TableCell>
@@ -383,13 +390,17 @@ const InvoiceStyleCompact = () => {
             </BodySm>
             <div className="flex flex-col gap-1">
               <div className="flex">
-                <BodySm className="w-[130px] text-[13px] text-[#65636d]">Bank Name:</BodySm>
+                <BodySm className="w-[130px] text-[13px] text-[#65636d]">
+                  Bank Name:
+                </BodySm>
                 <BodySm className="text-[#211f26] font-medium text-[13px]">
                   Nic Asia
                 </BodySm>
               </div>
               <div className="flex">
-                <BodySm className="w-[130px] text-[13px] text-[#65636d]">Account Name:</BodySm>
+                <BodySm className="w-[130px] text-[13px] text-[#65636d]">
+                  Account Name:
+                </BodySm>
                 <BodySm className="text-[#211f26] font-medium text-[13px]">
                   Ram Karki
                 </BodySm>
@@ -407,25 +418,33 @@ const InvoiceStyleCompact = () => {
         </div>
         <div className="flex flex-col gap-3">
           <div className="flex">
-            <BodySm className="w-[150px] text-[13px] text-[#65636d]">Sub Total</BodySm>
+            <BodySm className="w-[150px] text-[13px] text-[#65636d]">
+              Sub Total
+            </BodySm>
             <BodySm className="text-[#211f26] font-medium text-[13px]">
               Rs. 570
             </BodySm>
           </div>
           <div className="flex">
-            <BodySm className="w-[150px] text-[13px] text-[#65636d]">Discount(10%)</BodySm>
+            <BodySm className="w-[150px] text-[13px] text-[#65636d]">
+              Discount(10%)
+            </BodySm>
             <BodySm className="text-[#211f26] font-medium text-[13px]">
               Rs. 57
             </BodySm>
           </div>
           <div className="flex">
-            <BodySm className="w-[150px] text-[13px] text-[#65636d]">Total Amount</BodySm>
+            <BodySm className="w-[150px] text-[13px] text-[#65636d]">
+              Total Amount
+            </BodySm>
             <BodySm className="text-[#211f26] font-medium text-[13px]">
               Rs. 513
             </BodySm>
           </div>
           <div className="flex">
-            <BodySm className="w-[150px] text-[13px] text-[#65636d]">Received Amount</BodySm>
+            <BodySm className="w-[150px] text-[13px] text-[#65636d]">
+              Received Amount
+            </BodySm>
             <BodySm className="text-[#211f26] font-medium text-[13px]">
               Rs. 100
             </BodySm>

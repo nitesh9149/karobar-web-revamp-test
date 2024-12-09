@@ -1,7 +1,7 @@
 "use client";
 import { CategoryIcon, UnfoldIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { SearchInput } from "@/components/ui/input";
+import { SearchInputWithTransactionTracking } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -17,7 +17,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 
 const sortByOptions = [
@@ -63,7 +63,7 @@ function Filter({
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
         <div className="w-full md:max-w-[326px]">
-          <SearchInput
+          <SearchInputWithTransactionTracking
             value={searchTerm}
             size="slim"
             onValueChange={setSearchTerm}
@@ -99,7 +99,11 @@ function Filter({
                 All Category
               </SelectItemWithItemText>
               {categories?.map(({ name, idx }) => (
-                <SelectItemWithItemText className="break-all" key={idx} value={idx}>
+                <SelectItemWithItemText
+                  className="break-all"
+                  key={idx}
+                  value={idx}
+                >
                   {name}
                 </SelectItemWithItemText>
               ))}
@@ -122,13 +126,20 @@ function Filter({
                 All Payment Modes
               </SelectItemWithItemText>
               {paymentMethods?.map(({ idx, account_name }) => (
-                <SelectItemWithItemText className="break-all" key={idx} value={idx}>
+                <SelectItemWithItemText
+                  className="break-all"
+                  key={idx}
+                  value={idx}
+                >
                   {account_name}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
           </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilterWithTransactionTracking
+            selected={selectedDate}
+            onSelect={setSelectedDate}
+          />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

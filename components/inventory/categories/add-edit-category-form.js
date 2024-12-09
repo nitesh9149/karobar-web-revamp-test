@@ -49,6 +49,7 @@ const AddEditCategoryForm = ({
         title: `Category ${isEditMode ? "Updated" : "Added"} Successfully`,
       });
     },
+
     onError: (error) => {
       form.setError("name", {
         message:

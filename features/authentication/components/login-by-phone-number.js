@@ -29,6 +29,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { sendOtpRequest } from "../services";
+import mixpanel from "@/lib/mixpanel";
 
 function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
   const { toast } = useToast();
@@ -48,6 +49,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
 
   async function onSubmit(values) {
     const { phoneNumber } = values;
+    mixpanel.trackLogin("phone");
 
     try {
       const data = await sendOtpRequest({

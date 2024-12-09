@@ -1,4 +1,3 @@
-import { useRouter } from "next/router";
 import { appleLogin, googleLogin, handleLogout, otpLogin } from "./services";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -14,6 +13,7 @@ import {
 } from "@/data/constants";
 import Cookies from "js-cookie";
 import { useUserStore } from "@/stores/user";
+import mixpanel from "@/lib/mixpanel";
 
 function useLogout() {
   const queryClient = useQueryClient();
@@ -24,7 +24,9 @@ function useLogout() {
     onSuccess: () => {
       reset();
 
+      mixpanel.reset();
       queryClient.clear();
+
       Cookies.remove(BUSINESS_IDX);
       Cookies.remove(TOKEN_KEY);
       Cookies.remove(APPLOCK_STATUS);
@@ -37,6 +39,7 @@ function useLogout() {
       localStorage.removeItem(STAFF_ROLES);
       localStorage.removeItem(APPLOCK_STATUS);
       localStorage.removeItem("isMultiusersVideo");
+
       window.location.reload();
     },
 

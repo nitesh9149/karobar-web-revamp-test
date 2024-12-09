@@ -35,6 +35,7 @@ function DashboardPage() {
   const isPermissionViewHomepageStats = useStaffPermissionCheck(
     "view_homepage_stats"
   );
+
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
     "view_transaction_reports"
   );

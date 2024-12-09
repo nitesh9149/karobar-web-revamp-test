@@ -18,8 +18,21 @@ import { Dialog } from "./ui/dialog";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useBusinessStore } from "@/stores/business";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useHotkeys as useBaseHotKeys } from "react-hotkeys-hook";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
+
+// wrapper around hot keys which emit's shortcut_action event with keys being used
+function useHotKeysWithTracking(keys, callback, options) {
+  return useBaseHotKeys(
+    keys,
+    (...args) => {
+      callback(...args);
+      mixpanel.trackShortCutAction(keys);
+    },
+    options
+  );
+}
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
@@ -51,36 +64,36 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
 
   const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
 
-  useHotkeys("alt+s", () => push("/sales-invoices/create"), {
+  useHotKeysWithTracking("alt+s", () => push("/sales-invoices/create"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("alt+p", () => push("/purchase/create"), {
+  useHotKeysWithTracking("alt+p", () => push("/purchase/create"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("alt+c", () => push("/sales-return/create"), {
+  useHotKeysWithTracking("alt+c", () => push("/sales-return/create"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("alt+d", () => push("/purchase-return/create"), {
+  useHotKeysWithTracking("alt+d", () => push("/purchase-return/create"), {
     preventDefault: true,
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("alt+q", () => push("/quotations/create"), {
+  useHotKeysWithTracking("alt+q", () => push("/quotations/create"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("alt+m", () => push("/inventory/add"), {
+  useHotKeysWithTracking("alt+m", () => push("/inventory/add"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys("shift+i", () => push("/inventory"), {
+  useHotKeysWithTracking("shift+i", () => push("/inventory"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotkeys(
+  useHotKeysWithTracking(
     "alt+i",
     () => {
       closeAllDialog();
@@ -91,7 +104,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     }
   );
 
-  useHotkeys(
+  useHotKeysWithTracking(
     "alt+o",
     () => {
       closeAllDialog();
@@ -102,7 +115,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     }
   );
 
-  useHotkeys(
+  useHotKeysWithTracking(
     "alt+e",
     () => {
       closeAllDialog();
@@ -111,7 +124,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     { preventDefault: true, enabled: isPermissionCreateIncomeExpense }
   );
 
-  useHotkeys(
+  useHotKeysWithTracking(
     "alt+n",
     () => {
       closeAllDialog();
@@ -122,17 +135,18 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     }
   );
 
-  useHotkeys("shift+m", () => {
+  useHotKeysWithTracking("shift+m", (...args) => {
+    console.log({ args });
     handleToggleSidebar();
   });
 
-  useHotkeys("shift+d", () => push("/"));
-  useHotkeys("shift+p", () => push("/parties"));
-  useHotkeys("shift+e", () => push("/expense"));
-  useHotkeys("shift+s", () => push("/settings/general-settings/"));
-  useHotkeys("shift+r", () => push("/reports"));
-  useHotkeys("shift+h", () => push("/help-and-supports"));
-  useHotkeys("shift+k", () => setOpen((prev) => !prev));
+  useHotKeysWithTracking("shift+d", () => push("/"));
+  useHotKeysWithTracking("shift+p", () => push("/parties"));
+  useHotKeysWithTracking("shift+e", () => push("/expense"));
+  useHotKeysWithTracking("shift+s", () => push("/settings/general-settings/"));
+  useHotKeysWithTracking("shift+r", () => push("/reports"));
+  useHotKeysWithTracking("shift+h", () => push("/help-and-supports"));
+  useHotKeysWithTracking("shift+k", () => setOpen((prev) => !prev));
 
   return (
     <Fragment>

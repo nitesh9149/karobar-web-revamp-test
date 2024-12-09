@@ -1,5 +1,9 @@
 import Image from "next/image";
-import { Dialog, DialogContentBasic, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContentBasic,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { FeedbackForm } from "./feedback-form";
 import { useState } from "react";

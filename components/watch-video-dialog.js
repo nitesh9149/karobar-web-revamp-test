@@ -18,17 +18,19 @@ function WatchVideoDialog({
   className,
   size,
   intent = "link",
+  onClick,
 }) {
   let link = "https://www.youtube.com/embed/" + linkEmbed;
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button
+          size={size}
+          intent={intent}
           iconStart={PlayIcon}
           iconStartClassName={iconStartClassName}
           className={cn("px-0 pb-0", className)}
-          intent={intent}
-          size={size}
+          onClick={onClick}
         >
           {videoLabel}
         </Button>

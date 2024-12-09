@@ -115,19 +115,19 @@ function HeaderAndSidebar({ children, className }) {
   );
 }
 
-function DashboardLayoutWrapper(component, permission) {
+function DashboardLayoutWrapper(component) {
   component.getLayout = (page) => {
     return (
-      <ProtectedLayout permission={permission}>
+      <ProtectedLayout>
         <DashboardLayout>{page}</DashboardLayout>
       </ProtectedLayout>
     );
   };
 }
 
-function InvoiceLayoutWrapper(component, permission) {
+function InvoiceLayoutWrapper(component) {
   component.getLayout = (page) => (
-    <ProtectedLayout permission={permission}>
+    <ProtectedLayout>
       <DashboardLayout className="bg-secondary">{page}</DashboardLayout>
     </ProtectedLayout>
   );

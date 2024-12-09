@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field";
 import { useDeleteParty } from "../queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
   const {
@@ -36,10 +37,13 @@ function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
   const isPermissionEditParty = useStaffPermissionCheck(
     partyType === "customer" ? "edit_customer" : "edit_supplier"
   );
+
   const isPermissionDeleteParty = useStaffPermissionCheck(
     partyType === "customer" ? "delete_customer" : "delete_supplier"
   );
+
   if (!isPermissionEditParty && !isPermissionDeleteParty) return null;
+
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -56,7 +60,12 @@ function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
               editMode
               onOpenChange={handleDialogItemOpenChange}
             >
-              <DropdownMenuItem onSelect={onDropdownSelect}>
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  onDropdownSelect(e);
+                  mixpanel.trackViewPartyAction({ edit: true });
+                }}
+              >
                 <DropdownMenuIcon>
                   <EditIcon />
                 </DropdownMenuIcon>
@@ -74,7 +83,13 @@ function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
               }}
             >
               <AlertDialogTrigger asChild>
-                <DropdownMenuItem onSelect={onDropdownSelect} intent="error">
+                <DropdownMenuItem
+                  intent="error"
+                  onSelect={(e) => {
+                    onDropdownSelect(e);
+                    mixpanel.trackViewPartyAction({ deleteAction: true });
+                  }}
+                >
                   <DropdownMenuIcon>
                     <TrashIcon />
                   </DropdownMenuIcon>

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import { PartiesCard, PartiesCardSkeleton } from "./parties-card";
@@ -41,6 +41,7 @@ import {
 import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
@@ -48,11 +49,9 @@ const ALL_PAYMENT = "allPayment";
 
 function BrowseParties() {
   const router = useRouter();
-
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );
-
   const [query, setQuery] = useState("");
   const [partyType, setPartyType] = useState(ALL_PARTY_TYPE);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
@@ -123,6 +122,28 @@ function BrowseParties() {
     isFetchingNextPage,
   });
 
+  function handleSortByChange(sortBy) {
+    setSortBy(sortBy);
+    mixpanel.trackSortParty(sortBy);
+  }
+
+  function handlePartyTypeChange(type) {
+    setPartyType(type);
+    mixpanel.trackFilterPartyByPartyType(type);
+  }
+
+  function handlePaymentTypeChange(type) {
+    setPaymentType(type);
+    mixpanel.trackFilterPartyByPaymentType(paymentType);
+  }
+
+  useEffect(() => {
+    // when debouncedQuery catches up the query then only we want to emit an search_party event
+    if (debouncedQuery) {
+      mixpanel.trackSearchParty();
+    }
+  }, [debouncedQuery]);
+
   return (
     <>
       <div className="px-6 pt-7">
@@ -130,6 +151,7 @@ function BrowseParties() {
           <HeadingLg>Parties ({partiesCount})</HeadingLg>
           <AddPartyBtnGroup />
         </div>
+
         <div className="flex flex-col ">
           <div className="flex items-center gap-2 mt-6">
             <SearchInput
@@ -149,7 +171,7 @@ function BrowseParties() {
                 <DropdownMenuLabel>Sort By</DropdownMenuLabel>
                 <DropdownMenuRadioGroup
                   value={sortBy}
-                  onValueChange={setSortBy}
+                  onValueChange={handleSortByChange}
                 >
                   {sortByOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={value} value={value}>
@@ -165,11 +187,11 @@ function BrowseParties() {
             {!isPersonalFinance && (
               <PartyTypeFilter
                 value={partyType}
-                onValueChange={handlePartyType}
+                onValueChange={handlePartyTypeChange}
               />
             )}
 
-            <Select value={paymentType} onValueChange={setPaymentType}>
+            <Select value={paymentType} onValueChange={handlePaymentTypeChange}>
               <SelectTrigger className="text-default-secondary">
                 <SelectValue placeholder="Payment" />
               </SelectTrigger>

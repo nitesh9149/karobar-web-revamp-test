@@ -1,7 +1,10 @@
 "use client";
 import { UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { SearchInput } from "@/components/ui/input";
+import {
+  SearchInput,
+  SearchInputWithTransactionTracking,
+} from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -16,7 +19,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  DateRangeFilterWithTransactionTracking,
+} from "@/components/date-range-filter";
+import mixpanel from "@/lib/mixpanel";
 const statusOptions = [
   {
     label: "All Status",
@@ -70,9 +77,9 @@ function Filter({
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
         <div className="w-full md:max-w-[326px]">
-          <SearchInput
-            value={searchTerm}
+          <SearchInputWithTransactionTracking
             size="slim"
+            value={searchTerm}
             onValueChange={setSearchTerm}
             placeholder="Search invoices..."
           />
@@ -92,7 +99,11 @@ function Filter({
               ))}
             </SelectContent>
           </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+
+          <DateRangeFilterWithTransactionTracking
+            selected={selectedDate}
+            onSelect={setSelectedDate}
+          />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

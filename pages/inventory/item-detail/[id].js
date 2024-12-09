@@ -13,6 +13,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import mixpanel from "@/lib/mixpanel";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -38,12 +39,7 @@ function ItemDetailPage() {
                 />
               </ImagePreview>
               <div className="space-y-1.5">
-                <HeadingLg className="capitalize">
-                  {itemDetail?.name}
-                  {/* {itemDetail?.as_of_date
-                    ? ` (${dateFormatter(itemDetail?.as_of_date)})`
-                    : null} */}
-                </HeadingLg>
+                <HeadingLg className="capitalize">{itemDetail?.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
                   {itemDetail?.category_title}
                 </BodyMd>
@@ -82,7 +78,13 @@ function ItemDetailPage() {
         </>
       )}
       <div className="mt-8">
-        <Tabs key={itemId} defaultValue="activity">
+        <Tabs
+          key={itemId}
+          defaultValue="activity"
+          onValueChange={() => {
+            mixpanel.trackViewItemDetailsTab();
+          }}
+        >
           <TabsList>
             {/* {itemDetail?.tracking_type === "serial" && (
               <TabsTrigger value="serial">Serial Number</TabsTrigger>

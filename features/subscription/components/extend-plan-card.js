@@ -50,8 +50,7 @@ import {
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useUserStore } from "@/stores/user";
 import Lottie from "lottie-react";
-import { useRouter } from "next/router";
-import { useShallow } from "zustand/react/shallow";
+import mixpanel from "@/lib/mixpanel";
 
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
@@ -108,6 +107,7 @@ function ExtendPlanCard() {
     </>
   );
 }
+
 function OrangeCrownIcon() {
   return (
     <svg
@@ -132,18 +132,21 @@ function OrangeCrownIcon() {
     </svg>
   );
 }
+
 function SubscriptionDialog({
+  type,
+  proPlan,
   children,
   openSubscriptionDialog,
   setOpenSubscriptionDialog,
   fromIncreaseLimit = false,
-  type,
-  proPlan,
 }) {
   const [showCustomizeDialog, setShowCustomizeDialog] = useState(false);
   const [congratulationsDialogOpen, setCongratulationsDialogOpen] =
     useState(false);
+
   let dialogTitle = "";
+
   switch (type) {
     case "extend":
       dialogTitle = "Extend Karobar Subscription";
@@ -168,22 +171,18 @@ function SubscriptionDialog({
         hidden={showCustomizeDialog || congratulationsDialogOpen}
         leadingNode={
           fromIncreaseLimit && (
-            <DialogBack
-              onClick={() => {
-                setOpenSubscriptionDialog(false);
-              }}
-            />
+            <DialogBack onClick={() => setOpenSubscriptionDialog(false)} />
           )
         }
       >
         <SubscriptionDialogContent
+          type={type}
+          proPlan={proPlan}
+          fromIncreaseLimit={fromIncreaseLimit}
           showCustomizeDialog={showCustomizeDialog}
           setShowCustomizeDialog={setShowCustomizeDialog}
           congratulationsDialogOpen={congratulationsDialogOpen}
           setCongratulationsDialogOpen={setCongratulationsDialogOpen}
-          fromIncreaseLimit={fromIncreaseLimit}
-          proPlan={proPlan}
-          type={type}
         />
       </DialogContentBordered>
     </Dialog>
@@ -191,30 +190,31 @@ function SubscriptionDialog({
 }
 
 function SubscriptionDialogContent({
+  type,
+  proPlan,
   showCustomizeDialog,
   setShowCustomizeDialog,
   congratulationsDialogOpen,
   setCongratulationsDialogOpen,
   fromIncreaseLimit = false,
-  proPlan,
-  type,
 }) {
   const [showCouponCode, setShowCouponCode] = useState(false);
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [couponIdx, setCouponIdx] = useState("");
   const [price, setPrice] = useState(proPlan?.price);
   const [updatedExpiryDate, setUpdatedExpiryDate] = useState("");
-
-  const router = useRouter();
-
-  const { user, updateUserInfo } = useUserStore(
-    useShallow((state) => ({
-      user: state.user,
-      updateUserInfo: state.updateUserInfo,
-    }))
-  );
-
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      code: "",
+      paymentMode: "esewa",
+      duration: "1-y",
+    },
+  });
+
+  const couponCode = form.watch("code");
 
   const verifyCouponMutaion = useVerifyCoupon({
     onSuccess: (data) => {
@@ -235,43 +235,23 @@ function SubscriptionDialogContent({
     },
   });
 
-  const form = useForm({
-    resolver: zodResolver(schema),
-    defaultValues: {
-      code: "",
-      paymentMode: "esewa",
-      duration: "1-y",
-    },
-  });
-
-  const { setValue } = form;
-
-  const couponCode = form.watch("code");
-  const duration = form.watch("duration");
-
-  const { label: durationLabel } = durationTypes.find(
-    (type) => type.value === duration
-  );
-
   function handleCouponCode() {
     const payload = { package: proPlan.idx, code: couponCode };
     verifyCouponMutaion.mutate(payload);
   }
 
-  const usePaymentMutation = useCreatePayment({
+  const createPaymentMutation = useCreatePayment({
     onSuccess: (data) => {
       if (data.payment_method === "khalti") {
         window.open(data.khalti_data?.payment_url, "_self");
-      }
-      if (data.payment_method === "esewa") {
+      } else if (data.payment_method === "esewa") {
         const totalAmount = price;
         const transactionUUID = generateTransactionUUID();
         const productCode = "EPAYTEST";
         const path = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
         const params = {
           amount: totalAmount,
-          failure_url:
-            "https://karobar-updated-revamp.vercel.app/payment-process/",
+          failure_url: `https://karobar-updated-revamp.vercel.app/payment-process/esewa?pidx=${data.idx}`,
           product_delivery_charge: "0",
           product_service_charge: "0",
           product_code: "EPAYTEST",
@@ -281,12 +261,18 @@ function SubscriptionDialogContent({
             productCode
           ),
           signed_field_names: "total_amount,transaction_uuid,product_code",
-          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/${data.idx}/`,
+          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/esewa/?pidx=${
+            data.idx
+          }&payment-method=esewa&plan=${data.package_title}&coupon=${
+            data.coupon ?? ""
+          }`,
           tax_amount: "0",
           total_amount: totalAmount,
           transaction_uuid: transactionUUID,
         };
+
         const form = document.createElement("form");
+
         form.setAttribute("method", "POST");
         form.setAttribute("action", path);
 
@@ -297,37 +283,40 @@ function SubscriptionDialogContent({
           hiddenField.setAttribute("value", params[key]);
           form.appendChild(hiddenField);
         }
+
         document.body.appendChild(form);
         form.submit();
       }
     },
-    onError: (error) => {},
   });
 
   function onSubmit() {
-    const { code, paymentMode, duration } = form.watch();
-    const payload = {
+    const { paymentMode } = form.getValues();
+
+    mixpanel.trackBuySubscriptionCTA({
+      plan: proPlan.title,
+      paymentMethod: paymentMode,
+      isExtend: type === "extend",
+      applyCoupon: Boolean(couponIdx),
+    });
+
+    createPaymentMutation.mutate({
       amount: price,
       payment_method: paymentMode,
       payment_type: type,
       package: proPlan.idx,
       coupon: couponIdx || "",
-      // date: "",
-    };
-    usePaymentMutation.mutate(payload);
+    });
   }
+
   function activateSubscription() {
     setCongratulationsDialogOpen(true);
-    // const userData = {
-    //   ...user,
-    //   subscription_expiry: updatedExpiryDate,
-    // };
-    // updateUserInfo(userData);
 
     setTimeout(() => {
       window.location.reload();
     }, 3000);
   }
+
   return (
     <>
       <div className="flex flex-col gap-4 pt-4">
@@ -425,9 +414,9 @@ function SubscriptionDialogContent({
                           {...field}
                         />
                         <ButtonWithLoader
-                          disabledAndLoading={verifyCouponMutaion.isPending}
                           onClick={handleCouponCode}
                           disabled={field.value ? false : true}
+                          disabledAndLoading={verifyCouponMutaion.isPending}
                         >
                           Apply
                         </ButtonWithLoader>
@@ -478,10 +467,8 @@ function SubscriptionDialogContent({
             <DialogFooterBordered>
               {Number(price) === 0 ? (
                 <Button
-                  onClick={() => {
-                    activateSubscription();
-                  }}
                   className="w-full"
+                  onClick={() => activateSubscription()}
                 >
                   Activate Subcription
                 </Button>
@@ -491,10 +478,10 @@ function SubscriptionDialogContent({
                     <Button intent="outline">Cancel</Button>
                   </DialogClose>
                   <ButtonWithLoader
-                    disabledAndLoading={usePaymentMutation?.isPending}
+                    autoFocus
                     type="submit"
                     intent="primary"
-                    autoFocus
+                    disabledAndLoading={createPaymentMutation?.isPending}
                   >
                     Buy Now
                   </ButtonWithLoader>
@@ -674,6 +661,7 @@ const schema = z.object({
   code: z.string().optional(),
   paymentMode: z.string().min(1, { message: "Payment mode is required" }),
 });
+
 const paymentTypes = [
   {
     label: "eSewa",
@@ -685,19 +673,8 @@ const paymentTypes = [
     value: "khalti",
     image: <Image src="/img/khalti.png" width="24" height="24" alt="khalti" />,
   },
-  // {
-  //   label: "Connect IPS",
-  //   value: "connect_ips",
-  //   image: (
-  //     <Image
-  //       src="/img/connect-ips.png"
-  //       width="24"
-  //       height="24"
-  //       alt="Connect IPS"
-  //     />
-  //   ),
-  // },
 ];
+
 const durationTypes = [
   {
     label: "6 Months",

@@ -1,3 +1,4 @@
+import mixpanel from "@/lib/mixpanel";
 import {
   createTicket,
   getContactInfo,
@@ -169,6 +170,7 @@ function useRequestCallback({ onSuccess, onError }) {
   return useMutation({
     mutationFn: requestCallback,
     onSuccess(data) {
+      mixpanel.trackContactDetailsAction({ requestCallback: true });
       onSuccess?.(data);
     },
     onError(errorResponse) {

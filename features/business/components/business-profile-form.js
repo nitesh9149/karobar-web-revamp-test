@@ -391,7 +391,6 @@ const BusinessProfileForm = () => {
           )}
         </form>
       </Form>
-
       <DangerZoneSection />
     </Fragment>
   );
@@ -403,6 +402,11 @@ function DangerZoneSection() {
 
   function toggleExpanded() {
     setExpanded(!expanded);
+  }
+
+  // for now, hide dangerzone section for business admin
+  if (role === "Admin") {
+    return null;
   }
 
   return (

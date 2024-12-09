@@ -190,7 +190,6 @@ function CreateEditInvoiceForm({
     ? transactionDetail?.details?.tax_percent
     : "None";
 
-
   const isPermissionViewParty = useStaffPermissionCheck(
     `view_${transactionDetail?.party_details?.party_type}`
   );
@@ -275,11 +274,12 @@ function CreateEditInvoiceForm({
 
   const invoiceItems = form.watch("invoiceItems");
 
+  const hasAnyBillingItemQuantityOrRate = invoiceItems.some(
+    (billingItem) => billingItem.quantity || billingItem.rate
+  );
+
   const isTotalAmountDisabled =
-    invoiceItems.length > 0 &&
-    (invoiceItems[0].quantity || invoiceItems[0].rate)
-      ? true
-      : false;
+    invoiceItems.length > 0 && hasAnyBillingItemQuantityOrRate ? true : false;
 
   const watchTotalAmount = form.watch("totalAmount");
 
@@ -395,6 +395,7 @@ function CreateEditInvoiceForm({
   const showAdditionalDetails = invoiceItems?.some(
     (item) => Number(item.quantity) > 0 || Number(item.rate) > 0
   );
+
   useEffect(() => {
     if (!showAdditionalDetails && invoiceItems.length) {
       setShowDiscount(false);
@@ -712,8 +713,8 @@ function CreateEditInvoiceForm({
     formData.append("total_amount", data.totalAmount);
 
     if (deletedItems.length > 0 && billingItems.length > 0) {
-      deletedItems.forEach((deletedItemsId) => {
-        formData.append("deleted_items", deletedItemsId);
+      deletedItems.forEach((deletedItem) => {
+        formData.append("deleted_items", deletedItem?.itemTransaction);
       });
     }
 
@@ -875,6 +876,7 @@ function CreateEditInvoiceForm({
               transactionSettings={transactionSettings}
               taxRate={taxRate}
               transactionDetail={transactionDetail}
+              deletedItems={deletedItems}
               setDeletedItems={setDeletedItems}
               clearAdditionalDetails={() => {
                 setShowDiscount(false);

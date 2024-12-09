@@ -35,6 +35,7 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const ALL_PARTY_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -184,11 +185,12 @@ const ALlPartyReportSection = () => {
                 <TableSkeleton col={4} />
               ) : (
                 partiesData?.map(
-                  ({ idx, name, phone_number, amount, party_type }) => (
+                  ({ idx, name, type, phone_number, amount, party_type }) => (
                     <AllPartiesReportTableRow
                       key={idx}
                       idx={idx}
                       name={name}
+                      type={type}
                       phoneNumber={phone_number}
                       amount={amount}
                       partyType={party_type}
@@ -208,6 +210,7 @@ const ALlPartyReportSection = () => {
 function AllPartiesReportTableRow({
   idx,
   name,
+  type,
   phoneNumber,
   amount,
   partyType,
@@ -228,6 +231,7 @@ function AllPartiesReportTableRow({
         if (isPermissionViewParty) {
           router.push(`/parties/${idx}`);
         }
+        mixpanel.trackViewTransactionDetail(type);
       }}
     >
       <TableCell>

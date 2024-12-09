@@ -12,6 +12,7 @@ import { SalesDialogContent } from "./sales/sales-invoices/sales-table";
 import { INVOICE_TYPE_TITLE } from "./sales/create-edit-invoice-form";
 import { TableRow } from "./ui/table";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const cursorPointerTypes = [
   "payment-in",
@@ -60,6 +61,7 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
           cursorPointerTypes.includes(transaction?.type) && "cursor-pointer"
         }
         onClick={() => {
+          mixpanel.trackViewTransactionDetail(transaction.type);
           if (
             transaction?.type === "payment-in" ||
             transaction?.type === "payment-out"

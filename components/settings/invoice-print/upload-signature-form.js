@@ -20,6 +20,7 @@ import { z } from "zod";
 import { AuthorizedSignature } from "../../../features/user/components/authorized-signature";
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
+import mixpanel from "@/lib/mixpanel";
 
 const UploadSignatureDialogContent = ({ title, children, ...props }) => {
   return (
@@ -42,6 +43,7 @@ const UploadSignatureForm = ({
   ...props
 }) => {
   const business = useBusinessStore((state) => state.business);
+
   const form = useForm({
     resolver: zodResolver(uploadSignatureSchema),
     defaultValues: {
@@ -58,18 +60,38 @@ const UploadSignatureForm = ({
 
   function onSubmit(values) {
     const { signature, showOnInvoice } = values;
-    updateInvoiceSetting({
-      showSignatureOnInvoice: showOnInvoice,
+
+    const properties = {};
+
+    if (!business.signature && signature) {
+      properties["createSignature"] = true;
+    } else if (business.signature && signature) {
+      properties["changeSignature"] = true;
+    } else if (business.signature && signature === "") {
+      properties["deleteSignature"] = true;
+    }
+
+    mixpanel.trackInvoiceSettings({
+      ...properties,
+      showSignature:
+        initialvalues.showOnInvoice !== showOnInvoice ? showOnInvoice : null,
     });
+
+    updateInvoiceSetting({ showSignatureOnInvoice: showOnInvoice });
     mutate({ meta: { show_signature_on_invoice: showOnInvoice } });
+
     const formData = new FormData();
+
     if (signature === "") {
       formData.append("signature", "");
     }
+
     if (typeof signature === "object" && signature?.type) {
       formData.append("signature", signature);
     }
+
     formData.append("idx", business.idx);
+
     updateBusinessInfo(formData);
     onClose();
   }
