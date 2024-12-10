@@ -1205,15 +1205,15 @@ const getSidebarOptions = (business, settings, permissions) => {
                   href: "/business-tools/reminders",
                 },
 
-                // {
-                //   title: "Bill Gallery",
-                //   href: "/business-tools/bill-gallery",
-                // },
+                {
+                  title: "Bill Gallery",
+                  href: "/business-tools/bill-gallery",
+                },
 
-                // {
-                //   title: "Notebook",
-                //   href: "/business-tools/notebook",
-                // },
+                {
+                  title: "Notebook",
+                  href: "/business-tools/notebook",
+                },
               ],
             },
             // {
