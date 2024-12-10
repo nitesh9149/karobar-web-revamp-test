@@ -343,9 +343,9 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                   {isPermissionEditItem && (
                     <Link
                       href={`/inventory/${item?.idx}/edit`}
-                      onClick={() => {
-                        mixpanel.trackViewItemAction({ edit: true });
-                      }}
+                      onClick={() =>
+                        mixpanel.trackViewItemAction({ edit: true })
+                      }
                     >
                       <DropdownMenuItem>
                         <DropdownMenuIcon>

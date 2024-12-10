@@ -26,6 +26,7 @@ function MyApp({ Component, pageProps }) {
   }, []);
 
   useEffect(() => {
+    console.log("route change tracking");
     const route = router.route;
     const segments = route.slice(1).split("/");
 

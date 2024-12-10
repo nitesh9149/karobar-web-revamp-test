@@ -15,6 +15,7 @@ import {
 import { useUserStore } from "@/stores/user";
 import { useQueryClient } from "@tanstack/react-query";
 import { OnboardingFlow } from "@/features/authentication/components/onboarding-flow";
+import mixpanel from "@/lib/mixpanel";
 
 export default function LoginPage() {
   const queryClient = useQueryClient();
@@ -22,12 +23,17 @@ export default function LoginPage() {
 
   useEffect(() => {
     reset();
-
     Cookies.remove(BUSINESS_IDX);
 
     const token = Cookies.get(TOKEN_KEY);
+    // If there is a token in cookies, then we can make an assumption of cookie being tampered
+    // or expired. In such case, call mixpanel.reset for generating a new distinctId and clearing tracking info
+    if (token) {
+      mixpanel.reset();
+    }
 
     Cookies.remove(TOKEN_KEY);
+
     Cookies.remove(APPLOCK_STATUS);
     localStorage.removeItem("isMultiusersVideo");
     localStorage.removeItem(SIDEBAR_KEY);
