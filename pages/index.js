@@ -28,6 +28,7 @@ import { useRouter } from "next/router";
 
 function DashboardPage() {
   const router = useRouter();
+
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
   );

@@ -12,12 +12,12 @@ import Link from "next/link";
 import mixpanel from "@/lib/mixpanel";
 
 function DashboardQuickStatCard({
+  href,
   icon,
   label,
   className,
   value = 0,
   additionalInfo,
-  href,
 }) {
   const { amountVisibility } = useAmountVisibility();
   const currencyPositionFormatter = useCurrencyPositionFormatter({
@@ -37,6 +37,7 @@ function DashboardQuickStatCard({
             <h2 className="text-12 font-normal text-default-secondary">
               {label}
             </h2>
+
             <p className="text-20 font-semibold text-default">
               {currencyPositionFormatter(value)}
             </p>
