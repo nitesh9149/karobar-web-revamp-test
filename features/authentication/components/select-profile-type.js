@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import Image from "next/image";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { BodyLg, BodyMd, HeadingXl } from "@/components/ui/typography";
@@ -17,10 +16,6 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
     event.preventDefault();
     afterSubmit();
   }
-
-  useEffect(() => {
-    mixpanel.trackSelectProfile({ profile: profileType });
-  }, [profileType]);
 
   return (
     <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
@@ -52,7 +47,10 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
         <div className="mt-8">
           <ProfileTypeRadioGroup
             value={profileType}
-            onValueChange={setProfileType}
+            onValueChange={(profileType) => {
+              setProfileType(profileType);
+              mixpanel.trackSelectProfile({ profile: profileType });
+            }}
           />
         </div>
         <div className="mt-8 p-4 bg-secondary flex gap-3 rounded-4">
