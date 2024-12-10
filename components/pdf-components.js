@@ -117,7 +117,11 @@ const usePDFStyle = () => {
       height: 20 * scale,
       objectFit: "contain",
     },
-    thermalKarobarLogo: { width: 33 * scale, height: 10 * scale, objectFit: "contain" },
+    thermalKarobarLogo: {
+      width: 33 * scale,
+      height: 10 * scale,
+      objectFit: "contain",
+    },
     signature: {
       width: 80 * scale,
       height: 50 * scale,
@@ -358,9 +362,12 @@ const PDFThermalHeaderSection = () => {
               business?.phoneNumber && (
                 <>
                   <PDFBodySmThermal>{business.phoneNumber}</PDFBodySmThermal>
+                  {invoiceSettings?.showEmailOnInvoice && business?.email && (
+                    <PDFBodySmThermal>|</PDFBodySmThermal>
+                  )}
                 </>
               )}
-            <PDFBodySmThermal>|</PDFBodySmThermal>
+
             {invoiceSettings?.showEmailOnInvoice && business?.email && (
               <>
                 <PDFBodySmThermal>{business.email}</PDFBodySmThermal>

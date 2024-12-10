@@ -111,16 +111,18 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         sectionTitle="Invoices"
         className="space-y-2"
       >
-        <Link href="/settings/feature-settings/invoice-print/default-styles">
-          <SettingsCardWrapper
-            title="Default Invoice Style"
-            description="Manage Custom Fields for party-related information"
-          >
-            <IconButton label="Manage Invoice Styles" intent="ghost">
-              <CaretRight />
-            </IconButton>
-          </SettingsCardWrapper>
-        </Link>
+        {printType !== "thermal" && (
+          <Link href="/settings/feature-settings/invoice-print/default-styles">
+            <SettingsCardWrapper
+              title="Default Invoice Style"
+              description="Manage Custom Fields for party-related information"
+            >
+              <IconButton label="Manage Invoice Styles" intent="ghost">
+                <CaretRight />
+              </IconButton>
+            </SettingsCardWrapper>
+          </Link>
+        )}
         {isPermissionEditBusiness && (
           <Dialog
             open={showSignatureDialog}

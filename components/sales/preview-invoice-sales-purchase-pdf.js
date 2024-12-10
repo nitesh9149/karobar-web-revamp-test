@@ -524,9 +524,6 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings }) => {
 
 const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
   const { currencyPositionFormatter } = useBridgeContext();
-  const showDiscountColumn = billingItems?.some(
-    (item) => Number(item.discount_amount) > 0
-  );
   const { scale } = usePDFStyle();
   return (
     <View>
@@ -574,7 +571,7 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
             }}
           >
             <PDFInvoiceTableCellThermal
-              hasDiscount={showDiscountColumn}
+              hasDiscount={discountAmount > 0}
               flexBasis="35%"
               textAlign="left"
             >
@@ -584,7 +581,7 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
                 <View>
                   <PDFBodyMdThermal>{item.item_name}</PDFBodyMdThermal>
                 </View>
-                {showDiscountColumn && (
+                {discountAmount > 0 && (
                   <View
                     style={{
                       display: "flex",
