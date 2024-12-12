@@ -559,7 +559,7 @@ const SalesDialogContent = ({
                   </ul>
                 </div>
                 {invoiceDetails?.items.length > 0 ? (
-                  <Table>
+                  <Table containerClassName="max-h-full">
                     <TableHeader>
                       <TableRow>
                         <TableHead className="border-r border-soft">
