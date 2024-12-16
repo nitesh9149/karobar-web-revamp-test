@@ -74,7 +74,7 @@ const PaymentTable = ({
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <IconButton
-                        href={`/payement-invoice?paymentId=${payment.idx}`}
+                        href={`/preview-invoice/${payment.type}?invoiceId=${payment.idx}`}
                         intent="ghost"
                       >
                         <PdfIcon />

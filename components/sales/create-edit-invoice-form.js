@@ -443,7 +443,7 @@ function CreateEditInvoiceForm({
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
-          router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
+          router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
         } else {
           if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);
@@ -495,7 +495,7 @@ function CreateEditInvoiceForm({
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
-          router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
+          router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
         } else {
           if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);
@@ -546,7 +546,7 @@ function CreateEditInvoiceForm({
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
-          router.push(`/sales-invoices/preview-invoice/?invoiceId=${data.idx}`);
+          router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
         } else {
           if (router.query.partyId) {
             router.push(`/parties/${transactionDetail?.party}`);

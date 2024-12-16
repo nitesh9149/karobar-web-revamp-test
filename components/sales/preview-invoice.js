@@ -27,8 +27,12 @@ const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
 
 const PreviewInvoice = () => {
   const router = useRouter();
-  const { paymentId } = router.query;
-  const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
+  const { invoiceId, type } = router.query;
+  const { data: paymentDetails, isLoading } = useTransactionDetail(invoiceId);
+
+  if (paymentDetails?.type && paymentDetails?.type !== type) {
+    throw { response: { status: 404 } };
+  }
 
   const preferences = useUserStore((state) => state.preferences);
   const dateFormatter = useDateFormatter();
