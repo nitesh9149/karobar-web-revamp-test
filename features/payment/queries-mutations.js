@@ -15,9 +15,11 @@ function useDeletePayment(
     invalidateParties: false,
     invalidateSerialNumbers,
   });
+
   return useMutation({
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
+      console.log({ data });
       invalidate();
       onSuccess?.(data);
     },

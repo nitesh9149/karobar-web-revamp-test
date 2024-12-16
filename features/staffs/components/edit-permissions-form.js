@@ -1,4 +1,3 @@
-"use client";
 import React from "react";
 import {
   DialogClose,
@@ -19,6 +18,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
+import mixpanel from "@/lib/mixpanel";
 
 const EditPermissionsDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -46,6 +46,7 @@ const EditPermissionsForm = ({
   });
 
   let defaultPermissionCategory = [];
+
   for (let i = 0; i < permissionsCategory.length; i++) {
     let list = [];
     for (let j = 0; j < permissionsCategory[i].length; j++) {
@@ -207,6 +208,7 @@ const EditPermissionsForm = ({
 
     setRolePermissionValues(updatedRolePermissions);
     savePermission();
+    mixpanel.trackStaffEditPermissions();
     toast({ title: "Permissions updated successfully!" });
   };
 

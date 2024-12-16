@@ -33,6 +33,7 @@ import {
 } from "./payment-form";
 import { useDeletePayment } from "@/features/payment/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const PaymentActions = ({
   type = PAYMENT_TYPE.paymentIn,
@@ -60,7 +61,7 @@ const PaymentActions = ({
 
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
-    
+
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -189,6 +190,7 @@ export function DeletePaymentAlertDialog({
           `${PAYMENT_TYPE_TITLE[type]} moved to recycle bin successfully.`,
       });
       afterSuccess();
+      mixpanel.trackViewTransactionAction({ type, del: true });
     },
 
     onError: ({ response }) => {
@@ -203,6 +205,7 @@ export function DeletePaymentAlertDialog({
       }
     },
   });
+
   return (
     <Fragment>
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
@@ -214,10 +217,10 @@ export function DeletePaymentAlertDialog({
       >
         <AlertDialogFooter>
           <ButtonWithLoader
-            disabledAndLoading={deletePaymentMutation.isPending}
-            intent="outline"
             size="2"
+            intent="outline"
             onClick={() => deletePaymentMutation.mutate()}
+            disabledAndLoading={deletePaymentMutation.isPending}
           >
             Yes, Delete
           </ButtonWithLoader>

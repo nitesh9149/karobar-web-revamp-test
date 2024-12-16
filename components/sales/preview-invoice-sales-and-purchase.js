@@ -24,6 +24,8 @@ import {
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
 import { NextSeo } from "next-seo";
+import mixpanel from "@/lib/mixpanel";
+
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -127,6 +129,9 @@ const PreviewInvoice = () => {
                     disabled: isLoading || !!loading || !!error,
                   })
                 )}
+                onClick={() => {
+                  mixpanel.trackViewInvoiceAction({ download: true });
+                }}
               >
                 <span>
                   <DownloadIcon />
@@ -152,7 +157,10 @@ const PreviewInvoice = () => {
                     className: "cursor-pointer",
                   })
                 )}
-                onClick={() => handlePrint(url)}
+                onClick={() => {
+                  handlePrint(url);
+                  mixpanel.trackViewInvoiceAction({ print: true });
+                }}
               >
                 <span>
                   <PrintIcon />
@@ -161,6 +169,7 @@ const PreviewInvoice = () => {
               </button>
             )}
           </BlobProvider>
+
           <InvoicePdfActions
             type={invoiceDetails?.type}
             disabled={isLoading || isPaymentMethodsLoading}
@@ -211,4 +220,5 @@ const PreviewInvoice = () => {
     </>
   );
 };
+
 export { PreviewInvoice };

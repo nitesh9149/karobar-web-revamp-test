@@ -30,7 +30,12 @@ function DashboardQuickStatCard({
         <Link
           href={href}
           className={cn("flex-grow basis-[204px] p-4 rounded-5", className)}
-          onClick={() => mixpanel.trackBusinessStat(value)}
+          onClick={() => {
+            mixpanel.trackBusinessStat({
+              stat: value,
+              statType: label,
+            });
+          }}
         >
           {icon}
           <div className="pt-7 flex flex-col gap-1">

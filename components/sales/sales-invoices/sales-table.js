@@ -104,6 +104,7 @@ function SalesTable({
   fetchNextPage,
 }) {
   const containerRef = useRef();
+
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 200px 0px",
     root: containerRef.current,
@@ -263,11 +264,14 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           <div className="gap-x-6 flex items-center justify-end w-fit">
             {isQuotation && isPermissionCreateSale && (
               <ButtonLink
-                iconStart={AutoRenewIcon}
-                intent="ghost"
                 size="2"
-                href={`/quotations/convert-to-sale/${idx}`}
+                intent="ghost"
                 className="min-w-[10rem]"
+                iconStart={AutoRenewIcon}
+                href={`/quotations/convert-to-sale/${idx}`}
+                onClick={() => {
+                  mixpanel.trackViewTransactionAction({ type, convert: true });
+                }}
               >
                 Convert To Sale
               </ButtonLink>
@@ -276,9 +280,15 @@ const SalesTableRow = ({ sale, isQuotation }) => {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton
-                    href={`/sales-invoices/preview-invoice/?invoiceId=${idx}`}
-                    label="More Actions"
+                    label="Preview Invoice"
                     intent="ghost"
+                    href={`/sales-invoices/preview-invoice/?invoiceId=${idx}`}
+                    onClick={() => {
+                      mixpanel.trackViewTransactionAction({
+                        type,
+                        previewInvoice: true,
+                      });
+                    }}
                   >
                     <PdfIcon />
                   </IconButton>
@@ -331,15 +341,16 @@ const SalesDialogContent = ({
   partyId = null,
   afterSuccess,
 }) => {
-  const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
+  const router = useRouter();
+  const targetRef = useRef(null);
   const dateFormatter = useDateFormatter();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const preferences = useUserStore((state) => state.preferences);
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
-  const targetRef = useRef(null);
-  const router = useRouter();
+  const preferences = useUserStore((state) => state.preferences);
+
+  const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
 
   const { business, invoiceSettings, permissions } = useBusinessStore(
     useShallow((state) => ({
@@ -480,6 +491,7 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
+
                     {invoiceDetails?.party_details.address && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
@@ -501,6 +513,7 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
+
                     {Math.abs(invoiceDetails?.party_details.balance) > 0 &&
                       isPermissionViewParty && (
                         <li className="flex">
@@ -558,6 +571,7 @@ const SalesDialogContent = ({
                     )}
                   </ul>
                 </div>
+
                 {invoiceDetails?.items.length > 0 ? (
                   <Table containerClassName="max-h-full">
                     <TableHeader>
@@ -755,11 +769,17 @@ const SalesDialogContent = ({
           >
             {isQuotation && isPermissionCreateSale && (
               <ButtonLink
-                iconStart={AutoRenewIcon}
-                intent="ghost"
                 size="2"
-                href={`/quotations/convert-to-sale/${idx}`}
+                intent="ghost"
                 className="min-w-[10rem]"
+                iconStart={AutoRenewIcon}
+                href={`/quotations/convert-to-sale/${idx}`}
+                onClick={() => {
+                  mixpanel.trackViewTransactionAction({
+                    type,
+                    convert: true,
+                  });
+                }}
               >
                 Convert To Sale
               </ButtonLink>
@@ -767,13 +787,13 @@ const SalesDialogContent = ({
             <div className="flex gap-2">
               {isPermissionDeleteSaleOrPurchase && (
                 <AlertDialogDeleteInvoice
+                  idx={idx}
+                  type={type}
                   openDeleteModal={openDeleteModal}
                   setOpenDeleteModal={setOpenDeleteModal}
                   afterSuccess={() => {
                     afterSuccess();
                   }}
-                  type={type}
-                  idx={idx}
                 />
               )}
 
@@ -781,15 +801,15 @@ const SalesDialogContent = ({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <IconButton
+                      autoFocus
+                      label="Edit Invoice"
+                      intent="neutralOutline"
+                      className="bg-transparent"
                       onClick={() => {
                         const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
                         const routeParty = partyId ? `?partyId=${partyId}` : "";
                         router.push(routeLink + routeParty);
                       }}
-                      autoFocus
-                      label="Edit Invoice"
-                      intent="neutralOutline"
-                      className="bg-transparent"
                     >
                       <EditIcon />
                     </IconButton>
@@ -815,7 +835,13 @@ const SalesDialogContent = ({
                         className: "cursor-pointer",
                       })
                     )}
-                    onClick={() => handlePrint(url)}
+                    onClick={() => {
+                      handlePrint(url);
+                      mixpanel.trackViewTransactionAction({
+                        type,
+                        print: true,
+                      });
+                    }}
                   >
                     <span>
                       <PrintIcon />
@@ -836,6 +862,12 @@ const SalesDialogContent = ({
               >
                 {({ loading, error }) => (
                   <button
+                    onClick={() => {
+                      mixpanel.trackViewTransactionAction({
+                        type,
+                        download: true,
+                      });
+                    }}
                     className={cn(
                       buttonVariants({
                         size: 2,
@@ -860,11 +892,11 @@ const SalesDialogContent = ({
 };
 
 const AlertDialogDeleteInvoice = ({
+  idx,
+  type,
   openDeleteModal,
   setOpenDeleteModal,
   afterSuccess,
-  type,
-  idx,
 }) => {
   const { toast } = useToast();
 
@@ -892,12 +924,16 @@ const AlertDialogDeleteInvoice = ({
 
   const deletePurchaseMutation = useDeletePurchase({
     onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      afterSuccess();
-      setOpenDeleteModal(false);
+      try {
+        toast({
+          intent: "successOutline",
+          title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+        });
+        afterSuccess();
+        setOpenDeleteModal(false);
+      } catch (error) {
+        console.log("useDeletePurchase sales-table", error);
+      }
     },
   });
 

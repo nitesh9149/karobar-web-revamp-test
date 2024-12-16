@@ -86,7 +86,6 @@ export function AddTransactionDropdownMenu({
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-
       <DropdownMenuContent
         hidden={
           paymentInDialogOpen ||
@@ -334,7 +333,7 @@ function DropdownMenuItemLink({ type, party, href, icon, children }) {
           const partyId = router.query.id;
           params.set("partyId", partyId);
         }
-        mixpanel.trackTransactionCTA(type);
+        mixpanel.trackTransactionCTA({ type });
         router.push(`${href}?${params.toString()}`);
       }}
     >
@@ -376,7 +375,7 @@ function IncomeExpenseDropdownMenuItem({
         <DropdownMenuItem
           onSelect={(e) => {
             e.preventDefault();
-            mixpanel.trackTransactionCTA(type);
+            mixpanel.trackTransactionCTA({ type });
           }}
         >
           <DropdownMenuIcon>
@@ -465,7 +464,7 @@ function PaymentInOutDropdownMenuItem({
         <DropdownMenuItem
           onSelect={(event) => {
             event.preventDefault();
-            mixpanel.trackTransactionCTA(type);
+            mixpanel.trackTransactionCTA({ type });
           }}
         >
           <DropdownMenuIcon>

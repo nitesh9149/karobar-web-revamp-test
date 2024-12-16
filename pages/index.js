@@ -58,6 +58,7 @@ function DashboardPage() {
             <DashboardQuickActions />
           </PageActions>
         </div>
+
         {isPermissionViewHomepageStats && <DashboardQuickStats />}
         <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
           <div className="space-y-6">

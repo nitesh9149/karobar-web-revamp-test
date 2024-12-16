@@ -9,7 +9,6 @@ import { ProfileTypeRadioGroup } from "@/components/profile-type-radio-group";
 import { REGION } from "@/config/region";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { LogoutIcon } from "@/components/icons";
-import mixpanel from "@/lib/mixpanel";
 
 function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
   function handleFormSubmit(event) {
@@ -49,7 +48,6 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
             value={profileType}
             onValueChange={(profileType) => {
               setProfileType(profileType);
-              mixpanel.trackSelectProfile({ profile: profileType });
             }}
           />
         </div>

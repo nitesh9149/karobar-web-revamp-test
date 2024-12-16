@@ -46,8 +46,8 @@ import { BankStatementPdf } from "./bank-statement-pdf";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import { transactionTypes } from "../cash-in-hand-statement/cash-in-hand-statement-section";
 import { NextSeo } from "next-seo";
+import mixpanel from "@/lib/mixpanel";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -131,6 +131,14 @@ const BankStatementReportSection = () => {
     }
   }, [accounts, initialId]);
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewPaymentAccReportAction({
+        search: Boolean(debouncedSearch),
+      });
+    }
+  }, [debouncedSearch]);
+
   return (
     <>
       <NextSeo title={`Bank Statement ${bankName ? `of ${bankName}` : ""}`} />
@@ -165,13 +173,21 @@ const BankStatementReportSection = () => {
             <div className="flex items-start justify-start flex-wrap gap-3">
               <div className="w-full sm:max-w-80">
                 <SearchInput
-                  value={search}
-                  onValueChange={(value) => setSearch(value)}
                   size="slim"
-                  placeholder={`Search...`}
+                  value={search}
+                  placeholder="Search..."
+                  onValueChange={(value) => setSearch(value)}
                 />
               </div>
-              <Select value={bankAccount} onValueChange={setBankAccount}>
+              <Select
+                value={bankAccount}
+                onValueChange={(value) => {
+                  setBankAccount(value);
+                  mixpanel.trackViewPaymentAccReportAction({
+                    payment_account: value,
+                  });
+                }}
+              >
                 <SelectTrigger intent="outline" className="max-w-[150px]">
                   <SelectValue placeholder="Select Bank" />
                 </SelectTrigger>
@@ -189,6 +205,7 @@ const BankStatementReportSection = () => {
                   )}
                 </SelectContent>
               </Select>
+
               <DateRangeFilter
                 selected={selectedDate}
                 onSelect={setSelectedDate}

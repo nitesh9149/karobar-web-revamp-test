@@ -16,6 +16,7 @@ import {
   useInvalidateAllQueriesRelatedToTransaction,
 } from "@/features/transaction/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { TRANSACTION_TYPE } from "@/data/constants";
 
 function useCreateOrUpdateSales({
   editMode,
@@ -41,6 +42,10 @@ function useCreateOrUpdateSales({
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(idx),
         });
+        mixpanel.trackViewTransactionAction({
+          type: TRANSACTION_TYPE.sale,
+          edit: true,
+        });
       } else {
         mixpanel.trackCreateTransaction({
           type: data.type,
@@ -57,7 +62,6 @@ function useCreateOrUpdateSales({
           additionalCosts: data.details?.meta?.additionalCosts?.length > 0,
           amount: data.amount,
         });
-        console.log({ data });
       }
 
       onSuccess?.(data);
@@ -81,9 +85,21 @@ function useDeleteSales({
   return useMutation({
     mutationFn: deleteSales,
     onSuccess: (data) => {
-      invalidateQueriesRelatedToTransaction();
+      // By lookin at the detail we are determining which transaction type should be used for
+      // mixpanel event tracking
+      const transactionType = data.detail.includes("Sale Invoice")
+        ? TRANSACTION_TYPE.sale
+        : TRANSACTION_TYPE.saleReturn;
+
       onSuccess?.(data);
+      invalidateQueriesRelatedToTransaction();
+
+      mixpanel.trackViewTransactionAction({
+        del: true,
+        type: transactionType,
+      });
     },
+
     onError(error) {
       onError?.(error);
     },
@@ -116,9 +132,16 @@ function useCreateOrUpdateQuotation({
     onSuccess(data) {
       invalidateQueriesRelatedToTransaction();
 
-      if (editMode && !isConvertToSale) {
-        queryClient.invalidateQueries({
-          queryKey: transactionKeys.detail(idx),
+      if (editMode) {
+        if (!isConvertToSale) {
+          queryClient.invalidateQueries({
+            queryKey: transactionKeys.detail(idx),
+          });
+        }
+
+        mixpanel.trackViewTransactionAction({
+          type: TRANSACTION_TYPE.quotation,
+          edit: true,
         });
       }
 
@@ -154,6 +177,10 @@ function useDeleteQuotation({
     mutationFn: deleteQuotation,
     onSuccess: (data) => {
       invalidateQueriesRelatedToTransaction();
+      mixpanel.trackViewTransactionAction({
+        type: TRANSACTION_TYPE.quotation,
+        del: true,
+      });
       onSuccess?.(data);
     },
     onError(error) {
@@ -192,7 +219,6 @@ function useCreateOrUpdatePurchase({
           queryKey: transactionKeys.detail(idx),
         });
       } else {
-        console.log("purchase", { data });
         mixpanel.trackCreateTransaction({
           type: data.type,
           party: Boolean(data.party),
@@ -223,14 +249,24 @@ function useDeletePurchase({
   return useMutation({
     mutationFn: deletePurchase,
     onSuccess: (data) => {
-      invalidateQueriesRelatedToTransaction();
       onSuccess?.(data);
+      invalidateQueriesRelatedToTransaction();
+
+      const transactionType = data.detail.includes("Purchase Return")
+        ? TRANSACTION_TYPE.purchaseReturn
+        : TRANSACTION_TYPE.purchase;
+
+      mixpanel.trackViewTransactionAction({
+        type: transactionType,
+        del: true,
+      });
     },
     onError(error) {
       onError?.(error);
     },
   });
 }
+
 export {
   useCreateOrUpdateSales,
   useDeleteSales,

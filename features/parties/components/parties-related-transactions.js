@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import { BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import { NoResultsIcon, PlusIcon, UnfoldIcon } from "@/components/icons";
 import {
@@ -105,6 +105,12 @@ function PartiesRelatedTransactions({ partyType }) {
 
   const isPermissionViewParty = useStaffPermissionCheck(`view_${partyType}`);
 
+  useEffect(() => {
+    if (debouncedQuery) {
+      mixpanel.trackSearchTransactionByParty();
+    }
+  }, [debouncedQuery]);
+
   return (
     <div className="pt-7">
       <div className="space-y-6">
@@ -115,13 +121,32 @@ function PartiesRelatedTransactions({ partyType }) {
           {isPersonalFinance ? (
             <Fragment>
               <PaymentDialog type={PAYMENT_TYPE.paymentIn}>
-                <Button size="2" iconStart={PaymentInIcon}>
+                <Button
+                  size="2"
+                  iconStart={PaymentInIcon}
+                  onClick={() => {
+                    mixpanel.trackTransactionCTA({
+                      isBtn: true,
+                      type: TRANSACTION_TYPE.paymentIn,
+                    });
+                  }}
+                >
                   Payment In
                 </Button>
               </PaymentDialog>
 
               <PaymentDialog type={PAYMENT_TYPE.paymentOut}>
-                <Button size="2" intent="secondary" iconStart={PaymentOutIcon}>
+                <Button
+                  size="2"
+                  intent="secondary"
+                  iconStart={PaymentOutIcon}
+                  onClick={() => {
+                    mixpanel.trackTransactionCTA({
+                      isBtn: true,
+                      type: TRANSACTION_TYPE.paymentOut,
+                    });
+                  }}
+                >
                   Payment Out
                 </Button>
               </PaymentDialog>

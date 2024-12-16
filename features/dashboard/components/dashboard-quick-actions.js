@@ -20,14 +20,30 @@ function DashboardQuickActions() {
         <Fragment>
           <AddEditIncomeExpenseDialogWrapper type="expense">
             <DialogTrigger asChild>
-              <Button size="2" intent="secondary" iconStart={PlusIcon}>
+              <Button
+                size="2"
+                intent="secondary"
+                iconStart={PlusIcon}
+                onClick={() => {
+                  mixpanel.trackTransactionCTA({
+                    type: "expense",
+                    isBtn: true,
+                  });
+                }}
+              >
                 Add Expense
               </Button>
             </DialogTrigger>
           </AddEditIncomeExpenseDialogWrapper>
           <AddEditIncomeExpenseDialogWrapper type="income">
             <DialogTrigger asChild>
-              <Button size="2" iconStart={PlusIcon}>
+              <Button
+                size="2"
+                iconStart={PlusIcon}
+                onClick={() => {
+                  mixpanel.trackTransactionCTA({ type: "income", isBtn: true });
+                }}
+              >
                 Add Income
               </Button>
             </DialogTrigger>
@@ -40,7 +56,9 @@ function DashboardQuickActions() {
               size="2"
               iconStart={PlusIcon}
               href="/sales-invoices/create"
-              onClick={() => mixpanel.trackTransactionCTA("sale")}
+              onClick={() => {
+                mixpanel.trackTransactionCTA({ type: "sale", isBtn: true });
+              }}
             >
               Add Sales
             </ButtonLink>
@@ -51,7 +69,9 @@ function DashboardQuickActions() {
               intent="blue"
               iconStart={PlusIcon}
               href="/purchase/create"
-              onClick={() => mixpanel.trackTransactionCTA("purchase")}
+              onClick={() => {
+                mixpanel.trackTransactionCTA({ type: "purchase", isBtn: true });
+              }}
             >
               Add Purchase
             </ButtonLink>

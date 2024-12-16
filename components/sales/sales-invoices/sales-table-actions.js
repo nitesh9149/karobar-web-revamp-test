@@ -87,13 +87,13 @@ function SalesTableActions({ children, idx, type }) {
           )}
           {isPermissionDeleteSaleOrPurchase && (
             <AlertDialogDeleteInvoice
+              idx={idx}
+              type={type}
               openDeleteModal={openDeleteModal}
               setOpenDeleteModal={() => {
                 setOpenDeleteModal(!openDeleteModal);
                 handleDialogItemOpenChange(!openDeleteModal);
               }}
-              type={type}
-              idx={idx}
             />
           )}
         </DropdownMenuContent>
@@ -101,23 +101,22 @@ function SalesTableActions({ children, idx, type }) {
     </>
   );
 }
+
 const AlertDialogDeleteInvoice = ({
+  idx,
+  type,
   openDeleteModal,
   setOpenDeleteModal,
-  afterSuccess,
-  type,
-  idx,
 }) => {
   const { toast } = useToast();
 
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {
+      setOpenDeleteModal(false);
       toast({
         intent: "successOutline",
         title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
       });
-      afterSuccess();
-      setOpenDeleteModal(false);
     },
   });
 
@@ -127,7 +126,6 @@ const AlertDialogDeleteInvoice = ({
         intent: "successOutline",
         title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
       });
-      afterSuccess();
       setOpenDeleteModal(false);
     },
   });
@@ -138,7 +136,6 @@ const AlertDialogDeleteInvoice = ({
         intent: "successOutline",
         title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
       });
-      afterSuccess();
       setOpenDeleteModal(false);
     },
   });

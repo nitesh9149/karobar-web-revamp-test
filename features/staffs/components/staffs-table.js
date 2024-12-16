@@ -53,7 +53,6 @@ export const StaffsTable = ({
     });
 
   const isPermissionDeleteStaff = useStaffPermissionCheck("delete_staff");
-
   return (
     <>
       <Table
