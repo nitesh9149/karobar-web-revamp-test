@@ -303,7 +303,7 @@ const PaymentRow = ({ payment, type }) => {
               <TooltipTrigger asChild>
                 <IconButton
                   intent="ghost"
-                  href={`/payment-invoice?paymentId=${payment.idx}`}
+                  href={`/preview-invoice/${type}?invoiceId=${payment.idx}`}
                   onClick={() => {
                     mixpanel.trackViewTransactionAction({
                       type,

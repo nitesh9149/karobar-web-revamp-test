@@ -282,7 +282,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                   <IconButton
                     label="Preview Invoice"
                     intent="ghost"
-                    href={`/sales-invoices/preview-invoice/?invoiceId=${idx}`}
+                    href={`/preview-invoice/${type}?invoiceId=${idx}`}
                     onClick={() => {
                       mixpanel.trackViewTransactionAction({
                         type,
