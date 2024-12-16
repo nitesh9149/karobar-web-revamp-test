@@ -3,6 +3,8 @@ import { GlobalProviders } from "@/context/global";
 import { GeistSans } from "geist/font/sans";
 import { Fragment, useEffect } from "react";
 import { NextSeo } from "next-seo";
+
+// need to import for loading  i18n
 import { i18n } from "@/config/i18n";
 
 import "../styles/globals.css";
@@ -13,6 +15,8 @@ import { capitalize } from "lodash";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
+  const type = router.query.type;
+
   /*
     We also need to support font family for component rendered using portal,
     So on client side we use useEffect to add className on bady tag. 
@@ -27,7 +31,6 @@ function MyApp({ Component, pageProps }) {
 
   useEffect(() => {
     if (router.isReady) {
-      console.log("pageEvent emit...");
       const route = router.route;
       const segments = route.slice(1).split("/");
 
@@ -40,11 +43,15 @@ function MyApp({ Component, pageProps }) {
           }
         } else if (/\[.+?\]/.test(segment)) {
           const dynamicSegment = segment.match(/\[(.+?)\]/)[1];
-          const actualValue = router.query[dynamicSegment];
 
           if (dynamicSegment === "type") {
-            // use the raw segment
-            eventName += capitalize(actualValue);
+            const actualValue = type;
+
+            // sales-return is not consistent with other words. The following function
+            // will transform it to SalesReturn
+            actualValue.split("-").forEach((value) => {
+              eventName += capitalize(value);
+            });
           } else {
             eventName += "Detail";
           }
@@ -52,9 +59,10 @@ function MyApp({ Component, pageProps }) {
           eventName += capitalize(segment);
         }
       }
+
       mixpanel.trackPageView(eventName);
     }
-  }, [router]);
+  }, [router.route, router.isReady, type]);
 
   const getLayout = Component.getLayout ?? ((page) => page);
   return (
