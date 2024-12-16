@@ -484,9 +484,9 @@ const PaymentForm = ({
 
                 {!isPersonalFinance && (
                   <ButtonLink
-                    href={`/payment-invoice?paymentId=${paymentDetails?.idx}`}
                     intent="outline"
                     iconStart={PrintIcon}
+                    href={`/payment-invoice?paymentId=${paymentDetails?.idx}`}
                   >
                     Print
                   </ButtonLink>
