@@ -37,7 +37,6 @@ export default function PurchaseListPage() {
     });
 
   const purchaseList = data?.pages.flatMap((page) => page.results);
-
   const purchaseCount = data?.pages?.[0]?.count ?? 0;
 
   const isInitialFetch =

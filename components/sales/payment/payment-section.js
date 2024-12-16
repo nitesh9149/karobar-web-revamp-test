@@ -64,10 +64,12 @@ import mixpanel from "@/lib/mixpanel";
 const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+
   const [selectedDate, setSelectedDate] = useState({
     from: undefined,
     to: undefined,
   });
+
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
@@ -127,7 +129,13 @@ const PaymentSection = ({ type }) => {
               </div>
               <Select
                 value={selectedPaymentMode}
-                onValueChange={setSelectedPaymentMode}
+                onValueChange={(paymentMode) => {
+                  setSelectedPaymentMode(paymentMode);
+                  mixpanel.trackViewTransactionAction({
+                    type,
+                    payment_mode: paymentMode,
+                  });
+                }}
               >
                 <SelectTrigger
                   aria-description="Filter List Based on Payment Mode"
@@ -171,7 +179,16 @@ const PaymentSection = ({ type }) => {
                       onValueChange={setSortBy}
                     >
                       {sortByOptions.map(({ label, value }) => (
-                        <DropdownMenuRadioItem key={value} value={value}>
+                        <DropdownMenuRadioItem
+                          key={value}
+                          value={value}
+                          onSelect={() => {
+                            mixpanel.trackViewTransactionAction({
+                              type,
+                              sort_by: value,
+                            });
+                          }}
+                        >
                           {label}
                         </DropdownMenuRadioItem>
                       ))}
@@ -228,8 +245,10 @@ const PaymentRow = ({ payment, type }) => {
 
   const viewPermissionKey =
     type === "payment-in" ? "view_sale" : "view_purchase";
+
   const isPermissionViewSaleOrPurchase =
     useStaffPermissionCheck(viewPermissionKey);
+
   return (
     <>
       <TableRow
@@ -283,8 +302,14 @@ const PaymentRow = ({ payment, type }) => {
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  href={`/payment-invoice?paymentId=${payment.idx}`}
                   intent="ghost"
+                  href={`/payment-invoice?paymentId=${payment.idx}`}
+                  onClick={() => {
+                    mixpanel.trackViewTransactionAction({
+                      type,
+                      previewInvoice: true,
+                    });
+                  }}
                 >
                   <PdfIcon />
                 </IconButton>

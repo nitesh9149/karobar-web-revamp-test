@@ -26,26 +26,35 @@ function MyApp({ Component, pageProps }) {
   }, []);
 
   useEffect(() => {
-    console.log("route change tracking");
-    const route = router.route;
-    const segments = route.slice(1).split("/");
+    if (router.isReady) {
+      console.log("pageEvent emit...");
+      const route = router.route;
+      const segments = route.slice(1).split("/");
 
-    let eventName = "";
+      let eventName = "";
 
-    for (const segment of segments) {
-      if (segment.split("-").length > 1) {
-        for (const word of segment.split("-")) {
-          eventName += capitalize(word);
+      for (const segment of segments) {
+        if (segment.split("-").length > 1) {
+          for (const word of segment.split("-")) {
+            eventName += capitalize(word);
+          }
+        } else if (/\[.+?\]/.test(segment)) {
+          const dynamicSegment = segment.match(/\[(.+?)\]/)[1];
+          const actualValue = router.query[dynamicSegment];
+
+          if (dynamicSegment === "type") {
+            // use the raw segment
+            eventName += capitalize(actualValue);
+          } else {
+            eventName += "Detail";
+          }
+        } else {
+          eventName += capitalize(segment);
         }
-      } else if (/\[.+?\]/.test(segment)) {
-        eventName += "Detail";
-      } else {
-        eventName += capitalize(segment);
       }
+      mixpanel.trackPageView(eventName);
     }
-
-    mixpanel.trackPageView(eventName);
-  }, [router.route]);
+  }, [router]);
 
   const getLayout = Component.getLayout ?? ((page) => page);
   return (

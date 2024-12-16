@@ -157,6 +157,7 @@ const AddEditPartyForm = ({
           image: data.party_image,
           openingBalanceAmount: data.opening_balance,
           panNumber: data.pan_number,
+          saveAndAddNew: saveAndAddNewMode,
         });
       }
 

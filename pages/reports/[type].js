@@ -23,6 +23,7 @@ import { useRouter } from "next/router";
 const ReportTypePage = () => {
   const router = useRouter();
   const section = router.query.type;
+
   let Comp;
   let type = "";
 

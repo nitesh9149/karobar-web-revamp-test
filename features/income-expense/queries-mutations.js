@@ -163,9 +163,11 @@ function useDeleteIncomeExpense({
     useInvalidateAllQueriesRelatedToTransaction({
       invalidateSerialNumbers,
     });
+
   return useMutation({
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
+      console.log({ data });
       invalidateQueriesRelatedToTransaction();
       onSuccess?.(data);
     },

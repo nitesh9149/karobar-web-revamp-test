@@ -121,6 +121,7 @@ function DeleteOperation({ type, expenseIdx }) {
     useState(false);
 
   const typeTitle = INCOME_EXPENSE_TYPE_TITLE_MAPPING[type];
+
   return (
     <AlertDialog
       open={deleteIncomeExpenseDialogOpen}
@@ -295,6 +296,7 @@ const IncomeExpenseTableRow = ({
           )}
         </TableCell>
       </TableRow>
+
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
         <IncomeExpenseDialogContent
           hidden={showPrefixDialog}

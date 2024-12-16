@@ -136,7 +136,6 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   );
 
   useHotKeysWithTracking("shift+m", (...args) => {
-    console.log({ args });
     handleToggleSidebar();
   });
 

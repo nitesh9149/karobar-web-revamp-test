@@ -1,6 +1,6 @@
 "use client";
 import { PlusIcon, SettingsIcon } from "@/components/icons";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
 import {
@@ -33,10 +33,10 @@ function SalesInvoicesPageAction() {
         )}
         {isPermissionCreateSale && (
           <ButtonLink
-            href="/sales-invoices/create"
-            className="w-full"
             size="2"
+            className="w-full"
             iconStart={PlusIcon}
+            href="/sales-invoices/create"
           >
             Create Sales Invoice
           </ButtonLink>

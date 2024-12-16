@@ -22,6 +22,7 @@ import { useUserStore } from "@/stores/user";
 import { setBusinessCookieAndReload } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
 import { getOS } from "@/hooks/use-os";
+import mixpanel from "@/lib/mixpanel";
 
 function useInfiniteStaffs() {
   return useInfiniteQuery({
@@ -55,6 +56,10 @@ function useCreateOrUpdateStaff({ isEditMode = false, onSuccess, onError }) {
   return useMutation({
     mutationFn: isEditMode ? updateStaff : createStaff,
     onSuccess(data) {
+      if (!isEditMode) {
+        mixpanel.trackStaffAddSuccess();
+      }
+
       queryClient.invalidateQueries({
         queryKey: ["business", "staffs", "infinite", "list"],
       });

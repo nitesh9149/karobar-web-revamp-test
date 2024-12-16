@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 const sortByOptions = [
   {
@@ -64,14 +65,23 @@ function Filter({
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
         <div className="w-full md:max-w-[326px]">
           <SearchInputWithTransactionTracking
-            value={searchTerm}
             size="slim"
+            value={searchTerm}
             onValueChange={setSearchTerm}
             placeholder={`Search ${type}s...`}
           />
         </div>
         <div className="flex flex-wrap gap-3 flex-1">
-          <Select value={category} onValueChange={setCategory}>
+          <Select
+            value={category}
+            onValueChange={(value) => {
+              setCategory(value);
+              mixpanel.trackViewTransactionAction({
+                category: value,
+                type: type,
+              });
+            }}
+          >
             <SelectTrigger intent="outline" className="max-w-[200px]">
               <SelectValue placeholder="All Categories">
                 {categories?.find((option) => option.value === category)?.label}
@@ -83,10 +93,10 @@ function Filter({
                   <SelectSeparator />
                   <div className="flex px-2 items-center justify-center">
                     <ButtonLink
-                      href={`/settings/feature-settings/transactions/manage-${type}-categories`}
                       intent="ghost"
-                      className="w-full text-14"
                       iconStart={CategoryIcon}
+                      className="w-full text-14"
+                      href={`/settings/feature-settings/transactions/manage-${type}-categories`}
                     >
                       Manage Categories
                     </ButtonLink>
@@ -100,9 +110,9 @@ function Filter({
               </SelectItemWithItemText>
               {categories?.map(({ name, idx }) => (
                 <SelectItemWithItemText
-                  className="break-all"
                   key={idx}
                   value={idx}
+                  className="break-all"
                 >
                   {name}
                 </SelectItemWithItemText>
@@ -111,7 +121,13 @@ function Filter({
           </Select>
           <Select
             value={selectedPaymentMode}
-            onValueChange={setSelectedPaymentMode}
+            onValueChange={(value) => {
+              setSelectedPaymentMode(value);
+              mixpanel.trackViewTransactionAction({
+                type,
+                payment_mode: value,
+              });
+            }}
           >
             <SelectTrigger
               aria-description="Filter List Based on Payment Mode"
@@ -152,7 +168,13 @@ function Filter({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="min-w-52" align="end">
-              <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
+              <DropdownMenuRadioGroup
+                value={sortBy}
+                onValueChange={(value) => {
+                  setSortBy(value);
+                  mixpanel.trackViewTransactionAction({ type, sort_by: value });
+                }}
+              >
                 {sortByOptions.map(({ label, value }) => (
                   <DropdownMenuRadioItem key={label} value={value}>
                     {label}
@@ -166,4 +188,5 @@ function Filter({
     </div>
   );
 }
+
 export { Filter, sortByOptions };

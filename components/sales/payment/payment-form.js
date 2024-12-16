@@ -50,6 +50,7 @@ import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -169,7 +170,6 @@ const PaymentForm = ({
   );
 
   const isPaymentIn = type === PAYMENT_TYPE.paymentIn;
-
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
@@ -210,6 +210,9 @@ const PaymentForm = ({
     invalidateSerialNumbers: !!isSaveAndNewMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
     onSuccess: () => {
+      if (isEditMode) {
+        mixpanel.trackViewTransactionAction({ type, edit: true });
+      }
       const partyName = form.getValues()?.party?.name;
       const amount = form.getValues()?.totalAmount;
       const receiptNumber = form.getValues()?.receiptNumber;

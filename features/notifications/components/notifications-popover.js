@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { CrossIcon, FilterIcon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -74,6 +74,12 @@ const NotificationsPopover = () => {
   function closePopover() {
     setOpen(false);
   }
+
+  useEffect(() => {
+    if (open) {
+      mixpanel.trackNotificationPopover();
+    }
+  }, [open]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

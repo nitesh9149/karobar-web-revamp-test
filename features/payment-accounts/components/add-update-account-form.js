@@ -28,6 +28,8 @@ import { Slot } from "@radix-ui/react-slot";
 import { useToast } from "@/hooks/use-toast";
 import { useAddOrUpdatePaymentAccount } from "@/features/payment-accounts/queries-mutations";
 import { useUserStore } from "@/stores/user";
+import { useEffect } from "react";
+import mixpanel from "@/lib/mixpanel";
 
 const AccountType = z.enum(["cash", "wallet", "bank"]);
 
@@ -119,6 +121,12 @@ const AddUpdateAccountForm = ({
           }),
     });
   }
+
+  useEffect(() => {
+    if (!editMode) {
+      mixpanel.trackPaymentAccountAddDialog();
+    }
+  }, [editMode]);
 
   const accountType = form.watch("accountType");
   const isAccountTypeWallet = accountType === AccountType.Enum.wallet;

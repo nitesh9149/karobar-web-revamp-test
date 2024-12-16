@@ -20,7 +20,6 @@ function useUpdateInvoiceSettings({ onSuccess, onError } = {}) {
   return useMutation({
     mutationFn: updateInvoiceSettings(businessIdx),
     onSuccess(data) {
-      console.log("inside onSuccess callback handler", { data });
       onSuccess?.(data);
     },
     onError(errorResponse) {
