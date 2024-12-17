@@ -126,7 +126,7 @@ function BusinessProfileSetUpCalloutCard() {
               Complete Profile
             </PersonalCallOutCardCtaButton>
           </DialogTrigger>
-          <DialogContentBase className="px-12 pt-8 pb-0">
+          <DialogContentBase className="px-12 pt-8 pb-0 overflow-hidden">
             <MultiStepBusinessForm afterSuccess={() => setOpen(false)} />
           </DialogContentBase>
         </Dialog>
