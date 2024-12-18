@@ -121,7 +121,7 @@ const PaymentSection = ({ type }) => {
                 <SearchInputWithTransactionTracking
                   size="slim"
                   value={search}
-                  onValueChange={(value) => setSearch(value)}
+                  onValueChange={setSearch}
                   placeholder={`Search ${PAYMENT_TYPE_TITLE[
                     type
                   ].toLowerCase()} ...`}
@@ -131,10 +131,7 @@ const PaymentSection = ({ type }) => {
                 value={selectedPaymentMode}
                 onValueChange={(paymentMode) => {
                   setSelectedPaymentMode(paymentMode);
-                  mixpanel.trackViewTransactionAction({
-                    type,
-                    payment_mode: paymentMode,
-                  });
+                  mixpanel.trackViewTransactionFilters({ type, paymentMode });
                 }}
               >
                 <SelectTrigger
@@ -176,7 +173,13 @@ const PaymentSection = ({ type }) => {
                   <DropdownMenuContent align="end">
                     <DropdownMenuRadioGroup
                       value={sortBy}
-                      onValueChange={setSortBy}
+                      onValueChange={(value) => {
+                        setSortBy(value);
+                        mixpanel.trackViewTransactionFilters({
+                          type,
+                          sortBy: value,
+                        });
+                      }}
                     >
                       {sortByOptions.map(({ label, value }) => (
                         <DropdownMenuRadioItem

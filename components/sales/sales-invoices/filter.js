@@ -88,7 +88,7 @@ function Filter({
             value={status}
             onValueChange={(value) => {
               setStatus(value);
-              mixpanel.trackViewTransactionAction({
+              mixpanel.trackViewTransactionFilters({
                 type: TRANSACTION_TYPE.sale,
                 status: value,
               });
@@ -112,6 +112,7 @@ function Filter({
             selected={selectedDate}
             onSelect={setSelectedDate}
           />
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -128,9 +129,10 @@ function Filter({
                 value={sortBy}
                 onValueChange={(value) => {
                   setSortBy(value);
-                  mixpanel.trackViewTransactionAction({
+
+                  mixpanel.trackViewTransactionFilters({
                     type: TRANSACTION_TYPE.sale,
-                    sort_by: value,
+                    sortBy: value,
                   });
                 }}
               >

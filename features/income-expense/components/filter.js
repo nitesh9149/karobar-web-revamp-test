@@ -76,9 +76,9 @@ function Filter({
             value={category}
             onValueChange={(value) => {
               setCategory(value);
-              mixpanel.trackViewTransactionAction({
-                category: value,
+              mixpanel.trackViewTransactionFilters({
                 type: type,
+                incomeExpenseCategory: value,
               });
             }}
           >
@@ -123,9 +123,9 @@ function Filter({
             value={selectedPaymentMode}
             onValueChange={(value) => {
               setSelectedPaymentMode(value);
-              mixpanel.trackViewTransactionAction({
+              mixpanel.trackViewTransactionFilters({
                 type,
-                payment_mode: value,
+                paymentMode: value,
               });
             }}
           >
@@ -172,7 +172,7 @@ function Filter({
                 value={sortBy}
                 onValueChange={(value) => {
                   setSortBy(value);
-                  mixpanel.trackViewTransactionAction({ type, sort_by: value });
+                  mixpanel.trackViewTransactionFilters({ type, sortBy: value });
                 }}
               >
                 {sortByOptions.map(({ label, value }) => (

@@ -73,8 +73,7 @@ function Filter({
                 value={sortBy}
                 onValueChange={(value) => {
                   setSortBy(value);
-
-                  mixpanel.trackViewTransactionAction({
+                  mixpanel.trackViewTransactionFilters({
                     type: TRANSACTION_TYPE.quotation,
                     sort_by: value,
                   });

@@ -8,7 +8,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { TRANSACTION_TYPE } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function SalesInvoicesPageAction() {
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
@@ -22,8 +24,8 @@ function SalesInvoicesPageAction() {
           <Tooltip>
             <TooltipTrigger asChild>
               <IconButton
-                href="/settings/feature-settings/transactions"
                 intent="neutralOutline"
+                href="/settings/feature-settings/transactions"
               >
                 <SettingsIcon />
               </IconButton>
@@ -37,6 +39,12 @@ function SalesInvoicesPageAction() {
             className="w-full"
             iconStart={PlusIcon}
             href="/sales-invoices/create"
+            onClick={() => {
+              mixpanel.trackTransactionCTA({
+                type: TRANSACTION_TYPE.sale,
+                isBtn: true,
+              });
+            }}
           >
             Create Sales Invoice
           </ButtonLink>

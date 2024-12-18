@@ -85,7 +85,7 @@ function Filter({
             value={status}
             onValueChange={(value) => {
               setStatus(value);
-              mixpanel.trackViewTransactionAction({
+              mixpanel.trackViewTransactionFilters({
                 status: value,
                 type: TRANSACTION_TYPE.purchase,
               });
@@ -124,7 +124,7 @@ function Filter({
                 value={sortBy}
                 onValueChange={(value) => {
                   setSortBy(value);
-                  mixpanel.trackViewTransactionAction({
+                  mixpanel.trackViewTransactionFilters({
                     sort_by: sortBy,
                     type: TRANSACTION_TYPE.purchase,
                   });
