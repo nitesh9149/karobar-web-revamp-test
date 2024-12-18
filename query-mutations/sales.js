@@ -48,7 +48,6 @@ function useCreateOrUpdateSales({
             edit: true,
           });
         } else {
-          console.log({ data });
           mixpanel.trackCreateTransaction({
             type: data.type,
             note: data.note,
