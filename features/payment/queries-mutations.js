@@ -68,8 +68,8 @@ function useCreateOrUpdatePayment({
       } else {
         mixpanel.trackCreateTransaction({
           type: data.type,
-          note: Boolean(data.note),
-          party: Boolean(data.party),
+          note: data.note,
+          party: data.party,
           amount: data.total_amount,
         });
       }

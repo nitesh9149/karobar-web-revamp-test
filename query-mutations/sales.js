@@ -36,35 +36,40 @@ function useCreateOrUpdateSales({
   return useMutation({
     mutationFn: editMode ? updateSales(idx) : createSales,
     onSuccess(data) {
-      invalidateQueriesRelatedToTransaction();
+      try {
+        invalidateQueriesRelatedToTransaction();
 
-      if (editMode) {
-        queryClient.invalidateQueries({
-          queryKey: transactionKeys.detail(idx),
-        });
-        mixpanel.trackViewTransactionAction({
-          type: TRANSACTION_TYPE.sale,
-          edit: true,
-        });
-      } else {
-        mixpanel.trackCreateTransaction({
-          type: data.type,
-          note: data.note,
-          party: Boolean(data.party),
-          items: data.items?.length > 0,
-          itemsCount: data.items?.length || 0,
-          category: data.category,
-          images: data.images?.length > 0,
-          tax: Boolean(data.details?.tax),
-          dueDate: Boolean(data.due_date),
-          roundOff: Boolean(data.details.round_off),
-          discount: Boolean(data.details?.discount_amount),
-          additionalCosts: data.details?.meta?.additionalCosts?.length > 0,
-          amount: data.amount,
-        });
+        if (editMode) {
+          queryClient.invalidateQueries({
+            queryKey: transactionKeys.detail(idx),
+          });
+          mixpanel.trackViewTransactionAction({
+            type: TRANSACTION_TYPE.sale,
+            edit: true,
+          });
+        } else {
+          console.log({ data });
+          mixpanel.trackCreateTransaction({
+            type: data.type,
+            note: data.note,
+            party: data.party,
+            items: data.items?.length > 0,
+            itemsCount: data.items?.length || 0,
+            category: data.category,
+            images: data.images?.length > 0,
+            tax: data.details?.tax,
+            dueDate: data.due_date,
+            roundOff: data.details.round_off,
+            discount: data.details?.discount_amount,
+            additionalCosts: data.details?.meta?.additionalCosts?.length > 0,
+            amount: data.amount,
+          });
+        }
+
+        onSuccess?.(data);
+      } catch (error) {
+        console.log("somethint went wrong", error);
       }
-
-      onSuccess?.(data);
     },
     onError(error) {
       onError?.(error);
