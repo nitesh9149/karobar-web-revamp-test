@@ -63,8 +63,8 @@ export default function CreateSalesPage() {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton
-                    href="/settings/feature-settings/transactions"
                     intent="neutralOutline"
+                    href="/settings/feature-settings/transactions"
                   >
                     <SettingsIcon />
                   </IconButton>
