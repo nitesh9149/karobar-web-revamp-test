@@ -107,6 +107,7 @@ const ReportTypePage = () => {
     case "profit-and-loss":
       Comp = ProfitAndLossReportSection;
       break;
+
     default:
       Comp = SalesReportSection;
       break;
@@ -121,7 +122,7 @@ const ReportTypePage = () => {
           ?.replace(/\b\w/g, (char) => char.toUpperCase())} Report`}
       />
       <Page className="h-full">
-        <Comp type={type} />
+        <Comp type={type || section} />
       </Page>
     </>
   );

@@ -24,6 +24,7 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { format } from "date-fns";
 import { areDatesEqual } from "@/utils";
 import NepaliDate from "nepali-date-converter";
+import mixpanel from "@/lib/mixpanel";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -291,22 +292,28 @@ const ReportSectionHeaders = ({
         <PageHeader back title={title} />
         <PageActions>
           <Button
-            iconStart={PrintIcon}
             size="2"
             intent="outline"
-            className="disabled:border-0"
-            onClick={() => setDownloadMode("print")}
             disabled={disabled}
+            iconStart={PrintIcon}
+            className="disabled:border-0"
+            onClick={() => {
+              setDownloadMode("print");
+              mixpanel.trackViewReportAction({ type, printPdf: true });
+            }}
           >
             Print PDF
           </Button>
           <div className="flex">
             <Button
-              iconStart={ExcelIcon}
               size="2"
-              className="rounded-r-none"
-              onClick={() => setDownloadMode("excel")}
               disabled={disabled}
+              iconStart={ExcelIcon}
+              className="rounded-r-none"
+              onClick={() => {
+                setDownloadMode("excel");
+                mixpanel.trackViewReportAction({ type, downloadExcel: true });
+              }}
             >
               Download Excel
             </Button>
@@ -322,7 +329,12 @@ const ReportSectionHeaders = ({
                 </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setDownloadMode("download")}>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setDownloadMode("download");
+                    mixpanel.trackViewReportAction({ type, downloadPdf: true });
+                  }}
+                >
                   <DropdownMenuIcon>
                     <DownloadIcon />
                   </DropdownMenuIcon>

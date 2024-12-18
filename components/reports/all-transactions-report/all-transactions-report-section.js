@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -38,6 +38,7 @@ import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
+import mixpanel from "@/lib/mixpanel";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -125,17 +126,20 @@ export const TRANSACTIONS_URL_MAP = {
   estimate: "quotations",
 };
 
-const AllTransactionsReportSection = () => {
+const AllTransactionsReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
-  const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
+  const [selectedType, setSelectedType] = useState(
+    reportTransactionTypes[0].value
+  );
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
 
   const debouncedSearch = useDebounce(search);
+
   const filterObj = {
-    type: type === "all" ? "" : type,
+    type: selectedType === "all" ? "" : selectedType,
     search: debouncedSearch,
     page_size: 10,
     exclude_party_opening_balance: true,
@@ -163,6 +167,12 @@ const AllTransactionsReportSection = () => {
 
   const { data: paymentMethods } = usePaymentAccounts();
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
+
   return (
     <>
       <div className="h-full mb-6">
@@ -175,8 +185,9 @@ const AllTransactionsReportSection = () => {
               toDate: selectedDate?.to,
               totalTransactions: transactionCount,
               transactionType:
-                reportTransactionTypes?.find(({ value }) => value === type)
-                  ?.label || "All Transactions",
+                reportTransactionTypes?.find(
+                  ({ value }) => value === selectedType
+                )?.label || "All Transactions",
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
@@ -187,13 +198,19 @@ const AllTransactionsReportSection = () => {
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
-                value={search}
-                onValueChange={(value) => setSearch(value)}
                 size="slim"
-                placeholder={`Search...`}
+                value={search}
+                placeholder="Search..."
+                onValueChange={(value) => setSearch(value)}
               />
             </div>
-            <Select value={type} onValueChange={setSelectedType}>
+            <Select
+              value={selectedType}
+              onValueChange={(transactionType) => {
+                setSelectedType(transactionType);
+                mixpanel.trackViewReportFilters({ type, transactionType });
+              }}
+            >
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="All Transactions" />
               </SelectTrigger>
@@ -205,9 +222,16 @@ const AllTransactionsReportSection = () => {
                 ))}
               </SelectContent>
             </Select>
+
             <DateRangeFilter
               selected={selectedDate}
-              onSelect={setSelectedDate}
+              onSelect={(range) => {
+                setSelectedDate(range);
+                mixpanel.trackViewReportFilters({
+                  type,
+                  dateRange: selectedDate,
+                });
+              }}
             />
           </div>
 

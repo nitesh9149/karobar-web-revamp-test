@@ -75,7 +75,7 @@ const BANK_STATEMENT_COLUMN_MAP = [
   },
 ];
 
-const BankStatementReportSection = () => {
+const BankStatementReportSection = ({ type }) => {
   const router = useRouter();
   const initialId = router?.query?.paymentAccountId;
   const initialName = router?.query?.paymentAccountName;
@@ -133,11 +133,12 @@ const BankStatementReportSection = () => {
 
   useEffect(() => {
     if (debouncedSearch) {
-      mixpanel.trackViewPaymentAccReportAction({
-        search: Boolean(debouncedSearch),
+      mixpanel.trackViewReportFilters({
+        type,
+        search: debouncedSearch,
       });
     }
-  }, [debouncedSearch]);
+  }, [debouncedSearch, type]);
 
   return (
     <>
@@ -183,8 +184,9 @@ const BankStatementReportSection = () => {
                 value={bankAccount}
                 onValueChange={(value) => {
                   setBankAccount(value);
-                  mixpanel.trackViewPaymentAccReportAction({
-                    payment_account: value,
+                  mixpanel.trackViewReportFilters({
+                    type,
+                    paymentAccount: value,
                   });
                 }}
               >
@@ -208,7 +210,10 @@ const BankStatementReportSection = () => {
 
               <DateRangeFilter
                 selected={selectedDate}
-                onSelect={setSelectedDate}
+                onSelect={(range) => {
+                  setSelectedDate(range);
+                  mixpanel.trackViewReportFilters({ type, dateRange: range });
+                }}
               />
             </div>
           )}

@@ -1,11 +1,3 @@
-"use client";
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import React, { useState } from "react";
 import {
   Table,
@@ -38,6 +30,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { getReportsStockDetail } from "@/features/reports/services";
+import mixpanel from "@/lib/mixpanel";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -69,11 +62,12 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   { column: "Unit", accessor: (value) => value?.primary_unit_title },
 ];
 
-const StockDetailReportSection = () => {
+const StockDetailReportSection = ({ type }) => {
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
   const [item, setItem] = useState("");
+
   const filterObj = {
     page_size: 10,
     item: item?.idx || null,
@@ -130,10 +124,23 @@ const StockDetailReportSection = () => {
             pdfComponent={ItemDetailPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
-            <ReportsItemCombobox autoFocus value={item} onChange={setItem} />
+            <ReportsItemCombobox
+              autoFocus
+              value={item}
+              onChange={(newItem) => {
+                setItem(newItem);
+                if (newItem) {
+                  mixpanel.trackViewReportFilters({ itemIdx: newItem.idx });
+                }
+              }}
+            />
+
             <DateRangeFilter
               selected={selectedDate}
-              onSelect={setSelectedDate}
+              onSelect={(range) => {
+                setSelectedDate(range);
+                mixpanel.trackViewReportFilters({ type, dateRange: range });
+              }}
             />
           </div>
           {!item?.idx ? (

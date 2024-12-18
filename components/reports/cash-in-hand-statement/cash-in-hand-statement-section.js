@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -33,6 +33,7 @@ import { CashInHandPdf } from "./cash-in-hand-pdf";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
+import mixpanel from "@/lib/mixpanel";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -97,6 +98,12 @@ const CashInHandReportSection = () => {
       totalDbRowCount: salesCount,
     });
 
+  useEffect(() => {
+    if (debouncedSearch && type) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch]);
+
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -115,6 +122,7 @@ const CashInHandReportSection = () => {
           querykeyFn={cashRelatedReportKeys.cashStatementInfiniteList}
           pdfComponent={CashInHandPdf}
         />
+
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
@@ -124,7 +132,13 @@ const CashInHandReportSection = () => {
               placeholder={`Search...`}
             />
           </div>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilter
+            selected={selectedDate}
+            onSelect={(range) => {
+              setSelectedDate(range);
+              mixpanel.trackViewReportFilters({ type, dateRange: range });
+            }}
+          />
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard

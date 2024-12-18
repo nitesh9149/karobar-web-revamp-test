@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -7,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -39,6 +38,7 @@ import {
 import { format } from "date-fns";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -68,10 +68,12 @@ const STOCK_QUANTITY_COLUMN_MAP = [
   },
 ];
 
-const StockQuantityReportSection = () => {
+const StockQuantityReportSection = ({ type }) => {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const quantityFormatter = useQuantityFormatter();
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -111,9 +113,12 @@ const StockQuantityReportSection = () => {
       totalDbRowCount: stockCount,
     });
 
-  const quantityFormatter = useQuantityFormatter();
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
 
-  const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -137,13 +142,19 @@ const StockQuantityReportSection = () => {
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search...`}
+              value={search}
+              placeholder="Search..."
+              onValueChange={(value) => setSearch(value)}
             />
           </div>
-          <Select value={category} onValueChange={setCategory}>
+          <Select
+            value={category}
+            onValueChange={(value) => {
+              setCategory(value);
+              mixpanel.trackViewReportFilters({ type, itemCategory: value });
+            }}
+          >
             <SelectTrigger intent="outline" className="max-w-[150px]">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
@@ -158,7 +169,13 @@ const StockQuantityReportSection = () => {
               ))}
             </SelectContent>
           </Select>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilter
+            selected={selectedDate}
+            onSelect={(range) => {
+              setSelectedDate(range);
+              mixpanel.trackViewReportFilters({ type, dateRange: range });
+            }}
+          />
         </div>
         {!isLoading && stockCount < 1 ? (
           <NotFoundSection type="items" title="No Items Found!" />
