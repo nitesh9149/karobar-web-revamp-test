@@ -487,7 +487,7 @@ const PaymentForm = ({
                     
                     intent="outline"
                     iconStart={PrintIcon}
-                    href={`/preview-invoice/${transaction?.type}?paymentId=${paymentDetails?.idx}`}
+                    href={`/preview-invoice/${paymentDetails?.type}?invoiceId=${paymentDetails?.idx}`}
                   >
                     Print
                   </ButtonLink>
