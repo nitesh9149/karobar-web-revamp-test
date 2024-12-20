@@ -1,4 +1,4 @@
-## Getting Karobar
+## Getting 
 
 First, run the development server:
 
