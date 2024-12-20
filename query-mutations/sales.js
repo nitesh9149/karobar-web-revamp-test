@@ -36,23 +36,19 @@ function useCreateOrUpdateSales({
   return useMutation({
     mutationFn: editMode ? updateSales(idx) : createSales,
     onSuccess(data) {
-      try {
-        invalidateQueriesRelatedToTransaction();
+      invalidateQueriesRelatedToTransaction();
 
-        if (editMode) {
-          queryClient.invalidateQueries({
-            queryKey: transactionKeys.detail(idx),
-          });
-          mixpanel.trackViewTransactionAction({
-            type: TRANSACTION_TYPE.sale,
-            edit: true,
-          });
-        }
-
-        onSuccess?.(data);
-      } catch (error) {
-        console.log("somethint went wrong", error);
+      if (editMode) {
+        queryClient.invalidateQueries({
+          queryKey: transactionKeys.detail(idx),
+        });
+        mixpanel.trackViewTransactionAction({
+          type: TRANSACTION_TYPE.sale,
+          edit: true,
+        });
       }
+
+      onSuccess?.(data);
     },
     onError(error) {
       onError?.(error);
