@@ -40,6 +40,7 @@ import {
 import { Slot } from "@radix-ui/react-slot";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
   income: "Income",
@@ -186,7 +187,6 @@ const IncomeExpenseForm = ({
     expenseDetail?.idx,
     {
       editMode,
-
       onSuccess: (data) => {
         if (!editMode) {
           mixpanel.trackCreateTransaction({
