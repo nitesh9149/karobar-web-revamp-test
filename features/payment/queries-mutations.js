@@ -65,13 +65,6 @@ function useCreateOrUpdatePayment({
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(paymentId),
         });
-      } else {
-        mixpanel.trackCreateTransaction({
-          type: data.type,
-          note: data.note,
-          party: data.party,
-          amount: data.total_amount,
-        });
       }
       onSuccess?.(data);
     },

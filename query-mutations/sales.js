@@ -47,23 +47,6 @@ function useCreateOrUpdateSales({
             type: TRANSACTION_TYPE.sale,
             edit: true,
           });
-        } else {
-          console.log({ data });
-          mixpanel.trackCreateTransaction({
-            type: data.type,
-            note: data.note,
-            party: data.party,
-            items: data.items?.length > 0,
-            itemsCount: data.items?.length || 0,
-            category: data.category,
-            images: data.images?.length > 0,
-            tax: data.details?.tax,
-            dueDate: data.due_date,
-            roundOff: data.details.round_off,
-            discount: data.details?.discount_amount,
-            additionalCosts: data.details?.meta?.additionalCosts?.length > 0,
-            amount: data.amount,
-          });
         }
 
         onSuccess?.(data);
@@ -149,20 +132,6 @@ function useCreateOrUpdateQuotation({
           edit: true,
         });
       }
-
-      if (!editMode) {
-        mixpanel.trackCreateTransaction({
-          type: data.type,
-          category: data.category,
-          note: Boolean(data.note),
-          dueDate: Boolean(data.due_date),
-          images: data.images.length > 0,
-          party: Boolean(data.party),
-          items: data.items?.length > 0,
-          itemsCount: data.items?.length,
-        });
-      }
-
       onSuccess?.(data);
     },
   });
@@ -222,18 +191,6 @@ function useCreateOrUpdatePurchase({
       if (editMode) {
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(idx),
-        });
-      } else {
-        mixpanel.trackCreateTransaction({
-          type: data.type,
-          party: Boolean(data.party),
-          note: Boolean(data.note),
-          category: data.category,
-          items: data.items?.length > 0,
-          itemsCount: data.items?.length,
-          amount: data.total_amount,
-          images: data.images?.length > 0,
-          dueDate: data.due_date,
         });
       }
       onSuccess?.(data);

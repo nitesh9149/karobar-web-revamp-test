@@ -134,15 +134,6 @@ function useCreateOrUpdateIncomeExpense(
   return useMutation({
     mutationFn: editMode ? updateIncomeExpense(expenseId) : createIncomeExpense,
     onSuccess(data) {
-      if (!editMode) {
-        mixpanel.trackCreateTransaction({
-          type: data.type,
-          category: data.category,
-          note: Boolean(data.note),
-          amount: data.total_amount,
-        });
-      }
-
       invalidateQueriesRelatedToTransaction();
       queryClient.invalidateQueries({
         queryKey: ["bill-gallery", "detail"],

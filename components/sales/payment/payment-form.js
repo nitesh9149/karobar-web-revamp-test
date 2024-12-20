@@ -6,7 +6,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
+import { DatePicker, Input } from "@/components/ui/input";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { Fragment, useState } from "react";
 import { z } from "zod";
@@ -29,6 +29,7 @@ import {
   extractImageFiles,
   extractSerialNumber,
   getConcatenatedPrefixAndSerial,
+  getTransactionStatus,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
@@ -209,9 +210,30 @@ const PaymentForm = ({
     isEditMode,
     invalidateSerialNumbers: !!isSaveAndNewMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log({ data });
       if (isEditMode) {
         mixpanel.trackViewTransactionAction({ type, edit: true });
+      } else {
+        mixpanel.trackCreateTransaction({
+          type: data.type,
+          note: data.note,
+          party: data.party,
+          partyType: data.party_details?.party_type,
+          status: getTransactionStatus(data.total_amount, data.used_amount),
+          mode: data.from_account_name,
+          items: data.items?.length > 0,
+          itemsCount: data.items?.length,
+          category: data.category,
+          images: data.images?.length > 0,
+          dueDate: data.due_date,
+          tax: data.details?.tax_percent,
+          additionalCosts: data.details?.meta?.additional_charges?.length > 0,
+          roundOff: data.details?.round_off,
+          discount: data.details?.discount_amount,
+          amount: Number(data.total_amount),
+          saveAndAddNew: isSaveAndNewMode,
+        });
       }
       const partyName = form.getValues()?.party?.name;
       const amount = form.getValues()?.totalAmount;
@@ -484,7 +506,6 @@ const PaymentForm = ({
 
                 {!isPersonalFinance && (
                   <ButtonLink
-                    
                     intent="outline"
                     iconStart={PrintIcon}
                     href={`/preview-invoice/${transaction?.type}?paymentId=${paymentDetails?.idx}`}

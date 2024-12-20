@@ -30,6 +30,7 @@ import {
   extractImageFiles,
   extractSerialNumber,
   getConcatenatedPrefixAndSerial,
+  getTransactionStatus,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
@@ -78,6 +79,7 @@ import {
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function CreateEditInvoiceForm({
   type,
@@ -91,6 +93,8 @@ function CreateEditInvoiceForm({
   showRoundoffSection = false,
   isConvertToSale = false,
 }) {
+  const { toast } = useToast();
+  const router = useRouter();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [generateInvoice, setGenerateInvoice] = useState(false);
   const [showDiscount, setShowDiscount] = useState(showDiscountSection);
@@ -113,8 +117,6 @@ function CreateEditInvoiceForm({
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const { toast } = useToast();
-  const router = useRouter();
 
   const submitBtnRef = useRef();
   const formRef = useRef();
@@ -435,9 +437,31 @@ function CreateEditInvoiceForm({
     editMode,
     onSuccess: (data) => {
       if (!editMode) {
+        mixpanel.trackCreateTransaction({
+          type: data.type,
+          note: data.note,
+          party: data.party,
+          partyType: data.party_details?.party_type,
+          status: getTransactionStatus(data.total_amount, data.used_amount),
+          mode: data.from_account_name,
+          items: data.items?.length > 0,
+          itemsCount: data.items?.length,
+          category: data.category,
+          images: data.images?.length > 0,
+          dueDate: data.due_date,
+          tax: data.details?.tax_percent,
+          additionalCosts: data.details?.meta?.additional_charges?.length > 0,
+          roundOff: data.details.round_off,
+          discount: data.details?.discount_amount,
+          amount: Number(data.total_amount),
+          saveAndAddNew: saveAndAddNewMode,
+        });
+
         const invoiceNumber = form.getValues()?.invoiceNumber;
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
+      } else {
       }
+
       if (saveAndAddNewMode) {
         form.reset(defaultValues);
         setSaveAndAddNewMode(false);
@@ -487,6 +511,26 @@ function CreateEditInvoiceForm({
     isConvertToSale,
     onSuccess: (data) => {
       if (!editMode) {
+        mixpanel.trackCreateTransaction({
+          type: data.type,
+          note: data.note,
+          party: data.party,
+          partyType: data.party_details?.party_type,
+          status: getTransactionStatus(data.total_amount, data.used_amount),
+          mode: data.from_account_name,
+          items: data.items?.length > 0,
+          itemsCount: data.items?.length,
+          category: data.category,
+          images: data.images?.length > 0,
+          dueDate: data.due_date,
+          tax: data.details?.tax_percent,
+          additionalCosts: data.details?.meta?.additional_charges?.length > 0,
+          roundOff: data.details.round_off,
+          discount: data.details?.discount_amount,
+          amount: Number(data.total_amount),
+          saveAndAddNew: saveAndAddNewMode,
+        });
+
         const invoiceNumber = form.getValues()?.invoiceNumber;
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
@@ -538,6 +582,26 @@ function CreateEditInvoiceForm({
     editMode,
     onSuccess: (data) => {
       if (!editMode) {
+        mixpanel.trackCreateTransaction({
+          type: data.type,
+          note: data.note,
+          party: data.party,
+          partyType: data.party_details?.party_type,
+          status: getTransactionStatus(data.total_amount, data.used_amount),
+          mode: data.from_account_name,
+          items: data.items?.length > 0,
+          itemsCount: data.items?.length,
+          category: data.category,
+          images: data.images?.length > 0,
+          dueDate: data.due_date,
+          tax: data.details?.tax_percent,
+          additionalCosts: data.details?.meta?.additional_charges?.length > 0,
+          roundOff: data.details.round_off,
+          discount: data.details?.discount_amount,
+          amount: Number(data.total_amount),
+          saveAndAddNew: saveAndAddNewMode,
+        });
+
         const invoiceNumber = form.getValues()?.invoiceNumber;
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }

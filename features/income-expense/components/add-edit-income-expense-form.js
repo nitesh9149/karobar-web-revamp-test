@@ -120,7 +120,6 @@ const IncomeExpenseForm = ({
       date: z.coerce.date(),
       category: z.any().optional(),
       totalAmount: z.coerce.number().optional(),
-      // .gt(0, { message: "Total amount is required" }),
       paymentMethod: z.string().min(1, { message: "Method is required" }),
       expenseItems: z.array(
         z.object({
@@ -187,6 +186,7 @@ const IncomeExpenseForm = ({
     expenseDetail?.idx,
     {
       editMode,
+
       onSuccess: (data) => {
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
