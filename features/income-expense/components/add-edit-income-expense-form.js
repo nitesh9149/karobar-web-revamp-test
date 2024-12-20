@@ -188,6 +188,17 @@ const IncomeExpenseForm = ({
       editMode,
 
       onSuccess: (data) => {
+        if (!editMode) {
+          mixpanel.trackCreateTransaction({
+            type: data.type,
+            note: data.note,
+            mode: data.from_account,
+            category: data.category,
+            amount: Number(data.total_amount),
+            saveAndAddNew: saveAndAddNewMode,
+          });
+        }
+
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
         } else {
