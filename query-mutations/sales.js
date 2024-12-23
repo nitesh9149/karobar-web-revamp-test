@@ -124,7 +124,7 @@ function useCreateOrUpdateQuotation({
         }
 
         mixpanel.trackViewTransactionAction({
-          type: TRANSACTION_TYPE.quotation,
+          type: "quotation",
           edit: true,
         });
       }
@@ -148,7 +148,7 @@ function useDeleteQuotation({
     onSuccess: (data) => {
       invalidateQueriesRelatedToTransaction();
       mixpanel.trackViewTransactionAction({
-        type: TRANSACTION_TYPE.quotation,
+        type: "quotation",
         del: true,
       });
       onSuccess?.(data);

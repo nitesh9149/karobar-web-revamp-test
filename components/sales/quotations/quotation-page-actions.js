@@ -1,7 +1,6 @@
 import { PlusIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { PageActions } from "@/components/ui/page";
-import { TRANSACTION_TYPE } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 
@@ -18,7 +17,7 @@ function QuotationsPageAction() {
             href="/quotations/create"
             onClick={() => {
               mixpanel.trackTransactionCTA({
-                type: TRANSACTION_TYPE.quotation,
+                type: "quotation",
                 isBtn: true,
               });
             }}

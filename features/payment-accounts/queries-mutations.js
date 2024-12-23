@@ -141,6 +141,14 @@ function useAdjustBalance({ onSuccess, onError }) {
       queryClient.invalidateQueries({
         queryKey: transactionKeys.lists(),
       });
+
+      mixpanel.trackCreateTransaction({
+        type: data.type,
+        note: data.note,
+        mode: data.from_account,
+        amount: data.total_amount,
+      });
+
       onSuccess?.(data);
     },
     onError: (error) => {
