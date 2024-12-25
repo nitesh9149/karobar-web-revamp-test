@@ -18,7 +18,6 @@ function MobileInvitationCard() {
     <article className="md:p-12 md:border md:border-soft rounded-4 w-full max-w-[550px] bg-background mx-auto">
       <LightOrDarkModeLogo />
       <HeadingLg className="mt-10">Business Invitation Accepted</HeadingLg>
-
       <div className="space-y-4 text-default-secondary mt-5 mb-8">
         <p>
           You have successfully joined {name} as {role}. Now download Karobar

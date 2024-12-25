@@ -55,6 +55,7 @@ function useCreateOrUpdateStaff({ isEditMode = false, onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: isEditMode ? updateStaff : createStaff,
+
     onSuccess(data) {
       if (!isEditMode) {
         mixpanel.trackStaffAddSuccess();
@@ -115,6 +116,8 @@ function useHandleStaffInvitation(
     mutationFn: (data) =>
       handleStaffInvitation({ invitation_code: invitationCode }, data),
     onSuccess: (data) => {
+      mixpanel.trackInvitationStatus({ action: status });
+
       if (status === "accepted") {
         const userDetails = data.user_details;
         const businesses = userDetails.businesses;

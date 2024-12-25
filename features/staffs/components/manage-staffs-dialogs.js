@@ -11,6 +11,7 @@ import { AddStaffDialogContent, AddStaffForm } from "./add-staff-form";
 import { Button } from "@/components/ui/button";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 export const ManageStaffsDialogs = ({
   staffDetails = null,
@@ -42,7 +43,13 @@ export const ManageStaffsDialogs = ({
             <TooltipTrigger asChild>
               <DialogTrigger asChild>
                 {isPermissionEditStaff && (
-                  <IconButton intent="ghost" size="2">
+                  <IconButton
+                    size="2"
+                    intent="ghost"
+                    onClick={() => {
+                      mixpanel.trackViewStaffAction({ edit: true });
+                    }}
+                  >
                     <EditIcon />
                   </IconButton>
                 )}

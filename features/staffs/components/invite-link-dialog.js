@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { writeToClipboard } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import { DialogClose, DialogContentBasic } from "@/components/ui/dialog";
+import mixpanel from "@/lib/mixpanel";
 
 const InviteLinkDialogContent = ({ children }) => {
   return (
@@ -19,9 +20,8 @@ const InviteLink = ({ name, invitationCode }) => {
 
   async function handleCopy(text) {
     await writeToClipboard(text);
-    toast({
-      title: "Link copied to clipboard!",
-    });
+    mixpanel.trackStaffInviteLinkCopy();
+    toast({ title: "Link copied to clipboard!" });
   }
 
   const invitationLink = `https://join.karobar.link/${invitationCode}`;
