@@ -245,13 +245,15 @@ function SubscriptionDialogContent({
       if (data.payment_method === "khalti") {
         window.open(data.khalti_data?.payment_url, "_self");
       } else if (data.payment_method === "esewa") {
+        const origin = window.location.origin;
         const totalAmount = price;
         const transactionUUID = generateTransactionUUID();
         const productCode = "EPAYTEST";
         const path = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
+
         const params = {
           amount: totalAmount,
-          failure_url: `https://karobar-updated-revamp.vercel.app/payment-process/esewa?pidx=${data.idx}`,
+          failure_url: `${origin}/payment-process/esewa?pidx=${data.idx}`,
           product_delivery_charge: "0",
           product_service_charge: "0",
           product_code: "EPAYTEST",
@@ -261,7 +263,7 @@ function SubscriptionDialogContent({
             productCode
           ),
           signed_field_names: "total_amount,transaction_uuid,product_code",
-          success_url: `https://karobar-updated-revamp.vercel.app/payment-process/esewa/?pidx=${
+          success_url: `${origin}/payment-process/esewa/?pidx=${
             data.idx
           }&payment-method=esewa&plan=${data.package_title}&coupon=${
             data.coupon ?? ""
