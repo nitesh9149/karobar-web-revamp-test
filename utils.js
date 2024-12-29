@@ -56,10 +56,6 @@ function parseBoolean(string) {
   return string === "true" ? true : string === "false" ? false : null;
 }
 
-function sleep(delay = 1000) {
-  return new Promise((resolve) => setTimeout(resolve, delay));
-}
-
 // Will be removed
 function formatDate(date, format = "yyyy MMM dd") {
   return "use formatter returned by useDateFormatter";
@@ -662,7 +658,6 @@ function setBusinessCookieAndReload(idx) {
 
 export {
   cn,
-  sleep,
   debounce,
   parseBoolean,
   formatDate,

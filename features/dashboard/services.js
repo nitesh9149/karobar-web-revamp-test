@@ -1,10 +1,7 @@
 import { calendarTypes } from "@/config/region";
 import { authAxios } from "@/lib/axios";
 
-const sleep = (delay) => new Promise((resolve) => setTimeout(resolve, delay));
-
 async function getDashboardOverview({ calendarType }) {
-  await sleep(2000);
   const response = await authAxios.get("/reports/dashboard-overview/", {
     params: { calendar: calendarType },
   });

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/tooltip";
 import Link from "next/link";
 import mixpanel from "@/lib/mixpanel";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function DashboardQuickStatCard({
   href,
@@ -18,6 +19,7 @@ function DashboardQuickStatCard({
   className,
   value = 0,
   additionalInfo,
+  isLoading,
 }) {
   const { amountVisibility } = useAmountVisibility();
   const currencyPositionFormatter = useCurrencyPositionFormatter({
@@ -27,27 +29,34 @@ function DashboardQuickStatCard({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Link
-          href={href}
-          className={cn("flex-grow basis-[204px] p-4 rounded-5", className)}
-          onClick={() => {
-            mixpanel.trackBusinessStat({
-              stat: value,
-              statType: label,
-            });
-          }}
-        >
-          {icon}
-          <div className="pt-7 flex flex-col gap-1">
-            <h2 className="text-12 font-normal text-default-secondary">
-              {label}
-            </h2>
+        {isLoading ? (
+          <Skeleton className="animate-pulse bg-surface h-[126px] flex-grow basis-[204px] p-4 rounded-5" />
+        ) : (
+          <Link
+            href={href}
+            className={cn(
+              "h-[126px] flex-grow basis-[204px] p-4 rounded-5",
+              className
+            )}
+            onClick={() => {
+              mixpanel.trackBusinessStat({
+                stat: value,
+                statType: label,
+              });
+            }}
+          >
+            {icon}
+            <div className="pt-7 flex flex-col gap-1">
+              <h2 className="text-12 font-normal text-default-secondary">
+                {label}
+              </h2>
 
-            <p className="text-20 font-semibold text-default">
-              {currencyPositionFormatter(value)}
-            </p>
-          </div>
-        </Link>
+              <p className="text-20 font-semibold text-default">
+                {currencyPositionFormatter(value)}
+              </p>
+            </div>
+          </Link>
+        )}
       </TooltipTrigger>
       <TooltipContent side="bottom" title={additionalInfo} />
     </Tooltip>
@@ -55,7 +64,7 @@ function DashboardQuickStatCard({
 }
 
 function DashboardQuickStats() {
-  const { data } = useDashboardOverview();
+  const { data, isLoading } = useDashboardOverview();
 
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance
@@ -69,6 +78,7 @@ function DashboardQuickStats() {
       label={`Expense (${data?.month ?? "Month"})`}
       value={data?.total_expenses}
       className="bg-[#F0004010]"
+      isLoading={isLoading}
       href="/expense-insights"
       additionalInfo="View Expense Insight"
       icon={
@@ -105,6 +115,7 @@ function DashboardQuickStats() {
     <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(204px,1fr))]">
       {isPersonalFinance ? (
         <DashboardQuickStatCard
+          isLoading={isLoading}
           label={`Income (${data?.month ?? "Month"})`}
           className="bg-[#00D0681B]"
           additionalInfo="View Income Insight"
@@ -130,6 +141,7 @@ function DashboardQuickStats() {
       {isPersonalFinance && expenseStatCard}
 
       <DashboardQuickStatCard
+        isLoading={isLoading}
         value={data?.to_receive}
         label="To Receive"
         additionalInfo="View Receivable Parties "
@@ -165,6 +177,7 @@ function DashboardQuickStats() {
       />
 
       <DashboardQuickStatCard
+        isLoading={isLoading}
         value={Math.abs(data?.to_give ?? 0)}
         label="To Give"
         className="bg-[#F0004010]"
@@ -201,6 +214,7 @@ function DashboardQuickStats() {
 
       {isPersonalFinance ? null : (
         <DashboardQuickStatCard
+          isLoading={isLoading}
           value={data?.total_sales}
           label={`Sales (${data?.month ?? "Month"})`}
           className="bg-[#00D0681B]"
@@ -238,6 +252,7 @@ function DashboardQuickStats() {
 
       {isPersonalFinance ? null : (
         <DashboardQuickStatCard
+          isLoading={isLoading}
           label={`Purchase (${data?.month ?? "Month"})`}
           value={data?.total_purchases}
           href="/purchase-insights"
