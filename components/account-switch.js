@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import { ArrowLeftIcon, PlusIcon } from "./icons";
 import { BodySm, BodyXs } from "./ui/typography";
 import Image from "next/image";
@@ -43,6 +43,12 @@ function AccountSwitch() {
 
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
+
+  useEffect(() => {
+    if (accountSwitchOpen) {
+      mixpanel.trackSwitchProfileInitiate();
+    }
+  }, [accountSwitchOpen]);
 
   return (
     <>

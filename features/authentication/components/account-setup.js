@@ -99,9 +99,13 @@ function AccountSetup({ profileType, stepBack }) {
 
     accountSetupFn(payload, {
       onSuccess(data) {
-        mixpanel.trackSelectProfile({ profile: profileType });
-        mixpanel.trackBusinessCategory({ idx: businessCategory });
-        mixpanel.trackBusinessAccountCreate();
+        const { country } = form.getValues();
+
+        mixpanel.trackBusinessAccountCreate({
+          profileType,
+          country: country || countryCode,
+          category: businessCategory,
+        });
 
         updateUserInfo(data);
         const businesses = data.businesses;
@@ -128,7 +132,6 @@ function AccountSetup({ profileType, stepBack }) {
   return (
     <>
       {isSuccess && <RedirectLoader />}
-
       <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>

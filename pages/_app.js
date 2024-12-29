@@ -59,7 +59,6 @@ function MyApp({ Component, pageProps }) {
           eventName += capitalize(segment);
         }
       }
-
       mixpanel.trackPageView(eventName);
     }
   }, [router.route, router.isReady, type]);
