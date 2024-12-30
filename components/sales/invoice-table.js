@@ -26,7 +26,7 @@ function InvoiceTable({
   setIsDiscountAmountFocused,
   charges,
   deletedItems,
-  setDeletedItems
+  setDeletedItems,
 }) {
   const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -113,6 +113,7 @@ function InvoiceTable({
                 remove={remove}
                 update={update}
                 transactionItem={transactionDetail?.items?.[index]}
+                transactionItems={transactionDetail?.items}
                 type={type}
                 setIsTotalDiscountFocused={setIsDiscountAmountFocused}
                 deletedItems={deletedItems}
