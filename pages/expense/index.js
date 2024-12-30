@@ -31,6 +31,8 @@ import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
+import { TRANSACTION_TYPE } from "@/data/constants";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -156,7 +158,16 @@ export default function ExpensesPage() {
                   prevSerialNumber={prevSerialNumber}
                 >
                   <DialogTrigger asChild>
-                    <Button iconStart={PlusIcon} size="2">
+                    <Button
+                      iconStart={PlusIcon}
+                      size="2"
+                      onClick={() => {
+                        mixpanel.trackTransactionCTA({
+                          isBtn: true,
+                          type: TRANSACTION_TYPE.expense,
+                        });
+                      }}
+                    >
                       Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["expense"]}
                     </Button>
                   </DialogTrigger>

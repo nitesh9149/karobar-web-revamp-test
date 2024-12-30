@@ -512,7 +512,7 @@ function CreateEditInvoiceForm({
     onSuccess: (data) => {
       if (!editMode) {
         mixpanel.trackCreateTransaction({
-          type: data.type,
+          type: "quotation",
           note: data.note,
           party: data.party,
           partyType: data.party_details?.party_type,

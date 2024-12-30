@@ -7,6 +7,7 @@ import {
 import { PurchaseReturnPageAction } from "@/components/purchase/purchase-return/purchase-return-page-actions";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { TRANSACTION_TYPE } from "@/data/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
@@ -85,6 +86,7 @@ export default function PurchaseReturnListPage() {
         </Page>
       ) : (
         <EmptyTransactionState
+          type={TRANSACTION_TYPE.purchaseReturn}
           title="Create Your First Purchase Return"
           description="Click on the create purchase return button and start managing your purchase returns."
           linkTitle="Create Purchase Return"
