@@ -10,6 +10,7 @@ import { useBusinessStore } from "@/stores/business";
 import { toast, useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { snakeToCamelCase, setBusinessCookieAndReload } from "@/utils";
+import mixpanel from "@/lib/mixpanel";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -83,6 +84,13 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
       const businesses = data.businesses;
       // The first business will always be newly created one
       const newlyCreatedBusiness = businesses[0];
+
+      // track business creation parameters in mixpanel
+      mixpanel.trackBusinessAccountCreate({
+        category: newlyCreatedBusiness.business.category_title,
+        profileType: newlyCreatedBusiness.business.profile_type,
+      });
+
       updateUserInfo({ businesses });
 
       if (router.pathname === "/account-setup") {

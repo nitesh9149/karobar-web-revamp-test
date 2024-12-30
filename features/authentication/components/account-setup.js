@@ -99,14 +99,6 @@ function AccountSetup({ profileType, stepBack }) {
 
     accountSetupFn(payload, {
       onSuccess(data) {
-        const { country } = form.getValues();
-
-        mixpanel.trackBusinessAccountCreate({
-          profileType,
-          country: country || countryCode,
-          category: businessCategory,
-        });
-
         updateUserInfo(data);
         const businesses = data.businesses;
         const business = businesses[0];
