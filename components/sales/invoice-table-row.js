@@ -247,14 +247,14 @@ const InvoiceTableRow = ({
                         );
                       }
                       const invoiceItemsIdxSet = new Set(
-                        invoiceItems.map((obj) => obj.idx)
+                        invoiceItems?.map((obj) => obj.idx)
                       );
-                      const missingObjects = transactionItems.filter(
-                        (obj) => !invoiceItemsIdxSet.has(obj.idx)
+                      const missingObjects = transactionItems?.filter(
+                        (obj) => !invoiceItemsIdxSet?.has(obj?.idx)
                       );
-                      if (missingObjects.length) {
+                      if (missingObjects?.length) {
                         setDeletedItems([
-                          ...missingObjects.map((item) => {
+                          ...missingObjects?.map((item) => {
                             return {
                               itemTransaction: item.idx,
                               itemIdx: item?.item,
