@@ -1,4 +1,4 @@
-## Started Karobar
+## Karobar
 
 First, run the development server:
 
