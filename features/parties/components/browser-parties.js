@@ -130,7 +130,7 @@ function BrowseParties() {
   }
 
   function handlePartyTypeChange(type) {
-    setPartyType((prevType) => (prevType === value ? undefined : value));
+    setPartyType((prevType) => (prevType === type ? undefined : type));
     mixpanel.trackFilterPartyByPartyType(type);
   }
 
@@ -284,7 +284,7 @@ function PartyTypeFilter({ value, onValueChange }) {
           key={partyType.value}
           intent={isSelected ? "primary" : "neutralAccent"}
           onClick={() => {
-            onValueChange(isSelected ? null : partyType.value);
+            onValueChange(partyType.value);
           }}
           iconEnd={isSelected ? PartyTypeSelectedIcon : null}
           className={cn("font-normal", !isSelected && "text-default-secondary")}
