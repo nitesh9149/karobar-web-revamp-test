@@ -1,28 +1,34 @@
 import { SearchInput } from "@/components/ui/input";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ManageIncomeExpenseCategoriesTable } from "./manage-income-expense-categories-table";
 import { useDebounce } from "@/hooks/use-debounce";
 import mixpanel from "@/lib/mixpanel";
+import { debounceMixpanelTracking } from "@/utils";
 
-function ManageIncomeExpenseCategoriesSection({ type }) {
-  const [searchValue, setSearchValue] = useState("");
-  const debouncedSearch = useDebounce(searchValue);
-
-  useEffect(() => {
-    if (debouncedSearch) {
+const debouncedTrackSearchCategory = debounceMixpanelTracking(
+  ({ type, value }) => {
+    if (value) {
       mixpanel.trackSearchCategory({
         incomeCategory: type === "income" ? true : null,
         expenseCategory: type === "expense" ? true : null,
       });
     }
-  }, [debouncedSearch, type]);
+  }
+);
+
+function ManageIncomeExpenseCategoriesSection({ type }) {
+  const [searchValue, setSearchValue] = useState("");
+  const debouncedSearch = useDebounce(searchValue);
 
   return (
     <>
       <SearchInput
-        value={searchValue}
-        onValueChange={setSearchValue}
         size="slim"
+        value={searchValue}
+        onValueChange={(value) => {
+          setSearchValue(value);
+          debouncedTrackSearchCategory({ value, type });
+        }}
         placeholder="Search category..."
       />
       <ManageIncomeExpenseCategoriesTable

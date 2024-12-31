@@ -10,8 +10,17 @@ import { SearchInput } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page";
 import { useDebounce } from "@/hooks/use-debounce";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useGreetingCards } from "../queries-mutations";
+import { debounceMixpanelTracking } from "@/utils";
+
+const debouncedTrackSearchGreetingsCard = debounceMixpanelTracking(
+  ({ value }) => {
+    if (value) {
+      mixpanel.trackSearchGreetingsCard();
+    }
+  }
+);
 
 function GreetingCardLists() {
   const [searchValue, setSearchValue] = useState("");
@@ -30,12 +39,6 @@ function GreetingCardLists() {
     (card) => card.cards
   );
 
-  useEffect(() => {
-    if (debouncedSearchValue) {
-      mixpanel.trackSearchGreetingsCard();
-    }
-  }, [debouncedSearchValue]);
-
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -44,8 +47,11 @@ function GreetingCardLists() {
           <SearchInput
             size="slim"
             value={searchValue}
-            onValueChange={setSearchValue}
             placeholder="Search greeting cards"
+            onValueChange={(value) => {
+              setSearchValue(value);
+              debouncedTrackSearchGreetingsCard({ value });
+            }}
           />
         </div>
       </header>

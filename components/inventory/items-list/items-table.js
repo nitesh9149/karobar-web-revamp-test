@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { UnfoldIcon } from "@/components/icons";
 import {
   Table,
@@ -41,13 +41,20 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getInitialsOfFirstTwoWords } from "@/utils";
+import { debounceMixpanelTracking, getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { TextHoverCard } from "@/components/hover-cards";
 import { ItemQuantityTableCell } from "./item-quantity-table-cell";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+
+const debouncedTrackSearchInventory = debounceMixpanelTracking(({ value }) => {
+  // value must be defined in order to emit a search event
+  if (value) {
+    mixpanel.trackSearchInventory();
+  }
+});
 
 export function ItemsTable() {
   const router = useRouter();
@@ -94,12 +101,6 @@ export function ItemsTable() {
     stock === "all" &&
     sortBy === sortByOptions[0].value;
 
-  useEffect(() => {
-    if (debouncedSearch) {
-      mixpanel.trackSearchInventory();
-    }
-  }, [debouncedSearch]);
-
   if (isInitialFetch && !isFetching && itemsCount === 0) {
     return <ItemsEmptySection />;
   }
@@ -115,7 +116,10 @@ export function ItemsTable() {
             <SearchInput
               size="slim"
               value={searchTerm}
-              onValueChange={setSearchTerm}
+              onValueChange={(value) => {
+                setSearchTerm(value);
+                debouncedTrackSearchInventory({ value });
+              }}
               placeholder="Search items..."
             />
           </div>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { FormControl } from "./ui/form";
 import {
   Combobox,
@@ -12,8 +12,20 @@ import {
   useAllIncomeExpenseCategories,
   useCreateOrUpdateIncomeExpenseCategory,
 } from "@/features/income-expense/queries-mutations";
-import { useDebounce } from "@/hooks/use-debounce";
 import mixpanel from "@/lib/mixpanel";
+import { debounceMixpanelTracking } from "@/utils";
+
+const debouncedTrackSearchCategory = debounceMixpanelTracking(
+  ({ value, type }) => {
+    // value must be defined in order to emit a search event
+    if (value) {
+      mixpanel.trackSearchCategory({
+        expenseCategory: type === "expense" || null,
+        incomeCategory: type === "income" || null,
+      });
+    }
+  }
+);
 
 export const IncomeExpenseCategorySelect = React.forwardRef(function (
   {
@@ -28,7 +40,6 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
 ) {
   const { toast } = useToast();
   const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce(query);
   const { data: categoryData } = useAllIncomeExpenseCategories({
     params: { type },
   });
@@ -65,15 +76,6 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
     },
   });
 
-  useEffect(() => {
-    if (debouncedQuery) {
-      mixpanel.trackSearchCategory({
-        expenseCategory: type === "expense" || null,
-        incomeCategory: type === "income" || null,
-      });
-    }
-  }, [debouncedQuery, type]);
-
   return (
     <Combobox
       by="idx"
@@ -87,6 +89,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
             title: "Category should not exceed 100 characters.",
           });
         }
+
         onChange(value);
         if (value?.idx === null) {
           createCategoryMutation.mutate({ name: query, type: type });
@@ -101,7 +104,11 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
           className="pr-8"
           placeholder={placeholder}
           displayValue={(val) => val?.name}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value;
+            setQuery(value);
+            debouncedTrackSearchCategory({ value, type });
+          }}
           {...props}
         />
       </FormControl>

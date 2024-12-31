@@ -7,7 +7,7 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SearchInput } from "@/components/ui/input";
 import {
   Empty,
@@ -16,7 +16,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { TextHoverCard } from "@/components/hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
@@ -41,6 +40,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { debounceMixpanelTracking } from "@/utils";
+
+const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
+  // value must be defined in order to emit a search event
+  if (value) {
+    mixpanel.trackSearchCategory({ itemCategory: true });
+  }
+});
 
 export function CategoriesTableSection() {
   const [search, setSearch] = useState("");
@@ -55,12 +62,6 @@ export function CategoriesTableSection() {
     "edit_delete_item_category"
   );
 
-  useEffect(() => {
-    if (debouncedSearch) {
-      mixpanel.trackSearchCategory({ itemCategory: true });
-    }
-  }, [debouncedSearch]);
-
   return (
     <>
       <div className="pt-4">
@@ -68,7 +69,10 @@ export function CategoriesTableSection() {
           <SearchInput
             size="slim"
             value={search}
-            onValueChange={setSearch}
+            onValueChange={(value) => {
+              setSearch(value);
+              debouncedTrackSearchCategory({ value });
+            }}
             placeholder="Search category..."
           />
         </div>
