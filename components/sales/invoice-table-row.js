@@ -34,6 +34,7 @@ const InvoiceTableRow = ({
   append,
   remove,
   transactionItem,
+  transactionItems,
   type,
   setIsTotalDiscountFocused,
   deletedItems,
@@ -173,7 +174,7 @@ const InvoiceTableRow = ({
                   onChange={(data) => {
                     onChange(data);
                     const hasItemsToRemove = deletedItems.some(
-                      (item) => item.itemIdx === data.idx
+                      (item) => item?.itemIdx === data?.idx
                     );
                     if (hasItemsToRemove) {
                       setDeletedItems((prevItems) =>
@@ -186,6 +187,7 @@ const InvoiceTableRow = ({
                       setShowItemDialog(true);
                       setItemName(data?.name);
                     } else if (data?.idx) {
+                      form.setValue(`invoiceItems.${index}.idx`, "");
                       form.setValue(`invoiceItems.${index}.name`, data);
                       form.setValue(`invoiceItems.${index}.quantity`, 1);
                       form.setValue(
@@ -231,6 +233,7 @@ const InvoiceTableRow = ({
                       if (index === totalFields - 1) {
                         append(
                           {
+                            idx: "",
                             name: "",
                             quantity: "",
                             rate: "",
@@ -243,12 +246,29 @@ const InvoiceTableRow = ({
                           { shouldFocus: false }
                         );
                       }
+                      const invoiceItemsIdxSet = new Set(
+                        invoiceItems?.map((obj) => obj.idx)
+                      );
+                      const missingObjects = transactionItems?.filter(
+                        (obj) => !invoiceItemsIdxSet?.has(obj?.idx)
+                      );
+                      if (missingObjects?.length) {
+                        setDeletedItems([
+                          ...missingObjects?.map((item) => {
+                            return {
+                              itemTransaction: item.idx,
+                              itemIdx: item?.item,
+                            };
+                          }),
+                        ]);
+                      }
                     }
                   }}
                   addNewRow={() => {
                     if (index === totalFields - 1) {
                       append(
                         {
+                          idx: "",
                           name: "",
                           quantity: "",
                           rate: "",
