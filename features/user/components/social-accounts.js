@@ -17,7 +17,6 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useLoginViaGoogle } from "@/features/authentication/queries-mutations";
 import { useUnlinkSocialAccount } from "../queries-mutations";
-import { useOs } from "@/hooks/use-os";
 
 export const SocialAccounts = () => {
   const user = useUserStore((state) => state.user);
@@ -33,9 +32,8 @@ export const SocialAccounts = () => {
       <ul className="[&>*:last-child]:border-none">
         {availableSocialLinkOptions.map(({ icon, type }) => {
           const account = connectedAccounts.find(
-            (account) => account.provider === type
+            (account) => account.provider?.toLowerCase() === type
           );
-
           return (
             <SocialItem key={type} type={type} icon={icon} account={account}>
               <SocialAccountStatus type={type} account={account} />
