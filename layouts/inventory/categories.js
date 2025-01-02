@@ -18,6 +18,7 @@ function CategoriesLayout({ children }) {
   );
 }
 
+
 function CategoriesLayoutWrapper(component) {
   component.getLayout = (page) => (
     <ProtectedLayout>
