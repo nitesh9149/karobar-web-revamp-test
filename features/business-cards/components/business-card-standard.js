@@ -58,7 +58,7 @@ const BusinessCardStandard = React.forwardRef(
           </svg>
         </div>
         <div className="absolute w-full h-full z-30 flex">
-          <div className="relative h-full py-[37px] pl-[37px] pr-[100px] w-[348px]">
+          <div className="relative h-full py-[37px] pl-[37px] pr-[100px] w-[345px]">
             <h2 className="text-white font-semibold text-[22px] leading-[25.72px] pb-[6px]">
               {formValues?.yourName}
             </h2>
@@ -70,6 +70,7 @@ const BusinessCardStandard = React.forwardRef(
               {formValues?.contactNumber && (
                 <li className="flex items-center gap-x-[6px]">
                   <svg
+                    className="flex-shrink-0"
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
                     height="19"
@@ -99,8 +100,9 @@ const BusinessCardStandard = React.forwardRef(
                 </li>
               )}
               {formValues?.businessEmail && (
-                <li className="flex items-center gap-x-[6px]">
+                <li className="flex gap-x-[6px]">
                   <svg
+                    className="flex-shrink-0"
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
                     height="19"
@@ -129,15 +131,16 @@ const BusinessCardStandard = React.forwardRef(
                       </clipPath>
                     </defs>
                   </svg>
-                  <span className="text-white text-[13px]">
+                  <span className="text-white text-[13px] break-all">
                     {formValues?.businessEmail}
                   </span>
                 </li>
               )}
 
               {formValues?.businessAddress && (
-                <li className="flex items-center gap-x-[6px]">
+                <li className="flex gap-x-[6px]">
                   <svg
+                    className="flex-shrink-0"
                     xmlns="http://www.w3.org/2000/svg"
                     width="20"
                     height="19"

@@ -134,14 +134,20 @@ const NotificationsPopover = () => {
           </PopoverClose>
         </header>
         <div className="min-h-56 flex flex-col">
-          {notifications?.map((card) => (
-            <NotificationCard
-              key={card.idx}
-              card={card}
-              hidePopover={hidePopover}
-              closePopover={closePopover}
-            />
-          ))}
+          {notifications?.length > 0 ? (
+            notifications?.map((card) => (
+              <NotificationCard
+                key={card.idx}
+                card={card}
+                hidePopover={hidePopover}
+                closePopover={closePopover}
+              />
+            ))
+          ) : (
+            <div className="m-auto">
+              <HeadingLg>No new notifications</HeadingLg>
+            </div>
+          )}
         </div>
         {isFetchingNextPage && <NotificationCardSkeleton />}
       </PopoverContent>
