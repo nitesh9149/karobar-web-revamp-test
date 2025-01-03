@@ -209,7 +209,6 @@ const PartyStatementReportSection = () => {
           ) : (
             <Table
               ref={tableContainerRef}
-              containerClassName="max-h-[calc(100vh-21rem)] overflow-y-auto"
               onTableContainerScroll={fetchMoreOnBottomReached}
             >
               <TableHeader>

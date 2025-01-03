@@ -48,7 +48,6 @@ function RemindersTable({
   return (
     <Table
       ref={tableContainerRef}
-      containerClassName="max-h-[40rem] overflow-y-auto"
       onTableContainerScroll={fetchMoreOnBottomReached}
     >
       <TableHeader>

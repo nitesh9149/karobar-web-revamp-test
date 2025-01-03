@@ -336,7 +336,6 @@ function Transactions() {
           <Table
             ref={tableRef}
             onTableContainerScroll={fetchMoreOnBottomReached}
-            containerClassName="max-h-[450px]"
           >
             <TableHeader>
               <TableRow>

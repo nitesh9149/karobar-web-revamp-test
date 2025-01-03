@@ -9,7 +9,6 @@ import {
   TableSkeleton,
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Tooltip,

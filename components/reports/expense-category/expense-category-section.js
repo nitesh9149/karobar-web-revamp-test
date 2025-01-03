@@ -145,7 +145,6 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[400px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>

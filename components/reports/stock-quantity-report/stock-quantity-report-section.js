@@ -182,7 +182,6 @@ const StockQuantityReportSection = ({ type }) => {
         ) : (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[calc(100vh-15rem)] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>

@@ -142,7 +142,6 @@ const DiscountReportSection = ({ type }) => {
         ) : (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[400px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>

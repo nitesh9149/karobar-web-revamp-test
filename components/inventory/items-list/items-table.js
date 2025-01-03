@@ -195,7 +195,6 @@ export function ItemsTable() {
         {isLoading || itemsCount > 0 ? (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[700px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>
