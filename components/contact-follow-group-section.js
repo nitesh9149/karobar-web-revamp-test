@@ -8,10 +8,10 @@ function ContactFollowGroupSection() {
   const { data } = useContactInfo();
   return (
     <Fragment>
-      {data?.contacts.length > 0 && (
+      {data?.contacts?.length > 0 && (
         <ContactInformationSection contacts={data?.contacts} />
       )}
-      {data?.about.length > 0 && <FollowUsSection about={data?.about} />}
+      {data?.about?.length > 0 && <FollowUsSection about={data?.about} />}
     </Fragment>
   );
 }
