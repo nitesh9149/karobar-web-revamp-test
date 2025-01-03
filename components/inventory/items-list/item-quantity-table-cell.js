@@ -14,35 +14,39 @@ export function ItemQuantityTableCell({
   netQuantity,
   lowStock,
   primaryUnitTitle,
+  children,
 }) {
   const quantityFormatter = useQuantityFormatter();
 
   return (
     <TableCell>
-      {itemType === "service" ? (
-        TABLE_FALLBACK_TEXT
-      ) : netQuantity > lowStock ? (
-        <p className="text-nowrap">
-          {quantityFormatter(netQuantity ?? 0)} {primaryUnitTitle}
-        </p>
-      ) : (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button
-              className={cn(
-                "text-nowrap",
-                netQuantity > 0 ? "text-orange" : "text-error"
-              )}
-            >
-              {quantityFormatter(netQuantity ?? 0)} {primaryUnitTitle}
-            </button>
-          </TooltipTrigger>
-          <TooltipContent
-            intent={netQuantity > 0 ? "warning" : "error"}
-            title={toolTipMessage[netQuantity > 0 ? "low" : "out"]}
-          />
-        </Tooltip>
-      )}
+      <div className="gap-x-3 flex items-center justify-between">
+        {itemType === "service" ? (
+          TABLE_FALLBACK_TEXT
+        ) : netQuantity > lowStock ? (
+          <p className="text-nowrap">
+            {quantityFormatter(netQuantity ?? 0)} {primaryUnitTitle}
+          </p>
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                className={cn(
+                  "text-nowrap",
+                  netQuantity > 0 ? "text-orange" : "text-error"
+                )}
+              >
+                {quantityFormatter(netQuantity ?? 0)} {primaryUnitTitle}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent
+              intent={netQuantity > 0 ? "warning" : "error"}
+              title={toolTipMessage[netQuantity > 0 ? "low" : "out"]}
+            />
+          </Tooltip>
+        )}
+        {children}
+      </div>
     </TableCell>
   );
 }

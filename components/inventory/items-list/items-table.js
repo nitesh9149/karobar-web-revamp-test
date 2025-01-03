@@ -203,9 +203,9 @@ export function ItemsTable() {
                 <TableHead>Type</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>Item Code</TableHead>
-                <TableHead>Quantity</TableHead>
                 <TableHead>Sales Price</TableHead>
                 <TableHead>Purchase Price</TableHead>
+                <TableHead>Quantity</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -264,70 +264,30 @@ export function ItemsTable() {
                       )}
                     </TableCell>
 
-                    <ItemQuantityTableCell
-                      lowStock={item?.low_stock}
-                      itemType={item?.item_type}
-                      primaryUnitTitle={item?.primary_unit_title}
-                      netQuantity={item?.net_quantity}
-                    />
-
-                    {/* <TableCell>
-                      {item?.item_type === "service" ? (
-                        TABLE_FALLBACK_TEXT
-                      ) : item?.net_quantity > item?.low_stock ? (
-                        <p className="text-nowrap">
-                          {quantityFormatter(item?.net_quantity ?? 0)}{" "}
-                          {item?.primary_unit_title}
-                        </p>
-                      ) : (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              className={cn(
-                                "text-nowrap",
-                                item?.net_quantity > 0
-                                  ? "text-orange"
-                                  : "text-error"
-                              )}
-                            >
-                              {quantityFormatter(item?.net_quantity ?? 0)}{" "}
-                              {item?.primary_unit_title}
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            intent={
-                              item?.net_quantity > 0 ? "warning" : "error"
-                            }
-                            title={
-                              toolTipMessage[
-                                item?.net_quantity > 0 ? "low" : "out"
-                              ]
-                            }
-                          />
-                        </Tooltip>
-                      )}
-                    </TableCell> */}
-
                     <TableCell>
                       {item?.sales_price
                         ? currencyFormatter(item.sales_price)
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
+
                     <TableCell>
-                      <div className="gap-x-3 flex items-center justify-between">
-                        <p className="text-nowrap">
-                          {item?.purchase_price && item?.item_type === "product"
-                            ? currencyFormatter(item.purchase_price)
-                            : TABLE_FALLBACK_TEXT}
-                        </p>
-                        <div onClick={(e) => e.stopPropagation()}>
-                          <ItemOperationDropdown
-                            type="tableAction"
-                            item={item}
-                          />
-                        </div>
-                      </div>
+                      <p className="text-nowrap">
+                        {item?.purchase_price && item?.item_type === "product"
+                          ? currencyFormatter(item.purchase_price)
+                          : TABLE_FALLBACK_TEXT}
+                      </p>
                     </TableCell>
+
+                    <ItemQuantityTableCell
+                      lowStock={item?.low_stock}
+                      itemType={item?.item_type}
+                      primaryUnitTitle={item?.primary_unit_title}
+                      netQuantity={item?.net_quantity}
+                    >
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <ItemOperationDropdown type="tableAction" item={item} />
+                      </div>
+                    </ItemQuantityTableCell>
                   </TableRow>
                 ))
               )}
