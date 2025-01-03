@@ -51,7 +51,7 @@ function DashboardQuickStatCard({
                 {label}
               </h2>
 
-              <p className="text-20 font-semibold text-default">
+              <p className="text-18 font-semibold text-default">
                 {currencyPositionFormatter(value)}
               </p>
             </div>
