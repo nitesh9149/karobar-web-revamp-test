@@ -39,6 +39,15 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { UnfoldIcon } from "@/components/icons";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -128,6 +137,8 @@ export const TRANSACTIONS_URL_MAP = {
 
 const AllTransactionsReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState(null);
+
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value
   );
@@ -149,6 +160,7 @@ const AllTransactionsReportSection = ({ type }) => {
     end_date: selectedDate.from
       ? format(new Date(selectedDate.to), "yyyy-MM-dd")
       : null,
+    ordering: sortBy,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -233,6 +245,34 @@ const AllTransactionsReportSection = ({ type }) => {
                 });
               }}
             />
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="2"
+                  intent="outline"
+                  className="md:ml-auto"
+                  iconStart={UnfoldIcon}
+                >
+                  Sort By
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-52" align="end">
+                <DropdownMenuRadioGroup
+                  value={sortBy}
+                  onValueChange={(value) => {
+                    setSortBy(value);
+                    mixpanel.trackViewReportFilters({ type, sortBy: value });
+                  }}
+                >
+                  {sortOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={label} value={value}>
+                      {label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <div>
@@ -323,5 +363,17 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     </TransactionRowWrapper>
   );
 };
+
+const sortOptions = [
+  {
+    label: "Low to High",
+    value: "abs_total_amount",
+  },
+
+  {
+    label: "High to Low",
+    value: "-abs_total_amount",
+  },
+];
 
 export { AllTransactionsReportSection, TransactionRow };
