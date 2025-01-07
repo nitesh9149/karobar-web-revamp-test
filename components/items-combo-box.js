@@ -87,7 +87,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                   isSaleOrPurchasePermmission && "grid-cols-4"
                 )}
               >
-                <BodyXs className="col-span-3 font-medium text-default-secondary">
+                <BodyXs className="col-span-2 font-medium text-default-secondary">
                   Item Name
                 </BodyXs>
                 <BodyXs className="font-medium text-default-secondary">
@@ -117,7 +117,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                     isSaleOrPurchasePermmission && "grid-cols-4"
                   )}
                 >
-                  <div className="flex gap-3 items-center col-span-3">
+                  <div className="flex gap-3 items-center col-span-2">
                     <Avatar className="h-6">
                       <AvatarImage src={item?.item_image} alt={item?.name} />
                       <AvatarFallback className="text-14">
