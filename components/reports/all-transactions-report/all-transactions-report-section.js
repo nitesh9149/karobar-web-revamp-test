@@ -137,7 +137,7 @@ export const TRANSACTIONS_URL_MAP = {
 
 const AllTransactionsReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState(null);
+  const [sortBy, setSortBy] = useState(sortOptions[0].value);
 
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value
@@ -366,12 +366,20 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
 
 const sortOptions = [
   {
-    label: "Low to High",
+    label: "Latest",
+    value: "-date",
+  },
+  {
+    label: "Oldest",
+    value: "date",
+  },
+  {
+    label: "Amount: Low to High",
     value: "abs_total_amount",
   },
 
   {
-    label: "High to Low",
+    label: "Amount: High to Low",
     value: "-abs_total_amount",
   },
 ];
