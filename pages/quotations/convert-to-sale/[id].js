@@ -45,7 +45,11 @@ export default function ConvertToSalePage() {
 
   const { showBoundary } = useErrorBoundary();
 
-  if (transactionDetail?.type && transactionDetail?.type !== "estimate") {
+  if (
+    transactionDetail?.type &&
+    transactionDetail?.type !== "estimate" &&
+    transactionDetail?.type !== "sale"
+  ) {
     showBoundary({
       response: {
         status: 404,
