@@ -189,6 +189,11 @@ const InvoiceTableRow = ({
                           : Number(data?.sales_price)
                       );
                       form.setValue(
+                        `invoiceItems.${index}.secondaryUnit`,
+                        false
+                      );
+
+                      form.setValue(
                         `invoiceItems.${index}.taxPercent`,
                         data?.tax_rate
                       );
@@ -222,6 +227,7 @@ const InvoiceTableRow = ({
                         });
                       }
                       setUnits(units);
+                      onUnitChange(0);
                       if (index === totalFields - 1) {
                         append(
                           {
@@ -572,6 +578,7 @@ const InvoiceTableRow = ({
               ? Number(data?.purchase_price)
               : Number(data?.sales_price)
           );
+          form.setValue(`invoiceItems.${index}.secondaryUnit`, false);
           setTimeout(() => {
             inputRef.current.focus();
           }, 0);

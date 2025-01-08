@@ -117,11 +117,9 @@ function useCreateOrUpdateQuotation({
       invalidateQueriesRelatedToTransaction();
 
       if (editMode) {
-        if (!isConvertToSale) {
-          queryClient.invalidateQueries({
-            queryKey: transactionKeys.detail(idx),
-          });
-        }
+        queryClient.invalidateQueries({
+          queryKey: transactionKeys.detail(idx),
+        });
 
         mixpanel.trackViewTransactionAction({
           type: "quotation",

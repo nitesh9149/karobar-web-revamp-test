@@ -751,7 +751,6 @@ function CreateEditInvoiceForm({
       } = billingItem;
       return {
         item: name?.idx,
-        secondary_unit: name?.secondary_unit ? true : false,
         rate: rate,
         quantity: quantity,
         tax_percent: taxPercent,
