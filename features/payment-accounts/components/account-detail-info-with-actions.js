@@ -11,10 +11,12 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { AccountType } from "./add-update-account-form";
 import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 function AccountDetailInfoWithActions() {
+  const privacyMode = usePrivacyMode();
   const { data, isLoading } = usePaymentAccountDetail();
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
   const type = data?.account_type;
 
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(

@@ -11,19 +11,21 @@ import {
   AddUpdateAccountDialogContent,
 } from "./add-update-account-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 export function BrowseAccounts() {
+  const privacyMode = usePrivacyMode();
   const isPermissionViewAccount = useStaffPermissionCheck("view_account");
   const { data, isLoading } = usePaymentAccounts({
     enabled: isPermissionViewAccount,
   });
-  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
 
   const totalBalance =
     data?.reduce((acc, account) => acc + account.net_amount, 0) ?? 0;
 
   const isPermissionAddAccount = useStaffPermissionCheck("add_account");
-
   return (
     <>
       <div className="flex items-center justify-between p-6">

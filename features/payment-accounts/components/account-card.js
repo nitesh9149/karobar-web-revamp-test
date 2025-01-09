@@ -5,6 +5,7 @@ import { BrowseCard } from "@/components/browse-card";
 import { useRouter } from "next/router";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 const ACCOUNT_TYPE_ICON_OBJ = {
   cash: (
@@ -71,8 +72,9 @@ const AccountCard = forwardRef(function (
   ref
 ) {
   const router = useRouter();
+  const privacyMode = usePrivacyMode();
   const active = router.query.id === id;
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
 
   return (
     <div ref={ref} className="flex flex-col" {...props}>
