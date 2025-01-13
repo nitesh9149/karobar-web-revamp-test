@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -217,10 +217,12 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
         <div className="w-full px-4 py-5 flex justify-between items-center">
           <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
-          <Switch
+          <SwitchAsync
             checked={invoiceSettings.showBankQrOnInvoice}
-            onCheckedChange={(checked) => {
+            debouncedFn={(checked) => {
               mutate({ meta: { show_bank_qr_on_invoice: checked } });
+            }}
+            onCheckedChange={(checked) => {
               updateInvoiceSettings({ showBankQrOnInvoice: checked });
             }}
           />
@@ -611,3 +613,25 @@ const pageSizesThermal = [
   { label: "3 inch (80 mm)", value: "3" },
   { label: "4 inch (100 mm)", value: "4" },
 ];
+
+function SwitchAsync({ checked, debouncedFn, onCheckedChange }) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cb = useCallback(
+    debounce((fn) => {
+      fn?.();
+    }, 1000),
+    []
+  );
+
+  return (
+    <Switch
+      checked={checked}
+      onCheckedChange={(checked) => {
+        onCheckedChange(checked);
+        cb(() => {
+          debouncedFn(checked);
+        });
+      }}
+    />
+  );
+}
