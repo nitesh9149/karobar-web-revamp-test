@@ -3,7 +3,11 @@ import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
 import { IconButton } from "@/components/ui/icon-button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContentBordered,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   TermsAndConditionsDialogContent,
   TermsAndConditionsForm,
@@ -29,18 +33,21 @@ import { ThermalPrintComingSoonDialog } from "./coming-soon-dialog";
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { mutate } = useUpdateInvoiceSettings();
+  const [showUploadQr, setShowUploadQr] = useState(false);
+  const [showSignatureDialog, setShowSignatureDialog] = useState(false);
 
-  const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
+  const { invoiceSettings, updateInvoiceSettings } = useBusinessStore(
     useShallow((state) => ({
+      business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
       updateInvoiceSettings: state.updateInvoiceSettings,
     }))
   );
 
-  const [showSignatureDialog, setShowSignatureDialog] = useState(false);
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
 
   return (
@@ -106,6 +113,28 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             </UploadSignatureDialogContent>
           </Dialog>
         )}
+
+        <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
+          <DialogTrigger asChild>
+            <SettingsCardWrapper
+              title="Upload Bank QR"
+              description="Add your QR"
+              className="cursor-pointer"
+            >
+              <IconButton intent="ghost">
+                <CaretRight />
+              </IconButton>
+            </SettingsCardWrapper>
+          </DialogTrigger>
+
+          <DialogContentBordered title="Upload Bank QR">
+            <UploadBankQRDialogForm
+              afterSuccess={() => {
+                setShowUploadQr(false);
+              }}
+            />
+          </DialogContentBordered>
+        </Dialog>
 
         <Dialog>
           <DialogTrigger asChild>
@@ -183,8 +212,20 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Select>
         </SettingsCardWrapper>
       </InvoiceSettingsSectionWrapper>
+
       {/* customization section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
+        <div className="w-full px-4 py-5 flex justify-between items-center">
+          <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
+          <Switch
+            checked={invoiceSettings.showBankQrOnInvoice}
+            onCheckedChange={(checked) => {
+              mutate({ meta: { show_bank_qr_on_invoice: checked } });
+              updateInvoiceSettings({ showBankQrOnInvoice: checked });
+            }}
+          />
+        </div>
+
         {customizationOptions.map(
           ({ title, value, mutateValue, trackingName }) => (
             <div
@@ -506,6 +547,7 @@ const customizationOptions = [
     mutateValue: "show_email_on_invoice",
     trackingName: "showEmail",
   },
+
   {
     title: "Show Bank Account on Invoice",
     value: "showBankAccountOnInvoice",
