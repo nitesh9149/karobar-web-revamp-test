@@ -1,7 +1,6 @@
 import { cn } from "@/utils";
 import { useDashboardOverview } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useAmountVisibility } from "../context/amount-visibility";
 import { useBusinessStore } from "@/stores/business";
 import {
   Tooltip,
@@ -11,6 +10,7 @@ import {
 import Link from "next/link";
 import mixpanel from "@/lib/mixpanel";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 function DashboardQuickStatCard({
   href,
@@ -21,9 +21,10 @@ function DashboardQuickStatCard({
   additionalInfo,
   isLoading,
 }) {
-  const { amountVisibility } = useAmountVisibility();
+  const privacyMode = usePrivacyMode();
+
   const currencyPositionFormatter = useCurrencyPositionFormatter({
-    amountVisibility,
+    privacyMode,
   });
 
   return (

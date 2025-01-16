@@ -48,6 +48,7 @@ import { ItemQuantityTableCell } from "./item-quantity-table-cell";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 const debouncedTrackSearchInventory = debounceMixpanelTracking(({ value }) => {
   // value must be defined in order to emit a search event
@@ -66,6 +67,7 @@ export function ItemsTable() {
 
   const currencyFormatter = useCurrencyPositionFormatter();
   const debouncedSearch = useDebounce(searchTerm);
+  const privacyMode = usePrivacyMode();
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const {
@@ -273,7 +275,10 @@ export function ItemsTable() {
                     <TableCell>
                       <p className="text-nowrap">
                         {item?.purchase_price && item?.item_type === "product"
-                          ? currencyFormatter(item.purchase_price)
+                          ? currencyFormatter(item.purchase_price, {
+                              privacyMode,
+                              formattedStr: TABLE_FALLBACK_TEXT,
+                            })
                           : TABLE_FALLBACK_TEXT}
                       </p>
                     </TableCell>

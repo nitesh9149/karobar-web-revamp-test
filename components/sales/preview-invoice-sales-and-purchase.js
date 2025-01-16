@@ -75,10 +75,10 @@ const PreviewInvoice = () => {
   const previewInvoiceStyle =
     defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf
+        isLoading={isLoading}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
-        isLoading={isLoading}
       />
     ) : (
       <StandardPreviewInvoicePdf

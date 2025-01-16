@@ -25,8 +25,7 @@ function useBusinessCategories() {
   });
 }
 
-// mutations
-function useUpdateBusinessInfo({ onSuccess, onError }) {
+function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
   const { toast } = useToast();
 
   const [businesses, updateUserInfo] = useUserStore(
@@ -60,6 +59,7 @@ function useUpdateBusinessInfo({ onSuccess, onError }) {
 
       updateUserInfo({ businesses: newBusinesses });
       updateBusinessStore(formattedData);
+
       onSuccess?.(data);
       toast({
         title: "Business Info Updated Successfully",

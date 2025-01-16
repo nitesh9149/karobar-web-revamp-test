@@ -1,4 +1,4 @@
-import { Document, Page, View, Image, Text } from "@react-pdf/renderer";
+import { Document, Page, View, Image } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
   PDFBodyMd,
@@ -13,6 +13,7 @@ import { capitalize } from "@/utils";
 import { getPartyStatus } from "@/features/parties/utils";
 import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
 import { useStaffPermissionCheckInPdf } from "../preview-invoice-sales-purchase-pdf";
+import { TRANSACTION_TYPE } from "@/data/constants";
 
 const InfoText = ({ label, value }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -181,6 +182,7 @@ const PAYMENT_PDF_TYPE_TITLE = {
 
 const PreviewPaymentPdf = ({ paymentDetails }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
+  const { business, invoiceSettings } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -190,6 +192,14 @@ const PreviewPaymentPdf = ({ paymentDetails }) => {
         <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
         <AmountDetailSection paymentDetails={paymentDetails} />
         <RemarksSection paymentDetails={paymentDetails} />
+        {paymentDetails?.type === TRANSACTION_TYPE.paymentOut &&
+          business.bankQr &&
+          invoiceSettings.showBankQrOnInvoice && (
+            <View style={pdfStyle.flexCol}>
+              <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+              <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
+            </View>
+          )}
         <SignatureSection />
       </Page>
     </Document>

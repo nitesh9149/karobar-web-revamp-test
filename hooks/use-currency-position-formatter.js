@@ -4,7 +4,7 @@ import { currencyPositions } from "@/config/region";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 
-export function useCurrencyPositionFormatter({ amountVisibility = true } = {}) {
+export function useCurrencyPositionFormatter(options = { privacyMode: false }) {
   const numberFormatter = useNumberFormatter();
   const decimalFormatter = useDecimalPlaceFormatter();
 
@@ -15,10 +15,16 @@ export function useCurrencyPositionFormatter({ amountVisibility = true } = {}) {
     }))
   );
 
-  return (number) => {
-    let formattedStr = amountVisibility
-      ? numberFormatter(decimalFormatter(+number))
-      : "X".repeat(6);
+  return (number, formatterOptions = { privacyMode: false }) => {
+    const privacyMode = formatterOptions.privacyMode || options.privacyMode;
+
+    if (formatterOptions.formattedStr && privacyMode) {
+      return formatterOptions.formattedStr;
+    }
+
+    let formattedStr = privacyMode
+      ? "X".repeat(6)
+      : numberFormatter(decimalFormatter(+number));
 
     if (currencyPositions.start === currencyPosition) {
       formattedStr = currency.code + ". " + formattedStr;

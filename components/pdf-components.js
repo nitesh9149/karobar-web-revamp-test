@@ -108,6 +108,11 @@ const usePDFStyle = () => {
       height: 20 * scale,
       objectFit: "contain",
     },
+    qr: {
+      width: 90 * scale,
+      height: 80 * scale,
+      objectFit: "contain",
+    },
     signature: {
       width: 80 * scale,
       height: 50 * scale,

@@ -1924,7 +1924,7 @@ export function ManageCategoryIcon() {
   );
 }
 
-export function EyeIcon() {
+export function EyeIcon({ className = "" }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -1932,6 +1932,7 @@ export function EyeIcon() {
       height="16"
       fill="none"
       viewBox="0 0 17 16"
+      className={className}
     >
       <mask
         id="mask0_5320_25564"
