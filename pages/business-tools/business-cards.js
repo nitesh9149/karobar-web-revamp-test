@@ -16,7 +16,7 @@ function BusinessCardsPage() {
     yourName: user.fullName || "",
     businessName: businessData?.name || "",
     businessAddress: businessData?.address || "",
-    contactNumber: businessData?.phone_number || "",
+    contactNumber: businessData?.phoneNumber || "",
     businessEmail: businessData?.email || "",
     businessImage: businessData?.photo || "",
   };
@@ -50,7 +50,7 @@ function BusinessCardsPage() {
           />
         </div>
         <div className="overflow-x-auto w-full sm:w-fit px-1 pb-1">
-          <div className="w-[396px] sm:w-[583px]">
+          <div className="w-[396px] sm:w-[583px] hidden sm:block">
             <SelectBusinessCard
               formValues={formValues}
               restoreToDefaultForm={() => setFormValues(defaultValues)}
