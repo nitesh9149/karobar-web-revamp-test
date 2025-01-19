@@ -117,6 +117,11 @@ const usePDFStyle = () => {
       height: 20 * scale,
       objectFit: "contain",
     },
+    qr: {
+      width: 90 * scale,
+      height: 80 * scale,
+      objectFit: "contain",
+    },
     thermalKarobarLogo: {
       width: 33 * scale,
       height: 10 * scale,

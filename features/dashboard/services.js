@@ -1,5 +1,5 @@
-import { calendarTypes } from "@/config/region";
 import { authAxios } from "@/lib/axios";
+import { calendarTypes } from "@/config/region";
 
 async function getDashboardOverview({ calendarType }) {
   const response = await authAxios.get("/reports/dashboard-overview/", {

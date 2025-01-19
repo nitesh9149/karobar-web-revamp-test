@@ -34,6 +34,7 @@ const InvoiceTableRow = ({
   append,
   remove,
   transactionItem,
+  transactionItems,
   type,
   setIsTotalDiscountFocused,
   deletedItems,
@@ -172,20 +173,13 @@ const InvoiceTableRow = ({
                   className={cn("relative min-w-[25rem]")}
                   onChange={(data) => {
                     onChange(data);
-                    const hasItemsToRemove = deletedItems.some(
-                      (item) => item.itemIdx === data.idx
-                    );
-                    if (hasItemsToRemove) {
-                      setDeletedItems((prevItems) =>
-                        prevItems.filter((item) => item.itemIdx !== data.idx)
-                      );
-                    }
                     setIsTotalDiscountFocused(false);
                     setIsDiscountAmountFocused(false);
                     if (data?.idx === null) {
                       setShowItemDialog(true);
                       setItemName(data?.name);
                     } else if (data?.idx) {
+                      form.setValue(`invoiceItems.${index}.idx`, "");
                       form.setValue(`invoiceItems.${index}.name`, data);
                       form.setValue(`invoiceItems.${index}.quantity`, 1);
                       form.setValue(
@@ -194,6 +188,11 @@ const InvoiceTableRow = ({
                           ? Number(data?.purchase_price)
                           : Number(data?.sales_price)
                       );
+                      form.setValue(
+                        `invoiceItems.${index}.secondaryUnit`,
+                        false
+                      );
+
                       form.setValue(
                         `invoiceItems.${index}.taxPercent`,
                         data?.tax_rate
@@ -228,9 +227,11 @@ const InvoiceTableRow = ({
                         });
                       }
                       setUnits(units);
+                      onUnitChange(0);
                       if (index === totalFields - 1) {
                         append(
                           {
+                            idx: "",
                             name: "",
                             quantity: "",
                             rate: "",
@@ -243,12 +244,29 @@ const InvoiceTableRow = ({
                           { shouldFocus: false }
                         );
                       }
+                      const invoiceItemsIdxSet = new Set(
+                        invoiceItems?.map((obj) => obj.idx)
+                      );
+                      const missingObjects = transactionItems?.filter(
+                        (obj) => !invoiceItemsIdxSet?.has(obj?.idx)
+                      );
+                      if (missingObjects?.length) {
+                        setDeletedItems([
+                          ...missingObjects?.map((item) => {
+                            return {
+                              itemTransaction: item.idx,
+                              itemIdx: item?.item,
+                            };
+                          }),
+                        ]);
+                      }
                     }
                   }}
                   addNewRow={() => {
                     if (index === totalFields - 1) {
                       append(
                         {
+                          idx: "",
                           name: "",
                           quantity: "",
                           rate: "",
@@ -551,6 +569,7 @@ const InvoiceTableRow = ({
         onItemCreate={(data) => {
           setIsTotalDiscountFocused(false);
           setIsDiscountAmountFocused(false);
+          form.setValue(`invoiceItems.${index}.idx`, "");
           form.setValue(`invoiceItems.${index}.name`, data);
           form.setValue(`invoiceItems.${index}.quantity`, 1);
           form.setValue(
@@ -559,6 +578,7 @@ const InvoiceTableRow = ({
               ? Number(data?.purchase_price)
               : Number(data?.sales_price)
           );
+          form.setValue(`invoiceItems.${index}.secondaryUnit`, false);
           setTimeout(() => {
             inputRef.current.focus();
           }, 0);
@@ -575,6 +595,23 @@ const InvoiceTableRow = ({
           }
           setUnits(units);
           onUnitChange(0);
+          const invoiceItemsIdxSet = new Set(
+            invoiceItems?.map((obj) => obj.idx)
+          );
+          const missingObjects = transactionItems?.filter(
+            (obj) => !invoiceItemsIdxSet?.has(obj?.idx)
+          );
+          
+          if (missingObjects?.length) {
+            setDeletedItems([
+              ...missingObjects?.map((item) => {
+                return {
+                  itemTransaction: item.idx,
+                  itemIdx: item?.item,
+                };
+              }),
+            ]);
+          }
         }}
       />
     </>

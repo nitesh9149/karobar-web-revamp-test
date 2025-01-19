@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -30,6 +30,7 @@ import {
   useReportsIncomeExpenseCategoriesOverview,
 } from "@/features/reports/queries-mutations";
 import { getReportsIncomeExpenseCategories } from "@/features/reports/services";
+import mixpanel from "@/lib/mixpanel";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = [
   { column: "Category", accessor: (value) => value?.name },
@@ -85,6 +86,12 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
       totalDbRowCount: categoriesCount,
     });
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
+
   return (
     <>
       <div className="h-full mb-6">
@@ -120,7 +127,10 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
             </div>
             <DateRangeFilter
               selected={selectedDate}
-              onSelect={setSelectedDate}
+              onSelect={(range) => {
+                setSelectedDate(range);
+                mixpanel.trackViewReportFilters({ type, dateRange: range });
+              }}
             />
           </div>
           <ReportCardWrapper count={categoriesCount}>
@@ -135,7 +145,6 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[400px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>

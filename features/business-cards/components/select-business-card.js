@@ -1,25 +1,23 @@
 import { ChevronLeft, ChevronRight, DownloadIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
 import { HeadingLg } from "@/components/ui/typography";
-import {
-  BusinessCardStandard,
-  BusinessCardStandardSmall,
-} from "./business-card-standard";
+import { BusinessCardStandard } from "./business-card-standard";
 import { cn, scrollTo } from "@/utils";
 import { motion, MotionConfig, useScroll } from "framer-motion";
 import React, { Fragment, useEffect, useRef, useState } from "react";
-import {
-  BusinessCardSimple,
-  BusinessCardSimpleSmall,
-} from "./business-card-simple";
+import { BusinessCardSimple } from "./business-card-simple";
 import { toPng } from "html-to-image";
 import { Button } from "@/components/ui/button";
 import mixpanel from "@/lib/mixpanel";
+import { BusinessCardClassic } from "./business-card-classic";
+import { BusinessCardDynamic } from "./business-card-dynamic";
 
 const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
   const scrollRef = useRef(null);
   const standardCardRef = useRef(null);
   const simpleCardRef = useRef(null);
+  const classicCardRef = useRef(null);
+  const dynamicCardRef = useRef(null);
 
   const [index, setIndex] = useState(0);
   const [isColor, setIsColor] = useState(selectColorButtons[0].color);
@@ -59,13 +57,6 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
           colorDarkShade={colorShades[isColor]}
         />
       ),
-      cardSmall: (
-        <BusinessCardStandardSmall
-          formValues={formValues}
-          color={isColor}
-          colorDarkShade={colorShades[isColor]}
-        />
-      ),
     },
     {
       id: 2,
@@ -76,8 +67,26 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
           color={isColor}
         />
       ),
-      cardSmall: (
-        <BusinessCardSimpleSmall formValues={formValues} color={isColor} />
+    },
+    {
+      id: 3,
+      card: (
+        <BusinessCardClassic
+          ref={classicCardRef}
+          formValues={formValues}
+          color={isColor}
+        />
+      ),
+    },
+    {
+      id: 4,
+      card: (
+        <BusinessCardDynamic
+          ref={dynamicCardRef}
+          formValues={formValues}
+          color={isColor}
+          colorDarkShade={colorShades[isColor]}
+        />
       ),
     },
   ];
@@ -90,6 +99,12 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
         break;
       case 1:
         dynamicRef = simpleCardRef;
+        break;
+      case 2:
+        dynamicRef = classicCardRef;
+        break;
+      case 3:
+        dynamicRef = dynamicCardRef;
     }
     let fileName = formValues.yourName + " Business Card";
     fileName = fileName.split(" ").join("_");
@@ -149,11 +164,10 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
               animate={{ x: `-${index * 100}%` }}
               className="flex gap-x-1"
             >
-              {cards.map(({ card, cardSmall, id }) => (
+              {cards.map(({ card, id }) => (
                 <Fragment key={id}>
                   <div className="my-0.5">
-                    <div className="hidden sm:flex ml-0.5">{card}</div>
-                    <div className="flex sm:hidden ml-0.5">{cardSmall}</div>
+                    <div className="flex ml-0.5">{card}</div>
                   </div>
                 </Fragment>
               ))}
@@ -235,11 +249,6 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
         >
           Download Business Card
         </Button>
-      </div>
-      <div className="flex fixed z-0 -right-[66rem]">
-        {cards.map(({ card, id }) => (
-          <div key={id}>{card}</div>
-        ))}
       </div>
     </Fragment>
   );

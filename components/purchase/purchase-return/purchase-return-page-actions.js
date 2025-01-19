@@ -1,6 +1,5 @@
-"use client";
 import { PlusIcon, SettingsIcon } from "@/components/icons";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
 import {
@@ -8,7 +7,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { TRANSACTION_TYPE } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function PurchaseReturnPageAction() {
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
@@ -33,10 +34,16 @@ function PurchaseReturnPageAction() {
         )}
         {isPermissionCreatePurchase && (
           <ButtonLink
-            href="/purchase-return/create"
-            className="w-full"
             size="2"
+            className="w-full"
             iconStart={PlusIcon}
+            href="/purchase-return/create"
+            onClick={() => {
+              mixpanel.trackTransactionCTA({
+                type: TRANSACTION_TYPE.purchaseReturn,
+                isBtn: true,
+              });
+            }}
           >
             Create Purchase Return
           </ButtonLink>

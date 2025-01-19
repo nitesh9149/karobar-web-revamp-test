@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cn } from "@/utils";
+import { cn, debounceMixpanelTracking } from "@/utils";
 import { CalendarIcon, SearchIcon } from "../icons";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
 import { Calendar } from "./calendar";
@@ -136,6 +136,14 @@ const SearchInput = React.forwardRef(
 
 SearchInput.displayName = "SearchInput";
 
+const debouncedTrackSearchTransaction = debounceMixpanelTracking(
+  ({ value }) => {
+    if (value) {
+      mixpanel.trackSearchTransaction();
+    }
+  }
+);
+
 const SearchInputWithTransactionTracking = React.forwardRef(
   ({ onValueChange, ...props }, ref) => {
     return (
@@ -143,7 +151,7 @@ const SearchInputWithTransactionTracking = React.forwardRef(
         ref={ref}
         onValueChange={(value) => {
           onValueChange(value);
-          mixpanel.trackSearchTransaction();
+          debouncedTrackSearchTransaction({ value });
         }}
         {...props}
       />

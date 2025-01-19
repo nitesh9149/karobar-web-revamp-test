@@ -22,6 +22,7 @@ import { useUserStore } from "@/stores/user";
 import { setBusinessCookieAndReload } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
 import { getOS } from "@/hooks/use-os";
+import mixpanel from "@/lib/mixpanel";
 
 function useInfiniteStaffs() {
   return useInfiniteQuery({
@@ -54,7 +55,12 @@ function useCreateOrUpdateStaff({ isEditMode = false, onSuccess, onError }) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: isEditMode ? updateStaff : createStaff,
+
     onSuccess(data) {
+      if (!isEditMode) {
+        mixpanel.trackStaffAddSuccess();
+      }
+
       queryClient.invalidateQueries({
         queryKey: ["business", "staffs", "infinite", "list"],
       });
@@ -110,6 +116,8 @@ function useHandleStaffInvitation(
     mutationFn: (data) =>
       handleStaffInvitation({ invitation_code: invitationCode }, data),
     onSuccess: (data) => {
+      mixpanel.trackInvitationStatus({ action: status });
+
       if (status === "accepted") {
         const userDetails = data.user_details;
         const businesses = userDetails.businesses;

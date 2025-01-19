@@ -7,6 +7,7 @@ import {
 import { PurchasePageAction } from "@/components/purchase/purchase/purchase-page-actions";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { TRANSACTION_TYPE } from "@/data/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
@@ -37,7 +38,6 @@ export default function PurchaseListPage() {
     });
 
   const purchaseList = data?.pages.flatMap((page) => page.results);
-
   const purchaseCount = data?.pages?.[0]?.count ?? 0;
 
   const isInitialFetch =
@@ -85,6 +85,7 @@ export default function PurchaseListPage() {
         </Page>
       ) : (
         <EmptyTransactionState
+          type={TRANSACTION_TYPE.purchase}
           title="Create Your First Purchase Bill"
           description="Click on the create purchase bill button and start managing your purchases."
           linkTitle="Create Purchase Bill"

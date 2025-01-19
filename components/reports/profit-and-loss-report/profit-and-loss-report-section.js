@@ -42,6 +42,7 @@ import * as XLSX from "xlsx";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import mixpanel from "@/lib/mixpanel";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -83,7 +84,7 @@ export const PROFIT_LOSS_DATA_MAP = [
   { accessor: "net_profit_loss", column: "Net Loss" },
 ];
 
-const ProfitAndLossReportSection = () => {
+const ProfitAndLossReportSection = ({ type }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const dateFormatter = useDateFormatter();
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
@@ -196,24 +197,36 @@ const ProfitAndLossReportSection = () => {
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2 pb-6">
         <PageHeader back title="Profit And Loss Report" />
         <PageActions>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilter
+            selected={selectedDate}
+            onSelect={(range) => {
+              setSelectedDate(range);
+              mixpanel.trackViewReportFilters({ type, dateRange: range });
+            }}
+          />
           <Button
             iconStart={PrintIcon}
             size="2"
             intent="outline"
             className="disabled:border-0"
-            onClick={handlePrint}
             disabled={isLoading || instance.loading}
+            onClick={() => {
+              handlePrint();
+              mixpanel.trackViewReportAction({ type, printPdf: true });
+            }}
           >
             Print PDF
           </Button>
           <div className="flex">
             <Button
-              iconStart={ExcelIcon}
               size="2"
-              className="rounded-r-none"
-              onClick={handleExcelExport}
               disabled={isLoading}
+              iconStart={ExcelIcon}
+              className="rounded-r-none"
+              onClick={() => {
+                handleExcelExport();
+                mixpanel.trackViewReportAction({ type, downloadExcel: true });
+              }}
             >
               Download Excel
             </Button>
@@ -229,7 +242,12 @@ const ProfitAndLossReportSection = () => {
                 </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleDownload}>
+                <DropdownMenuItem
+                  onClick={() => {
+                    handleDownload();
+                    mixpanel.trackViewReportAction({ type, downloadPdf: true });
+                  }}
+                >
                   <DropdownMenuIcon>
                     <DownloadIcon />
                   </DropdownMenuIcon>

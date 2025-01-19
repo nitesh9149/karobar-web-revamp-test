@@ -26,7 +26,7 @@ import {
 import { CalendarIcon } from "@/components/icons";
 import { formatNumberToMetricPrefix } from "@/utils";
 import { useCashFlow } from "../queries-mutations";
-import { useAmountVisibility } from "../context/amount-visibility";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 const DURATION = { monthly: "monthly", daily: "daily" };
 
@@ -142,8 +142,8 @@ function CashFlowSection() {
 }
 
 const CustomCashFlowTooltip = ({ payload, active, label }) => {
-  const { amountVisibility } = useAmountVisibility();
-  const currencyFormatter = useCurrencyPositionFormatter({ amountVisibility });
+  const privacyMode = usePrivacyMode();
+  const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
 
   if (active && payload && payload.length) {
     return (
@@ -174,8 +174,8 @@ const CustomCashFlowTooltip = ({ payload, active, label }) => {
 };
 
 function CustomCashFlowLegend({ payload, totalMoneyIn, totalMoneyOut }) {
-  const { amountVisibility } = useAmountVisibility();
-  const currencyFormatter = useCurrencyPositionFormatter({ amountVisibility });
+  const privacyMode = usePrivacyMode();
+  const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
 
   return (
     <div className="flex pt-4">

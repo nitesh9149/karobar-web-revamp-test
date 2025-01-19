@@ -25,6 +25,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
+import { useErrorBoundary } from "react-error-boundary";
 
 export default function EditSalesReturnPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
@@ -38,29 +39,41 @@ export default function EditSalesReturnPage() {
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
 
-    const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-      "edit_transaction_settings"
-    );
+  const isPermissionEditTransactionSettings = useStaffPermissionCheck(
+    "edit_transaction_settings"
+  );
 
   const isLoading =
     isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
+
+  const { showBoundary } = useErrorBoundary();
+
+  if (transactionDetail?.type && transactionDetail?.type !== "sale-return") {
+    showBoundary({
+      response: {
+        status: 404,
+      },
+    });
+  }
   return (
     <>
       <NextSeo title="Edit Sales Return" />
       <Page className="bg-secondary">
         <PageHeader back title="Edit Sales Return">
           <PageActions>
-            {isPermissionEditTransactionSettings && <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton
-                  href="/settings/feature-settings/transactions"
-                  intent="neutralOutline"
-                >
-                  <SettingsIcon />
-                </IconButton>
-              </TooltipTrigger>
-              <TooltipContent title="Transaction Settings" />
-            </Tooltip>}
+            {isPermissionEditTransactionSettings && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButton
+                    href="/settings/feature-settings/transactions"
+                    intent="neutralOutline"
+                  >
+                    <SettingsIcon />
+                  </IconButton>
+                </TooltipTrigger>
+                <TooltipContent title="Transaction Settings" />
+              </Tooltip>
+            )}
           </PageActions>
         </PageHeader>
         <div className="min-h-16 mt-7 mb-8">

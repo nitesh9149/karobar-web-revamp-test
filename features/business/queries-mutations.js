@@ -10,6 +10,7 @@ import { useBusinessStore } from "@/stores/business";
 import { toast, useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { snakeToCamelCase, setBusinessCookieAndReload } from "@/utils";
+import mixpanel from "@/lib/mixpanel";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -24,8 +25,7 @@ function useBusinessCategories() {
   });
 }
 
-// mutations
-function useUpdateBusinessInfo({ onSuccess, onError }) {
+function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
   const { toast } = useToast();
 
   const [businesses, updateUserInfo] = useUserStore(
@@ -59,6 +59,7 @@ function useUpdateBusinessInfo({ onSuccess, onError }) {
 
       updateUserInfo({ businesses: newBusinesses });
       updateBusinessStore(formattedData);
+
       onSuccess?.(data);
       toast({
         title: "Business Info Updated Successfully",
@@ -83,6 +84,13 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
       const businesses = data.businesses;
       // The first business will always be newly created one
       const newlyCreatedBusiness = businesses[0];
+
+      // track business creation parameters in mixpanel
+      mixpanel.trackBusinessAccountCreate({
+        category: newlyCreatedBusiness.business.category_title,
+        profileType: newlyCreatedBusiness.business.profile_type,
+      });
+
       updateUserInfo({ businesses });
 
       if (router.pathname === "/account-setup") {

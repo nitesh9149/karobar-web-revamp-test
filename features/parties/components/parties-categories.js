@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { GoBackButton } from "@/components/ui/go-back-button";
 import { HeadingLg } from "@/components/ui/typography";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
@@ -46,6 +46,14 @@ import {
   usePartyCategories,
 } from "../queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { debounceMixpanelTracking } from "@/utils";
+
+const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
+  // value must be defined in order to emit a search event
+  if (value) {
+    mixpanel.trackSearchCategory({ partyCategory: true });
+  }
+});
 
 export const PartiesCategories = () => {
   const [query, setQuery] = useState("");
@@ -57,12 +65,6 @@ export const PartiesCategories = () => {
   });
 
   const isInitialParams = debouncedQuery === "";
-
-  useEffect(() => {
-    if (debouncedQuery) {
-      mixpanel.trackSearchCategory({ partyCategory: true });
-    }
-  }, [debouncedQuery]);
 
   return (
     <div className="w-full">
@@ -93,7 +95,10 @@ export const PartiesCategories = () => {
           <SearchInput
             size="slim"
             value={query}
-            onValueChange={setQuery}
+            onValueChange={(value) => {
+              setQuery(value);
+              debouncedTrackSearchCategory({ value });
+            }}
             placeholder="Search party category..."
           />
 

@@ -7,6 +7,7 @@ import {
 } from "@/components/sales/sales-return/filter";
 import { SalesReturnPageAction } from "@/components/sales/sales-return/sales-return-page-actions";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
+import { TRANSACTION_TYPE } from "@/data/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
@@ -85,6 +86,7 @@ export default function SalesReturnPage() {
         </Page>
       ) : (
         <EmptyTransactionState
+          type={TRANSACTION_TYPE.saleReturn}
           title="Create Your First Sales Return"
           description="Click on the create sales return button and start managing your sales returns."
           linkTitle="Create Sales Return"

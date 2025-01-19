@@ -53,8 +53,8 @@ const GalleryBillDialogContent = ({
     });
   }
 
-  const salesTransactionLink = `/sales-invoices/preview-invoice?invoiceId=${transaction?.idx}`;
-  const paymentTransactionLink = `/payment-invoice?paymentId=${transaction?.idx}`;
+  const salesTransactionLink = `/preview-invoice/${transaction?.type}?invoiceId=${transaction?.idx}`;
+  const paymentTransactionLink = `/preview-invoice/${transaction?.type}?invoiceId=${transaction?.idx}`;
 
   const fullTransactionLink =
     transaction?.type === "payment-in" || transaction?.type === "payment-out"

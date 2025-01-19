@@ -32,6 +32,7 @@ import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
+import mixpanel from "@/lib/mixpanel";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();
@@ -99,20 +100,13 @@ function AccountSetup({ profileType, stepBack }) {
     accountSetupFn(payload, {
       onSuccess(data) {
         updateUserInfo(data);
-
         const businesses = data.businesses;
+        const business = businesses[0];
 
-        if (businesses.length === 1) {
-          const business = businesses[0];
-          Cookies.set(BUSINESS_IDX, business.business.idx, {
-            expires: 30,
-          });
-          updateBusinessInfo(business);
-          router.push("/");
-          form.reset();
-        } else {
-          router.push("/choose-account");
-        }
+        Cookies.set(BUSINESS_IDX, business.business.idx, { expires: 30 });
+        updateBusinessInfo(business);
+        router.push("/");
+        form.reset();
       },
 
       onError(error) {
@@ -130,7 +124,6 @@ function AccountSetup({ profileType, stepBack }) {
   return (
     <>
       {isSuccess && <RedirectLoader />}
-
       <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>

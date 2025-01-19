@@ -20,14 +20,19 @@ import { cn } from "@/utils";
 import dynamic from "next/dynamic";
 import { BridgeContextProvider } from "@/context/bridge-context";
 import { NextSeo } from "next-seo";
+import mixpanel from "@/lib/mixpanel";
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
 
 const PreviewInvoice = () => {
   const router = useRouter();
-  const { paymentId } = router.query;
-  const { data: paymentDetails, isLoading } = useTransactionDetail(paymentId);
+  const { invoiceId, type } = router.query;
+  const { data: paymentDetails, isLoading } = useTransactionDetail(invoiceId);
+
+  if (paymentDetails?.type && paymentDetails?.type !== type) {
+    throw { response: { status: 404 } };
+  }
 
   const preferences = useUserStore((state) => state.preferences);
   const dateFormatter = useDateFormatter();
@@ -91,6 +96,9 @@ const PreviewInvoice = () => {
           >
             {({ loading, error }) => (
               <button
+                onClick={() => {
+                  mixpanel.trackViewInvoiceAction({ download: true });
+                }}
                 className={cn(
                   buttonVariants({
                     size: 2,
@@ -122,7 +130,10 @@ const PreviewInvoice = () => {
                     className: "cursor-pointer",
                   })
                 )}
-                onClick={() => handlePrint(url)}
+                onClick={() => {
+                  handlePrint(url);
+                  mixpanel.trackViewInvoiceAction({ print: true });
+                }}
               >
                 <span>
                   <PrintIcon />

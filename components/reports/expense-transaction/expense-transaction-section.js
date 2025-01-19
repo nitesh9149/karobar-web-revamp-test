@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -40,6 +40,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
+import mixpanel from "@/lib/mixpanel";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
@@ -113,6 +114,12 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       totalDbRowCount: transactionCount,
     });
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ search: debouncedSearch, type });
+    }
+  }, [type, debouncedSearch]);
+
   return (
     <>
       <div className="h-full mb-6">
@@ -146,7 +153,16 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                 placeholder={`Search...`}
               />
             </div>
-            <Select value={category} onValueChange={setCategory}>
+            <Select
+              value={category}
+              onValueChange={(value) => {
+                setCategory(value);
+                mixpanel.trackViewReportFilters({
+                  type,
+                  incomeExpenseCategory: category,
+                });
+              }}
+            >
               <SelectTrigger intent="outline" className="max-w-[150px]">
                 <SelectValue placeholder="All Category" />
               </SelectTrigger>
@@ -163,7 +179,10 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
             </Select>
             <DateRangeFilter
               selected={selectedDate}
-              onSelect={setSelectedDate}
+              onSelect={(range) => {
+                setSelectedDate(range);
+                mixpanel.trackViewReportFilters({ type, dateRange: range });
+              }}
             />
           </div>
           <ReportCardWrapper count={transactionCount}>
@@ -178,7 +197,6 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[400px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>

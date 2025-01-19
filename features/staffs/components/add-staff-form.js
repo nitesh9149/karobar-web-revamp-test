@@ -1,4 +1,3 @@
-"use client";
 import {
   Form,
   FormControl,
@@ -34,14 +33,12 @@ import {
   ViewPermissions,
   ViewPermissionsDialogContent,
 } from "./view-permissions";
-import { IconButton } from "@/components/ui/icon-button";
-import { ArrowLeftIcon } from "@/components/icons";
 import { usePermissions } from "@/features/staffs/queries-mutations";
 import { rolePermissions as rolesP } from "@/data/roles-permissions";
-import { STAFF_ROLES } from "@/data/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import mixpanel from "@/lib/mixpanel";
 
 const AddStaffDialogContent = ({ title, leadingNode, children, ...props }) => {
   return (
@@ -55,6 +52,21 @@ const AddStaffDialogContent = ({ title, leadingNode, children, ...props }) => {
     </DialogContentBordered>
   );
 };
+
+function getChangedPermissions(permission1, permission2) {
+  const set1 = new Set(permission1);
+  const set2 = new Set(permission2);
+
+  // Find added permissions
+  const added = [...set2].filter((permission) => !set1.has(permission));
+  const removed = [...set1].filter((permission) => !set2.has(permission));
+
+  if (!added.length && !removed.length) {
+    return null;
+  }
+
+  return { added, removed };
+}
 
 const AddStaffForm = ({
   isEditMode,
@@ -90,8 +102,7 @@ const AddStaffForm = ({
     : rolesP[selectedRole?.value];
 
   const permissions = usePermissions();
-
-  let permissionsList = permissions?.data;
+  const permissionsList = permissions?.data;
 
   const createOrUpdateStaffMutation = useCreateOrUpdateStaff({
     isEditMode,
@@ -101,9 +112,39 @@ const AddStaffForm = ({
           ? "Staff Added Successfullly!"
           : "Staff Updated Successfullly!",
       });
-      if (!isEditMode) {
+
+      if (isEditMode) {
+        const previousPermissions = staffDetails.staffPermissions;
+        const updatedPermissions = data.meta.permissions;
+
+        const changedPermissions = getChangedPermissions(
+          previousPermissions,
+          updatedPermissions
+        );
+
+        mixpanel.trackStaffDetailEdit({
+          origin: "edit",
+          role: data.role !== staffDetails?.role ? data.role : null,
+          permissions: changedPermissions,
+        });
+      } else {
         form.reset();
+
+        const actualPermissions = data.meta.permissions;
+        const defaultPermissions = rolePermissions[data.role];
+
+        const changedPermissions = getChangedPermissions(
+          defaultPermissions,
+          actualPermissions
+        );
+
+        mixpanel.trackStaffDetailEdit({
+          origin: "create",
+          role: data.role,
+          permissions: changedPermissions,
+        });
       }
+
       onSuccessfullCreate(
         !isEditMode
           ? {

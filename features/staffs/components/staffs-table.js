@@ -35,6 +35,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { rolePermissions } from "@/data/roles-permissions";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserStore } from "@/stores/user";
+import mixpanel from "@/lib/mixpanel";
 
 export const StaffsTable = ({
   staffsList,
@@ -53,12 +54,10 @@ export const StaffsTable = ({
     });
 
   const isPermissionDeleteStaff = useStaffPermissionCheck("delete_staff");
-
   return (
     <>
       <Table
         ref={tableContainerRef}
-        containerClassName="max-h-[40rem] overflow-y-auto"
         onTableContainerScroll={fetchMoreOnBottomReached}
       >
         <TableHeader>
@@ -105,7 +104,14 @@ export const StaffsTable = ({
                       {status == "pending" && (
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button size="2" className="p-0" intent="plain">
+                            <Button
+                              size="2"
+                              className="p-0"
+                              intent="plain"
+                              onClick={() => {
+                                mixpanel.trackViewStaffAction({ link: true });
+                              }}
+                            >
                               Send Invite Link
                             </Button>
                           </DialogTrigger>
@@ -204,9 +210,12 @@ const RemoveStaffDialog = ({ idx, user, name, roleTitle }) => {
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
             <IconButton
-              intent="ghost"
-              className="text-icon-error hover:text-icon-error"
               size="2"
+              intent="ghost"
+              onClick={() => {
+                mixpanel.trackViewStaffAction({ del: true });
+              }}
+              className="text-icon-error hover:text-icon-error"
             >
               <TrashIcon />
             </IconButton>

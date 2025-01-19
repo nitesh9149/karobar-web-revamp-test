@@ -21,7 +21,7 @@ import { ProtectedLayoutWrapper } from "@/layouts/protected";
 
 function getSearchParamsObjFromMalformedAsPath(malformedAsPath, method) {
   if (method === "khalti") {
-    const asPath = malformedAsPath.replace("?pidx", "&pidx");
+    const asPath = malformedAsPath.replace("%3Fpidx%3D", "&pidx=");
     const searchParams = new URLSearchParams(asPath.split("?")[1]);
     return Object.fromEntries(searchParams.entries());
   } else if (method === "esewa") {

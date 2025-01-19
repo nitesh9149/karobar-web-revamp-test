@@ -31,8 +31,8 @@ function AddEditPartyWithCustomField({
     >
       {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContentBordered
-        title={editMode ? "Update Party" : "Add New Party"}
         className="max-w-[850px]"
+        title={editMode ? "Update Party" : "Add New Party"}
         hidden={customFieldDialogOpen}
       >
         <AddEditPartyForm

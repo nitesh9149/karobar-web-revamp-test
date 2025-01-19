@@ -5,13 +5,14 @@ import { BodySm, BodyXs } from "@/components/ui/typography";
 import { UnfoldIcon } from "@/components/icons";
 import { cn } from "@/utils";
 import { PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS } from "@/data/constants";
-import { useAmountVisibility } from "../context/amount-visibility";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 function TotalBalanceSection() {
+  const privacyMode = usePrivacyMode();
   const { data } = usePaymentAccounts();
-  const { amountVisibility } = useAmountVisibility();
+
   const currencyPositionFormatter = useCurrencyPositionFormatter({
-    amountVisibility,
+    privacyMode,
   });
 
   const totalBalance =

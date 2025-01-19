@@ -778,6 +778,7 @@ const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
     </View>
   );
 };
+
 const BankDetailSectionCompact = ({ accountDetail, invoiceSettings }) => {
   const { pdfStyle, scale } = usePDFStyle();
   if (
@@ -940,6 +941,7 @@ const BillingDetailSection = ({ invoiceDetails }) => {
     </View>
   );
 };
+
 const BillingDetailSectionCompact = ({ invoiceDetails }) => {
   const { pdfStyle, scale } = usePDFStyle();
   const isQuotation = invoiceDetails?.type === "estimate";
@@ -1243,6 +1245,7 @@ const StandardPreviewInvoicePdf = ({
   accountDetail,
   isLoading,
 }) => {
+  const { business } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
   const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
 
@@ -1292,7 +1295,21 @@ const StandardPreviewInvoicePdf = ({
                   *Proforma Invoice
                 </Text>
               )}
+
+            {invoiceDetails?.type === "sale" &&
+              business.bankQr &&
+              invoiceSettings.showBankQrOnInvoice && (
+                <View style={pdfStyle.flexCol}>
+                  <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+                  <Image
+                    alt="QR scan"
+                    style={pdfStyle.qr}
+                    src={business.bankQr}
+                  />
+                </View>
+              )}
           </View>
+
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSection invoiceDetails={invoiceDetails} />
             <SignatureSection />
@@ -1309,7 +1326,9 @@ const CompactPreviewInvoicePdf = ({
   accountDetail,
   isLoading,
 }) => {
+  const { business } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
+
   if (isLoading) return <Document></Document>;
   return (
     <Document>
@@ -1356,6 +1375,19 @@ const CompactPreviewInvoicePdf = ({
                 >
                   *Proforma Invoice
                 </Text>
+              )}
+
+            {invoiceDetails?.type === "sale" &&
+              business.bankQr &&
+              invoiceSettings.showBankQrOnInvoice && (
+                <View style={pdfStyle.flexCol}>
+                  <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+                  <Image
+                    alt="QR scan"
+                    style={pdfStyle.qr}
+                    src={business.bankQr}
+                  />
+                </View>
               )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>

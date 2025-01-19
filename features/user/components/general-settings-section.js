@@ -12,7 +12,6 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
-  SelectItemWithItemText,
   SelectJustifyBetween,
   SelectTrigger,
 } from "@/components/ui/select";
@@ -55,25 +54,31 @@ import {
   dateFormats,
   numberFormats,
 } from "@/config/region";
-import { useLanguage } from "@/hooks/use-language";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import mixpanel from "@/lib/mixpanel";
+import { useUpdateUser } from "../queries-mutations";
+
+const debouncedHandler = debounce((fn) => fn(), 5000);
 
 const GeneralSettingsSection = () => {
-  // const [language, setLanguage] = useLanguage();
-
-  const { preferences, updateUserPreferences } = useUserStore(
-    useShallow((state) => ({
-      preferences: state.preferences,
-      updateUserPreferences: state.updateUserPreferences,
-    }))
-  );
-
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
+  const { user, preferences, updateUserPreferences, updateUserInfo } =
+    useUserStore(
+      useShallow((state) => ({
+        user: state.user,
+        preferences: state.preferences,
+        updateUserInfo: state.updateUserInfo,
+        updateUserPreferences: state.updateUserPreferences,
+      }))
+    );
+
+  const { mutate: updateUserMutate } = useUpdateUser();
 
   const { dateFormat, currency, calendarType, numberFormat, currencyPosition } =
     preferences;
+
+  const privacyMode = Boolean(user?.meta?.userSettings?.privacyMode);
 
   return (
     <div className="space-y-4 w-full lg:max-w-[620px]">
@@ -299,6 +304,41 @@ const GeneralSettingsSection = () => {
           }}
         />
       </Card>
+      <CardWrapper>
+        <CardBodyWrapper>
+          <CardBody>
+            <BodyMd className="font-semibold">Privacy Mode</BodyMd>
+            <BodySm>
+              Hides business stats from homepage & item purchase price.
+            </BodySm>
+          </CardBody>
+          <Switch
+            checked={privacyMode}
+            onCheckedChange={(checked) => {
+              debouncedHandler(() => {
+                updateUserMutate({ privacy_mode: checked });
+              });
+
+              if (checked == false) {
+                updateUserPreferences({
+                  privacyMode: false,
+                });
+              }
+
+              updateUserInfo({
+                ...user,
+                meta: {
+                  ...user.meta,
+                  userSettings: {
+                    ...user.meta.userSettings,
+                    privacyMode: checked,
+                  },
+                },
+              });
+            }}
+          />
+        </CardBodyWrapper>
+      </CardWrapper>
       <AppLockSection />
     </div>
   );
@@ -307,7 +347,6 @@ const GeneralSettingsSection = () => {
 function AppLockSection() {
   const user = useUserStore((state) => state.user);
   const isAppLockEnabled = !!user.meta.userSettings.appLockEnabled;
-
   const [createPinDialog, setCreatePinDialog] = useState(false);
   const [changePinDialog, setChangePinDialog] = useState(false);
   const [disablePinDialog, setDisablePinDialog] = useState(false);
@@ -460,7 +499,7 @@ const ThemeItems = () => {
   );
 };
 
-export const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
+const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
   return (
     <Select onValueChange={onChange} value={value}>
       <SelectTrigger intent="ghost" {...props}>

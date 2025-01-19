@@ -15,9 +15,11 @@ function useDeletePayment(
     invalidateParties: false,
     invalidateSerialNumbers,
   });
+
   return useMutation({
     mutationFn: deletePayment(paymentId),
     onSuccess(data) {
+      console.log({ data });
       invalidate();
       onSuccess?.(data);
     },
@@ -62,13 +64,6 @@ function useCreateOrUpdatePayment({
       if (isEditMode) {
         queryClient.invalidateQueries({
           queryKey: transactionKeys.detail(paymentId),
-        });
-      } else {
-        mixpanel.trackCreateTransaction({
-          type: data.type,
-          note: Boolean(data.note),
-          party: Boolean(data.party),
-          amount: data.total_amount,
         });
       }
       onSuccess?.(data);

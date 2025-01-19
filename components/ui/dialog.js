@@ -25,6 +25,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 const DialogHeader = ({ className, ...props }) => (
   <div className={cn("flex flex-col gap-2", className)} {...props} />
 );
+
 DialogHeader.displayName = "DialogHeader";
 
 const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (

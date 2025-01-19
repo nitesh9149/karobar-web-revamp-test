@@ -2,15 +2,6 @@ import { SettingsIcon } from "@/components/icons";
 import { CreateEditInvoiceForm } from "@/components/sales/create-edit-invoice-form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableSkeleton,
-} from "@/components/ui/table";
 import {
   Tooltip,
   TooltipContent,
@@ -26,6 +17,7 @@ import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useErrorBoundary } from "react-error-boundary";
 
 export default function EditQuotationPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
@@ -45,6 +37,16 @@ export default function EditQuotationPage() {
 
   const isLoading =
     isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
+
+  const { showBoundary } = useErrorBoundary();
+
+  if (transactionDetail?.type && transactionDetail?.type !== "estimate") {
+    showBoundary({
+      response: {
+        status: 404,
+      },
+    });
+  }
   return (
     <>
       <NextSeo title="Edit Quotation" />

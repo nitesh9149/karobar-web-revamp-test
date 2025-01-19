@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { AddPartyBtnGroup } from "./add-party-btn-group";
 import { PartiesCard, PartiesCardSkeleton } from "./parties-card";
@@ -23,7 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn } from "@/utils";
+import { cn, debounceMixpanelTracking } from "@/utils";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
@@ -46,6 +46,12 @@ import mixpanel from "@/lib/mixpanel";
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
 const ALL_PAYMENT = "allPayment";
+
+const debouncedTrackSearchParty = debounceMixpanelTracking(({ value }) => {
+  if (value) {
+    mixpanel.trackSearchParty();
+  }
+});
 
 function BrowseParties() {
   const router = useRouter();
@@ -99,10 +105,6 @@ function BrowseParties() {
       },
     });
 
-  function handlePartyType(value) {
-    setPartyType((prevType) => (prevType === value ? undefined : value));
-  }
-
   const partiesCount = data?.pages?.[0]?.count ?? 0;
   const parties = data?.pages.flatMap((page) => page.results) ?? [];
 
@@ -128,7 +130,7 @@ function BrowseParties() {
   }
 
   function handlePartyTypeChange(type) {
-    setPartyType(type);
+    setPartyType((prevType) => (prevType === type ? undefined : type));
     mixpanel.trackFilterPartyByPartyType(type);
   }
 
@@ -136,13 +138,6 @@ function BrowseParties() {
     setPaymentType(type);
     mixpanel.trackFilterPartyByPaymentType(paymentType);
   }
-
-  useEffect(() => {
-    // when debouncedQuery catches up the query then only we want to emit an search_party event
-    if (debouncedQuery) {
-      mixpanel.trackSearchParty();
-    }
-  }, [debouncedQuery]);
 
   return (
     <>
@@ -157,7 +152,10 @@ function BrowseParties() {
             <SearchInput
               size="slim"
               value={query}
-              onValueChange={setQuery}
+              onValueChange={(value) => {
+                setQuery(value);
+                debouncedTrackSearchParty({ value });
+              }}
               placeholder="Search parties..."
             />
 
@@ -282,12 +280,14 @@ function PartyTypeFilter({ value, onValueChange }) {
       const isSelected = partyType.value === value;
       return (
         <Button
+          size="2"
           key={partyType.value}
           intent={isSelected ? "primary" : "neutralAccent"}
-          size="2"
-          className={cn("font-normal", !isSelected && "text-default-secondary")}
-          onClick={() => onValueChange(partyType.value)}
+          onClick={() => {
+            onValueChange(partyType.value);
+          }}
           iconEnd={isSelected ? PartyTypeSelectedIcon : null}
+          className={cn("font-normal", !isSelected && "text-default-secondary")}
         >
           {partyType.label}
         </Button>

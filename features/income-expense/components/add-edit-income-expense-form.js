@@ -40,6 +40,7 @@ import {
 import { Slot } from "@radix-ui/react-slot";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
   income: "Income",
@@ -120,7 +121,6 @@ const IncomeExpenseForm = ({
       date: z.coerce.date(),
       category: z.any().optional(),
       totalAmount: z.coerce.number().optional(),
-      // .gt(0, { message: "Total amount is required" }),
       paymentMethod: z.string().min(1, { message: "Method is required" }),
       expenseItems: z.array(
         z.object({
@@ -188,6 +188,17 @@ const IncomeExpenseForm = ({
     {
       editMode,
       onSuccess: (data) => {
+        if (!editMode) {
+          mixpanel.trackCreateTransaction({
+            type: data.type,
+            note: data.note,
+            mode: data.from_account,
+            category: data.category,
+            amount: Number(data.total_amount),
+            saveAndAddNew: saveAndAddNewMode,
+          });
+        }
+
         if (saveAndAddNewMode) {
           setSaveAndAddNewMode(false);
         } else {

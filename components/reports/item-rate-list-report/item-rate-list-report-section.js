@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -77,13 +77,15 @@ const ITEM_RATE_COLUMN_OPTIONS = [
   "Wholesale Price",
 ];
 
-const StockRateListReportSection = () => {
+const StockRateListReportSection = ({ type }) => {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [columns, setColumns] = useState(ITEM_RATE_COLUMN_OPTIONS);
   const debouncedSearch = useDebounce(search);
   const { data: categories } = useAllInventoryCategories();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const filterObj = {
     search: debouncedSearch,
@@ -112,9 +114,11 @@ const StockRateListReportSection = () => {
       totalDbRowCount: stockCount,
     });
 
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
-
-  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
 
   return (
     <div className="h-full pb-6">
@@ -138,13 +142,19 @@ const StockRateListReportSection = () => {
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search...`}
+              value={search}
+              placeholder="Search..."
+              onValueChange={setSearch}
             />
           </div>
-          <Select value={category} onValueChange={setCategory}>
+          <Select
+            value={category}
+            onValueChange={(value) => {
+              setCategory(value);
+              mixpanel.trackViewReportFilters({ itemCategory: value });
+            }}
+          >
             <SelectTrigger intent="outline">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
@@ -161,7 +171,10 @@ const StockRateListReportSection = () => {
           </Select>
           <ColumnsCombobox
             value={columns}
-            onChange={setColumns}
+            onChange={(newColumns) => {
+              setColumns(newColumns);
+              mixpanel.trackViewReportFilters({ rateList: newColumns });
+            }}
             options={ITEM_RATE_COLUMN_OPTIONS}
             canUncheck={columns?.length > 1}
           />
@@ -171,7 +184,6 @@ const StockRateListReportSection = () => {
         ) : (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[calc(100vh-15rem)] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>

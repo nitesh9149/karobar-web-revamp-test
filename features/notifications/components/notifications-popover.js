@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { CrossIcon, FilterIcon } from "@/components/icons";
 import {
   DropdownMenu,
@@ -75,6 +75,12 @@ const NotificationsPopover = () => {
     setOpen(false);
   }
 
+  useEffect(() => {
+    if (open) {
+      mixpanel.trackNotificationPopover();
+    }
+  }, [open]);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
@@ -128,14 +134,20 @@ const NotificationsPopover = () => {
           </PopoverClose>
         </header>
         <div className="min-h-56 flex flex-col">
-          {notifications?.map((card) => (
-            <NotificationCard
-              key={card.idx}
-              card={card}
-              hidePopover={hidePopover}
-              closePopover={closePopover}
-            />
-          ))}
+          {notifications?.length > 0 ? (
+            notifications?.map((card) => (
+              <NotificationCard
+                key={card.idx}
+                card={card}
+                hidePopover={hidePopover}
+                closePopover={closePopover}
+              />
+            ))
+          ) : (
+            <div className="m-auto">
+              <HeadingLg>No new notifications</HeadingLg>
+            </div>
+          )}
         </div>
         {isFetchingNextPage && <NotificationCardSkeleton />}
       </PopoverContent>

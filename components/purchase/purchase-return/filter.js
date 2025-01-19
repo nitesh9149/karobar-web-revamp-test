@@ -20,6 +20,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
+import mixpanel from "@/lib/mixpanel";
+import { TRANSACTION_TYPE } from "@/data/constants";
 
 const statusOptions = [
   {
@@ -82,7 +84,16 @@ function Filter({
           />
         </div>
         <div className="flex flex-wrap gap-3 flex-1">
-          <Select value={status} onValueChange={setStatus}>
+          <Select
+            value={status}
+            onValueChange={(value) => {
+              setStatus(value);
+              mixpanel.trackViewTransactionFilters({
+                status: value,
+                type: TRANSACTION_TYPE.purchaseReturn,
+              });
+            }}
+          >
             <SelectTrigger intent="outline">
               <SelectValue placeholder="Stock">
                 {statusOptions.find((option) => option.value === status)?.label}
@@ -112,7 +123,16 @@ function Filter({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="min-w-52" align="end">
-              <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
+              <DropdownMenuRadioGroup
+                value={sortBy}
+                onValueChange={(value) => {
+                  setSortBy(value);
+                  mixpanel.trackViewTransactionFilters({
+                    sort_by: value,
+                    type: TRANSACTION_TYPE.purchaseReturn,
+                  });
+                }}
+              >
                 {sortByOptions.map(({ label, value }) => (
                   <DropdownMenuRadioItem key={label} value={value}>
                     {label}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import {
   Dialog,
   DialogBack,
@@ -9,14 +9,14 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { BodyMd, HeadingSm } from "@/components/ui/typography";
-import { ArrowLeftIcon, CheckIcon, EditIcon } from "@/components/icons";
+import { CheckIcon, EditIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils";
 import {
   EditPermissionsDialogContent,
   EditPermissionsForm,
 } from "./edit-permissions-form";
-import { IconButton } from "@/components/ui/icon-button";
+import mixpanel from "@/lib/mixpanel";
 
 const ViewPermissionsDialogContent = ({
   title,
@@ -45,6 +45,10 @@ const ViewPermissions = ({
   setShowEditPermissionsDialog,
   ...props
 }) => {
+  useEffect(() => {
+    mixpanel.trackViewPermissionsDialog();
+  }, []);
+
   return (
     <div {...props}>
       <DialogContentBorderedScrollableArea>

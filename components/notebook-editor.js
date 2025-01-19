@@ -79,14 +79,17 @@ export function NotebookEditor({
   function onSubmit(values) {
     const { title, body } = values;
 
-    if (!title) {
+    const trimmedTitle = title.trim();
+    const trimmedBody = body.trim();
+
+    if (!trimmedTitle) {
       toast({
         title: "Title is required",
         intent: "destructiveOutline",
       });
       return;
     }
-    if (!body) {
+    if (!trimmedBody) {
       toast({
         title: "Description is required",
         intent: "destructiveOutline",

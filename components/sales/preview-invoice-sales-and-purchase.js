@@ -25,16 +25,22 @@ import {
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
 import { NextSeo } from "next-seo";
+import mixpanel from "@/lib/mixpanel";
+
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
 
 const PreviewInvoice = () => {
   const router = useRouter();
-  const { invoiceId } = router.query;
+  const { invoiceId, type } = router.query;
   const { data: invoiceDetails, isLoading } = useTransactionDetail(invoiceId);
   const { data: paymentMethods, isPaymentMethodsLoading } =
     usePaymentAccounts();
+
+  if (invoiceDetails?.type && invoiceDetails?.type !== type) {
+    throw { response: { status: 404 } };
+  }
 
   const preferences = useUserStore((state) => state.preferences);
   const dateFormatter = useDateFormatter();
@@ -87,10 +93,10 @@ const PreviewInvoice = () => {
       />
     ) : defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf
+        isLoading={isLoading}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
-        isLoading={isLoading}
       />
     ) : (
       <StandardPreviewInvoicePdf
@@ -135,6 +141,9 @@ const PreviewInvoice = () => {
                     disabled: isLoading || !!loading || !!error,
                   })
                 )}
+                onClick={() => {
+                  mixpanel.trackViewInvoiceAction({ download: true });
+                }}
               >
                 <span>
                   <DownloadIcon />
@@ -160,7 +169,10 @@ const PreviewInvoice = () => {
                     className: "cursor-pointer",
                   })
                 )}
-                onClick={() => handlePrint(url)}
+                onClick={() => {
+                  handlePrint(url);
+                  mixpanel.trackViewInvoiceAction({ print: true });
+                }}
               >
                 <span>
                   <PrintIcon />
@@ -169,6 +181,7 @@ const PreviewInvoice = () => {
               </button>
             )}
           </BlobProvider>
+
           <InvoicePdfActions
             type={invoiceDetails?.type}
             disabled={isLoading || isPaymentMethodsLoading}
@@ -219,4 +232,5 @@ const PreviewInvoice = () => {
     </>
   );
 };
+
 export { PreviewInvoice };

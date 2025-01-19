@@ -14,6 +14,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { TRANSACTION_TYPE } from "@/data/constants";
 
 export default function SalesListPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -85,6 +86,7 @@ export default function SalesListPage() {
         </Page>
       ) : (
         <EmptyTransactionState
+          type={TRANSACTION_TYPE.sale}
           title="Create Your First Sales Invoice"
           description="Click on the create sales invoice button and start managing your sales invoices."
           linkTitle="Create Sales Invoice"
@@ -95,4 +97,4 @@ export default function SalesListPage() {
   );
 }
 
-DashboardLayoutWrapper(SalesListPage, "view_sale");
+DashboardLayoutWrapper(SalesListPage);

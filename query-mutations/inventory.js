@@ -271,7 +271,6 @@ function useAddReduceStock({ idx, isEditMode = false, onSuccess, onError }) {
       queryClient.invalidateQueries({
         queryKey: inventoryKeys.detail(idx),
       });
-      console.log("useAddReduceStock", { data });
       onSuccess?.(data);
     },
     onError(errorResponse) {

@@ -36,7 +36,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, getTransactionStatus } from "@/utils";
+import { cn, debounceMixpanelTracking, getTransactionStatus } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Dialog,
@@ -63,6 +63,15 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 
 const ALL_TRANSACTIONS = "all_transactions";
+
+const debouncedTrackTransactionByParty = debounceMixpanelTracking(
+  ({ value }) => {
+    // value must be defined in order to emit a search event
+    if (value) {
+      mixpanel.trackSearchTransactionByParty();
+    }
+  }
+);
 
 function PartiesRelatedTransactions({ partyType }) {
   const router = useRouter();
@@ -111,17 +120,42 @@ function PartiesRelatedTransactions({ partyType }) {
         <div className="flex gap-3">
           <HeadingLg>Transactions ({totalTransactionsCount})</HeadingLg>
           <div className="flex-grow" />
-          <ExpandableSearch value={query} onChange={setQuery} />
+          <ExpandableSearch
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              debouncedTrackTransactionByParty({ value });
+            }}
+          />
           {isPersonalFinance ? (
             <Fragment>
               <PaymentDialog type={PAYMENT_TYPE.paymentIn}>
-                <Button size="2" iconStart={PaymentInIcon}>
+                <Button
+                  size="2"
+                  iconStart={PaymentInIcon}
+                  onClick={() => {
+                    mixpanel.trackTransactionCTA({
+                      isBtn: true,
+                      type: TRANSACTION_TYPE.paymentIn,
+                    });
+                  }}
+                >
                   Payment In
                 </Button>
               </PaymentDialog>
 
               <PaymentDialog type={PAYMENT_TYPE.paymentOut}>
-                <Button size="2" intent="secondary" iconStart={PaymentOutIcon}>
+                <Button
+                  size="2"
+                  intent="secondary"
+                  iconStart={PaymentOutIcon}
+                  onClick={() => {
+                    mixpanel.trackTransactionCTA({
+                      isBtn: true,
+                      type: TRANSACTION_TYPE.paymentOut,
+                    });
+                  }}
+                >
                   Payment Out
                 </Button>
               </PaymentDialog>

@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -48,15 +48,10 @@ import { ReportSectionHeaders } from "../report-section-headers";
 import { getTransactions } from "@/features/transaction/services";
 import { SalesPdf } from "./sales-pdf";
 import { TextHoverCard } from "@/components/hover-cards";
-import { useRouter } from "next/router";
 import { DateTooltip } from "@/components/date-tooltip";
-import {
-  TRANSACTION_PARTY_NAME_MAP,
-  TRANSACTIONS_URL_MAP,
-} from "../all-transactions-report/all-transactions-report-section";
+import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import NepaliDate from "nepali-date-converter";
-import { NEPALI_DATE_FORMAT_MAPPING } from "@/hooks/use-date-formatter";
+import mixpanel from "@/lib/mixpanel";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "Sales",
@@ -118,6 +113,7 @@ const SalesReportSection = ({ type = "sale" }) => {
   });
 
   const debouncedSearch = useDebounce(search);
+
   const filterObj = {
     type,
     search: debouncedSearch,
@@ -156,6 +152,12 @@ const SalesReportSection = ({ type = "sale" }) => {
       totalDbRowCount: salesCount,
     });
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
+
   return (
     <>
       <div className="h-full mb-6">
@@ -190,7 +192,13 @@ const SalesReportSection = ({ type = "sale" }) => {
               />
             </div>
 
-            <Select value={status} onValueChange={setStatus}>
+            <Select
+              value={status}
+              onValueChange={(value) => {
+                setStatus(value);
+                mixpanel.trackViewReportFilters({ type, status: value });
+              }}
+            >
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
@@ -204,7 +212,10 @@ const SalesReportSection = ({ type = "sale" }) => {
             </Select>
             <DateRangeFilter
               selected={selectedDate}
-              onSelect={setSelectedDate}
+              onSelect={(range) => {
+                setSelectedDate(range);
+                mixpanel.trackViewReportFilters({ type, dateRange: range });
+              }}
             />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -220,7 +231,10 @@ const SalesReportSection = ({ type = "sale" }) => {
               <DropdownMenuContent className="min-w-52" align="end">
                 <DropdownMenuRadioGroup
                   value={sortBy}
-                  onValueChange={setSortBy}
+                  onValueChange={(value) => {
+                    setSortBy(value);
+                    mixpanel.trackViewReportFilters({ type, sortBy: value });
+                  }}
                 >
                   {salesReportSortOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={label} value={value}>
@@ -263,7 +277,6 @@ const SalesReportSection = ({ type = "sale" }) => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[400px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>

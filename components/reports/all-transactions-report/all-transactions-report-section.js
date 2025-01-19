@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -38,6 +38,16 @@ import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
+import mixpanel from "@/lib/mixpanel";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { UnfoldIcon } from "@/components/icons";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -125,17 +135,22 @@ export const TRANSACTIONS_URL_MAP = {
   estimate: "quotations",
 };
 
-const AllTransactionsReportSection = () => {
+const AllTransactionsReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
-  const [type, setSelectedType] = useState(reportTransactionTypes[0].value);
+  const [sortBy, setSortBy] = useState(sortOptions[0].value);
+
+  const [selectedType, setSelectedType] = useState(
+    reportTransactionTypes[0].value
+  );
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
 
   const debouncedSearch = useDebounce(search);
+
   const filterObj = {
-    type: type === "all" ? "" : type,
+    type: selectedType === "all" ? "" : selectedType,
     search: debouncedSearch,
     page_size: 10,
     exclude_party_opening_balance: true,
@@ -145,6 +160,7 @@ const AllTransactionsReportSection = () => {
     end_date: selectedDate.from
       ? format(new Date(selectedDate.to), "yyyy-MM-dd")
       : null,
+    ordering: sortBy,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -163,6 +179,12 @@ const AllTransactionsReportSection = () => {
 
   const { data: paymentMethods } = usePaymentAccounts();
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
+
   return (
     <>
       <div className="h-full mb-6">
@@ -175,8 +197,9 @@ const AllTransactionsReportSection = () => {
               toDate: selectedDate?.to,
               totalTransactions: transactionCount,
               transactionType:
-                reportTransactionTypes?.find(({ value }) => value === type)
-                  ?.label || "All Transactions",
+                reportTransactionTypes?.find(
+                  ({ value }) => value === selectedType
+                )?.label || "All Transactions",
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
@@ -187,13 +210,19 @@ const AllTransactionsReportSection = () => {
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
-                value={search}
-                onValueChange={(value) => setSearch(value)}
                 size="slim"
-                placeholder={`Search...`}
+                value={search}
+                placeholder="Search..."
+                onValueChange={(value) => setSearch(value)}
               />
             </div>
-            <Select value={type} onValueChange={setSelectedType}>
+            <Select
+              value={selectedType}
+              onValueChange={(transactionType) => {
+                setSelectedType(transactionType);
+                mixpanel.trackViewReportFilters({ type, transactionType });
+              }}
+            >
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="All Transactions" />
               </SelectTrigger>
@@ -205,10 +234,45 @@ const AllTransactionsReportSection = () => {
                 ))}
               </SelectContent>
             </Select>
+
             <DateRangeFilter
               selected={selectedDate}
-              onSelect={setSelectedDate}
+              onSelect={(range) => {
+                setSelectedDate(range);
+                mixpanel.trackViewReportFilters({
+                  type,
+                  dateRange: selectedDate,
+                });
+              }}
             />
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="2"
+                  intent="outline"
+                  className="md:ml-auto"
+                  iconStart={UnfoldIcon}
+                >
+                  Sort By
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-52" align="end">
+                <DropdownMenuRadioGroup
+                  value={sortBy}
+                  onValueChange={(value) => {
+                    setSortBy(value);
+                    mixpanel.trackViewReportFilters({ type, sortBy: value });
+                  }}
+                >
+                  {sortOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={label} value={value}>
+                      {label}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <div>
@@ -217,7 +281,6 @@ const AllTransactionsReportSection = () => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[calc(100vh-15rem)] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>
@@ -300,5 +363,25 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     </TransactionRowWrapper>
   );
 };
+
+const sortOptions = [
+  {
+    label: "Latest",
+    value: "-date",
+  },
+  {
+    label: "Oldest",
+    value: "date",
+  },
+  {
+    label: "Amount: Low to High",
+    value: "abs_total_amount",
+  },
+
+  {
+    label: "Amount: High to Low",
+    value: "-abs_total_amount",
+  },
+];
 
 export { AllTransactionsReportSection, TransactionRow };

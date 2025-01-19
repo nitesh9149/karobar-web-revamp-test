@@ -7,9 +7,18 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
+import { TRANSACTION_TYPE } from "@/data/constants";
+import mixpanel from "@/lib/mixpanel";
 import Image from "next/image";
 
-function EmptyTransactionState({ title, description, linkTitle, link }) {
+function EmptyTransactionState({
+  // type that will get sent to mixpanel events
+  type,
+  title,
+  description,
+  linkTitle,
+  link,
+}) {
   return (
     <section className="h-full grid place-items-center">
       <Empty className="max-w-[400px]">
@@ -28,7 +37,19 @@ function EmptyTransactionState({ title, description, linkTitle, link }) {
         </EmptyHeader>
         {link && (
           <EmptyFooter>
-            <ButtonLink iconStart={PlusIcon} href={link}>
+            <ButtonLink
+              iconStart={PlusIcon}
+              href={link}
+              onClick={() => {
+                mixpanel.trackTransactionCTA({
+                  // Mobile is sending quotation for estimate transaction type So for
+                  // consistency we are also sending quotation text rather than estimate
+                  type:
+                    type === TRANSACTION_TYPE.quotation ? "quotation" : type,
+                  isBtn: true,
+                });
+              }}
+            >
               {linkTitle}
             </ButtonLink>
           </EmptyFooter>

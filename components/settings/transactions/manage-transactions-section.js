@@ -158,14 +158,14 @@ export const ManageTransactionsSection = () => {
                 >
                   <div className="flex gap-2 items-center">
                     <BodyMd className="font-normal">{title}</BodyMd>
-                    <Tooltip>
+                    {/* <Tooltip>
                       <TooltipTrigger asChild>
                         <IconButton intent="ghost" size="1" className="p-1.5">
                           <InfoIcon />
                         </IconButton>
                       </TooltipTrigger>
                       <TooltipContent className="max-w-40" title={info} />
-                    </Tooltip>
+                    </Tooltip> */}
                   </div>
                   {value === "decimalPlaces" ? (
                     <DecimalPlacesSection

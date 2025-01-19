@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -33,6 +33,7 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { DateTooltip } from "@/components/date-tooltip";
+import mixpanel from "@/lib/mixpanel";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -108,7 +109,12 @@ const VATSalesReportSection = ({ type = "sale" }) => {
       totalDbRowCount: salesCount,
     });
 
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  useEffect(() => {
+    if (debouncedSearch && type) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
+
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -139,7 +145,13 @@ const VATSalesReportSection = ({ type = "sale" }) => {
               placeholder={`Search...`}
             />
           </div>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilter
+            selected={selectedDate}
+            onSelect={(range) => {
+              setSelectedDate(range);
+              mixpanel.trackViewReportFilters({ type, dateRange: range });
+            }}
+          />
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
@@ -162,7 +174,6 @@ const VATSalesReportSection = ({ type = "sale" }) => {
         ) : (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[400px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>

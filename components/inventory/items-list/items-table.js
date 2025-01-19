@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { UnfoldIcon } from "@/components/icons";
 import {
   Table,
@@ -41,13 +41,21 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getInitialsOfFirstTwoWords } from "@/utils";
+import { debounceMixpanelTracking, getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { TextHoverCard } from "@/components/hover-cards";
 import { ItemQuantityTableCell } from "./item-quantity-table-cell";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+
+const debouncedTrackSearchInventory = debounceMixpanelTracking(({ value }) => {
+  // value must be defined in order to emit a search event
+  if (value) {
+    mixpanel.trackSearchInventory();
+  }
+});
 
 export function ItemsTable() {
   const router = useRouter();
@@ -59,6 +67,7 @@ export function ItemsTable() {
 
   const currencyFormatter = useCurrencyPositionFormatter();
   const debouncedSearch = useDebounce(searchTerm);
+  const privacyMode = usePrivacyMode();
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const {
@@ -94,12 +103,6 @@ export function ItemsTable() {
     stock === "all" &&
     sortBy === sortByOptions[0].value;
 
-  useEffect(() => {
-    if (debouncedSearch) {
-      mixpanel.trackSearchInventory();
-    }
-  }, [debouncedSearch]);
-
   if (isInitialFetch && !isFetching && itemsCount === 0) {
     return <ItemsEmptySection />;
   }
@@ -115,7 +118,10 @@ export function ItemsTable() {
             <SearchInput
               size="slim"
               value={searchTerm}
-              onValueChange={setSearchTerm}
+              onValueChange={(value) => {
+                setSearchTerm(value);
+                debouncedTrackSearchInventory({ value });
+              }}
               placeholder="Search items..."
             />
           </div>
@@ -191,7 +197,6 @@ export function ItemsTable() {
         {isLoading || itemsCount > 0 ? (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[700px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>
@@ -200,9 +205,9 @@ export function ItemsTable() {
                 <TableHead>Type</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>Item Code</TableHead>
-                <TableHead>Quantity</TableHead>
                 <TableHead>Sales Price</TableHead>
                 <TableHead>Purchase Price</TableHead>
+                <TableHead>Quantity</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -261,70 +266,33 @@ export function ItemsTable() {
                       )}
                     </TableCell>
 
-                    <ItemQuantityTableCell
-                      lowStock={item?.low_stock}
-                      itemType={item?.item_type}
-                      primaryUnitTitle={item?.primary_unit_title}
-                      netQuantity={item?.net_quantity}
-                    />
-
-                    {/* <TableCell>
-                      {item?.item_type === "service" ? (
-                        TABLE_FALLBACK_TEXT
-                      ) : item?.net_quantity > item?.low_stock ? (
-                        <p className="text-nowrap">
-                          {quantityFormatter(item?.net_quantity ?? 0)}{" "}
-                          {item?.primary_unit_title}
-                        </p>
-                      ) : (
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <button
-                              className={cn(
-                                "text-nowrap",
-                                item?.net_quantity > 0
-                                  ? "text-orange"
-                                  : "text-error"
-                              )}
-                            >
-                              {quantityFormatter(item?.net_quantity ?? 0)}{" "}
-                              {item?.primary_unit_title}
-                            </button>
-                          </TooltipTrigger>
-                          <TooltipContent
-                            intent={
-                              item?.net_quantity > 0 ? "warning" : "error"
-                            }
-                            title={
-                              toolTipMessage[
-                                item?.net_quantity > 0 ? "low" : "out"
-                              ]
-                            }
-                          />
-                        </Tooltip>
-                      )}
-                    </TableCell> */}
-
                     <TableCell>
                       {item?.sales_price
                         ? currencyFormatter(item.sales_price)
                         : TABLE_FALLBACK_TEXT}
                     </TableCell>
+
                     <TableCell>
-                      <div className="gap-x-3 flex items-center justify-between">
-                        <p className="text-nowrap">
-                          {item?.purchase_price && item?.item_type === "product"
-                            ? currencyFormatter(item.purchase_price)
-                            : TABLE_FALLBACK_TEXT}
-                        </p>
-                        <div onClick={(e) => e.stopPropagation()}>
-                          <ItemOperationDropdown
-                            type="tableAction"
-                            item={item}
-                          />
-                        </div>
-                      </div>
+                      <p className="text-nowrap">
+                        {item?.purchase_price && item?.item_type === "product"
+                          ? currencyFormatter(item.purchase_price, {
+                              privacyMode,
+                              formattedStr: TABLE_FALLBACK_TEXT,
+                            })
+                          : TABLE_FALLBACK_TEXT}
+                      </p>
                     </TableCell>
+
+                    <ItemQuantityTableCell
+                      lowStock={item?.low_stock}
+                      itemType={item?.item_type}
+                      primaryUnitTitle={item?.primary_unit_title}
+                      netQuantity={item?.net_quantity}
+                    >
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <ItemOperationDropdown type="tableAction" item={item} />
+                      </div>
+                    </ItemQuantityTableCell>
                   </TableRow>
                 ))
               )}

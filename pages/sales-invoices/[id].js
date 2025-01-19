@@ -25,15 +25,15 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
+import { useErrorBoundary } from "react-error-boundary";
 
 export default function EditSalesPage() {
+  const router = useRouter();
+  const { showBoundary } = useErrorBoundary();
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
-
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
     useSerialNumbers();
-
-  const router = useRouter();
 
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
@@ -44,6 +44,15 @@ export default function EditSalesPage() {
 
   const isLoading =
     isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
+
+  if (transactionDetail?.type && transactionDetail?.type !== "sale") {
+    showBoundary({
+      response: {
+        status: 404,
+      },
+    });
+  }
+
   return (
     <>
       <NextSeo title="Edit Sales Invoice" />

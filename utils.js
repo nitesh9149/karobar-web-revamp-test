@@ -2,7 +2,6 @@ import clsx from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { formatDate as fd } from "date-fns/format";
 import { formatDistance, isEqual } from "date-fns";
-import _debounce from "lodash/debounce";
 import {
   DATE_FILTERS,
   LAST_USED_PREFIX_KEY,
@@ -26,8 +25,15 @@ import {
 import { calendarTypes } from "./config/region";
 import NepaliDate from "nepali-date-converter";
 import Cookies from "js-cookie";
+import _debounce from "lodash/debounce";
 
 function debounce(fn, wait = 300, options) {
+  return _debounce(fn, wait, options);
+}
+
+// It is generally used in event handlers for minimizing
+// amount of event being emitted to mixpanel
+function debounceMixpanelTracking(fn, wait = 2000, options) {
   return _debounce(fn, wait, options);
 }
 
@@ -54,10 +60,6 @@ function cn(...input) {
 
 function parseBoolean(string) {
   return string === "true" ? true : string === "false" ? false : null;
-}
-
-function sleep(delay = 1000) {
-  return new Promise((resolve) => setTimeout(resolve, delay));
 }
 
 // Will be removed
@@ -662,8 +664,8 @@ function setBusinessCookieAndReload(idx) {
 
 export {
   cn,
-  sleep,
   debounce,
+  debounceMixpanelTracking,
   parseBoolean,
   formatDate,
   writeToClipboard,

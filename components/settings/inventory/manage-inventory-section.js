@@ -352,46 +352,46 @@ const InventorySettingsCard = ({
 export const DecimalPlacesSection = ({ value, onChange }) => {
   const [quantity, setQuantity] = useState(value ?? 1);
 
-  useEffect(() => {
-    mixpanel.trackInventorySettings({ quantityDecimalPlaces: quantity });
-  }, [quantity]);
-
   return (
     <div className="flex items-center gap-2">
       <IconButton
+        disabled={quantity < 1}
+        size="2"
+        intent="ghost"
+        label="Decrease Quantity"
+        aria-describedby="quantityDesc"
         onClick={() => {
           const value = quantity > 0 ? quantity - 1 : quantity;
           setQuantity(value);
           onChange(value);
+          mixpanel.trackInventorySettings({ quantityDecimalPlaces: value });
         }}
-        disabled={quantity < 1}
-        intent="ghost"
-        size="2"
-        label="Decrease Quantity"
-        aria-describedby="quantityDesc"
       >
         <MinusIcon />
       </IconButton>
       <Input
-        value={quantity}
         readOnly
+        value={quantity}
         aria-label="Current Quantity"
         className="size-9 text-default"
         onChange={(e) => {
-          setQuantity(e.target.value);
+          const value = e.target.value;
+          setQuantity(value);
+          mixpanel.trackInventorySettings({ quantityDecimalPlaces: value });
         }}
       />
       <IconButton
-        onClick={() => {
-          const value = quantity < 3 ? quantity + 1 : quantity;
-          setQuantity(value);
-          onChange(value);
-        }}
         size="2"
         intent="ghost"
         disabled={quantity > 3}
         label="Increase Quantity"
         aria-describedby="quantityDesc"
+        onClick={() => {
+          const value = quantity < 3 ? quantity + 1 : quantity;
+          setQuantity(value);
+          onChange(value);
+          mixpanel.trackInventorySettings({ quantityDecimalPlaces: value });
+        }}
       >
         <PlusIcon />
       </IconButton>

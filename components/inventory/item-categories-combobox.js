@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, useState } from "react";
 import {
   Combobox,
   ComboboxContent,
@@ -12,8 +12,15 @@ import { PlusIcon } from "../icons";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateInventoryCategory } from "@/query-mutations/inventory-categories";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn } from "@/utils";
+import { cn, debounceMixpanelTracking } from "@/utils";
 import mixpanel from "@/lib/mixpanel";
+
+const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
+  // value must be defined in order to emit a search event
+  if (value) {
+    mixpanel.trackSearchCategory({ itemCategory: true });
+  }
+});
 
 export const ItemCategoriesCombobox = forwardRef(function (
   {
@@ -49,12 +56,6 @@ export const ItemCategoriesCombobox = forwardRef(function (
     },
   });
 
-  useEffect(() => {
-    if (debouncedQuery) {
-      mixpanel.trackSearchCategory({ itemCategory: true });
-    }
-  }, [debouncedQuery]);
-
   return (
     <Combobox
       value={value}
@@ -84,7 +85,11 @@ export const ItemCategoriesCombobox = forwardRef(function (
         )}
         placeholder={placeholder}
         displayValue={(val) => val?.name}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => {
+          const value = event.target.value;
+          setQuery(value);
+          debouncedTrackSearchCategory({ value });
+        }}
         {...props}
       />
       <ComboboxContent

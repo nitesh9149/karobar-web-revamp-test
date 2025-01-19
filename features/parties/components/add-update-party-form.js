@@ -53,6 +53,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
+import { debounceMixpanelTracking } from "@/utils";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
@@ -157,6 +158,7 @@ const AddEditPartyForm = ({
           image: data.party_image,
           openingBalanceAmount: data.opening_balance,
           panNumber: data.pan_number,
+          saveAndAddNew: saveAndAddNewMode,
         });
       }
 
@@ -687,6 +689,12 @@ const AddEditPartyForm = ({
   );
 };
 
+const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
+  if (value) {
+    mixpanel.trackSearchCategory({ partyCategory: true });
+  }
+});
+
 // Right now, It is meant to be used only within dialog and react-hook-form
 const PartyCategoryCombobox = forwardRef(function (
   { value, onChange },
@@ -711,12 +719,6 @@ const PartyCategoryCombobox = forwardRef(function (
         toast({ title: message, intent: "destructiveOutline" });
       },
     });
-
-  useEffect(() => {
-    if (debouncedQuery) {
-      mixpanel.trackSearchCategory({ partyCategory: true });
-    }
-  }, [debouncedQuery]);
 
   return (
     <Combobox
@@ -752,7 +754,11 @@ const PartyCategoryCombobox = forwardRef(function (
           isCreating={isPending}
           intent="transparent"
           placeholder="Search party category..."
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            const value = event.target.value;
+            setQuery(value);
+            debouncedTrackSearchCategory({ value });
+          }}
           displayValue={(value) => (isPending ? "Creating...." : value?.name)}
         />
       </FormControl>

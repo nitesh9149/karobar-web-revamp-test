@@ -14,13 +14,15 @@ import { getInitialsOfFirstTwoWords } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import mixpanel from "@/lib/mixpanel";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 function ItemDetailPage() {
   const router = useRouter();
   const itemId = router.query.id;
-  const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const privacyMode = usePrivacyMode();
   const quantityFormatter = useQuantityFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
 
   return (
     <Page>
@@ -63,10 +65,12 @@ function ItemDetailPage() {
               />
               {itemDetail?.item_type === "product" && (
                 <>
-                  <ItemInfo
-                    label="Purchase Price"
-                    value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
-                  />
+                  {privacyMode ? null : (
+                    <ItemInfo
+                      label="Purchase Price"
+                      value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
+                    />
+                  )}
                   <ItemInfo
                     label="Stock Value"
                     value={currencyFormatter(itemDetail?.stock_value ?? 0)}
@@ -77,6 +81,7 @@ function ItemDetailPage() {
           </div>
         </>
       )}
+
       <div className="mt-8">
         <Tabs
           key={itemId}

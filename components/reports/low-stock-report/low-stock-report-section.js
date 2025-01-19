@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -34,6 +34,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { getReportsLowStock } from "@/features/reports/services";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const LOW_STOCK_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -53,12 +54,14 @@ const LOW_STOCK_COLUMN_MAP = [
   },
 ];
 
-const LowStockReportSection = () => {
+const LowStockReportSection = ({ type }) => {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const debouncedSearch = useDebounce(search);
+  const quantityFormatter = useQuantityFormatter();
   const { data: categories } = useAllInventoryCategories();
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const filterObj = {
     search: debouncedSearch,
@@ -86,9 +89,15 @@ const LowStockReportSection = () => {
       totalDbRowCount: stockCount,
     });
 
-  const quantityFormatter = useQuantityFormatter();
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({
+        type,
+        search: debouncedSearch,
+      });
+    }
+  }, [debouncedSearch, type]);
 
-  const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -110,13 +119,19 @@ const LowStockReportSection = () => {
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search...`}
+              value={search}
+              placeholder="Search..."
+              onValueChange={(value) => setSearch(value)}
             />
           </div>
-          <Select value={category} onValueChange={setCategory}>
+          <Select
+            value={category}
+            onValueChange={(value) => {
+              setCategory(value);
+              mixpanel.trackViewReportFilters({ itemCategory: value });
+            }}
+          >
             <SelectTrigger intent="outline" className="max-w-[150px]">
               <SelectValue placeholder="All Categories" />
             </SelectTrigger>
@@ -137,7 +152,6 @@ const LowStockReportSection = () => {
         ) : (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[calc(100vh-15rem)] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>

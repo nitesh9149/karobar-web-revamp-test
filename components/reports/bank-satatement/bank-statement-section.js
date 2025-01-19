@@ -46,8 +46,8 @@ import { BankStatementPdf } from "./bank-statement-pdf";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import { transactionTypes } from "../cash-in-hand-statement/cash-in-hand-statement-section";
 import { NextSeo } from "next-seo";
+import mixpanel from "@/lib/mixpanel";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -75,7 +75,7 @@ const BANK_STATEMENT_COLUMN_MAP = [
   },
 ];
 
-const BankStatementReportSection = () => {
+const BankStatementReportSection = ({ type }) => {
   const router = useRouter();
   const initialId = router?.query?.paymentAccountId;
   const initialName = router?.query?.paymentAccountName;
@@ -131,6 +131,15 @@ const BankStatementReportSection = () => {
     }
   }, [accounts, initialId]);
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({
+        type,
+        search: debouncedSearch,
+      });
+    }
+  }, [debouncedSearch, type]);
+
   return (
     <>
       <NextSeo title={`Bank Statement ${bankName ? `of ${bankName}` : ""}`} />
@@ -165,13 +174,22 @@ const BankStatementReportSection = () => {
             <div className="flex items-start justify-start flex-wrap gap-3">
               <div className="w-full sm:max-w-80">
                 <SearchInput
-                  value={search}
-                  onValueChange={(value) => setSearch(value)}
                   size="slim"
-                  placeholder={`Search...`}
+                  value={search}
+                  placeholder="Search..."
+                  onValueChange={(value) => setSearch(value)}
                 />
               </div>
-              <Select value={bankAccount} onValueChange={setBankAccount}>
+              <Select
+                value={bankAccount}
+                onValueChange={(value) => {
+                  setBankAccount(value);
+                  mixpanel.trackViewReportFilters({
+                    type,
+                    paymentAccount: value,
+                  });
+                }}
+              >
                 <SelectTrigger intent="outline" className="max-w-[150px]">
                   <SelectValue placeholder="Select Bank" />
                 </SelectTrigger>
@@ -189,9 +207,13 @@ const BankStatementReportSection = () => {
                   )}
                 </SelectContent>
               </Select>
+
               <DateRangeFilter
                 selected={selectedDate}
-                onSelect={setSelectedDate}
+                onSelect={(range) => {
+                  setSelectedDate(range);
+                  mixpanel.trackViewReportFilters({ type, dateRange: range });
+                }}
               />
             </div>
           )}
@@ -212,7 +234,6 @@ const BankStatementReportSection = () => {
           ) : (
             <Table
               ref={tableContainerRef}
-              containerClassName="max-h-[400px] overflow-y-auto"
               onTableContainerScroll={fetchMoreOnBottomReached}
             >
               <TableHeader>

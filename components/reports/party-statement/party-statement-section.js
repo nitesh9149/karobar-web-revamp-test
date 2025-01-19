@@ -84,12 +84,15 @@ const PartyStatementReportSection = () => {
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
+
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
+
   const [party, setParty] = useState(
     initialId && initialName ? { idx: initialId, name: initialName } : ""
   );
+
   const filterObj = {
     page_size: 10,
     party: party?.idx || null,
@@ -206,7 +209,6 @@ const PartyStatementReportSection = () => {
           ) : (
             <Table
               ref={tableContainerRef}
-              containerClassName="max-h-[calc(100vh-21rem)] overflow-y-auto"
               onTableContainerScroll={fetchMoreOnBottomReached}
             >
               <TableHeader>

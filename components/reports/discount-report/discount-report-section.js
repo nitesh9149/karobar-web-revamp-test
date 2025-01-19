@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -32,6 +32,7 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { DiscountPdf } from "./discount-pdf";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 const DISCOUNT_REPORT_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -47,7 +48,7 @@ const DISCOUNT_REPORT_COLUMN_MAP = [
   },
 ];
 
-const DiscountReportSection = () => {
+const DiscountReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -84,6 +85,12 @@ const DiscountReportSection = () => {
       totalDbRowCount: salesCount,
     });
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
+
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
@@ -112,7 +119,13 @@ const DiscountReportSection = () => {
               placeholder={`Search...`}
             />
           </div>
-          <DateRangeFilter selected={selectedDate} onSelect={setSelectedDate} />
+          <DateRangeFilter
+            selected={selectedDate}
+            onSelect={(range) => {
+              setSelectedDate(range);
+              mixpanel.trackViewReportFilters({ type, dateRange: range });
+            }}
+          />
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
@@ -129,7 +142,6 @@ const DiscountReportSection = () => {
         ) : (
           <Table
             ref={tableContainerRef}
-            containerClassName="max-h-[400px] overflow-y-auto"
             onTableContainerScroll={fetchMoreOnBottomReached}
           >
             <TableHeader>

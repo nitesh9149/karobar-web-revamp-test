@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -41,6 +41,7 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { Button } from "@/components/ui/button";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import mixpanel from "@/lib/mixpanel";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -69,11 +70,11 @@ const DAY_BOOK_COLUMN_MAP = [
   },
 ];
 
-const DayBookReportSection = () => {
+const DayBookReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState(new Date());
-
   const debouncedSearch = useDebounce(search);
+
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
@@ -99,6 +100,12 @@ const DayBookReportSection = () => {
       totalDbRowCount: transactionCount,
     });
 
+  useEffect(() => {
+    if (debouncedSearch) {
+      mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
+    }
+  }, [debouncedSearch, type]);
+
   return (
     <>
       <div className="h-full mb-6">
@@ -122,13 +129,19 @@ const DayBookReportSection = () => {
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
-                value={search}
-                onValueChange={(value) => setSearch(value)}
                 size="slim"
-                placeholder={`Search entries...`}
+                value={search}
+                placeholder="Search entries..."
+                onValueChange={(value) => setSearch(value)}
               />
             </div>
-            <DayBookDatePicker date={selectedDate} setDate={setSelectedDate} />
+            <DayBookDatePicker
+              date={selectedDate}
+              setDate={(date) => {
+                setSelectedDate(date);
+                mixpanel.trackViewReportFilters({ type, date });
+              }}
+            />
           </div>
           <ReportCardWrapper count={transactionCount}>
             <ReportCard
@@ -155,7 +168,6 @@ const DayBookReportSection = () => {
             ) : (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[400px] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
               >
                 <TableHeader>

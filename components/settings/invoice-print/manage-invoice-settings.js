@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useCallback, useState } from "react";
 import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
 import { IconButton } from "@/components/ui/icon-button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContentBordered,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   TermsAndConditionsDialogContent,
   TermsAndConditionsForm,
@@ -29,12 +33,16 @@ import { ThermalPrintComingSoonDialog } from "./coming-soon-dialog";
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { mutate } = useUpdateInvoiceSettings();
+  const [showUploadQr, setShowUploadQr] = useState(false);
+  const [showSignatureDialog, setShowSignatureDialog] = useState(false);
 
-  const { updateInvoiceSettings, invoiceSettings } = useBusinessStore(
+  const { invoiceSettings, updateInvoiceSettings } = useBusinessStore(
     useShallow((state) => ({
+      business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
       updateInvoiceSettings: state.updateInvoiceSettings,
     }))
@@ -44,7 +52,6 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
   const [pageSizes, setPageSizes] = useState(pageSizesRegular);
 
-  const [showSignatureDialog, setShowSignatureDialog] = useState(false);
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
 
   useEffect(() => {
@@ -152,6 +159,28 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Dialog>
         )}
 
+        <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
+          <DialogTrigger asChild>
+            <SettingsCardWrapper
+              title="Upload Bank QR"
+              description="Add your QR"
+              className="cursor-pointer"
+            >
+              <IconButton intent="ghost">
+                <CaretRight />
+              </IconButton>
+            </SettingsCardWrapper>
+          </DialogTrigger>
+
+          <DialogContentBordered title="Upload Bank QR">
+            <UploadBankQRDialogForm
+              afterSuccess={() => {
+                setShowUploadQr(false);
+              }}
+            />
+          </DialogContentBordered>
+        </Dialog>
+
         <Dialog>
           <DialogTrigger asChild>
             <SettingsCardWrapper
@@ -227,8 +256,22 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Select>
         </SettingsCardWrapper>
       </InvoiceSettingsSectionWrapper>
+
       {/* customization section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
+        <div className="w-full px-4 py-5 flex justify-between items-center">
+          <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
+          <SwitchAsync
+            checked={invoiceSettings.showBankQrOnInvoice}
+            debouncedFn={(checked) => {
+              mutate({ meta: { show_bank_qr_on_invoice: checked } });
+            }}
+            onCheckedChange={(checked) => {
+              updateInvoiceSettings({ showBankQrOnInvoice: checked });
+            }}
+          />
+        </div>
+
         {customizationOptions.map(
           ({ title, value, mutateValue, trackingName }) => (
             <div
@@ -550,6 +593,7 @@ const customizationOptions = [
     mutateValue: "show_email_on_invoice",
     trackingName: "showEmail",
   },
+
   {
     title: "Show Bank Account on Invoice",
     value: "showBankAccountOnInvoice",
@@ -613,3 +657,25 @@ const pageSizesThermal = [
   { label: "3 inch (80 mm)", value: "inch3" },
   { label: "4 inch (100 mm)", value: "inch4" },
 ];
+
+function SwitchAsync({ checked, debouncedFn, onCheckedChange }) {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cb = useCallback(
+    debounce((fn) => {
+      fn?.();
+    }, 1000),
+    []
+  );
+
+  return (
+    <Switch
+      checked={checked}
+      onCheckedChange={(checked) => {
+        onCheckedChange(checked);
+        cb(() => {
+          debouncedFn(checked);
+        });
+      }}
+    />
+  );
+}

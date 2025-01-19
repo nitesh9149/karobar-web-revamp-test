@@ -144,7 +144,8 @@ function useAdjustBalance({ onSuccess, onError }) {
 
       mixpanel.trackCreateTransaction({
         type: data.type,
-        note: Boolean(data.note),
+        note: data.note,
+        mode: data.from_account,
         amount: data.total_amount,
       });
 

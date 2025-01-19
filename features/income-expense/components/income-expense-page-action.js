@@ -5,6 +5,7 @@ import { DialogTrigger } from "@/components/ui/dialog";
 import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "./add-edit-income-expense-form";
 import { PlusIcon } from "@/components/icons";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
 
 function IncomeExpensePageAction({
   type,
@@ -26,7 +27,13 @@ function IncomeExpensePageAction({
             prevSerialNumber={prevSerialNumber}
           >
             <DialogTrigger asChild>
-              <Button iconStart={PlusIcon} size="2">
+              <Button
+                iconStart={PlusIcon}
+                size="2"
+                onClick={() => {
+                  mixpanel.trackTransactionCTA({ type, isBtn: true });
+                }}
+              >
                 Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}
               </Button>
             </DialogTrigger>
