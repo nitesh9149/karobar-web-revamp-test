@@ -893,7 +893,7 @@ const StandardPreviewInvoicePdf = ({
                     fontWeight: 400,
                     color: "#211f26",
                     fontSize: 7 * scale,
-                    fontFamily: "Geist",
+                    fontFamily: "Inter",
                     fontStyle: "italic",
                   }}
                 >
@@ -974,7 +974,7 @@ const CompactPreviewInvoicePdf = ({
                     fontWeight: 400,
                     color: "#211f26",
                     fontSize: 7 * scale,
-                    fontFamily: "Geist",
+                    fontFamily: "Inter",
                     fontStyle: "italic",
                   }}
                 >

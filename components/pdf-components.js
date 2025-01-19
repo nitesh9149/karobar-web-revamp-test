@@ -11,30 +11,31 @@ import {
 } from "@react-pdf/renderer";
 
 Font.register({
-  family: "Geist",
+  family: "Inter",
   fonts: [
     {
-      src: "/fonts/geist/Geist-400.ttf",
+      src: "/fonts/inter/400.ttf",
       fontWeight: 400,
     },
     {
-      src: "/fonts/geist/Geist-500.ttf",
+      src: "/fonts/inter/500.ttf",
       fontWeight: 500,
     },
     {
-      src: "/fonts/geist/Geist-600.ttf",
+      src: "/fonts/inter/600.ttf",
       fontWeight: 600,
     },
     {
-      src: "/fonts/geist/Geist-700.ttf",
+      src: "/fonts/inter/700.ttf",
       fontWeight: 700,
     },
     {
-      src: "/fonts/geist/Inter-Italic.ttf",
+      src: "/fonts/inter/italic.ttf",
       fontStyle: "italic",
     },
   ],
 });
+
 Font.registerEmojiSource({
   format: "png",
   url: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/",
@@ -90,7 +91,7 @@ const usePDFStyle = () => {
     reportTitle: {
       fontSize: 8 * scale,
       fontWeight: 500,
-      fontFamily: "Geist",
+      fontFamily: "Inter",
     },
     businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
     compactBusinessLogo: {
@@ -321,7 +322,7 @@ function getFontFamily(value) {
   if (devanagariRegex.test(character)) {
     return "Devanagari";
   } else {
-    return "Geist";
+    return "Inter";
   }
 }
 
