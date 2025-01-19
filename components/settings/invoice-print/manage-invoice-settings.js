@@ -48,6 +48,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     }))
   );
 
+  console.log({ invoiceSettings });
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
 
   return (
