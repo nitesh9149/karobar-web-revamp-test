@@ -697,3 +697,7 @@ html[data-theme="classic"] [data-hide-on-theme="light-classic"] {
   top: -3rem;
   right: 0;
 }
+
+*:not(.no-mask) {
+  mask: none !important;
+}

@@ -28,7 +28,7 @@ function camelToSnakeCase(obj) {
   return obj; // Return value if it's not an object or array
 }
 
-function UploadBankQRDialogForm({ afterSuccess }) {
+function UploadBankQRDialogForm({ className, afterSuccess }) {
   const { businessIdx, invoiceSettings, updateBusinessInfo, bankQr } =
     useBusinessStore(
       useShallow((state) => ({
@@ -81,7 +81,7 @@ function UploadBankQRDialogForm({ afterSuccess }) {
   }, []);
 
   return (
-    <form onSubmit={onSubmit}>
+    <form className={className} onSubmit={onSubmit}>
       <DialogContentBorderedScrollableArea>
         <UploadBankQRDropzone value={values.qr} onChange={handleQrChange} />
         <div className="py-2" />
