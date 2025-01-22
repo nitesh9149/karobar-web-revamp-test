@@ -123,35 +123,38 @@ const PreviewInvoice = () => {
           )}
         </div>
         <div className="flex items-center gap-3">
-          <PDFDownloadLink
-            document={
-              <BridgeContextProvider value={contextValues}>
-                {previewInvoiceStyle}
-              </BridgeContextProvider>
-            }
-            fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-              INVOICE_TYPE_TITLE[invoiceDetails?.type]
-            }.pdf`}
-          >
-            {({ loading, error }) => (
-              <button
-                className={cn(
-                  buttonVariants({
-                    size: 2,
-                    disabled: isLoading || !!loading || !!error,
-                  })
-                )}
-                onClick={() => {
-                  mixpanel.trackViewInvoiceAction({ download: true });
-                }}
-              >
-                <span>
-                  <DownloadIcon />
-                </span>
-                Download PDF
-              </button>
-            )}
-          </PDFDownloadLink>
+          {invoiceSettings?.defaultPrintType !== "thermal" && (
+            <PDFDownloadLink
+              document={
+                <BridgeContextProvider value={contextValues}>
+                  {previewInvoiceStyle}
+                </BridgeContextProvider>
+              }
+              fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
+                INVOICE_TYPE_TITLE[invoiceDetails?.type]
+              }.pdf`}
+            >
+              {({ loading, error }) => (
+                <button
+                  className={cn(
+                    buttonVariants({
+                      size: 2,
+                      disabled: isLoading || !!loading || !!error,
+                    })
+                  )}
+                  onClick={() => {
+                    mixpanel.trackViewInvoiceAction({ download: true });
+                  }}
+                >
+                  <span>
+                    <DownloadIcon />
+                  </span>
+                  Download PDF
+                </button>
+              )}
+            </PDFDownloadLink>
+          )}
+
           <BlobProvider
             document={
               <BridgeContextProvider value={contextValues}>
@@ -205,7 +208,8 @@ const PreviewInvoice = () => {
                 className={cn(
                   "w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3",
                   invoiceSettings?.printPageSize === "a5" &&
-                    "w-[420px] h-[595px]"
+                    "w-[420px] h-[595px]",
+                  invoiceSettings?.printPageSize === "inch3" && "w-[520px]"
                 )}
               />
             ) : (
@@ -213,14 +217,19 @@ const PreviewInvoice = () => {
                 className={cn(
                   "w-[595px] min-h-[842px] mx-auto rounded-3 bg-surface",
                   invoiceSettings?.printPageSize === "a5" &&
-                    "w-[420px] min-h-[595px]"
+                    "w-[420px] min-h-[595px]",
+                  invoiceSettings?.printPageSize === "inch3" && "w-[350px]"
                 )}
               >
                 <DynamicPdfViewer
                   url={url}
                   pageLoading={false}
                   pageWidth={
-                    invoiceSettings?.printPageSize === "a5" ? 420 : 595
+                    invoiceSettings?.printPageSize === "a5"
+                      ? 420
+                      : invoiceSettings?.printPageSize === "inch3"
+                      ? 350
+                      : 595
                   }
                 />
               </div>

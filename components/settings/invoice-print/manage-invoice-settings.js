@@ -71,6 +71,82 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       },
     });
   }
+  const customizationOptions = [
+    {
+      title: "Show Business Logo on Invoice",
+      value: "showBusinessLogoOnInvoice",
+      mutateValue: "show_business_logo_on_invoice",
+      trackingName: "showBusinessLogo",
+    },
+    {
+      title: "Show Phone Number on Invoice",
+      value: "showPhoneNumberOnInvoice",
+      mutateValue: "show_phone_number_on_invoice",
+      trackingName: "showPhoneNumber",
+    },
+    {
+      title: "Show Address on Invoice",
+      value: "showAddressOnInvoice",
+      mutateValue: "show_address_on_invoice",
+      trackingName: "showAddress",
+    },
+    {
+      title: "Show Email on Invoice",
+      value: "showEmailOnInvoice",
+      mutateValue: "show_email_on_invoice",
+      trackingName: "showEmail",
+    },
+
+    printType === "thermal"
+      ? null
+      : {
+          title: "Show Bank Account on Invoice",
+          value: "showBankAccountOnInvoice",
+          mutateValue: "show_bank_account_on_invoice",
+          trackingName: "showBankAccount",
+        },
+    printType === "thermal"
+      ? null
+      : {
+          title: "Select Default Account",
+          value: "defaultAccount",
+          mutateValue: "default_account",
+        },
+    {
+      title: "Show Registration No. on Invoice",
+      value: "showPanNumberOnInvoice",
+      mutateValue: "show_pan_number_on_invoice",
+      trackingName: "showRegistrationNumber",
+    },
+    {
+      title: "Show Party Balance on Invoice",
+      value: "showPartyBalanceOnInvoice",
+      mutateValue: "show_party_balance_on_invoice",
+      trackingName: "showPartyBalance",
+    },
+    // {
+    //   title: "Show Item Description on Invoice",
+    //   value: "showItemDescriptionOnInvoice",
+    //   mutateValue: "show_item_description_on_invoice",
+    // },
+    // {
+    //   title: "Show Item Image on Invoice",
+    //   value: "showItemImageOnInvoice",
+    //   mutateValue: "show_item_image_on_invoice",
+    // },
+    {
+      title: "Show Item Unit on Invoice",
+      value: "showItemUnitOnInvoice",
+      mutateValue: "show_item_unit_on_invoice",
+      trackingName: "showItemUnit",
+    },
+    {
+      title: "Hide Karobar Branding",
+      value: "hideKarobarBranding",
+      mutateValue: "hide_karobar_branding",
+      trackingName: "hideKarobarBranding",
+    },
+  ];
 
   return (
     <div className="space-y-4 w-full">
@@ -159,27 +235,29 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Dialog>
         )}
 
-        <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
-          <DialogTrigger asChild>
-            <SettingsCardWrapper
-              title="Upload Bank QR"
-              description="Add your QR"
-              className="cursor-pointer"
-            >
-              <IconButton intent="ghost">
-                <CaretRight />
-              </IconButton>
-            </SettingsCardWrapper>
-          </DialogTrigger>
+        {printType !== "thermal" && (
+          <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
+            <DialogTrigger asChild>
+              <SettingsCardWrapper
+                title="Upload Bank QR"
+                description="Add your QR"
+                className="cursor-pointer"
+              >
+                <IconButton intent="ghost">
+                  <CaretRight />
+                </IconButton>
+              </SettingsCardWrapper>
+            </DialogTrigger>
 
-          <DialogContentBordered title="Upload Bank QR">
-            <UploadBankQRDialogForm
-              afterSuccess={() => {
-                setShowUploadQr(false);
-              }}
-            />
-          </DialogContentBordered>
-        </Dialog>
+            <DialogContentBordered title="Upload Bank QR">
+              <UploadBankQRDialogForm
+                afterSuccess={() => {
+                  setShowUploadQr(false);
+                }}
+              />
+            </DialogContentBordered>
+          </Dialog>
+        )}
 
         <Dialog>
           <DialogTrigger asChild>
@@ -259,21 +337,25 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
       {/* customization section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
-        <div className="w-full px-4 py-5 flex justify-between items-center">
-          <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
-          <SwitchAsync
-            checked={invoiceSettings.showBankQrOnInvoice}
-            debouncedFn={(checked) => {
-              mutate({ meta: { show_bank_qr_on_invoice: checked } });
-            }}
-            onCheckedChange={(checked) => {
-              updateInvoiceSettings({ showBankQrOnInvoice: checked });
-            }}
-          />
-        </div>
+        {printType !== "thermal" && (
+          <div className="w-full px-4 py-5 flex justify-between items-center">
+            <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
+            <SwitchAsync
+              checked={invoiceSettings.showBankQrOnInvoice}
+              debouncedFn={(checked) => {
+                mutate({ meta: { show_bank_qr_on_invoice: checked } });
+              }}
+              onCheckedChange={(checked) => {
+                updateInvoiceSettings({ showBankQrOnInvoice: checked });
+              }}
+            />
+          </div>
+        )}
 
-        {customizationOptions.map(
-          ({ title, value, mutateValue, trackingName }) => (
+        {customizationOptions.map((option) => {
+          if (option === null) return;
+          const { title, value, mutateValue, trackingName } = option;
+          return (
             <div
               key={value}
               className={cn(
@@ -339,8 +421,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                 </>
               )}
             </div>
-          )
-        )}
+          );
+        })}
       </InvoiceSettingsSectionWrapper>
     </div>
   );
@@ -567,79 +649,6 @@ const PrinterIcon = () => {
     </svg>
   );
 };
-
-const customizationOptions = [
-  {
-    title: "Show Business Logo on Invoice",
-    value: "showBusinessLogoOnInvoice",
-    mutateValue: "show_business_logo_on_invoice",
-    trackingName: "showBusinessLogo",
-  },
-  {
-    title: "Show Phone Number on Invoice",
-    value: "showPhoneNumberOnInvoice",
-    mutateValue: "show_phone_number_on_invoice",
-    trackingName: "showPhoneNumber",
-  },
-  {
-    title: "Show Address on Invoice",
-    value: "showAddressOnInvoice",
-    mutateValue: "show_address_on_invoice",
-    trackingName: "showAddress",
-  },
-  {
-    title: "Show Email on Invoice",
-    value: "showEmailOnInvoice",
-    mutateValue: "show_email_on_invoice",
-    trackingName: "showEmail",
-  },
-
-  {
-    title: "Show Bank Account on Invoice",
-    value: "showBankAccountOnInvoice",
-    mutateValue: "show_bank_account_on_invoice",
-    trackingName: "showBankAccount",
-  },
-  {
-    title: "Select Default Account",
-    value: "defaultAccount",
-    mutateValue: "default_account",
-  },
-  {
-    title: "Show Registration No. on Invoice",
-    value: "showPanNumberOnInvoice",
-    mutateValue: "show_pan_number_on_invoice",
-    trackingName: "showRegistrationNumber",
-  },
-  {
-    title: "Show Party Balance on Invoice",
-    value: "showPartyBalanceOnInvoice",
-    mutateValue: "show_party_balance_on_invoice",
-    trackingName: "showPartyBalance",
-  },
-  // {
-  //   title: "Show Item Description on Invoice",
-  //   value: "showItemDescriptionOnInvoice",
-  //   mutateValue: "show_item_description_on_invoice",
-  // },
-  // {
-  //   title: "Show Item Image on Invoice",
-  //   value: "showItemImageOnInvoice",
-  //   mutateValue: "show_item_image_on_invoice",
-  // },
-  {
-    title: "Show Item Unit on Invoice",
-    value: "showItemUnitOnInvoice",
-    mutateValue: "show_item_unit_on_invoice",
-    trackingName: "showItemUnit",
-  },
-  {
-    title: "Hide Karobar Branding",
-    value: "hideKarobarBranding",
-    mutateValue: "hide_karobar_branding",
-    trackingName: "hideKarobarBranding",
-  },
-];
 
 const textSizes = [
   { label: "Small", value: "small" },

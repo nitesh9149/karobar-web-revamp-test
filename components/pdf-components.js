@@ -84,9 +84,9 @@ const usePDFStyle = () => {
     thermalPage: {
       display: "flex",
       flexDirection: "column",
-      gap: 5 * scale,
-      paddingLeft: 5 * scale,
-      paddingRight: 5 * scale,
+      gap: 2 * scale,
+      paddingLeft: 9 * scale,
+      paddingRight: 9 * scale,
       paddingBottom: 10 * scale,
       paddingTop: 10 * scale,
     },
@@ -198,9 +198,9 @@ const usePDFStyle = () => {
 const PDF_SCALE_MAP = {
   a4: 1.4,
   a5: 1,
-  inch2: 2,
-  inch3: 2,
-  inch4: 2,
+  inch2: 1.8,
+  inch3: 1.5,
+  inch4: 1.8,
 };
 
 const PDFEllipsis = () => {
@@ -338,19 +338,18 @@ const PDFThermalHeaderSection = () => {
   const { business, invoiceSettings } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   return (
-    <View style={{ ...pdfStyle.flexCol, alignItems: "center" }}>
+    <View
+      style={{
+        ...pdfStyle.flexCol,
+        alignItems: "center",
+        marginBottom: 2 * scale,
+      }}
+    >
       <View style={{ ...pdfStyle.flexCol, alignItems: "center" }}>
-        {invoiceSettings?.showBusinessLogoOnInvoice && business?.photo && (
-          <Image
-            style={pdfStyle.compactBusinessLogo}
-            src={business.photo}
-            alt={business?.name}
-          />
-        )}
         <View
           style={{ ...pdfStyle.flexCol, alignItems: "center", gap: 2 * scale }}
         >
-          <PDFHeadingLgThermal fontSize={5 * scale}>
+          <PDFHeadingLgThermal fontSize={7 * scale}>
             {capitalize(business?.name)}
           </PDFHeadingLgThermal>
           {invoiceSettings?.showAddressOnInvoice && business?.address && (
@@ -538,7 +537,7 @@ const PDFBodyMdThermal = ({ children }) => {
     <Text
       style={{
         ...pdfStyle.bodyMd,
-        fontSize: 4 * scale,
+        fontSize: 6 * scale,
         fontFamily,
         color: "black",
         fontWeight: 400,
@@ -587,7 +586,7 @@ const PDFBodySmThermal = ({ children }) => {
       style={{
         ...pdfStyle.bodySm,
         fontFamily,
-        fontSize: 4 * scale,
+        fontSize: 6 * scale,
         color: "black",
       }}
     >
@@ -597,11 +596,14 @@ const PDFBodySmThermal = ({ children }) => {
 };
 
 const DottedLine = () => {
+  const { scale } = usePDFStyle();
   return (
     <Text
       style={{
         width: "100%",
         borderTop: "0.5px dashed black",
+        marginTop: 2 * scale,
+        marginBottom: 2 * scale,
       }}
     ></Text>
   );
@@ -779,13 +781,14 @@ const PDFInvoiceTableHeadThermal = ({
       style={{
         flex: flexValue,
         flexBasis: flexBasis,
-        padding: 4,
+        paddingTop: 4,
+        paddingBottom: 4,
       }}
     >
       <Text
         style={{
           ...pdfStyle.bodyMd,
-          fontSize: 4 * scale,
+          fontSize: 6 * scale,
           textAlign: textAlign,
           fontFamily,
         }}
@@ -925,7 +928,8 @@ const PDFInvoiceTableCellThermal = ({
         <View
           style={{
             flex: flexValue,
-            padding: 4,
+            paddingTop: 4,
+            paddingBottom: 4,
             flexBasis: flexBasis,
             flexDirection: "column",
           }}
@@ -936,14 +940,15 @@ const PDFInvoiceTableCellThermal = ({
         <View
           style={{
             flex: flexValue,
-            padding: 4,
+            paddingTop: 4,
+            paddingBottom: 4,
             flexBasis: flexBasis,
           }}
         >
           <Text
             style={{
               ...pdfStyle.bodySm,
-              fontSize: 3.6 * scale,
+              fontSize: 5.2 * scale,
               textAlign: textAlign,
               color: "#211F26",
               fontFamily,
@@ -981,7 +986,8 @@ const PDFInvoiceTableSubcellThermal = ({ children }) => {
       style={{
         ...pdfStyle.bodySm,
         color: "black",
-        fontSize: 3 * scale,
+        fontSize: 4.2 * scale,
+        width: "50px",
         fontFamily,
       }}
     >

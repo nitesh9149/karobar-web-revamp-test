@@ -273,7 +273,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
         ...pdfStyle.flexCol,
         alignItems: "center",
         width: "100%",
-        gap: 4 * scale,
+        gap: 2 * scale,
       }}
     >
       <InfoTextThermal
@@ -539,13 +539,13 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
         <PDFInvoiceTableHeadThermal flexBasis="35%" textAlign="left">
           Item
         </PDFInvoiceTableHeadThermal>
-        <PDFInvoiceTableHeadThermal flexBasis="19%">
+        <PDFInvoiceTableHeadThermal flexBasis="15%">
           Qty
         </PDFInvoiceTableHeadThermal>
-        <PDFInvoiceTableHeadThermal flexBasis="23%" textAlign="right">
+        <PDFInvoiceTableHeadThermal flexBasis="25%" textAlign="right">
           Rate
         </PDFInvoiceTableHeadThermal>
-        <PDFInvoiceTableHeadThermal flexBasis="23%" textAlign="right">
+        <PDFInvoiceTableHeadThermal flexBasis="25%" textAlign="right">
           Amount
         </PDFInvoiceTableHeadThermal>
       </View>
@@ -593,7 +593,8 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
                     <Text
                       style={{
                         color: "black",
-                        fontSize: 3 * scale,
+                        fontSize: 4.2 * scale,
+                        width: "27px",
                       }}
                     >
                       Discount:
@@ -607,7 +608,7 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
                 )}
               </View>
             </PDFInvoiceTableCellThermal>
-            <PDFInvoiceTableCellThermal flexBasis="19%">
+            <PDFInvoiceTableCellThermal flexBasis="15%">
               {Number(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
@@ -617,10 +618,10 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
                 </Text>
               )}
             </PDFInvoiceTableCellThermal>
-            <PDFInvoiceTableCellThermal flexBasis="23%" textAlign="right">
+            <PDFInvoiceTableCellThermal flexBasis="25%" textAlign="right">
               {currencyPositionFormatter(item.rate)}
             </PDFInvoiceTableCellThermal>
-            <PDFInvoiceTableCellThermal flexBasis="23%" textAlign="right">
+            <PDFInvoiceTableCellThermal flexBasis="25%" textAlign="right">
               {currencyPositionFormatter(itemTotal)}
             </PDFInvoiceTableCellThermal>
           </View>
@@ -665,7 +666,7 @@ const AmountDetailSectionThermal = ({ invoiceDetails }) => {
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View style={{ ...pdfStyle.flexRow, gap: 1 * scale, flexWrap: "wrap" }}>
-      <PDFHeadingMd fontSize={4 * scale}>Amount in Words: </PDFHeadingMd>
+      <PDFHeadingMd fontSize={6 * scale}>Amount in Words: </PDFHeadingMd>
       <PDFBodyMdThermal>
         {numberToWordFormatter(invoiceDetails?.total_amount ?? 0)}
       </PDFBodyMdThermal>
@@ -1085,7 +1086,13 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
   const totalAmount = Number(invoiceDetails?.total_amount);
   const amountDue = totalAmount - receivedAmount;
   return (
-    <View style={{ ...pdfStyle.flexCol, rowGap: 4 * scale }}>
+    <View
+      style={{
+        ...pdfStyle.flexCol,
+        rowGap: 3 * scale,
+        marginTop: 5 * scale,
+      }}
+    >
       {invoiceDetails?.billing_total > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmThermal>Sub Total:</PDFBodySmThermal>
@@ -1162,10 +1169,10 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
       )}
       {amountDue > 0 && !isQuotation && (
         <View style={amountDueStyle}>
-          <PDFHeadingLgThermal fontSize={4 * scale}>
+          <PDFHeadingLgThermal fontSize={6 * scale}>
             Amount Due:
           </PDFHeadingLgThermal>
-          <PDFHeadingLgThermal fontSize={4 * scale}>
+          <PDFHeadingLgThermal fontSize={6 * scale}>
             {currencyPositionFormatter(amountDue)}
           </PDFHeadingLgThermal>
         </View>
@@ -1406,13 +1413,12 @@ const ThermalPreviewInvoicePdf = ({
   isLoading,
 }) => {
   const { pdfStyle, pageSize, scale } = usePDFStyle();
-
   if (isLoading) return <Document></Document>;
   return (
     <Document>
       <Page size={"A7"} style={pdfStyle.thermalPage} wrap={false}>
         <PDFThermalHeaderSection />
-        <PDFTitle fontSize={5 * scale}>
+        <PDFTitle fontSize={6 * scale}>
           {INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type]}
         </PDFTitle>
         <DottedLine />
@@ -1437,16 +1443,13 @@ const ThermalPreviewInvoicePdf = ({
         <DottedLine />
         <TermsSectionThermal invoiceSettings={invoiceSettings} />
 
-        <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-end" }}>
-          {!invoiceSettings?.hideKarobarBranding && (
-            <View>
-              <Image
-                style={pdfStyle.thermalKarobarLogo}
-                src="/img/karobar-branding.png"
-                alt="logo of Karobar"
-              />
-            </View>
-          )}
+        <View
+          style={{
+            ...pdfStyle.justifyBetween,
+            alignItems: "flex-end",
+            justifyContent: "flex-end",
+          }}
+        >
           <SignatureSectionThermal />
         </View>
       </Page>
