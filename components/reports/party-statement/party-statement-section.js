@@ -182,7 +182,7 @@ const PartyStatementReportSection = () => {
                   overview?.balance >= 0 ? "Total Receivable" : "Total Payable"
                 }
               />
-              <ReportCard
+              {/* <ReportCard
                 amount={overview?.total_sales ?? 0}
                 description="Total Sales"
                 info="Sales - Sales Return"
@@ -191,7 +191,7 @@ const PartyStatementReportSection = () => {
                 amount={overview?.total_purchases ?? 0}
                 description="Total Purchases"
                 info="Purchase - Purchase Return"
-              />
+              /> */}
               <ReportCard
                 amount={overview?.total_money_in ?? 0}
                 description="Money In"
