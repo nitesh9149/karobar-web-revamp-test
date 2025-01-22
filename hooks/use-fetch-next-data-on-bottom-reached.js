@@ -18,6 +18,14 @@ function useFetchNextDataOnBottomReached({
     (event) => {
       const element = event?.target;
 
+      console.log({
+        element,
+        bottomReached: bottomReached(element),
+        isFetching,
+        totalFetchedCount,
+        totalDbRowCount,
+      });
+
       if (
         element &&
         bottomReached(element) &&

@@ -6,7 +6,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { inputVariants } from "./input";
 
 const buttonVariants = cva(
-  "no-mask inline-flex group relative rounded-4 outline-none gap-x-2 focus:ring-2 focus:ring-offset-2 focus:ring-focus  focus:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
+  "inline-flex group relative rounded-4 outline-none gap-x-2 focus:ring-2 focus:ring-offset-2 focus:ring-focus  focus:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
   {
     variants: {
       intent: {

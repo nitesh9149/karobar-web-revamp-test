@@ -162,7 +162,7 @@ function Sidebar({
         animate={{ x: isOpen ? "0%" : "-100%" }}
         style={{ width: SIDEBAR_WIDTH }}
         className={cn(
-          "sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
+          "text-white sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
           className
         )}
       >
@@ -267,7 +267,7 @@ function SideBarItem({
   }, [activeHref, closeSidebar, settingHrefs, title]);
 
   return (
-    <li className="no-mask flex flex-col text-16">
+    <li className="flex flex-col text-16">
       <Link
         href={itemHref}
         tabIndex={isSidebarOpen ? 0 : -1}
@@ -290,7 +290,7 @@ function SideBarItem({
         )}
       >
         {Icon && <Icon useFill={isActive} />}
-        <h2 className="leading-6 no-mask">{title}</h2>
+        <h2 className="leading-6">{title}</h2>
         {isExpandable && (
           <span
             className={cn(
