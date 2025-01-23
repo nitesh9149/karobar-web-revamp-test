@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import {
   Table,
   TableBody,
@@ -42,6 +42,7 @@ import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
+import { useBusinessStore } from "@/stores/business";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -84,6 +85,9 @@ const PartyStatementReportSection = () => {
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance
+  );
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -182,16 +186,21 @@ const PartyStatementReportSection = () => {
                   overview?.balance >= 0 ? "Total Receivable" : "Total Payable"
                 }
               />
-              {/* <ReportCard
-                amount={overview?.total_sales ?? 0}
-                description="Total Sales"
-                info="Sales - Sales Return"
-              />
-              <ReportCard
-                amount={overview?.total_purchases ?? 0}
-                description="Total Purchases"
-                info="Purchase - Purchase Return"
-              /> */}
+
+              {isPersonalFinance ? null : (
+                <Fragment>
+                  <ReportCard
+                    amount={overview?.total_sales ?? 0}
+                    description="Total Sales"
+                    info="Sales - Sales Return"
+                  />
+                  <ReportCard
+                    amount={overview?.total_purchases ?? 0}
+                    description="Total Purchases"
+                    info="Purchase - Purchase Return"
+                  />
+                </Fragment>
+              )}
               <ReportCard
                 amount={overview?.total_money_in ?? 0}
                 description="Money In"
