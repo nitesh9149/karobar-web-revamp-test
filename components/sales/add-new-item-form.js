@@ -284,30 +284,26 @@ const AddnewItemForm = ({
                     </FormItem>
                   )}
                 />
-                {watchItemType === "product" && (
-                  <FormField
-                    control={form.control}
-                    name="purchasePrice"
-                    render={({ field: { value, onChange, ...rest } }) => (
-                      <FormItem>
-                        <FormLabel>Purchase Price</FormLabel>
-                        <FormControl>
-                          <PositiveDecimalInput
-                            value={value?.price}
-                            intent="transparent"
-                            onChange={(val) =>
-                              onChange({ ...value, price: val })
-                            }
-                            startIcon="Rs. "
-                            endIcon={primaryShort && `/${primaryShort}`}
-                            {...rest}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                )}
+                <FormField
+                  control={form.control}
+                  name="purchasePrice"
+                  render={({ field: { value, onChange, ...rest } }) => (
+                    <FormItem>
+                      <FormLabel>Purchase Price</FormLabel>
+                      <FormControl>
+                        <PositiveDecimalInput
+                          value={value?.price}
+                          intent="transparent"
+                          onChange={(val) => onChange({ ...value, price: val })}
+                          startIcon="Rs. "
+                          endIcon={primaryShort && `/${primaryShort}`}
+                          {...rest}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
                 {watchItemType === "product" && (
                   <FormField
                     control={form.control}
@@ -363,7 +359,7 @@ const AddnewItemForm = ({
 
                 {!showSecondaryUnit && (
                   <Button
-                    className="w-fit p-0 h-auto"
+                    className="w-fit p-0 h-fit self-center"
                     iconStart={PlusIcon}
                     onClick={() => {
                       setShowSecondaryUnit(true);

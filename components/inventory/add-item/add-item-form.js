@@ -537,39 +537,35 @@ export const AddItemForm = ({
                   </FormItem>
                 )}
               />
-              {watchItemType === "product" && (
-                <FormField
-                  control={form.control}
-                  name="purchasePrice"
-                  render={({ field: { value, onChange, ...rest } }) => (
-                    <FormItem>
-                      <FormLabel>Purchase Price</FormLabel>
-                      {!settings?.itemWiseTax ? (
-                        <FormControl>
-                          <InputWithCurrencyPrefix
-                            value={value?.price}
-                            onChange={(val) =>
-                              onChange({ ...value, price: val })
-                            }
-                            className={selectedPrimaryUnit && "pr-16"}
-                            endIcon={
-                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                            }
-                            {...rest}
-                          />
-                        </FormControl>
-                      ) : (
-                        <PricesDropdownInput
-                          placeholder=""
-                          value={value}
-                          onChange={onChange}
+              <FormField
+                control={form.control}
+                name="purchasePrice"
+                render={({ field: { value, onChange, ...rest } }) => (
+                  <FormItem>
+                    <FormLabel>Purchase Price</FormLabel>
+                    {!settings?.itemWiseTax ? (
+                      <FormControl>
+                        <InputWithCurrencyPrefix
+                          value={value?.price}
+                          onChange={(val) => onChange({ ...value, price: val })}
+                          className={selectedPrimaryUnit && "pr-16"}
+                          endIcon={
+                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
+                          }
+                          {...rest}
                         />
-                      )}
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
+                      </FormControl>
+                    ) : (
+                      <PricesDropdownInput
+                        placeholder=""
+                        value={value}
+                        onChange={onChange}
+                      />
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               {showMRP && watchItemType === "product" && (
                 <FormField
                   control={form.control}
