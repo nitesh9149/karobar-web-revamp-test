@@ -4,10 +4,12 @@ import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import React from "react";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useUserStore } from "@/stores/user";
 
 function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
+
   if (!value || Number(value) === 0) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
@@ -29,7 +31,8 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
 export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
-
+  const { user } = useUserStore();
+  
   if (isLoading) {
     return (
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
@@ -105,7 +108,10 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
             `1 ${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
           }
         />
-        <ItemDetailSection label="Item code" value={itemDetail?.code} />
+        <ItemDetailSection label="Item Code" value={itemDetail?.code} />
+        {user?.country?.code === "np" && (
+          <ItemDetailSection label="HS Code" value={itemDetail?.hs_code} />
+        )}
         <ItemDetailSection label="Location" value={itemDetail?.location} />
         <ItemDetailSection
           label="Description"

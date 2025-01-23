@@ -40,6 +40,7 @@ import { LowStockSection } from "./low-stock-section";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import mixpanel from "@/lib/mixpanel";
+import { useUserStore } from "@/stores/user";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -50,6 +51,7 @@ export const AddItemForm = ({
   selectedCategory,
 }) => {
   const router = useRouter();
+  const user = useUserStore((state) => state.user);
   const { toast } = useToast();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
@@ -84,6 +86,7 @@ export const AddItemForm = ({
         name: "name",
         category: "category",
         code: "code",
+        hs_code: "hsCode",
         description: "description",
         sales_price: "salesPrice",
         purchase_price: "purchasePrice",
@@ -168,6 +171,7 @@ export const AddItemForm = ({
       wholesaleQuantity: Number(initialvalues?.wholesale_quantity) || "",
       wholesalePrice: Number(initialvalues?.wholesale_price) || "",
       code: initialvalues?.code || "",
+      hsCode: initialvalues?.hs_code || "",
       asOfDate: new Date(),
       description: initialvalues?.description || "",
       images: initialvalues?.item_image
@@ -240,6 +244,7 @@ export const AddItemForm = ({
       openingStock,
       lowStockQuantity,
       asOfDate,
+      hsCode,
       code,
       description,
       images,
@@ -271,9 +276,10 @@ export const AddItemForm = ({
     formData.append("conversion_rate", measuringUnit?.conversionRate || "");
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
+    formData.append("hs_code", hsCode);
     formData.append("description", description);
 
-    formData.append("purchase_price", purchasePrice?.price);
+    formData.append("purchase_price", convertToFloat(purchasePrice?.price));
     formData.append("market_price", mrpPrice);
     formData.append("location", itemLocation);
     formData.append("opening_stock", openingStock);
@@ -751,17 +757,18 @@ export const AddItemForm = ({
             )}
           </TabsContent>
           <TabsContent value="others" className="space-y-6">
-            <FormField
-              control={form.control}
-              name="code"
-              render={({ field }) => (
-                <FormItem className="relative">
-                  <FormLabel>Item Code</FormLabel>
-                  <div className="relative">
-                    <FormControl>
-                      <Input placeholder="Enter item code" {...field} />
-                    </FormControl>
-                    {/* <Button
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="code"
+                render={({ field }) => (
+                  <FormItem className="relative">
+                    <FormLabel>Item Code</FormLabel>
+                    <div className="relative">
+                      <FormControl>
+                        <Input placeholder="Enter item code" {...field} />
+                      </FormControl>
+                      {/* <Button
                       intent="neutralAccent"
                       size="2"
                       iconStart={BarcodeIcon}
@@ -769,11 +776,32 @@ export const AddItemForm = ({
                     >
                       Generate Code
                     </Button> */}
-                  </div>
-                  <FormMessage />
-                </FormItem>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {user?.country?.code === "np" && (
+                <FormField
+                  control={form.control}
+                  name="hsCode"
+                  render={({ field }) => (
+                    <FormItem className="relative">
+                      <FormLabel>HS Code</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Enter HS code"
+                          maxLength="10"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               )}
-            />
+            </div>
+
             {showItemLocation && watchItemType === "product" && (
               <FormField
                 control={form.control}
@@ -926,6 +954,7 @@ const addInventoryFormSchema = z
       .string()
       .max(50, { message: "Item Code cannot exceed 50 characters" })
       .optional(),
+    hsCode: z.string().optional(),
     description: z
       .string()
       .max(300, { message: "Item Description cannot exceed 300 characters" })
