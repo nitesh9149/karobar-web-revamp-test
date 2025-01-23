@@ -63,19 +63,17 @@ function ItemDetailPage() {
                 label="Sales Price"
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
+              {privacyMode ? null : (
+                <ItemInfo
+                  label="Purchase Price"
+                  value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
+                />
+              )}
               {itemDetail?.item_type === "product" && (
-                <>
-                  {privacyMode ? null : (
-                    <ItemInfo
-                      label="Purchase Price"
-                      value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
-                    />
-                  )}
-                  <ItemInfo
-                    label="Stock Value"
-                    value={currencyFormatter(itemDetail?.stock_value ?? 0)}
-                  />
-                </>
+                <ItemInfo
+                  label="Stock Value"
+                  value={currencyFormatter(itemDetail?.stock_value ?? 0)}
+                />
               )}
             </ul>
           </div>

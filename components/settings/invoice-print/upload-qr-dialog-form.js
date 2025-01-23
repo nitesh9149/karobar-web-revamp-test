@@ -14,6 +14,7 @@ import Image from "next/image";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdateBusinessInfo as useUpdateBusinessInfoMutation } from "@/features/business/queries-mutations";
+import { snakeToCamelCase } from "@/utils";
 
 function camelToSnakeCase(obj) {
   if (Array.isArray(obj)) {
@@ -28,16 +29,22 @@ function camelToSnakeCase(obj) {
   return obj; // Return value if it's not an object or array
 }
 
-function UploadBankQRDialogForm({ afterSuccess }) {
-  const { businessIdx, invoiceSettings, updateBusinessInfo, bankQr } =
-    useBusinessStore(
-      useShallow((state) => ({
-        bankQr: state.business.bankQr,
-        businessIdx: state.business.idx,
-        updateBusinessInfo: state.updateBusinessInfo,
-        invoiceSettings: state.settings.invoiceSettings,
-      }))
-    );
+function UploadBankQRDialogForm({ className, afterSuccess }) {
+  const {
+    bankQr,
+    businessIdx,
+    invoiceSettings,
+    updateBusinessInfo,
+    updateInvoiceSettings,
+  } = useBusinessStore(
+    useShallow((state) => ({
+      bankQr: state.business.bankQr,
+      businessIdx: state.business.idx,
+      updateBusinessInfo: state.updateBusinessInfo,
+      updateInvoiceSettings: state.updateInvoiceSettings,
+      invoiceSettings: state.settings.invoiceSettings,
+    }))
+  );
 
   const [values, setValues] = useState({
     qr: bankQr ? { preview: bankQr } : null,
@@ -46,14 +53,17 @@ function UploadBankQRDialogForm({ afterSuccess }) {
 
   const { mutate, isPending } = useUpdateBusinessInfoMutation({
     onSuccess: (data) => {
+      const convertedInvoiceSettings = snakeToCamelCase(
+        data?.meta?.invoice_settings
+      );
       updateBusinessInfo({ bankQr: data.bank_qr });
+      updateInvoiceSettings(convertedInvoiceSettings);
       afterSuccess();
     },
   });
 
   function onSubmit(e) {
     e.preventDefault();
-
     const convertedInvoiceSettings = camelToSnakeCase(invoiceSettings);
     convertedInvoiceSettings.show_bank_qr_on_invoice = values.showBankQr;
     const formData = new FormData();
@@ -81,7 +91,7 @@ function UploadBankQRDialogForm({ afterSuccess }) {
   }, []);
 
   return (
-    <form onSubmit={onSubmit}>
+    <form className={className} onSubmit={onSubmit}>
       <DialogContentBorderedScrollableArea>
         <UploadBankQRDropzone value={values.qr} onChange={handleQrChange} />
         <div className="py-2" />

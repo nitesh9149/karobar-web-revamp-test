@@ -672,7 +672,7 @@ function SwitchAsync({ checked, debouncedFn, onCheckedChange }) {
   const cb = useCallback(
     debounce((fn) => {
       fn?.();
-    }, 1000),
+    }, 500),
     []
   );
 

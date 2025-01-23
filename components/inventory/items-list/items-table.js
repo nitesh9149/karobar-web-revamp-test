@@ -274,7 +274,7 @@ export function ItemsTable() {
 
                     <TableCell>
                       <p className="text-nowrap">
-                        {item?.purchase_price && item?.item_type === "product"
+                        {item?.purchase_price
                           ? currencyFormatter(item.purchase_price, {
                               privacyMode,
                               formattedStr: TABLE_FALLBACK_TEXT,
