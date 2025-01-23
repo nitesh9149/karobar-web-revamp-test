@@ -124,9 +124,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                         {getFirstCharUpperCase(item?.name)}
                       </AvatarFallback>
                     </Avatar>
-                    <BodySm>
-                      {capitalize(item?.name)}
-                    </BodySm>
+                    <BodySm>{capitalize(item?.name)}</BodySm>
                   </div>
                   <div>
                     {item?.item_type === "service" ? (
@@ -139,20 +137,12 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                   </div>
                   {isPermissionCreateSale && (
                     <div>
-                      <BodySm>
-                        {item?.sales_price
-                          ? currencyFormatter(item.sales_price)
-                          : TABLE_FALLBACK_TEXT}
-                      </BodySm>
+                      <BodySm>{currencyFormatter(item.sales_price)}</BodySm>
                     </div>
                   )}
                   {isPermissionCreatePurchase && (
                     <div>
-                      <BodySm>
-                        {item?.purchase_price && item?.item_type !== "service"
-                          ? currencyFormatter(item.purchase_price)
-                          : TABLE_FALLBACK_TEXT}
-                      </BodySm>
+                      <BodySm>{currencyFormatter(item.purchase_price)}</BodySm>
                     </div>
                   )}
                 </div>

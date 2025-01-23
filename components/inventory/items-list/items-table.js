@@ -266,20 +266,14 @@ export function ItemsTable() {
                       )}
                     </TableCell>
 
-                    <TableCell>
-                      {item?.sales_price
-                        ? currencyFormatter(item.sales_price)
-                        : TABLE_FALLBACK_TEXT}
-                    </TableCell>
+                    <TableCell>{currencyFormatter(item.sales_price)}</TableCell>
 
                     <TableCell>
                       <p className="text-nowrap">
-                        {item?.purchase_price
-                          ? currencyFormatter(item.purchase_price, {
-                              privacyMode,
-                              formattedStr: TABLE_FALLBACK_TEXT,
-                            })
-                          : TABLE_FALLBACK_TEXT}
+                        {currencyFormatter(item.purchase_price, {
+                          privacyMode,
+                          formattedStr: TABLE_FALLBACK_TEXT,
+                        })}
                       </p>
                     </TableCell>
 
