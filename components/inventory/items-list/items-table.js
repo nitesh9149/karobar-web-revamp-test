@@ -226,7 +226,7 @@ export function ItemsTable() {
                     className="cursor-pointer"
                   >
                     <TableCell>
-                      <div className="flex gap-3 items-center capitalize">
+                      <div className="flex gap-3 items-center">
                         <ImagePreview src={[item?.item_image]}>
                           <Avatar size="1">
                             <AvatarImage

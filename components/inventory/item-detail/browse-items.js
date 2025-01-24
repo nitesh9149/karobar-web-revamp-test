@@ -206,7 +206,7 @@ function Item({ idx, name, category_title, item_image }) {
             />
           </ImagePreview>
           <div className="flex flex-col gap-1">
-            <BodyMd className="capitalize">{name}</BodyMd>
+            <BodyMd>{name}</BodyMd>
             <BodySm>{category_title}</BodySm>
           </div>
         </div>
