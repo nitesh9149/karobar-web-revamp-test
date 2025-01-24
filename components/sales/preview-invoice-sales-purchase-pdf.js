@@ -225,7 +225,7 @@ const InvoiceDetailsection = ({
   );
 };
 
-const InvoiceTable = ({ billingItems, styleColor, invoiceSettings }) => {
+const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
   const { currencyPositionFormatter } = useBridgeContext();
   const backgroundColor = styleColor;
   const showDiscountColumn = billingItems?.some(
@@ -237,6 +237,14 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings }) => {
         <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="6%">
           S.N
         </PDFInvoiceTableHead>
+        {user?.country?.code === "np" && (
+          <PDFInvoiceTableHead
+            backgroundColor={backgroundColor}
+            flexBasis="13%"
+          >
+            HS Code
+          </PDFInvoiceTableHead>
+        )}
         <PDFInvoiceTableHead
           backgroundColor={backgroundColor}
           textAlign="left"
@@ -284,6 +292,11 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings }) => {
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
+            {user?.country?.code === "np" && (
+              <PDFInvoiceTableCell flexBasis="13%">
+                {item.hs_code}
+              </PDFInvoiceTableCell>
+            )}
             <PDFInvoiceTableCell textAlign="left" flexBasis="25%">
               {item.item_name}
             </PDFInvoiceTableCell>
@@ -323,7 +336,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings }) => {
     </PDFInvoiceTable>
   );
 };
-const InvoiceTableCompact = ({ billingItems, invoiceSettings }) => {
+const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
   const { currencyPositionFormatter } = useBridgeContext();
   const showDiscountColumn = billingItems?.some(
     (item) => Number(item.discount_amount) > 0
@@ -334,6 +347,11 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings }) => {
         <PDFInvoiceTableHeadCompact flexBasis="6%">
           S.N
         </PDFInvoiceTableHeadCompact>
+        {user?.country?.code === "np" && (
+          <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="11%">
+            HS Code
+          </PDFInvoiceTableHeadCompact>
+        )}
         <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="25%">
           Name
         </PDFInvoiceTableHeadCompact>
@@ -369,6 +387,11 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings }) => {
             <PDFInvoiceTableCellCompact flexBasis="6%">
               {i + 1}
             </PDFInvoiceTableCellCompact>
+            {user?.country?.code === "np" && (
+              <PDFInvoiceTableCellCompact flexBasis="11%">
+                {item.hs_code}
+              </PDFInvoiceTableCellCompact>
+            )}
             <PDFInvoiceTableCellCompact textAlign="left" flexBasis="25%">
               {item.item_name}
             </PDFInvoiceTableCellCompact>
@@ -845,6 +868,7 @@ const INVOICE_PDF_TYPE_TITLE = {
 };
 
 const StandardPreviewInvoicePdf = ({
+  user,
   invoiceSettings,
   invoiceDetails,
   accountDetail,
@@ -871,6 +895,7 @@ const StandardPreviewInvoicePdf = ({
             billingItems={invoiceDetails?.items}
             styleColor={styleColor}
             invoiceSettings={invoiceSettings}
+            user={user}
           />
         ) : (
           <View style={{ height: 2.5, backgroundColor: styleColor }} />
@@ -927,6 +952,7 @@ const StandardPreviewInvoicePdf = ({
 
 const CompactPreviewInvoicePdf = ({
   invoiceSettings,
+  user,
   invoiceDetails,
   accountDetail,
   isLoading,
@@ -951,6 +977,7 @@ const CompactPreviewInvoicePdf = ({
           <InvoiceTableCompact
             billingItems={invoiceDetails?.items}
             invoiceSettings={invoiceSettings}
+            user={user}
           />
         ) : (
           <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />

@@ -41,7 +41,7 @@ const PreviewInvoice = () => {
     throw { response: { status: 404 } };
   }
 
-  const preferences = useUserStore((state) => state.preferences);
+  const { preferences, user } = useUserStore();
   const dateFormatter = useDateFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
@@ -76,12 +76,14 @@ const PreviewInvoice = () => {
     defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf
         isLoading={isLoading}
+        user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
       />
     ) : (
       <StandardPreviewInvoicePdf
+        user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
