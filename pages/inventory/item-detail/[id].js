@@ -41,7 +41,7 @@ function ItemDetailPage() {
                 />
               </ImagePreview>
               <div className="space-y-1.5">
-                <HeadingLg className="capitalize">{itemDetail?.name}</HeadingLg>
+                <HeadingLg>{itemDetail?.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
                   {itemDetail?.category_title}
                 </BodyMd>
