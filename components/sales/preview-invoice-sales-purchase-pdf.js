@@ -248,11 +248,11 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         <PDFInvoiceTableHead
           backgroundColor={backgroundColor}
           textAlign="left"
-          flexBasis="25%"
+          flexBasis="22%"
         >
           Name
         </PDFInvoiceTableHead>
-        <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="10%">
+        <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="15%">
           Qty
         </PDFInvoiceTableHead>
         <PDFInvoiceTableHead
@@ -297,10 +297,10 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
                 {item.hs_code}
               </PDFInvoiceTableCell>
             )}
-            <PDFInvoiceTableCell textAlign="left" flexBasis="25%">
+            <PDFInvoiceTableCell textAlign="left" flexBasis="22%">
               {item.item_name}
             </PDFInvoiceTableCell>
-            <PDFInvoiceTableCell flexBasis="10%">
+            <PDFInvoiceTableCell flexBasis="15%">
               {Number(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
@@ -348,14 +348,14 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
           S.N
         </PDFInvoiceTableHeadCompact>
         {user?.country?.code === "np" && (
-          <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="11%">
+          <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="12%">
             HS Code
           </PDFInvoiceTableHeadCompact>
         )}
-        <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="25%">
+        <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="22%">
           Name
         </PDFInvoiceTableHeadCompact>
-        <PDFInvoiceTableHeadCompact flexBasis="10%">
+        <PDFInvoiceTableHeadCompact flexBasis="15%">
           Qty
         </PDFInvoiceTableHeadCompact>
         <PDFInvoiceTableHeadCompact textAlign="right">
@@ -388,14 +388,14 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
               {i + 1}
             </PDFInvoiceTableCellCompact>
             {user?.country?.code === "np" && (
-              <PDFInvoiceTableCellCompact flexBasis="11%">
+              <PDFInvoiceTableCellCompact flexBasis="12%">
                 {item.hs_code}
               </PDFInvoiceTableCellCompact>
             )}
-            <PDFInvoiceTableCellCompact textAlign="left" flexBasis="25%">
+            <PDFInvoiceTableCellCompact textAlign="left" flexBasis="22%">
               {item.item_name}
             </PDFInvoiceTableCellCompact>
-            <PDFInvoiceTableCellCompact flexBasis="10%">
+            <PDFInvoiceTableCellCompact flexBasis="15%">
               {Number(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
