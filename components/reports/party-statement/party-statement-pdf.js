@@ -11,7 +11,7 @@ import {
   usePDFStyle,
 } from "@/components/pdf-components";
 import { Document, Page, View } from "@react-pdf/renderer";
-import React from "react";
+import React, { Fragment } from "react";
 import {
   ReportPDFInfoSection,
   ReportPDFLabelValueDisplay,
@@ -22,7 +22,8 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { currencyPositionFormatter, dateFormatter, business } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -34,16 +35,22 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="Total Sales (Sales - Sales Return)"
-              value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
-            />
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="Total Purchases (Purchase - Purchase Return)"
-              value={currencyPositionFormatter(pdfProps?.totalPurchases ?? 0)}
-            />
+            {business.isPersonalFinance ? null : (
+              <Fragment>
+                <ReportPDFLabelValueDisplay
+                  width="140"
+                  label="Total Sales (Sales - Sales Return)"
+                  value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
+                />
+                <ReportPDFLabelValueDisplay
+                  width="140"
+                  label="Total Purchases (Purchase - Purchase Return)"
+                  value={currencyPositionFormatter(
+                    pdfProps?.totalPurchases ?? 0
+                  )}
+                />
+              </Fragment>
+            )}
             <ReportPDFLabelValueDisplay
               width="140"
               label="Money In"
