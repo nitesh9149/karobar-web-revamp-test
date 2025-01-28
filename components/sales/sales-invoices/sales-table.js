@@ -348,7 +348,7 @@ const SalesDialogContent = ({
   const currencyFormatter = useCurrencyPositionFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
-  const preferences = useUserStore((state) => state.preferences);
+  const { preferences, user } = useUserStore();
 
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
 
@@ -432,12 +432,14 @@ const SalesDialogContent = ({
   const previewInvoiceStyle =
     defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf
+        user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
       />
     ) : (
       <StandardPreviewInvoicePdf
+        user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
