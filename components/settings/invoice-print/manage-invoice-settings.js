@@ -664,7 +664,6 @@ const pageSizesRegular = [
 const pageSizesThermal = [
   { label: "2 inch (58 mm)", value: "inch2" },
   { label: "3 inch (80 mm)", value: "inch3" },
-  { label: "4 inch (100 mm)", value: "inch4" },
 ];
 
 function SwitchAsync({ checked, debouncedFn, onCheckedChange }) {

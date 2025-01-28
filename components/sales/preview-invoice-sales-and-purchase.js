@@ -211,7 +211,10 @@ const PreviewInvoice = () => {
                   "w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3",
                   invoiceSettings?.printPageSize === "a5" &&
                     "w-[420px] h-[595px]",
-                  invoiceSettings?.printPageSize === "inch3" && "w-[520px]"
+                  invoiceSettings?.printPageSize === "inch3" &&
+                    "w-[350px] min-h-[595px]",
+                  invoiceSettings?.printPageSize === "inch2" &&
+                    "w-[300px] min-h-[595px]"
                 )}
               />
             ) : (
@@ -220,7 +223,10 @@ const PreviewInvoice = () => {
                   "w-[595px] min-h-[842px] mx-auto rounded-3 bg-surface",
                   invoiceSettings?.printPageSize === "a5" &&
                     "w-[420px] min-h-[595px]",
-                  invoiceSettings?.printPageSize === "inch3" && "w-[350px]"
+                  invoiceSettings?.printPageSize === "inch3" &&
+                    "w-[350px] min-h-[595px]",
+                  invoiceSettings?.printPageSize === "inch2" &&
+                    "w-[300px] min-h-[595px]"
                 )}
               >
                 <DynamicPdfViewer
@@ -231,6 +237,8 @@ const PreviewInvoice = () => {
                       ? 420
                       : invoiceSettings?.printPageSize === "inch3"
                       ? 350
+                      : invoiceSettings?.printPageSize === "inch2"
+                      ? 300
                       : 595
                   }
                 />

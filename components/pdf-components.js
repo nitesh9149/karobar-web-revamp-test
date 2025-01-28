@@ -69,6 +69,7 @@ const usePDFStyle = () => {
   const { invoiceSettings } = useBridgeContext();
   const pageSize = invoiceSettings?.printPageSize || "a4";
   const scale = PDF_SCALE_MAP[pageSize];
+  const thermalPaddingX = pageSize === "inch2" ? 4 : 7;
   const pdfStyle = StyleSheet.create({
     page: {
       display: "flex",
@@ -86,8 +87,8 @@ const usePDFStyle = () => {
       display: "flex",
       flexDirection: "column",
       gap: 2 * scale,
-      paddingLeft: 9 * scale,
-      paddingRight: 9 * scale,
+      paddingLeft: thermalPaddingX * scale,
+      paddingRight: thermalPaddingX * scale,
       paddingBottom: 10 * scale,
       paddingTop: 10 * scale,
     },
@@ -199,7 +200,7 @@ const usePDFStyle = () => {
 const PDF_SCALE_MAP = {
   a4: 1.4,
   a5: 1,
-  inch2: 1.8,
+  inch2: 1.3,
   inch3: 1.5,
   inch4: 1.8,
 };
@@ -360,7 +361,9 @@ const PDFThermalHeaderSection = () => {
             style={{
               ...pdfStyle.flexRow,
               alignItems: "center",
+              justifyContent: "center",
               gap: 1 * scale,
+              flexWrap: "wrap",
             }}
           >
             {invoiceSettings?.showPhoneNumberOnInvoice &&
@@ -417,7 +420,7 @@ function getFontFamily(value) {
   }
 }
 
-const PDFTitle = ({ children, fontSize }) => {
+const PDFTitle = ({ children, fontSize, color }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
@@ -427,6 +430,9 @@ const PDFTitle = ({ children, fontSize }) => {
         fontFamily,
         ...(fontSize && {
           fontSize: fontSize,
+        }),
+        ...(color && {
+          color: color,
         }),
       }}
     >
@@ -470,6 +476,7 @@ const PDFHeadingLgThermal = ({ children, fontSize }) => {
         ...(fontSize && {
           fontSize: fontSize,
         }),
+        color: "black",
       }}
     >
       {children}
@@ -477,7 +484,7 @@ const PDFHeadingLgThermal = ({ children, fontSize }) => {
   );
 };
 
-const PDFHeadingMd = ({ children, fontSize }) => {
+const PDFHeadingMd = ({ children, fontSize, color }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
@@ -487,6 +494,9 @@ const PDFHeadingMd = ({ children, fontSize }) => {
         fontFamily,
         ...(fontSize && {
           fontSize: fontSize,
+        }),
+        ...(color && {
+          color: color,
         }),
       }}
     >
@@ -791,6 +801,7 @@ const PDFInvoiceTableHeadThermal = ({
           ...pdfStyle.bodyMd,
           fontSize: 6 * scale,
           textAlign: textAlign,
+          color: "black",
           fontFamily,
         }}
       >
@@ -949,9 +960,10 @@ const PDFInvoiceTableCellThermal = ({
           <Text
             style={{
               ...pdfStyle.bodySm,
-              fontSize: 5.2 * scale,
+              fontSize: 5.5 * scale,
+              fontWeight: 400,
               textAlign: textAlign,
-              color: "#211F26",
+              color: "black",
               fontFamily,
             }}
           >
@@ -987,8 +999,8 @@ const PDFInvoiceTableSubcellThermal = ({ children }) => {
       style={{
         ...pdfStyle.bodySm,
         color: "black",
-        fontSize: 4.2 * scale,
-        width: "50px",
+        fontSize: 4.8 * scale,
+        width: 35 * scale,
         fontFamily,
       }}
     >
