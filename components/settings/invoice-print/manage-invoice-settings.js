@@ -228,6 +228,37 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           />
         </div>
 
+        <div className="w-full px-4 py-5 flex justify-between items-center">
+          <BodyMd className="font-normal">Show Signature on Invoice</BodyMd>
+          <SwitchAsync
+            checked={invoiceSettings.showSignatureOnInvoice}
+            debouncedFn={(checked) => {
+              mutate({ meta: { show_signature_on_invoice: checked } });
+            }}
+            onCheckedChange={(checked) => {
+              updateInvoiceSettings({ showSignatureOnInvoice: checked });
+            }}
+          />
+        </div>
+        <div className="w-full px-4 py-5 flex justify-between items-center">
+          <BodyMd className="font-normal">
+            Show Terms & Conditions on Invoice
+          </BodyMd>
+          <SwitchAsync
+            checked={invoiceSettings.showTermsAndConditionOnInvoice}
+            debouncedFn={(checked) => {
+              mutate({
+                meta: { show_terms_and_condition_on_invoice: checked },
+              });
+            }}
+            onCheckedChange={(checked) => {
+              updateInvoiceSettings({
+                showTermsAndConditionOnInvoice: checked,
+              });
+            }}
+          />
+        </div>
+
         {customizationOptions.map(
           ({ title, value, mutateValue, trackingName }) => (
             <div
