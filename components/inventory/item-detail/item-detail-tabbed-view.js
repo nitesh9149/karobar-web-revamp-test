@@ -10,7 +10,7 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
 
-  if (!value || Number(value) === 0) return;
+  if (!value) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
       <BodyMd className="flex-shrink-0 basis-[200px] text-default-secondary">
@@ -73,13 +73,13 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
         <ItemDetailSection
           label="Low Stock"
           type="quantity"
-          value={itemDetail?.low_stock}
+          value={Number(itemDetail?.low_stock)}
           primaryUnit={itemDetail?.primary_unit_title}
         />
         <ItemDetailSection
           type="currency"
           label="MRP"
-          value={itemDetail?.market_price}
+          value={Number(itemDetail?.market_price)}
         />
         <ItemDetailSection
           label="Secondary Price"
