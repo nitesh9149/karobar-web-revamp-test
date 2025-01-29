@@ -24,6 +24,7 @@ const MunicipalityComboBox = forwardRef(function (
 ) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
+
   const { data } = useQuery({
     queryKey: ["municipality", "list", district],
     staleTime: Infinity,

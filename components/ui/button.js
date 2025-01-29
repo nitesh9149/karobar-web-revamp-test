@@ -239,6 +239,7 @@ const ButtonAsInput = React.forwardRef(
 
         <span
           className={cn(
+            "truncate",
             !displayValue && "text-default-tertiary",
             containerClassname
           )}
