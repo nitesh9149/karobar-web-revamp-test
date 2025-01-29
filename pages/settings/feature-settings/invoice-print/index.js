@@ -1,10 +1,10 @@
 import React from "react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
-import { ManageInvoiceSettingsSection } from "@/components/settings/invoice-print/manage-invoice-settings";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NextSeo } from "next-seo";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { ManageInvoiceSettingsSection } from "@/components/settings/invoice-print/manage-invoice-settings";
 
 const InvoicePrintSettingsPage = () => {
   const { data: paymentMethods, isLoading } = usePaymentAccounts();

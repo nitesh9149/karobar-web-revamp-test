@@ -43,7 +43,7 @@ function AddEditReminderForm({
         ? getLocaleTime(reminderDetail?.datetime)
         : getLocaleTime(new Date()),
       type: reminderDetail?.type || "task",
-      frequency: reminderDetail?.frequency || "once",
+      // frequency: reminderDetail?.frequency || "once",
     },
   });
 
@@ -73,7 +73,7 @@ function AddEditReminderForm({
       title: title,
       datetime: utcDate + " " + utcTime,
       type: type,
-      frequency: frequency,
+      // frequency: frequency,
     };
 
     if (editMode) {
@@ -106,7 +106,7 @@ function AddEditReminderForm({
           />
           <div className="flex flex-col gap-1">
             <Label>Select Date & Time</Label>
-            <div className="w-full grid lg:grid-cols-2 gap-x-4">
+            <div className="w-full grid lg:grid-cols-2 gap-x-4 gap-y-2">
               <FormField
                 control={form.control}
                 name="date"
@@ -149,11 +149,7 @@ function AddEditReminderForm({
                   <FormLabel>Reminder Type</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
-                      <SelectTrigger
-                        className="text-14"
-                        intent="transparent"
-                        size="2"
-                      >
+                      <SelectTrigger size="2" intent="transparent">
                         <SelectValue placeholder="Select Reminder Type" />
                       </SelectTrigger>
                     </FormControl>
@@ -169,7 +165,7 @@ function AddEditReminderForm({
                 </FormItem>
               )}
             />
-            <FormField
+            {/* <FormField
               control={form.control}
               name="frequency"
               render={({ field }) => (
@@ -196,7 +192,7 @@ function AddEditReminderForm({
                   <FormMessage />
                 </FormItem>
               )}
-            />
+            /> */}
           </div>
         </div>
 
@@ -224,7 +220,7 @@ const schema = z.object({
   date: z.coerce.date(),
   time: z.string().min(1, { message: "Time is required" }),
   type: z.string().min(1, { message: "Reminder type is required" }),
-  frequency: z.string().min(1, { message: "Period is required" }),
+  // frequency: z.string().min(1, { message: "Period is required" }),
 });
 
 const reminderTypes = [
