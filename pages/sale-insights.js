@@ -27,7 +27,6 @@ export default function SalesInsightsPage() {
 
       <div className="space-y-6 mt-6">
         <InsightsAnalytics duration={duration} type="sale" />
-
         <div className="grid md:grid-cols-2 gap-6 items-start">
           <div className="space-y-6">
             <AccountsBreakDownCard
