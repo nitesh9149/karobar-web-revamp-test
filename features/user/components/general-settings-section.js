@@ -53,11 +53,13 @@ import {
   currencyPositions,
   dateFormats,
   numberFormats,
+  timeFormats,
 } from "@/config/region";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import mixpanel from "@/lib/mixpanel";
 import { useUpdateUser } from "../queries-mutations";
+import { format } from "date-fns";
 
 const debouncedHandler = debounce((fn) => fn(), 5000);
 
@@ -75,8 +77,14 @@ const GeneralSettingsSection = () => {
 
   const { mutate: updateUserMutate } = useUpdateUser();
 
-  const { dateFormat, currency, calendarType, numberFormat, currencyPosition } =
-    preferences;
+  const {
+    timeFormat,
+    dateFormat,
+    currency,
+    calendarType,
+    numberFormat,
+    currencyPosition,
+  } = preferences;
 
   const privacyMode = Boolean(user?.meta?.userSettings?.privacyMode);
 
@@ -266,19 +274,41 @@ const GeneralSettingsSection = () => {
               To adjust date format, choose from four preset options
             </BodySm>
           </CardBody>
-          <SettingsSelect
-            aria-label="Date Format"
-            aria-describedby="dateFormat"
-            value={dateFormat}
-            onChange={(value) => {
-              mixpanel.trackAppSettings({ dateFormat: value });
-              updateUserPreferences({ dateFormat: value });
-            }}
-            options={Object.keys(dateFormats).map((key) => ({
-              label: dateFormats[key],
-              value: dateFormats[key],
-            }))}
-          />
+          <div>
+            <SettingsSelect
+              aria-label="Date Format"
+              aria-describedby="dateFormat"
+              value={dateFormat}
+              onChange={(value) => {
+                mixpanel.trackAppSettings({ dateFormat: value });
+                updateUserPreferences({ dateFormat: value });
+              }}
+              options={Object.keys(dateFormats).map((key) => ({
+                label: format(new Date(), dateFormats[key]),
+                value: dateFormats[key],
+              }))}
+            />
+          </div>
+        </CardBodyWrapper>
+
+        <CardBodyWrapper>
+          <CardBody>
+            <BodySm className="font-medium text-default">Time Format</BodySm>
+          </CardBody>
+
+          <div>
+            <SettingsSelect
+              value={timeFormat}
+              onChange={(value) => {
+                mixpanel.trackAppSettings({ timeFormat: value });
+                updateUserPreferences({ timeFormat: value });
+              }}
+              options={Object.values(timeFormats).map((formatStr) => ({
+                label: format(new Date(), formatStr),
+                value: formatStr,
+              }))}
+            />
+          </div>
         </CardBodyWrapper>
       </CardWrapper>
 

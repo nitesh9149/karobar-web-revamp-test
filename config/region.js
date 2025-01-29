@@ -1,3 +1,8 @@
+const timeFormats = {
+  twelveHourFormat: "h:mm a",
+  twentyFourHourFormat: "H:mm",
+};
+
 const dateFormats = {
   yyyymmdd: "yyyy MMM dd",
   ddmmyyyy: "dd MMM yyyy",
@@ -100,6 +105,7 @@ const REGIONS = {
     currencyPosition: currencyPositions.start,
     calendarType: calendarTypes.ad,
     numberFormat: numberFormats.indian,
+    timeFormat: timeFormats.twelveHourFormat,
     dateFormat: dateFormats.yyyymmdd,
   },
 };
@@ -108,6 +114,7 @@ const REGION = REGIONS[process.env.NEXT_PUBLIC_REGION];
 
 export {
   REGION,
+  timeFormats,
   dateFormats,
   calendarTypes,
   numberFormats,
