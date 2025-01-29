@@ -11,17 +11,16 @@ const initialState = {
 
   // preferences which are meant to be used only on client side are stored here
   preferences: {
+    timeFormat: REGION.timeFormat,
     dateFormat: REGION.dateFormat,
     currency: REGION.defaultCurrency,
     currencyPosition: REGION.currencyPosition,
-
     // This is the actual privacyMode which will used for showing/hiding text
     // There is also a privacyMode field inside user -> meta -> userSettings,
     // The privacyMode stored in backend is used for showing/hiding the privacyMode
     // feature in the app. It is also something that shouldn't be frequently updated Since it
     // makes update request to the server
     privacyMode: false,
-
     // calendarType will be initially null,
     // Once user data loads we will figure out what calendar type to default to.
     calendarType: null,

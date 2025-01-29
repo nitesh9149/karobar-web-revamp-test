@@ -1,5 +1,5 @@
-import { numberFormats } from "@/config/region";
 import { useUserStore } from "@/stores/user";
+import { numberFormats } from "@/config/region";
 
 function useNumberFormatter() {
   const numberFormat = useUserStore((state) => state.preferences.numberFormat);

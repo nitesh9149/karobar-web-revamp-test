@@ -1,8 +1,8 @@
-import { calendarTypes, dateFormats } from "@/config/region";
-import { useUserStore } from "@/stores/user";
 import { format } from "date-fns";
+import { useUserStore } from "@/stores/user";
 import NepaliDate from "nepali-date-converter";
 import { useShallow } from "zustand/react/shallow";
+import { calendarTypes, dateFormats } from "@/config/region";
 
 export const NEPALI_DATE_FORMAT_MAPPING = {
   // need to add this on our custom nepaliDateParse which extends
@@ -18,8 +18,9 @@ export const NEPALI_DATE_FORMAT_MAPPING = {
 };
 
 export function useDateFormatter() {
-  const { dateFormat, calendarType } = useUserStore(
+  const { dateFormat, timeFormat, calendarType } = useUserStore(
     useShallow((state) => ({
+      timeFormat: state.preferences.timeFormat,
       dateFormat: state.preferences.dateFormat,
       calendarType: state.preferences.calendarType,
     }))
@@ -31,7 +32,7 @@ export function useDateFormatter() {
   ) {
     const date = value instanceof Date ? value : new Date(value);
     const dateFormatStr = formatStr ?? dateFormat;
-    const formattedTime = time ? format(date, "h:mm a") : "";
+    const formattedTime = time ? format(date, timeFormat) : "";
 
     if (calendarType === calendarTypes.bs) {
       return `${NepaliDate.fromAD(date).format(

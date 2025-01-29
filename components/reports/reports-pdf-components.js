@@ -97,7 +97,7 @@ export const ReportPDFSeparator = () => {
 
 export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const { dateFormatter } = useBridgeContext();
+  const { dateFormatter, preferences } = useBridgeContext();
   return (
     <View style={{ ...pdfStyle.justifyBetween, marginBottom: 8 }}>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
@@ -117,7 +117,7 @@ export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
         <>
           <PDFBodySm>{dateFormatter(new Date())}</PDFBodySm>
           <PDFEllipsis />
-          <PDFBodySm>{format(new Date(), "h:mm a")}</PDFBodySm>
+          <PDFBodySm>{format(new Date(), preferences.timeFormat)}</PDFBodySm>
         </>
       </View>
     </View>
