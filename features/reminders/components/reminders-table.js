@@ -28,6 +28,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDeleteReminder } from "../queries-mutations";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
+import { format } from "date-fns";
 
 function RemindersTable({
   remindersList,
@@ -38,6 +41,12 @@ function RemindersTable({
   remindersCount,
 }) {
   const dateFormatter = useDateFormatter();
+  const { timeFormat } = useUserStore(
+    useShallow((state) => ({
+      timeFormat: state.preferences.timeFormat,
+    }))
+  );
+
   const [tableContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
       fetchNextPage,
@@ -91,13 +100,7 @@ function RemindersTable({
                     <li>
                       <span className="block w-1 h-1 rounded-full bg-surface-active"></span>
                     </li>
-                    <li>
-                      {new Date(datetime).toLocaleString("en-US", {
-                        hour: "numeric",
-                        minute: "numeric",
-                        hour12: true,
-                      })}
-                    </li>
+                    <li>{format(new Date(datetime), timeFormat)}</li>
                   </ul>
                 </TableCell>
                 {/* <TableCell>

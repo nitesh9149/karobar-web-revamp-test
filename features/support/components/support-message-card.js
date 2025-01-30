@@ -3,10 +3,18 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { BodyLg, BodyMd, BodySm, BodyXs } from "@/components/ui/typography";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
+import { format } from "date-fns";
 
 const SupportMessageCard = React.forwardRef(
   ({ id, number, title, status, desc, date, images, ...props }, ref) => {
     const dateFormatter = useDateFormatter();
+    const { timeFormat } = useUserStore(
+      useShallow((state) => ({
+        timeFormat: state.preferences.timeFormat,
+      }))
+    );
     return (
       <button
         aria-label="support message card"
@@ -52,11 +60,7 @@ const SupportMessageCard = React.forwardRef(
           </li>
           <li>
             <BodyXs className="text-default-tertiary">
-              {new Date(date).toLocaleString("en-US", {
-                hour: "numeric",
-                minute: "numeric",
-                hour12: true,
-              })}
+              {format(new Date(date), timeFormat)}
             </BodyXs>
           </li>
         </ul>
