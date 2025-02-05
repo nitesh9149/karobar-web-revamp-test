@@ -37,7 +37,11 @@ import mixpanel from "@/lib/mixpanel";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
-  { column: "Invoice No.", accessor: (value) => value?.number },
+  {
+    column: "Invoice No.",
+    accessor: (value) =>
+      value?.manual_number ? value?.manual_number : value?.number,
+  },
   {
     column: "Party Name",
     accessor: (value) =>
@@ -220,7 +224,13 @@ const TransactionRow = ({ transaction }) => {
       </TableCell>
       <TableCell>
         {transaction?.number ? (
-          <TextHoverCard text={transaction.number} />
+          <TextHoverCard
+            text={
+              transaction.manual_number
+                ? transaction.manual_number
+                : transaction.number
+            }
+          />
         ) : (
           TABLE_FALLBACK_TEXT
         )}

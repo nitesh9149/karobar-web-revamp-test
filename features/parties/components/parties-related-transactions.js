@@ -277,6 +277,7 @@ function PartyTransactionRow({
     used_amount,
     total_amount,
     number,
+    manual_number,
     type,
     date,
     note,
@@ -325,7 +326,7 @@ function PartyTransactionRow({
                 "transfer-balance",
               ].includes(type)
                 ? null
-                : `#${number}`}
+                : `#${manual_number ? manual_number : number}`}
             </BodySm>
             <ImageGridWithPreviews
               images={images.map((image) => image.image)}

@@ -40,7 +40,13 @@ const CASH_STATEMENT_COLUMN_MAP = [
   {
     column: "Particular",
     accessor: (value) =>
-      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
+      `${value?.type_title} ${
+        value?.manual_number
+          ? `#${value.manual_number}`
+          : value?.number
+          ? `#${value.number}`
+          : ""
+      }`,
   },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
   {
@@ -202,7 +208,13 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         {transaction?.type_title ? (
           <TextHoverCard
             text={`${transaction.type_title} ${
-              transaction?.number ? `#${transaction.number}` : ""
+              transaction?.number
+                ? `#${
+                    transaction.manual_number
+                      ? transaction.manual_number
+                      : transaction.number
+                  }`
+                : ""
             }`}
           />
         ) : (

@@ -45,7 +45,8 @@ import mixpanel from "@/lib/mixpanel";
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
     column: `${type === "income" ? "Inc" : "Exp"} No.`,
-    accessor: (value) => value?.number,
+    accessor: (value) =>
+      value?.manual_number ? value?.manual_number : value?.number,
   },
   { column: "Category", accessor: (value) => value?.category_title },
   {
@@ -243,7 +244,13 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     >
       <TableCell>
         {transaction?.number ? (
-          <TextHoverCard text={transaction.number} />
+          <TextHoverCard
+            text={
+              transaction.manual_number
+                ? transaction.manual_number
+                : transaction.number
+            }
+          />
         ) : (
           TABLE_FALLBACK_TEXT
         )}

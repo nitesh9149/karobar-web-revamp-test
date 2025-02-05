@@ -133,7 +133,9 @@ const InvoiceDetailsection = ({
           <View style={pdfStyle.paymentDetailCol}>
             <InfoText
               label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
-              value={invoiceDetails?.number}
+              value={invoiceDetails?.manual_number
+                ? invoiceDetails?.manual_number
+                : invoiceDetails?.number}
             />
             <InfoText
               label="Invoice Date:"
@@ -167,7 +169,14 @@ const InvoiceDetailsection = ({
             rowGap: 4 * scale,
           }}
         >
-          <InfoTextCompact label="Invoice No" value={invoiceDetails?.number} />
+          <InfoTextCompact
+            label="Invoice No"
+            value={
+              invoiceDetails?.manual_number
+                ? invoiceDetails?.manual_number
+                : invoiceDetails?.number
+            }
+          />
           <InfoTextCompact
             label="Invoice Date"
             value={

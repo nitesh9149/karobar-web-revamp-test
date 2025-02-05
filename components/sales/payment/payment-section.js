@@ -264,7 +264,9 @@ const PaymentRow = ({ payment, type }) => {
       >
         <TableCell>
           <div className="space-y-1">
-            {payment?.number ? (
+            {payment?.manual_number ? (
+              <TextHoverCard text={payment.manual_number} />
+            ) : payment?.number ? (
               <TextHoverCard text={payment.number} />
             ) : (
               TABLE_FALLBACK_TEXT

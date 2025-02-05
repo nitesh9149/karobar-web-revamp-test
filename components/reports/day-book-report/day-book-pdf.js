@@ -69,7 +69,13 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell flexBasis="15%">
                     {report?.type_title
                       ? `${report.type_title} ${
-                          report?.number ? `#${report.number}` : ""
+                          report?.number
+                            ? `#${
+                                report.manual_number
+                                  ? report.manual_number
+                                  : report.number
+                              }`
+                            : ""
                         }`
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>

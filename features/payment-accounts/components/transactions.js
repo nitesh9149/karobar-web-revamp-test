@@ -430,7 +430,11 @@ function TransactionRow({ transaction, showBalance }) {
               {transaction.type_name}{" "}
               {transactionTypes.includes(transaction.type)
                 ? null
-                : `#${transaction.number}`}
+                : `#${
+                    transaction.manual_number
+                      ? transaction.manual_number
+                      : transaction.number
+                  }`}
             </BodySm>
 
             <TextHoverCard

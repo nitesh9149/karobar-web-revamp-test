@@ -230,7 +230,7 @@ const IncomeExpenseTableRow = ({
       >
         <TableCell className="min-w-[80px]">
           <div className="flex flex-col gap-1">
-            {expense.number}
+            {expense.manual_number ? expense.manual_number : expense.number}
             <ImageGridWithPreviews images={imagesForPreview} />
           </div>
         </TableCell>

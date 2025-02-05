@@ -63,7 +63,9 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
-                    {report?.number || PDF_FALLBACK_TEXT}
+                    {report?.manual_number
+                      ? report?.manual_number
+                      : report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.category_title || PDF_FALLBACK_TEXT}
