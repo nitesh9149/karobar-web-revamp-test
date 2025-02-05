@@ -114,7 +114,7 @@ function CreateEditInvoiceForm({
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
   const [deletedItems, setDeletedItems] = useState([]);
   const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(
-    transactionDetail?.manual_number ? true : false
+    transactionDetail?.manual_number && !isConvertToSale ? true : false
   );
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
@@ -218,6 +218,82 @@ function CreateEditInvoiceForm({
 
   const updatedPartyDetails = transactionDetail?.party_details;
 
+  const invoiceSchema = z
+    .object({
+      party: z.any().optional(),
+      invoiceNumber: z
+        .object({
+          prefix: z.string().optional(),
+          serialNumber: z.coerce.number().optional(),
+        })
+        .optional(),
+      manualInvoiceNumber: z.string().optional(),
+      date: z.coerce.date(),
+      invoiceItems: z.array(
+        z.object({
+          idx: z.any().optional(),
+          name: z.any().optional(),
+          quantity: z.coerce.number().optional(),
+          rate: z.coerce.number().optional(),
+          discountPercent: z.any().optional(),
+          discountAmount: z.coerce.number().optional(),
+          taxPercent: z.coerce.number().optional(),
+          secondaryUnit: z.boolean().optional(),
+          taxAmount: z.coerce.number().optional(),
+          amount: z.coerce.number().optional(),
+        })
+      ),
+      tax: z.object({
+        taxPercent: z.string().optional(),
+        taxAmount: z.coerce.number().optional(),
+      }),
+      totalAmount: z.coerce
+        .number()
+        .gt(0, { message: "Total amount is required" }),
+      receivedAmount: z.coerce.number().optional(),
+      remarks: z.string().optional(),
+      discount: z.object({
+        discountPercent: z.coerce.number().optional(),
+        discountAmount: z.coerce.number().optional(),
+      }),
+      roundOff: z.coerce.number().optional(),
+      charges: z.array(
+        z.object({
+          title: z.string().optional(),
+          charge: z.coerce.number().optional(),
+        })
+      ),
+      paymentMode: z.string().min(1, { message: `Payment mode is required` }),
+      dueDate: z.any().optional(),
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
+    })
+    .superRefine((val, ctx) => {
+      if (!val.party) {
+        ctx.addIssue({
+          path: ["party"],
+          code: z.ZodIssueCode.custom,
+          message: "Party name is required",
+        });
+      }
+      if (!val.invoiceNumber.serialNumber) {
+        ctx.addIssue({
+          path: ["invoiceNumber"],
+          code: z.ZodIssueCode.custom,
+          message: "Invoice no. is required",
+        });
+      }
+      if (!val.manualInvoiceNumber && isManualInvoiceNumber) {
+        ctx.addIssue({
+          path: ["manualInvoiceNumber"],
+          code: z.ZodIssueCode.custom,
+          message: "Invoice no. is required",
+        });
+      }
+    });
+
   const defaultInvoiceNumber =
     editMode && !isConvertToSale
       ? extractSerialNumber(transactionDetail?.number, type, false)
@@ -226,7 +302,8 @@ function CreateEditInvoiceForm({
   const defaultValues = {
     party: isQuotation && !editMode ? "" : defaultParty,
     invoiceNumber: defaultInvoiceNumber,
-    manualInvoiceNumber: transactionDetail?.manual_number || "",
+    manualInvoiceNumber:
+      editMode && !isConvertToSale ? transactionDetail?.manual_number : "",
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
       : new Date(),
@@ -906,6 +983,7 @@ function CreateEditInvoiceForm({
                         onClick={() => {
                           setIsManualInvoiceNumber(false);
                           setValue("manualInvoiceNumber", "");
+                          form.clearErrors("invoiceNumber");
                         }}
                         intent="plain"
                         size="2"
@@ -915,7 +993,7 @@ function CreateEditInvoiceForm({
                       </Button>
                     </div>
                     <FormControl>
-                      <Input maxLength="120" {...field} />
+                      <Input maxLength="15" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -1942,74 +2020,6 @@ const dueDates = [
   { label: "Custom", value: "custom" },
 ];
 
-const invoiceSchema = z
-  .object({
-    party: z.any().optional(),
-    invoiceNumber: z
-      .object({
-        prefix: z.string().optional(),
-        serialNumber: z.coerce.number().optional(),
-      })
-      .optional(),
-    manualInvoiceNumber: z.string().optional(),
-    date: z.coerce.date(),
-    invoiceItems: z.array(
-      z.object({
-        idx: z.any().optional(),
-        name: z.any().optional(),
-        quantity: z.coerce.number().optional(),
-        rate: z.coerce.number().optional(),
-        discountPercent: z.any().optional(),
-        discountAmount: z.coerce.number().optional(),
-        taxPercent: z.coerce.number().optional(),
-        secondaryUnit: z.boolean().optional(),
-        taxAmount: z.coerce.number().optional(),
-        amount: z.coerce.number().optional(),
-      })
-    ),
-    tax: z.object({
-      taxPercent: z.string().optional(),
-      taxAmount: z.coerce.number().optional(),
-    }),
-    totalAmount: z.coerce
-      .number()
-      .gt(0, { message: "Total amount is required" }),
-    receivedAmount: z.coerce.number().optional(),
-    remarks: z.string().optional(),
-    discount: z.object({
-      discountPercent: z.coerce.number().optional(),
-      discountAmount: z.coerce.number().optional(),
-    }),
-    roundOff: z.coerce.number().optional(),
-    charges: z.array(
-      z.object({
-        title: z.string().optional(),
-        charge: z.coerce.number().optional(),
-      })
-    ),
-    paymentMode: z.string().min(1, { message: `Payment mode is required` }),
-    dueDate: z.any().optional(),
-    imageData: z.object({
-      images: z.array(z.any()).optional(),
-      deletedImagesId: z.array(z.any()).optional(),
-    }),
-  })
-  .superRefine((val, ctx) => {
-    if (!val.party) {
-      ctx.addIssue({
-        path: ["party"],
-        code: z.ZodIssueCode.custom,
-        message: "Party name is required",
-      });
-    }
-    if (!val.invoiceNumber.serialNumber) {
-      ctx.addIssue({
-        path: ["invoiceNumber"],
-        code: z.ZodIssueCode.custom,
-        message: "Invoice no. is required",
-      });
-    }
-  });
 const INVOICE_TYPE_TITLE = {
   sale: "Sales Invoice",
   "sale-return": "Sales Return",
