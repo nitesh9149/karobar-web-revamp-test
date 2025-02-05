@@ -181,6 +181,57 @@ const PaymentForm = ({
     initialDisableField || false
   );
 
+  const paymentSchema = z
+    .object({
+      receiptNumber: z.any().optional(),
+      manualReceiptNumber: z.string().optional(),
+      date: z.coerce.date().optional(),
+      party: z.any().optional(),
+      totalAmount: z.coerce
+        .number({
+          invalid_type_error: "Amount must be a valid number",
+        })
+        .gt(0, { message: "Amount is Required" }),
+      paymentMethod: z
+        .string()
+        .min(1, { message: "Payment Method is required" }),
+      note: z
+        .string()
+        .max(500, { message: "Remarks cannot be more than 500 characters" })
+        .optional(),
+
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
+    })
+    .refine(
+      (val) =>
+        val.party !== undefined && val.party !== null && val.party !== "",
+      {
+        message: "Party is required",
+        path: ["party"],
+      }
+    )
+    .refine(
+      (val) =>
+        val.receiptNumber.serialNumber !== "" &&
+        val.receiptNumber.serialNumber != 0,
+      {
+        message: "Receipt Number is required",
+        path: ["receiptNumber"],
+      }
+    )
+    .superRefine((val, ctx) => {
+      if (!val.manualReceiptNumber && isManualReceiptNumber) {
+        ctx.addIssue({
+          path: ["manualReceiptNumber"],
+          code: z.ZodIssueCode.custom,
+          message: `Receipt Number is required`,
+        });
+      }
+    });
+
   const defaultReceiptNumber = isEditMode
     ? extractSerialNumber(paymentDetails?.number, type, false)
     : serialNumber;
@@ -383,7 +434,9 @@ const PaymentForm = ({
                           Auto-Generate
                         </Button>
                       </div>
-                      <Input maxLength="120" intent="transparent" {...field} />
+                      <FormControl>
+                        <Input maxLength="15" intent="transparent" {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -402,6 +455,7 @@ const PaymentForm = ({
                               "receiptNumber",
                               defaultReceiptNumber
                             );
+                            form.clearErrors("receiptNumber");
                           }}
                           intent="plain"
                           size="2"
@@ -628,45 +682,6 @@ const PaymentForm = ({
     </>
   );
 };
-
-const paymentSchema = z
-  .object({
-    receiptNumber: z.any().optional(),
-    manualReceiptNumber: z.string().optional(),
-    date: z.coerce.date().optional(),
-    party: z.any().optional(),
-    totalAmount: z.coerce
-      .number({
-        invalid_type_error: "Amount must be a valid number",
-      })
-      .gt(0, { message: "Amount is Required" }),
-    paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
-    note: z
-      .string()
-      .max(500, { message: "Remarks cannot be more than 500 characters" })
-      .optional(),
-
-    imageData: z.object({
-      images: z.array(z.any()).optional(),
-      deletedImagesId: z.array(z.any()).optional(),
-    }),
-  })
-  .refine(
-    (val) => val.party !== undefined && val.party !== null && val.party !== "",
-    {
-      message: "Party is required",
-      path: ["party"],
-    }
-  )
-  .refine(
-    (val) =>
-      val.receiptNumber.serialNumber !== "" &&
-      val.receiptNumber.serialNumber != 0,
-    {
-      message: "Receipt Number is required",
-      path: ["receiptNumber"],
-    }
-  );
 
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();

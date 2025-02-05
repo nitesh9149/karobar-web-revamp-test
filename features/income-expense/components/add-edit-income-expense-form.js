@@ -145,6 +145,15 @@ const IncomeExpenseForm = ({
     .refine((val) => val.number.serialNumber, {
       message: `${typeTitle} No is required`,
       path: ["number"],
+    })
+    .superRefine((val, ctx) => {
+      if (!val.manualNumber && isManualNumber) {
+        ctx.addIssue({
+          path: ["manualNumber"],
+          code: z.ZodIssueCode.custom,
+          message: `${typeTitle} No is required`,
+        });
+      }
     });
 
   const defaultNumber = editMode
@@ -332,7 +341,7 @@ const IncomeExpenseForm = ({
                         </div>
                         <FormControl>
                           <Input
-                            maxLength="120"
+                            maxLength="15"
                             intent="transparent"
                             {...field}
                           />
@@ -352,6 +361,7 @@ const IncomeExpenseForm = ({
                             onClick={() => {
                               setIsManualNumber(true);
                               form.setValue("number", defaultNumber);
+                              form.clearErrors("number");
                             }}
                             intent="plain"
                             size="2"
