@@ -113,6 +113,9 @@ function CreateEditInvoiceForm({
   const [dueDays, setDueDays] = useState("none");
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
   const [deletedItems, setDeletedItems] = useState([]);
+  const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(
+    transactionDetail?.manual_number ? true : false
+  );
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
@@ -215,12 +218,15 @@ function CreateEditInvoiceForm({
 
   const updatedPartyDetails = transactionDetail?.party_details;
 
+  const defaultInvoiceNumber =
+    editMode && !isConvertToSale
+      ? extractSerialNumber(transactionDetail?.number, type, false)
+      : prevSerialNumber;
+
   const defaultValues = {
     party: isQuotation && !editMode ? "" : defaultParty,
-    invoiceNumber:
-      editMode && !isConvertToSale
-        ? extractSerialNumber(transactionDetail?.number, type, false)
-        : prevSerialNumber,
+    invoiceNumber: defaultInvoiceNumber,
+    manualInvoiceNumber: transactionDetail?.manual_number || "",
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
       : new Date(),
@@ -768,7 +774,9 @@ function CreateEditInvoiceForm({
       formData.append("from_account", data.paymentMode);
       formData.append("used_amount", data.receivedAmount);
     }
+
     formData.append("number", concatenatedSerialNumber);
+    formData.append("manual_number", data.manualInvoiceNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
     formData.append("note", data.remarks);
@@ -886,13 +894,53 @@ function CreateEditInvoiceForm({
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full sm:w-[400px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full sm:w-[460px]">
+              <FormField
+                control={form.control}
+                name="manualInvoiceNumber"
+                render={({ field }) => (
+                  <FormItem className={!isManualInvoiceNumber ? "hidden" : ""}>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
+                      <Button
+                        onClick={() => {
+                          setIsManualInvoiceNumber(false);
+                          setValue("manualInvoiceNumber", "");
+                        }}
+                        intent="plain"
+                        size="2"
+                        className="p-0 h-auto"
+                      >
+                        Auto-Generate
+                      </Button>
+                    </div>
+                    <FormControl>
+                      <Input maxLength="120" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="invoiceNumber"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
+                  <FormItem className={isManualInvoiceNumber ? "hidden" : ""}>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
+                      <Button
+                        onClick={() => {
+                          setIsManualInvoiceNumber(true);
+                          setValue("invoiceNumber", defaultInvoiceNumber);
+                        }}
+                        intent="plain"
+                        size="2"
+                        className="p-0 h-auto"
+                      >
+                        Manual
+                      </Button>
+                    </div>
                     <FormControl>
                       <PrefixAndSerialInput
                         type={type}
@@ -905,6 +953,7 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="date"
@@ -1902,6 +1951,7 @@ const invoiceSchema = z
         serialNumber: z.coerce.number().optional(),
       })
       .optional(),
+    manualInvoiceNumber: z.string().optional(),
     date: z.coerce.date(),
     invoiceItems: z.array(
       z.object({

@@ -49,7 +49,13 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   {
     column: "Transaction",
     accessor: (value) =>
-      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
+      `${value?.type_title} ${
+        value?.manual_number
+          ? `#${value.manual_number}`
+          : value?.number
+          ? `#${value.number}`
+          : ""
+      }`,
   },
   {
     column: "Total",
@@ -272,7 +278,13 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           <TextHoverCard
             className="max-w-44"
             text={`${transaction.type_title} ${
-              transaction?.number ? `#${transaction.number}` : ""
+              transaction?.number
+                ? `#${
+                    transaction.manual_number
+                      ? transaction.manual_number
+                      : transaction.number
+                  }`
+                : ""
             }`}
           />
         ) : (

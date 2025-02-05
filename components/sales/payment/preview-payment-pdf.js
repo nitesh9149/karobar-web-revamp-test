@@ -87,7 +87,14 @@ const PaymentDetailSection = ({ paymentDetails }) => {
         )}
       </View>
       <View style={pdfStyle.paymentDetailCol}>
-        <InfoText label="Voucher No:" value={paymentDetails?.number} />
+        <InfoText
+          label="Voucher No:"
+          value={
+            paymentDetails?.manual_number
+              ? paymentDetails?.manual_number
+              : paymentDetails?.number
+          }
+        />
         <InfoText
           label="Date:"
           value={

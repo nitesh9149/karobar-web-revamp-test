@@ -210,7 +210,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               transaction.type
             )
               ? null
-              : `#${transaction.number}`}
+              : `#${
+                  transaction.manual_number
+                    ? transaction.manual_number
+                    : transaction.number
+                }`}
           </BodySm>
           <ImageGridWithPreviews
             images={transaction.images.map((image) => image.image)}

@@ -69,7 +69,8 @@ export function getTransactionTypeInvoiceHeader(type) {
 const getSalesTypeColumns = (type) => [
   {
     column: getTransactionTypeInvoiceHeader(type),
-    accessor: (value) => value?.number,
+    accessor: (value) =>
+      value?.manual_number ? value?.manual_number : value?.number,
   },
   {
     column: "Party Name",
@@ -325,7 +326,13 @@ const TransactionRow = ({ transaction }) => {
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
         {transaction?.number ? (
-          <TextHoverCard text={transaction.number} />
+          <TextHoverCard
+            text={
+              transaction.manual_number
+                ? transaction.manual_number
+                : transaction.number
+            }
+          />
         ) : (
           TABLE_FALLBACK_TEXT
         )}

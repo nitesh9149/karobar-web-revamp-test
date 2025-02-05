@@ -181,6 +181,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
   const {
     idx,
     number,
+    manual_number,
     party_details,
     date,
     total_amount,
@@ -213,7 +214,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
       >
         <TableCell>
           <div className="flex flex-col gap-1">
-            {number}
+            {manual_number ? manual_number : number}
             <ImageGridWithPreviews
               images={images?.map((image) => image.image)}
             />
@@ -540,7 +541,10 @@ const SalesDialogContent = ({
                         {INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        #{invoiceDetails?.number}
+                        #
+                        {invoiceDetails?.manual_number
+                          ? invoiceDetails?.manual_number
+                          : invoiceDetails?.number}
                       </BodyMd>
                     </li>
                     <li className="flex">

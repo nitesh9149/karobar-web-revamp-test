@@ -58,7 +58,11 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>
                   {report?.type_title
                     ? `${report.type_title} ${
-                        report?.number ? `#${report.number}` : ""
+                        report?.manual_number
+                          ? `#${report.manual_number}`
+                          : report?.number
+                          ? `#${report.number}`
+                          : ""
                       }`
                     : TABLE_FALLBACK_TEXT}
                 </PDFTableCell>

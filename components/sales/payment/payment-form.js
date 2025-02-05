@@ -173,17 +173,23 @@ const PaymentForm = ({
   const isPaymentIn = type === PAYMENT_TYPE.paymentIn;
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
+  const [isManualReceiptNumber, setIsManualReceiptNumber] = useState(
+    paymentDetails?.manual_number ? true : false
+  );
 
   const [disableField, setDisableField] = useState(
     initialDisableField || false
   );
 
+  const defaultReceiptNumber = isEditMode
+    ? extractSerialNumber(paymentDetails?.number, type, false)
+    : serialNumber;
+
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
-      receiptNumber: isEditMode
-        ? extractSerialNumber(paymentDetails?.number, type, false)
-        : serialNumber,
+      receiptNumber: defaultReceiptNumber,
+      manualReceiptNumber: paymentDetails?.manual_number || "",
       date: paymentDetails?.date ? new Date(paymentDetails.date) : new Date(),
       party: paymentDetails?.party
         ? {
@@ -296,6 +302,7 @@ const PaymentForm = ({
   function onSubmit(values) {
     const {
       receiptNumber,
+      manualReceiptNumber,
       party,
       date,
       totalAmount,
@@ -309,6 +316,7 @@ const PaymentForm = ({
 
     const formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
+    formData.append("manual_number", manualReceiptNumber);
     formData.append("date", formatISO(date));
     formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
@@ -356,10 +364,52 @@ const PaymentForm = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
+                  name="manualReceiptNumber"
+                  render={({ field }) => (
+                    <FormItem
+                      className={!isManualReceiptNumber ? "hidden" : ""}
+                    >
+                      <div className="flex items-center justify-between">
+                        <FormLabel>Receipt Number</FormLabel>
+                        <Button
+                          onClick={() => {
+                            setIsManualReceiptNumber(false);
+                            form.setValue("manualReceiptNumber", "");
+                          }}
+                          intent="plain"
+                          size="2"
+                          className="p-0 h-auto"
+                        >
+                          Auto-Generate
+                        </Button>
+                      </div>
+                      <Input maxLength="120" intent="transparent" {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="receiptNumber"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Receipt Number</FormLabel>
+                    <FormItem className={isManualReceiptNumber ? "hidden" : ""}>
+                      <div className="flex items-center justify-between">
+                        <FormLabel>Receipt Number</FormLabel>
+                        <Button
+                          onClick={() => {
+                            setIsManualReceiptNumber(true);
+                            form.setValue(
+                              "receiptNumber",
+                              defaultReceiptNumber
+                            );
+                          }}
+                          intent="plain"
+                          size="2"
+                          className="p-0 h-auto"
+                        >
+                          Manual
+                        </Button>
+                      </div>
                       <PrefixAndSerialInput
                         type={type}
                         disabled={disableField}
@@ -582,6 +632,7 @@ const PaymentForm = ({
 const paymentSchema = z
   .object({
     receiptNumber: z.any().optional(),
+    manualReceiptNumber: z.string().optional(),
     date: z.coerce.date().optional(),
     party: z.any().optional(),
     totalAmount: z.coerce

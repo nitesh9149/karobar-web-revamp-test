@@ -99,7 +99,9 @@ const IncomeExpenseForm = ({
   const { toast } = useToast();
   const [disableField, setDisableField] = useState(initialDisableField);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-
+  const [isManualNumber, setIsManualNumber] = useState(
+    expenseDetail?.manual_number ? true : false
+  );
   const {
     data: expenseTransactionDetail,
     isLoading,
@@ -118,6 +120,7 @@ const IncomeExpenseForm = ({
           serialNumber: z.coerce.number().optional(),
         })
         .optional(),
+      manualNumber: z.string().optional(),
       date: z.coerce.date(),
       category: z.any().optional(),
       totalAmount: z.coerce.number().optional(),
@@ -144,12 +147,15 @@ const IncomeExpenseForm = ({
       path: ["number"],
     });
 
+  const defaultNumber = editMode
+    ? extractSerialNumber(expenseDetail?.number, false)
+    : prevSerialNumber;
+
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
-      number: editMode
-        ? extractSerialNumber(expenseDetail?.number, false)
-        : prevSerialNumber,
+      number: defaultNumber,
+      manualNumber: expenseDetail?.manual_number || "",
       date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
       totalAmount: Number(expenseTransactionDetail?.total_amount) || "",
@@ -255,6 +261,7 @@ const IncomeExpenseForm = ({
     } = data;
     let formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
+    formData.append("manual_number", data.manualNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("type", type);
     formData.append("category", data.category.idx);
@@ -306,10 +313,54 @@ const IncomeExpenseForm = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <FormField
                     control={form.control}
+                    name="manualNumber"
+                    render={({ field }) => (
+                      <FormItem className={!isManualNumber ? "hidden" : ""}>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>{typeTitle} No.</FormLabel>
+                          <Button
+                            onClick={() => {
+                              setIsManualNumber(false);
+                              form.setValue("manualNumber", "");
+                            }}
+                            intent="plain"
+                            size="2"
+                            className="p-0 h-auto"
+                          >
+                            Auto-Generate
+                          </Button>
+                        </div>
+                        <FormControl>
+                          <Input
+                            maxLength="120"
+                            intent="transparent"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
                     name="number"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{typeTitle} No.</FormLabel>
+                      <FormItem className={isManualNumber ? "hidden" : ""}>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>{typeTitle} No.</FormLabel>
+                          <Button
+                            onClick={() => {
+                              setIsManualNumber(true);
+                              form.setValue("number", defaultNumber);
+                            }}
+                            intent="plain"
+                            size="2"
+                            className="p-0 h-auto"
+                          >
+                            Manual
+                          </Button>
+                        </div>
+
                         <FormControl>
                           <PrefixAndSerialInput
                             {...field}

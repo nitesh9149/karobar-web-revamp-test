@@ -235,7 +235,11 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             <BodySm className="text-default">
               <TextHoverCard
                 text={`${transaction.type_title} ${
-                  transaction?.number ? `#${transaction.number}` : ""
+                  transaction?.manual_number
+                    ? `#${transaction.manual_number}`
+                    : transaction?.number
+                    ? `#${transaction.number}`
+                    : ""
                 }`}
               />
             </BodySm>

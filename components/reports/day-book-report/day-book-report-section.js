@@ -47,7 +47,13 @@ const DAY_BOOK_COLUMN_MAP = [
   {
     column: "Transaction Type",
     accessor: (value) =>
-      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
+      `${value?.type_title} ${
+        value?.manual_number
+          ? `#${value.manual_number}`
+          : value?.number
+          ? `#${value.number}`
+          : ""
+      }`,
   },
   {
     column: "Name",
@@ -213,7 +219,13 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         {transaction?.type_title ? (
           <TextHoverCard
             text={`${transaction.type_title} ${
-              transaction?.number ? `#${transaction.number}` : ""
+              transaction?.number
+                ? `#${
+                    transaction.manual_number
+                      ? transaction.manual_number
+                      : transaction.number
+                  }`
+                : ""
             }`}
           />
         ) : (
