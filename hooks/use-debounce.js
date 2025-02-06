@@ -1,7 +1,14 @@
-import { useDebounce as _useDebounce } from "@uidotdev/usehooks";
+import { useEffect, useState } from "react";
 
-function useDebounce(value, delay = 200) {
-  return _useDebounce(value, delay);
+export function useDebounce(value, delay = 200) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    let id = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+    return () => clearTimeout(id);
+  }, [delay, value]);
+
+  return debouncedValue;
 }
-
-export { useDebounce };
