@@ -30,6 +30,8 @@ import {
   extractImageFiles,
   extractSerialNumber,
   getConcatenatedPrefixAndSerial,
+  getHiddenInvoiceNumber,
+  getIsHiddenInvoiceNumber,
   getTransactionStatus,
   updatePrefixInLocalStorage,
 } from "@/utils";
@@ -278,7 +280,7 @@ function CreateEditInvoiceForm({
           message: "Party name is required",
         });
       }
-      if (!val.invoiceNumber.serialNumber) {
+      if (!val.invoiceNumber.serialNumber && !isManualInvoiceNumber) {
         ctx.addIssue({
           path: ["invoiceNumber"],
           code: z.ZodIssueCode.custom,
@@ -294,8 +296,12 @@ function CreateEditInvoiceForm({
       }
     });
 
+  const isInitalManualNumber = editMode
+    ? getIsHiddenInvoiceNumber(transactionDetail?.number)
+    : false;
+
   const defaultInvoiceNumber =
-    editMode && !isConvertToSale
+    editMode && !isConvertToSale && !isInitalManualNumber
       ? extractSerialNumber(transactionDetail?.number, type, false)
       : prevSerialNumber;
 
@@ -511,10 +517,10 @@ function CreateEditInvoiceForm({
   ]);
 
   useEffect(() => {
-    if (prevSerialNumber) {
+    if (prevSerialNumber && !editMode) {
       setValue("invoiceNumber", prevSerialNumber);
     }
-  }, [prevSerialNumber, setValue]);
+  }, [prevSerialNumber, setValue, editMode]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
@@ -842,9 +848,9 @@ function CreateEditInvoiceForm({
       };
     });
 
-    const concatenatedSerialNumber = getConcatenatedPrefixAndSerial(
-      data.invoiceNumber
-    );
+    const concatenatedSerialNumber = isManualInvoiceNumber
+      ? getHiddenInvoiceNumber()
+      : getConcatenatedPrefixAndSerial(data.invoiceNumber);
     let formData = new FormData();
     if (!isQuotation) {
       formData.append("type", type);
@@ -983,6 +989,7 @@ function CreateEditInvoiceForm({
                         onClick={() => {
                           setIsManualInvoiceNumber(false);
                           setValue("manualInvoiceNumber", "");
+                          setValue("invoiceNumber", defaultInvoiceNumber);
                           form.clearErrors("invoiceNumber");
                         }}
                         intent="plain"
@@ -1010,7 +1017,6 @@ function CreateEditInvoiceForm({
                       <Button
                         onClick={() => {
                           setIsManualInvoiceNumber(true);
-                          setValue("invoiceNumber", defaultInvoiceNumber);
                         }}
                         intent="plain"
                         size="2"

@@ -29,6 +29,8 @@ import {
   extractImageFiles,
   extractSerialNumber,
   getConcatenatedPrefixAndSerial,
+  getHiddenInvoiceNumber,
+  getIsHiddenInvoiceNumber,
   getTransactionStatus,
   updatePrefixInLocalStorage,
 } from "@/utils";
@@ -126,7 +128,7 @@ const PaymentFormWrapper = ({
     isLoading: isPaymentsLoading,
     isFetching: isPaymentsFetching,
   } = usePaymentAccounts();
-  const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
+  const serialNumber = useIncrementSerialNumber({ data, type });
 
   if (
     dataNotReady ||
@@ -213,15 +215,15 @@ const PaymentForm = ({
         path: ["party"],
       }
     )
-    .refine(
-      (val) =>
-        val.receiptNumber.serialNumber !== "" &&
-        val.receiptNumber.serialNumber != 0,
-      {
-        message: "Receipt Number is required",
-        path: ["receiptNumber"],
+    .superRefine((val, ctx) => {
+      if (!val.receiptNumber.serialNumber && !isManualReceiptNumber) {
+        ctx.addIssue({
+          path: ["receiptNumber"],
+          code: z.ZodIssueCode.custom,
+          message: `Receipt Number is required`,
+        });
       }
-    )
+    })
     .superRefine((val, ctx) => {
       if (!val.manualReceiptNumber && isManualReceiptNumber) {
         ctx.addIssue({
@@ -232,9 +234,14 @@ const PaymentForm = ({
       }
     });
 
-  const defaultReceiptNumber = isEditMode
-    ? extractSerialNumber(paymentDetails?.number, type, false)
-    : serialNumber;
+  const isInitalManualNumber = isEditMode
+    ? getIsHiddenInvoiceNumber(paymentDetails?.number)
+    : false;
+
+  const defaultReceiptNumber =
+    isEditMode && !isInitalManualNumber
+      ? extractSerialNumber(paymentDetails?.number, type, false)
+      : serialNumber;
 
   const form = useForm({
     resolver: zodResolver(paymentSchema),
@@ -362,8 +369,9 @@ const PaymentForm = ({
       imageData: { images, deletedImagesId },
     } = values;
 
-    const concatenatedSerialNumber =
-      getConcatenatedPrefixAndSerial(receiptNumber);
+    const concatenatedSerialNumber = isManualReceiptNumber
+      ? getHiddenInvoiceNumber()
+      : getConcatenatedPrefixAndSerial(receiptNumber);
 
     const formData = new FormData();
     formData.append("number", concatenatedSerialNumber);
@@ -422,20 +430,31 @@ const PaymentForm = ({
                     >
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt Number</FormLabel>
-                        <Button
-                          onClick={() => {
-                            setIsManualReceiptNumber(false);
-                            form.setValue("manualReceiptNumber", "");
-                          }}
-                          intent="plain"
-                          size="2"
-                          className="p-0 h-auto"
-                        >
-                          Auto-Generate
-                        </Button>
+                        {!disableField && (
+                          <Button
+                            onClick={() => {
+                              setIsManualReceiptNumber(false);
+                              form.setValue("manualReceiptNumber", "");
+                              form.setValue(
+                                "receiptNumber",
+                                defaultReceiptNumber
+                              );
+                            }}
+                            intent="plain"
+                            size="2"
+                            className="p-0 h-auto"
+                          >
+                            Auto-Generate
+                          </Button>
+                        )}
                       </div>
                       <FormControl>
-                        <Input maxLength="15" intent="transparent" {...field} />
+                        <Input
+                          disabled={disableField}
+                          maxLength="15"
+                          intent="transparent"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -448,21 +467,19 @@ const PaymentForm = ({
                     <FormItem className={isManualReceiptNumber ? "hidden" : ""}>
                       <div className="flex items-center justify-between">
                         <FormLabel>Receipt Number</FormLabel>
-                        <Button
-                          onClick={() => {
-                            setIsManualReceiptNumber(true);
-                            form.setValue(
-                              "receiptNumber",
-                              defaultReceiptNumber
-                            );
-                            form.clearErrors("receiptNumber");
-                          }}
-                          intent="plain"
-                          size="2"
-                          className="p-0 h-auto"
-                        >
-                          Manual
-                        </Button>
+                        {!disableField && (
+                          <Button
+                            onClick={() => {
+                              setIsManualReceiptNumber(true);
+                              form.clearErrors("receiptNumber");
+                            }}
+                            intent="plain"
+                            size="2"
+                            className="p-0 h-auto"
+                          >
+                            Manual
+                          </Button>
+                        )}
                       </div>
                       <PrefixAndSerialInput
                         type={type}
