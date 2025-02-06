@@ -1,4 +1,4 @@
-## Karobar Update
+## Karobar Updates
 First, run the development server:
 
 ```bash
