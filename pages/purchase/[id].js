@@ -18,12 +18,18 @@ import { useRouter } from "next/router";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useErrorBoundary } from "react-error-boundary";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 export default function EditPurchasePage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
     useSerialNumbers();
+
+  const prevSerialNumber = useIncrementSerialNumber({
+    type: "purchase",
+    data: serialNumbers,
+  });
 
   const router = useRouter();
 
@@ -77,6 +83,7 @@ export default function EditPurchasePage() {
               transactionDetail={transactionDetail}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
+              prevSerialNumber={prevSerialNumber}
               showDiscountSection={
                 Number(transactionDetail?.details.discount_amount) > 0
                   ? true

@@ -577,6 +577,7 @@ function TransactionRow({ transaction, showBalance }) {
               title={`Edit ${
                 transaction.type === "income" ? "Income" : "Expense"
               }`}
+              type={transaction.type}
             >
               <IncomeExpenseForm
                 editMode={true}

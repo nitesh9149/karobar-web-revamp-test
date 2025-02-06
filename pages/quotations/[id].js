@@ -25,6 +25,10 @@ export default function EditQuotationPage() {
 
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
     useSerialNumbers();
+  const prevSerialNumber = useIncrementSerialNumber({
+    type: "estimate",
+    data: serialNumbers,
+  });
 
   const router = useRouter();
 
@@ -78,6 +82,7 @@ export default function EditQuotationPage() {
               transactionDetail={transactionDetail}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
+              prevSerialNumber={prevSerialNumber}
               showDiscountSection={
                 Number(transactionDetail?.details.discount_amount) > 0
                   ? true

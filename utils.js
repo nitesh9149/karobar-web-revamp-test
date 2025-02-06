@@ -26,6 +26,7 @@ import { calendarTypes } from "./config/region";
 import NepaliDate from "nepali-date-converter";
 import Cookies from "js-cookie";
 import _debounce from "lodash/debounce";
+import { useBusinessStore } from "./stores/business";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -656,6 +657,28 @@ function setBusinessCookieAndReload(idx) {
   window.location.href = "/";
 }
 
+function getHiddenInvoiceNumber() {
+  // Get current time in seconds since epoch
+  const secondsSinceEpoch = Math.floor(Date.now() / 1000);
+
+  // Generate a random 4-digit number (1000 - 9999)
+  const randomFourDigits = Math.floor(1000 + Math.random() * 9000);
+
+  // Extract the first 4 characters of the business idx
+  const businessIdx = useBusinessStore.getState().business?.idx.substring(0, 4);
+
+  return `${businessIdx}-${secondsSinceEpoch}${randomFourDigits}`;
+}
+
+function getIsHiddenInvoiceNumber(number) {
+  const serialnum = extractSerialNumber(number);
+  const firstFourLettersOfBusinessIdx = useBusinessStore
+    .getState()
+    .business?.idx?.slice(0, 4)
+    .toLowerCase();
+  return serialnum.prefix.toLowerCase() === firstFourLettersOfBusinessIdx;
+}
+
 export {
   cn,
   debounce,
@@ -694,4 +717,6 @@ export {
   generateTransactionUUID,
   generateSignature,
   setBusinessCookieAndReload,
+  getHiddenInvoiceNumber,
+  getIsHiddenInvoiceNumber,
 };

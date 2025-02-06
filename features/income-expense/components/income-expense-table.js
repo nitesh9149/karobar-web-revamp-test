@@ -299,6 +299,7 @@ const IncomeExpenseTableRow = ({
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
         <IncomeExpenseDialogContent
           hidden={showPrefixDialog}
+          type={type}
           title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
         >
           <IncomeExpenseForm
