@@ -6,14 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   },
   "dependencies": {
-    "@editorjs/checklist": "^1.6.0",
-    "@editorjs/editorjs": "^2.30.6",
-    "@editorjs/header": "^2.8.8",
-    "@editorjs/list": "^1.10.0",
-    "@greatsumini/react-facebook-login": "^3.3.3",
     "@headlessui/react": "^2.0.4",
     "@hookform/resolvers": "^3.3.4",
     "@radix-ui/react-accordion": "^1.1.2",
@@ -35,10 +34,9 @@
     "@radix-ui/react-tooltip": "^1.0.7",
     "@react-oauth/google": "^0.12.1",
     "@react-pdf/renderer": "^3.4.4",
-    "@reduxjs/toolkit": "^2.2.7",
     "@tanstack/react-query": "^5.28.4",
     "@tanstack/react-query-devtools": "^5.32.1",
-    "@uidotdev/usehooks": "^2.4.1",
+    "@tanstack/react-virtual": "^3.12.0",
     "axios": "^1.6.8",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
@@ -48,16 +46,13 @@
     "fslightbox-react": "^1.7.6",
     "geist": "^1.2.1",
     "html-to-image": "^1.11.11",
-    "html2canvas": "^1.4.1",
     "i18next": "^23.11.5",
     "i18next-browser-languagedetector": "^8.0.0",
     "input-otp": "^1.2.4",
     "jose": "^5.5.0",
     "js-cookie": "^3.0.5",
-    "jspdf": "^2.5.1",
     "lodash": "^4.17.21",
     "lottie-react": "^2.4.0",
-    "match-sorter": "^6.3.4",
     "mixpanel-browser": "^2.56.0",
     "nepali-date-converter": "^3.3.2",
     "next": "14.1.0",
@@ -77,7 +72,6 @@
     "react-intersection-observer": "^9.10.2",
     "react-pdf": "^7.3.3",
     "react-qr-code": "^2.0.12",
-    "react-redux": "^9.1.2",
     "react-textarea-autosize": "^8.5.4",
     "react-to-pdf": "^1.0.1",
     "react-to-print": "^2.15.1",
@@ -94,7 +88,10 @@
     "autoprefixer": "^10.0.1",
     "eslint": "^8",
     "eslint-config-next": "14.1.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3",
     "postcss": "^8",
+    "prettier": "3.4.2",
     "tailwindcss": "^3.3.0"
   }
 }

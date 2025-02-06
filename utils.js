@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
-import { formatDate as fd } from "date-fns/format";
+import { formatDate } from "date-fns/format";
 import { formatDistance, isEqual } from "date-fns";
 import {
   DATE_FILTERS,
@@ -63,15 +63,9 @@ function parseBoolean(string) {
   return string === "true" ? true : string === "false" ? false : null;
 }
 
-// Will be removed
-function formatDate(date, format = "yyyy MMM dd") {
-  return "use formatter returned by useDateFormatter";
-  // return fd(date, format);
-}
-
 // will be removed
 function formatBackendDate(date) {
-  return date ? fd(new Date(date), "yyyy-MM-dd") : "";
+  return date ? formatDate(new Date(date), "yyyy-MM-dd") : "";
 }
 
 const getImageWithPreviews = (...args) => {
@@ -167,7 +161,7 @@ function snakeToCamelCase(obj) {
   for (const key in obj) {
     if (Object.prototype.hasOwnProperty.call(obj, key)) {
       const camelCaseKey = key.replace(/_([a-z])/g, (_, letter) =>
-        letter.toUpperCase()
+        letter.toUpperCase(),
       );
       camelCaseObj[camelCaseKey] = snakeToCamelCase(obj[key]);
     }
@@ -193,8 +187,8 @@ function getTransactionStatus(totalAmount, usedAmount) {
     Number(totalAmount) > 0 && Number(usedAmount) == 0
       ? TRANSACTION_STATUS.unpaid
       : Number(totalAmount) == Number(usedAmount)
-      ? TRANSACTION_STATUS.paid
-      : TRANSACTION_STATUS.partial;
+        ? TRANSACTION_STATUS.paid
+        : TRANSACTION_STATUS.partial;
   return status;
 }
 
@@ -220,7 +214,7 @@ function incrementSerialWithoutPrefix(data) {
     prefix: data?.prefix || "none",
     serialNumber:
       Number(
-        prevSerialNumber?.serialNumber || prevSerialNumber?.last_number || 0
+        prevSerialNumber?.serialNumber || prevSerialNumber?.last_number || 0,
       ) + 1,
   };
 }
@@ -247,7 +241,7 @@ function incrementSerialNumber(data, enabledInSettings = true, type = "") {
   //if there are multiple prefixes available, extract the latest prefix stored in local storage
   const findLatestPrefix = Array.isArray(prevSerialNumbers)
     ? prevSerialNumbers?.find(
-        ({ prefix }) => prefix === latestPrefix?.[type]
+        ({ prefix }) => prefix === latestPrefix?.[type],
       ) || prevSerialNumbers?.[0]
     : prevSerialNumbers;
 
@@ -397,7 +391,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
         const bsMonthStartDate = new NepaliDate(
           currentBsYear,
           currentBsMonth,
-          1
+          1,
         );
 
         const bsEndDateInMonth = YEAR_DATES[currentBsYear][currentBsMonth];
@@ -405,7 +399,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
         const bsMonthEndDate = new NepaliDate(
           currentBsYear,
           currentBsMonth,
-          bsEndDateInMonth
+          bsEndDateInMonth,
         );
 
         return {
@@ -424,7 +418,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
         const bsLastMonthEndDate = new NepaliDate(
           bsYear,
           bsMonth,
-          YEAR_DATES[bsYear][bsMonth]
+          YEAR_DATES[bsYear][bsMonth],
         );
 
         return {
@@ -447,7 +441,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
         const bsYearEndDate = new NepaliDate(
           currentBsYear,
           11,
-          bsLastDateInYear
+          bsLastDateInYear,
         );
 
         return {
@@ -486,13 +480,13 @@ function getFilterKeywordFromDateRange(range, calendarType) {
     const bsMonthEndDate = new NepaliDate(
       bsCurrentYear,
       bsCurrentMonth,
-      bsLastDateInMonth
+      bsLastDateInMonth,
     );
 
     const bsLastMonthStartDate = new NepaliDate(
       bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear,
       bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1,
-      1
+      1,
     );
 
     const bsLastMonthEndDate = new NepaliDate(
@@ -500,14 +494,14 @@ function getFilterKeywordFromDateRange(range, calendarType) {
       bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1,
       YEAR_DATES[bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear][
         bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1
-      ]
+      ],
     );
 
     const bsYearStartDate = new NepaliDate(bsCurrentYear, 0, 1);
     const bsYearEndDate = new NepaliDate(
       bsCurrentYear,
       11,
-      YEAR_DATES[bsCurrentYear][11]
+      YEAR_DATES[bsCurrentYear][11],
     );
 
     function isSameDay(date1, date2) {
@@ -652,7 +646,7 @@ function generateSignature(totalAmount, transactionUUID, productCode) {
   const secretKey = "8gBm/:&EnhH.1/q";
   const hash = CryptoJS.HmacSHA256(
     `total_amount=${totalAmount},transaction_uuid=${transactionUUID},product_code=${productCode}`,
-    secretKey
+    secretKey,
   );
   const hashInBase64 = CryptoJS.enc.Base64.stringify(hash);
   return hashInBase64;
@@ -690,7 +684,6 @@ export {
   debounce,
   debounceMixpanelTracking,
   parseBoolean,
-  formatDate,
   writeToClipboard,
   getYoutubeIdFromEmbedLink,
   capitalize,
