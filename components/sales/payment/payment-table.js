@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/tooltip";
 import React, { useEffect, useRef } from "react";
 import { PaymentActions } from "./payment-actions";
-import { formatDate } from "@/utils";
 import { useInView } from "react-intersection-observer";
+import { formatDate } from "date-fns";
 
 const PaymentTable = ({
   type = "Payment In",
