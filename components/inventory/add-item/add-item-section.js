@@ -1,5 +1,4 @@
-"use client";
-import React, { useState } from "react";
+import React from "react";
 import { AddItemForm } from "./add-item-form";
 import {
   Dialog,
@@ -19,7 +18,6 @@ import {
 } from "../add-serial-number-form";
 
 export const AddItemSection = () => {
-  const [isCategoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [isOpeningStockDialogOpen, toggleOpeningStockDialog] = useToggle();
   const [isAddSerialNumberDialogOpen, toggleSerialNumberDialog] = useToggle();
   return (

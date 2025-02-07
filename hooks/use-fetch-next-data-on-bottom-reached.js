@@ -18,14 +18,6 @@ function useFetchNextDataOnBottomReached({
     (event) => {
       const element = event?.target;
 
-      console.log({
-        element,
-        bottomReached: bottomReached(element),
-        isFetching,
-        totalFetchedCount,
-        totalDbRowCount,
-      });
-
       if (
         element &&
         bottomReached(element) &&
@@ -35,7 +27,7 @@ function useFetchNextDataOnBottomReached({
         fetchNextPage();
       }
     },
-    [fetchNextPage, isFetching, totalDbRowCount, totalFetchedCount]
+    [fetchNextPage, isFetching, totalDbRowCount, totalFetchedCount],
   );
 
   // useEffect(() => {

@@ -4,7 +4,7 @@ function useDialogWithDropdown() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [dropdownOpen, setDropdownOpen] = React.useState(false);
 
-  function handleDialogItemOpenChange(open) {
+  function handleDialogItemOpenChange(open: boolean) {
     setDialogOpen(open);
     if (open === false) {
       setDropdownOpen(false);

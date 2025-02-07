@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-function useOtpCount(defaultValue) {
+function useOtpCount(defaultValue: number) {
   const [otpCount, setOtpCount] = useState(defaultValue);
 
   useEffect(() => {
@@ -14,7 +14,7 @@ function useOtpCount(defaultValue) {
     }
   }, [otpCount]);
 
-  const resetOtpCount = (value) => {
+  const resetOtpCount = (value?: number) => {
     setOtpCount(typeof value === "number" ? value : defaultValue);
   };
 

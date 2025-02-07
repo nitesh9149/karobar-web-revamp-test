@@ -4,7 +4,7 @@ import { numberFormats } from "@/config/region";
 function useNumberFormatter() {
   const numberFormat = useUserStore((state) => state.preferences.numberFormat);
 
-  return function (number) {
+  return function (number: number) {
     if (numberFormat === numberFormats.indian) {
       return new Intl.NumberFormat("en-IN").format(number);
     }

@@ -41,12 +41,13 @@ import {
 import { useTicketsDetail } from "@/features/support/queries-mutations";
 import { useKeyPress } from "@/hooks/use-key-press";
 import mixpanel from "@/lib/mixpanel";
+import { useHotkeys } from "react-hotkeys-hook";
 
 const NotificationsPopover = () => {
   const [open, setOpen] = useState(false);
   const [isHidePopover, setIsHidePopover] = useState(false);
   const [notificationType, setNotificationType] = useState(
-    notificationsTypes[0].value
+    notificationsTypes[0].value,
   );
 
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
@@ -522,7 +523,7 @@ function StaffRejectedDialogContent({ staffName, invitationCode }) {
 
 function ReadMoreParagraph({ body }) {
   const [showReadMore, setShowReadMore] = useState(
-    body.length > 200 ? true : false
+    body.length > 200 ? true : false,
   );
 
   const truncateText = body.slice(0, 200);
@@ -581,19 +582,18 @@ function SupportMessageDialogContent({
 }) {
   const [isImageModalOpen, setImageModalOpen] = useState(false);
   let [index, setIndex] = useState(0);
+
   const handleKeyPress = useCallback(
     (event) => {
       if (isImageModalOpen) {
         if (event.key == "ArrowLeft") {
           setIndex((prevIndex) => prevIndex - 1);
-        }
-        if (event.key == "ArrowRight") {
+        } else if (event.key == "ArrowRight") {
           setIndex((prevIndex) => prevIndex + 1);
         }
       }
     },
-
-    [isImageModalOpen]
+    [isImageModalOpen],
   );
 
   useKeyPress("keydown", handleKeyPress);

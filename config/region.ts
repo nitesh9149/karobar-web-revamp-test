@@ -1,7 +1,9 @@
 const timeFormats = {
   twelveHourFormat: "h:mm a",
   twentyFourHourFormat: "H:mm",
-};
+} as const;
+
+type TimeFormat = (typeof timeFormats)[keyof typeof timeFormats];
 
 const dateFormats = {
   yyyymmdd: "yyyy MMM dd",
@@ -27,7 +29,13 @@ const currencyPositions = {
   western: "End",
 };
 
-const currencies = {
+type Currency = {
+  code: string;
+  symbol: string;
+  label: string;
+};
+
+const currencies: Record<string, Currency> = {
   npr: {
     code: "Rs",
     symbol: "रु",
@@ -40,7 +48,14 @@ const currencies = {
   },
 };
 
-const languages = {
+type Language = {
+  name: string;
+  flag: string;
+  languageCode: string;
+  countryCode: string;
+};
+
+const languages: Record<string, Language> = {
   nepali: {
     name: "नेपाली",
     flag: "/img/flags/flag-nepal.png",
@@ -63,7 +78,18 @@ const languages = {
   },
 };
 
-export const countries = {
+type Country = {
+  name: string;
+  dialCode: string;
+  code: string;
+  flag: string;
+  phoneNumberHintText: string;
+  phoneNumberLength: number;
+  phoneNumberValidationRegex: RegExp;
+  hasPhoneLogin: boolean;
+};
+
+export const countries: Record<string, Country> = {
   nepal: {
     name: "Nepal",
     dialCode: "+977",
@@ -87,7 +113,26 @@ export const countries = {
   },
 };
 
-const REGIONS = {
+type Region = {
+  logo: {
+    light: string;
+    dark: string;
+  };
+  defaultCountry: Country;
+  countries: Array<Country>;
+  defaultCurrency: Currency;
+  currencies: Array<Currency>;
+  defaultLanguage: Language;
+  languages: Array<Language>;
+
+  currencyPosition: string;
+  calendarType: string;
+  numberFormat: string;
+  timeFormat: TimeFormat;
+  dateFormat: string;
+};
+
+const REGIONS: Record<string, Region> = {
   nepal: {
     logo: {
       light: "/region/nepal/karobar-light.png",
@@ -95,11 +140,11 @@ const REGIONS = {
     },
 
     defaultCountry: countries.nepal,
-    countries: [countries.nepal, countries.bangladesh],
+    countries: [countries.nepal],
     defaultCurrency: currencies.npr,
-    currencies: [currencies.npr, currencies.bdt],
+    currencies: [currencies.npr],
     defaultLanguage: languages.english,
-    languages: [languages.english, languages.nepali, languages.bangla],
+    languages: [languages.english, languages.nepali],
 
     // default preferences
     currencyPosition: currencyPositions.start,
