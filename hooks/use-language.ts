@@ -6,14 +6,14 @@ function useLanguage() {
 
   const selectedLanguage =
     REGION.languages.find(
-      (language) => language.languageCode === i18n.resolvedLanguage
+      (language) => language.languageCode === i18n.resolvedLanguage,
     ) ?? REGION.defaultLanguage;
 
-  function handleLanguageChange(language) {
+  function handleLanguageChange(language: string) {
     i18n.changeLanguage(language);
   }
 
-  return [selectedLanguage, handleLanguageChange];
+  return [selectedLanguage, handleLanguageChange] as const;
 }
 
 export { useLanguage };

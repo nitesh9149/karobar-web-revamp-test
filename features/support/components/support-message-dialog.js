@@ -14,7 +14,6 @@ import { Fragment, useCallback, useState } from "react";
 import Image from "next/image";
 import { useKeyPress } from "@/hooks/use-key-press";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import Link from "next/link";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { SupportMessageCard, getStatusTitle } from "./support-message-card";
@@ -30,10 +29,10 @@ function SupportMessageDialog({
   remarks,
   images,
 }) {
+  const [index, setIndex] = useState(0);
+  const [isImageModalOpen, setImageModalOpen] = useState(false);
   const [isSupportMessageModalOpen, setSupportMessageModalOpen] =
     useState(false);
-  const [isImageModalOpen, setImageModalOpen] = useState(false);
-  let [index, setIndex] = useState(0);
 
   const openImageDialog = () => {
     setSupportMessageModalOpen(false);
@@ -56,7 +55,7 @@ function SupportMessageDialog({
       }
     },
 
-    [isImageModalOpen]
+    [isImageModalOpen],
   );
 
   if (images.length && index === images.length) {
@@ -66,6 +65,7 @@ function SupportMessageDialog({
   }
 
   useKeyPress("keydown", handleKeyPress);
+
   return (
     <Fragment>
       <Dialog

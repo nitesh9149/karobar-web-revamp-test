@@ -1,36 +1,44 @@
 import { useEffect, useState } from "react";
 
-function isMacOS(userAgent) {
+export type OS =
+  | "undetermined"
+  | "macos"
+  | "ios"
+  | "windows"
+  | "android"
+  | "linux";
+
+function isMacOS(userAgent: string) {
   const macosPattern = /(Macintosh)|(MacIntel)|(MacPPC)|(Mac68K)/i;
 
   return macosPattern.test(userAgent);
 }
 
-function isIOS(userAgent) {
+function isIOS(userAgent: string) {
   const iosPattern = /(iPhone)|(iPad)|(iPod)/i;
 
   return iosPattern.test(userAgent);
 }
 
-function isWindows(userAgent) {
+function isWindows(userAgent: string) {
   const windowsPattern = /(Win32)|(Win64)|(Windows)|(WinCE)/i;
 
   return windowsPattern.test(userAgent);
 }
 
-function isAndroid(userAgent) {
+function isAndroid(userAgent: string) {
   const androidPattern = /Android/i;
 
   return androidPattern.test(userAgent);
 }
 
-function isLinux(userAgent) {
+function isLinux(userAgent: string) {
   const linuxPattern = /Linux/i;
 
   return linuxPattern.test(userAgent);
 }
 
-function getOS() {
+function getOS(): OS {
   if (typeof window === "undefined") {
     return "undetermined";
   }
@@ -57,7 +65,7 @@ function getOS() {
 }
 
 function useOs() {
-  const [value, setValue] = useState("undetermined");
+  const [value, setValue] = useState<OS>("undetermined");
 
   useEffect(() => {
     setValue(getOS);

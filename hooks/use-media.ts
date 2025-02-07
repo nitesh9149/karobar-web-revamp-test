@@ -1,7 +1,7 @@
 import { isBrowser } from "@/utils";
 import { useEffect, useState } from "react";
 
-const getInitialState = (query, defaultState) => {
+const getInitialState = (query: string, defaultState?: boolean) => {
   // Prevent a React hydration mismatch when a default value is provided by not defaulting to window.matchMedia(query).matches.
   if (defaultState !== undefined) {
     return defaultState;
@@ -14,14 +14,14 @@ const getInitialState = (query, defaultState) => {
   // A default value has not been provided, and you are rendering on the server, warn of a possible hydration mismatch when defaulting to false.
   if (process.env.NODE_ENV !== "production") {
     console.warn(
-      "`useMedia` When server side rendering, defaultState should be defined to prevent a hydration mismatches."
+      "`useMedia` When server side rendering, defaultState should be defined to prevent a hydration mismatches.",
     );
   }
 
   return false;
 };
 
-const useMedia = (query, defaultState) => {
+const useMedia = (query: string, defaultState?: boolean) => {
   const [state, setState] = useState(getInitialState(query, defaultState));
 
   useEffect(() => {
@@ -46,18 +46,4 @@ const useMedia = (query, defaultState) => {
   return state;
 };
 
-// this hooks call's the callback function when the specified media query matches
-function useMediaQueryCallback({ mq, callback }) {
-  useEffect(() => {
-    const media = window.matchMedia(mq);
-    function observeMediaQueryChange() {
-      if (media.matches) {
-        callback();
-      }
-    }
-    media.addEventListener("change", observeMediaQueryChange);
-    return () => media.removeEventListener("change", observeMediaQueryChange);
-  }, [callback, mq]);
-}
-
-export { useMediaQueryCallback, useMedia };
+export { useMedia };
