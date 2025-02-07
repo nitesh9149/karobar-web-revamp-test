@@ -1,9 +1,13 @@
 const timeFormats = {
-  twelveHourFormat: "h:mm a",
-  twentyFourHourFormat: "H:mm",
+  twelveHour: "h:mm a",
+  twentyFourHour: "H:mm",
 } as const;
 
-type TimeFormat = (typeof timeFormats)[keyof typeof timeFormats];
+type ValueOf<TObj> = TObj[keyof TObj];
+
+type TimeFormat = ValueOf<typeof timeFormats>;
+type DateFormat = ValueOf<typeof dateFormats>;
+type CalendarType = ValueOf<typeof calendarTypes>;
 
 const dateFormats = {
   yyyymmdd: "yyyy MMM dd",
@@ -12,22 +16,22 @@ const dateFormats = {
   yyyymmddSlash: "yyyy/MM/dd",
   mmddyyyy: "MM/dd/yyyy",
   mmmddyyyy: "MMM dd, yyyy",
-};
+} as const;
 
 const calendarTypes = {
   bs: "BS",
   ad: "AD",
-};
+} as const;
 
 const numberFormats = {
-  indian: "10,00,000",
-  western: "1,000,000",
-};
+  nepali: "10,00,000",
+  international: "1,000,000",
+} as const;
 
 const currencyPositions = {
   start: "Start",
   western: "End",
-};
+} as const;
 
 type Currency = {
   code: string;
@@ -50,6 +54,7 @@ const currencies: Record<string, Currency> = {
 
 type Language = {
   name: string;
+  nativeName: string;
   flag: string;
   languageCode: string;
   countryCode: string;
@@ -58,6 +63,7 @@ type Language = {
 const languages: Record<string, Language> = {
   nepali: {
     name: "नेपाली",
+    nativeName: "नेपाली",
     flag: "/img/flags/flag-nepal.png",
     languageCode: "ne",
     countryCode: "NP",
@@ -65,6 +71,7 @@ const languages: Record<string, Language> = {
 
   english: {
     name: "English",
+    nativeName: "English",
     flag: "/img/flags/flag-us.png",
     languageCode: "en",
     countryCode: "US",
@@ -72,6 +79,7 @@ const languages: Record<string, Language> = {
 
   bangla: {
     name: "বাংলা",
+    nativeName: "বাংলা",
     flag: "/img/flags/flag-bangladesh.png",
     languageCode: "bn",
     countryCode: "BD",
@@ -126,10 +134,11 @@ type Region = {
   languages: Array<Language>;
 
   currencyPosition: string;
-  calendarType: string;
   numberFormat: string;
+
+  calendarType: CalendarType;
   timeFormat: TimeFormat;
-  dateFormat: string;
+  dateFormat: DateFormat;
 };
 
 const REGIONS: Record<string, Region> = {
@@ -138,7 +147,6 @@ const REGIONS: Record<string, Region> = {
       light: "/region/nepal/karobar-light.png",
       dark: "/region/nepal/karobar-dark.png",
     },
-
     defaultCountry: countries.nepal,
     countries: [countries.nepal],
     defaultCurrency: currencies.npr,
@@ -149,8 +157,8 @@ const REGIONS: Record<string, Region> = {
     // default preferences
     currencyPosition: currencyPositions.start,
     calendarType: calendarTypes.ad,
-    numberFormat: numberFormats.indian,
-    timeFormat: timeFormats.twelveHourFormat,
+    numberFormat: numberFormats.nepali,
+    timeFormat: timeFormats.twelveHour,
     dateFormat: dateFormats.yyyymmdd,
   },
 };

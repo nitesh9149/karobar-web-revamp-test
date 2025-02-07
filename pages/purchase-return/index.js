@@ -75,10 +75,11 @@ export default function PurchaseReturnListPage() {
               status={status}
               setStatus={setStatus}
             />
+
             <SalesTable
               type="purchase-return"
-              salesList={purchaseReturnList}
               isLoading={isLoading}
+              salesList={purchaseReturnList}
               fetchNextPage={fetchNextPage}
               hasNextPage={hasNextPage}
             />
