@@ -43,7 +43,7 @@ const PreviewInvoice = () => {
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
       permissions: state.permissions,
-    }))
+    })),
   );
   const targetRef = useRef(null);
 
@@ -79,7 +79,7 @@ const PreviewInvoice = () => {
           ) : (
             <HeadingLg>
               {PAYMENT_TYPE_TITLE[paymentDetails?.type]} #
-              {paymentDetails?.number}
+              {paymentDetails?.manual_number || paymentDetails?.number}
             </HeadingLg>
           )}
         </div>
@@ -103,7 +103,7 @@ const PreviewInvoice = () => {
                   buttonVariants({
                     size: 2,
                     disabled: isLoading || !!loading || !!error,
-                  })
+                  }),
                 )}
               >
                 <span>
@@ -128,7 +128,7 @@ const PreviewInvoice = () => {
                     intent: "outline",
                     disabled: isLoading || !!loading || !!error,
                     className: "cursor-pointer",
-                  })
+                  }),
                 )}
                 onClick={() => {
                   handlePrint(url);
@@ -164,7 +164,7 @@ const PreviewInvoice = () => {
                 className={cn(
                   "w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3",
                   invoiceSettings?.printPageSize === "a5" &&
-                    "w-[420px] h-[595px]"
+                    "w-[420px] h-[595px]",
                 )}
               />
             ) : (
@@ -172,7 +172,7 @@ const PreviewInvoice = () => {
                 className={cn(
                   "w-[595px] h-[842px] mx-auto rounded-3 bg-surface",
                   invoiceSettings?.printPageSize === "a5" &&
-                    "w-[420px] h-[595px]"
+                    "w-[420px] h-[595px]",
                 )}
               >
                 <DynamicPdfViewer

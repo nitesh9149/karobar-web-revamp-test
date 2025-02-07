@@ -51,8 +51,8 @@ const DAY_BOOK_COLUMN_MAP = [
         value?.manual_number
           ? `#${value.manual_number}`
           : value?.number
-          ? `#${value.number}`
-          : ""
+            ? `#${value.number}`
+            : ""
       }`,
   },
   {
@@ -263,7 +263,7 @@ const DayBookDatePicker = React.forwardRef(
       setDate,
       prevDateDisabled = false,
     },
-    ref
+    ref,
   ) => {
     const dateFormatter = useDateFormatter();
     const [open, setOpen] = React.useState(false);
@@ -282,8 +282,8 @@ const DayBookDatePicker = React.forwardRef(
               ? isToday(date)
                 ? "Today"
                 : isYesterday(date)
-                ? "Yesterday"
-                : dateFormatter(date)
+                  ? "Yesterday"
+                  : dateFormatter(date)
               : placeholder}
           </Button>
         </PopoverTrigger>
@@ -303,7 +303,7 @@ const DayBookDatePicker = React.forwardRef(
                 currentDateAndTime.getHours(),
                 currentDateAndTime.getMinutes(),
                 currentDateAndTime.getSeconds(),
-                currentDateAndTime.getMilliseconds()
+                currentDateAndTime.getMilliseconds(),
               );
               setDate(dateWithTimeAttached);
             }}
@@ -312,7 +312,7 @@ const DayBookDatePicker = React.forwardRef(
                 ? (date) => {
                     return isBefore(
                       date,
-                      new Date(new Date().setHours(0, 0, 0, 0))
+                      new Date(new Date().setHours(0, 0, 0, 0)),
                     );
                   }
                 : false
@@ -321,7 +321,7 @@ const DayBookDatePicker = React.forwardRef(
         </PopoverContent>
       </Popover>
     );
-  }
+  },
 );
 
 DayBookDatePicker.displayName = "DayBookDatePicker";

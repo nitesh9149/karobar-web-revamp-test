@@ -29,12 +29,12 @@ authAxios.interceptors.request.use(
     }
     return req;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 authAxios.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 export { axios, authAxios };

@@ -60,18 +60,16 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useDateRangeFilter } from "../../date-range-filter";
 
 const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const debouncedSearch = useDebounce(search);
 
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    to: undefined,
-  });
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
-  const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =

@@ -169,18 +169,18 @@ const PaymentForm = ({
 }) => {
   const { toast } = useToast();
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const isPaymentIn = type === PAYMENT_TYPE.paymentIn;
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
   const [isManualReceiptNumber, setIsManualReceiptNumber] = useState(
-    paymentDetails?.manual_number ? true : false
+    Boolean(paymentDetails?.manual_number),
   );
 
   const [disableField, setDisableField] = useState(
-    initialDisableField || false
+    initialDisableField || false,
   );
 
   const paymentSchema = z
@@ -213,7 +213,7 @@ const PaymentForm = ({
       {
         message: "Party is required",
         path: ["party"],
-      }
+      },
     )
     .superRefine((val, ctx) => {
       if (!val.receiptNumber.serialNumber && !isManualReceiptNumber) {
@@ -310,8 +310,8 @@ const PaymentForm = ({
         description: isEditMode
           ? `${partyName}'s ${PAYMENT_TYPE_TITLE[type]} has been updated.`
           : isPaymentIn
-          ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
-          : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
+            ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
+            : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
       form.reset();
       if (!isEditMode) {
@@ -341,7 +341,7 @@ const PaymentForm = ({
             type: "custom",
             message: errorObj[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
 
@@ -374,8 +374,13 @@ const PaymentForm = ({
       : getConcatenatedPrefixAndSerial(receiptNumber);
 
     const formData = new FormData();
+
+    if (manualReceiptNumber) {
+      formData.append("manual_number", manualReceiptNumber);
+    }
+
     formData.append("number", concatenatedSerialNumber);
-    formData.append("manual_number", manualReceiptNumber);
+
     formData.append("date", formatISO(date));
     formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
@@ -437,7 +442,7 @@ const PaymentForm = ({
                               form.setValue("manualReceiptNumber", "");
                               form.setValue(
                                 "receiptNumber",
-                                defaultReceiptNumber
+                                defaultReceiptNumber,
                               );
                             }}
                             intent="plain"
@@ -708,7 +713,7 @@ const AmountIndicator = ({ value }) => {
       className={cn(
         "text-primary font-medium",
         value === 0 && "text-default",
-        value < 0 && "text-error"
+        value < 0 && "text-error",
       )}
     >
       {currencyFormatter(Math.abs(value ?? 0))}

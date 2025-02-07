@@ -118,7 +118,7 @@ const IncomeExpenseForm = ({
   const [disableField, setDisableField] = useState(initialDisableField);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [isManualNumber, setIsManualNumber] = useState(
-    expenseDetail?.manual_number ? true : false
+    expenseDetail?.manual_number ? true : false,
   );
   const {
     data: expenseTransactionDetail,
@@ -148,7 +148,7 @@ const IncomeExpenseForm = ({
           name: z.string().optional(),
           quantity: z.coerce.number().optional(),
           rate: z.coerce.number().optional(),
-        })
+        }),
       ),
       note: z.string().optional(),
       imageData: z.object({
@@ -210,18 +210,18 @@ const IncomeExpenseForm = ({
   useEffect(() => {
     if (
       expenseTransactionDetail?.details?.meta.hasOwnProperty(
-        "income_expense_title_breakdown"
+        "income_expense_title_breakdown",
       )
     ) {
       setValue(
         "expenseItems",
-        expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
+        expenseTransactionDetail?.details?.meta.income_expense_title_breakdown,
       );
     } else {
       setValue("expenseItems", []);
       setValue(
         "totalAmount",
-        Number(expenseTransactionDetail?.total_amount) || ""
+        Number(expenseTransactionDetail?.total_amount) || "",
       );
     }
   }, [expenseTransactionDetail, setValue]);
@@ -261,7 +261,7 @@ const IncomeExpenseForm = ({
             errorObj["total_amount"][0] || errorObj || "Something Went Wrong",
         });
       },
-    }
+    },
   );
 
   function onSubmit(data) {
@@ -285,7 +285,7 @@ const IncomeExpenseForm = ({
           type: "custom",
           message: "Total Amount is required",
         },
-        { shouldFocus: true }
+        { shouldFocus: true },
       );
     }
     const concatenatedSerialNumber =
@@ -299,9 +299,13 @@ const IncomeExpenseForm = ({
     let formData = new FormData();
     formData.append(
       "number",
-      isManualNumber ? getHiddenInvoiceNumber() : concatenatedSerialNumber
+      isManualNumber ? getHiddenInvoiceNumber() : concatenatedSerialNumber,
     );
-    formData.append("manual_number", data.manualNumber);
+
+    if (data.manualNumber) {
+      formData.append("manual_number", data.manualNumber);
+    }
+
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("type", type);
     formData.append("category", data.category.idx);
@@ -326,7 +330,7 @@ const IncomeExpenseForm = ({
         "meta",
         JSON.stringify({
           income_expense_title_breakdown: [...data.expenseItems],
-        })
+        }),
       );
     } else {
       formData.append("meta", "{}");
@@ -335,11 +339,11 @@ const IncomeExpenseForm = ({
   }
 
   const isPermissionEditIncomeExpense = useStaffPermissionCheck(
-    "edit_income_expense"
+    "edit_income_expense",
   );
 
   const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
-    "delete_income_expense"
+    "delete_income_expense",
   );
   return (
     <>

@@ -103,20 +103,20 @@ function CreateEditInvoiceForm({
   const [showTax, setShowTax] = useState(showTaxSection);
   const [showRoundoff, setShowRoundoff] = useState(showRoundoffSection);
   const [isAddRoundOff, setIsAddRoundOff] = useState(
-    Number(transactionDetail?.details?.round_off) < 0 ? false : true
+    Number(transactionDetail?.details?.round_off) < 0 ? false : true,
   );
   const [receiveChecked, setReceiveChecked] = useState(
     Number(transactionDetail?.total_amount) ==
-      Number(transactionDetail?.used_amount)
+      Number(transactionDetail?.used_amount),
   );
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
-    editMode ? true : false
+    editMode ? true : false,
   );
   const [dueDays, setDueDays] = useState("none");
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
   const [deletedItems, setDeletedItems] = useState([]);
   const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(
-    transactionDetail?.manual_number && !isConvertToSale ? true : false
+    transactionDetail?.manual_number && !isConvertToSale ? true : false,
   );
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
@@ -151,7 +151,7 @@ function CreateEditInvoiceForm({
           enableDueDateRemainder: transactionSettings.enableDueDateRemainder,
         },
       };
-    })
+    }),
   );
 
   const additionalCharges = transactionDetail?.details?.meta.additional_charges;
@@ -187,7 +187,7 @@ function CreateEditInvoiceForm({
   const daysInDueDate = transactionDetail?.due_date
     ? differenceInDays(
         new Date(transactionDetail?.due_date),
-        new Date(transactionDetail?.date)
+        new Date(transactionDetail?.date),
       ).toString()
     : "";
 
@@ -198,7 +198,7 @@ function CreateEditInvoiceForm({
     : "None";
 
   const isPermissionViewParty = useStaffPermissionCheck(
-    `view_${transactionDetail?.party_details?.party_type}`
+    `view_${transactionDetail?.party_details?.party_type}`,
   );
 
   const defaultParty = transactionDetail?.party
@@ -210,8 +210,8 @@ function CreateEditInvoiceForm({
           : null,
       }
     : editMode || transactionSettings.setCashSaleByDefault
-    ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
-    : "";
+      ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
+      : "";
 
   const discountPercentFromTransactionDetail =
     (Number(transactionDetail?.details?.discount_amount) /
@@ -243,7 +243,7 @@ function CreateEditInvoiceForm({
           secondaryUnit: z.boolean().optional(),
           taxAmount: z.coerce.number().optional(),
           amount: z.coerce.number().optional(),
-        })
+        }),
       ),
       tax: z.object({
         taxPercent: z.string().optional(),
@@ -263,7 +263,7 @@ function CreateEditInvoiceForm({
         z.object({
           title: z.string().optional(),
           charge: z.coerce.number().optional(),
-        })
+        }),
       ),
       paymentMode: z.string().min(1, { message: `Payment mode is required` }),
       dueDate: z.any().optional(),
@@ -366,7 +366,7 @@ function CreateEditInvoiceForm({
   const invoiceItems = form.watch("invoiceItems");
 
   const hasAnyBillingItemQuantityOrRate = invoiceItems.some(
-    (billingItem) => billingItem.quantity || billingItem.rate
+    (billingItem) => billingItem.quantity || billingItem.rate,
   );
 
   const isTotalAmountDisabled =
@@ -444,7 +444,7 @@ function CreateEditInvoiceForm({
         setDueDays(requiredDueDay.value);
         const dueDate = addDays(
           new Date(transactionDetail?.date),
-          Number(requiredDueDay.value)
+          Number(requiredDueDay.value),
         );
         setValue("dueDate", dueDate);
       } else {
@@ -458,7 +458,7 @@ function CreateEditInvoiceForm({
     }
     setValue(
       "receivedAmount",
-      receiveChecked || isOnCash ? watchTotalAmount : watchreceivedAmount
+      receiveChecked || isOnCash ? watchTotalAmount : watchreceivedAmount,
     );
   }, [
     charges,
@@ -484,7 +484,7 @@ function CreateEditInvoiceForm({
   ]);
 
   const showAdditionalDetails = invoiceItems?.some(
-    (item) => Number(item.quantity) > 0 || Number(item.rate) > 0
+    (item) => Number(item.quantity) > 0 || Number(item.rate) > 0,
   );
 
   useEffect(() => {
@@ -583,10 +583,10 @@ function CreateEditInvoiceForm({
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
-          : null ??
+          : (null ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0] ??
-            response?.data?.detail;
+            response?.data?.detail);
       }
       return toast({
         intent: "destructiveOutline",
@@ -655,9 +655,9 @@ function CreateEditInvoiceForm({
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
-          : null ??
+          : (null ??
             response?.data?.detail?.total_amount?.[0] ??
-            response?.data?.detail?.note?.[0];
+            response?.data?.detail?.note?.[0]);
       }
 
       return toast({
@@ -726,9 +726,9 @@ function CreateEditInvoiceForm({
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
-          : null ??
+          : (null ??
             response?.data?.detail?.total_amount?.[0] ??
-            response?.data?.detail?.note?.[0];
+            response?.data?.detail?.note?.[0]);
       }
       return toast({
         intent: "destructiveOutline",
@@ -749,7 +749,7 @@ function CreateEditInvoiceForm({
         billingItem.rate ||
         billingItem.quantity ||
         billingItem.name ||
-        billingItem.amount
+        billingItem.amount,
     );
 
     isBillingItems.forEach((billingItem) => {
@@ -859,7 +859,11 @@ function CreateEditInvoiceForm({
     }
 
     formData.append("number", concatenatedSerialNumber);
-    formData.append("manual_number", data.manualInvoiceNumber);
+
+    if (data.manualInvoiceNumber) {
+      formData.append("manual_number", data.manualInvoiceNumber);
+    }
+
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
     formData.append("note", data.remarks);
@@ -887,7 +891,7 @@ function CreateEditInvoiceForm({
           }),
         },
         billing_items: isBillingItems.length ? billingItems : [],
-      })
+      }),
     );
 
     const {
@@ -1051,7 +1055,7 @@ function CreateEditInvoiceForm({
                         if (!Number.isNaN(Number(dueDays))) {
                           const dueDate = addDays(
                             new Date(value),
-                            Number(dueDays)
+                            Number(dueDays),
                           );
                           setValue("dueDate", dueDate);
                         }
@@ -1162,7 +1166,7 @@ function CreateEditInvoiceForm({
                                           (
                                             subtotal *
                                             (discountValue / 100)
-                                          ).toFixed(2)
+                                          ).toFixed(2),
                                         ) || "",
                                       discountPercent: discountValue,
                                     });
@@ -1183,8 +1187,8 @@ function CreateEditInvoiceForm({
                                       let discountPercentValue = value
                                         ? Number(
                                             ((value / subtotal) * 100).toFixed(
-                                              2
-                                            )
+                                              2,
+                                            ),
                                           )
                                         : "";
                                       if (discountPercentValue >= 100) {
@@ -1241,7 +1245,7 @@ function CreateEditInvoiceForm({
                                         subtotal -
                                         Number(
                                           form.getValues("discount")
-                                            .discountAmount
+                                            .discountAmount,
                                         );
                                       onChange({
                                         taxAmount:
@@ -1251,7 +1255,7 @@ function CreateEditInvoiceForm({
                                                   discountedTotal *
                                                   (Number(textPercentValue) /
                                                     100)
-                                                ).toFixed(2)
+                                                ).toFixed(2),
                                               )
                                             : "",
                                         taxPercent: textPercentValue,
@@ -1612,8 +1616,8 @@ function CreateEditInvoiceForm({
                                 {currencyFormatter(
                                   Math.abs(
                                     Number(watchTotalAmount) -
-                                      Number(watchreceivedAmount)
-                                  )
+                                      Number(watchreceivedAmount),
+                                  ),
                                 )}
                               </BodyMd>
                             </li>
@@ -1654,8 +1658,8 @@ function CreateEditInvoiceForm({
                                   {currencyFormatter(
                                     Math.abs(
                                       Number(watchTotalAmount) -
-                                        Number(watchreceivedAmount)
-                                    )
+                                        Number(watchreceivedAmount),
+                                    ),
                                   )}
                                 </BodyMd>
                               </li>
@@ -1719,7 +1723,7 @@ function CreateEditInvoiceForm({
                                     ? ""
                                     : addDays(
                                         new Date(form.getValues("date")),
-                                        Number(value)
+                                        Number(value),
                                       );
                                 setValue("dueDate", dueDate);
                               }}
@@ -1766,7 +1770,7 @@ function CreateEditInvoiceForm({
         <div
           className={cn(
             "flex justify-end gap-3 mt-8",
-            editMode && "justify-between"
+            editMode && "justify-between",
           )}
         >
           {editMode && (
@@ -1826,8 +1830,8 @@ function CreateEditInvoiceForm({
                   {isConvertToSale
                     ? "Convert To Sale"
                     : editMode
-                    ? `Update `
-                    : `Save `}
+                      ? `Update `
+                      : `Save `}
                   {!isConvertToSale && INVOICE_TYPE_TITLE[type]}
                 </ButtonWithLoader>
                 {!editMode && (
@@ -1887,7 +1891,7 @@ const AmountIndicator = ({ value }) => {
       className={cn(
         "text-primary font-medium",
         value === 0 && "text-default",
-        value < 0 && "text-error"
+        value < 0 && "text-error",
       )}
     >
       {currencyFormatter(Math.abs(value ?? 0))}
