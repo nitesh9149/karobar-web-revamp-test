@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cva } from "class-variance-authority";
+import { cva, VariantProps } from "class-variance-authority";
 
 const badgeVariants = cva(
   "inline-flex items-center justify-center px-2 py-1.5 font-medium",
@@ -43,11 +43,10 @@ const badgeVariants = cva(
         orangeOutline: "border border-orange text-orange-active",
         orangeSurface:
           "border text-orange-active border-orange bg-surface-orange",
-        errorSoft: "bg-surface-error text-error-active ",
       },
       size: {
-        1: "rounded-2 text-12 gap-x-1",
-        2: "rounded-3 text-14 gap-x-2",
+        "1": "rounded-2 text-12 gap-x-1",
+        "2": "rounded-3 text-14 gap-x-2",
       },
     },
 
@@ -55,20 +54,21 @@ const badgeVariants = cva(
       intent: "primarySolid",
       size: "1",
     },
-  }
+  },
 );
 
-const Badge = React.forwardRef(
-  ({ className, size, intent, color, radius, ...badgeProps }, forwardedRef) => {
-    return (
-      <span
-        {...badgeProps}
-        ref={forwardedRef}
-        className={badgeVariants({ size, intent, className })}
-      />
-    );
-  }
-);
+const Badge = React.forwardRef<
+  HTMLSpanElement,
+  React.ComponentProps<"span"> & VariantProps<typeof badgeVariants>
+>(({ className, size, intent, color, ...badgeProps }, ref) => {
+  return (
+    <span
+      {...badgeProps}
+      ref={ref}
+      className={badgeVariants({ size, intent, className })}
+    />
+  );
+});
 
 Badge.displayName = "Badge";
 

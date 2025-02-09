@@ -1,7 +1,7 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { cn } from "@/utils";
-import { cva } from "class-variance-authority";
+import { cva, VariantProps } from "class-variance-authority";
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 
 const Select = SelectPrimitive.Root;
@@ -28,18 +28,26 @@ const selectTriggerVariants = cva(
         true: "bg-surface-error hover:bg-surface-error border-error hover:border-error",
       },
       size: {
-        1: "px-3 h-9",
-        2: "px-4 h-11",
+        "1": "px-3 h-9",
+        "2": "px-4 h-11",
       },
     },
     defaultVariants: {
       intent: "fill",
-      size: 1,
+      size: "1",
     },
-  }
+  },
 );
 
-const SelectTrigger = React.forwardRef(
+const SelectTrigger = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> &
+    VariantProps<typeof selectTriggerVariants> & {
+      startIcon?: React.ReactNode;
+      endIcon?: React.ReactNode;
+      endIconClassName?: string;
+    }
+>(
   (
     {
       className,
@@ -53,7 +61,7 @@ const SelectTrigger = React.forwardRef(
       endIconClassName,
       ...props
     },
-    ref
+    ref,
   ) => (
     <SelectPrimitive.Trigger
       ref={ref}
@@ -64,7 +72,7 @@ const SelectTrigger = React.forwardRef(
           error: !!error,
           disabled,
           className: cn(startIcon && "pl-10", className),
-        })
+        }),
       )}
       disabled={disabled}
       {...props}
@@ -74,7 +82,7 @@ const SelectTrigger = React.forwardRef(
           aria-hidden
           className={cn(
             "pointer-events-none text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center",
-            error && "text-icon-error"
+            error && "text-icon-error",
           )}
         >
           {startIcon}
@@ -84,7 +92,7 @@ const SelectTrigger = React.forwardRef(
       <SelectPrimitive.Icon
         className={cn(
           "text-icon-icon hover:text-icon-hover ml-3 group-disabled:text-icon-disabled",
-          endIconClassName
+          endIconClassName,
         )}
       >
         {endIcon ?? (
@@ -105,12 +113,19 @@ const SelectTrigger = React.forwardRef(
         )}
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
-  )
+  ),
 );
 
 SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 
-const SelectContent = React.forwardRef(
+const SelectContent = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & {
+    sameAsTriggerWidth: boolean;
+    occupyAvailableHeight: boolean;
+    fixedContent: React.ReactNode;
+  }
+>(
   (
     {
       className,
@@ -122,7 +137,7 @@ const SelectContent = React.forwardRef(
       position = "popper",
       ...props
     },
-    ref
+    ref,
   ) => (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -134,7 +149,7 @@ const SelectContent = React.forwardRef(
           sameAsTriggerWidth
             ? "w-[var(--radix-select-trigger-width)]"
             : "min-w-[12rem]",
-          className
+          className,
         )}
         align={align}
         position={position}
@@ -148,7 +163,7 @@ const SelectContent = React.forwardRef(
               fixedContent && "pb-0",
               occupyAvailableHeight
                 ? "max-h-[var(--radix-select-content-available-height)]"
-                : "max-h-56"
+                : "max-h-56",
             )}
           >
             <ScrollAreaPrimitive.Viewport
@@ -170,17 +185,20 @@ const SelectContent = React.forwardRef(
         {fixedContent}
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
-  )
+  ),
 );
 
 SelectContent.displayName = SelectPrimitive.Content.displayName;
 
-const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
+const SelectLabel = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Label>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>
+>(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
     className={cn(
       "px-1.5 py-2 font-normal text-12 text-default-tertiary",
-      className
+      className,
     )}
     {...props}
   />
@@ -188,17 +206,23 @@ const SelectLabel = React.forwardRef(({ className, ...props }, ref) => (
 
 SelectLabel.displayName = SelectPrimitive.Label.displayName;
 
-const SelectItem = React.forwardRef(
+const SelectItem = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & {
+    showCheckIcon?: boolean;
+    hideIcon?: boolean;
+  }
+>(
   (
     { className, children, showCheckIcon = false, hideIcon = false, ...props },
-    ref
+    ref,
   ) => (
     <SelectPrimitive.Item
       ref={ref}
       className={cn(
         "relative text-14 flex w-full rounded-3 select-none items-center  pr-1.5 py-2 text-default outline-none data-[state=checked]:font-medium  data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-tertiary",
         hideIcon ? "pl-1.5" : "pl-8",
-        className
+        className,
       )}
       {...props}
     >
@@ -234,22 +258,26 @@ const SelectItem = React.forwardRef(
       )}
       {children}
     </SelectPrimitive.Item>
-  )
+  ),
 );
 
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
-const SelectItemWithItemText = React.forwardRef(
-  ({ className, children, ...props }, ref) => (
-    <SelectItem ref={ref} className={className} {...props}>
-      <SelectItemText>{children}</SelectItemText>
-    </SelectItem>
-  )
-);
+const SelectItemWithItemText = React.forwardRef<
+  React.ElementRef<typeof SelectItem>,
+  React.ComponentPropsWithoutRef<typeof SelectItem>
+>(({ className, children, ...props }, ref) => (
+  <SelectItem ref={ref} className={className} {...props}>
+    <SelectItemText>{children}</SelectItemText>
+  </SelectItem>
+));
 
 SelectItemWithItemText.displayName = "SelectItemWithItemText";
 
-const SelectSeparator = React.forwardRef(({ className, ...props }, ref) => (
+const SelectSeparator = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Separator>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
+>(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
     className={cn("h-px my-2 w-[90%] mx-auto bg-surface-separator", className)}
@@ -268,7 +296,7 @@ function SelectJustifyBetween({ as: Tag = "div", className, ...props }) {
   );
 }
 
-const SelectLoader = ({ className }) => (
+const SelectLoader = ({ className }: { className?: string }) => (
   <div className={cn("grid place-content-center py-4", className)}>
     <span className="animate-spin">
       <svg

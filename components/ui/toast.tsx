@@ -1,20 +1,26 @@
 import * as React from "react";
 import * as ToastPrimitives from "@radix-ui/react-toast";
 import { cn } from "@/utils";
-import { cva } from "class-variance-authority";
+import { cva, VariantProps } from "class-variance-authority";
 
-const ToastProvider = ({ children, ...props }) => {
+const ToastProvider = ({
+  children,
+  ...props
+}: ToastPrimitives.ToastProviderProps) => {
   return (
     <ToastPrimitives.Provider {...props}>{children}</ToastPrimitives.Provider>
   );
 };
 
-const ToastViewport = React.forwardRef(({ className, ...props }, ref) => (
+const ToastViewport = React.forwardRef<
+  React.ElementRef<typeof ToastPrimitives.Viewport>,
+  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Viewport>
+>(({ className, ...props }, ref) => (
   <ToastPrimitives.Viewport
     ref={ref}
     className={cn(
       "fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]",
-      className
+      className,
     )}
     {...props}
   />
@@ -39,10 +45,14 @@ const toastVariants = cva(
     defaultVariants: {
       intent: "successOutline",
     },
-  }
+  },
 );
 
-const Toast = React.forwardRef(({ className, intent, ...props }, ref) => {
+const Toast = React.forwardRef<
+  React.ElementRef<typeof ToastPrimitives.Root>,
+  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> &
+    VariantProps<typeof toastVariants>
+>(({ className, intent, ...props }, ref) => {
   return (
     <ToastPrimitives.Root
       ref={ref}
@@ -54,12 +64,15 @@ const Toast = React.forwardRef(({ className, intent, ...props }, ref) => {
 
 Toast.displayName = ToastPrimitives.Root.displayName;
 
-const ToastAction = React.forwardRef(({ className, ...props }, ref) => (
+const ToastAction = React.forwardRef<
+  React.ElementRef<typeof ToastPrimitives.Action>,
+  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Action>
+>(({ className, ...props }, ref) => (
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
       "rounded-4 inline-flex h-9 group-[.success]:border-white group-[.success]:text-success-on-bg-fill group-[.destructive]:text-error-on-bg-fill group-[.destructive]:border-white shrink-0 items-center justify-center  border border-soft px-3 py-2 text-14 font-normal focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft disabled:cursor-not-allowed",
-      className
+      className,
     )}
     {...props}
   />
@@ -67,12 +80,15 @@ const ToastAction = React.forwardRef(({ className, ...props }, ref) => (
 
 ToastAction.displayName = ToastPrimitives.Action.displayName;
 
-const ToastClose = React.forwardRef(({ className, ...props }, ref) => (
+const ToastClose = React.forwardRef<
+  React.ElementRef<typeof ToastPrimitives.Close>,
+  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Close>
+>(({ className, ...props }, ref) => (
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
       "absolute right-1 top-1  p-1 opacity-0 transition-opacity  focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft disabled:cursor-not-allowed",
-      className
+      className,
     )}
     toast-close=""
     {...props}
@@ -83,12 +99,15 @@ const ToastClose = React.forwardRef(({ className, ...props }, ref) => (
 
 ToastClose.displayName = ToastPrimitives.Close.displayName;
 
-const ToastTitle = React.forwardRef(({ className, ...props }, ref) => (
+const ToastTitle = React.forwardRef<
+  React.ElementRef<typeof ToastPrimitives.Title>,
+  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Title>
+>(({ className, ...props }, ref) => (
   <ToastPrimitives.Title
     ref={ref}
     className={cn(
       "text-16 text-default group-[.success]:text-success-on-bg-fill group-[.destructive]:text-error-on-bg-fill font-medium ",
-      className
+      className,
     )}
     {...props}
   />
@@ -96,12 +115,15 @@ const ToastTitle = React.forwardRef(({ className, ...props }, ref) => (
 
 ToastTitle.displayName = ToastPrimitives.Title.displayName;
 
-const ToastDescription = React.forwardRef(({ className, ...props }, ref) => (
+const ToastDescription = React.forwardRef<
+  React.ElementRef<typeof ToastPrimitives.Description>,
+  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Description>
+>(({ className, ...props }, ref) => (
   <ToastPrimitives.Description
     ref={ref}
     className={cn(
       "text-default-secondary text-14 group-[.success]:text-success-on-bg-fill group-[.destructive]:text-error-on-bg-fill font-normal",
-      className
+      className,
     )}
     {...props}
   />

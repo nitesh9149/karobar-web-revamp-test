@@ -2,7 +2,6 @@ import { cva } from "class-variance-authority";
 import React from "react";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/utils";
-import { Slot } from "@radix-ui/react-slot";
 import Link from "next/link";
 
 const iconButtonVariants = cva(
@@ -36,14 +35,12 @@ const iconButtonVariants = cva(
       intent: "primary",
       size: "2",
     },
-  }
+  },
 );
 
 const IconButton = React.forwardRef(
   (
     {
-      asChild,
-      as = "button",
       label,
       children,
       type = "button",
@@ -54,25 +51,25 @@ const IconButton = React.forwardRef(
       disabled,
       ...props
     },
-    ref
+    ref,
   ) => {
-    const Comp = asChild ? Slot : href ? Link : "button";
+    const Comp = href ? Link : "button";
     return (
       <Comp
-        disabled={disabled}
-        type={type}
-        className={cn(
-          iconButtonVariants({ intent, className, size, disabled })
-        )}
         ref={ref}
         href={href}
+        type={type}
+        disabled={disabled}
+        className={cn(
+          iconButtonVariants({ intent, className, size, disabled }),
+        )}
         {...props}
       >
         <VisuallyHidden>{label}</VisuallyHidden>
         <span aria-hidden>{children}</span>
       </Comp>
     );
-  }
+  },
 );
 
 IconButton.displayName = "IconButton";

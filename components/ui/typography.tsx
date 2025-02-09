@@ -1,6 +1,6 @@
 import { cn } from "@/utils";
 
-function Heading2xl({ size = "2xl", as: Tag = "h2", className, ...props }) {
+function Heading2xl({ as: Tag = "h2", className, ...props }) {
   return (
     <Tag
       className={cn("text-32 font-bold text-default", className)}
@@ -17,6 +17,7 @@ function HeadingLg({ as: Tag = "h2", className, ...props }) {
     />
   );
 }
+
 function Heading2Xl({ as: Tag = "h2", className, ...props }) {
   return (
     <Tag
@@ -25,6 +26,7 @@ function Heading2Xl({ as: Tag = "h2", className, ...props }) {
     />
   );
 }
+
 function HeadingXl({ as: Tag = "h2", className, ...props }) {
   return (
     <Tag
@@ -33,6 +35,7 @@ function HeadingXl({ as: Tag = "h2", className, ...props }) {
     />
   );
 }
+
 function HeadingMd({ as: Tag = "h2", className, ...props }) {
   return (
     <Tag

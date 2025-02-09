@@ -3,7 +3,7 @@ import {
   useDateRangeFilter,
 } from "@/components/date-range-filter";
 import { CalendarIcon, PlusIcon } from "@/components/icons";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,

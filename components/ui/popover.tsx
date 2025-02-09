@@ -11,7 +11,14 @@ const PopoverAnchor = PopoverPrimitive.Anchor;
 
 const PopoverClose = PopoverPrimitive.Close;
 
-const PopoverContent = React.forwardRef(
+const PopoverContent = React.forwardRef<
+  React.ElementRef<typeof PopoverPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & {
+    portal?: boolean;
+    sameAsTriggerWidth?: boolean;
+    occupyAvailableHeight?: boolean;
+  }
+>(
   (
     {
       className,
@@ -22,7 +29,7 @@ const PopoverContent = React.forwardRef(
       sideOffset = 4,
       ...props
     },
-    ref
+    ref,
   ) => {
     const Wrapper = portal ? PopoverPrimitive.Portal : React.Fragment;
     return (
@@ -36,13 +43,13 @@ const PopoverContent = React.forwardRef(
             sameAsTriggerWidth && "w-[var(--radix-popover-trigger-width)]",
             occupyAvailableHeight &&
               "max-h-[var(--radix-popover-content-available-height)]",
-            className
+            className,
           )}
           {...props}
         />
       </Wrapper>
     );
-  }
+  },
 );
 
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;

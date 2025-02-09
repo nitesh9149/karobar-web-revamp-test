@@ -2,7 +2,7 @@ import { useRouter } from "next/router";
 import { IconButton } from "./icon-button";
 import { cn } from "@/utils";
 
-function GoBackButton({ className }) {
+function GoBackButton({ className }: { className?: string }) {
   const { back } = useRouter();
   return (
     <IconButton
@@ -30,4 +30,5 @@ function GoBackButton({ className }) {
     </IconButton>
   );
 }
+
 export { GoBackButton };
