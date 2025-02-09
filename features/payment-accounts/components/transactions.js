@@ -72,13 +72,13 @@ const ALL_TRANSACTIONS = "all_transactions";
 
 function Transactions() {
   const router = useRouter();
+  const accountId = router.query.id;
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
 
-  const accountId = router.query.id;
-
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedRange, setSelectedRange] = useState({
     from: undefined,
@@ -86,7 +86,7 @@ function Transactions() {
   });
 
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
-  const debouncedSearch = useDebounce(search);
+  const { data: paymentAccounts } = usePaymentAccounts();
 
   // If api call is made using default params then It would be true otherwise false
   const isDefaultParams =
@@ -357,6 +357,7 @@ function Transactions() {
                       showBalance={showBalance}
                       key={transaction.idx}
                       transaction={transaction}
+                      paymentAccounts={paymentAccounts}
                     />
                   );
                 })
@@ -372,10 +373,9 @@ function Transactions() {
   );
 }
 
-function TransactionRow({ transaction, showBalance }) {
+function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   const { data } = useSerialNumbers();
   const [open, setOpen] = useState(false);
-  const { data: paymentAccounts } = usePaymentAccounts();
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
