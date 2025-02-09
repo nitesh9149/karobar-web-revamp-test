@@ -1,8 +1,4 @@
-import {
-  Button,
-  ButtonAsInput,
-  ButtonWithLoader,
-} from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -309,7 +305,9 @@ function CreateEditInvoiceForm({
     party: isQuotation && !editMode ? "" : defaultParty,
     invoiceNumber: defaultInvoiceNumber,
     manualInvoiceNumber:
-      editMode && !isConvertToSale ? transactionDetail?.manual_number : "",
+      editMode && !isConvertToSale
+        ? (transactionDetail?.manual_number ?? "")
+        : "",
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
       : new Date(),
@@ -351,10 +349,14 @@ function CreateEditInvoiceForm({
     },
   };
 
+  console.log({ defaultValues });
+
   const form = useForm({
     resolver: zodResolver(invoiceSchema),
     defaultValues: defaultValues,
   });
+
+  console.log("form.formState.errors", form.formState.errors);
 
   const { fields, append, remove } = useFieldArray({
     name: "charges",
@@ -859,11 +861,7 @@ function CreateEditInvoiceForm({
     }
 
     formData.append("number", concatenatedSerialNumber);
-
-    if (data.manualInvoiceNumber) {
-      formData.append("manual_number", data.manualInvoiceNumber);
-    }
-
+    formData.append("manual_number", data.manualInvoiceNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
     formData.append("note", data.remarks);

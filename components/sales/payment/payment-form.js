@@ -375,10 +375,7 @@ const PaymentForm = ({
 
     const formData = new FormData();
 
-    if (manualReceiptNumber) {
-      formData.append("manual_number", manualReceiptNumber);
-    }
-
+    formData.append("manual_number", manualReceiptNumber);
     formData.append("number", concatenatedSerialNumber);
 
     formData.append("date", formatISO(date));

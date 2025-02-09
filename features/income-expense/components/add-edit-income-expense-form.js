@@ -302,10 +302,7 @@ const IncomeExpenseForm = ({
       isManualNumber ? getHiddenInvoiceNumber() : concatenatedSerialNumber,
     );
 
-    if (data.manualNumber) {
-      formData.append("manual_number", data.manualNumber);
-    }
-
+    formData.append("manual_number", data.manualNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("type", type);
     formData.append("category", data.category.idx);

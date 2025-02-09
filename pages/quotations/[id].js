@@ -18,8 +18,10 @@ import { useRouter } from "next/router";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useErrorBoundary } from "react-error-boundary";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 export default function EditQuotationPage() {
+  const router = useRouter();
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
@@ -30,13 +32,11 @@ export default function EditQuotationPage() {
     data: serialNumbers,
   });
 
-  const router = useRouter();
-
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isLoading =
