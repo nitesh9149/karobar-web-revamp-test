@@ -70,7 +70,7 @@ const debouncedTrackTransactionByParty = debounceMixpanelTracking(
     if (value) {
       mixpanel.trackSearchTransactionByParty();
     }
-  }
+  },
 );
 
 function PartiesRelatedTransactions({ partyType }) {
@@ -78,7 +78,7 @@ function PartiesRelatedTransactions({ partyType }) {
   const partyId = router.query.id;
 
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const [query, setQuery] = useState("");
@@ -303,7 +303,7 @@ function PartyTransactionRow({
     transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
 
   const isPermissionViewPayment = useStaffPermissionCheck(
-    viewPermissionKeyPayment
+    viewPermissionKeyPayment,
   );
 
   return (
@@ -353,8 +353,8 @@ function PartyTransactionRow({
                   status === TRANSACTION_STATUS.paid
                     ? "primarySoft"
                     : status === TRANSACTION_STATUS.unpaid
-                    ? "errorSoft"
-                    : "cyanSoft"
+                      ? "errorSoft"
+                      : "cyanSoft"
                 }
               >
                 {status}
@@ -378,7 +378,7 @@ function PartyTransactionRow({
                     : "",
                   "text-error-hover",
                   balance === 0 && "text-default",
-                  balance > 0 && "text-primary-hover"
+                  balance > 0 && "text-primary-hover",
                 )
               : ""
           }
@@ -415,7 +415,7 @@ function PartyTransactionRow({
         )}
 
       {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(
-        transaction.type
+        transaction.type,
       ) &&
         isPermissionViewPayment && (
           <Dialog open={open} onOpenChange={setOpen}>
@@ -444,7 +444,9 @@ function PartyTransactionRow({
               hidden={deleteConfirmationDialogOpen}
               className="max-w-[1100px] bg-background"
               title={
-                INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+                INVOICE_TYPE_TITLE[transaction.type] +
+                  " #" +
+                  transaction.manual_number || transaction.number
               }
               headerClassName="bg-secondary"
             >

@@ -199,7 +199,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
   };
 
   const formattedNetQuantity = quantityFormatter(
-    transaction?.net_quantity ?? 0
+    transaction?.net_quantity ?? 0,
   );
 
   const viewPermissionKey =
@@ -222,12 +222,12 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
           transaction.type === "add" || transaction.type === "reduce"
             ? setAddStockDialogOpen(true)
             : transaction?.type === "sale" ||
-              transaction?.type === "sale-return" ||
-              transaction?.type === "purchase" ||
-              transaction?.type === "estimate" ||
-              transaction?.type === "purchase-return"
-            ? setSalesOpen(true)
-            : null;
+                transaction?.type === "sale-return" ||
+                transaction?.type === "purchase" ||
+                transaction?.type === "estimate" ||
+                transaction?.type === "purchase-return"
+              ? setSalesOpen(true)
+              : null;
         }}
       >
         <TableCell className="min-w-28">
@@ -238,8 +238,8 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
                   transaction?.manual_number
                     ? `#${transaction.manual_number}`
                     : transaction?.number
-                    ? `#${transaction.number}`
-                    : ""
+                      ? `#${transaction.number}`
+                      : ""
                 }`}
               />
             </BodySm>
@@ -269,20 +269,20 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
               transaction?.type === "estimate"
                 ? "text-default"
                 : transaction?.type === "reduce" ||
-                  transaction?.type === "sale" ||
-                  transaction?.type === "purchase-return"
-                ? "text-secondary-hover"
-                : "text-primary-hover"
+                    transaction?.type === "sale" ||
+                    transaction?.type === "purchase-return"
+                  ? "text-secondary-hover"
+                  : "text-primary-hover",
             )}
           >
             <span>
               {transaction?.type === "estimate"
                 ? null
                 : transaction?.type === "reduce" ||
-                  transaction?.type === "sale" ||
-                  transaction?.type === "purchase-return"
-                ? "-"
-                : "+"}{" "}
+                    transaction?.type === "sale" ||
+                    transaction?.type === "purchase-return"
+                  ? "-"
+                  : "+"}{" "}
             </span>
             <span>
               {quantityFormatter(transaction.quantity ?? 0)}{" "}
@@ -299,8 +299,8 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
                   transaction?.net_quantity === 0
                     ? "neutralSoft"
                     : transaction?.net_quantity > 0
-                    ? "primarySoft"
-                    : "errorSoft"
+                      ? "primarySoft"
+                      : "errorSoft"
                 }
               >
                 {/* removed negative sign */}
@@ -346,7 +346,9 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             hidden={deleteConfirmationDialogOpen || hideSalesModal}
             className="max-w-[1100px] bg-background"
             title={
-              INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
+              INVOICE_TYPE_TITLE[transaction?.type] +
+                " #" +
+                transaction.manual_number || transaction?.number
             }
             headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
             onOpenAutoFocus={(event) => event.preventDefault}

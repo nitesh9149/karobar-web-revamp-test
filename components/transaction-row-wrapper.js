@@ -45,14 +45,14 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
     useStaffPermissionCheck(viewPermissionKey);
 
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
-    "view_income_expense"
+    "view_income_expense",
   );
 
   const viewPermissionKeyPayment =
     transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
 
   const isPermissionViewPayment = useStaffPermissionCheck(
-    viewPermissionKeyPayment
+    viewPermissionKeyPayment,
   );
   return (
     <>
@@ -142,7 +142,9 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
             hidden={deleteConfirmationDialogOpen || hideSalesModal}
             className="max-w-[1100px] bg-background"
             title={
-              INVOICE_TYPE_TITLE[transaction?.type] + " #" + transaction?.number
+              INVOICE_TYPE_TITLE[transaction?.type] +
+                " #" +
+                transaction.manual_number || transaction?.number
             }
             headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
             onOpenAutoFocus={(event) => event.preventDefault}

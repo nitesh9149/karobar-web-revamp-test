@@ -72,13 +72,13 @@ const ALL_TRANSACTIONS = "all_transactions";
 
 function Transactions() {
   const router = useRouter();
+  const accountId = router.query.id;
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
-  const accountId = router.query.id;
-
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedRange, setSelectedRange] = useState({
     from: undefined,
@@ -86,7 +86,7 @@ function Transactions() {
   });
 
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
-  const debouncedSearch = useDebounce(search);
+  const { data: paymentAccounts } = usePaymentAccounts();
 
   // If api call is made using default params then It would be true otherwise false
   const isDefaultParams =
@@ -357,6 +357,7 @@ function Transactions() {
                       showBalance={showBalance}
                       key={transaction.idx}
                       transaction={transaction}
+                      paymentAccounts={paymentAccounts}
                     />
                   );
                 })
@@ -372,10 +373,9 @@ function Transactions() {
   );
 }
 
-function TransactionRow({ transaction, showBalance }) {
+function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   const { data } = useSerialNumbers();
   const [open, setOpen] = useState(false);
-  const { data: paymentAccounts } = usePaymentAccounts();
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
@@ -401,18 +401,18 @@ function TransactionRow({ transaction, showBalance }) {
     useStaffPermissionCheck(viewPermissionKey);
 
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
-    "view_income_expense"
+    "view_income_expense",
   );
 
   const viewPermissionKeyPayment =
     transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
 
   const isPermissionViewPayment = useStaffPermissionCheck(
-    viewPermissionKeyPayment
+    viewPermissionKeyPayment,
   );
 
   const isPermissionEditDeleteTransactionAdjustment = useStaffPermissionCheck(
-    "edit_delete_transaction_adjustment"
+    "edit_delete_transaction_adjustment",
   );
 
   return (
@@ -462,7 +462,7 @@ function TransactionRow({ transaction, showBalance }) {
               TRANSACTION_TYPE.purchaseReturn,
             ].includes(transaction.type)
               ? transaction.used_amount
-              : transaction.total_amount
+              : transaction.total_amount,
           )}
         </TableCell>
         <TableCell
@@ -472,7 +472,7 @@ function TransactionRow({ transaction, showBalance }) {
                   transaction.from_account_net_balance < 0
                     ? "text-error-hover"
                     : "text-primary-hover",
-                  transaction.from_account_net_balance === 0 && "text-default"
+                  transaction.from_account_net_balance === 0 && "text-default",
                 )
               : ""
           }
@@ -612,7 +612,9 @@ function TransactionRow({ transaction, showBalance }) {
               hidden={deleteConfirmationDialogOpen}
               className="max-w-[1100px] bg-background"
               title={
-                INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+                INVOICE_TYPE_TITLE[transaction.type] +
+                  " #" +
+                  transaction.manual_number || transaction.number
               }
               headerClassName="bg-secondary"
             >
