@@ -73,7 +73,7 @@ const ALL_TRANSACTIONS = "all_transactions";
 function Transactions() {
   const router = useRouter();
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const accountId = router.query.id;
@@ -401,18 +401,18 @@ function TransactionRow({ transaction, showBalance }) {
     useStaffPermissionCheck(viewPermissionKey);
 
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
-    "view_income_expense"
+    "view_income_expense",
   );
 
   const viewPermissionKeyPayment =
     transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
 
   const isPermissionViewPayment = useStaffPermissionCheck(
-    viewPermissionKeyPayment
+    viewPermissionKeyPayment,
   );
 
   const isPermissionEditDeleteTransactionAdjustment = useStaffPermissionCheck(
-    "edit_delete_transaction_adjustment"
+    "edit_delete_transaction_adjustment",
   );
 
   return (
@@ -462,7 +462,7 @@ function TransactionRow({ transaction, showBalance }) {
               TRANSACTION_TYPE.purchaseReturn,
             ].includes(transaction.type)
               ? transaction.used_amount
-              : transaction.total_amount
+              : transaction.total_amount,
           )}
         </TableCell>
         <TableCell
@@ -472,7 +472,7 @@ function TransactionRow({ transaction, showBalance }) {
                   transaction.from_account_net_balance < 0
                     ? "text-error-hover"
                     : "text-primary-hover",
-                  transaction.from_account_net_balance === 0 && "text-default"
+                  transaction.from_account_net_balance === 0 && "text-default",
                 )
               : ""
           }
@@ -612,7 +612,9 @@ function TransactionRow({ transaction, showBalance }) {
               hidden={deleteConfirmationDialogOpen}
               className="max-w-[1100px] bg-background"
               title={
-                INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+                INVOICE_TYPE_TITLE[transaction.type] +
+                  " #" +
+                  transaction.manual_number || transaction.number
               }
               headerClassName="bg-secondary"
             >
