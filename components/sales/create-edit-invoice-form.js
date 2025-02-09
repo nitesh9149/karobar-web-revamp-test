@@ -1,8 +1,4 @@
-import {
-  Button,
-  ButtonAsInput,
-  ButtonWithLoader,
-} from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -309,7 +305,9 @@ function CreateEditInvoiceForm({
     party: isQuotation && !editMode ? "" : defaultParty,
     invoiceNumber: defaultInvoiceNumber,
     manualInvoiceNumber:
-      editMode && !isConvertToSale ? transactionDetail?.manual_number : "",
+      editMode && !isConvertToSale
+        ? (transactionDetail?.manual_number ?? "")
+        : "",
     date: transactionDetail?.date
       ? new Date(transactionDetail?.date)
       : new Date(),
@@ -350,6 +348,8 @@ function CreateEditInvoiceForm({
       deletedImagesId: [],
     },
   };
+
+  console.log({ defaultValues });
 
   const form = useForm({
     resolver: zodResolver(invoiceSchema),
