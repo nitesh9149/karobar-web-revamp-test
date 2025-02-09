@@ -356,6 +356,8 @@ function CreateEditInvoiceForm({
     defaultValues: defaultValues,
   });
 
+  console.log("form.formState.errors", form.formState.errors);
+
   const { fields, append, remove } = useFieldArray({
     name: "charges",
     control: form.control,
@@ -859,11 +861,7 @@ function CreateEditInvoiceForm({
     }
 
     formData.append("number", concatenatedSerialNumber);
-
-    if (data.manualInvoiceNumber) {
-      formData.append("manual_number", data.manualInvoiceNumber);
-    }
-
+    formData.append("manual_number", data.manualInvoiceNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
     formData.append("note", data.remarks);
