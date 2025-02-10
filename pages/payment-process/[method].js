@@ -14,10 +14,10 @@ import { BodyMd, HeadingLg, HeadingMd } from "@/components/ui/typography";
 import mixpanel from "@/lib/mixpanel";
 import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
 import paymentFailedLottie from "@/public/lottie-files/payment-failed.json";
-import Lottie from "lottie-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
+import Lottie from "@/lib/lottie";
 
 function getSearchParamsObjFromMalformedAsPath(malformedAsPath, method) {
   if (method === "khalti") {
@@ -54,7 +54,7 @@ const PaymentProcess = () => {
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const verifyEsewaMutation = useVerifyEsewa({
@@ -95,7 +95,7 @@ const PaymentProcess = () => {
 
   const searchParamsObj = getSearchParamsObjFromMalformedAsPath(
     router.asPath,
-    method
+    method,
   );
 
   const paymentId = searchParamsObj.pidx;

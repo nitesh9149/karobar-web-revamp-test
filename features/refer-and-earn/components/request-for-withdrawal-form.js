@@ -19,9 +19,13 @@ import { z } from "zod";
 import Image from "next/image";
 import { cn } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
-import { ButtonRadioGroup, ButtonRadioItem } from "@/components/ui/button-radio-group";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
 import { useRequestWithdrawal } from "@/features/refer-and-earn/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
+
 function RequestForWithdrawalForm({ submitSuccess }) {
   const { toast } = useToast();
   const form = useForm({
@@ -100,7 +104,7 @@ function RequestForWithdrawalForm({ submitSuccess }) {
                         className={cn(
                           "hover:border-primary-solid",
                           field.value === value &&
-                            "border-primary-solid bg-surface-primary"
+                            "border-primary-solid bg-surface-primary",
                         )}
                         key={value}
                         value={value}
