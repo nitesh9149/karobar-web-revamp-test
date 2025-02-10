@@ -36,7 +36,6 @@ const paymentAccountKeys = {
 };
 
 function usePaymentAccounts(options) {
-  console.trace("where is this being called?");
   return useQuery({
     queryKey: paymentAccountKeys.list(),
     queryFn: () => getPaymentAccounts(),

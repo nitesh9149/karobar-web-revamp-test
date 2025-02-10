@@ -65,10 +65,12 @@ const IncomeExpenseDialogContent = ({
   ...props
 }) => {
   const { data: serialNumbers, isLoading } = useSerialNumbers();
+
   const prevSerialNumber = useIncrementSerialNumber({
-    data: serialNumbers,
     type: type,
+    data: serialNumbers,
   });
+
   return (
     <DialogContentBordered
       className="max-w-[550px]"
@@ -115,8 +117,8 @@ const IncomeExpenseForm = ({
   ...props
 }) => {
   const { toast } = useToast();
-  const [disableField, setDisableField] = useState(initialDisableField);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
+  const [disableField, setDisableField] = useState(initialDisableField);
   const [isManualNumber, setIsManualNumber] = useState(
     expenseDetail?.manual_number ? true : false,
   );
@@ -342,6 +344,7 @@ const IncomeExpenseForm = ({
   const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
     "delete_income_expense",
   );
+
   return (
     <>
       {(isLoading || isFetching) && editMode ? (
@@ -361,14 +364,15 @@ const IncomeExpenseForm = ({
                           <FormLabel>{typeTitle} No.</FormLabel>
                           {!disableField && (
                             <Button
+                              size="2"
+                              intent="plain"
+                              className="p-0 h-auto"
                               onClick={() => {
+                                console.log({ defaultNumber });
                                 setIsManualNumber(false);
                                 form.setValue("manualNumber", "");
                                 form.setValue("number", defaultNumber);
                               }}
-                              intent="plain"
-                              size="2"
-                              className="p-0 h-auto"
                             >
                               Auto-Generate
                             </Button>
