@@ -178,6 +178,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
   const [showSalesDialog, setShowSalesDialog] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+
   const {
     idx,
     number,
@@ -908,12 +909,17 @@ const AlertDialogDeleteInvoice = ({
 
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      afterSuccess();
-      setOpenDeleteModal(false);
+      try {
+        console.log("deleteSalesMutation not being invokkkkkkkkeeeed");
+        toast({
+          intent: "successOutline",
+          title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+        });
+        afterSuccess();
+        setOpenDeleteModal(false);
+      } catch (error) {
+        console.log({ error });
+      }
     },
   });
 
@@ -966,6 +972,9 @@ const AlertDialogDeleteInvoice = ({
         deletePurchaseMutation.mutate(idx);
     }
   }
+
+  console.log({ openDeleteModal });
+
   return (
     <AlertDialog open={openDeleteModal} onOpenChange={setOpenDeleteModal}>
       <Tooltip>

@@ -231,8 +231,8 @@ function useInvalidateAllQueriesRelatedToTransaction({
     queryClient.invalidateQueries({ queryKey: paymentAccountKeys.details() });
 
     queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
-
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+
     queryClient.invalidateQueries({ queryKey: transactionKeys.overView() });
     queryClient.invalidateQueries({ queryKey: transactionRelatedKeys.all });
     queryClient.invalidateQueries({ queryKey: cashRelatedReportKeys.all });
