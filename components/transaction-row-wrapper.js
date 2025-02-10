@@ -155,7 +155,7 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
               openDeleteModal={deleteConfirmationDialogOpen}
               setOpenDeleteModal={setDeleteConfirmationDialogOpen}
               afterSuccess={() => {
-                hideSalesModal(true);
+                setHideSalesModal(true);
               }}
             />
           </DialogContentBordered>
