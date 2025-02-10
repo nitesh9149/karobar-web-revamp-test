@@ -430,11 +430,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
               {transaction.type_name}{" "}
               {transactionTypes.includes(transaction.type)
                 ? null
-                : `#${
-                    transaction.manual_number
-                      ? transaction.manual_number
-                      : transaction.number
-                  }`}
+                : `#${transaction.manual_number || transaction.number}`}
             </BodySm>
 
             <TextHoverCard
@@ -589,7 +585,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
                   setDeleteConfirmationDialogOpen
                 }
                 initialDisableField={true}
-                prevSerialNumber={data?.[transaction.type]}
+                // prevSerialNumber={data?.[transaction.type]}
                 category={{
                   idx: transaction.category,
                   name: transaction.category_name,
