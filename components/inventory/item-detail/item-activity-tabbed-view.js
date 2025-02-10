@@ -347,8 +347,8 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             className="max-w-[1100px] bg-background"
             title={
               INVOICE_TYPE_TITLE[transaction?.type] +
-                " #" +
-                transaction.manual_number || transaction?.number
+              " #" +
+              (transaction.manual_number || transaction?.number)
             }
             headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
             onOpenAutoFocus={(event) => event.preventDefault}
