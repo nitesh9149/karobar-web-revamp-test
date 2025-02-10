@@ -49,8 +49,8 @@ import {
 } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useUserStore } from "@/stores/user";
-import Lottie from "lottie-react";
 import mixpanel from "@/lib/mixpanel";
+import Lottie from "@/lib/lottie";
 
 function ExtendPlanCard() {
   const user = useUserStore((state) => state.user);
@@ -84,8 +84,8 @@ function ExtendPlanCard() {
               remainingDays <= 15
                 ? "text-error"
                 : remainingDays <= 30
-                ? "text-warning-active"
-                : "text-primary-hover"
+                  ? "text-warning-active"
+                  : "text-primary-hover"
             }
           >
             {remainingDays}
@@ -260,7 +260,7 @@ function SubscriptionDialogContent({
           signature: generateSignature(
             totalAmount,
             transactionUUID,
-            productCode
+            productCode,
           ),
           signed_field_names: "total_amount,transaction_uuid,product_code",
           success_url: `${origin}/payment-process/esewa/?pidx=${
@@ -358,7 +358,7 @@ function SubscriptionDialogContent({
             {(applyCouponCode || Number(proPlan?.discount_from) > 0) && (
               <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
                 {currencyFormatter(
-                  applyCouponCode ? proPlan?.price : proPlan?.discount_from
+                  applyCouponCode ? proPlan?.price : proPlan?.discount_from,
                 )}
               </HeadingSm>
             )}
@@ -450,7 +450,7 @@ function SubscriptionDialogContent({
                             className={cn(
                               "hover:border-primary-solid",
                               field.value === value &&
-                                "border-primary-solid bg-surface-primary"
+                                "border-primary-solid bg-surface-primary",
                             )}
                             key={value}
                             value={value}
@@ -632,7 +632,7 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
               className={cn(
                 "text-14 font-normal px-3 py-2",
                 duration === value &&
-                  "text-primary border border-primary bg-surface-primary hover:bg-surface-primary"
+                  "text-primary border border-primary bg-surface-primary hover:bg-surface-primary",
               )}
               key={value}
               value={value}
