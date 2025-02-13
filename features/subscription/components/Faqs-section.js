@@ -9,7 +9,7 @@ function FaqsSection() {
   if (faqList?.length === 0 || isLoading) return null;
   return (
     <div className="space-y-4">
-      <HeadingLg>Frequently Asked Questions</HeadingLg>
+      {faqList?.length > 0 && <HeadingLg>Frequently Asked Questions</HeadingLg>}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {faqList?.map(({ question, answer, idx }) => (
           <Card key={idx}>

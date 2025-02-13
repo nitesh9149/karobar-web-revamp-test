@@ -58,12 +58,12 @@ function Sidebar({
     useShallow((state) => ({
       business: state.business,
       settings: state.settings,
-    }))
+    })),
   );
 
   const settingHrefs = useMemo(
     () => collectAllHrefs(getSettingLinks(business)),
-    [business]
+    [business],
   );
 
   function updateActiveHref(href, expandable) {
@@ -97,16 +97,16 @@ function Sidebar({
   const isPermissionViewPurchase = useStaffPermissionCheck("view_purchase");
 
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
-    "view_income_expense"
+    "view_income_expense",
   );
 
   const isPermissionViewAccount = useStaffPermissionCheck("view_account");
 
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
-    "view_business_status_reports"
+    "view_business_status_reports",
   );
   const isPermissionViewIncomeExpenseReports = useStaffPermissionCheck(
-    "view_income_expense_reports"
+    "view_income_expense_reports",
   );
   const isPermissionViewItemReports =
     useStaffPermissionCheck("view_item_reports");
@@ -115,7 +115,7 @@ function Sidebar({
     useStaffPermissionCheck("view_party_reports");
 
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
-    "view_transaction_reports"
+    "view_transaction_reports",
   );
   const isPermissionViewPartyCustomer =
     useStaffPermissionCheck("view_customer");
@@ -163,7 +163,7 @@ function Sidebar({
         style={{ width: SIDEBAR_WIDTH }}
         className={cn(
           "text-white sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
-          className
+          className,
         )}
       >
         {text}
@@ -221,7 +221,7 @@ function Sidebar({
                               level={1}
                               {...option}
                             />
-                          ) : null
+                          ) : null,
                         )}
                       </ul>
                     </li>
@@ -286,7 +286,7 @@ function SideBarItem({
             ? level === 1
               ? "bg-sidebar-primary-9 font-medium text-white"
               : "text-sidebar-active-text font-medium hover:bg-sidebar-neutral-alpha-5"
-            : "hover:bg-sidebar-neutral-alpha-5"
+            : "hover:bg-sidebar-neutral-alpha-5",
         )}
       >
         {Icon && <Icon useFill={isActive} />}
@@ -295,7 +295,7 @@ function SideBarItem({
           <span
             className={cn(
               "ml-auto  transition-transform",
-              isActive && "rotate-90"
+              isActive && "rotate-90",
             )}
           >
             <svg
@@ -366,7 +366,7 @@ function SideBarItem({
                     updateActiveHref={updateActiveHref}
                     {...option}
                   />
-                ) : null
+                ) : null,
               )}
             </ul>
           </motion.div>
@@ -783,40 +783,40 @@ const getSidebarOptions = (business, settings, permissions) => {
         !isPersonalFinance && !enabledIncomeTransaction
           ? null
           : !permissions.isPermissionViewIncomeExpense
-          ? null
-          : {
-              title: isPersonalFinance ? "Income" : "Other Income",
-              Icon({ useFill }) {
-                return useFill ? (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    viewBox="0 0 18 18"
-                  >
-                    <path
-                      fill="#fff"
-                      d="M10.125 10.125a2.17 2.17 0 01-1.594-.656 2.17 2.17 0 01-.656-1.594c0-.625.219-1.156.656-1.594a2.17 2.17 0 011.594-.656 2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a2.17 2.17 0 01-.656 1.594 2.17 2.17 0 01-1.594.656zm-6 2.625c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795v-7.5c0-.31.11-.574.33-.795.22-.22.486-.33.795-.33h12c.31 0 .574.11.794.33.22.22.331.486.331.795v7.5c0 .31-.11.574-.33.794-.22.22-.486.331-.795.331h-12zM6 11.625h8.25c0-.525.181-.969.544-1.331a1.81 1.81 0 011.331-.544V6a1.81 1.81 0 01-1.331-.544 1.81 1.81 0 01-.544-1.331H6c0 .525-.181.969-.544 1.331A1.81 1.81 0 014.125 6v3.75c.525 0 .969.181 1.331.544.363.362.544.806.544 1.331zM15 15H1.875c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795V5.25h1.125v8.625H15V15z"
-                    ></path>
-                  </svg>
-                ) : (
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    viewBox="0 0 18 18"
-                  >
-                    <path
-                      fill="currentColor"
-                      d="M10.125 10.125a2.17 2.17 0 01-1.594-.656 2.17 2.17 0 01-.656-1.594c0-.625.219-1.156.656-1.594a2.17 2.17 0 011.594-.656 2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a2.17 2.17 0 01-.656 1.594 2.17 2.17 0 01-1.594.656zm-6 2.625c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795v-7.5c0-.31.11-.574.33-.795.22-.22.486-.33.795-.33h12c.31 0 .574.11.794.33.22.22.331.486.331.795v7.5c0 .31-.11.574-.33.794-.22.22-.486.331-.795.331h-12zM6 11.625h8.25c0-.525.181-.969.544-1.331a1.81 1.81 0 011.331-.544V6a1.81 1.81 0 01-1.331-.544 1.81 1.81 0 01-.544-1.331H6c0 .525-.181.969-.544 1.331A1.81 1.81 0 014.125 6v3.75c.525 0 .969.181 1.331.544.363.362.544.806.544 1.331zM15 15H1.875c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795V5.25h1.125v8.625H15V15z"
-                    ></path>
-                  </svg>
-                );
+            ? null
+            : {
+                title: isPersonalFinance ? "Income" : "Other Income",
+                Icon({ useFill }) {
+                  return useFill ? (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      viewBox="0 0 18 18"
+                    >
+                      <path
+                        fill="#fff"
+                        d="M10.125 10.125a2.17 2.17 0 01-1.594-.656 2.17 2.17 0 01-.656-1.594c0-.625.219-1.156.656-1.594a2.17 2.17 0 011.594-.656 2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a2.17 2.17 0 01-.656 1.594 2.17 2.17 0 01-1.594.656zm-6 2.625c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795v-7.5c0-.31.11-.574.33-.795.22-.22.486-.33.795-.33h12c.31 0 .574.11.794.33.22.22.331.486.331.795v7.5c0 .31-.11.574-.33.794-.22.22-.486.331-.795.331h-12zM6 11.625h8.25c0-.525.181-.969.544-1.331a1.81 1.81 0 011.331-.544V6a1.81 1.81 0 01-1.331-.544 1.81 1.81 0 01-.544-1.331H6c0 .525-.181.969-.544 1.331A1.81 1.81 0 014.125 6v3.75c.525 0 .969.181 1.331.544.363.362.544.806.544 1.331zM15 15H1.875c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795V5.25h1.125v8.625H15V15z"
+                      ></path>
+                    </svg>
+                  ) : (
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      fill="none"
+                      viewBox="0 0 18 18"
+                    >
+                      <path
+                        fill="currentColor"
+                        d="M10.125 10.125a2.17 2.17 0 01-1.594-.656 2.17 2.17 0 01-.656-1.594c0-.625.219-1.156.656-1.594a2.17 2.17 0 011.594-.656 2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a2.17 2.17 0 01-.656 1.594 2.17 2.17 0 01-1.594.656zm-6 2.625c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795v-7.5c0-.31.11-.574.33-.795.22-.22.486-.33.795-.33h12c.31 0 .574.11.794.33.22.22.331.486.331.795v7.5c0 .31-.11.574-.33.794-.22.22-.486.331-.795.331h-12zM6 11.625h8.25c0-.525.181-.969.544-1.331a1.81 1.81 0 011.331-.544V6a1.81 1.81 0 01-1.331-.544 1.81 1.81 0 01-.544-1.331H6c0 .525-.181.969-.544 1.331A1.81 1.81 0 014.125 6v3.75c.525 0 .969.181 1.331.544.363.362.544.806.544 1.331zM15 15H1.875c-.31 0-.574-.11-.795-.33-.22-.22-.33-.486-.33-.795V5.25h1.125v8.625H15V15z"
+                      ></path>
+                    </svg>
+                  );
+                },
+                href: "/income",
               },
-              href: "/income",
-            },
         !permissions.isPermissionViewAccount
           ? null
           : {
@@ -1205,15 +1205,15 @@ const getSidebarOptions = (business, settings, permissions) => {
                   href: "/business-tools/reminders",
                 },
 
-                {
-                  title: "Bill Gallery",
-                  href: "/business-tools/bill-gallery",
-                },
+                // {
+                //   title: "Bill Gallery",
+                //   href: "/business-tools/bill-gallery",
+                // },
 
-                {
-                  title: "Notebook",
-                  href: "/business-tools/notebook",
-                },
+                // {
+                //   title: "Notebook",
+                //   href: "/business-tools/notebook",
+                // },
               ],
             },
             // {

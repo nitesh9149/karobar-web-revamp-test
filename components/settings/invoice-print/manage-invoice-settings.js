@@ -45,7 +45,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
       updateInvoiceSettings: state.updateInvoiceSettings,
-    }))
+    })),
   );
 
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
@@ -114,7 +114,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Dialog>
         )}
 
-        <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
+        {/* <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
           <DialogTrigger asChild>
             <SettingsCardWrapper
               title="Upload Bank QR"
@@ -134,7 +134,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               }}
             />
           </DialogContentBordered>
-        </Dialog>
+        </Dialog> */}
 
         <Dialog>
           <DialogTrigger asChild>
@@ -268,7 +268,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                   ? !invoiceSettings?.showBankAccountOnInvoice
                     ? "hidden"
                     : "w-full px-4 py-5 flex justify-between items-center"
-                  : "w-full px-4 py-5 flex justify-between items-center"
+                  : "w-full px-4 py-5 flex justify-between items-center",
               )}
             >
               {value === "defaultAccount" ? (
@@ -278,7 +278,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                     defaultValue={
                       invoiceSettings.defaultAccount ||
                       paymentMethods?.find(
-                        (method) => method?.account_type === "cash"
+                        (method) => method?.account_type === "cash",
                       )?.idx ||
                       ""
                     }
@@ -326,7 +326,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                 </>
               )}
             </div>
-          )
+          ),
         )}
       </InvoiceSettingsSectionWrapper>
     </div>
@@ -358,7 +358,7 @@ const SettingsCardWrapper = ({
       {...props}
       className={cn(
         "p-4 bg-background flex justify-between items-center",
-        className
+        className,
       )}
     >
       <div className="space-y-1">
@@ -651,7 +651,7 @@ function SwitchAsync({ checked, debouncedFn, onCheckedChange }) {
     debounce((fn) => {
       fn?.();
     }, 500),
-    []
+    [],
   );
 
   return (
