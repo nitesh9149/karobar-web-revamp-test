@@ -124,7 +124,6 @@ function DialogContentBordered({
   title,
   ...props
 }) {
-  console.log({ title });
   return (
     <DialogContentBase className={cn("px-6 pt-0 pb-4", className)} {...props}>
       {title && (

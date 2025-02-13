@@ -18,8 +18,8 @@ const ImagePreview = ({ src = [], children }) => {
       </div>
       {!!src[0] &&
         createPortal(
-          <FsLightbox toggler={toggler} sources={src} />,
-          document.body
+          <FsLightbox types={["image"]} toggler={toggler} sources={src} />,
+          document.body,
         )}
     </>
   );
@@ -63,7 +63,7 @@ function ImageGridWithPreviews({
             onClick={() => openLightboxOnSlide(idx + 1)}
             className={cn(
               "cursor-pointer relative w-6 h-6 rounded-1 overflow-hidden",
-              imageClassName
+              imageClassName,
             )}
           >
             <Image
@@ -95,7 +95,7 @@ function ImageGridWithPreviews({
             key={validFilteredImages}
             slide={lightboxController.slide}
           />,
-          document.body
+          document.body,
         )}
     </div>
   );
