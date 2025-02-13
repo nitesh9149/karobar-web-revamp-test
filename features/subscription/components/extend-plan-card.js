@@ -248,15 +248,15 @@ function SubscriptionDialogContent({
         const origin = window.location.origin;
         const totalAmount = price;
         const transactionUUID = generateTransactionUUID();
-        const productCode = "EPAYTEST";
-        const path = "https://rc-epay.esewa.com.np/api/epay/main/v2/form";
+        const productCode = process.env.NEXT_PUBLIC_ESEWA_PRODUCT_CODE;
+        const path = process.env.NEXT_PUBLIC_ESEWA_PAYMENT_PATH;
 
         const params = {
           amount: totalAmount,
           failure_url: `${origin}/payment-process/esewa?pidx=${data.idx}`,
           product_delivery_charge: "0",
           product_service_charge: "0",
-          product_code: "EPAYTEST",
+          product_code: productCode,
           signature: generateSignature(
             totalAmount,
             transactionUUID,

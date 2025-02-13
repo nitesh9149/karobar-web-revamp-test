@@ -643,7 +643,7 @@ function generateTransactionUUID() {
 }
 
 function generateSignature(totalAmount, transactionUUID, productCode) {
-  const secretKey = "8gBm/:&EnhH.1/q";
+  const secretKey = process.env.NEXT_PUBLIC_ESEWA_SECRET_KEY;
   const hash = CryptoJS.HmacSHA256(
     `total_amount=${totalAmount},transaction_uuid=${transactionUUID},product_code=${productCode}`,
     secretKey,
