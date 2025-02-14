@@ -1,5 +1,5 @@
 import { MyAccountForm } from "@/features/user/components/my-account";
-import { SocialAccounts } from "@/features/user/components/social-accounts";
+// import { SocialAccounts } from "@/features/user/components/social-accounts";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { NextSeo } from "next-seo";
@@ -13,7 +13,7 @@ const MyAccountPage = () => {
         <PageHeader title="My Account" />
         <div className="space-y-6 max-w-[620px]">
           <MyAccountForm />
-          <SocialAccounts />
+          {/* <SocialAccounts /> */}
         </div>
       </Page>
     </Fragment>
