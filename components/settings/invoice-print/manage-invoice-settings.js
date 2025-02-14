@@ -215,7 +215,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
       {/* customization section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
-        <div className="w-full px-4 py-5 flex justify-between items-center">
+        {/* <div className="w-full px-4 py-5 flex justify-between items-center">
           <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
           <SwitchAsync
             checked={invoiceSettings.showBankQrOnInvoice}
@@ -226,7 +226,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               updateInvoiceSettings({ showBankQrOnInvoice: checked });
             }}
           />
-        </div>
+        </div> */}
 
         <div className="w-full px-4 py-5 flex justify-between items-center">
           <BodyMd className="font-normal">Show Signature on Invoice</BodyMd>
