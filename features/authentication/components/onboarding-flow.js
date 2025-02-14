@@ -22,7 +22,7 @@ function OnboardingFlow() {
     <div className="w-full max-w-7xl mx-auto">
       <section
         className={cn(
-          "bg-background md:shadow-3 md:p-3 md:rounded-5 grid md:grid-cols-[0.8fr_1fr] gap-3"
+          "bg-background md:shadow-3 md:p-3 md:rounded-5 grid md:grid-cols-[0.8fr_1fr] gap-3",
         )}
       >
         <div className="md:px-[44px] md:py-[38px] flex justify-center">
@@ -74,9 +74,9 @@ function OnboardingFlow() {
                   </div>
                 </Fragment>
                 <ul className="[&>li>button]:w-full space-y-4">
-                  <li>
+                  {/* <li>
                     <LoginViaGoogle />
-                  </li>
+                  </li> */}
                   <li>
                     <LoginViaQrCode />
                   </li>
