@@ -9,7 +9,7 @@ export default function Document() {
       <Head>
         <link rel="icon" type="image/png" href="/favicon.png" />
       </Head>
-      <body className="overflow-hidden font-normal h-full bg-background">
+      <body className="overflow-hidden font-normal h-full bg-background !pointer-events-auto">
         <Main />
         <NextScript />
       </body>

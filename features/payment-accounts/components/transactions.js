@@ -380,7 +380,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
-
+  const [hideSalesModal, setHideSalesModal] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const transactionTypes = [
@@ -605,7 +605,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         isPermissionViewSaleOrPurchase && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContentBordered
-              hidden={deleteConfirmationDialogOpen}
+              hidden={deleteConfirmationDialogOpen || hideSalesModal}
               className="max-w-[1100px] bg-background"
               title={
                 INVOICE_TYPE_TITLE[transaction.type] +
@@ -621,6 +621,9 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
                 setOpenDeleteModal={setDeleteConfirmationDialogOpen}
                 afterSuccess={() => {
                   setOpen(false);
+                }}
+                onImagePreview={(value) => {
+                  setHideSalesModal(value);
                 }}
               />
             </DialogContentBordered>

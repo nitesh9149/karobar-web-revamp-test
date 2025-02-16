@@ -10,9 +10,13 @@ import { useState } from "react";
 
 function SendFeedbackDialog({ children }) {
   const [openDialog, setOpenDialog] = useState(false);
+  const [hide, setHide] = useState(false);
 
   function submitSuccess() {
     setOpenDialog(false);
+  }
+  function onImagePreview(value) {
+    setHide(value);
   }
 
   return (
@@ -20,6 +24,7 @@ function SendFeedbackDialog({ children }) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBasic
         title={" "}
+        hidden={hide}
         className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
       >
         <div className="flex flex-col justify-center items-center text-center pb-4">
@@ -34,7 +39,10 @@ function SendFeedbackDialog({ children }) {
             Your suggestions will help us improve our app even more.
           </BodyMd>
         </div>
-        <FeedbackForm submitSuccess={submitSuccess} />
+        <FeedbackForm
+          submitSuccess={submitSuccess}
+          onImagePreview={onImagePreview}
+        />
       </DialogContentBasic>
     </Dialog>
   );
