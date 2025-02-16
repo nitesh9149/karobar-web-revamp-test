@@ -1768,10 +1768,10 @@ function CreateEditInvoiceForm({
         <div
           className={cn(
             "flex justify-end gap-3 mt-8",
-            editMode && "justify-between",
+            editMode && !isConvertToSale && "justify-between",
           )}
         >
-          {editMode && (
+          {editMode && !isConvertToSale && (
             <AlertDialogDeleteInvoice
               type={type}
               idx={transactionDetail?.idx}
