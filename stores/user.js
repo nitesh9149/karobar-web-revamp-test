@@ -39,19 +39,22 @@ const useUserStore = create(
 
         if (token) {
           const user = await getUser();
+          console.log({ user });
 
           const isUserCountryNepal =
             user?.country?.name === countries.nepal.name;
 
           set((state) => {
             const hasPreferredCalendarType = Boolean(
-              state.preferences.calendarType
+              state.preferences.calendarType,
             );
 
             return {
               user: {
                 ...state.user,
                 ...snakeToCamelCase(user),
+                // use empty string as a fallback for migrated user
+                fullName: user.full_name ?? "",
               },
 
               ...(hasPreferredCalendarType
@@ -84,7 +87,7 @@ const useUserStore = create(
 
         set((state) => {
           const hasPreferredCalendarType = Boolean(
-            state?.preferences?.calendarType
+            state?.preferences?.calendarType,
           );
 
           return {
@@ -120,8 +123,8 @@ const useUserStore = create(
           },
         };
       },
-    }
-  )
+    },
+  ),
 );
 
 export { useUserStore };

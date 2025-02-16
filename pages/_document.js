@@ -7,6 +7,10 @@ export default function Document() {
       className="h-full scrollbar-track-track scrollbar-thumb-thumb"
     >
       <Head>
+        <link
+          rel="manifest"
+          href={`/region/${process.env.NEXT_PUBLIC_REGION}/manifest.json`}
+        />
         <link rel="icon" type="image/png" href="/favicon.png" />
       </Head>
       <body className="overflow-hidden font-normal h-full bg-background !pointer-events-auto">
