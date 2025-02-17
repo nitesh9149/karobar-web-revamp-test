@@ -392,6 +392,7 @@ const PDFBodyMd = ({ children }) => {
   const fontFamily = getFontFamily(children);
   return <Text style={{ ...pdfStyle.bodyMd, fontFamily }}>{children}</Text>;
 };
+
 const PDFBodyNormal = ({ children }) => {
   const { pdfStyle } = usePDFStyle();
   const fontFamily = getFontFamily(children);
