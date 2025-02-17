@@ -31,7 +31,8 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`Item Detail Report of ${pdfProps?.itemName}`}
+            leadingTitleText="Item Detail Report of"
+            title={pdfProps?.itemName}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           ></ReportPDFInfoSection>
@@ -61,8 +62,8 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                         report?.manual_number
                           ? `#${report.manual_number}`
                           : report?.number
-                          ? `#${report.number}`
-                          : ""
+                            ? `#${report.number}`
+                            : ""
                       }`
                     : TABLE_FALLBACK_TEXT}
                 </PDFTableCell>

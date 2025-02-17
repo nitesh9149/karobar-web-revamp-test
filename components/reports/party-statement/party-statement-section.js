@@ -1,4 +1,3 @@
-"use client";
 import {
   Select,
   SelectContent,
@@ -53,8 +52,8 @@ const PARTY_STATEMENT_COLUMN_MAP = [
         value?.manual_number
           ? `#${value.manual_number}`
           : value?.number
-          ? `#${value.number}`
-          : ""
+            ? `#${value.number}`
+            : ""
       }`,
   },
   {
@@ -68,8 +67,8 @@ const PARTY_STATEMENT_COLUMN_MAP = [
       value?.type === "party-opening-balance"
         ? 0
         : value?.debit > 0
-        ? value.debit
-        : value?.credit ?? 0,
+          ? value.debit
+          : (value?.credit ?? 0),
     type: "amount",
   },
   {
@@ -92,7 +91,7 @@ const PartyStatementReportSection = () => {
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
@@ -100,7 +99,7 @@ const PartyStatementReportSection = () => {
   });
 
   const [party, setParty] = useState(
-    initialId && initialName ? { idx: initialId, name: initialName } : ""
+    initialId && initialName ? { idx: initialId, name: initialName } : "",
   );
 
   const filterObj = {
@@ -117,7 +116,7 @@ const PartyStatementReportSection = () => {
       {
         ...filterObj,
       },
-      { enabled: !!party?.idx, placeholderData: keepPreviousData }
+      { enabled: !!party?.idx, placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsPartyStatementOverview(
@@ -126,7 +125,7 @@ const PartyStatementReportSection = () => {
     },
     {
       enabled: !!party?.idx,
-    }
+    },
   );
 
   const { data: paymentMethods } = usePaymentAccounts();
@@ -141,6 +140,18 @@ const PartyStatementReportSection = () => {
       totalFetchedCount: partiesData?.length,
       totalDbRowCount: partiesCount,
     });
+
+  console.log({
+    partyName: party?.name,
+    totalEntries: partiesCount,
+    fromDate: selectedDate?.from,
+    toDate: selectedDate?.to,
+    totalSales: overview?.total_sales,
+    totalPurchases: overview?.total_purchases,
+    moneyIn: overview?.total_money_in,
+    moneyOut: overview?.total_money_out,
+    balance: overview?.balance,
+  });
 
   return (
     <>
@@ -172,9 +183,9 @@ const PartyStatementReportSection = () => {
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
             <ReportsPartyCombobox
-              autoFocus={!party?.idx}
               value={party}
               onChange={setParty}
+              autoFocus={!party?.idx}
             />
             <DateRangeFilter
               selected={selectedDate}
@@ -301,26 +312,28 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         transaction?.type === "party-opening-balance"
           ? TABLE_FALLBACK_TEXT
           : transaction?.debit > 0
-          ? currencyPositionFormatter(transaction.debit ?? 0)
-          : transaction?.credit > 0
-          ? currencyPositionFormatter(transaction.credit ?? 0)
-          : TABLE_FALLBACK_TEXT}
+            ? currencyPositionFormatter(transaction.debit ?? 0)
+            : transaction?.credit > 0
+              ? currencyPositionFormatter(transaction.credit ?? 0)
+              : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.type === "payment-in" ||
         transaction?.type === "payment-out"
           ? TABLE_FALLBACK_TEXT
           : transaction?.balance_amount
-          ? currencyPositionFormatter(Math.abs(transaction.balance_amount ?? 0))
-          : TABLE_FALLBACK_TEXT}
+            ? currencyPositionFormatter(
+                Math.abs(transaction.balance_amount ?? 0),
+              )
+            : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell
         className={
           transaction?.running_total > 0
             ? "text-primary"
             : transaction?.running_total < 0
-            ? "text-error"
-            : ""
+              ? "text-error"
+              : ""
         }
       >
         {currencyPositionFormatter(Math.abs(transaction?.running_total ?? 0))}

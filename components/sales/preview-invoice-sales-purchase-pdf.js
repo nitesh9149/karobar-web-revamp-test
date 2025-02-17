@@ -85,7 +85,7 @@ const InvoiceDetailsection = ({
   const isQuotation = invoiceDetails?.type === "estimate";
 
   const isPermissionViewParty = useStaffPermissionCheckInPdf(
-    `view_${invoiceDetails?.party_details?.party_type}`
+    `view_${invoiceDetails?.party_details?.party_type}`,
   );
 
   const showPartyBalanceOnInvoice =
@@ -122,7 +122,7 @@ const InvoiceDetailsection = ({
                 label="Balance:"
                 value={
                   currencyPositionFormatter(
-                    Math.abs(invoiceDetails?.party_details?.balance)
+                    Math.abs(invoiceDetails?.party_details?.balance),
                   ) +
                   " " +
                   `(${balanceLabel})`
@@ -133,9 +133,11 @@ const InvoiceDetailsection = ({
           <View style={pdfStyle.paymentDetailCol}>
             <InfoText
               label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
-              value={invoiceDetails?.manual_number
-                ? invoiceDetails?.manual_number
-                : invoiceDetails?.number}
+              value={
+                invoiceDetails?.manual_number
+                  ? invoiceDetails?.manual_number
+                  : invoiceDetails?.number
+              }
             />
             <InfoText
               label="Invoice Date:"
@@ -221,7 +223,7 @@ const InvoiceDetailsection = ({
               label="Balance"
               value={
                 currencyPositionFormatter(
-                  Math.abs(invoiceDetails?.party_details?.balance)
+                  Math.abs(invoiceDetails?.party_details?.balance),
                 ) +
                 " " +
                 `(${balanceLabel})`
@@ -238,7 +240,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
   const { currencyPositionFormatter } = useBridgeContext();
   const backgroundColor = styleColor;
   const showDiscountColumn = billingItems?.some(
-    (item) => Number(item.discount_amount) > 0
+    (item) => Number(item.discount_amount) > 0,
   );
   return (
     <PDFInvoiceTable>
@@ -348,7 +350,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
 const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
   const { currencyPositionFormatter } = useBridgeContext();
   const showDiscountColumn = billingItems?.some(
-    (item) => Number(item.discount_amount) > 0
+    (item) => Number(item.discount_amount) > 0,
   );
   return (
     <PDFInvoiceTable>
@@ -624,7 +626,7 @@ const BillingDetailSection = ({ invoiceDetails }) => {
 
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
-    0
+    0,
   );
 
   const roundOff = Number(invoiceDetails?.details.round_off);
@@ -701,7 +703,9 @@ const BillingDetailSection = ({ invoiceDetails }) => {
         <PDFBodySm>Total Amount:</PDFBodySm>
         <PDFBodyNormal>
           {currencyPositionFormatter(
-            totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount)
+            totalAmount > 0
+              ? totalAmount
+              : Number(invoiceDetails?.total_amount),
           )}
         </PDFBodyNormal>
       </View>
@@ -738,7 +742,7 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
 
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
-    0
+    0,
   );
 
   const roundOff = Number(invoiceDetails?.details.round_off);
@@ -815,7 +819,9 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
         <PDFBodySmCompact>Total Amount:</PDFBodySmCompact>
         <PDFBodyNormalCompact>
           {currencyPositionFormatter(
-            totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount)
+            totalAmount > 0
+              ? totalAmount
+              : Number(invoiceDetails?.total_amount),
           )}
         </PDFBodyNormalCompact>
       </View>

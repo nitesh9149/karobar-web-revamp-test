@@ -3,6 +3,7 @@ import { Text, View } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
   getFontFamily,
+  PDFBodyMd,
   PDFBodySm,
   PDFEllipsis,
   usePDFStyle,
@@ -10,14 +11,32 @@ import {
 import { areDatesEqual } from "@/utils";
 import { format } from "date-fns";
 
-export const ReportPDFInfoSection = ({ title, fromDate, toDate, children }) => {
+export const ReportPDFInfoSection = ({
+  title,
+  leadingTitleText,
+  trailingTitleText,
+  fromDate,
+  toDate,
+  children,
+}) => {
   const { pdfStyle } = usePDFStyle();
   const { dateFormatter } = useBridgeContext();
   const showSingleDate = areDatesEqual(fromDate, toDate);
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={pdfStyle.reportsLabelValueWrapper}>
-        <Text style={pdfStyle.reportTitle}>{title}</Text>
+        <View
+          style={{
+            display: "flex",
+            gap: 2,
+            flexDirection: "row",
+            flexWrap: "wrap",
+          }}
+        >
+          {leadingTitleText && <PDFBodyMd>{leadingTitleText}</PDFBodyMd>}
+          <PDFBodyMd>{title}</PDFBodyMd>
+          {trailingTitleText && <PDFBodyMd>{trailingTitleText}</PDFBodyMd>}
+        </View>
         <ReportPDFLabelValueDisplay
           label={showSingleDate || !toDate ? "Date" : "From"}
           type="date"
