@@ -248,14 +248,15 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="6%">
           S.N
         </PDFInvoiceTableHead>
-        {user?.country?.code === "np" && (
-          <PDFInvoiceTableHead
-            backgroundColor={backgroundColor}
-            flexBasis="13%"
-          >
-            HS Code
-          </PDFInvoiceTableHead>
-        )}
+        {user?.country?.code === "np" &&
+          !invoiceSettings?.hideHsCodeOnInvoice && (
+            <PDFInvoiceTableHead
+              backgroundColor={backgroundColor}
+              flexBasis="13%"
+            >
+              HS Code
+            </PDFInvoiceTableHead>
+          )}
         <PDFInvoiceTableHead
           backgroundColor={backgroundColor}
           textAlign="left"
@@ -303,11 +304,12 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
-            {user?.country?.code === "np" && (
-              <PDFInvoiceTableCell flexBasis="13%">
-                {item.hs_code}
-              </PDFInvoiceTableCell>
-            )}
+            {user?.country?.code === "np" &&
+              !invoiceSettings?.hideHsCodeOnInvoice && (
+                <PDFInvoiceTableCell flexBasis="13%">
+                  {item.hs_code}
+                </PDFInvoiceTableCell>
+              )}
             <PDFInvoiceTableCell textAlign="left" flexBasis="22%">
               {item.item_name}
             </PDFInvoiceTableCell>
@@ -358,11 +360,12 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
         <PDFInvoiceTableHeadCompact flexBasis="6%">
           S.N
         </PDFInvoiceTableHeadCompact>
-        {user?.country?.code === "np" && (
-          <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="12%">
-            HS Code
-          </PDFInvoiceTableHeadCompact>
-        )}
+        {user?.country?.code === "np" &&
+          !invoiceSettings?.hideHsCodeOnInvoice && (
+            <PDFInvoiceTableHeadCompact flexBasis="12%">
+              HS Code
+            </PDFInvoiceTableHeadCompact>
+          )}
         <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="22%">
           Name
         </PDFInvoiceTableHeadCompact>
@@ -398,11 +401,12 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
             <PDFInvoiceTableCellCompact flexBasis="6%">
               {i + 1}
             </PDFInvoiceTableCellCompact>
-            {user?.country?.code === "np" && (
-              <PDFInvoiceTableCellCompact flexBasis="12%">
-                {item.hs_code}
-              </PDFInvoiceTableCellCompact>
-            )}
+            {user?.country?.code === "np" &&
+              !invoiceSettings?.hideHsCodeOnInvoice && (
+                <PDFInvoiceTableCellCompact flexBasis="12%">
+                  {item.hs_code}
+                </PDFInvoiceTableCellCompact>
+              )}
             <PDFInvoiceTableCellCompact textAlign="left" flexBasis="22%">
               {item.item_name}
             </PDFInvoiceTableCellCompact>

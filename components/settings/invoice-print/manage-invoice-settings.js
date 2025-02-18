@@ -621,6 +621,12 @@ const customizationOptions = [
     trackingName: "showItemUnit",
   },
   {
+    title: "Hide HS Code on Invoice",
+    value: "hideHsCodeOnInvoice",
+    mutateValue: "hide_hs_code_on_invoice",
+    trackingName: "hideHsCodeOnInvoice",
+  },
+  {
     title: "Hide Karobar Branding",
     value: "hideKarobarBranding",
     mutateValue: "hide_karobar_branding",
