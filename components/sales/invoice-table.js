@@ -52,7 +52,7 @@ function InvoiceTable({
         subtotal: 0,
         totalTaxAmount: 0,
         totalDiscountAmount: 0,
-      }
+      },
     );
 
   useEffect(() => {
@@ -86,6 +86,9 @@ function InvoiceTable({
         <Table containerClassName="border-none rounded-b-none max-h-none">
           <TableHeader>
             <TableRow>
+              <TableHead className="border-r border-border text-center w-4">
+                S.N
+              </TableHead>
               <TableHead className="border-r border-border">Name</TableHead>
               <TableHead className="border-r border-border">Quantity</TableHead>
               <TableHead className="border-r border-border">Rate</TableHead>
@@ -121,7 +124,7 @@ function InvoiceTable({
               />
             ))}
             <TableRow className="border-none">
-              <TableCell className="py-0">
+              <TableCell className="py-0 relative h-12">
                 <Button
                   intent="plain"
                   iconStart={PlusIcon}
@@ -138,12 +141,13 @@ function InvoiceTable({
                       amount: "",
                     })
                   }
-                  className="px-0 py-1 my-2"
+                  className="px-0 py-1 my-2 absolute w-36 top-0"
                 >
                   Add Billing Item
                 </Button>
               </TableCell>
               <Fragment>
+                <TableCell></TableCell>
                 <TableCell></TableCell>
                 <TableCell className="py-0 bg-secondary border-l border-border">
                   <BodySm className="font-medium text-default">

@@ -46,14 +46,14 @@ const InvoiceTableRow = ({
   const [currentUnitValue, onUnitChange] = useState(0);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
-    editMode ? true : false
+    editMode ? true : false,
   );
   const [wholeSale, setWholeSale] = useState({
     wholesalePrice: 0,
     wholesaleQuantity: 0,
   });
   const [secondaryUnitSalesPrice, setSecondaryUnitSalesPrice] = useState(
-    transactionItem?.secondary_unit_sales_price || 0
+    transactionItem?.secondary_unit_sales_price || 0,
   );
   const [isInitialMount, setIsInitialMount] = useState(true);
 
@@ -103,7 +103,7 @@ const InvoiceTableRow = ({
             : (Number(discountPercent) / 100) * normalAmount;
         setValue(
           `invoiceItems.${index}.discountAmount`,
-          Number(calculatedDiscountAmount.toFixed(2)) || ""
+          Number(calculatedDiscountAmount.toFixed(2)) || "",
         );
       }
 
@@ -159,6 +159,9 @@ const InvoiceTableRow = ({
   return (
     <>
       <TableRow className="border-none">
+        <td className="relative p-0 h-12 border-border border border-l-0 w-4">
+          <div className="flex items-center justify-center">{index + 1}</div>
+        </td>
         <FormField
           control={form.control}
           name={`invoiceItems.${index}.name`}
@@ -186,16 +189,16 @@ const InvoiceTableRow = ({
                         `invoiceItems.${index}.rate`,
                         isPurchase
                           ? Number(data?.purchase_price)
-                          : Number(data?.sales_price)
+                          : Number(data?.sales_price),
                       );
                       form.setValue(
                         `invoiceItems.${index}.secondaryUnit`,
-                        false
+                        false,
                       );
 
                       form.setValue(
                         `invoiceItems.${index}.taxPercent`,
-                        data?.tax_rate
+                        data?.tax_rate,
                       );
 
                       if (
@@ -210,7 +213,7 @@ const InvoiceTableRow = ({
                       }
                       if (Number(data.secondary_unit_sales_price)) {
                         setSecondaryUnitSalesPrice(
-                          Number(data.secondary_unit_sales_price)
+                          Number(data.secondary_unit_sales_price),
                         );
                       }
                       const units = [];
@@ -241,14 +244,14 @@ const InvoiceTableRow = ({
                             taxAmount: "",
                             amount: "",
                           },
-                          { shouldFocus: false }
+                          { shouldFocus: false },
                         );
                       }
                       const invoiceItemsIdxSet = new Set(
-                        invoiceItems?.map((obj) => obj.idx)
+                        invoiceItems?.map((obj) => obj.idx),
                       );
                       const missingObjects = transactionItems?.filter(
-                        (obj) => !invoiceItemsIdxSet?.has(obj?.idx)
+                        (obj) => !invoiceItemsIdxSet?.has(obj?.idx),
                       );
                       if (missingObjects?.length) {
                         setDeletedItems([
@@ -276,7 +279,7 @@ const InvoiceTableRow = ({
                           taxAmount: "",
                           amount: "",
                         },
-                        { shouldFocus: false }
+                        { shouldFocus: false },
                       );
                     }
                   }}
@@ -313,21 +316,22 @@ const InvoiceTableRow = ({
                     secondaryUnitSalesPrice && conversionRate && !isPurchase
                       ? secondaryUnitSalesPrice
                       : conversionRate
-                      ? Number(
-                          (
-                            Number(SaleOrPurchasePriceForUnit) / conversionRate
-                          ).toFixed(2)
-                        )
-                      : Number(
-                          editMode && transactionItem
-                            ? transactionSaleOrPurchasePrice
-                            : wholesalePriceOrSalePrice
-                        );
+                        ? Number(
+                            (
+                              Number(SaleOrPurchasePriceForUnit) /
+                              conversionRate
+                            ).toFixed(2),
+                          )
+                        : Number(
+                            editMode && transactionItem
+                              ? transactionSaleOrPurchasePrice
+                              : wholesalePriceOrSalePrice,
+                          );
 
                   form.setValue(`invoiceItems.${index}.rate`, salesPrice);
                   form.setValue(
                     `invoiceItems.${index}.secondaryUnit`,
-                    conversionRate ? true : false
+                    conversionRate ? true : false,
                   );
                   onUnitChange(conversionRate);
                 }}
@@ -343,7 +347,7 @@ const InvoiceTableRow = ({
                   ) {
                     form.setValue(
                       `invoiceItems.${index}.rate`,
-                      wholeSale.wholesalePrice
+                      wholeSale.wholesalePrice,
                     );
                   } else if (
                     wholeSale.wholesaleQuantity &&
@@ -351,7 +355,7 @@ const InvoiceTableRow = ({
                   ) {
                     form.setValue(
                       `invoiceItems.${index}.rate`,
-                      Number(SaleOrPurchasePrice)
+                      Number(SaleOrPurchasePrice),
                     );
                   }
                   if (!value) {
@@ -404,7 +408,7 @@ const InvoiceTableRow = ({
                       (Number(discountValue) / 100) * totalAmount;
                     setValue(
                       `invoiceItems.${index}.discountAmount`,
-                      Number(calculatedDiscountAmount.toFixed(2)) || ""
+                      Number(calculatedDiscountAmount.toFixed(2)) || "",
                     );
                     if (discountValue === 100) {
                       form.setValue("totalAmount", "");
@@ -428,19 +432,19 @@ const InvoiceTableRow = ({
                       Number(invoiceItems[index]?.rate);
                     if (totalAmount) {
                       const discountPercent = Number(
-                        ((Number(value) * 100) / totalAmount).toFixed(2)
+                        ((Number(value) * 100) / totalAmount).toFixed(2),
                       );
                       if (discountPercent >= 100) {
                         form.setValue(
                           `invoiceItems.${index}.discountPercent`,
-                          100
+                          100,
                         );
                         field.onChange(Number(totalAmount.toFixed(2)));
                         form.setValue("totalAmount", "");
                       } else {
                         form.setValue(
                           `invoiceItems.${index}.discountPercent`,
-                          discountPercent
+                          discountPercent,
                         );
                         field.onChange(value);
                       }
@@ -501,18 +505,18 @@ const InvoiceTableRow = ({
                   (Number(invoiceItems[index]?.discountPercent) / 100);
                 form.setValue(
                   `invoiceItems.${index}.rate`,
-                  Number(rate.toFixed(2))
+                  Number(rate.toFixed(2)),
                 );
                 form.setValue(
                   `invoiceItems.${index}.discountAmount`,
-                  Number(discAmount.toFixed(2))
+                  Number(discAmount.toFixed(2)),
                 );
               } else if (Number(invoiceItems[index]?.quantity)) {
                 const rate =
                   Number(value) / Number(invoiceItems[index]?.quantity);
                 form.setValue(
                   `invoiceItems.${index}.rate`,
-                  Number(rate.toFixed(2))
+                  Number(rate.toFixed(2)),
                 );
               }
               if (!value) {
@@ -576,7 +580,7 @@ const InvoiceTableRow = ({
             `invoiceItems.${index}.rate`,
             isPurchase
               ? Number(data?.purchase_price)
-              : Number(data?.sales_price)
+              : Number(data?.sales_price),
           );
           form.setValue(`invoiceItems.${index}.secondaryUnit`, false);
           setTimeout(() => {
@@ -596,12 +600,12 @@ const InvoiceTableRow = ({
           setUnits(units);
           onUnitChange(0);
           const invoiceItemsIdxSet = new Set(
-            invoiceItems?.map((obj) => obj.idx)
+            invoiceItems?.map((obj) => obj.idx),
           );
           const missingObjects = transactionItems?.filter(
-            (obj) => !invoiceItemsIdxSet?.has(obj?.idx)
+            (obj) => !invoiceItemsIdxSet?.has(obj?.idx),
           );
-          
+
           if (missingObjects?.length) {
             setDeletedItems([
               ...missingObjects?.map((item) => {
@@ -634,7 +638,7 @@ const InvoiceInputCell = React.forwardRef(
       onChange,
       ...props
     },
-    ref
+    ref,
   ) => {
     const handleChange = (e) => {
       let text = e.target.value;
@@ -705,7 +709,7 @@ const InvoiceInputCell = React.forwardRef(
               <input
                 value={taxAmount}
                 className={cn(
-                  "p-3 pl-[92px] w-full h-full ml-[1px] rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  "p-3 pl-[92px] w-full h-full ml-[1px] rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
                 )}
                 readOnly
               />
@@ -718,7 +722,7 @@ const InvoiceInputCell = React.forwardRef(
               ref={ref}
               className={cn(
                 "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-                units.length > 0 && "pr-[65px]"
+                units.length > 0 && "pr-[65px]",
               )}
               {...props}
             />
@@ -749,7 +753,7 @@ const InvoiceInputCell = React.forwardRef(
           <div className="relative w-[8rem] mr-[1px] border-r border-border">
             <input
               className={cn(
-                "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
               )}
               onChange={handleChange}
             />
@@ -764,7 +768,7 @@ const InvoiceInputCell = React.forwardRef(
             </span>
             <input
               className={cn(
-                "p-3 pl-10 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                "p-3 pl-10 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
               )}
               {...props}
               onChange={handleChange}
@@ -774,7 +778,7 @@ const InvoiceInputCell = React.forwardRef(
           <input
             className={cn(
               "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-              name === "amount" ? "px-10" : "pl-10"
+              name === "amount" ? "px-10" : "pl-10",
             )}
             onChange={handleChange}
             {...props}
@@ -797,7 +801,7 @@ const InvoiceInputCell = React.forwardRef(
         )}
       </td>
     );
-  }
+  },
 );
 InvoiceInputCell.displayName = "InvoiceInputCell";
 const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
@@ -862,7 +866,7 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
         <div className="relative w-[5rem] mr-[1px] border-r border-border">
           <input
             className={cn(
-              "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
             )}
             onChange={handleChangeDiscountPercent}
             {...props}
@@ -878,7 +882,7 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
           </span>
           <input
             className={cn(
-              "p-3 pl-10 w-[9rem] h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+              "p-3 pl-10 w-[9rem] h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
             )}
             {...props}
             onChange={handleChange}
