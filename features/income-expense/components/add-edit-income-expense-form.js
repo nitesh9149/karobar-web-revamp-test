@@ -59,11 +59,14 @@ const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
 const IncomeExpenseDialogContent = ({
   title,
   type,
+  hidden,
   editMode = false,
   isSerialLoading,
   children,
   ...props
 }) => {
+  const [hide, setHide] = useState(false);
+
   const { data: serialNumbers, isLoading } = useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
@@ -71,9 +74,14 @@ const IncomeExpenseDialogContent = ({
     data: serialNumbers,
   });
 
+  function onImagePreview(value) {
+    setHide(value);
+  }
+
   return (
     <DialogContentBordered
       className="max-w-[550px]"
+      hidden={hide}
       title={
         title ||
         `${editMode ? "Edit" : "Add"} ${
@@ -89,6 +97,7 @@ const IncomeExpenseDialogContent = ({
           type={type}
           editMode={editMode}
           prevSerialNumber={prevSerialNumber}
+          onImagePreview={onImagePreview}
         >
           {children}
         </Slot>
@@ -114,6 +123,7 @@ const IncomeExpenseForm = ({
   setDeleteConfirmationDialogOpen,
   onSaveExpense,
   initialDisableField,
+  onImagePreview,
   ...props
 }) => {
   const { toast } = useToast();
@@ -535,6 +545,12 @@ const IncomeExpenseForm = ({
                         imageCount={3}
                         value={value}
                         onChange={onChange}
+                        onOpen={() => {
+                          onImagePreview(true);
+                        }}
+                        onClose={() => {
+                          onImagePreview(false);
+                        }}
                       />
                     </FormItem>
                   )}

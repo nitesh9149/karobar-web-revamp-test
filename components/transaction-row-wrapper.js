@@ -157,6 +157,9 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
               afterSuccess={() => {
                 setHideSalesModal(true);
               }}
+              onImagePreview={(value) => {
+                setHideSalesModal(value);
+              }}
             />
           </DialogContentBordered>
         </Dialog>
