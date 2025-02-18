@@ -88,6 +88,8 @@ const InvoiceDetailsection = ({
     `view_${invoiceDetails?.party_details?.party_type}`,
   );
 
+  const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
+
   const showPartyBalanceOnInvoice =
     invoiceSettings?.showPartyBalanceOnInvoice &&
     invoiceDetails?.party_details?.balance &&
@@ -149,7 +151,9 @@ const InvoiceDetailsection = ({
             />
             <InfoText
               label="Payment Mode:"
-              value={invoiceDetails?.from_account_name}
+              value={
+                isPaymentCredit ? "Credit" : invoiceDetails?.from_account_name
+              }
             />
             <InfoText
               label={isQuotation ? "Valid Upto:" : "Due Date:"}
@@ -189,7 +193,9 @@ const InvoiceDetailsection = ({
           />
           <InfoTextCompact
             label="Payment Mode"
-            value={invoiceDetails?.from_account_name}
+            value={
+              isPaymentCredit ? "Credit" : invoiceDetails?.from_account_name
+            }
           />
           <InfoTextCompact
             label={isQuotation ? "Valid Upto" : "Due Date"}

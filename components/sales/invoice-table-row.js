@@ -173,7 +173,7 @@ const InvoiceTableRow = ({
                   // autoFocus={
                   //   transactionSettings.setCashSaleByDefault && !editMode
                   // }
-                  className={cn("relative min-w-[25rem]")}
+                  className={cn("relative xl:min-w-[17rem] 2xl:min-w-[25rem]")}
                   onChange={(data) => {
                     onChange(data);
                     setIsTotalDiscountFocused(false);
