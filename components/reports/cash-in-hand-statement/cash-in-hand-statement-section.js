@@ -39,14 +39,16 @@ const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Particular",
+    accessor: (value) => `${value?.type_title}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_title} ${
-        value?.manual_number
-          ? `#${value.manual_number}`
-          : value?.number
-          ? `#${value.number}`
-          : ""
-      }`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
   {
@@ -87,7 +89,7 @@ const CashInHandReportSection = () => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsCashStatementOverview({ ...filterObj });

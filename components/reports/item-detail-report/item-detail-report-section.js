@@ -36,14 +36,16 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction Type",
+    accessor: (value) => `${value?.type_title || ""}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_title || ""} ${
-        value?.manual_number
-          ? `#${value.manual_number}`
-          : value?.number
-          ? `#${value.number}`
-          : ""
-      }`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   {
     column: "Party Name",
@@ -56,13 +58,13 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
     column: "Quantity",
     accessor: (value) =>
       `${getItemQuantitySign(value?.quantity, value?.type)} ${Number(
-        value?.quantity ?? 0
+        value?.quantity ?? 0,
       )} ${value?.unit_title || ""}`,
   },
   {
     column: "Closing Quantity",
     accessor: (value) =>
-      itemType != "service" ? value?.net_quantity ?? 0 : null,
+      itemType != "service" ? (value?.net_quantity ?? 0) : null,
     type: itemType != "service" && "quantity",
   },
   { column: "Unit", accessor: (value) => value?.primary_unit_title },
@@ -91,7 +93,7 @@ const StockDetailReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { enabled: !!item?.idx }
+      { enabled: !!item?.idx },
     );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
@@ -206,8 +208,8 @@ const TransactionRow = ({ transaction }) => {
               transaction?.manual_number
                 ? `#${transaction.manual_number}`
                 : transaction?.number
-                ? `#${transaction.number}`
-                : ""
+                  ? `#${transaction.number}`
+                  : ""
             }`}
           />
         ) : (

@@ -53,14 +53,16 @@ const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Particular",
+    accessor: (value) => `${value?.type_title}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_title} ${
-        value?.manual_number
-          ? `#${value.manual_number}`
-          : value?.number
-          ? `#${value.number}`
-          : ""
-      }`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   { column: "Bank Name", accessor: (value) => value?.bank_name },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
@@ -109,12 +111,12 @@ const BankStatementReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData, enabled: !!bankAccount }
+      { placeholderData: keepPreviousData, enabled: !!bankAccount },
     );
 
   const { data: overview } = useReportsBankStatementOverview(
     { ...filterObj },
-    { enabled: !!bankAccount }
+    { enabled: !!bankAccount },
   );
 
   const { data: accounts, isLoading: isAccountsLoading } = usePaymentAccounts();
@@ -295,8 +297,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               transaction?.manual_number
                 ? `#${transaction.manual_number}`
                 : transaction?.number
-                ? `#${transaction.number}`
-                : ""
+                  ? `#${transaction.number}`
+                  : ""
             }`}
           />
         ) : (
