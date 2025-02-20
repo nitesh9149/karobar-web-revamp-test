@@ -368,6 +368,9 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
               afterSuccess={() => {
                 setHideSalesModal(true);
               }}
+              onImagePreview={(value) => {
+                setHideSalesModal(value);
+              }}
             />
           </DialogContentBordered>
         </Dialog>

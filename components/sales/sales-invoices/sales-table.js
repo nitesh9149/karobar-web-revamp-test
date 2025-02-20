@@ -330,6 +330,9 @@ const SalesTableRow = ({ sale, isQuotation }) => {
               afterSuccess={() => {
                 setHideSalesModal(true);
               }}
+              onImagePreview={(value) => {
+                setHideSalesModal(value);
+              }}
             />
           </DialogContentBordered>
         </Dialog>
@@ -345,6 +348,7 @@ const SalesDialogContent = ({
   setOpenDeleteModal,
   partyId = null,
   afterSuccess,
+  onImagePreview,
 }) => {
   const router = useRouter();
   const { t } = useTranslation();
@@ -668,7 +672,7 @@ const SalesDialogContent = ({
                       {invoiceDetails?.images.length > 0 && (
                         <HeadingSm className="mb-1">{t("images")}</HeadingSm>
                       )}
-                      <div className="flex gap-1">
+                      {/* <div className="flex gap-1">
                         {invoiceDetails?.images?.map(({ uuid, image }) => (
                           <figure
                             key={uuid}
@@ -684,7 +688,19 @@ const SalesDialogContent = ({
                             </a>
                           </figure>
                         ))}
-                      </div>
+                      </div> */}
+                      <ImageGridWithPreviews
+                        imageClassName="w-16 h-16"
+                        onOpen={() => {
+                          onImagePreview(true);
+                        }}
+                        onClose={() => {
+                          onImagePreview(false);
+                        }}
+                        images={invoiceDetails?.images?.map(
+                          (image) => image.image,
+                        )}
+                      />
                     </div>
                   </div>
                   <ul className="space-y-3 min-w-[20rem]">

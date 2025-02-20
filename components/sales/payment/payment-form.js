@@ -91,13 +91,19 @@ const PaymentDialogContent = ({
   title,
   dataNotReady,
   isEditMode = false,
+  hidden,
   children,
   trailingNode,
   ...props
 }) => {
+  const [hide, setHide] = useState(false);
+  function onImagePreview(value) {
+    setHide(value);
+  }
   return (
     <DialogContentBordered
       className="max-w-[550px]"
+      hidden={hide}
       title={
         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
       }
@@ -108,6 +114,7 @@ const PaymentDialogContent = ({
         type={type}
         isEditMode={isEditMode}
         dataNotReady={dataNotReady}
+        onImagePreview={onImagePreview}
       >
         {children}
       </PaymentFormWrapper>
@@ -120,6 +127,7 @@ const PaymentFormWrapper = ({
   type,
   isEditMode,
   children,
+  onImagePreview,
   ...props
 }) => {
   const { data, isLoading, isFetching } = useSerialNumbers();
@@ -146,6 +154,7 @@ const PaymentFormWrapper = ({
       serialNumber={serialNumber}
       serialNumbers={data}
       paymentMethods={paymentMethods}
+      onImagePreview={onImagePreview}
       {...props}
     >
       {children}
@@ -165,6 +174,7 @@ const PaymentForm = ({
   closeDialog,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
+  onImagePreview,
   ...props
 }) => {
   const { toast } = useToast();
@@ -606,6 +616,12 @@ const PaymentForm = ({
                         disabled={disableField}
                         value={value}
                         onChange={onChange}
+                        onOpen={() => {
+                          onImagePreview(true);
+                        }}
+                        onClose={() => {
+                          onImagePreview(false);
+                        }}
                       />
                     </FormControl>
                     <FormMessage />

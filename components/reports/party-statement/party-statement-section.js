@@ -47,14 +47,16 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction",
+    accessor: (value) => `${value?.type_title}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_title} ${
-        value?.manual_number
-          ? `#${value.manual_number}`
-          : value?.number
-            ? `#${value.number}`
-            : ""
-      }`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   {
     column: "Total",

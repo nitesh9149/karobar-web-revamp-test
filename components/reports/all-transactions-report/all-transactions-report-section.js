@@ -95,12 +95,16 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Transaction Type",
+    accessor: (value) => `${value?.type_name}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_name} ${
-        value?.number
-          ? `#${value.manual_number ? value.manual_number : value.number}`
-          : ""
-      }`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   {
     column: "Name",
@@ -144,7 +148,7 @@ const AllTransactionsReportSection = ({ type }) => {
   const [sortBy, setSortBy] = useState(sortOptions[0].value);
 
   const [selectedType, setSelectedType] = useState(
-    reportTransactionTypes[0].value
+    reportTransactionTypes[0].value,
   );
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
@@ -202,7 +206,7 @@ const AllTransactionsReportSection = ({ type }) => {
               totalTransactions: transactionCount,
               transactionType:
                 reportTransactionTypes?.find(
-                  ({ value }) => value === selectedType
+                  ({ value }) => value === selectedType,
                 )?.label || "All Transactions",
             }}
             disabled={isLoading || transactionCount < 1}
@@ -341,8 +345,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               transaction?.manual_number
                 ? `#${transaction.manual_number}`
                 : transaction?.number
-                ? `#${transaction.number}`
-                : ""
+                  ? `#${transaction.number}`
+                  : ""
             }`}
           />
         ) : (
