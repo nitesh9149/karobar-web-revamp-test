@@ -10,8 +10,10 @@ import Avatar from "@/components/avatar";
 import { getFirstCharUpperCase } from "@/utils";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
 import { usePartiesBreakdown } from "../queries-mutations";
+import { useTranslation } from "next-i18next";
 
 function TopCustomerOrSupplierCard({ title, type, duration }) {
+  const { t } = useTranslation();
   const {
     data: topCustomers,
     isLoading,
@@ -25,7 +27,7 @@ function TopCustomerOrSupplierCard({ title, type, duration }) {
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
-          {title} ({DURATION_TITLE_MAPPING[duration]})
+          {title} ({t(DURATION_TITLE_MAPPING[duration])})
         </HeadingMd>
       </DashboardHeader>
 
@@ -57,7 +59,7 @@ function TopCustomerOrSupplierCard({ title, type, duration }) {
                     fallback={getFirstCharUpperCase(name)}
                   />
                 </InsightItem>
-              )
+              ),
             )
           )}
         </InsightList>

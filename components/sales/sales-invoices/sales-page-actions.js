@@ -1,4 +1,3 @@
-"use client";
 import { PlusIcon, SettingsIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
@@ -11,11 +10,13 @@ import {
 import { TRANSACTION_TYPE } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function SalesInvoicesPageAction() {
+  const { t } = useTranslation();
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
   return (
     <>
@@ -30,7 +31,7 @@ function SalesInvoicesPageAction() {
                 <SettingsIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Transaction Settings" />
+            <TooltipContent title={t("transactionSettings")} />
           </Tooltip>
         )}
         {isPermissionCreateSale && (
@@ -46,7 +47,7 @@ function SalesInvoicesPageAction() {
               });
             }}
           >
-            Create Sales Invoice
+            {t("createSalesInvoice")}
           </ButtonLink>
         )}
       </PageActions>

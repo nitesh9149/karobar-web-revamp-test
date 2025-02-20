@@ -3,9 +3,8 @@ import { GlobalProviders } from "@/context/global";
 import { GeistSans } from "geist/font/sans";
 import { Fragment, useEffect } from "react";
 import { NextSeo } from "next-seo";
-
-// need to import for loading  i18n
-import { i18n } from "@/config/i18n";
+import nextI18nextConfig from "../nextI18NextConfig";
+import { appWithTranslation } from "next-i18next";
 
 import "../styles/globals.css";
 import "../styles/icons.css";
@@ -79,4 +78,4 @@ function MyApp({ Component, pageProps }) {
   );
 }
 
-export default MyApp;
+export default appWithTranslation(MyApp, nextI18nextConfig);

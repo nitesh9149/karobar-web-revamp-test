@@ -27,10 +27,12 @@ import { CalendarIcon } from "@/components/icons";
 import { formatNumberToMetricPrefix } from "@/utils";
 import { useCashFlow } from "../queries-mutations";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { useTranslation } from "next-i18next";
 
 const DURATION = { monthly: "monthly", daily: "daily" };
 
 function CashFlowSection() {
+  const { t } = useTranslation();
   const [duration, setDuration] = useState(DURATION.daily);
   const { data, isPlaceholderData } = useCashFlow({ duration });
 
@@ -55,12 +57,12 @@ function CashFlowSection() {
     <DashboardCard>
       <DashboardHeader>
         <div className="flex items-center gap-x-2">
-          <HeadingMd>Cashflow </HeadingMd>
+          <HeadingMd>{t("cashflow")}</HeadingMd>
 
           <BodyMd className="text-default-secondary">
             {duration === DURATION.monthly && !isPlaceholderData
-              ? "(Last 12 months)"
-              : "(Last 7 days)"}
+              ? `(${t("last12Months")})`
+              : `(${t("last7Days")})`}
           </BodyMd>
         </div>
 
@@ -71,8 +73,8 @@ function CashFlowSection() {
 
           <SelectContent>
             {[
-              { label: "Daily", value: DURATION.daily },
-              { label: "Monthly", value: DURATION.monthly },
+              { label: t("daily"), value: DURATION.daily },
+              { label: t("monthly"), value: DURATION.monthly },
             ].map(({ label, value }) => (
               <SelectItemWithItemText key={value} value={value}>
                 {label}
@@ -118,7 +120,7 @@ function CashFlowSection() {
                 }
               />
               <Bar
-                name="Total Money In"
+                name={t("totalMoneyIn")}
                 radius={2}
                 barSize={8}
                 dataKey="moneyIn"
@@ -126,7 +128,7 @@ function CashFlowSection() {
                 activeBar={false}
               />
               <Bar
-                name="Total Money Out"
+                name={t("totalMoneyOut")}
                 radius={2}
                 barSize={8}
                 activeBar={false}
@@ -142,6 +144,7 @@ function CashFlowSection() {
 }
 
 const CustomCashFlowTooltip = ({ payload, active, label }) => {
+  const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
   const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
 
@@ -158,7 +161,7 @@ const CustomCashFlowTooltip = ({ payload, active, label }) => {
                   className="w-3 h-3 rounded-2 "
                 />
                 <span className="text-default-secondary text-14 font-normal leading-5">
-                  {dataKey === "moneyIn" ? "Money In" : "Money Out"}
+                  {t(dataKey === "moneyIn" ? "moneyIn" : "moneyOut")}
                 </span>
               </div>
               <p className="text-14 font-medium leading-5 text-default">
@@ -195,7 +198,7 @@ function CustomCashFlowLegend({ payload, totalMoneyIn, totalMoneyOut }) {
           </div>
           <p style={{ color }} className="text-16 font-medium">
             {currencyFormatter(
-              dataKey === "moneyIn" ? totalMoneyIn : totalMoneyOut
+              dataKey === "moneyIn" ? totalMoneyIn : totalMoneyOut,
             )}
           </p>
         </div>

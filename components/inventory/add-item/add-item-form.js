@@ -39,8 +39,8 @@ import { ItemCategoriesCombobox } from "../item-categories-combobox";
 import { LowStockSection } from "./low-stock-section";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import mixpanel from "@/lib/mixpanel";
 import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -51,8 +51,9 @@ export const AddItemForm = ({
   selectedCategory,
 }) => {
   const router = useRouter();
-  const user = useUserStore((state) => state.user);
   const { toast } = useToast();
+  const { t } = useTranslation();
+  const user = useUserStore((state) => state.user);
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
   const [currentTab, setCurrentTab] = useState("stock");
@@ -61,15 +62,18 @@ export const AddItemForm = ({
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     idx: isEditMode ? initialvalues?.idx : null,
     onSuccess: (data) => {
       toast({
-        title: `Item ${isEditMode ? "updated" : "added"} successfully`,
+        title: t(
+          isEditMode ? "itemUpdatedSuccessfully" : "itemAddedSuccessfully",
+        ),
       });
+
       form.reset();
       if (isSaveAndNewMode) {
         const itemImage = form.getValues()?.images?.[0];
@@ -117,7 +121,7 @@ export const AddItemForm = ({
             type: "custom",
             message: errorObj[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
       const message =
@@ -130,11 +134,13 @@ export const AddItemForm = ({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
   });
+
+  const addInventoryFormSchema = useAddInventoryFormSchema();
 
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
@@ -261,15 +267,15 @@ export const AddItemForm = ({
     formData.append("sales_price", convertToFloat(salesPrice?.price));
     formData.append(
       "secondary_unit_sales_price",
-      convertToFloat(secondaryUnitSalesPrice)
+      convertToFloat(secondaryUnitSalesPrice),
     );
     formData.append(
       "sales_price_with_tax",
-      salesPrice?.taxType === "with" ? true : false || false
+      salesPrice?.taxType === "with" ? true : false || false,
     );
     formData.append(
       "purchase_price_with_tax",
-      purchasePrice?.taxType === "with" ? true : false || false
+      purchasePrice?.taxType === "with" ? true : false || false,
     );
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
@@ -332,7 +338,7 @@ export const AddItemForm = ({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Item Name</FormLabel>
+                <FormLabel>{t("itemName")}</FormLabel>
                 <FormControl>
                   <Input
                     autoFocus={!isEditMode}
@@ -351,7 +357,7 @@ export const AddItemForm = ({
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Item Category</FormLabel>
+                  <FormLabel>{t("itemCategory")}</FormLabel>
                   <FormControl>
                     <ItemCategoriesCombobox {...field} />
                   </FormControl>
@@ -364,7 +370,7 @@ export const AddItemForm = ({
               name="itemType"
               render={({ field }) => (
                 <FormItem>
-                  <Label id="itemTypeDesc">Item Type</Label>
+                  <Label id="itemTypeDesc">{t("itemType")}</Label>
                   <ButtonRadioGroup
                     value={field.value}
                     aria-labelledby="itemTypeDesc"
@@ -380,7 +386,7 @@ export const AddItemForm = ({
                       value="product"
                       className={isEditMode && "data-[state=unchecked]:hidden"}
                     >
-                      Product
+                      {t("product")}
                     </ButtonRadioItem>
                     <ButtonRadioItem
                       intent={
@@ -403,7 +409,7 @@ export const AddItemForm = ({
                         });
                       }}
                     >
-                      Service
+                      {t("service")}
                     </ButtonRadioItem>
                   </ButtonRadioGroup>
                 </FormItem>
@@ -417,14 +423,14 @@ export const AddItemForm = ({
           className="w-full"
         >
           <TabsList className="my-4">
-            <TabsTrigger value="stock">Stock Details</TabsTrigger>
-            <TabsTrigger value="others">Others</TabsTrigger>
+            <TabsTrigger value="stock">{t("stockDetails")}</TabsTrigger>
+            <TabsTrigger value="others">{t("others")}</TabsTrigger>
           </TabsList>
           <TabsContent value="stock" className="space-y-6">
             <div
               className={cn(
                 "w-full grid content-stretch grid-cols-1 gap-6",
-                watchItemType === "product" && !isEditMode && "md:grid-cols-2"
+                watchItemType === "product" && !isEditMode && "md:grid-cols-2",
               )}
             >
               {watchItemType === "product" && !isEditMode && (
@@ -433,7 +439,7 @@ export const AddItemForm = ({
                   name="openingStock"
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
-                      <FormLabel>Opening Stock</FormLabel>
+                      <FormLabel>{t("openingStock")}</FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
                           decimalPlace={inventorySettings.decimalPlaces}
@@ -454,7 +460,7 @@ export const AddItemForm = ({
                 name="measuringUnit"
                 render={({ field }) => (
                   <FormItem>
-                    <Label>Measuring Unit</Label>
+                    <Label>{t("measuringUnit")}</Label>
                     <MeasuringUnitSection
                       value={field.value}
                       type={watchItemType}
@@ -480,7 +486,7 @@ export const AddItemForm = ({
                 name="taxRate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tax Rate</FormLabel>
+                    <FormLabel>{t("taxRate")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger intent="form" size="2">
@@ -489,7 +495,7 @@ export const AddItemForm = ({
                       </FormControl>
                       <SelectContent sameAsTriggerWidth>
                         {taxOptions?.length < 1 ? (
-                          <span>No Results Found</span>
+                          <span>{t("noResultsFound")}</span>
                         ) : (
                           taxOptions.map(({ label, value }) => (
                             <SelectItemWithItemText key={value} value={value}>
@@ -511,7 +517,7 @@ export const AddItemForm = ({
                   ? showMRP
                     ? "md:grid-cols-3"
                     : "md:grid-cols-2"
-                  : "grid-cols-1"
+                  : "grid-cols-1",
               )}
             >
               <FormField
@@ -519,7 +525,7 @@ export const AddItemForm = ({
                 name="salesPrice"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
-                    <FormLabel>Sales Price</FormLabel>
+                    <FormLabel>{t("salesPrice")}</FormLabel>
                     {!settings?.itemWiseTax ? (
                       <FormControl>
                         <InputWithCurrencyPrefix
@@ -548,7 +554,7 @@ export const AddItemForm = ({
                 name="purchasePrice"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
-                    <FormLabel>Purchase Price</FormLabel>
+                    <FormLabel>{t("purchasePrice")}</FormLabel>
                     {!settings?.itemWiseTax ? (
                       <FormControl>
                         <InputWithCurrencyPrefix
@@ -578,7 +584,7 @@ export const AddItemForm = ({
                   name="mrpPrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>MRP Price</FormLabel>
+                      <FormLabel>{t("mrpPrice")}</FormLabel>
                       <FormControl>
                         <InputWithCurrencyPrefix
                           className={selectedPrimaryUnit && "pr-16"}
@@ -600,7 +606,7 @@ export const AddItemForm = ({
                 name="secondaryUnitSalesPrice"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Sales Price for Secondary Unit</FormLabel>
+                    <FormLabel>{t("salesPriceForSecondaryUnit")}</FormLabel>
                     <FormControl>
                       <InputWithCurrencyPrefix
                         className={selectedSecondaryUnit && "pr-16"}
@@ -688,7 +694,7 @@ export const AddItemForm = ({
                     name="wholesalePrice"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Wholesale Price</FormLabel>
+                        <FormLabel>{t("wholesalePrice")}</FormLabel>
                         <FormControl>
                           <InputWithCurrencyPrefix
                             className={selectedPrimaryUnit && "pr-16"}
@@ -707,7 +713,7 @@ export const AddItemForm = ({
                     name="wholesaleQuantity"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Min Wholesale Quantity</FormLabel>
+                        <FormLabel>{t("minWholesaleQuantity")}</FormLabel>
                         <FormControl>
                           <PositiveDecimalInput
                             className={selectedPrimaryUnit && "pr-16"}
@@ -745,6 +751,7 @@ export const AddItemForm = ({
                 ) : null}
               </div>
             )}
+
             {watchItemType === "product" && (
               <LowStockSection
                 isEditMode={isEditMode}
@@ -763,7 +770,7 @@ export const AddItemForm = ({
                 name="code"
                 render={({ field }) => (
                   <FormItem className="relative">
-                    <FormLabel>Item Code</FormLabel>
+                    <FormLabel>{t("itemCode")}</FormLabel>
                     <div className="relative">
                       <FormControl>
                         <Input placeholder="Enter item code" {...field} />
@@ -787,7 +794,7 @@ export const AddItemForm = ({
                   name="hsCode"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormLabel>HS Code</FormLabel>
+                      <FormLabel>{t("hsCode")}</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Enter HS code"
@@ -822,7 +829,7 @@ export const AddItemForm = ({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Textarea
                       className="h-13"
@@ -840,7 +847,7 @@ export const AddItemForm = ({
                 name="images"
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
-                    <Label>Add Image</Label>
+                    <Label>{t("addImage")}</Label>
                     <MultiImageUploadOnDeletionOrder
                       shouldRevokeURL={false}
                       value={value}
@@ -865,19 +872,19 @@ export const AddItemForm = ({
                 type="submit"
                 size="2"
               >
-                {isEditMode ? "Update" : "Add"} Item
+                {t(isEditMode ? "updateItem" : "addItem")}
               </ButtonWithLoader>
               {!isEditMode && (
                 <ButtonWithLoader
+                  size="2"
+                  type="submit"
+                  intent="outline"
                   disabledAndLoading={
                     isSaveAndNewMode && createOrUpdateItemsMutation.isPending
                   }
-                  type="submit"
-                  intent="outline"
-                  size="2"
                   onClick={() => setSaveAndNewMode(true)}
                 >
-                  Save & New
+                  {t("saveAndNew")}
                 </ButtonWithLoader>
               )}
             </div>
@@ -919,7 +926,7 @@ export const PricesDropdownInput = ({
         <SelectContent align="end">
           {taxOptionTypes?.map(({ value, label }) => (
             <SelectItemWithItemText key={value} value={value}>
-              {label}
+              {t(label)}
             </SelectItemWithItemText>
           ))}
         </SelectContent>
@@ -928,86 +935,89 @@ export const PricesDropdownInput = ({
   );
 };
 
-const addInventoryFormSchema = z
-  .object({
-    name: z
-      .string()
-      .min(1, { message: "Item Name is required" })
-      .max(100, { message: "Item Name cannot exceed 100 characters" }),
-    category: z.any().optional(),
-    // { invalid_type_error: "Category is Required" })
-    // .min(1, { message: "Category is Required" }),
-    itemType: z.string().optional(),
-    itemLocation: z
-      .string()
-      .max(100, { message: "Item Location cannot exceed 100 characters" })
-      .optional(),
-    measuringUnit: z.any().optional(),
-    taxRate: z.string().optional(),
-    salesPrice: z.any().optional(),
-    purchasePrice: z.any().optional(),
-    secondaryUnitSalesPrice: z.coerce.number().optional(),
-    mrpPrice: z.coerce.number().optional(),
-    wholesalePrice: z.coerce.number().optional(),
-    wholesaleQuantity: z.coerce.number().optional(),
-    code: z
-      .string()
-      .max(50, { message: "Item Code cannot exceed 50 characters" })
-      .optional(),
-    hsCode: z.string().optional(),
-    description: z
-      .string()
-      .max(300, { message: "Item Description cannot exceed 300 characters" })
-      .optional(),
-    images: z.array(z.any()).optional(),
-    openingStock: z.any().optional(),
-    lowStockAlert: z.boolean().default(false),
-    lowStockQuantity: z.any().optional(),
-    asOfDate: z.coerce
-      .date()
-      .optional()
-      .default(() => new Date()),
-    batchName: z.string().optional(),
-    hsn: z.coerce.number().optional(),
-    gst: z.string().optional(),
-    sac: z.string().optional(),
-    serial: z.any().optional(),
-  })
-  .superRefine((data, ctx) => {
-    // Check category field
-    if (!data.category) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Category is required.",
-        path: ["category"],
-      });
-    }
+function useAddInventoryFormSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      name: z
+        .string()
+        .min(1, { message: t("itemNameIsRequired") })
+        .max(100, { message: t("itemNameLimit") }),
+      category: z.any().optional(),
+      // { invalid_type_error: "Category is Required" })
+      // .min(1, { message: "Category is Required" }),
+      itemType: z.string().optional(),
+      itemLocation: z
+        .string()
+        .max(100, { message: t("itemLocationLimit") })
+        .optional(),
+      measuringUnit: z.any().optional(),
+      taxRate: z.string().optional(),
+      salesPrice: z.any().optional(),
+      purchasePrice: z.any().optional(),
+      secondaryUnitSalesPrice: z.coerce.number().optional(),
+      mrpPrice: z.coerce.number().optional(),
+      wholesalePrice: z.coerce.number().optional(),
+      wholesaleQuantity: z.coerce.number().optional(),
+      code: z
+        .string()
+        .max(50, { message: t("itemCodeLimit") })
+        .optional(),
+      hsCode: z.string().optional(),
+      description: z
+        .string()
+        .max(300, { message: t("itemDescriptionLimit") })
+        .optional(),
+      images: z.array(z.any()).optional(),
+      openingStock: z.any().optional(),
+      lowStockAlert: z.boolean().default(false),
+      lowStockQuantity: z.any().optional(),
+      asOfDate: z.coerce
+        .date()
+        .optional()
+        .default(() => new Date()),
+      batchName: z.string().optional(),
+      hsn: z.coerce.number().optional(),
+      gst: z.string().optional(),
+      sac: z.string().optional(),
+      serial: z.any().optional(),
+    })
+    .superRefine((data, ctx) => {
+      // Check category field
+      if (!data.category) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t("categoryIsRequired"),
+          path: ["category"],
+        });
+      }
 
-    // Check wholesaleQuantity and wholesalePrice fields
-    if (
-      data.wholesaleQuantity != null &&
-      data.wholesaleQuantity > 0 &&
-      (data.wholesalePrice == null || data.wholesalePrice <= 0)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Please enter wholesale price.",
-        path: ["wholesalePrice"],
-      });
-    }
+      // Check wholesaleQuantity and wholesalePrice fields
+      if (
+        data.wholesaleQuantity != null &&
+        data.wholesaleQuantity > 0 &&
+        (data.wholesalePrice == null || data.wholesalePrice <= 0)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t("enterWholesalePrice"),
+          path: ["wholesalePrice"],
+        });
+      }
 
-    if (
-      data.wholesalePrice != null &&
-      data.wholesalePrice > 0 &&
-      (data.wholesaleQuantity == null || data.wholesaleQuantity <= 0)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Please enter wholesale quantity.",
-        path: ["wholesaleQuantity"],
-      });
-    }
-  });
+      if (
+        data.wholesalePrice != null &&
+        data.wholesalePrice > 0 &&
+        (data.wholesaleQuantity == null || data.wholesaleQuantity <= 0)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t("enterWholesaleQuantity"),
+          path: ["wholesaleQuantity"],
+        });
+      }
+    });
+}
 
 const itemTypes = [
   { label: "Product", value: "product" },
@@ -1015,6 +1025,6 @@ const itemTypes = [
 ];
 
 const taxOptionTypes = [
-  { label: "Without Tax", value: "without" },
-  { label: "With Tax", value: "with" },
+  { label: "withoutTax", value: "without" },
+  { label: "withTax", value: "with" },
 ];

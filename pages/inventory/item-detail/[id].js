@@ -15,9 +15,11 @@ import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import mixpanel from "@/lib/mixpanel";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { useTranslation } from "next-i18next";
 
 function ItemDetailPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const itemId = router.query.id;
   const privacyMode = usePrivacyMode();
   const quantityFormatter = useQuantityFormatter();
@@ -53,25 +55,25 @@ function ItemDetailPage() {
             <ul className="flex flex-wrap gap-x-14 gap-y-4">
               {itemDetail?.item_type === "product" && (
                 <ItemInfo
-                  label="Stock Quantity"
+                  label={t("stockQuantity")}
                   value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
                     itemDetail?.primary_unit_title
                   }`}
                 />
               )}
               <ItemInfo
-                label="Sales Price"
+                label={t("salesPrice")}
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
               {privacyMode ? null : (
                 <ItemInfo
-                  label="Purchase Price"
+                  label={t("purchasePrice")}
                   value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
                 />
               )}
               {itemDetail?.item_type === "product" && (
                 <ItemInfo
-                  label="Stock Value"
+                  label={t("stockValue")}
                   value={currencyFormatter(itemDetail?.stock_value ?? 0)}
                 />
               )}
@@ -95,8 +97,8 @@ function ItemDetailPage() {
             {itemDetail?.tracking_type === "batch" && (
               <TabsTrigger value="batch">Item Batches</TabsTrigger>
             )} */}
-            <TabsTrigger value="activity">Item Activity</TabsTrigger>
-            <TabsTrigger value="detail">Item Details</TabsTrigger>
+            <TabsTrigger value="activity">{t("itemActivity")}</TabsTrigger>
+            <TabsTrigger value="detail">{t("itemDetails")}</TabsTrigger>
           </TabsList>
           <div className="mt-6">
             {/* <TabsContent value="serial">

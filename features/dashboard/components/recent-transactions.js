@@ -14,8 +14,10 @@ import { DashboardCard, DashboardHeader } from "./dashboard-card";
 import { ChevronRight } from "@/components/icons";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { TransactionRow } from "@/components/reports/all-transactions-report/all-transactions-report-section";
+import { useTranslation } from "next-i18next";
 
 function RecentTransactions() {
+  const { t } = useTranslation();
   const { data, isLoading } = useInfiniteTransactions({
     exclude_party_opening_balance: true,
     type: [
@@ -38,7 +40,7 @@ function RecentTransactions() {
     <div className="space-y-6 ">
       <DashboardCard>
         <DashboardHeader>
-          <HeadingMd>Recent Transaction</HeadingMd>
+          <HeadingMd>{t("recentTransaction")}</HeadingMd>
         </DashboardHeader>
         <Table containerClassName="rounded-none border-0 rounded-br-5 rounded-bl-5 ">
           <TableHeader>
@@ -74,7 +76,7 @@ function RecentTransactions() {
             iconEnd={ChevronRight}
             href="/reports/all-transactions"
           >
-            View all Transactions
+            {t("viewAllTransactions")}
           </ButtonLink>
         </div>
       </DashboardCard>

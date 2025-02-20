@@ -30,17 +30,19 @@ import {
 } from "@/components/ui/command";
 import { sendOtpRequest } from "../services";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const form = useForm({
     resolver: zodResolver(
       z.object({
         phoneNumber: z.string().regex(country.phoneNumberValidationRegex, {
-          message: "Invalid phone number format",
+          message: t("pleaseEnterValidPhone"),
         }),
-      })
+      }),
     ),
     defaultValues: {
       phoneNumber: "",
@@ -63,7 +65,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
     } catch (error) {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data.detail || "Something Went Wrong",
+        title: error?.response?.data.detail || t("somethingWentWrong"),
       });
     }
   }
@@ -76,7 +78,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Phone Number</FormLabel>
+              <FormLabel>{t("phoneNumber")}</FormLabel>
               <FormControl>
                 <PhoneNumberInput
                   autoComplete="off"
@@ -105,7 +107,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
           className="mt-5 w-full"
           disabledAndLoading={form.formState.isSubmitting}
         >
-          Continue
+          {t("continue")}
         </ButtonWithLoader>
       </form>
     </Form>

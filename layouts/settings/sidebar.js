@@ -7,10 +7,12 @@ import { GoBackButton } from "@/components/ui/go-back-button";
 import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 const SIDEBAR_WIDTH = 260;
 
 function Sidebar() {
+  const { t } = useTranslation();
   const { pathname } = useRouter();
   const business = useBusinessStore((state) => state.business);
   const role = useBusinessStore((state) => state.role);
@@ -30,18 +32,18 @@ function Sidebar() {
   }, [pathname]);
 
   const isPermissionEditInvoiceSettings = useStaffPermissionCheck(
-    "edit_invoice_settings"
+    "edit_invoice_settings",
   );
 
   const isPermissionEditItemSettings =
     useStaffPermissionCheck("edit_item_settings");
 
   const isPermissionEditPartySettings = useStaffPermissionCheck(
-    "edit_party_settings"
+    "edit_party_settings",
   );
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isShowFeatureSettings =
@@ -57,7 +59,7 @@ function Sidebar() {
     >
       <div className="flex mb-6 gap-2 items-center ">
         <GoBackButton />
-        <HeadingLg>Settings</HeadingLg>
+        <HeadingLg>{t("settings")}</HeadingLg>
       </div>
       <ul className="flex flex-col gap-1.5">
         {getSettingLinks(business, {
@@ -71,12 +73,12 @@ function Sidebar() {
         }).map((props) =>
           props ? (
             <SettingSidebarItem
+              key={props.title}
               activeHref={activeHref}
               updateActiveHref={updateActiveHref}
-              key={props.title}
               {...props}
             />
-          ) : null
+          ) : null,
         )}
       </ul>
     </aside>
@@ -91,6 +93,7 @@ function SettingSidebarItem({
   activeHref,
   updateActiveHref,
 }) {
+  const { t } = useTranslation();
   const isExpandable = !!categories?.length;
   const findFirstHref =
     isExpandable && categories.find((category) => category?.href)?.href;
@@ -106,7 +109,7 @@ function SettingSidebarItem({
       <Link
         className={cn(
           "flex font-normal hover:bg-surface text-default-secondary items-center gap-x-3 rounded-4 px-4 py-2.5",
-          isActive && "bg-surface text-default font-medium"
+          isActive && "bg-surface text-default font-medium",
         )}
         href={appropriateHref}
         onClick={() => updateActiveHref(appropriateHref, isExpandable)}
@@ -120,12 +123,12 @@ function SettingSidebarItem({
           </span>
         )}
 
-        {title}
+        {t(title)}
         {isExpandable && (
           <span
             className={cn(
               "text-default-secondary transition ml-auto",
-              isActive && "rotate-90"
+              isActive && "rotate-90",
             )}
           >
             <svg
@@ -193,12 +196,12 @@ function SettingSidebarItem({
                     <Link
                       className={cn(
                         "block py-2.5 pr-4 hover:text-default  pl-[47px] rounded-4 text-default-secondary font-normal text-16",
-                        isActive && "text-default font-medium"
+                        isActive && "text-default font-medium",
                       )}
                       href={category.href}
                       onClick={() => updateActiveHref(category.href)}
                     >
-                      {category.title}
+                      {t(category.title)}
                     </Link>
                   </li>
                 ) : null;
@@ -270,7 +273,7 @@ const getSettingLinks = (business, permission) => {
           </svg>
         );
       },
-      title: "General",
+      title: "general",
       href: "/settings/general-settings",
     },
     {
@@ -329,7 +332,7 @@ const getSettingLinks = (business, permission) => {
           </svg>
         );
       },
-      title: "My Account",
+      title: "myAccount",
       href: "/settings/my-account",
     },
 
@@ -389,7 +392,7 @@ const getSettingLinks = (business, permission) => {
           </svg>
         );
       },
-      title: isPersonalFinance ? "Personal Profile" : "Business Profile",
+      title: isPersonalFinance ? "personalProfile" : "businessProfile",
       href: isPersonalFinance
         ? "/settings/personal-profile"
         : "/settings/business-profile",
@@ -440,7 +443,7 @@ const getSettingLinks = (business, permission) => {
               </svg>
             );
           },
-          title: "Subscription",
+          title: "subscription",
           href: "/settings/subscription",
         },
     !permission?.isShowFeatureSettings
@@ -501,31 +504,31 @@ const getSettingLinks = (business, permission) => {
               </svg>
             );
           },
-          title: "Feature Settings",
+          title: "featureSettings",
           categories: [
             !permission?.isPermissionEditPartySettings
               ? null
               : {
-                  title: "Parties",
+                  title: "parties",
                   href: "/settings/feature-settings/parties",
                 },
             isPersonalFinance || !permission?.isPermissionEditItemSettings
               ? null
               : {
-                  title: "Inventory",
+                  title: "inventory",
                   href: "/settings/feature-settings/inventory",
                 },
             !permission?.isPermissionEditTransactionSettings
               ? null
               : {
-                  title: "Transactions",
+                  title: "transactions",
                   href: "/settings/feature-settings/transactions",
                 },
 
             isPersonalFinance || !permission?.isPermissionEditInvoiceSettings
               ? null
               : {
-                  title: "Invoice Print",
+                  title: "invoicePrint",
                   href: "/settings/feature-settings/invoice-print",
                 },
           ],

@@ -29,8 +29,10 @@ import mixpanel from "@/lib/mixpanel";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
 import { useState } from "react";
+import { useTranslation } from "next-i18next";
 
 const SortByOptions = ({ value, onChange }) => {
+  const { t } = useTranslation();
   return (
     <DropdownMenuRadioGroup
       value={value}
@@ -41,7 +43,7 @@ const SortByOptions = ({ value, onChange }) => {
     >
       {sortByOptions.map(({ label, value }) => (
         <DropdownMenuRadioItem key={label} value={value}>
-          {label}
+          {t(label)}
         </DropdownMenuRadioItem>
       ))}
     </DropdownMenuRadioGroup>
@@ -55,8 +57,9 @@ const CategorySelect = ({
   intent = "transparent",
   className,
 }) => {
-  const { data: categories } = useAllInventoryCategories();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const { data: categories } = useAllInventoryCategories();
   const displayValue = categories?.find((option) => option.idx === value)?.name;
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -68,7 +71,7 @@ const CategorySelect = ({
           containerClassname="truncate"
           className={cn("max-w-[150px] hover:bg-transparent", className)}
         >
-          {value === "all" ? "All Categories" : displayValue || placeholder}
+          {value === "all" ? t("allCategories") : displayValue || placeholder}
         </ButtonAsInput>
       </PopoverTrigger>
       <PopoverContent
@@ -77,8 +80,8 @@ const CategorySelect = ({
         className="border bg-background border-border p-0 min-w-[250px]"
       >
         <Command>
-          <CommandInput placeholder="Search Category" />
-          <CommandEmpty>No category found.</CommandEmpty>
+          <CommandInput placeholder={t("searchCategory")} />
+          <CommandEmpty>{t("noCategoryFound")}</CommandEmpty>
           <CommandList>
             <CommandItem
               value="all"
@@ -88,7 +91,7 @@ const CategorySelect = ({
               }}
             >
               <CommandItemIndicator isSelected={value === "all"} />
-              <span className="break-all">All Categories</span>
+              <span className="break-all">{t("allCategories")}</span>
             </CommandItem>
             {categories?.map((option) => {
               const isSelected = option.idx === value;
@@ -118,7 +121,7 @@ const CategorySelect = ({
             size="2"
             className="w-full border-transparent"
           >
-            Manage Category
+            {t("manageCategory")}
           </ButtonLink>
         </div>
       </PopoverContent>
@@ -127,17 +130,18 @@ const CategorySelect = ({
 };
 
 const StockSelect = ({ value, onChange, intent = "fill" }) => {
+  const { t } = useTranslation();
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger intent={intent} className="flex-shrink-0">
         <SelectValue placeholder="Stock">
-          {stockOptions.find((option) => option.value === value)?.label}
+          {t(stockOptions.find((option) => option.value === value)?.label)}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {stockOptions.map(({ label, value }) => (
           <SelectItem key={label} value={value}>
-            {label}
+            {t(label)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -146,6 +150,7 @@ const StockSelect = ({ value, onChange, intent = "fill" }) => {
 };
 
 const TypeFilter = ({ value, onChange, intent = "fill" }) => {
+  const { t } = useTranslation();
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger intent={intent} className="flex-shrink-0">
@@ -154,7 +159,7 @@ const TypeFilter = ({ value, onChange, intent = "fill" }) => {
       <SelectContent>
         {typeOptions.map(({ label, value }) => (
           <SelectItemWithItemText key={value} value={value}>
-            {label}
+            {t(label)}
           </SelectItemWithItemText>
         ))}
       </SelectContent>
@@ -187,57 +192,57 @@ const categories = [
 
 const stockOptions = [
   {
-    label: "All Stock",
+    label: "allStock",
     value: "all",
   },
   {
-    label: "In Stock",
+    label: "inStock",
     value: "in_stock",
   },
   {
-    label: "Low Stock",
+    label: "lowStock",
     value: "low_stock",
   },
   {
-    label: "Out of Stock",
+    label: "outOfStock",
     value: "out_stock",
   },
 ];
 
 const typeOptions = [
   {
-    label: "All Items",
+    label: "allItems",
     value: "all",
   },
   {
-    label: "Product",
+    label: "product",
     value: "product",
   },
   {
-    label: "Service",
+    label: "service",
     value: "service",
   },
 ];
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-created_on",
   },
   {
-    label: "Quantity: High to Low",
+    label: "quantityHighToLow",
     value: "-net_quantity__quantity",
   },
   {
-    label: "Quantity: Low to High",
+    label: "quantityLowToHigh",
     value: "net_quantity__quantity",
   },
   {
-    label: "Name: A to Z",
+    label: "nameAToZ",
     value: "name",
   },
   {
-    label: "Name: Z to A",
+    label: "nameZToA",
     value: "-name",
   },
 ];

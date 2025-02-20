@@ -8,8 +8,10 @@ import {
 import Image from "next/image";
 import { ManageAccountLayoutWrapper } from "@/layouts/manage-account";
 import { NextSeo } from "next-seo";
+import { useTranslation } from "next-i18next";
 
 export default function ManageAccountPage() {
+  const { t } = useTranslation();
   return (
     <>
       <NextSeo title="Manage Accounts" />
@@ -24,9 +26,9 @@ export default function ManageAccountPage() {
             />
           </figure>
           <EmptyHeader className="max-w-[400px] px-3">
-            <EmptyTitle>Account Not Selected!</EmptyTitle>
+            <EmptyTitle>{t("accountNotSelected")}</EmptyTitle>
             <EmptyDescription>
-              Click any account to view their transactions.{" "}
+              {t("clickAccountToViewTransactions")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

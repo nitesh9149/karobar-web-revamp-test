@@ -7,20 +7,22 @@ import { usePaymentAccountDetail } from "@/features/payment-accounts/queries-mut
 import { Skeleton } from "@/components/ui/skeleton";
 import { PdfIcon } from "@/components/icons";
 import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { AccountType } from "./add-update-account-form";
 import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { useTranslation } from "next-i18next";
 
 function AccountDetailInfoWithActions() {
+  const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
   const { data, isLoading } = usePaymentAccountDetail();
   const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
   const type = data?.account_type;
 
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
-    "view_business_status_reports"
+    "view_business_status_reports",
   );
   return (
     <>
@@ -31,7 +33,7 @@ function AccountDetailInfoWithActions() {
             <span
               className={cn(
                 "p-3 bg-secondary rounded-4",
-                isLoading && "animate-pulse"
+                isLoading && "animate-pulse",
               )}
             >
               {ACCOUNT_TYPE_ICON_OBJ[type || AccountType.enum.cash]}
@@ -59,7 +61,7 @@ function AccountDetailInfoWithActions() {
                   ? "text-secondary-hover"
                   : "text-primary-hover",
                 data?.net_amount === 0 && "text-default",
-                isLoading && "animate-pulse"
+                isLoading && "animate-pulse",
               )}
             >
               {currencyFormatter(Math.abs(data?.net_amount ?? 0))}
@@ -78,7 +80,7 @@ function AccountDetailInfoWithActions() {
                   : `/reports/bank-statement?paymentAccountId=${data.idx}`
               }
             >
-              View Report
+              {t("viewReport")}
             </ButtonLink>
           )}
         </div>

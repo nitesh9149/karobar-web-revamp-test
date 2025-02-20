@@ -34,6 +34,7 @@ import {
 import { useDeletePayment } from "@/features/payment/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const PaymentActions = ({
   type = PAYMENT_TYPE.paymentIn,
@@ -41,6 +42,7 @@ const PaymentActions = ({
   isPdfActions = false,
   disabled = false,
 }) => {
+  const { t } = useTranslation();
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const {
@@ -79,7 +81,7 @@ const PaymentActions = ({
                 </IconButton>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent title="More Actions" />
+            <TooltipContent title={t("moreActions")} />
           </Tooltip>
         )}
         <DropdownMenuContent align="end" hidden={dialogOpen}>

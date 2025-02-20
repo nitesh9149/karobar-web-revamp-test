@@ -17,9 +17,7 @@ function LanguageSelect() {
   return (
     <Select
       value={selectedLanguage}
-      onValueChange={(language) => {
-        setSelectedLanguage(language.languageCode);
-      }}
+      onValueChange={(language) => setSelectedLanguage(language)}
     >
       <Tooltip>
         <TooltipTrigger asChild>

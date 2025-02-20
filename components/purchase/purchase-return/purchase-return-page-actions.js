@@ -10,11 +10,13 @@ import {
 import { TRANSACTION_TYPE } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function PurchaseReturnPageAction() {
+  const { t } = useTranslation();
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
   return (
     <>
@@ -29,7 +31,7 @@ function PurchaseReturnPageAction() {
                 <SettingsIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Transaction Settings" />
+            <TooltipContent title={t("transactionSettings")} />
           </Tooltip>
         )}
         {isPermissionCreatePurchase && (
@@ -45,7 +47,7 @@ function PurchaseReturnPageAction() {
               });
             }}
           >
-            Create Purchase Return
+            {t("createPurchaseReturn")}
           </ButtonLink>
         )}
       </PageActions>

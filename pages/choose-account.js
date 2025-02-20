@@ -25,9 +25,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function ChooseAccountPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [account, setAccount] = useState(null);
 
@@ -41,7 +43,7 @@ function ChooseAccountPage() {
       {account && <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>}
       <div
         className={cn(
-          "items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto"
+          "items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto",
         )}
       >
         <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
@@ -65,9 +67,9 @@ function ChooseAccountPage() {
           </div>
 
           <div className="space-y-2">
-            <HeadingXl>Select Profile </HeadingXl>
+            <HeadingXl>{t("selectProfile")}</HeadingXl>
             <BodyLg className="text-default-secondary">
-              Choose an account to continue
+              {t("chooseAccountToContinue")}
             </BodyLg>
           </div>
           <div className="md:pl-12 md:-ml-12 py-1.5 flex flex-col gap-y-4 mt-8 pr-1 max-h-[485px] overflow-y-auto scrollbar-thin ">
@@ -133,7 +135,7 @@ function ChooseAccountPage() {
               className="p-0 mt-14"
               intent="plainError"
             >
-              Logout
+              {t("logOut")}
             </Button>
           </LogoutAlertDialog>
         </div>

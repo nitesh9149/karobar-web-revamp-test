@@ -23,6 +23,7 @@ import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field"
 import { useDeleteParty } from "../queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
   const {
@@ -31,15 +32,16 @@ function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
     handleDialogItemOpenChange,
     setDropdownOpen,
   } = useDialogWithDropdown();
+  const { t } = useTranslation();
   const [deletePartyDialogOpen, setDeletePartyDialogOpen] = useState(false);
   const onDropdownSelect = (e) => e.preventDefault();
 
   const isPermissionEditParty = useStaffPermissionCheck(
-    partyType === "customer" ? "edit_customer" : "edit_supplier"
+    partyType === "customer" ? "edit_customer" : "edit_supplier",
   );
 
   const isPermissionDeleteParty = useStaffPermissionCheck(
-    partyType === "customer" ? "delete_customer" : "delete_supplier"
+    partyType === "customer" ? "delete_customer" : "delete_supplier",
   );
 
   if (!isPermissionEditParty && !isPermissionDeleteParty) return null;
@@ -49,11 +51,11 @@ function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger asChild>
           <Button iconStart={ManagePartyIcon} intent="outline" size="2">
-            Manage Party
+            {t("manageParty")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent hidden={dialogOpen}>
-          <DropdownMenuLabel>Manage Party</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("manageParty")}</DropdownMenuLabel>
 
           {isPermissionEditParty && (
             <AddEditPartyWithCustomField
@@ -69,7 +71,7 @@ function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
                 <DropdownMenuIcon>
                   <EditIcon />
                 </DropdownMenuIcon>
-                Edit Party
+                {t("editParty")}
               </DropdownMenuItem>
             </AddEditPartyWithCustomField>
           )}
@@ -93,7 +95,7 @@ function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
                   <DropdownMenuIcon>
                     <TrashIcon />
                   </DropdownMenuIcon>
-                  Delete Party
+                  {t("deleteParty")}
                 </DropdownMenuItem>
               </AlertDialogTrigger>
               <DeletePartyAlertDialog
@@ -109,8 +111,9 @@ function ManagePartyDropdownMenu({ canDelete = false, partyType }) {
 }
 
 function DeletePartyAlertDialog({ canDelete, afterSuccess }) {
-  const { toast } = useToast();
   const router = useRouter();
+  const { t } = useTranslation();
+  const { toast } = useToast();
   const partyId = router.query.id;
 
   const { isPending, mutate: deletePartyFn } = useDeleteParty({
@@ -127,17 +130,17 @@ function DeletePartyAlertDialog({ canDelete, afterSuccess }) {
 
   return (
     <AlertDialogContentBasic
-      title={canDelete ? "Delete Party?" : "Cannot Delete This Party"}
+      title={canDelete ? `${t("deleteParty")}?` : t("cannotDeleteParty")}
       description={
         canDelete
-          ? "Are you sure you want to delete this party?"
-          : "You can't delete this party because there are transactions linked to it. Please remove or settle the transactions before deleting the party."
+          ? `${t("deletePartyConfirm")}?`
+          : t("cannotDeletePartyDueToTransactions")
       }
     >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button size="2" intent="outline">
-            {canDelete ? "No, Keep" : "Okay, Got It"}
+            {t(canDelete ? "noKeep" : "okayGotIt")}
           </Button>
         </AlertDialogCancel>
 
@@ -148,7 +151,7 @@ function DeletePartyAlertDialog({ canDelete, afterSuccess }) {
             disabledAndLoading={isPending}
             onClick={() => deletePartyFn(partyId)}
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
         )}
       </AlertDialogFooter>

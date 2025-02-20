@@ -4,8 +4,10 @@ import { EyeIcon } from "@/components/icons";
 import { useShallow } from "zustand/react/shallow";
 import { BodySm } from "@/components/ui/typography";
 import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
 
 function TogglePrivacyMode() {
+  const { t } = useTranslation();
   const { privacyMode, updateUserPreferences } = useUserStore(
     useShallow((state) => ({
       privacyMode: state.preferences.privacyMode,
@@ -19,7 +21,7 @@ function TogglePrivacyMode() {
       <Label htmlFor="privacyMode" className="flex items-center gap-x-2">
         <Icon className="text-icon-icon" />
         <BodySm as="span" className="font-medium text-default">
-          Privacy Mode
+          {t("privacyMode")}
         </BodySm>
       </Label>
       <SwitchPrimitives.Root

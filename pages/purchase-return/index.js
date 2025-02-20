@@ -15,8 +15,10 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
+import { useTranslation } from "next-i18next";
 
 export default function PurchaseReturnListPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
@@ -39,7 +41,6 @@ export default function PurchaseReturnListPage() {
     });
 
   const purchaseReturnList = data?.pages.flatMap((page) => page.results);
-
   const purchaseReturnCount = data?.pages?.[0]?.count ?? 0;
 
   const isInitialFetch =
@@ -58,7 +59,7 @@ export default function PurchaseReturnListPage() {
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Purchase Return ${
+            title={`${t("purchaseReturn")} ${
               purchaseReturnCount > 0 ? "(" + purchaseReturnCount + ")" : ""
             }`}
           >
@@ -88,9 +89,9 @@ export default function PurchaseReturnListPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.purchaseReturn}
-          title="Create Your First Purchase Return"
-          description="Click on the create purchase return button and start managing your purchase returns."
-          linkTitle="Create Purchase Return"
+          title={t("createFirstPurchaseReturn")}
+          description={t("clickToCreatePurchaseReturn")}
+          linkTitle={t("createPurchaseReturn")}
           link={isPermissionCreatePurchase ? "/purchase-return/create" : ""}
         />
       )}

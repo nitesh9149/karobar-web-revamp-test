@@ -48,12 +48,14 @@ import {
   AddUpdateAccountDialogContent,
 } from "./add-update-account-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 const AccountActions = ({ canDelete, isDetailLoading, type }) => {
+  const { t } = useTranslation();
   const isPermissionEditAccount = useStaffPermissionCheck("edit_account");
   const isPermissionDeleteAccount = useStaffPermissionCheck("delete_account");
   const isPermissionCreateTransactionAdjustment = useStaffPermissionCheck(
-    "create_transaction_adjustment"
+    "create_transaction_adjustment",
   );
   return (
     <div className="flex gap-2">
@@ -84,7 +86,7 @@ const AccountActions = ({ canDelete, isDetailLoading, type }) => {
       {isPermissionCreateTransactionAdjustment && (
         <AdjustBalanceDropdownMenu>
           <Button disabled={isDetailLoading} size="2" iconStart={SwapIcon}>
-            Adjust Balance
+            {t("adjustBalance")}
           </Button>
         </AdjustBalanceDropdownMenu>
       )}
@@ -94,6 +96,7 @@ const AccountActions = ({ canDelete, isDetailLoading, type }) => {
 
 function AdjustBalanceDropdownMenu({ children }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { data: paymentAccounts } = usePaymentAccounts();
   const [addMoneyDialogOpen, setAddMoneyDialogOpen] = useState(false);
   const [reduceMoneyDialogOpen, setReduceMoneyDialogOpen] = useState(false);
@@ -124,7 +127,7 @@ function AdjustBalanceDropdownMenu({ children }) {
               <DropdownMenuIcon>
                 <PlusIcon />
               </DropdownMenuIcon>
-              Add Money
+              {t("addMoney")}
             </DropdownMenuItem>
           </DialogTrigger>
 
@@ -155,7 +158,7 @@ function AdjustBalanceDropdownMenu({ children }) {
               <DropdownMenuIcon>
                 <MinusIcon />
               </DropdownMenuIcon>
-              Reduce Money
+              {t("reduceMoney")}
             </DropdownMenuItem>
           </DialogTrigger>
           <BalanceDialogContent title="Adjust Balance">
@@ -190,8 +193,7 @@ function AdjustBalanceDropdownMenu({ children }) {
                   toast({
                     intent: "destructiveOutline",
                     title: "Transfer Disabled",
-                    description:
-                      "You need to add another account to transfer money",
+                    description: t("needAnotherAccountToTransferMoney"),
                   });
                 }
               }}
@@ -199,10 +201,10 @@ function AdjustBalanceDropdownMenu({ children }) {
               <DropdownMenuIcon>
                 <SwapIcon className="rotate-90" />
               </DropdownMenuIcon>
-              Transfer Money
+              {t("transferMoney")}
             </DropdownMenuItem>
           </DialogTrigger>
-          <BalanceDialogContent title="Transfer Balance">
+          <BalanceDialogContent title={t("transferBalance")}>
             <TransferBalanceForm
               afterSuccess={() => {
                 setDropdownOpen(false);
@@ -218,8 +220,9 @@ function AdjustBalanceDropdownMenu({ children }) {
 }
 
 function EditPaymentAccountDialog({ children }) {
-  const paymentAccountDetailQuery = usePaymentAccountDetail();
+  const { t } = useTranslation();
   const [isAccountDialogOpen, setIsAccountDialogOpen] = useState(false);
+  const paymentAccountDetailQuery = usePaymentAccountDetail();
 
   return (
     <Dialog open={isAccountDialogOpen} onOpenChange={setIsAccountDialogOpen}>
@@ -227,7 +230,7 @@ function EditPaymentAccountDialog({ children }) {
         <TooltipTrigger asChild>
           <DialogTrigger asChild>{children}</DialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Edit Account" />
+        <TooltipContent title={t("editAccount")} />
       </Tooltip>
       <AddUpdateAccountDialogContent editMode>
         <AddUpdateAccountForm
@@ -242,13 +245,14 @@ function EditPaymentAccountDialog({ children }) {
 function DeletePaymentAccountAlertDialog({ canDelete, children }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(
     {
       onSuccess() {
         toast({
-          title: "Account deleted successfully",
+          title: t("accountDeletedSuccessfully"),
         });
         router.push("/manage-account");
         setOpen(false);
@@ -256,10 +260,10 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
       onError: (error) => {
         toast({
           intent: "destructiveOutline",
-          title: error?.response?.data?.detail ?? "Something went wrong!!",
+          title: error?.response?.data?.detail ?? t("somethingWentWrong"),
         });
       },
-    }
+    },
   );
 
   return (
@@ -268,22 +272,22 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Account" />
+        <TooltipContent title={t("deleteAccount")} />
       </Tooltip>
       <AlertDialogContentBasic
         title={
-          canDelete ? "Delete Payment Account" : "Unable to Delete Account"
+          canDelete ? t("deletePaymentAccount") : t("unableToDeleteAccount")
         }
         description={
           canDelete
-            ? "Are you sure you want to delete this payment account? This action cannot be undone."
-            : "This account can't be deleted as there are still transactions associated with this account. Please transfer or remove the transactions in this account to delete it"
+            ? t("deletePaymentAccountConfirm")
+            : t("accountCannotBeDeletedDesc")
         }
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
-              {canDelete ? "No, Keep" : "Ok, Got it"}
+              {t(canDelete ? "noKeep" : "okayGotIt")}
             </Button>
           </AlertDialogCancel>
           {canDelete && (
@@ -293,7 +297,7 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
               disabledAndLoading={isPending}
               onClick={() => deletePaymentAccountFn()}
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           )}
         </AlertDialogFooter>

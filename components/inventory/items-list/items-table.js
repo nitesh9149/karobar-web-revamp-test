@@ -49,6 +49,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { useTranslation } from "next-i18next";
 
 const debouncedTrackSearchInventory = debounceMixpanelTracking(({ value }) => {
   // value must be defined in order to emit a search event
@@ -59,6 +60,7 @@ const debouncedTrackSearchInventory = debounceMixpanelTracking(({ value }) => {
 
 export function ItemsTable() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [category, setCategory] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [type, setType] = useState(typeOptions[0].value);
@@ -109,7 +111,7 @@ export function ItemsTable() {
 
   return (
     <>
-      <PageHeader title={`Items List (${itemsCount ?? 0})`}>
+      <PageHeader title={`${t("itemsList")} (${itemsCount ?? 0})`}>
         <ItemListPageAction />
       </PageHeader>
       <div className="mt-8 mb-4">
@@ -122,14 +124,14 @@ export function ItemsTable() {
                 setSearchTerm(value);
                 debouncedTrackSearchInventory({ value });
               }}
-              placeholder="Search items..."
+              placeholder={`${t("searchItems")}...`}
             />
           </div>
           <div className="flex flex-wrap gap-3 flex-1">
             <CategorySelect
               value={category}
+              placeholder={t("allCategories")}
               onChange={(value) => setCategory(value)}
-              placeholder="All Categories"
             />
 
             <Select
@@ -141,13 +143,16 @@ export function ItemsTable() {
             >
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="Stock">
-                  {stockOptions.find((option) => option.value === stock)?.label}
+                  {t(
+                    stockOptions.find((option) => option.value === stock)
+                      ?.label,
+                  )}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {stockOptions.map(({ label, value }) => (
                   <SelectItem key={label} value={value}>
-                    {label}
+                    {t(label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -161,13 +166,15 @@ export function ItemsTable() {
             >
               <SelectTrigger intent="outline">
                 <SelectValue placeholder="Type">
-                  {typeOptions.find((option) => option.value === type)?.label}
+                  {t(
+                    typeOptions.find((option) => option.value === type)?.label,
+                  )}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {typeOptions.map(({ label, value }) => (
                   <SelectItem key={label} value={value}>
-                    {label}
+                    {t(label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -180,7 +187,7 @@ export function ItemsTable() {
                   intent="outline"
                   iconStart={UnfoldIcon}
                 >
-                  Sort By
+                  {t("sortBy")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-52" align="end">
@@ -201,13 +208,13 @@ export function ItemsTable() {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Item Name</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Item Code</TableHead>
-                <TableHead>Sales Price</TableHead>
-                <TableHead>Purchase Price</TableHead>
-                <TableHead>Quantity</TableHead>
+                <TableHead>{t("itemName")}</TableHead>
+                <TableHead>{t("type")}</TableHead>
+                <TableHead>{t("category")}</TableHead>
+                <TableHead>{t("itemCode")}</TableHead>
+                <TableHead>{t("salesPrice")}</TableHead>
+                <TableHead>{t("purchasePrice")}</TableHead>
+                <TableHead>{t("quantity")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -5,9 +5,11 @@ import {
   PersonalCallOutCardCtaButton,
   SliderItem,
 } from "../../dashboard/components/personal-call-out-card-slider";
+import { useTranslation } from "next-i18next";
 
 function AddUserPhoneNumberCalloutCard() {
   const triggerRef = useRef();
+  const { t } = useTranslation();
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
 
   return (
@@ -37,9 +39,9 @@ function AddUserPhoneNumberCalloutCard() {
       </div>
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <HeadingMd>Add Phone Number</HeadingMd>
+          <HeadingMd>{t("addPhoneNumber")}</HeadingMd>
           <BodyMd className="text-default-secondary">
-            You can also login with it after you add the phone number.
+            {t("canLoginAfterAddPhoneNumber")}
           </BodyMd>
         </div>
 
@@ -47,9 +49,8 @@ function AddUserPhoneNumberCalloutCard() {
           ref={triggerRef}
           onClick={() => setPhoneDialogOpen(true)}
         >
-          Click Here
+          {t("clickHere")}
         </PersonalCallOutCardCtaButton>
-
         <PhoneNumberVerificationDialog
           triggerRef={triggerRef}
           isPhoneDialogOpen={isPhoneDialogOpen}

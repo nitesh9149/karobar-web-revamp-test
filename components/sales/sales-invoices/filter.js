@@ -1,9 +1,7 @@
+import { useTranslation } from "next-i18next";
 import { UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import {
-  SearchInput,
-  SearchInputWithTransactionTracking,
-} from "@/components/ui/input";
+import { SearchInputWithTransactionTracking } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -24,39 +22,39 @@ import { TRANSACTION_TYPE } from "@/data/constants";
 
 const statusOptions = [
   {
-    label: "All Status",
+    label: "allStatus",
     value: "all",
   },
   {
-    label: "Paid",
+    label: "paid",
     value: "paid",
   },
   {
-    label: "Unpaid",
+    label: "unpaid",
     value: "unpaid",
   },
   {
-    label: "Partially Paid",
+    label: "partiallyPaid",
     value: "partial",
   },
 ];
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountHighToLow",
     value: "total_amount",
   },
 
   {
-    label: "Amount: High to Low",
+    label: "amountLowToHigh",
     value: "-total_amount",
   },
 ];
@@ -71,6 +69,7 @@ function Filter({
   status,
   setStatus,
 }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
@@ -79,7 +78,7 @@ function Filter({
             size="slim"
             value={searchTerm}
             onValueChange={setSearchTerm}
-            placeholder="Search invoices..."
+            placeholder={`${t("searchInvoices")}...`}
           />
         </div>
 
@@ -96,13 +95,16 @@ function Filter({
           >
             <SelectTrigger intent="outline">
               <SelectValue placeholder="Stock">
-                {statusOptions.find((option) => option.value === status)?.label}
+                {t(
+                  statusOptions.find((option) => option.value === status)
+                    ?.label,
+                )}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {statusOptions.map(({ label, value }) => (
                 <SelectItemWithItemText key={label} value={value}>
-                  {label}
+                  {t(label)}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
@@ -121,7 +123,7 @@ function Filter({
                 intent="outline"
                 iconStart={UnfoldIcon}
               >
-                Sort By
+                {t("sortBy")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="min-w-52" align="end">
@@ -138,7 +140,7 @@ function Filter({
               >
                 {sortByOptions.map(({ label, value }) => (
                   <DropdownMenuRadioItem key={label} value={value}>
-                    {label}
+                    {t(label)}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>

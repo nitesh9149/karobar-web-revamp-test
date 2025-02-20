@@ -12,8 +12,10 @@ import {
 } from "./add-update-account-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { useTranslation } from "next-i18next";
 
 export function BrowseAccounts() {
+  const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
   const isPermissionViewAccount = useStaffPermissionCheck("view_account");
   const { data, isLoading } = usePaymentAccounts({
@@ -29,17 +31,19 @@ export function BrowseAccounts() {
   return (
     <>
       <div className="flex items-center justify-between p-6">
-        <HeadingLg>Manage Accounts ({data?.length ?? 0})</HeadingLg>
+        <HeadingLg>
+          {t("manageAccounts")} ({data?.length ?? 0})
+        </HeadingLg>
         {isPermissionAddAccount && <AddAccountDialog />}
       </div>
       <div className="py-4 px-6 flex items-center justify-between border-y border-y-border">
-        <BodyMd>Total Balance:</BodyMd>
+        <BodyMd>{t("totalBalance")}:</BodyMd>
         <BodyMd className="font-medium">
           {currencyFormatter(totalBalance)}
         </BodyMd>
       </div>
       <div className="py-4 px-6">
-        <BodySm className="font-medium">Accounts</BodySm>
+        <BodySm className="font-medium">{t("accounts")}</BodySm>
       </div>
 
       <div className="min-h-0 overflow-y-auto scrollbar-thin flex-grow">
@@ -62,13 +66,14 @@ export function BrowseAccounts() {
 }
 
 const AddAccountDialog = () => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button iconStart={PlusIcon} size="2">
-          Add Account
+          {t("addAccount")}
         </Button>
       </DialogTrigger>
       <AddUpdateAccountDialogContent>

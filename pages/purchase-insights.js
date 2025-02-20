@@ -10,13 +10,15 @@ import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-
 import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-customer-or-supplier-card";
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
 import { NextSeo } from "next-seo";
+import { useTranslation } from "next-i18next";
 
 export default function PurchaseInsightsPage() {
+  const { t } = useTranslation();
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
   return (
     <Page>
       <NextSeo title="Purchase Insights" />
-      <PageHeader back title="Purchase Insights">
+      <PageHeader back title={t("purchaseInsights")}>
         <InsightsPageActions
           value={duration}
           activeIntent="blue"
@@ -30,20 +32,20 @@ export default function PurchaseInsightsPage() {
             <AccountsBreakDownCard
               type="purchase"
               duration={duration}
-              title="Purchase Breakdown"
+              title={t("purchaseBreakdown")}
             />
 
             <TopSellingOrPurchasedItemCard
               type="purchase"
               duration={duration}
-              title="Top Purchased Items"
+              title={t("topPurchasedItems")}
             />
           </div>
           <div>
             <TopCustomerOrSupplierCard
               type="purchase"
               duration={duration}
-              title="Top Suppliers"
+              title={t("topSuppliers")}
             />
           </div>
         </div>

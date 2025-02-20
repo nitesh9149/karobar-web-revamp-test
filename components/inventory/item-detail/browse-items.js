@@ -1,7 +1,5 @@
-"use client";
 import React, { useRef, useState } from "react";
 import { FilterIcon } from "@/components/icons";
-import { GoBackButton } from "@/components/ui/go-back-button";
 import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/input";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
@@ -39,15 +37,16 @@ import Avatar from "@/components/avatar";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
 import { VirtualizedBrowseList } from "@/components/virtualized-browse-list";
+import { useTranslation } from "next-i18next";
 
 export function BrowseItems() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("all");
   const [type, setType] = useState(typeOptions[0].value);
   const [stock, setStock] = useState(stockOptions[0].value);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-
   const debouncedSearch = useDebounce(searchTerm);
 
   const scrollableContainerRef = useRef();
@@ -107,7 +106,9 @@ export function BrowseItems() {
               ></path>
             </svg>
           </IconButton>{" "}
-          <HeadingLg>Items ({itemsCount})</HeadingLg>
+          <HeadingLg>
+            {t("items")} ({itemsCount})
+          </HeadingLg>
           <AddItemBtnGroup />
         </div>
         <div className="flex flex-col gap-y-3">
@@ -125,7 +126,7 @@ export function BrowseItems() {
                 </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("sortBy")}</DropdownMenuLabel>
                 <SortByOptions
                   value={sortBy}
                   onChange={(value) => setSortBy(value)}
@@ -138,7 +139,7 @@ export function BrowseItems() {
               value={category}
               onChange={(value) => setCategory(value)}
               className="bg-surface hover:bg-surface-hover border-0"
-              placeholder="All Categories"
+              placeholder={t("allCategories")}
             />
             <StockSelect value={stock} onChange={(value) => setStock(value)} />
             <TypeFilter value={type} onChange={(value) => setType(value)} />
@@ -220,7 +221,7 @@ export function FiltersWrapper({ children, className }) {
     <div
       className={cn(
         "flex -m-2 p-2 justify-start flex-shrink-0 gap-2 overflow-x-auto scrollbar-none",
-        className
+        className,
       )}
     >
       {children}
@@ -229,6 +230,7 @@ export function FiltersWrapper({ children, className }) {
 }
 
 const ItemDetailEmptySection = () => {
+  const { t } = useTranslation();
   return (
     <Empty className="max-w-[356px]">
       <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
@@ -240,10 +242,8 @@ const ItemDetailEmptySection = () => {
         />
       </figure>
       <EmptyHeader>
-        <EmptyTitle>Item Not Found!</EmptyTitle>
-        <EmptyDescription>
-          To add New Item, click on the &apos;Add Item&apos; button.
-        </EmptyDescription>
+        <EmptyTitle>{t("itemNotFound")}</EmptyTitle>
+        <EmptyDescription>{t("clickToAddNewItem")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );

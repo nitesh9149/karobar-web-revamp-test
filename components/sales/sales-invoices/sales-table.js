@@ -95,6 +95,7 @@ import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-ca
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function SalesTable({
   type,
@@ -103,6 +104,7 @@ function SalesTable({
   hasNextPage,
   fetchNextPage,
 }) {
+  const { t } = useTranslation();
   const containerRef = useRef();
 
   const { ref, inView } = useInView({
@@ -125,14 +127,14 @@ function SalesTable({
           <TableHeader className="sticky top-0 z-10">
             <TableRow>
               <TableHead>{INVOICE_TYPE_NUMBER[type]}</TableHead>
-              <TableHead>Party Name</TableHead>
-              <TableHead>Date</TableHead>
-              {!isQuotation && <TableHead>Status</TableHead>}
-              <TableHead>Total Amount</TableHead>
+              <TableHead>{t("partyName")}</TableHead>
+              <TableHead>{t("date")}</TableHead>
+              {!isQuotation && <TableHead>{t("status")}</TableHead>}
+              <TableHead>{t("totalAmount")}</TableHead>
               <TableHead>
-                {isQuotation ? "Valid Upto" : "Unpaid Amount"}
+                {t(isQuotation ? "validUpto" : "unpaidAmount")}
               </TableHead>
-              <TableHead>Action</TableHead>
+              <TableHead>{t("action")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -175,6 +177,7 @@ function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
 }
 
 const SalesTableRow = ({ sale, isQuotation }) => {
+  const { t } = useTranslation();
   const [showSalesDialog, setShowSalesDialog] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
@@ -275,7 +278,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                   mixpanel.trackViewTransactionAction({ type, convert: true });
                 }}
               >
-                Convert To Sale
+                {t("convertToSale")}
               </ButtonLink>
             )}
             {isPermissionViewSaleOrPurchase && (
@@ -344,6 +347,7 @@ const SalesDialogContent = ({
   afterSuccess,
 }) => {
   const router = useRouter();
+  const { t } = useTranslation();
   const targetRef = useRef(null);
   const dateFormatter = useDateFormatter();
   const quantityFormatter = useQuantityFormatter();
@@ -478,7 +482,7 @@ const SalesDialogContent = ({
                   <ul className="space-y-3">
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[90px]">
-                        Party:
+                        {t("party")}:
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {capitalize(invoiceDetails?.party_details.name) ||
@@ -488,7 +492,7 @@ const SalesDialogContent = ({
                     {invoiceDetails?.party_details.phone_number && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
-                          Phone No.
+                          {t("phoneNo")}.
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails?.party_details.phone_number}
@@ -499,7 +503,7 @@ const SalesDialogContent = ({
                     {invoiceDetails?.party_details.address && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
-                          Address:
+                          {t("address")}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails?.party_details.address}
@@ -510,7 +514,7 @@ const SalesDialogContent = ({
                     {invoiceDetails?.party_details.pan_number && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
-                          PAN No.
+                          {t("panNumberTerm")}
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails?.party_details.pan_number}
@@ -522,7 +526,7 @@ const SalesDialogContent = ({
                       isPermissionViewParty && (
                         <li className="flex">
                           <BodyMd className="text-default-secondary w-[90px]">
-                            Balance:
+                            {t("balance")}:
                           </BodyMd>
                           <BodyMd
                             className={cn("font-medium", balanceClassName)}
@@ -550,7 +554,7 @@ const SalesDialogContent = ({
                     </li>
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
-                        Invoice Date:
+                        {t("invoiceDate")}:
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {dateFormatter(new Date(invoiceDetails.date))}
@@ -559,7 +563,7 @@ const SalesDialogContent = ({
                     {invoiceDetails.from_account_name && (
                       <li className="flex max-w-[25rem]">
                         <BodyMd className="text-default-secondary w-[123px] flex-shrink-0">
-                          Payment Mode:
+                          {t("paymentMode")}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails.from_account_name}
@@ -569,7 +573,7 @@ const SalesDialogContent = ({
                     {invoiceDetails.due_date && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[123px]">
-                          {isQuotation ? "Valid Upto" : "Due Date"}:
+                          {t(isQuotation ? "validUpto" : "dueDate")}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {dateFormatter(new Date(invoiceDetails.due_date))}
@@ -587,20 +591,20 @@ const SalesDialogContent = ({
                           S.N
                         </TableHead>
                         <TableHead className="border-r border-soft">
-                          Name
+                          {t("name")}
                         </TableHead>
                         <TableHead className="border-r border-soft">
-                          Quantity
+                          {t("quantity")}
                         </TableHead>
                         <TableHead className="border-r border-soft">
-                          Rate
+                          {t("rate")}
                         </TableHead>
                         {showDiscountColumn && (
                           <TableHead className="border-r border-soft">
-                            Discount
+                            {t("discount")}
                           </TableHead>
                         )}
-                        <TableHead>Amount</TableHead>
+                        <TableHead>{t("amount")}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -656,13 +660,13 @@ const SalesDialogContent = ({
                   <div className="flex flex-col gap-6 max-w-[50%]">
                     {invoiceDetails?.note && (
                       <div>
-                        <HeadingSm className="">Remarks</HeadingSm>
+                        <HeadingSm className="">{t("remarks")}</HeadingSm>
                         <BodyMd>{invoiceDetails?.note}</BodyMd>
                       </div>
                     )}
                     <div>
                       {invoiceDetails?.images.length > 0 && (
-                        <HeadingSm className="mb-1">Images</HeadingSm>
+                        <HeadingSm className="mb-1">{t("images")}</HeadingSm>
                       )}
                       <div className="flex gap-1">
                         {invoiceDetails?.images?.map(({ uuid, image }) => (
@@ -687,7 +691,7 @@ const SalesDialogContent = ({
                     {invoiceDetails.billing_total > 0 && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Sub Total:
+                          {t("subTotal")}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(invoiceDetails.billing_total)}
@@ -697,7 +701,8 @@ const SalesDialogContent = ({
                     {Number(invoiceDetails?.details.discount_amount) > 0 && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Discount ({Number(discountPercent.toFixed(2))}%):
+                          {t("discount")} ({Number(discountPercent.toFixed(2))}
+                          %):
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(discountAmount)}
@@ -707,7 +712,8 @@ const SalesDialogContent = ({
                     {invoiceDetails?.details.tax_percent !== null && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Tax ({Number(invoiceDetails?.details.tax_percent)}%):
+                          {t("tax")} (
+                          {Number(invoiceDetails?.details.tax_percent)}%):
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(taxAmount)}
@@ -727,7 +733,8 @@ const SalesDialogContent = ({
                     {Math.abs(roundOff) > 0 && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          Round Off {Number(roundOff) > 0 ? "(+)" : "(-)"}:
+                          {t("roundOff")} {Number(roundOff) > 0 ? "(+)" : "(-)"}
+                          :
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(Math.abs(roundOff))}
@@ -736,7 +743,7 @@ const SalesDialogContent = ({
                     )}
                     <li className="flex justify-between">
                       <BodyMd className="text-default-secondary">
-                        Total Amount:
+                        {t("totalAmount")}:
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {currencyFormatter(
@@ -758,7 +765,7 @@ const SalesDialogContent = ({
                     )}
                     {amountDue > 0 && !isQuotation && (
                       <li className="flex justify-between border-t-[1px] border-b-[1px] py-2 border-border border-dotted">
-                        <HeadingMd>Amount Due:</HeadingMd>
+                        <HeadingMd>{t("amountDue")}:</HeadingMd>
                         <HeadingMd>{currencyFormatter(amountDue)}</HeadingMd>
                       </li>
                     )}
@@ -788,7 +795,7 @@ const SalesDialogContent = ({
                   });
                 }}
               >
-                Convert To Sale
+                {t("convertToSale")}
               </ButtonLink>
             )}
             <div className="flex gap-2">
@@ -821,7 +828,7 @@ const SalesDialogContent = ({
                       <EditIcon />
                     </IconButton>
                   </TooltipTrigger>
-                  <TooltipContent title="Edit Invoice" />
+                  <TooltipContent title={t("editInvoice")} />
                 </Tooltip>
               )}
 
@@ -853,7 +860,7 @@ const SalesDialogContent = ({
                     <span>
                       <PrintIcon />
                     </span>
-                    Print PDF
+                    {t("printPDF")}
                   </button>
                 )}
               </BlobProvider>
@@ -885,7 +892,7 @@ const SalesDialogContent = ({
                     <span>
                       <DownloadIcon />
                     </span>
-                    Download PDF
+                    {t("downloadPDF")}
                   </button>
                 )}
               </PDFDownloadLink>
@@ -910,7 +917,6 @@ const AlertDialogDeleteInvoice = ({
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {
       try {
-        console.log("deleteSalesMutation not being invokkkkkkkkeeeed");
         toast({
           intent: "successOutline",
           title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
@@ -936,16 +942,12 @@ const AlertDialogDeleteInvoice = ({
 
   const deletePurchaseMutation = useDeletePurchase({
     onSuccess() {
-      try {
-        toast({
-          intent: "successOutline",
-          title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-        });
-        afterSuccess();
-        setOpenDeleteModal(false);
-      } catch (error) {
-        console.log("useDeletePurchase sales-table", error);
-      }
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
     },
   });
 
@@ -973,8 +975,6 @@ const AlertDialogDeleteInvoice = ({
     }
   }
 
-  console.log({ openDeleteModal });
-
   return (
     <AlertDialog open={openDeleteModal} onOpenChange={setOpenDeleteModal}>
       <Tooltip>
@@ -989,13 +989,12 @@ const AlertDialogDeleteInvoice = ({
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Invoice" />
+        <TooltipContent title={t("deleteInvoice")} />
       </Tooltip>
       <AlertDialogContentBasic
-        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
-        description="Are you sure you want to delete this transaction? The transaction
-    cannot be recovered once it has been deleted."
         className="max-w-[432px]"
+        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
+        description={t("deleteTransactionConfirm")}
       >
         <AlertDialogFooter>
           <ButtonWithLoader
@@ -1004,11 +1003,11 @@ const AlertDialogDeleteInvoice = ({
             size="2"
             intent="outline"
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button size="2" intent="danger">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>

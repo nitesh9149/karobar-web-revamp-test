@@ -61,8 +61,10 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useDateRangeFilter } from "../../date-range-filter";
+import { useTranslation } from "next-i18next";
 
 const PaymentSection = ({ type }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
 
@@ -138,11 +140,11 @@ const PaymentSection = ({ type }) => {
                   size="1"
                   className="max-w-[200px]"
                 >
-                  <SelectValue placeholder="Payment Methods" />
+                  <SelectValue placeholder={t("paymentMethods")} />
                 </SelectTrigger>
                 <SelectContent className="max-w-[250px]">
                   <SelectItemWithItemText value="all">
-                    All Payment Modes
+                    {t("allPaymentModes")}
                   </SelectItemWithItemText>
                   {paymentMethods?.map(({ idx, account_name }) => (
                     <SelectItemWithItemText key={idx} value={idx}>
@@ -165,7 +167,7 @@ const PaymentSection = ({ type }) => {
                       intent="outline"
                       iconStart={UnfoldIcon}
                     >
-                      Sort By
+                      {t("sortBy")}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -190,7 +192,7 @@ const PaymentSection = ({ type }) => {
                             });
                           }}
                         >
-                          {label}
+                          {t(label)}
                         </DropdownMenuRadioItem>
                       ))}
                     </DropdownMenuRadioGroup>
@@ -207,13 +209,13 @@ const PaymentSection = ({ type }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Receipt No.</TableHead>
-                    <TableHead>Party Name</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Payment Mode</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Remarks</TableHead>
-                    <TableHead>Action</TableHead>
+                    <TableHead>{t("receiptNo")}</TableHead>
+                    <TableHead>{t("partyName")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("paymentMode")}</TableHead>
+                    <TableHead>{t("amount")}</TableHead>
+                    <TableHead>{t("remarks")}</TableHead>
+                    <TableHead>{t("action")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -240,6 +242,7 @@ const PaymentSection = ({ type }) => {
 };
 
 const PaymentRow = ({ payment, type }) => {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
 
@@ -316,7 +319,7 @@ const PaymentRow = ({ payment, type }) => {
                   <PdfIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent title="Preview Receipt" />
+              <TooltipContent title={t("previewReceipt")} />
             </Tooltip>
           )}
           <PaymentActions type={type} paymentDetails={payment} />
@@ -481,10 +484,10 @@ const PaymentEmptySection = ({ type }) => {
 };
 
 const sortByOptions = [
-  { label: "Latest", value: "-date" },
-  { label: "Oldest", value: "date" },
-  { label: "Amount: Low - High", value: "total_amount" },
-  { label: "Amount: High - Low", value: "-total_amount" },
+  { label: "latest", value: "-date" },
+  { label: "oldest", value: "date" },
+  { label: "amountLowToHigh", value: "total_amount" },
+  { label: "amountHighToLow", value: "-total_amount" },
 ];
 
 export { PaymentSection };

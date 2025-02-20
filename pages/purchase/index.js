@@ -15,8 +15,10 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatBackendDate } from "@/utils";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
+import { useTranslation } from "next-i18next";
 
 export default function PurchaseListPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
@@ -57,7 +59,7 @@ export default function PurchaseListPage() {
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Purchase Bills ${
+            title={`${t("purchaseBills")} ${
               purchaseCount > 0 ? "(" + purchaseCount + ")" : ""
             }`}
           >
@@ -86,9 +88,9 @@ export default function PurchaseListPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.purchase}
-          title="Create Your First Purchase Bill"
-          description="Click on the create purchase bill button and start managing your purchases."
-          linkTitle="Create Purchase Bill"
+          title={t("createFirstPurchaseBill")}
+          description={t("clickToCreatePurchaseBill")}
+          linkTitle={t("createPurchaseBill")}
           link={isPermissionCreatePurchase ? "/purchase/create" : ""}
         />
       )}

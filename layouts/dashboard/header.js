@@ -59,16 +59,17 @@ import { AddEditPartyWithCustomField } from "@/features/parties/components/add-e
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import Link from "next/link";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { LanguageSelect } from "@/components/language-select";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const keyboardShortcuts = getOsAndProfileTypeSpecificKeyboardShortcutList(
     ["ios", "macos"].includes(os),
-    isPersonalFinance
+    isPersonalFinance,
   );
 
   return (
@@ -99,6 +100,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
           {/* <GlobalSearch shortCuts={keyboardShortcuts} /> */}
         </div>
         <div className="flex gap-x-3 ml-auto items-center">
+          <LanguageSelect />
           <KeyboardShortCutsPopover
             shortCuts={keyboardShortcuts}
             handleToggleSidebar={handleToggleSidebar}
@@ -153,8 +155,8 @@ function GlobalSearch({ shortCuts }) {
           {os === "undetermined"
             ? ""
             : ["ios", "macos"].includes(os)
-            ? "(⌘) + K"
-            : "Ctrl + K"}
+              ? "(⌘) + K"
+              : "Ctrl + K"}
         </span>
       </DialogTrigger>
 
@@ -343,7 +345,7 @@ function CustomTabContent({ className, ...props }) {
     <TabsContent
       className={cn(
         "min-h-0 data-[state=active]:flex data-[state=inactive]:hidden flex-col flex-grow px-4 pt-3 pb-4",
-        className
+        className,
       )}
       {...props}
     />
@@ -594,7 +596,7 @@ function InventoryTabContent({ search }) {
                 />
                 <TableCell>{currencyFormatter(3000)}</TableCell>
               </TableRow>
-            )
+            ),
           )
         )}
         {isFetchingNextPage && <TableSkeleton col={5} row={2} />}
@@ -619,7 +621,7 @@ const ADD_SHORTCUT_ID = {
 
 function getOsAndProfileTypeSpecificKeyboardShortcutList(
   isAppleOs,
-  isPersonalFinance
+  isPersonalFinance,
 ) {
   const altKey = isAppleOs ? "⌥ " : "Alt +  ";
 
@@ -629,7 +631,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
         ? null
         : {
             id: ADD_SHORTCUT_ID.saleInvoice,
-            label: "Sales Invoice",
+            label: "salesInvoice",
             key: `${altKey} S`,
             icon: (
               <svg
@@ -650,7 +652,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
         ? null
         : {
             id: ADD_SHORTCUT_ID.purchaseInvoice,
-            label: "Purchase Invoice",
+            label: "purchaseInvoice",
             key: `${altKey} P`,
             icon: (
               <svg
@@ -681,7 +683,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
             ),
           },
       {
-        label: "Payment In",
+        label: "paymentIn",
         id: ADD_SHORTCUT_ID.paymentIn,
         key: `${altKey} I`,
         icon: (
@@ -721,7 +723,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       },
 
       {
-        label: "Payment Out",
+        label: "paymentOut",
         id: ADD_SHORTCUT_ID.paymentOut,
         key: `${altKey} O`,
         icon: (
@@ -751,7 +753,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
         ? null
         : {
             id: ADD_SHORTCUT_ID.salesReturn,
-            label: "Sales Return",
+            label: "salesReturn",
             key: `${altKey} C`,
             icon: (
               <svg
@@ -777,7 +779,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       isPersonalFinance
         ? null
         : {
-            label: "Purchase Return",
+            label: "purchaseReturn",
             id: ADD_SHORTCUT_ID.purchaseReturn,
             key: `${altKey} D`,
             icon: (
@@ -801,7 +803,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       isPersonalFinance
         ? null
         : {
-            label: "Quotation",
+            label: "quotation",
             id: ADD_SHORTCUT_ID.quotation,
             key: `${altKey} Q`,
             icon: (
@@ -833,7 +835,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
             ),
           },
       {
-        label: "Expense",
+        label: "expense",
         id: ADD_SHORTCUT_ID.expense,
         key: `${altKey} E`,
         icon: (
@@ -868,7 +870,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
         ? null
         : {
             id: ADD_SHORTCUT_ID.item,
-            label: "Add Item",
+            label: "addItem",
             key: `${altKey} M`,
             icon: (
               <svg
@@ -900,7 +902,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
           },
       {
         id: ADD_SHORTCUT_ID.party,
-        label: "Party",
+        label: "party",
         key: `${altKey} N`,
         icon: (
           <svg
@@ -921,16 +923,16 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
     ].filter(Boolean),
 
     toPages: [
-      { label: "Dashboard", key: "Shift + D" },
-      { label: "Parties", key: "Shift + P" },
-      isPersonalFinance ? null : { label: "Inventory", key: "Shift + I" },
-      { label: "Expense", key: "Shift + E" },
-      { label: "Settings", key: "Shift + S" },
-      { label: "Reports", key: "Shift + R" },
-      { label: "Help & Support", key: "Shift + H" },
-      { label: "Keyboard Shortcuts", key: "Shift + K" },
-      { label: "Toggle Sidebar", key: "Shift + M" },
-      { label: "Close Dialog", key: "Esc" },
+      { label: "dashboard", key: "Shift + D" },
+      { label: "parties", key: "Shift + P" },
+      isPersonalFinance ? null : { label: "inventory", key: "Shift + I" },
+      { label: "expense", key: "Shift + E" },
+      { label: "settings", key: "Shift + S" },
+      { label: "reports", key: "Shift + R" },
+      { label: "helpAndSupport", key: "Shift + H" },
+      { label: "keyboardShortcuts", key: "Shift + K" },
+      { label: "toggleSidebar", key: "Shift + M" },
+      { label: "closeDialog", key: "Esc" },
       // { label: "Open Global Search", key: isAppleOs ? "(⌘) + K" : "Ctrl + K" },
       // filter null
     ].filter(Boolean),

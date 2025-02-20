@@ -42,6 +42,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
@@ -55,8 +56,9 @@ const debouncedTrackSearchParty = debounceMixpanelTracking(({ value }) => {
 
 function BrowseParties() {
   const router = useRouter();
+  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
   const [query, setQuery] = useState("");
   const [partyType, setPartyType] = useState(ALL_PARTY_TYPE);
@@ -66,7 +68,7 @@ function BrowseParties() {
   const [paymentType, setPaymentType] = useState(() => {
     const type = router.query["party-payment-type"];
     const isAvailableType = partyPaymentTypes.some(
-      ({ value }) => value === type
+      ({ value }) => value === type,
     );
 
     return isAvailableType ? type : ALL_PAYMENT;
@@ -84,8 +86,8 @@ function BrowseParties() {
   const partyTypeParam = !isPermissionViewPartyCustomer
     ? "supplier"
     : !isPermissionViewPartySupplier
-    ? "customer"
-    : partyType;
+      ? "customer"
+      : partyType;
 
   const isPartyPermissionsApplied =
     !isPermissionViewPartyCustomer || !isPermissionViewPartySupplier;
@@ -98,8 +100,8 @@ function BrowseParties() {
         party_type: isPartyPermissionsApplied
           ? partyTypeParam
           : partyType === ALL_PARTY_TYPE
-          ? null
-          : partyType,
+            ? null
+            : partyType,
         ordering: sortBy,
         amount_type: paymentType === ALL_PAYMENT ? null : paymentType,
       },
@@ -143,7 +145,9 @@ function BrowseParties() {
     <>
       <div className="px-6 pt-7">
         <div className="flex items-center justify-between">
-          <HeadingLg>Parties ({partiesCount})</HeadingLg>
+          <HeadingLg>
+            {t("parties")} ({partiesCount})
+          </HeadingLg>
           <AddPartyBtnGroup />
         </div>
 
@@ -156,7 +160,7 @@ function BrowseParties() {
                 setQuery(value);
                 debouncedTrackSearchParty({ value });
               }}
-              placeholder="Search parties..."
+              placeholder={`${t("searchParties")}...`}
             />
 
             <DropdownMenu>
@@ -166,14 +170,14 @@ function BrowseParties() {
                 </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("sortBy")}</DropdownMenuLabel>
                 <DropdownMenuRadioGroup
                   value={sortBy}
                   onValueChange={handleSortByChange}
                 >
                   {sortByOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -196,7 +200,7 @@ function BrowseParties() {
               <SelectContent>
                 {partyPaymentTypes.map(({ label, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </SelectItemWithItemText>
                 ))}
               </SelectContent>
@@ -246,8 +250,9 @@ function BrowseParties() {
 }
 
 function PartyTypeFilter({ value, onValueChange }) {
+  const { t } = useTranslation();
   const partyCategory = useBusinessStore(
-    (state) => state.settings.partySettings.partyCategory
+    (state) => state.settings.partySettings.partyCategory,
   );
 
   const isPermissionViewPartyCustomer =
@@ -266,11 +271,11 @@ function PartyTypeFilter({ value, onValueChange }) {
       </SelectTrigger>
       <SelectContent>
         <SelectItemWithItemText value={ALL_PARTY_TYPE}>
-          All Party
+          {t("allParty")}
         </SelectItemWithItemText>
         {partyTypes.map((partyType) => (
           <SelectItemWithItemText key={partyType.value} value={partyType.value}>
-            {partyType.label}
+            {t(partyType.label)}
           </SelectItemWithItemText>
         ))}
       </SelectContent>
@@ -283,9 +288,7 @@ function PartyTypeFilter({ value, onValueChange }) {
           size="2"
           key={partyType.value}
           intent={isSelected ? "primary" : "neutralAccent"}
-          onClick={() => {
-            onValueChange(partyType.value);
-          }}
+          onClick={() => onValueChange(partyType.value)}
           iconEnd={isSelected ? PartyTypeSelectedIcon : null}
           className={cn("font-normal", !isSelected && "text-default-secondary")}
         >
@@ -297,9 +300,10 @@ function PartyTypeFilter({ value, onValueChange }) {
 }
 
 function PartyCategorySelect({ value, onValueChange }) {
+  const { t } = useTranslation();
   const partyCategoryQuery = usePartyCategories();
   const partyCategory = useBusinessStore(
-    (state) => state.settings.partySettings.partyCategory
+    (state) => state.settings.partySettings.partyCategory,
   );
 
   return partyCategory &&
@@ -307,27 +311,27 @@ function PartyCategorySelect({ value, onValueChange }) {
     partyCategoryQuery.data.length > 0 ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="max-w-[200px] text-default-secondary">
-        <SelectValue placeholder="Category" />
+        <SelectValue placeholder={t("category")} />
       </SelectTrigger>
       <SelectContent
+        className="max-w-[300px]"
         fixedContent={
           <div className="pb-2">
             <SelectSeparator />
             <ButtonLink
-              iconStart={ManageCategoryIcon}
-              intent="outline"
-              href="/settings/feature-settings/parties/categories"
               size="2"
+              intent="outline"
+              iconStart={ManageCategoryIcon}
               className="w-full border-transparent"
+              href="/settings/feature-settings/parties/categories"
             >
-              Manage Category
+              {t("manageCategory")}
             </ButtonLink>
           </div>
         }
-        className="max-w-[300px]"
       >
         <SelectItemWithItemText value={ALL_PARTY_CATEGORY}>
-          All Category
+          {t("allPartyCategory")}
         </SelectItemWithItemText>
         {partyCategoryQuery?.data?.map(({ name, idx }) => (
           <SelectItemWithItemText key={idx} value={idx}>
@@ -340,6 +344,7 @@ function PartyCategorySelect({ value, onValueChange }) {
 }
 
 function NoPartiesEmptyView() {
+  const { t } = useTranslation();
   return (
     <Empty className="max-w-[356px]">
       <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
@@ -351,10 +356,8 @@ function NoPartiesEmptyView() {
         />
       </figure>
       <EmptyHeader>
-        <EmptyTitle>No Parties Data Found</EmptyTitle>
-        <EmptyDescription>
-          Please search different party name or create new party.
-        </EmptyDescription>
+        <EmptyTitle>{t("noPartiesDataFound")}</EmptyTitle>
+        <EmptyDescription>{t("searchOrCreateNewParty")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
@@ -362,53 +365,53 @@ function NoPartiesEmptyView() {
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "",
   },
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-abs_amount",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "abs_amount",
   },
   {
-    label: "Name: A to Z",
+    label: "nameAToZ",
     value: "name",
   },
   {
-    label: "Name: Z to A",
+    label: "nameZToA",
     value: "-name",
   },
 ];
 
 const partyPaymentTypes = [
   {
-    label: "All Payment",
+    label: "allPayment",
     value: ALL_PAYMENT,
   },
   {
-    label: "To Receive",
+    label: "toRecieve",
     value: "receivable",
   },
   {
-    label: "To Give",
+    label: "toGive",
     value: "payable",
   },
   {
-    label: "Settled",
+    label: "settled",
     value: "settled",
   },
 ];
 
 const partyTypes = [
   {
-    label: "Customer",
+    label: "customer",
     value: "customer",
   },
   {
-    label: "Supplier",
+    label: "supplier",
     value: "supplier",
   },
 ];

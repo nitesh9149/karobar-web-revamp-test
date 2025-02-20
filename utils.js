@@ -679,6 +679,10 @@ function getIsHiddenInvoiceNumber(number) {
   return serialnum.prefix.toLowerCase() === firstFourLettersOfBusinessIdx;
 }
 
+function constructLocaleFromLang({ languageCode, countryCode }) {
+  return `${languageCode}-${countryCode}`;
+}
+
 export {
   cn,
   debounce,
@@ -719,4 +723,5 @@ export {
   setBusinessCookieAndReload,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
+  constructLocaleFromLang,
 };

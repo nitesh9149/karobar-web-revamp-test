@@ -24,15 +24,17 @@ import { useUserStore } from "@/stores/user";
 import { useOtpLogin } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const maxOtpLength = 6;
 
 export function OtpVerification({ country, phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [otp, setOtp] = useState("");
-  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
   const encryptDataMutation = useEncryptData();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   const {
     mutate: otpLoginFn,
@@ -70,7 +72,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
             setOtp("");
             toast({ title: data.detail || "Otp verified Successfully" });
           },
-        }
+        },
       );
     },
 
@@ -84,7 +86,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
             ? errorObj
             : errorObj.phone_number?.[0] ||
               errorObj?.otp?.[0] ||
-              "Something Went Wrong",
+              t("somethingWentWrong"),
       });
     },
   });
@@ -92,10 +94,10 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   function onSubmit(event) {
     event.preventDefault();
     const message = !otp
-      ? "Please enter OTP code."
+      ? t("pleaseEnterOtpCode")
       : otp.length !== maxOtpLength
-      ? "The OTP should be exactly 6 digits."
-      : null;
+        ? t("otpExactDigits")
+        : null;
 
     if (message) {
       toast({
@@ -117,6 +119,17 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   useEffect(() => {
     mixpanel.trackPageView("otpVerification");
   }, []);
+
+  // const maskedPhoneNumber = `${country.dialCode} ${
+  //   phoneNumber.slice(0, 2) +
+  //   "*".repeat(phoneNumber.length - 4) +
+  //   phoneNumber.slice(-2)
+  // }`;
+
+  const maskedPhoneNumber =
+    phoneNumber.slice(0, 2) +
+    "*".repeat(phoneNumber.length - 4) +
+    phoneNumber.slice(-2);
 
   return (
     <>
@@ -144,14 +157,12 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
 
         <form onSubmit={onSubmit}>
           <div className="space-y-2">
-            <HeadingXl>OTP Verification</HeadingXl>
+            <HeadingXl>{t("otpVerification")}</HeadingXl>
             <BodyLg as="p" className="font-normal text-default-secondary">
-              We’ve sent you a 6-digit code at{" "}
-              {`${country.dialCode} ${
-                phoneNumber.slice(0, 2) +
-                "*".repeat(phoneNumber.length - 4) +
-                phoneNumber.slice(-2)
-              }`}
+              {t("enterVerificationCode", {
+                code: country.dialCode,
+                phone: maskedPhoneNumber,
+              })}
             </BodyLg>
           </div>
           <div className="mt-8 max-w-[324px]">
@@ -183,7 +194,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               onClick={stepBack}
               iconStart={ChevronRight}
             >
-              Back
+              {t("goBack")}
             </Button>
 
             <ButtonWithLoader
@@ -191,7 +202,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               type="submit"
               disabledAndLoading={isPending || encryptDataMutation.isPending}
             >
-              Verify Code
+              {t("verifyOTP")}
             </ButtonWithLoader>
           </div>
         </form>

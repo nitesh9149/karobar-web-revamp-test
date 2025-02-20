@@ -19,6 +19,7 @@ import { useBusinessStore } from "@/stores/business";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import React from "react";
+import { useTranslation } from "next-i18next";
 import { useShallow } from "zustand/react/shallow";
 
 //convert to label, value format
@@ -39,13 +40,14 @@ export const transformTaxOptions = (data) => {
 
 const AddInventoryItemPage = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const categoryId = router?.query?.category;
 
   const { inventorySettings, taxRate } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
       taxRate: state.taxRate,
-    }))
+    })),
   );
 
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
@@ -73,21 +75,21 @@ const AddInventoryItemPage = () => {
         <div className="flex items-center justify-between pb-6">
           <div className="flex items-center gap-1">
             <GoBackButton />
-            <HeadingLg>Add New Item</HeadingLg>
+            <HeadingLg>{t("addNewItem")}</HeadingLg>
           </div>
           {isPermissionEditItemSettings && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton
-                  intent="neutralOutline"
-                  href="/settings/feature-settings/inventory"
-                  label="Go to Inventory Settings"
                   size="2"
+                  intent="neutralOutline"
+                  label={t("goToInventorySettings")}
+                  href="/settings/feature-settings/inventory"
                 >
                   <SettingsIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent title="Inventory Settings" />
+              <TooltipContent title={t("inventorySettings")} />
             </Tooltip>
           )}
         </div>

@@ -67,12 +67,14 @@ import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transaction
 import { usePaymentAccounts } from "../queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
 function Transactions() {
   const router = useRouter();
   const accountId = router.query.id;
+  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
@@ -263,14 +265,16 @@ function Transactions() {
   ) : (
     <Fragment>
       <div className="space-y-4">
-        <HeadingSm>Transactions Activity ({totalTransactionsCount})</HeadingSm>
+        <HeadingSm>
+          {t("transactionsActivity")} ({totalTransactionsCount})
+        </HeadingSm>
         <div className="flex flex-wrap gap-3">
           <div className="w-full sm:max-w-[220px]">
             <SearchInputWithTransactionTracking
+              size="slim"
               value={search}
               onValueChange={setSearch}
-              size="slim"
-              placeholder="Search transaction..."
+              placeholder={`${t("searchTransaction")}...`}
             />
           </div>
 
@@ -282,12 +286,12 @@ function Transactions() {
             }}
           >
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="Transactions" />
+              <SelectValue placeholder={t("transactions")} />
             </SelectTrigger>
             <SelectContent className="p-1">
               {transactionTypes.map(({ label, value }) => (
                 <SelectItemWithItemText key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
@@ -307,7 +311,7 @@ function Transactions() {
                 intent="outline"
                 iconStart={UnfoldIcon}
               >
-                Sort By
+                {t("sortBy")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -327,9 +331,9 @@ function Transactions() {
             <figure className="mb-2.5 mt-5">
               <NoResultsIcon />
             </figure>
-            <EmptyTitle>No Transactions Found</EmptyTitle>
+            <EmptyTitle>{t("noTransactionsFound")}</EmptyTitle>
             <EmptyDescription>
-              Try searching for other keywords
+              {t("trySearchingForOtherKeywords")}
             </EmptyDescription>
           </Empty>
         ) : (
@@ -339,11 +343,11 @@ function Transactions() {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Rec/Paid Amount</TableHead>
-                <TableHead>Balance</TableHead>
-                <TableHead>Remarks</TableHead>
+                <TableHead>{t("type")}</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("rec/paidAmount")}</TableHead>
+                <TableHead>{t("balance")}</TableHead>
+                <TableHead>{t("remarks")}</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -374,6 +378,7 @@ function Transactions() {
 }
 
 function TransactionRow({ transaction, showBalance, paymentAccounts }) {
+  const { t } = useTranslation();
   const { data } = useSerialNumbers();
   const [open, setOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
@@ -490,7 +495,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         isPermissionEditDeleteTransactionAdjustment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
-              title="Transfer Balance"
+              title={t("transferBalance")}
               hidden={deleteConfirmationDialogOpen}
             >
               <TransferBalanceForm
@@ -632,20 +637,20 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
 
 function getTransactionTypes(isPersonalFinance) {
   const transactionTypes = [
-    { label: "All Transactions", value: ALL_TRANSACTIONS },
-    isPersonalFinance ? null : { label: "Sales", value: "sale" },
-    isPersonalFinance ? null : { label: "Purchase", value: "purchase" },
-    { label: "Income", value: "income" },
-    { label: "Payment In", value: "payment-in" },
-    { label: "Payment Out", value: "payment-out" },
-    isPersonalFinance ? null : { label: "Sales Return", value: "sale-return" },
+    { label: "allTransactions", value: ALL_TRANSACTIONS },
+    isPersonalFinance ? null : { label: "sales", value: "sale" },
+    isPersonalFinance ? null : { label: "purchase", value: "purchase" },
+    { label: "income", value: "income" },
+    { label: "paymentIn", value: "payment-in" },
+    { label: "paymentOut", value: "payment-out" },
+    isPersonalFinance ? null : { label: "salesReturn", value: "sale-return" },
     isPersonalFinance
       ? null
-      : { label: "Purchase Return", value: "purchase-return" },
-    { label: "Expense", value: "expense" },
-    { label: "Add Money", value: "add-money" },
-    { label: "Reduce Money", value: "reduce-money" },
-    { label: "Transfer", value: "transfer-balance" },
+      : { label: "purchaseReturn", value: "purchase-return" },
+    { label: "expense", value: "expense" },
+    { label: "addMoney", value: "add-money" },
+    { label: "reduceMoney", value: "reduce-money" },
+    { label: "transfer", value: "transfer-balance" },
   ];
 
   if (isPersonalFinance) {

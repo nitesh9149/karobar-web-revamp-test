@@ -15,8 +15,10 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { TRANSACTION_TYPE } from "@/data/constants";
+import { useTranslation } from "next-i18next";
 
 export default function SalesListPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
@@ -58,7 +60,7 @@ export default function SalesListPage() {
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Sales Invoices ${
+            title={`${t("salesInvoices")} ${
               salesCount > 0 ? "(" + salesCount + ")" : ""
             }`}
           >
@@ -87,9 +89,9 @@ export default function SalesListPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.sale}
-          title="Create Your First Sales Invoice"
-          description="Click on the create sales invoice button and start managing your sales invoices."
-          linkTitle="Create Sales Invoice"
+          title={t("createFirstSalesInvoice")}
+          description={t("clickToCreateSalesInvoice")}
+          linkTitle={t("createSalesInvoice")}
           link={isPermissionCreateSale ? "/sales-invoices/create" : ""}
         />
       )}

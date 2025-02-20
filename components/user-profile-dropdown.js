@@ -14,9 +14,11 @@ import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { LogoutAlertDialog } from "./logout-alert-dialog";
 import { useRouter } from "next/router";
 import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
 
 function UserProfileDropdown() {
   const router = useRouter();
+  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
   const {
     dialogOpen,
@@ -44,7 +46,7 @@ function UserProfileDropdown() {
           <DropdownMenuIcon>
             <PersonIcon />
           </DropdownMenuIcon>
-          My Profile
+          {t("myProfile")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <LogoutAlertDialog onOpenChange={handleDialogItemOpenChange}>
@@ -52,7 +54,7 @@ function UserProfileDropdown() {
             <DropdownMenuIcon>
               <LogoutIcon />
             </DropdownMenuIcon>
-            Logout
+            {t("logOut")}
           </DropdownMenuItem>
         </LogoutAlertDialog>
       </DropdownMenuContent>

@@ -9,9 +9,11 @@ import { BUSINESS_IDX } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
 import { useEncryptData } from "@/features/user/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
   const { mutate: encryptDataFn } = useEncryptData();
 
@@ -20,14 +22,14 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
 
     if (!id) {
       ws = new WebSocket(
-        process.env.NEXT_PUBLIC_SOCKET_BASE_URL + "/qr-login/"
+        process.env.NEXT_PUBLIC_SOCKET_BASE_URL + "/qr-login/",
       );
 
       ws.addEventListener("open", (...args) => {
         ws.send(
           JSON.stringify({
             type: "get_uuid",
-          })
+          }),
         );
       });
 
@@ -54,7 +56,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
   useEffect(() => {
     if (id) {
       const ws = new WebSocket(
-        `${process.env.NEXT_PUBLIC_SOCKET_BASE_URL}/qr-verify/${id}/`
+        `${process.env.NEXT_PUBLIC_SOCKET_BASE_URL}/qr-verify/${id}/`,
       );
 
       ws.addEventListener("message", async (event) => {
@@ -93,7 +95,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
                 updateUserInfo({ ...data, token });
                 afterSuccess();
               },
-            }
+            },
           );
         }
       });
@@ -104,7 +106,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
 
       ws.addEventListener("close", () => {
         console.log(
-          "Connection has been closed successfully inside Effect with [id]"
+          "Connection has been closed successfully inside Effect with [id]",
         );
       });
 
@@ -123,7 +125,7 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
     <Fragment>
       <div className="flex items-center justify-between">
         <DialogTitle className="text-24 font-bold">
-          Login With QR Code
+          {t("loginByScanningQRCode")}
         </DialogTitle>
         <DialogCross />
       </div>

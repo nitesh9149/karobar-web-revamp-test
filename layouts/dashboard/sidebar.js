@@ -14,11 +14,12 @@ import { cn } from "@/utils";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useBusinessStore } from "@/stores/business";
-import { useShallow } from "zustand/react/shallow";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useShallow } from "zustand/react/shallow";
+import { useTranslation } from "next-i18next";
 
 const SIDEBAR_WIDTH = 260;
-const SETTINGS_LABEL = "Settings";
+const SETTINGS_LABEL = "settings";
 
 function SidebarLogo({ isSidebarOpen }) {
   return (
@@ -51,15 +52,11 @@ function Sidebar({
   text,
   className = "",
 }) {
+  const { t } = useTranslation();
   const { pathname } = useRouter();
+  const sidebarOptions = useSidebarOptions();
   const [activeHref, setActiveHref] = useState(() => pathname);
-
-  const { business, settings } = useBusinessStore(
-    useShallow((state) => ({
-      business: state.business,
-      settings: state.settings,
-    })),
-  );
+  const business = useBusinessStore((state) => state.business);
 
   const settingHrefs = useMemo(
     () => collectAllHrefs(getSettingLinks(business)),
@@ -82,58 +79,6 @@ function Sidebar({
       setActiveHref(pathname);
     }
   }, [pathname]);
-
-  const isPermissionBusinessCards =
-    useStaffPermissionCheck("use_business_cards");
-  const isPermissionGreetingsCards =
-    useStaffPermissionCheck("use_greeting_cards");
-
-  const isPermissionViewItem = useStaffPermissionCheck("view_item");
-
-  const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
-
-  const isPermissionViewSale = useStaffPermissionCheck("view_sale");
-
-  const isPermissionViewPurchase = useStaffPermissionCheck("view_purchase");
-
-  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
-    "view_income_expense",
-  );
-
-  const isPermissionViewAccount = useStaffPermissionCheck("view_account");
-
-  const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
-    "view_business_status_reports",
-  );
-  const isPermissionViewIncomeExpenseReports = useStaffPermissionCheck(
-    "view_income_expense_reports",
-  );
-  const isPermissionViewItemReports =
-    useStaffPermissionCheck("view_item_reports");
-
-  const isPermissionViewPartyReports =
-    useStaffPermissionCheck("view_party_reports");
-
-  const isPermissionViewTransactionReports = useStaffPermissionCheck(
-    "view_transaction_reports",
-  );
-  const isPermissionViewPartyCustomer =
-    useStaffPermissionCheck("view_customer");
-
-  const isPermissionViewPartySupplier =
-    useStaffPermissionCheck("view_supplier");
-
-  const isPermissionViewStaff = useStaffPermissionCheck("view_staff");
-
-  const isShowPartiesMenu =
-    isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
-
-  const isShowReportsMenu =
-    isPermissionViewBusinessStatusReports ||
-    isPermissionViewIncomeExpenseReports ||
-    isPermissionViewItemReports ||
-    isPermissionViewPartyReports ||
-    isPermissionViewTransactionReports;
 
   return (
     <MotionConfig
@@ -187,26 +132,14 @@ function Sidebar({
 
           <div className="px-3 py-4">
             <ul className="flex-grow space-y-4">
-              {getSidebarOptions(business, settings, {
-                isPermissionBusinessCards: isPermissionBusinessCards,
-                isPermissionGreetingsCards: isPermissionGreetingsCards,
-                isPermissionViewItem: isPermissionViewItem,
-                isPermissionImportBulk: isPermissionImportBulk,
-                isPermissionViewSale: isPermissionViewSale,
-                isPermissionViewPurchase: isPermissionViewPurchase,
-                isPermissionViewIncomeExpense: isPermissionViewIncomeExpense,
-                isPermissionViewAccount: isPermissionViewAccount,
-                isPermissionViewStaff: isPermissionViewStaff,
-                isShowReportsMenu: isShowReportsMenu,
-                isShowPartiesMenu: isShowPartiesMenu,
-              }).map((option) => {
+              {sidebarOptions.map((option) => {
                 if (!option) return null;
                 const { title, categories } = option;
                 return (
                   <ul key={title}>
                     <li className="flex gap-2.5 flex-col">
                       <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
-                        {title}
+                        {t(title)}
                       </h2>
                       <ul className="space-y-1.5">
                         {categories.map((option) =>
@@ -248,6 +181,7 @@ function SideBarItem({
   closeSidebar,
   updateActiveHref,
 }) {
+  const { t } = useTranslation();
   const isExpandable = !!categories?.length;
 
   const itemHref = isExpandable
@@ -290,7 +224,7 @@ function SideBarItem({
         )}
       >
         {Icon && <Icon useFill={isActive} />}
-        <h2 className="leading-6">{title}</h2>
+        <h2 className="leading-6">{t(title)}</h2>
         {isExpandable && (
           <span
             className={cn(
@@ -376,16 +310,77 @@ function SideBarItem({
   );
 }
 
-const getSidebarOptions = (business, settings, permissions) => {
-  const isPersonalFinance = business.isPersonalFinance;
-  const enabledIncomeTransaction =
-    settings.transactionSettings.enableIncomeTransaction;
+function useSidebarOptions() {
+  const { isPersonalFinance, enabledIncomeTransaction } = useBusinessStore(
+    useShallow((state) => ({
+      isPersonalFinance: state.business.isPersonalFinance,
+      enableIncomeTransaction:
+        state.settings.transactionSettings.enableIncomeTransaction,
+    })),
+  );
+
+  const isPermissionBusinessCards =
+    useStaffPermissionCheck("use_business_cards");
+
+  const isPermissionGreetingsCards =
+    useStaffPermissionCheck("use_greeting_cards");
+
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+
+  const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
+
+  const isPermissionViewSale = useStaffPermissionCheck("view_sale");
+
+  const isPermissionViewPurchase = useStaffPermissionCheck("view_purchase");
+
+  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
+    "view_income_expense",
+  );
+
+  const isPermissionViewAccount = useStaffPermissionCheck("view_account");
+
+  const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
+    "view_business_status_reports",
+  );
+
+  const isPermissionViewIncomeExpenseReports = useStaffPermissionCheck(
+    "view_income_expense_reports",
+  );
+  const isPermissionViewItemReports =
+    useStaffPermissionCheck("view_item_reports");
+
+  const isPermissionViewPartyReports =
+    useStaffPermissionCheck("view_party_reports");
+
+  const isPermissionViewTransactionReports = useStaffPermissionCheck(
+    "view_transaction_reports",
+  );
+
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
+
+  const isPermissionViewStaff = useStaffPermissionCheck("view_staff");
+
+  const isShowPartiesMenu =
+    isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
+
+  const isShowReportsMenu =
+    isPermissionViewBusinessStatusReports ||
+    isPermissionViewIncomeExpenseReports ||
+    isPermissionViewItemReports ||
+    isPermissionViewPartyReports ||
+    isPermissionViewTransactionReports;
+
   return [
     {
-      title: isPersonalFinance ? "Personal" : "Business",
+      // title should be appropriate translation key
+      title: isPersonalFinance ? "personal" : "business",
       categories: [
         {
-          title: "Dashboard",
+          title: "dashboard",
           Icon: ({ useFill }) =>
             useFill ? (
               <svg
@@ -442,10 +437,10 @@ const getSidebarOptions = (business, settings, permissions) => {
             ),
           href: "/",
         },
-        !permissions.isShowPartiesMenu
+        !isShowPartiesMenu
           ? null
           : {
-              title: "Parties",
+              title: "parties",
               Icon: ({ useFill }) =>
                 useFill ? (
                   <svg
@@ -502,10 +497,10 @@ const getSidebarOptions = (business, settings, permissions) => {
                 ),
               href: "/parties",
             },
-        isPersonalFinance || !permissions.isPermissionViewItem
+        isPersonalFinance || !isPermissionViewItem
           ? null
           : {
-              title: "Inventory",
+              title: "inventory",
               Icon: ({ useFill }) =>
                 useFill ? (
                   <svg
@@ -562,10 +557,10 @@ const getSidebarOptions = (business, settings, permissions) => {
                 ),
               href: "/inventory",
             },
-        isPersonalFinance || !permissions.isPermissionViewSale
+        isPersonalFinance || !isPermissionViewSale
           ? null
           : {
-              title: "Sales",
+              title: "sales",
               Icon({ useFill }) {
                 return useFill ? (
                   <svg
@@ -623,28 +618,28 @@ const getSidebarOptions = (business, settings, permissions) => {
               },
               categories: [
                 {
-                  title: "Sales Invoices",
+                  title: "salesInvoices",
                   href: "/sales-invoices",
                 },
                 {
-                  title: "Payment In",
+                  title: "paymentIn",
                   href: "/payment-in",
                 },
 
                 {
-                  title: "Quotations",
+                  title: "quotations",
                   href: "/quotations",
                 },
                 {
-                  title: "Sales Return",
+                  title: "salesReturn",
                   href: "/sales-return",
                 },
               ],
             },
-        isPersonalFinance || !permissions.isPermissionViewPurchase
+        isPersonalFinance || !isPermissionViewPurchase
           ? null
           : {
-              title: "Purchase",
+              title: "purchase",
               Icon({ useFill }) {
                 return useFill ? (
                   <svg
@@ -706,23 +701,23 @@ const getSidebarOptions = (business, settings, permissions) => {
               },
               categories: [
                 {
-                  title: "Purchase",
+                  title: "purchase",
                   href: "/purchase",
                 },
                 {
-                  title: "Payment Out",
+                  title: "paymentOut",
                   href: "/payment-out",
                 },
                 {
-                  title: "Purchase Return",
+                  title: "purchaseReturn",
                   href: "/purchase-return",
                 },
               ],
             },
-        !permissions.isPermissionViewIncomeExpense
+        !isPermissionViewIncomeExpense
           ? null
           : {
-              title: "Expense",
+              title: "expense",
               Icon({ useFill }) {
                 return useFill ? (
                   <svg
@@ -782,10 +777,10 @@ const getSidebarOptions = (business, settings, permissions) => {
             },
         !isPersonalFinance && !enabledIncomeTransaction
           ? null
-          : !permissions.isPermissionViewIncomeExpense
+          : !isPermissionViewIncomeExpense
             ? null
             : {
-                title: isPersonalFinance ? "Income" : "Other Income",
+                title: isPersonalFinance ? "income" : "otherIncome",
                 Icon({ useFill }) {
                   return useFill ? (
                     <svg
@@ -817,10 +812,10 @@ const getSidebarOptions = (business, settings, permissions) => {
                 },
                 href: "/income",
               },
-        !permissions.isPermissionViewAccount
+        !isPermissionViewAccount
           ? null
           : {
-              title: "Manage Accounts",
+              title: "manageAccounts",
               href: "/manage-account",
               Icon({ useFill }) {
                 return useFill ? (
@@ -883,7 +878,7 @@ const getSidebarOptions = (business, settings, permissions) => {
         // So Don't forgot to edit in all occurences
         isPersonalFinance
           ? {
-              title: "Reports",
+              title: "reports",
               href: "/reports",
               Icon({ useFill }) {
                 return useFill ? (
@@ -947,14 +942,14 @@ const getSidebarOptions = (business, settings, permissions) => {
     isPersonalFinance
       ? null
       : {
-          title: "Management",
+          title: "management",
           categories: [
             // Reports Item is in two places one under personal and one under management
             // So Don't forgot to edit in all occurences
-            !permissions.isShowReportsMenu
+            !isShowReportsMenu
               ? null
               : {
-                  title: "Reports",
+                  title: "reports",
                   href: "/reports",
                   Icon({ useFill }) {
                     return useFill ? (
@@ -1012,10 +1007,10 @@ const getSidebarOptions = (business, settings, permissions) => {
                     );
                   },
                 },
-            !permissions.isPermissionViewStaff
+            !isPermissionViewStaff
               ? null
               : {
-                  title: "Manage Staffs",
+                  title: "manageStaffs",
                   href: "/manage-staffs",
                   Icon({ useFill }) {
                     return useFill ? (
@@ -1073,10 +1068,10 @@ const getSidebarOptions = (business, settings, permissions) => {
                     );
                   },
                 },
-            !permissions.isPermissionImportBulk
+            !isPermissionImportBulk
               ? null
               : {
-                  title: "Import Data",
+                  title: "importData",
                   Icon({ useFill }) {
                     return useFill ? (
                       <svg
@@ -1134,17 +1129,17 @@ const getSidebarOptions = (business, settings, permissions) => {
                   },
                   categories: [
                     {
-                      title: "Import Parties",
+                      title: "importParties",
                       href: "/import-data/parties",
                     },
                     {
-                      title: "Import Items",
+                      title: "importItems",
                       href: "/import-data/items",
                     },
                   ],
                 },
             {
-              title: "Business Tools",
+              title: "businessTools",
               Icon({ useFill }) {
                 return useFill ? (
                   <svg
@@ -1190,18 +1185,18 @@ const getSidebarOptions = (business, settings, permissions) => {
                 );
               },
               categories: [
-                permissions.isPermissionBusinessCards && {
-                  title: "Business Cards",
+                isPermissionBusinessCards && {
+                  title: "businessCards",
                   href: "/business-tools/business-cards",
                 },
 
-                permissions.isPermissionGreetingsCards && {
-                  title: "Greeting Cards",
+                isPermissionGreetingsCards && {
+                  title: "greetingCards",
                   href: "/business-tools/greeting-cards",
                 },
 
                 {
-                  title: "Reminders",
+                  title: "reminders",
                   href: "/business-tools/reminders",
                 },
 
@@ -1278,14 +1273,14 @@ const getSidebarOptions = (business, settings, permissions) => {
           ],
         },
     {
-      title: "Others",
+      title: "others",
       categories: [
         isPersonalFinance
           ? // Usefull Tool's Item is in two places one under personal and one under Other's
             // So Don't forgot to edit in all occurences.
             // Useful Tools is renamed to business tools in another instance
             {
-              title: "Useful Tools",
+              title: "usefulTools",
               Icon({ useFill }) {
                 return useFill ? (
                   <svg
@@ -1332,22 +1327,22 @@ const getSidebarOptions = (business, settings, permissions) => {
               },
               categories: [
                 {
-                  title: "Business Cards",
+                  title: "businessCards",
                   href: "/business-tools/business-cards",
                 },
                 {
-                  title: "Greeting Cards",
+                  title: "greetingCards",
                   href: "/business-tools/greeting-cards",
                 },
                 {
-                  title: "Reminders",
+                  title: "reminders",
                   href: "/business-tools/reminders",
                 },
               ],
             }
           : null,
         {
-          title: "Help & Support",
+          title: "helpandSupport",
           Icon: ({ useFill }) =>
             useFill ? (
               <svg
@@ -1407,7 +1402,7 @@ const getSidebarOptions = (business, settings, permissions) => {
           href: "/help-and-supports",
         },
         {
-          title: "Tutorials",
+          title: "tutorials",
           Icon: ({ useFill }) =>
             useFill ? (
               <svg
@@ -1469,7 +1464,7 @@ const getSidebarOptions = (business, settings, permissions) => {
           href: "/tutorials",
         },
         {
-          title: "What's New",
+          title: "whatsNew",
           Icon: ({ useFill }) =>
             useFill ? (
               <svg
@@ -1626,6 +1621,6 @@ const getSidebarOptions = (business, settings, permissions) => {
       ],
     },
   ];
-};
+}
 
 export { Sidebar };

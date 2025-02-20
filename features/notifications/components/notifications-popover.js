@@ -41,9 +41,10 @@ import {
 import { useTicketsDetail } from "@/features/support/queries-mutations";
 import { useKeyPress } from "@/hooks/use-key-press";
 import mixpanel from "@/lib/mixpanel";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useTranslation } from "next-i18next";
 
 const NotificationsPopover = () => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [isHidePopover, setIsHidePopover] = useState(false);
   const [notificationType, setNotificationType] = useState(
@@ -92,7 +93,7 @@ const NotificationsPopover = () => {
             </IconButton>
           </TooltipTrigger>
         </PopoverTrigger>
-        <TooltipContent title="Notifications" />
+        <TooltipContent title={t("notifications")} />
       </Tooltip>
 
       <PopoverContent
@@ -107,7 +108,7 @@ const NotificationsPopover = () => {
       >
         <header className="flex justify-between border-b-[1px] border-border pb-4 mb-2">
           <div className="flex items-center gap-3">
-            <HeadingLg>Notifications</HeadingLg>
+            <HeadingLg>{t("notifications")}</HeadingLg>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <IconButton intent="ghost" size="2" label="Filter">
@@ -121,7 +122,7 @@ const NotificationsPopover = () => {
                 >
                   {notificationsTypes.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -203,9 +204,9 @@ function NotificationUnreadIcon() {
 }
 
 const notificationsTypes = [
-  { label: "All Notifications", value: "all" },
-  { label: "My Business", value: "business" },
-  { label: "App Notices", value: "app" },
+  { label: "allNotifications", value: "all" },
+  { label: "myBusiness", value: "business" },
+  { label: "appNotices", value: "app" },
 ];
 
 const NotificationCard = ({ card, hidePopover, closePopover }) => {

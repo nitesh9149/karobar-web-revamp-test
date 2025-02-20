@@ -1,3 +1,4 @@
+import { NextSeo } from "next-seo";
 import React, { Fragment } from "react";
 import {
   Empty,
@@ -7,9 +8,10 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { PartiesLayoutWrapper } from "@/layouts/parties";
-import { NextSeo } from "next-seo";
+import { useTranslation } from "next-i18next";
 
 function PartiesPage() {
+  const { t } = useTranslation();
   return (
     <Fragment>
       <NextSeo title="Parties" />
@@ -24,9 +26,9 @@ function PartiesPage() {
             />
           </figure>
           <EmptyHeader>
-            <EmptyTitle>Party Not Selected!</EmptyTitle>
+            <EmptyTitle>{t("partyNotSelected")}</EmptyTitle>
             <EmptyDescription>
-              Click any party to view their transactions.
+              {t("clickPartyToViewTransactions")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

@@ -7,13 +7,15 @@ import { LoginByPhoneNumberForm } from "@/features/authentication/components/log
 import { BodyLg, Heading2xl } from "@/components/ui/typography";
 import { cn } from "@/utils";
 import Image from "next/image";
-import { LoginViaGoogle } from "@/features/authentication/components/social-sign-in";
 import { LoginViaQrCode } from "@/features/authentication/components/login-via-qr-code";
 import { OtpVerification } from "@/features/authentication/components/otp-verification";
 import { LoginSlider } from "./login-slider";
 import { REGION } from "@/config/region";
+import { useTranslation } from "next-i18next";
+import { LanguageSelect } from "@/components/language-select";
 
 function OnboardingFlow() {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [country, setCountry] = useState(REGION.defaultCountry);
@@ -47,14 +49,15 @@ function OnboardingFlow() {
                     />
                   </DarkModeImage>
                 </div>
+                <LanguageSelect />
               </div>
             </div>
 
             <div className="space-y-8">
               <div className="space-y-3">
-                <Heading2xl>Let’s Get Started</Heading2xl>
+                <Heading2xl>{t("letsGetStarted")}</Heading2xl>
                 <BodyLg className="text-default-secondary font-normal" as="p">
-                  Please Login to Continue
+                  {t("pleaseLoginToContinue")}
                 </BodyLg>
               </div>
               <div className="space-y-8">

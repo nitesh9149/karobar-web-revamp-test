@@ -1,9 +1,9 @@
+import { cn } from "@/utils";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { BusinessProfileSetUpCalloutCard } from "../../business/components/profile-setup-callout-card";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/utils";
 import { AddUserPhoneNumberCalloutCard } from "@/features/user/components/add-phone-number-callout-card";
 import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
@@ -65,7 +65,7 @@ function PersonalCallOutCardSlider() {
                 onClick={() => setActiveIndex(index)}
                 className={cn(
                   "transition-all duration-200 w-2 h-2 rounded-full bg-surface",
-                  isActive && "bg-fill-primary-hover w-6"
+                  isActive && "bg-fill-primary-hover w-6",
                 )}
               >
                 <VisuallyHidden>Activate {id + 1} Slider</VisuallyHidden>
@@ -83,7 +83,7 @@ function SliderItem({ className, ...props }) {
     <div
       className={cn(
         "bg-secondary flex-shrink-0 flex-grow-0 basis-full flex gap-x-4 p-4",
-        className
+        className,
       )}
       {...props}
     />
@@ -101,7 +101,7 @@ const PersonalCallOutCardCtaButton = forwardRef(
         {...props}
       />
     );
-  }
+  },
 );
 
 PersonalCallOutCardCtaButton.displayName = "PersonalCallOutCardCtaButton";

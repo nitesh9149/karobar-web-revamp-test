@@ -37,6 +37,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useUpdateBusinessInfo } from "../queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function BusinessProfileCompleteCicularProgressBar() {
   let progress = 0;
@@ -102,6 +103,7 @@ function BusinessProfileCompleteCicularProgressBar() {
 }
 
 function BusinessProfileSetUpCalloutCard() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -112,10 +114,9 @@ function BusinessProfileSetUpCalloutCard() {
 
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <HeadingMd>Complete your Profile</HeadingMd>
+          <HeadingMd>{t("completeYourProfile")}</HeadingMd>
           <BodyMd className="text-default-secondary">
-            You can use more app features after completing your business
-            profile.
+            {t("moreFeatureAfterProfileComplete")}
           </BodyMd>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -123,7 +124,7 @@ function BusinessProfileSetUpCalloutCard() {
             <PersonalCallOutCardCtaButton
               onClick={() => mixpanel.trackCompleteProfile()}
             >
-              Complete Profile
+              {t("completeProfile")}
             </PersonalCallOutCardCtaButton>
           </DialogTrigger>
           <DialogContentBase className="px-12 pt-8 pb-0 overflow-hidden">

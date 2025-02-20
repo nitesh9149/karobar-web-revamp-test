@@ -16,9 +16,11 @@ import { useRouter } from "next/router";
 import { TogglePrivacyMode } from "@/features/dashboard/components/toggle-privacy-mode";
 import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
 
 function DashboardPage() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const { privacyMode, userFullname } = useUserStore(
     useShallow((state) => ({
@@ -50,12 +52,12 @@ function DashboardPage() {
       <NextSeo title="Dashboard" />
 
       <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
-        <HeadingXl>Welcome {userFullname}</HeadingXl>
-
+        <HeadingXl>{t("greeting", { name: userFullname })}</HeadingXl>
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
           {isPermissionViewHomepageStats && privacyMode && (
             <TogglePrivacyMode />
           )}
+
           <DashboardQuickActions />
         </PageActions>
       </div>

@@ -61,6 +61,7 @@ import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-tabl
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -76,6 +77,7 @@ const debouncedTrackTransactionByParty = debounceMixpanelTracking(
 function PartiesRelatedTransactions({ partyType }) {
   const router = useRouter();
   const partyId = router.query.id;
+  const { t } = useTranslation();
 
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
@@ -118,7 +120,9 @@ function PartiesRelatedTransactions({ partyType }) {
     <div className="pt-7">
       <div className="space-y-6">
         <div className="flex gap-3">
-          <HeadingLg>Transactions ({totalTransactionsCount})</HeadingLg>
+          <HeadingLg>
+            {t("transactions")} ({totalTransactionsCount})
+          </HeadingLg>
           <div className="flex-grow" />
           <ExpandableSearch
             value={query}
@@ -140,7 +144,7 @@ function PartiesRelatedTransactions({ partyType }) {
                     });
                   }}
                 >
-                  Payment In
+                  {t("paymentIn")}
                 </Button>
               </PaymentDialog>
 
@@ -156,7 +160,7 @@ function PartiesRelatedTransactions({ partyType }) {
                     });
                   }}
                 >
-                  Payment Out
+                  {t("paymentOut")}
                 </Button>
               </PaymentDialog>
             </Fragment>
@@ -165,24 +169,24 @@ function PartiesRelatedTransactions({ partyType }) {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button iconStart={UnfoldIcon} size="2" intent="outline">
-                    Sort
+                    {t("sort")}
                   </Button>
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent>
-                  <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("sortBy")}</DropdownMenuLabel>
                   <DropdownMenuRadioGroup
                     value={sortBy}
                     onValueChange={setSortBy}
                   >
                     {sortByOptions.map(({ label, value }) => (
                       <DropdownMenuRadioItem key={value} value={value}>
-                        {label}
+                        {t(label)}
                       </DropdownMenuRadioItem>
                     ))}
                   </DropdownMenuRadioGroup>
 
-                  <DropdownMenuLabel>Filter By</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("filterBy")}</DropdownMenuLabel>
 
                   <DropdownMenuRadioGroup
                     value={filterBy}
@@ -193,7 +197,7 @@ function PartiesRelatedTransactions({ partyType }) {
                   >
                     {filterByOptions.map(({ label, value }) => (
                       <DropdownMenuRadioItem key={value} value={value}>
-                        {label}
+                        {t(label)}
                       </DropdownMenuRadioItem>
                     ))}
                   </DropdownMenuRadioGroup>
@@ -202,7 +206,7 @@ function PartiesRelatedTransactions({ partyType }) {
 
               <AddTransactionDropdownMenu party>
                 <Button iconStart={PlusIcon} size="2">
-                  Add Transaction
+                  {t("addTransaction")}
                 </Button>
               </AddTransactionDropdownMenu>
             </Fragment>
@@ -214,9 +218,9 @@ function PartiesRelatedTransactions({ partyType }) {
             <figure className="mb-2.5 mt-5">
               <NoResultsIcon />
             </figure>
-            <EmptyTitle>No Transactions Found</EmptyTitle>
+            <EmptyTitle>{t("notTransactionsFound")}</EmptyTitle>
             <EmptyDescription>
-              Try searching for other keywords
+              {t("trySearchingForOtherKeywords")}
             </EmptyDescription>
           </Empty>
         ) : (
@@ -226,12 +230,12 @@ function PartiesRelatedTransactions({ partyType }) {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Balance</TableHead>
-                <TableHead>Remarks</TableHead>
+                <TableHead>{t("type")}</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("total")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
+                <TableHead>{t("balance")}</TableHead>
+                <TableHead>{t("remarks")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -361,7 +365,7 @@ function PartyTransactionRow({
               </Badge>
               {status === TRANSACTION_STATUS.partial && (
                 <BodyXs>
-                  {`${currencyFormatter(balance_amount)} Unpaid`}{" "}
+                  {`${currencyFormatter(balance_amount)} ${t("unpaid")}`}
                 </BodyXs>
               )}
             </div>
@@ -470,34 +474,35 @@ function PartyTransactionRow({
 export { PartiesRelatedTransactions };
 
 // datas
+
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "abs_total_amount",
   },
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-abs_total_amount",
   },
 ];
 
 const filterByOptions = [
-  { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Sales", value: "sale" },
-  { label: "Purchase", value: "purchase" },
-  { label: "Payment In", value: "payment-in" },
-  { label: "Payment Out", value: "payment-out" },
-  { label: "Sales Return", value: "sale-return" },
-  { label: "Purchase Return", value: "purchase-return" },
-  { label: "Quotation", value: "estimate" },
+  { label: "allTransactions", value: ALL_TRANSACTIONS },
+  { label: "sales", value: "sale" },
+  { label: "purchase", value: "purchase" },
+  { label: "paymentIn", value: "payment-in" },
+  { label: "paymentOut", value: "payment-out" },
+  { label: "salesReturn", value: "sale-return" },
+  { label: "purchaseReturn", value: "purchase-return" },
+  { label: "quotation", value: "estimate" },
 ];
 
 const PaymentInIcon = () => (

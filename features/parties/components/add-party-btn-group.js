@@ -13,11 +13,13 @@ import { AddEditPartyWithCustomField } from "./add-edit-party-with-custom-field"
 import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 export function AddPartyBtnGroup() {
   const router = useRouter();
+  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
   const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
 
@@ -39,7 +41,7 @@ export function AddPartyBtnGroup() {
               : "rounded-tr-none rounded-br-none"
           }
         >
-          Add Party
+          {t("addParty")}
         </Button>
       </AddEditPartyWithCustomField>
 
@@ -64,7 +66,7 @@ export function AddPartyBtnGroup() {
               <DropdownMenuIcon>
                 <ImportIcon />
               </DropdownMenuIcon>
-              Import Parties
+              {t("importParties")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

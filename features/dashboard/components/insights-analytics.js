@@ -6,8 +6,6 @@ import {
 import React from "react";
 import { BodySm, BodyXs, HeadingXl } from "../../../components/ui/typography";
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -25,12 +23,13 @@ import {
 import { useInsightsChart } from "../queries-mutations";
 import { calendarTypes } from "@/config/region";
 import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
 
 const TYPE_TITLE_MAPPING = {
-  sale: "Total Sales",
-  purchase: "Total Purchase",
-  expense: "Total Expense",
-  income: "Total Income",
+  sale: "totalSales",
+  purchase: "totalPurchase",
+  expense: "totalExpense",
+  income: "totalIncome",
 };
 
 const INTENT_MAPPINGS_WITH_CSS_VARIABLE = {
@@ -59,6 +58,7 @@ const QUARTERLY_MAPPING_WITH_MONTH = {
 };
 
 export function InsightsAnalytics({ duration, type, intent = "primary" }) {
+  const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const { data, isPlaceholderData } = useInsightsChart({ type, duration });
   const calendarType = useUserStore((state) => state.preferences.calendarType);
@@ -101,11 +101,11 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
       <DashboardHeader>
         <div className="space-y-2">
           <BodySm as="h2" className="text-default-tertiary">
-            {TYPE_TITLE_MAPPING[type]}{" "}
+            {t(TYPE_TITLE_MAPPING[type])}{" "}
             {data?.duration
               ? data.duration === INSIGHT_DURATIONS.monthly
                 ? `(${data.month_name})`
-                : `(${DURATION_TITLE_MAPPING[data.duration]})`
+                : `(${t(DURATION_TITLE_MAPPING[data.duration])})`
               : ""}
           </BodySm>
           <HeadingXl as="p">{currencyPositionFormatter(total)}</HeadingXl>
@@ -117,7 +117,7 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
               as="span"
               className={cn(
                 "flex gap-1 font-medium ",
-                increaseBy >= 0 ? "text-success" : "text-error"
+                increaseBy >= 0 ? "text-success" : "text-error",
               )}
             >
               <svg
@@ -148,7 +148,10 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
               </svg>
               {Number(Math.abs(increaseBy).toFixed(2))}%
             </BodySm>
-            <BodySm as="span">{DURATION_TITLE_MAPPING[data.duration]}</BodySm>
+
+            <BodySm as="span">
+              {t(DURATION_TITLE_MAPPING[data.duration])}
+            </BodySm>
           </p>
         )}
       </DashboardHeader>

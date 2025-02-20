@@ -12,12 +12,16 @@ import {
   TOKEN_KEY,
   TRANSACTION_SETTINGS_KEY,
 } from "@/data/constants";
+import mixpanel from "@/lib/mixpanel";
 import { useUserStore } from "@/stores/user";
 import { useQueryClient } from "@tanstack/react-query";
 import { OnboardingFlow } from "@/features/authentication/components/onboarding-flow";
-import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
+
+const isRenderingOnServer = typeof window == "undefined";
 
 export default function LoginPage() {
+  const { ready } = useTranslation();
   const queryClient = useQueryClient();
   const reset = useUserStore((state) => state.reset);
 
@@ -45,6 +49,10 @@ export default function LoginPage() {
 
     queryClient.clear();
   }, [queryClient, reset]);
+
+  if (isRenderingOnServer || !ready) {
+    return <div>loading translations...</div>;
+  }
 
   return (
     <Fragment>

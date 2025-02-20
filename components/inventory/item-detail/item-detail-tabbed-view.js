@@ -1,10 +1,10 @@
-"use client";
+import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import React from "react";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
 
 function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -21,18 +21,19 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
         {type === "currency"
           ? currencyFormatter(value)
           : type === "quantity"
-          ? `${quantityFormatter(value)} ${primaryUnit}`
-          : value}
+            ? `${quantityFormatter(value)} ${primaryUnit}`
+            : value}
       </BodyMd>
     </div>
   );
 }
 
 export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
+  const { t } = useTranslation();
+  const { user } = useUserStore();
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
-  const { user } = useUserStore();
-  
+
   if (isLoading) {
     return (
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
@@ -55,52 +56,52 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
     <>
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
         <ItemDetailSection
-          label="Item Type"
+          label={t("itemType")}
           value={itemDetail?.item_type_title}
         />
         <ItemDetailSection
-          label="Wholesale Price"
+          label={t("wholesalePrice")}
           value={
             Number(itemDetail?.wholesale_price)
               ? `${currencyFormatter(
-                  itemDetail?.wholesale_price ?? 0
+                  itemDetail?.wholesale_price ?? 0,
                 )} for ${quantityFormatter(
-                  itemDetail?.wholesale_quantity ?? 0
+                  itemDetail?.wholesale_quantity ?? 0,
                 )} ${itemDetail?.primary_unit_title || "Units"}`
               : null
           }
         />
         <ItemDetailSection
-          label="Low Stock"
+          label={t("lowStock")}
           type="quantity"
           value={Number(itemDetail?.low_stock)}
           primaryUnit={itemDetail?.primary_unit_title}
         />
         <ItemDetailSection
           type="currency"
-          label="MRP"
+          label={t("mrp")}
           value={Number(itemDetail?.market_price)}
         />
         <ItemDetailSection
-          label="Secondary Price"
+          label={t("secondaryPrice")}
           value={
             Number(itemDetail?.secondary_unit_sales_price)
               ? `${currencyFormatter(
-                  itemDetail?.secondary_unit_sales_price ?? 0
+                  itemDetail?.secondary_unit_sales_price ?? 0,
                 )} per ${itemDetail?.secondary_unit_title}`
               : null
           }
         />
         <ItemDetailSection
-          label="Primary Unit"
+          label={t("primaryUnit")}
           value={itemDetail?.primary_unit_title}
         />
         <ItemDetailSection
-          label="Secondary Unit"
+          label={t("secondaryUnit")}
           value={itemDetail?.secondary_unit_title}
         />
         <ItemDetailSection
-          label="Conversion Rate"
+          label={t("conversionRate")}
           value={
             itemDetail?.conversion_rate &&
             itemDetail?.primary_unit_title &&
@@ -108,13 +109,13 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
             `1 ${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
           }
         />
-        <ItemDetailSection label="Item Code" value={itemDetail?.code} />
+        <ItemDetailSection label={t("itemCode")} value={itemDetail?.code} />
         {user?.country?.code === "np" && (
-          <ItemDetailSection label="HS Code" value={itemDetail?.hs_code} />
+          <ItemDetailSection label={t("hsCode")} value={itemDetail?.hs_code} />
         )}
-        <ItemDetailSection label="Location" value={itemDetail?.location} />
+        <ItemDetailSection label={t("location")} value={itemDetail?.location} />
         <ItemDetailSection
-          label="Description"
+          label={t("description")}
           value={itemDetail?.description}
         />
       </div>

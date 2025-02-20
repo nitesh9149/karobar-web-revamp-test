@@ -11,6 +11,7 @@ import Link from "next/link";
 import mixpanel from "@/lib/mixpanel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { useTranslation } from "next-i18next";
 
 function DashboardQuickStatCard({
   href,
@@ -37,7 +38,7 @@ function DashboardQuickStatCard({
             href={href}
             className={cn(
               "h-[126px] flex-grow basis-[204px] p-4 rounded-5",
-              className
+              className,
             )}
             onClick={() => {
               mixpanel.trackBusinessStat({
@@ -65,10 +66,10 @@ function DashboardQuickStatCard({
 }
 
 function DashboardQuickStats() {
+  const { t } = useTranslation();
   const { data, isLoading } = useDashboardOverview();
-
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   // I am assigning this component to a variable because
@@ -76,12 +77,12 @@ function DashboardQuickStats() {
   // Doing this will make it easy to make changes
   const expenseStatCard = (
     <DashboardQuickStatCard
-      label={`Expense (${data?.month ?? "Month"})`}
+      label={t("expenseMonth", { month: data?.month })}
       value={data?.total_expenses}
       className="bg-[#F0004010]"
       isLoading={isLoading}
       href="/expense-insights"
-      additionalInfo="View Expense Insight"
+      additionalInfo={t("viewExpenseInsight")}
       icon={
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -117,9 +118,9 @@ function DashboardQuickStats() {
       {isPersonalFinance ? (
         <DashboardQuickStatCard
           isLoading={isLoading}
-          label={`Income (${data?.month ?? "Month"})`}
+          label={t("incomeMonth", { month: data?.month })}
           className="bg-[#00D0681B]"
-          additionalInfo="View Income Insight"
+          additionalInfo={t("viewIncomeInsight")}
           href="/income-insights"
           value={data?.total_income}
           icon={
@@ -142,10 +143,10 @@ function DashboardQuickStats() {
       {isPersonalFinance && expenseStatCard}
 
       <DashboardQuickStatCard
+        label={t("toRecieve")}
         isLoading={isLoading}
         value={data?.to_receive}
-        label="To Receive"
-        additionalInfo="View Receivable Parties "
+        additionalInfo={t("viewRecievableParties")}
         className="bg-[#00D0681B]"
         href="/parties?party-payment-type=receivable"
         icon={
@@ -180,10 +181,10 @@ function DashboardQuickStats() {
       <DashboardQuickStatCard
         isLoading={isLoading}
         value={Math.abs(data?.to_give ?? 0)}
-        label="To Give"
+        label={t("toGive")}
         className="bg-[#F0004010]"
         href="/parties?party-payment-type=payable"
-        additionalInfo="View Payable Parties"
+        additionalInfo={t("viewPayableParties")}
         icon={
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -217,10 +218,10 @@ function DashboardQuickStats() {
         <DashboardQuickStatCard
           isLoading={isLoading}
           value={data?.total_sales}
-          label={`Sales (${data?.month ?? "Month"})`}
+          label={t("salesMonth", { month: data?.month })}
           className="bg-[#00D0681B]"
           href="/sale-insights/"
-          additionalInfo="View Sales Insight"
+          additionalInfo={t("viewSalesInsight")}
           icon={
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -254,11 +255,11 @@ function DashboardQuickStats() {
       {isPersonalFinance ? null : (
         <DashboardQuickStatCard
           isLoading={isLoading}
-          label={`Purchase (${data?.month ?? "Month"})`}
+          label={t("purchaseMonth", { month: data?.month })}
           value={data?.total_purchases}
           href="/purchase-insights"
           className="bg-[#0280FF12]"
-          additionalInfo="View Purchase Insight"
+          additionalInfo={t("viewPurchaseInsight")}
           icon={
             <svg
               xmlns="http://www.w3.org/2000/svg"

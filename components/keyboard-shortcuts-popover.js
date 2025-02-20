@@ -21,6 +21,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useHotkeys as useBaseHotKeys } from "react-hotkeys-hook";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 // wrapper around hot keys which emit's shortcut_action event with keys being used
 function useHotKeysWithTracking(keys, callback, options) {
@@ -30,19 +31,20 @@ function useHotKeysWithTracking(keys, callback, options) {
       callback(...args);
       mixpanel.trackShortCutAction(keys);
     },
-    options
+    options,
   );
 }
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
   const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   function closeAllDialog() {
@@ -53,7 +55,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   }
 
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
-    "create_income_expense"
+    "create_income_expense",
   );
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
@@ -101,7 +103,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     },
     {
       enabled: isPermissionCreateSale,
-    }
+    },
   );
 
   useHotKeysWithTracking(
@@ -112,7 +114,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     },
     {
       enabled: isPermissionCreatePurchase,
-    }
+    },
   );
 
   useHotKeysWithTracking(
@@ -121,7 +123,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
       closeAllDialog();
       setExpenseDialogOpen((prev) => !prev);
     },
-    { preventDefault: true, enabled: isPermissionCreateIncomeExpense }
+    { preventDefault: true, enabled: isPermissionCreateIncomeExpense },
   );
 
   useHotKeysWithTracking(
@@ -132,7 +134,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     },
     {
       enabled: isPermissionCreateCustomer || isPermissionCreateSupplier,
-    }
+    },
   );
 
   useHotKeysWithTracking("shift+m", (...args) => {
@@ -182,7 +184,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
               </IconButton>
             </TooltipTrigger>
           </PopoverTrigger>
-          <TooltipContent title="Keyboard Shortcut" shortCut="Shift+K" />
+          <TooltipContent title={t("keyboardShortcuts")} shortCut="Shift+K" />
         </Tooltip>
 
         <PopoverContent
@@ -219,7 +221,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
                   ></path>
                 </g>
               </svg>
-              <HeadingLg>Keyboard Shortcuts</HeadingLg>
+              <HeadingLg>{t("keyboardShortcuts")}</HeadingLg>
             </div>
             <PopoverClose asChild>
               <IconButton size="2" intent="ghost">
@@ -228,26 +230,26 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
             </PopoverClose>
           </div>
           <div>
-            <HeadingMd className="pb-2">For Adding Data</HeadingMd>
+            <HeadingMd className="pb-2">{t("forAddingData")}</HeadingMd>
             <ul className="border-b-[1px] border-border pb-4 mb-4">
               {shortCuts.addingData.map(({ label, key }) => (
                 <li
                   key={key}
                   className="flex justify-between gap-x-2 px-2 py-2"
                 >
-                  <BodyMd>{label}</BodyMd>
+                  <BodyMd>{t(label)}</BodyMd>
                   <BodyMd className="text-default-secondary">{key}</BodyMd>
                 </li>
               ))}
             </ul>
-            <HeadingMd className="pb-2">For Going to Pages</HeadingMd>
+            <HeadingMd className="pb-2">{t("forGoingToPages")}</HeadingMd>
             <ul>
               {shortCuts.toPages.map(({ label, key }) => (
                 <li
                   key={key}
                   className="flex justify-between gap-x-2 px-2 py-2"
                 >
-                  <BodyMd>{label}</BodyMd>
+                  <BodyMd>{t(label)}</BodyMd>
                   <BodyMd className="text-default-secondary">{key}</BodyMd>
                 </li>
               ))}

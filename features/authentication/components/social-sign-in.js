@@ -1,3 +1,4 @@
+import mixpanel from "@/lib/mixpanel";
 import AppleLogin from "react-apple-login";
 import { ButtonWithLoader } from "@/components/ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
@@ -11,13 +12,14 @@ import { useUserStore } from "@/stores/user";
 import { useLoginViaApple, useLoginViaGoogle } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
 import AppleSignInButton from "react-apple-signin-auth";
-import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function LoginViaGoogle() {
   const router = useRouter();
   const { toast } = useToast();
-  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+  const { t } = useTranslation();
   const unlockAppMutation = useEncryptData();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   const {
     mutate: loginViaGoogle,
@@ -55,7 +57,7 @@ function LoginViaGoogle() {
             }
             updateUserInfo(data);
           },
-        }
+        },
       );
     },
 
@@ -91,7 +93,7 @@ function LoginViaGoogle() {
         }}
         disabledAndLoading={isPending || unlockAppMutation.isPending}
       >
-        Continue with Google
+        {t("continueWithGoogle")}
       </ButtonWithLoader>
     </Fragment>
   );
@@ -130,7 +132,7 @@ function LoginViaApple() {
               router.push("/account-setup");
             }
           },
-        }
+        },
       );
     },
 
