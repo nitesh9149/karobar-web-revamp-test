@@ -234,8 +234,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}{" "}
       </TableCell>
-      <TableCell>
-        <TextHoverCard text={getNameFromTransactionType(transaction)} />
+      <TableCell className="max-w-48">
+        {getNameFromTransactionType(transaction)}
       </TableCell>
       <TableCell>
         {transaction?.total_amount

@@ -255,12 +255,10 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        {transaction?.category_title ? (
-          <TextHoverCard text={transaction.category_title} />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+      <TableCell className="max-w-48">
+        {transaction?.category_title
+          ? transaction.category_title
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.date ? (

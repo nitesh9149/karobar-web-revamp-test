@@ -157,7 +157,7 @@ export function ItemActivityTabbedView({ item }) {
               <TableHead>Date</TableHead>
               <TableHead>Change</TableHead>
               {item?.item_type === "product" && <TableHead>Quantity</TableHead>}
-              <TableHead>Remarks</TableHead>
+              <TableHead className="text-center">Remarks</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -230,7 +230,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
               : null;
         }}
       >
-        <TableCell className="min-w-28">
+        <TableCell className="min-w-20">
           <div className="space-y-1">
             <BodySm className="text-default">
               <TextHoverCard
@@ -312,9 +312,9 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             )}
           </TableCell>
         )}
-        <TableCell>
+        <TableCell className="text-center max-w-48">
           {transaction?.note ? (
-            <RemarkHoverCard className="max-w-40" remark={transaction.note} />
+            <RemarkHoverCard className="max-w-48" remark={transaction.note} />
           ) : (
             TABLE_FALLBACK_TEXT
           )}

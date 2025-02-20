@@ -37,7 +37,7 @@ const PaymentSelect = React.forwardRef(
                 <SelectItem hideIcon key={idx} value={idx}>
                   <SelectJustifyBetween>
                     <HoverCard>
-                      <HoverCardTrigger className="inline-block max-w-[70px] truncate">
+                      <HoverCardTrigger className="inline-block max-w-[120px] truncate">
                         <SelectItemText>
                           {account_type === "cash"
                             ? account_name.split(" ")[0]
@@ -50,7 +50,7 @@ const PaymentSelect = React.forwardRef(
                       <BodySm
                         className={cn(
                           "text-primary-hover ml-auto max-w-[150px] truncate",
-                          net_amount < 0 && "text-secondary-hover"
+                          net_amount < 0 && "text-secondary-hover",
                         )}
                       >
                         {currencyFormatter(Math.abs(net_amount ?? 0))}
@@ -64,7 +64,7 @@ const PaymentSelect = React.forwardRef(
         </Select>
       </>
     );
-  }
+  },
 );
 
 PaymentSelect.displayName = "PaymentSelect";

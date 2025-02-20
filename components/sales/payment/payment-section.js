@@ -274,12 +274,10 @@ const PaymentRow = ({ payment, type }) => {
             />
           </div>
         </TableCell>
-        <TableCell className="capitalize">
-          {payment?.party_details?.name ? (
-            <TextHoverCard text={payment.party_details.name} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
+        <TableCell className="max-w-[15rem]">
+          {payment?.party_details?.name
+            ? payment.party_details.name
+            : TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
           <DateTooltip date={payment.date} />

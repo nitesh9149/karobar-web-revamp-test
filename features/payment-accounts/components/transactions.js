@@ -437,6 +437,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
               className="font-normal text-12 text-default-secondary"
               text={
                 transaction.party_details?.name ||
+                transaction?.category_name ||
                 TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
                 ""
               }

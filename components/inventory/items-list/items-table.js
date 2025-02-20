@@ -225,7 +225,7 @@ export function ItemsTable() {
                     }}
                     className="cursor-pointer"
                   >
-                    <TableCell>
+                    <TableCell className="max-w-60">
                       <div className="flex gap-3 items-center">
                         <ImagePreview src={[item?.item_image]}>
                           <Avatar size="1">
@@ -238,14 +238,7 @@ export function ItemsTable() {
                             </AvatarFallback>
                           </Avatar>
                         </ImagePreview>
-                        {item?.name ? (
-                          <TextHoverCard
-                            className="max-w-40"
-                            text={item.name}
-                          />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
+                        {item?.name ? item.name : TABLE_FALLBACK_TEXT}
                       </div>
                     </TableCell>
                     <TableCell className="min-w-24">

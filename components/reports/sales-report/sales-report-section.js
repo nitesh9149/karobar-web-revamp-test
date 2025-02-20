@@ -134,7 +134,7 @@ const SalesReportSection = ({ type = "sale" }) => {
       { ...filterObj },
       {
         placeholderData: keepPreviousData,
-      }
+      },
     );
 
   const { data: overview } = useTransactionReportsOverview({
@@ -337,15 +337,11 @@ const TransactionRow = ({ transaction }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        <TextHoverCard
-          text={
-            transaction?.party_details?.name
-              ? transaction.party_details.name
-              : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
-                TABLE_FALLBACK_TEXT
-          }
-        />
+      <TableCell className="max-w-48">
+        {transaction?.party_details?.name
+          ? transaction.party_details.name
+          : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
+            TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.date ? (
@@ -359,20 +355,20 @@ const TransactionRow = ({ transaction }) => {
           intent={
             getTransactionStatus(
               transaction?.total_amount,
-              transaction?.used_amount
+              transaction?.used_amount,
             ) === "PAID"
               ? "primarySoft"
               : getTransactionStatus(
-                  transaction?.total_amount,
-                  transaction?.used_amount
-                ) === "UNPAID"
-              ? "errorSoft"
-              : "cyanSoft"
+                    transaction?.total_amount,
+                    transaction?.used_amount,
+                  ) === "UNPAID"
+                ? "errorSoft"
+                : "cyanSoft"
           }
         >
           {getTransactionStatus(
             transaction?.total_amount,
-            transaction?.used_amount
+            transaction?.used_amount,
           )}
         </Badge>
       </TableCell>
