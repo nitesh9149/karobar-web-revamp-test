@@ -449,6 +449,11 @@ function PartyTransactionRow({
                 " #" +
                 (transaction.manual_number || transaction.number)
               }
+              onEscapeKeyDown={(event) => {
+                if (hideSalesModal) {
+                  event.preventDefault();
+                }
+              }}
               headerClassName="bg-secondary"
             >
               <SalesDialogContent

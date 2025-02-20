@@ -88,7 +88,9 @@ const InvoiceDetailsection = ({
     `view_${invoiceDetails?.party_details?.party_type}`,
   );
 
-  const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
+  const isPaymentCredit = !isQuotation
+    ? Number(invoiceDetails?.used_amount) === 0
+    : false;
 
   const showPartyBalanceOnInvoice =
     invoiceSettings?.showPartyBalanceOnInvoice &&
@@ -548,19 +550,19 @@ const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
       <View style={pdfStyle.flexRow}>
         <PDFBodySm>
           {accountDetail?.account_type === "wallet"
-            ? "Wallet Type"
+            ? "Wallet Name"
             : "Bank Name"}
           :
         </PDFBodySm>
         <PDFBodyNormal>{accountDetail?.account_name}</PDFBodyNormal>
       </View>
-      <View style={pdfStyle.flexRow}>
-        <PDFBodySm>
-          {accountDetail?.account_type === "wallet" ? "Wallet" : "Account"}{" "}
-          Name:
-        </PDFBodySm>
-        <PDFBodyNormal>{accountDetail?.account_holder}</PDFBodyNormal>
-      </View>
+      {accountDetail?.account_type !== "wallet" && (
+        <View style={pdfStyle.flexRow}>
+          <PDFBodySm>Account Name:</PDFBodySm>
+          <PDFBodyNormal>{accountDetail?.account_holder}</PDFBodyNormal>
+        </View>
+      )}
+
       <View style={pdfStyle.flexRow}>
         <PDFBodySm>
           {accountDetail?.account_type === "wallet"

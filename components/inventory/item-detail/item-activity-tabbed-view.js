@@ -351,7 +351,11 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
               (transaction.manual_number || transaction?.number)
             }
             headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
-            onOpenAutoFocus={(event) => event.preventDefault}
+            onEscapeKeyDown={(event) => {
+              if (hideSalesModal) {
+                event.preventDefault();
+              }
+            }}
           >
             <SalesDialogContent
               idx={transaction.transaction}

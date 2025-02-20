@@ -88,6 +88,11 @@ const IncomeExpenseDialogContent = ({
           INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]
         }`
       }
+      onEscapeKeyDown={(event) => {
+        if (hide) {
+          event.preventDefault();
+        }
+      }}
       {...props}
     >
       {isSerialLoading || isLoading ? (

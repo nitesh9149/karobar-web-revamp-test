@@ -108,6 +108,11 @@ const PaymentDialogContent = ({
         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
       }
       trailingNode={trailingNode}
+      onEscapeKeyDown={(event) => {
+        if (hide) {
+          event.preventDefault();
+        }
+      }}
       {...props}
     >
       <PaymentFormWrapper

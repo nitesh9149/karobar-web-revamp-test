@@ -25,6 +25,11 @@ function SendFeedbackDialog({ children }) {
       <DialogContentBasic
         title={" "}
         hidden={hide}
+        onEscapeKeyDown={(event) => {
+          if (hide) {
+            event.preventDefault();
+          }
+        }}
         className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
       >
         <div className="flex flex-col justify-center items-center text-center pb-4">

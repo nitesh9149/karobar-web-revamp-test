@@ -16,7 +16,15 @@ function ContactSupportDialog({ children }) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered hidden={hide} className="max-w-[500px]">
+      <DialogContentBordered
+        hidden={hide}
+        onEscapeKeyDown={(event) => {
+          if (hide) {
+            event.preventDefault();
+          }
+        }}
+        className="max-w-[500px]"
+      >
         <div>
           <ContactSupportForm onImagePreview={onImagePreview} />
         </div>
