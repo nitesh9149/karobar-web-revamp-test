@@ -99,7 +99,7 @@ const StockQuantityReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
@@ -216,12 +216,8 @@ const StockQuantityReportSection = ({ type }) => {
                         }
                       }}
                     >
-                      <TableCell>
-                        {name ? (
-                          <TextHoverCard text={name} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
+                      <TableCell className="max-w-64">
+                        {name ? name : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>
                         {opening_stock
@@ -246,7 +242,7 @@ const StockQuantityReportSection = ({ type }) => {
                         {primary_unit_title}
                       </TableCell>
                     </TableRow>
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={5} />}

@@ -102,12 +102,17 @@ const PaymentDialogContent = ({
   }
   return (
     <DialogContentBordered
-      className="max-w-[550px]"
+      className="max-w-[600px]"
       hidden={hide}
       title={
         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
       }
       trailingNode={trailingNode}
+      onEscapeKeyDown={(event) => {
+        if (hide) {
+          event.preventDefault();
+        }
+      }}
       {...props}
     >
       <PaymentFormWrapper

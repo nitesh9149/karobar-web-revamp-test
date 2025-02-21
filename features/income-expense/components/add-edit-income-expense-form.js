@@ -80,7 +80,7 @@ const IncomeExpenseDialogContent = ({
 
   return (
     <DialogContentBordered
-      className="max-w-[550px]"
+      className="max-w-[600px]"
       hidden={hide}
       title={
         title ||
@@ -88,6 +88,11 @@ const IncomeExpenseDialogContent = ({
           INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]
         }`
       }
+      onEscapeKeyDown={(event) => {
+        if (hide) {
+          event.preventDefault();
+        }
+      }}
       {...props}
     >
       {isSerialLoading || isLoading ? (

@@ -320,7 +320,11 @@ const SalesTableRow = ({ sale, isQuotation }) => {
             className="max-w-[1100px] bg-background"
             title={INVOICE_TYPE_TITLE[type] + " #" + invoiceNo}
             headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
-            onOpenAutoFocus={(event) => event.preventDefault}
+            onEscapeKeyDown={(event) => {
+              if (hideSalesModal) {
+                event.preventDefault();
+              }
+            }}
           >
             <SalesDialogContent
               idx={idx}
@@ -473,6 +477,7 @@ const SalesDialogContent = ({
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
   return (
     <>
       {isLoading ? (
@@ -570,7 +575,9 @@ const SalesDialogContent = ({
                           {t("paymentMode")}:
                         </BodyMd>
                         <BodyMd className="font-medium">
-                          {invoiceDetails.from_account_name}
+                          {isPaymentCredit
+                            ? "Credit"
+                            : invoiceDetails.from_account_name}
                         </BodyMd>
                       </li>
                     )}

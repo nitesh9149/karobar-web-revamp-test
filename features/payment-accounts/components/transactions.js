@@ -442,6 +442,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
               className="font-normal text-12 text-default-secondary"
               text={
                 transaction.party_details?.name ||
+                transaction?.category_name ||
                 TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
                 ""
               }
@@ -617,6 +618,11 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
                 " #" +
                 (transaction.manual_number || transaction.number)
               }
+              onEscapeKeyDown={(event) => {
+                if (hideSalesModal) {
+                  event.preventDefault();
+                }
+              }}
               headerClassName="bg-secondary"
             >
               <SalesDialogContent

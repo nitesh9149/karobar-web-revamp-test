@@ -216,15 +216,10 @@ const TransactionRow = ({ transaction }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        <TextHoverCard
-          text={
-            transaction?.party_name
-              ? transaction.party_name
-              : TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
-                TABLE_FALLBACK_TEXT
-          }
-        />
+      <TableCell className="max-w-48">
+        {transaction?.party_name
+          ? transaction.party_name
+          : TRANSACTION_PARTY_NAME_MAP[transaction.type] || TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {getItemQuantitySign(transaction?.net_quantity, transaction?.type)}{" "}

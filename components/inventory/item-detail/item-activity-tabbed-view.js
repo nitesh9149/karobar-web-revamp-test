@@ -163,7 +163,7 @@ export function ItemActivityTabbedView({ item }) {
               {item?.item_type === "product" && (
                 <TableHead>{t("quantity")}</TableHead>
               )}
-              <TableHead>{t("remarks")}</TableHead>
+              <TableHead className="text-center">{t("remarks")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -237,7 +237,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
               : null;
         }}
       >
-        <TableCell className="min-w-28">
+        <TableCell className="min-w-20">
           <div className="space-y-1">
             <BodySm className="text-default">
               <TextHoverCard
@@ -319,9 +319,9 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             )}
           </TableCell>
         )}
-        <TableCell>
+        <TableCell className="text-center max-w-48">
           {transaction?.note ? (
-            <RemarkHoverCard className="max-w-40" remark={transaction.note} />
+            <RemarkHoverCard className="max-w-48" remark={transaction.note} />
           ) : (
             TABLE_FALLBACK_TEXT
           )}
@@ -358,7 +358,11 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
               (transaction.manual_number || transaction?.number)
             }
             headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
-            onOpenAutoFocus={(event) => event.preventDefault}
+            onEscapeKeyDown={(event) => {
+              if (hideSalesModal) {
+                event.preventDefault();
+              }
+            }}
           >
             <SalesDialogContent
               idx={transaction.transaction}

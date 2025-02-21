@@ -338,15 +338,11 @@ const TransactionRow = ({ transaction }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        <TextHoverCard
-          text={
-            transaction?.party_details?.name
-              ? transaction.party_details.name
-              : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
-                TABLE_FALLBACK_TEXT
-          }
-        />
+      <TableCell className="max-w-48">
+        {transaction?.party_details?.name
+          ? transaction.party_details.name
+          : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
+            TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.date ? (
