@@ -196,4 +196,5 @@ const rolePermissions = {
     "view_business_status_reports",
   ],
 };
+
 export { rolePermissions };

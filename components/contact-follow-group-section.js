@@ -1,4 +1,3 @@
-"use client";
 import { Fragment } from "react";
 import { FollowUsSection } from "./follow-us-section";
 import { ContactInformationSection } from "./contact-information-section";
@@ -15,4 +14,5 @@ function ContactFollowGroupSection() {
     </Fragment>
   );
 }
+
 export { ContactFollowGroupSection };

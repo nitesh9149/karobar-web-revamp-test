@@ -36,6 +36,7 @@ import { rolePermissions } from "@/data/roles-permissions";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 export const StaffsTable = ({
   staffsList,
@@ -45,6 +46,7 @@ export const StaffsTable = ({
   isFetchingNextPage,
   staffsCount,
 }) => {
+  const { t } = useTranslation();
   const [tableContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
       fetchNextPage,
@@ -62,11 +64,11 @@ export const StaffsTable = ({
       >
         <TableHeader>
           <TableRow>
-            <TableHead>Staff Name</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Joined Date</TableHead>
-            <TableHead>Action</TableHead>
+            <TableHead>{t("staffName")}</TableHead>
+            <TableHead>{t("role")}</TableHead>
+            <TableHead>{t("status")}</TableHead>
+            <TableHead>{t("joinedDate")}</TableHead>
+            <TableHead>{t("action")}</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -95,8 +97,8 @@ export const StaffsTable = ({
                           status == "accepted"
                             ? "primarySoft"
                             : status == "pending"
-                            ? "orangeSoft"
-                            : "errorSoft"
+                              ? "orangeSoft"
+                              : "errorSoft"
                         }
                       >
                         {status_title}
@@ -112,7 +114,7 @@ export const StaffsTable = ({
                                 mixpanel.trackViewStaffAction({ link: true });
                               }}
                             >
-                              Send Invite Link
+                              {t("sendInviteLink")}
                             </Button>
                           </DialogTrigger>
                           <InviteLinkDialogContent>
@@ -161,7 +163,7 @@ export const StaffsTable = ({
                     )}
                   </TableCell>
                 </TableRow>
-              )
+              ),
             )
           ) : (
             <TableSkeleton col={5} row={20} />
@@ -175,19 +177,20 @@ export const StaffsTable = ({
 
 const RemoveStaffDialog = ({ idx, user, name, roleTitle }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const userIdx = useUserStore((state) => state.user.idx);
 
   const { isPending, mutate } = useDeleteStaff({
     onError: (error) => {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail ?? "Something went wrong",
+        title: error?.response?.data?.detail ?? t("somethingWentWrong"),
       });
     },
 
     onSuccess() {
       toast({
-        title: "Staff Deleted Successfullly!",
+        title: t("staffDeletedSuccessfully"),
       });
 
       // When user associated with staff is same as of
@@ -221,27 +224,27 @@ const RemoveStaffDialog = ({ idx, user, name, roleTitle }) => {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Remove Staff" />
+        <TooltipContent title={t("removeStaff")} />
       </Tooltip>
       <AlertDialogContentBasic
         className="lg:max-w-md"
-        title="Remove Staff?"
-        description={`Are you sure you want to remove ${name} from ${roleTitle} role?`}
+        title={`${t("removeStaff")}?`}
+        description={`${t("removeStaffConfirm", { name, role: roleTitle })}?`}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <ButtonWithLoader
-              disabledAndLoading={isPending}
-              onClick={removeStaff}
-              intent="outline"
               size="2"
+              intent="outline"
+              onClick={removeStaff}
+              disabledAndLoading={isPending}
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           </AlertDialogCancel>
           <AlertDialogCancel asChild>
             <Button intent="danger" size="2">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>

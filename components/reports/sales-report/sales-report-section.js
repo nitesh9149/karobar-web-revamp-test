@@ -52,6 +52,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "Sales",
@@ -105,6 +106,7 @@ const getSalesTypeColumns = (type) => [
 ];
 
 const SalesReportSection = ({ type = "sale" }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(salesStatusTypes[0].value);
   const [sortBy, setSortBy] = useState(salesReportSortOptions[0].value);
@@ -134,7 +136,7 @@ const SalesReportSection = ({ type = "sale" }) => {
       { ...filterObj },
       {
         placeholderData: keepPreviousData,
-      }
+      },
     );
 
   const { data: overview } = useTransactionReportsOverview({
@@ -188,7 +190,7 @@ const SalesReportSection = ({ type = "sale" }) => {
               <SearchInput
                 size="slim"
                 value={search}
-                placeholder="Search..."
+                placeholder={`${t("search")}...`}
                 onValueChange={(value) => setSearch(value)}
               />
             </div>
@@ -201,12 +203,12 @@ const SalesReportSection = ({ type = "sale" }) => {
               }}
             >
               <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Status" />
+                <SelectValue placeholder={t("allStatus")} />
               </SelectTrigger>
               <SelectContent>
                 {salesStatusTypes?.map(({ label, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </SelectItemWithItemText>
                 ))}
               </SelectContent>
@@ -226,7 +228,7 @@ const SalesReportSection = ({ type = "sale" }) => {
                   intent="outline"
                   iconStart={UnfoldIcon}
                 >
-                  Sort By
+                  {t("sortBy")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-52" align="end">
@@ -239,7 +241,7 @@ const SalesReportSection = ({ type = "sale" }) => {
                 >
                   {salesReportSortOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={label} value={value}>
-                      {label}
+                      {t(label)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -259,17 +261,17 @@ const SalesReportSection = ({ type = "sale" }) => {
             {type === "sale" || type === "purchase-return" ? (
               <ReportCard
                 amount={overview?.received_amount ?? 0}
-                description="Received Amount"
+                description={t("receivedAmount")}
               />
             ) : (
               <ReportCard
                 amount={overview?.paid_amount ?? 0}
-                description="Paid Amount"
+                description={t("paidAmount")}
               />
             )}
             <ReportCard
               amount={overview?.unpaid_amount ?? 0}
-              description="Unpaid Amount"
+              description={t("unpaidAmount")}
             />
           </ReportCardWrapper>
           <div>
@@ -285,17 +287,16 @@ const SalesReportSection = ({ type = "sale" }) => {
                     <TableHead>
                       {getTransactionTypeInvoiceHeader(type)}
                     </TableHead>
-                    <TableHead>Party Name</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Total Amount</TableHead>
+                    <TableHead>{t("partyName")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
                     <TableHead>
                       {type === "sale" || type === "purchase-return"
-                        ? "Received"
-                        : "Paid"}{" "}
-                      Amount
+                        ? "receivedAmount"
+                        : "paidAmount"}
                     </TableHead>
-                    <TableHead>Balance Amount</TableHead>
+                    <TableHead>{t("balanceAmount")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -359,20 +360,20 @@ const TransactionRow = ({ transaction }) => {
           intent={
             getTransactionStatus(
               transaction?.total_amount,
-              transaction?.used_amount
+              transaction?.used_amount,
             ) === "PAID"
               ? "primarySoft"
               : getTransactionStatus(
-                  transaction?.total_amount,
-                  transaction?.used_amount
-                ) === "UNPAID"
-              ? "errorSoft"
-              : "cyanSoft"
+                    transaction?.total_amount,
+                    transaction?.used_amount,
+                  ) === "UNPAID"
+                ? "errorSoft"
+                : "cyanSoft"
           }
         >
           {getTransactionStatus(
             transaction?.total_amount,
-            transaction?.used_amount
+            transaction?.used_amount,
           )}
         </Badge>
       </TableCell>
@@ -396,28 +397,28 @@ const TransactionRow = ({ transaction }) => {
 };
 
 const salesStatusTypes = [
-  { label: "All Status", value: "all" },
-  { label: "Paid", value: "paid" },
-  { label: "Unpaid", value: "unpaid" },
-  { label: "Partially Paid", value: "partial" },
+  { label: "allStatus", value: "all" },
+  { label: "paid", value: "paid" },
+  { label: "unpaid", value: "unpaid" },
+  { label: "partiallyPaid", value: "partial" },
 ];
 
 const salesReportSortOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
 
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];

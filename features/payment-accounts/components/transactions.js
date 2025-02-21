@@ -318,7 +318,7 @@ function Transactions() {
               <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
                 {sortByOptions.map(({ label, value }) => (
                   <DropdownMenuRadioItem key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
@@ -665,19 +665,19 @@ function getTransactionTypes(isPersonalFinance) {
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];

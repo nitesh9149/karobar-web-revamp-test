@@ -929,6 +929,7 @@ const AlertDialogDeleteInvoice = ({
   afterSuccess,
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {

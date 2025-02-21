@@ -68,5 +68,7 @@
   "accountSetup": "Account Setup Nepali",
   "createAnAccount": "Create an Account Nepali",
   "appUsedFor": "What will you use the app mostly for Nepali",
-  "chooseAccountToContinue": "Choose an account to continue Nepali"
+  "chooseAccountToContinue": "Choose an account to continue Nepali",
+  "subjectIsRequired": "Subject chaeyo",
+  "messageIsRequired": "Message chaeyo"
 }

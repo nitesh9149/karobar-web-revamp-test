@@ -1,9 +1,11 @@
 import { HeadingSm } from "./ui/typography";
+import { useTranslation } from "next-i18next";
 
 function ContactInformationSection({ contacts }) {
+  const { t } = useTranslation();
   return (
     <div className="p-6 bg-secondary border border-soft rounded-5">
-      <HeadingSm className="pb-5">Contact Information</HeadingSm>
+      <HeadingSm className="pb-5">{t("contactInformation")}</HeadingSm>
       <ul>
         {contacts?.map(({ value, type }) => (
           <li

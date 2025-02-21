@@ -10,17 +10,18 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { HeadingLg } from "@/components/ui/typography";
 import { CancelEditDialog } from "@/components/import-data/cancel-edit-dialog";
+import { useTranslation } from "next-i18next";
 
 export const balanceTypes = ["receivable", "payable"];
 export const partyTypes = ["customer", "supplier"];
 
 const tabOptions = [
   {
-    label: "Parties to Import",
+    label: "partiesToImport",
     value: "partiesToImport",
   },
   {
-    label: "Parties With Error",
+    label: "partiesWithError",
     value: "partiesWithError",
   },
 ];
@@ -44,6 +45,7 @@ const alreadyExistErrorMessage = {
 };
 
 export default function ImportPartiesPage() {
+  const { t } = useTranslation();
   const [data, setData] = useState([]);
   const [errors, setErrors] = useState([]);
   const partiesToImport = [];
@@ -176,7 +178,7 @@ export default function ImportPartiesPage() {
 
   return (
     <>
-      <NextSeo title="Import Parties" />
+      <NextSeo title={t("importParties")} />
       <Page>
         {!!data.length ? (
           <Fragment>
@@ -187,7 +189,7 @@ export default function ImportPartiesPage() {
                   setErrors([]);
                 }}
               />
-              <HeadingLg>Confirm Import Parties</HeadingLg>
+              <HeadingLg>{t("confirmImportParties")}</HeadingLg>
               <PageActions>
                 <ImportButton
                   type={PARTIES}
@@ -202,7 +204,7 @@ export default function ImportPartiesPage() {
               <TabsList>
                 {tabOptions.map(({ label, value }) => (
                   <TabsTrigger key={label} value={value}>
-                    {label} (
+                    {t(label)} (
                     {value === "partiesWithError"
                       ? partiesWithError.length
                       : partiesToImport.length}
@@ -232,7 +234,7 @@ export default function ImportPartiesPage() {
           </Fragment>
         ) : (
           <Fragment>
-            <PageHeader title="Import Parties in 3 Steps" />
+            <PageHeader title={t("importPartiesIn3Steps")} />
             <div className="mt-6 grid md:grid-cols-2 gap-8">
               <ImportPartiesSteps />
               <CsvDropzone type={PARTIES} populate={populate} />
@@ -244,4 +246,4 @@ export default function ImportPartiesPage() {
   );
 }
 
-DashboardLayoutWrapper(ImportPartiesPage, "import_bulk");
+DashboardLayoutWrapper(ImportPartiesPage);

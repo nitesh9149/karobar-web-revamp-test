@@ -7,7 +7,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
@@ -25,7 +25,6 @@ import {
   ButtonRadioIndicator,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
-
 import { cn } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateStaff } from "@/features/staffs/queries-mutations";
@@ -39,12 +38,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const AddStaffDialogContent = ({ title, leadingNode, children, ...props }) => {
   return (
     <DialogContentBordered
-      className="max-w-[600px]"
       title={title}
+      className="max-w-[600px]"
       leadingNode={leadingNode}
       {...props}
     >
@@ -78,15 +78,18 @@ const AddStaffForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [showEditPermissionsDialog, setShowEditPermissionsDialog] =
     useState(false);
 
   const [rolePermissionValues, setRolePermissionValues] = useState(
-    staffDetails?.staffPermissions || rolePermissions[roleTypes[0].value]
+    staffDetails?.staffPermissions || rolePermissions[roleTypes[0].value],
   );
 
+  const addStaffSchema = useAddStaffSchema();
+
   const form = useForm({
-    resolver: zodResolver(AddStaffSchema),
+    resolver: zodResolver(addStaffSchema),
     defaultValues: {
       name: staffDetails?.name || "",
       role: staffDetails?.role || roleTypes[0].value,
@@ -94,7 +97,7 @@ const AddStaffForm = ({
   });
 
   let selectedRole = roleTypes.find(
-    (element) => element.value == form.watch().role
+    (element) => element.value == form.watch().role,
   );
 
   rolePermissions[selectedRole?.value] = isEditMode
@@ -108,9 +111,9 @@ const AddStaffForm = ({
     isEditMode,
     onSuccess: (data) => {
       toast({
-        title: !isEditMode
-          ? "Staff Added Successfullly!"
-          : "Staff Updated Successfullly!",
+        title: t(
+          !isEditMode ? "staffAddedSuccessfully" : "staffUpdatedSuccessfully",
+        ),
       });
 
       if (isEditMode) {
@@ -119,7 +122,7 @@ const AddStaffForm = ({
 
         const changedPermissions = getChangedPermissions(
           previousPermissions,
-          updatedPermissions
+          updatedPermissions,
         );
 
         mixpanel.trackStaffDetailEdit({
@@ -135,7 +138,7 @@ const AddStaffForm = ({
 
         const changedPermissions = getChangedPermissions(
           defaultPermissions,
-          actualPermissions
+          actualPermissions,
         );
 
         mixpanel.trackStaffDetailEdit({
@@ -151,13 +154,13 @@ const AddStaffForm = ({
               invitationCode: data.invitation_code,
               name: data.name,
             }
-          : null
+          : null,
       );
     },
     onError: (error) => {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
+        title: error?.response?.data?.detail || t("somethingWentWrong"),
       });
     },
   });
@@ -181,7 +184,7 @@ const AddStaffForm = ({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Staff Name</FormLabel>
+                    <FormLabel>{t("staffName")}</FormLabel>
                     <FormControl>
                       <Input
                         intent="transparent"
@@ -199,7 +202,7 @@ const AddStaffForm = ({
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <Label id="roleDesc">Select Role</Label>
+                    <Label id="roleDesc">{t("selectRole")}</Label>
                     <ButtonRadioGroup
                       value={field.value}
                       aria-labelledby="roleDesc"
@@ -220,11 +223,11 @@ const AddStaffForm = ({
                             setRolePermissionValues(rolePermissions[value]);
                           }}
                         >
-                          <h3 className="text-16 font-normal">{label}</h3>
+                          <h3 className="text-16 font-normal">{t(label)}</h3>
                           <span
                             className={cn(
                               "size-4 rounded-full border-2 border-hover outline-none",
-                              field.value === value && "border-primary"
+                              field.value === value && "border-primary",
                             )}
                           >
                             <ButtonRadioIndicator />
@@ -266,7 +269,7 @@ const AddStaffForm = ({
                 </span>
                 <div className="flex flex-col items-start justify-start gap-1 rounded-4">
                   <BodyMd className="font-medium" id="managePermissionsDesc">
-                    You can view or modify the staff permission access.
+                    {t("viewModifyStaffPermissionAccess")}
                   </BodyMd>
                   <Dialog
                     open={showViewPermissionsDialog}
@@ -278,11 +281,11 @@ const AddStaffForm = ({
                         intent="plain"
                         className="text-info-active p-0"
                       >
-                        Manage Permissions
+                        {t("managePermissions")}
                       </Button>
                     </DialogTrigger>
                     <ViewPermissionsDialogContent
-                      title={`${selectedRole.label}'s Permissions`}
+                      title={`${t(selectedRole.label)}'s Permissions`}
                       hidden={showEditPermissionsDialog}
                       leadingNode={
                         <DialogBack
@@ -310,14 +313,14 @@ const AddStaffForm = ({
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
             <DialogClose asChild>
-              <Button intent="outline">Cancel</Button>
+              <Button intent="outline">{t("cancel")}</Button>
             </DialogClose>
             <ButtonWithLoader
               disabledAndLoading={createOrUpdateStaffMutation?.isPending}
               intent="primary"
               type="submit"
             >
-              {!isEditMode ? "Add" : "Update"} Staff
+              {t(!isEditMode ? "addStaff" : "updateStaff")}
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
@@ -325,17 +328,23 @@ const AddStaffForm = ({
     </>
   );
 };
+
 const roleTypes = [
-  { label: "Partner", value: "business_partner" },
-  { label: "Manager", value: "manager" },
-  { label: "Accountant", value: "accountant" },
-  { label: "Sales Person", value: "sales_person" },
-  { label: "Stock Manager", value: "inventory_manager" },
-  { label: "Entry Person", value: "entry_person" },
+  { label: "partner", value: "business_partner" },
+  { label: "manager", value: "manager" },
+  { label: "accountant", value: "accountant" },
+  { label: "salesPerson", value: "sales_person" },
+  { label: "stockManager", value: "inventory_manager" },
+  { label: "entryPreson", value: "entry_person" },
 ];
 
-const AddStaffSchema = z.object({
-  name: z.string().min(1, { message: "Staff Name is required" }),
-  role: z.string().optional(),
-});
+function useAddStaffSchema() {
+  const { t } = useTranslation();
+
+  return z.object({
+    name: z.string().min(1, { message: t("staffNameRequired") }),
+    role: z.string().optional(),
+  });
+}
+
 export { AddStaffDialogContent, AddStaffForm };

@@ -17,6 +17,7 @@ import {
   EditPermissionsForm,
 } from "./edit-permissions-form";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const ViewPermissionsDialogContent = ({
   title,
@@ -45,6 +46,7 @@ const ViewPermissions = ({
   setShowEditPermissionsDialog,
   ...props
 }) => {
+  const { t } = useTranslation();
   useEffect(() => {
     mixpanel.trackViewPermissionsDialog();
   }, []);
@@ -62,7 +64,7 @@ const ViewPermissions = ({
                     key={idx}
                     className={cn(
                       "flex items-center gap-3 text-default-tertiary py-2",
-                      code && "text-default"
+                      code && "text-default",
                     )}
                   >
                     <span
@@ -70,7 +72,7 @@ const ViewPermissions = ({
                       className={cn(
                         "text-icon-primary",
                         !rolePermissionsList.includes(code) &&
-                          "text-icon-disabled"
+                          "text-icon-disabled",
                       )}
                     >
                       {rolePermissionsList.includes(code) ? (
@@ -131,7 +133,7 @@ const ViewPermissions = ({
                       className={cn(
                         "font-normal",
                         !rolePermissionsList.includes(code) &&
-                          "text-default-secondary"
+                          "text-default-secondary",
                       )}
                     >
                       {title}
@@ -150,11 +152,11 @@ const ViewPermissions = ({
         >
           <DialogTrigger asChild>
             <Button intent="outline" iconStart={EditIcon}>
-              Edit Permission
+              {t("editPermission")}
             </Button>
           </DialogTrigger>
           <EditPermissionsDialogContent
-            title={`${selectedRole.label}'s Permissions`}
+            title={`${t(selectedRole.label)}'s Permissions`}
             leadingNode={
               <DialogBack
                 onClick={() => {
@@ -175,7 +177,7 @@ const ViewPermissions = ({
           </EditPermissionsDialogContent>
         </Dialog>
         <DialogClose>
-          <Button iconStart={CheckIcon}>Done</Button>
+          <Button iconStart={CheckIcon}>{t("done")}</Button>
         </DialogClose>
       </DialogFooterBordered>
     </div>

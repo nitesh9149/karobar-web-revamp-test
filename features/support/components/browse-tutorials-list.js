@@ -1,4 +1,3 @@
-"use client";
 import { EmptyResultState } from "@/components/empty-result-state";
 import { ButtonWithLoader } from "@/components/ui/button";
 import {
@@ -19,11 +18,13 @@ import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useTutorials } from "@/features/support/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
-function BrowseTutorialsList() {
-  const [isActiveCategory, SetIsActiveCategory] = useState("all-videos");
-  const [searchValue, setSearchValue] = useState("");
+import { useTranslation } from "next-i18next";
 
+function BrowseTutorialsList() {
+  const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
+  const { t } = useTranslation();
+  const [isActiveCategory, SetIsActiveCategory] = useState("all-videos");
 
   let category = isActiveCategory != "all-videos" ? isActiveCategory : "";
 
@@ -32,6 +33,7 @@ function BrowseTutorialsList() {
     page_size: 6,
     category: category,
   });
+
   const tutorialsCount = tutorials?.data?.pages?.[0]?.count ?? 0;
   const filteredTutorials =
     tutorials?.data?.pages.flatMap((page) => page.results) || [];
@@ -39,14 +41,14 @@ function BrowseTutorialsList() {
     <>
       <header className="flex gap-2 py-8 items-center justify-between flex-wrap">
         <div className="flex gap-2 items-center">
-          <HeadingLg>Browse Tutorial Videos</HeadingLg>
+          <HeadingLg>{t("browseTutorialVideos")}</HeadingLg>
         </div>
         <div className="w-full sm:w-[270px]">
           <SearchInput
             size="slim"
             value={searchValue}
             onValueChange={setSearchValue}
-            placeholder="Search videos"
+            placeholder={t("searchVideos")}
           />
         </div>
       </header>
@@ -54,7 +56,7 @@ function BrowseTutorialsList() {
       <div
         className={cn(
           "flex mb-10 relative max-w-[calc(100dvw-50px)]",
-          searchValue ? "hidden" : ""
+          searchValue ? "hidden" : "",
         )}
       >
         <TutorialsCategoryList
@@ -69,15 +71,15 @@ function BrowseTutorialsList() {
         <div className="mb-10 py-8 text-center">
           <EmptyResultState
             imageSrc="/img/no-result-videos.png"
-            title="No Result were Found"
-            description=" Please try searching another keywords"
+            title={t("noResultsFound")}
+            description={t("trySearchingForOtherKeywords")}
           />
         </div>
       ) : (
         <Fragment>
           {isActiveCategory === "all-videos" && !searchValue && (
             <HeadingMd className="pb-4">
-              All videos {tutorialsCount > 0 && `(${tutorialsCount})`}
+              {t("allVideos")} {tutorialsCount > 0 && `(${tutorialsCount})`}
             </HeadingMd>
           )}
           <div className="pb-10">
@@ -87,7 +89,7 @@ function BrowseTutorialsList() {
                   "grid grid-cols-1 gap-6 pb-4",
                   searchValue
                     ? "sm:grid-cols-1 md:grid-cols-1"
-                    : "sm:grid-cols-2 md:grid-cols-2"
+                    : "sm:grid-cols-2 md:grid-cols-2",
                 )}
               >
                 {filteredTutorials?.map(({ idx, title, video_link }) => {
@@ -136,8 +138,8 @@ function BrowseTutorialsList() {
                   <div className="mb-10 py-8 text-center">
                     <EmptyResultState
                       imageSrc="/img/no-result-videos.png"
-                      title="No Result were Found"
-                      description=" Please try searching another keywords"
+                      title={t("noResultsFound")}
+                      description={t("trySearchingForOtherKeywords")}
                     />
                   </div>
                 )}
@@ -151,7 +153,7 @@ function BrowseTutorialsList() {
                   intent="outline"
                   iconEnd={ChevronDown}
                 >
-                  View More Videos
+                  {t("viewMoreVideos")}
                 </ButtonWithLoader>
               </div>
             )}

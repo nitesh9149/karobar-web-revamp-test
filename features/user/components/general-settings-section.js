@@ -60,10 +60,12 @@ import { useShallow } from "zustand/react/shallow";
 import mixpanel from "@/lib/mixpanel";
 import { useUpdateUser } from "../queries-mutations";
 import { format } from "date-fns";
+import { useTranslation } from "next-i18next";
 
 const debouncedHandler = debounce((fn) => fn(), 5000);
 
 const GeneralSettingsSection = () => {
+  const { t } = useTranslation();
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
   const { user, preferences, updateUserPreferences, updateUserInfo } =
     useUserStore(
@@ -72,7 +74,7 @@ const GeneralSettingsSection = () => {
         preferences: state.preferences,
         updateUserInfo: state.updateUserInfo,
         updateUserPreferences: state.updateUserPreferences,
-      }))
+      })),
     );
 
   const { mutate: updateUserMutate } = useUpdateUser();
@@ -92,7 +94,7 @@ const GeneralSettingsSection = () => {
     <div className="space-y-4 w-full lg:max-w-[620px]">
       <CardWrapper className="flex-col gap-4">
         <CardBody>
-          <BodyMd className="font-semibold">Appearance</BodyMd>
+          <BodyMd className="font-semibold">{t("appearance")}</BodyMd>
           <BodySm>
             To adjust website theme, choose from three preset options
           </BodySm>
@@ -507,7 +509,7 @@ const ThemeItems = () => {
             className={cn(
               "w-full aspect-square relative overflow-hidden rounded-4",
               value === theme &&
-                "ring-2 ring-offset-2 ring-offset-soft ring-focus"
+                "ring-2 ring-offset-2 ring-offset-soft ring-focus",
             )}
           >
             <Image src={src} alt={`preview of ${value} theme`} fill />
@@ -515,7 +517,7 @@ const ThemeItems = () => {
               aria-hidden
               className={cn(
                 "absolute bottom-2 left-2 opacity-0",
-                value === theme && "opacity-100"
+                value === theme && "opacity-100",
               )}
             >
               <CheckCircle />

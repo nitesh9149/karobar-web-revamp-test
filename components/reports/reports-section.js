@@ -8,6 +8,7 @@ import { PageNotSelectedState } from "./page-not-selected-state";
 import { Button } from "../ui/button";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 function filterCards(
   searchValue,
@@ -17,7 +18,7 @@ function filterCards(
   isPermissionViewIncomeExpenseReports,
   isPermissionViewItemReports,
   isPermissionViewPartyReports,
-  isPermissionViewTransactionReports
+  isPermissionViewTransactionReports,
 ) {
   const cards = getReportCards(
     isPersonalFinance,
@@ -25,7 +26,7 @@ function filterCards(
     isPermissionViewIncomeExpenseReports,
     isPermissionViewItemReports,
     isPermissionViewPartyReports,
-    isPermissionViewTransactionReports
+    isPermissionViewTransactionReports,
   );
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
   if (searchValue === "") {
@@ -35,26 +36,28 @@ function filterCards(
       return cards.filter((card) => card.value === activeButton);
     }
   }
+
   return cards
     .filter((report) =>
       report?.cards?.some((card) =>
-        card?.value?.toLowerCase()?.includes(searchTerm)
-      )
+        card?.value?.toLowerCase()?.includes(searchTerm),
+      ),
     )
     .map((report) => ({
       ...report,
       cards: report?.cards.filter((card) =>
-        card?.value?.toLowerCase()?.includes(searchTerm)
+        card?.value?.toLowerCase()?.includes(searchTerm),
       ),
     }));
 }
 
 export const ReportsSection = () => {
+  const { t } = useTranslation();
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
-    "view_business_status_reports"
+    "view_business_status_reports",
   );
   const isPermissionViewIncomeExpenseReports = useStaffPermissionCheck(
-    "view_income_expense_reports"
+    "view_income_expense_reports",
   );
   const isPermissionViewItemReports =
     useStaffPermissionCheck("view_item_reports");
@@ -63,32 +66,35 @@ export const ReportsSection = () => {
     useStaffPermissionCheck("view_party_reports");
 
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
-    "view_transaction_reports"
+    "view_transaction_reports",
   );
 
+  // Since it is already defined within a React component, we can translate
+  // key to actual content right away. It will reduce the no of places where we need to
+  // call t(key) for buttonsList
   const buttonsList = [
-    { label: "All Reports", value: "all" },
+    { label: t("allReports"), value: "all" },
     !isPermissionViewTransactionReports
       ? null
-      : { label: "Transactions", value: "transactions" },
+      : { label: t("transactions"), value: "transactions" },
     !isPermissionViewPartyReports
       ? null
-      : { label: "Parties", value: "parties" },
+      : { label: t("parties"), value: "parties" },
     !isPermissionViewItemReports
       ? null
-      : { label: "Inventory", value: "inventory" },
+      : { label: t("inventory"), value: "inventory" },
     !isPermissionViewIncomeExpenseReports
       ? null
-      : { label: "Income Expense", value: "incomeExpense" },
+      : { label: t("incomeExpense"), value: "incomeExpense" },
     !isPermissionViewBusinessStatusReports
       ? null
-      : { label: "Business Status", value: "businessStatus" },
+      : { label: t("businessStatus"), value: "businessStatus" },
   ];
-  
+
   const [searchValue, setSearchValue] = useState("");
   const [activeButton, setActiveButton] = useState(buttonsList[0].value);
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const filteredCards = filterCards(
@@ -99,7 +105,7 @@ export const ReportsSection = () => {
     isPermissionViewIncomeExpenseReports,
     isPermissionViewItemReports,
     isPermissionViewPartyReports,
-    isPermissionViewTransactionReports
+    isPermissionViewTransactionReports,
   );
   const handleNavigationClick = (value) => {
     setActiveButton(value);
@@ -112,13 +118,13 @@ export const ReportsSection = () => {
   return (
     <>
       <section className="flex flex-col sm:flex-row gap-y-2 items-start sm:items-center pb-6">
-        <PageHeader title="Browse Various Reports" />
+        <PageHeader title={t("browseVariousReports")} />
         <PageActions>
           <SearchInput
             value={searchValue}
             onValueChange={handleSearch}
             size="slim"
-            placeholder="Search reports..."
+            placeholder={`${t("searchReports")}...`}
             className="w-full sm:max-w-[270px]"
           />
         </PageActions>
@@ -136,7 +142,7 @@ export const ReportsSection = () => {
             return (
               <div key={item.title}>
                 <HeadingSm className="text-default-secondary pb-4">
-                  {item.title}
+                  {t(item.title)}
                 </HeadingSm>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                   {item?.cards?.filter(Boolean)?.length > 0 &&
@@ -149,17 +155,17 @@ export const ReportsSection = () => {
                         >
                           <div className="flex justify-between gap-2 items-center">
                             <BodyMd className="font-medium truncate">
-                              {card.label}
+                              {t(card.label)}
                             </BodyMd>
                             <Button
                               intent="plain"
-                              className="py-0 hidden group-hover:flex flex-shrink-0 gap-x-1"
                               iconEnd={ArrowRight}
+                              className="py-0 hidden group-hover:flex flex-shrink-0 gap-x-1"
                             >
-                              View Report
+                              {t("viewReport")}
                             </Button>{" "}
                           </div>
-                          <BodySm>{card.description}</BodySm>
+                          <BodySm>{t(card.description)}</BodySm>
                         </Link>
                       );
                     })}
@@ -195,111 +201,117 @@ const ArrowRight = () => {
   );
 };
 
+// getReportCards is a normal function where we can't access react hooks.
+// Not being available to access hooks within this function make's it difficult
+// to translate the content right away. Here we are taking a different approach, We
+// will define the translation key in place of actual content and wherever the actual content is being
+// used, we will use useTranslation "t" function to translate the key to appropriate content
 const getReportCards = (
   isPersonalFinance,
   isPermissionViewBusinessStatusReports,
   isPermissionViewIncomeExpenseReports,
   isPermissionViewItemReports,
   isPermissionViewPartyReports,
-  isPermissionViewTransactionReports
+  isPermissionViewTransactionReports,
 ) => [
   isPermissionViewTransactionReports && {
-    title: "Transaction Report",
+    title: "transactionReport",
     value: "transactions",
     cards: [
       !isPersonalFinance
         ? {
-            label: "Sales",
+            label: "sales",
             value: "sales",
             href: "sales",
-            description: "View your sales data on a given time",
+            description: "viewYourSalesData",
           }
         : null,
       !isPersonalFinance && {
-        label: "Purchase",
+        label: "purchase",
         value: "purchase",
         href: "purchase",
-        description: "View your purchase data on a given time",
+        description: "viewYourPurchaseData",
       },
       !isPersonalFinance && {
-        label: "Sales Return",
+        label: "salesReturn",
         value: "salesReturn",
         href: "sales-return",
-        description: "View your sales return data on a given time",
+        description: "viewYourSalesReturnData",
       },
       !isPersonalFinance && {
-        label: "Purchase Return",
+        label: "purchaseReturn",
         value: "purchaseReturn",
         href: "purchase-return",
-        description: "View your purchase return data on a given time",
+        description: "viewYourPurchaseReturnData",
       },
+
       {
-        label: "Day Book",
+        label: "dayBook",
         value: "dayBook",
         href: "day-book",
-        description: "View all of your daily transactions",
+        description: "viewAllDailyTransactions",
       },
       {
-        label: "All Transactions",
+        label: "allTransactions",
         value: "allTransactions",
         href: "all-transactions",
-        description: "View all party transactions in a given time",
+        description: "viewAllPartyTransactions",
       },
       !isPersonalFinance && {
-        label: "Profit And Loss",
+        label: "profileAndLoss",
         value: "profitAndLoss",
         href: "profit-and-loss",
-        description: "View your profit & loss in a given time",
+        description: "viewProfitAndLoss",
       },
     ],
   },
   isPermissionViewPartyReports && {
-    title: "Party Report",
+    title: "partyReport",
     value: "parties",
     cards: [
       {
-        label: "Party Statement",
+        label: "partyStatement",
         value: "partyStatement",
         href: "party-statement",
-        description: "Check the transactions of certain party",
+        description: "checkTransactionsOfParty",
       },
       {
-        label: "All Party Report",
+        label: "allPartyReport",
         value: "allPartyReport",
         href: "all-party",
-        description: "Receivable/payable dues of every party",
+        description: "recievablePayableDuesOfParty",
       },
     ],
   },
   !isPersonalFinance &&
     isPermissionViewItemReports && {
-      title: "Inventory Report",
+      title: "inventoryReport",
       value: "inventory",
       cards: [
         {
-          label: "Item Detail Report",
+          label: "itemDetailsReport",
           value: "itemDetailReport",
           href: "item-detail",
-          description: "Check stock, transaction of individual item.",
+          description: "checkStockIndividualItem",
         },
         {
-          label: "Item Rate List Report",
+          label: "itemRateListReport",
           value: "itemRateListReport",
           href: "item-rate-list",
-          description:
-            "Shows all the item rates like, sales, purchase, MRP price etc...",
+          description: "showAllTheItemRatesLike",
         },
         {
-          label: "Low Stock Summary Report",
+          label: "lowStockSummaryReport",
           value: "lowStockSummaryReport",
           href: "low-stock-summary",
-          description: "View all items which are getting low on quantity",
+          description: "viewItemsLowOnQuantity",
         },
+
         {
-          label: "Stock Quantity Report",
+          label: "stockQuantityReport",
           value: "stockQuantityReport",
           href: "stock-quantity",
-          description: "View opening & closing quantity of each item",
+          description: "viewOpenCloseQuantityOfEachItem",
         },
       ],
     },
@@ -309,65 +321,64 @@ const getReportCards = (
     value: "incomeExpense",
     cards: [
       {
-        label: "Expense Transaction",
+        label: "expenseTransaction",
         value: "expenseTransaction",
         href: "expense-transaction",
-        description: "Check all the expense made by business in a given time",
+        description: "checkExpenseMadeByBusiness",
       },
       {
-        label: "Expense Category",
+        label: "expenseCategory",
         value: "expenseCategory",
         href: "expense-category",
-        description: "Check the categorized expense report in a given date",
+        description: "checkCategorizedExpenseReport",
       },
       {
-        label: "Income Transaction",
+        label: "incomeTransaction",
         value: "incomeTransaction",
         href: "income-transaction",
-        description: "Check all the income made by business in a given time",
+        description: "checkIncomeMadeByBusiness",
       },
       {
-        label: "Income Category",
+        label: "incomeCategory",
         value: "incomeCategory",
         href: "income-category",
-        description: "Check the categorized income report in a given date",
+        description: "checkCategorizedIncomeReport",
       },
     ],
   },
   isPermissionViewBusinessStatusReports && {
-    title: "Business Status",
+    title: "businessStatus",
     value: "businessStatus",
     cards: [
       {
-        label: "Cash In Hand Statement",
+        label: "cashInHandStatement",
         value: "cashInHandStatement",
         href: "cash-in-hand-statement",
-        description: "Check all transaction made with cash",
+        description: "checkAllTransactionMadeWithCash",
       },
       {
-        label: "Bank Statement",
+        label: "bankStatement",
         value: "bankStatement",
         href: "bank-statement",
-        description: "Check all the transaction made with bank",
+        description: "checkAllTransactionMadeWithBank",
       },
       !isPersonalFinance && {
-        label: "Discount Report",
+        label: "discountReport",
         value: "discountReport",
         href: "discount",
-        description:
-          "Check the total discounted amount made by each parties in purchase & sales.",
+        description: "checkDiscountMadeByPartiesInPurchaseSales",
       },
       !isPersonalFinance && {
-        label: "Tax Sales",
+        label: "taxSales",
         value: "taxSales",
         href: "tax-sales",
-        description: "Check report of all Tax applicable sales.",
+        description: "checkReportAllTaxApplicableSales",
       },
       !isPersonalFinance && {
-        label: "Tax Purchase",
+        label: "taxPurchase",
         value: "taxPurchase",
         href: "tax-purchase",
-        description: "Check report of all Tax applicable purchase.",
+        description: "checkReportAllTaxApplicablePurchase",
       },
     ],
   },

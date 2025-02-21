@@ -27,8 +27,10 @@ import {
 } from "@/features/support/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function FaqCategoriesListSection() {
+  const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
 
@@ -40,20 +42,21 @@ function FaqCategoriesListSection() {
   const { data, isLoading, hasNextPage, fetchNextPage } = useFaqsCategories({
     page_size: 9,
   });
+
   const cardList = data?.pages.flatMap((page) => page.results) || [];
   return (
     <>
       <header className="text-center pb-10">
-        <HeadingXl>Get Help and Support</HeadingXl>
+        <HeadingXl>{t("getHelpAndSupport")}</HeadingXl>
         <BodyMd className="text-default-secondary pb-4 pt-1 font-normal">
-          We have following questions already answered which might help you
+          {t("questionsWhichHelpYou")}
         </BodyMd>
         <div className="max-w-[350px] mx-auto">
           <SearchInput
             size="slim"
             value={searchValue}
             onValueChange={setSearchValue}
-            placeholder="Search help topic"
+            placeholder={t("searchHelpTopic")}
           />
         </div>
       </header>
@@ -62,7 +65,7 @@ function FaqCategoriesListSection() {
           {faqsSearchList.length ? (
             <Fragment>
               <BodyLg className="pb-4 font-medium">
-                {faqsCount + " Results"}
+                {faqsCount + " " + t("results")}
               </BodyLg>
               <Accordion type="multiple">
                 {faqsSearchList.map(({ question, answer, idx, video_link }) => (
@@ -79,7 +82,7 @@ function FaqCategoriesListSection() {
                       {video_link && (
                         <WatchVideoDialog
                           className="mt-2"
-                          videoLabel="Watch Video"
+                          videoLabel={t("watchVideo")}
                           linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
                           title={question}
                         />
@@ -95,7 +98,7 @@ function FaqCategoriesListSection() {
                     intent="outline"
                     iconEnd={ChevronDown}
                   >
-                    View More Faqs
+                    {t("viewMoreFaqs")}
                   </Button>
                 </div>
               )}
@@ -103,8 +106,8 @@ function FaqCategoriesListSection() {
           ) : (
             <EmptyResultState
               imageSrc="/img/no-result.png"
-              title="No Result were Found"
-              description=" Please try searching another keywords"
+              title={t("noResultsFound")}
+              description={t("trySearchingForOtherKeywords")}
             />
           )}
         </div>
@@ -152,7 +155,7 @@ function FaqCategoriesListSection() {
                 intent="outline"
                 iconEnd={ChevronDown}
               >
-                View More Categories
+                {t("viewMoreCategories")}
               </Button>
             </div>
           )}

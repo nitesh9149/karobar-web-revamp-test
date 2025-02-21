@@ -12,8 +12,8 @@ const NotFoundSection = ({ title = "No Transactions Found!", type = "" }) => {
             type === "items"
               ? "no-content.png"
               : type === "parties"
-              ? "empty-list.webp"
-              : "empty-transaction.png"
+                ? "empty-list.webp"
+                : "empty-transaction.png"
           }`}
           fill
         />

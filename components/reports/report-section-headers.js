@@ -25,6 +25,7 @@ import { format } from "date-fns";
 import { areDatesEqual } from "@/utils";
 import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -63,6 +64,7 @@ const ReportSectionHeaders = ({
   fileName = "",
   pdfComponent: PDFComponent = () => {},
 }) => {
+  const { t } = useTranslation();
   const [downloadMode, setDownloadMode] = useState("");
   const [pdfReady, setPdfReady] = useState(false); // Track if PDF is ready
   const targetRef = useRef(null);
@@ -99,7 +101,7 @@ const ReportSectionHeaders = ({
 
   const memoizedReports = useMemo(() => {
     return !hasReportNextPage && !isReportsLoading
-      ? reportsData?.pages.flatMap((page) => page.results) ?? []
+      ? (reportsData?.pages.flatMap((page) => page.results) ?? [])
       : [];
   }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
 
@@ -178,7 +180,7 @@ const ReportSectionHeaders = ({
             filterObj={memoizedFilterObj}
             pdfProps={memoizedPDFProps}
           />
-        </BridgeContextProvider>
+        </BridgeContextProvider>,
       );
       setPdfReady(true); // Mark PDF as ready after updating instance
     }
@@ -210,7 +212,7 @@ const ReportSectionHeaders = ({
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
             calendarType: preferences?.calendarType,
-          })}.pdf`
+          })}.pdf`,
         );
         document.body.appendChild(link);
         link.click();
@@ -233,12 +235,12 @@ const ReportSectionHeaders = ({
               column.type === "amount" || column.type === "quantity"
                 ? Number(accessedValue)
                 : column.type === "date"
-                ? preferences?.calendarType === "BS"
-                  ? NepaliDate.fromAD(new Date(accessedValue)).format(
-                      "DD/MM/YYYY"
-                    )
-                  : new Date(accessedValue)
-                : accessedValue;
+                  ? preferences?.calendarType === "BS"
+                    ? NepaliDate.fromAD(new Date(accessedValue)).format(
+                        "DD/MM/YYYY",
+                      )
+                    : new Date(accessedValue)
+                  : accessedValue;
             transformedReport[column.column] = formattedValue;
           });
           return transformedReport;
@@ -259,7 +261,7 @@ const ReportSectionHeaders = ({
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
             calendarType: preferences?.calendarType,
-          })}.xlsx`
+          })}.xlsx`,
         );
       }
       setDownloadMode(""); // Reset download mode after print
@@ -284,8 +286,11 @@ const ReportSectionHeaders = ({
         isFetchingNextReportPage ||
         downloadMode !== "") && (
         <RedirectLoader className="max-w-sm">
-          Preparing {downloadMode === "excel" ? "excel file" : "pdf"}. Please
-          Wait...
+          {t(
+            downloadMode === "excel"
+              ? "prepareForExcelDownload"
+              : "prepareForPDFDownload",
+          )}
         </RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">
@@ -302,7 +307,7 @@ const ReportSectionHeaders = ({
               mixpanel.trackViewReportAction({ type, printPdf: true });
             }}
           >
-            Print PDF
+            {t("printPDF")}
           </Button>
           <div className="flex">
             <Button
@@ -315,7 +320,7 @@ const ReportSectionHeaders = ({
                 mixpanel.trackViewReportAction({ type, downloadExcel: true });
               }}
             >
-              Download Excel
+              {t("downloadExcel")}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -338,7 +343,7 @@ const ReportSectionHeaders = ({
                   <DropdownMenuIcon>
                     <DownloadIcon />
                   </DropdownMenuIcon>
-                  Download PDF
+                  {t("downloadPDF")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

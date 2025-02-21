@@ -1,36 +1,36 @@
-"use client";
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { cn, getYoutubeIdFromEmbedLink } from "@/utils";
+import { cn } from "@/utils";
 import {
   Callout,
   CalloutActionWrapper,
   CalloutDescription,
   CalloutTitle,
 } from "@/components/ui/callout";
-import { WatchVideoDialog } from "@/components/watch-video-dialog";
+import { useTranslation } from "next-i18next";
 
 export const WatchVideo = ({ className }) => {
+  const { t } = useTranslation();
   const [showSection, setShowSection] = useState(
     !localStorage.getItem("isMultiusersVideo")
       ? true
-      : JSON.parse(localStorage.getItem("isMultiusersVideo"))
+      : JSON.parse(localStorage.getItem("isMultiusersVideo")),
   );
+
   if (!showSection) return null;
   return (
     <Callout
       className={cn(
         "p-6 flex flex-col-reverse lg:flex-row gap-4 lg:gap-0 justify-between border-border",
-        className
+        className,
       )}
     >
       <div className="space-y-3">
         <div className="space-y-1">
-          <CalloutTitle>Multi Users</CalloutTitle>
+          <CalloutTitle>{t("multiUsers")}</CalloutTitle>
           <CalloutDescription className="max-w-[654px]">
-            Add your business staffs to manage your business together. You can
-            customize their roles & permission access as needed.
+            {t("addStaffsToBusinessDesc")}
           </CalloutDescription>
         </div>
         <CalloutActionWrapper>
@@ -46,16 +46,16 @@ export const WatchVideo = ({ className }) => {
             title="आज नगद, भोली उधारो । Business को सबै हिसाब-किताब राख्न सजिलो र Free!"
           /> */}
           <Button
-            onClick={() => {
-              setShowSection(false);
-              localStorage.setItem("isMultiusersVideo", false);
-            }}
             intent="plain"
             size="2"
             aria-description="Close Watch Video Section"
             className="text-default-secondary"
+            onClick={() => {
+              setShowSection(false);
+              localStorage.setItem("isMultiusersVideo", false);
+            }}
           >
-            Close
+            {t("close")}
           </Button>
         </CalloutActionWrapper>
       </div>

@@ -1342,7 +1342,7 @@ function useSidebarOptions() {
             }
           : null,
         {
-          title: "helpandSupport",
+          title: "helpAndSupport",
           Icon: ({ useFill }) =>
             useFill ? (
               <svg

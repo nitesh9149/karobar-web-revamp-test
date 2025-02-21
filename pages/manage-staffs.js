@@ -6,8 +6,10 @@ import { StaffsTable } from "@/features/staffs/components/staffs-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useInfiniteStaffs } from "@/features/staffs/queries-mutations";
+import { useTranslation } from "next-i18next";
 
 const ManageStaffsPage = () => {
+  const { t } = useTranslation();
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteStaffs();
   const staffList = data?.pages.flatMap((page) => page.results);
@@ -15,10 +17,10 @@ const ManageStaffsPage = () => {
 
   return (
     <>
-      <NextSeo title="Manage Staffs" />
+      <NextSeo title={t("manageStaffs")} />
       <Page>
         <PageHeader
-          title={`Manage Staffs ${
+          title={`${t("manageStaffs")} ${
             staffsCount > 0 ? "(" + staffsCount + ")" : ""
           }`}
         >

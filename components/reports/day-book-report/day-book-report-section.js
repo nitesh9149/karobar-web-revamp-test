@@ -42,6 +42,7 @@ import { Button } from "@/components/ui/button";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -79,6 +80,7 @@ const DAY_BOOK_COLUMN_MAP = [
 ];
 
 const DayBookReportSection = ({ type }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const debouncedSearch = useDebounce(search);
@@ -119,7 +121,7 @@ const DayBookReportSection = ({ type }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            title="Day Book Report"
+            title={t("dayBookReport")}
             filterObj={filterObj}
             pdfProps={{
               moneyIn: overview?.money_in,
@@ -139,7 +141,7 @@ const DayBookReportSection = ({ type }) => {
               <SearchInput
                 size="slim"
                 value={search}
-                placeholder="Search entries..."
+                placeholder={`${t("searchEntries")}...`}
                 onValueChange={(value) => setSearch(value)}
               />
             </div>
@@ -155,19 +157,19 @@ const DayBookReportSection = ({ type }) => {
             <ReportCard
               amount={overview?.count ?? 0}
               type="entries"
-              description="Total Entries"
+              description={t("totalEntries")}
             />
             <ReportCard
               amount={overview?.money_in ?? 0}
-              description="Money In"
+              description={t("moneyIn")}
             />
             <ReportCard
               amount={overview?.money_out ?? 0}
-              description="Money Out"
+              description={t("moneyOut")}
             />
             <ReportCard
               amount={overview?.total_amount ?? 0}
-              description="Net Amount"
+              description={t("netAmount")}
             />
           </ReportCardWrapper>
           <div>
@@ -180,11 +182,11 @@ const DayBookReportSection = ({ type }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Transaction Type</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Total Amount</TableHead>
-                    <TableHead>Money In</TableHead>
-                    <TableHead>Money Out</TableHead>
+                    <TableHead>{t("transactionType")}</TableHead>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+                    <TableHead>{t("moneyIn")}</TableHead>
+                    <TableHead>{t("moneyOut")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

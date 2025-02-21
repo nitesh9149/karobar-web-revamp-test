@@ -12,6 +12,7 @@ import { useShallow } from "zustand/react/shallow";
 import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -53,18 +54,18 @@ const formatNumber = (num, size = 2) => {
   return typeof num === "number"
     ? parseFloat(parseFloat(num).toFixed(size))
     : typeof num === "string"
-    ? num.trim()
-    : num;
+      ? num.trim()
+      : num;
 };
 
 //maxrows is 501 since header is counted as a row
 function CsvDropzone({ type, populate, maxRows = 501 }) {
+  const { t } = useTranslation();
   //for quantity related inputs, we access decimal places from inv settings
-
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const [error, setError] = useState("");
@@ -148,7 +149,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = trimValue(
-              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || ""
+              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || "",
             );
             const partyType =
               data[columnMapping["Customer/Supplier"]] || "customer";
@@ -181,15 +182,15 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               category: trimValue(data[columnMapping["Category"]]) || "General",
               sales_price: formatNumber(data[columnMapping["Sales Price"]]),
               purchase_price: formatNumber(
-                data[columnMapping["Purchase Price"]]
+                data[columnMapping["Purchase Price"]],
               ),
               opening_stock: formatNumber(
                 data[columnMapping["Opening Stock"]],
-                inventorySettings.decimalPlaces
+                inventorySettings.decimalPlaces,
               ),
               low_stock: formatNumber(
                 data[columnMapping["Low Stock"]],
-                inventorySettings.decimalPlaces
+                inventorySettings.decimalPlaces,
               ),
               code: trimValue(data[columnMapping["Item Code"]]) || "",
               description: trimValue(data[columnMapping["Description"]] || ""),
@@ -203,7 +204,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
       reader.readAsArrayBuffer(file);
     },
-    [maxRows, createBulkPartyMutation, createBulkItemMutation, type]
+    [maxRows, createBulkPartyMutation, createBulkItemMutation, type],
   );
 
   const { getRootProps, getInputProps } = useDropzone({
@@ -220,7 +221,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
       <div
         className={cn(
           "h-full bg-secondary flex flex-col items-center justify-center rounded-4 p-8 border-dashed border-border border-2",
-          error && "border-error"
+          error && "border-error",
         )}
       >
         {isLoading ? (
@@ -243,7 +244,9 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
                 ></path>
               </svg>
             </span>
-            <BodySm className="mt-[30px]">Uploading & Analyzing File...</BodySm>
+            <BodySm className="mt-[30px]">
+              {`${t("uploadingAndAnalyzingFile")}...`}
+            </BodySm>
           </div>
         ) : !!error ? (
           <div className="max-w-[90%] flex flex-col text-center items-center justify-center">
@@ -281,7 +284,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               {customDropzoneMessage[error]?.description}
             </BodySm>
             <Button size="2" intent="outline">
-              Upload again
+              {t("uploadAgain")}
             </Button>
           </div>
         ) : (
@@ -303,13 +306,11 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             </svg>
             <BodyMd className="mb-2">
               <BodyMd as="span" className="font-medium">
-                Click to Upload
+                {t("clickToUpload")}
               </BodyMd>{" "}
-              or drag and drop
+              {t("orDragAndDrop")}
             </BodyMd>
-            <BodySm>
-              Only excel file upto 500 entries & 1MB is supported.
-            </BodySm>
+            <BodySm>{t("excelFileUploadDesc")}</BodySm>
           </>
         )}
       </div>

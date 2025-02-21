@@ -1,9 +1,9 @@
-"use client";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { IconButton } from "../ui/icon-button";
 import { Button } from "../ui/button";
 import { cn, scrollTo } from "@/utils";
 import { useRef } from "react";
+import { useTranslation } from "next-i18next";
 
 export const ReportNavigationSection = ({
   buttonsList,
@@ -14,17 +14,17 @@ export const ReportNavigationSection = ({
 
   const { scrollXProgress, scrollX } = useScroll({ container: scrollRef });
   const prevBtnDisplay = useTransform(scrollX, (value) =>
-    value ? "inline-flex" : "none"
+    value ? "inline-flex" : "none",
   );
   const nextBtnDisplay = useTransform(scrollXProgress, (value) =>
-    value > 0.98 ? "none" : "inline-flex"
+    value > 0.98 ? "none" : "inline-flex",
   );
   return (
     <div className={cn("flex mb-10 relative max-w-[calc(100dvw-50px)]")}>
       <motion.div
         style={{ display: prevBtnDisplay }}
         className={cn(
-          "absolute z-10 pointer-events-none inset-y-0 w-[50px] md:w-[117px]  left-0   items-center"
+          "absolute z-10 pointer-events-none inset-y-0 w-[50px] md:w-[117px]  left-0   items-center",
         )}
       >
         <div
@@ -78,11 +78,11 @@ export const ReportNavigationSection = ({
           if (!list) return;
           return (
             <Button
+              size="2"
+              key={list?.value}
               className="flex-shrink-0"
               onClick={() => onActiveChange(list?.value)}
-              key={list?.value}
               intent={list?.value === active ? "primary" : "neutralAccent"}
-              size="2"
             >
               {list?.label}
             </Button>
@@ -92,7 +92,7 @@ export const ReportNavigationSection = ({
       <motion.div
         style={{ display: nextBtnDisplay }}
         className={cn(
-          "z-10 absolute pointer-events-none inset-y-0 w-[50px] md:w-[117px]  right-0  justify-end items-center"
+          "z-10 absolute pointer-events-none inset-y-0 w-[50px] md:w-[117px]  right-0  justify-end items-center",
         )}
       >
         <div

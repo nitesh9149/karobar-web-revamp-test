@@ -5,11 +5,13 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { ContactFollowGroupSection } from "@/components/contact-follow-group-section";
 import { NextSeo } from "next-seo";
 import { FaqCategoriesListSection } from "@/features/support/components/faq-categories-list-section";
+import { useTranslation } from "next-i18next";
 
 export default function HelpAndSupportsPage() {
+  const { t } = useTranslation();
   return (
     <>
-      <NextSeo title="Help and Supports" />
+      <NextSeo title={t("helpAndSupport")} />
       <section className="py-8 px-6">
         <div className="max-w-[900px] mx-auto">
           <FaqCategoriesListSection />

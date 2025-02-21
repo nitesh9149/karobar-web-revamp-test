@@ -1,11 +1,13 @@
 import mixpanel from "@/lib/mixpanel";
 import { ButtonLink } from "./ui/button";
 import { HeadingSm } from "./ui/typography";
+import { useTranslation } from "next-i18next";
 
 function FollowUsSection({ about }) {
+  const { t } = useTranslation();
   return (
     <div className="p-6 bg-secondary border border-soft rounded-5">
-      <HeadingSm className="pb-5">Follow us on</HeadingSm>
+      <HeadingSm className="pb-5">{t("followUsOn")}</HeadingSm>
       <ul className="flex gap-3 flex-wrap">
         {about?.map(({ type, value }) => (
           <li key={type} className="w-full sm:w-auto">

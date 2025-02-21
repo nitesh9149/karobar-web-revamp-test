@@ -3,20 +3,23 @@ import { Button, ButtonLink } from "./ui/button";
 import { BodyMd, HeadingLg } from "./ui/typography";
 import { ChevronRight } from "./icons";
 import Image from "next/image";
+import { useTranslation } from "next-i18next";
 
 function NeedAssistanceSection() {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-center sm:justify-between md:justify-between lg:justify-between flex-wrap gap-4 p-6 mb-4 border border-soft rounded-5 bg-secondary">
       <div>
-        <HeadingLg className="pb-3">Need Assistance for any issue?</HeadingLg>
+        <HeadingLg className="pb-3">
+          {`${t("needAssistanceForAnyIssue")}`}
+        </HeadingLg>
         <BodyMd className="text-default-secondary font-normal pb-5">
-          You can create a support ticket for any issues or enquiry and we will
-          get back to you soon
+          {t("createSupportTicketForIssues")}
         </BodyMd>
         <div className="flex flex-wrap gap-3">
           <ContactSupportDialog>
             <Button size="2" className="w-full sm:w-auto">
-              <span>Contact Support</span>
+              <span>{t("contactSupport")}</span>
             </Button>
           </ContactSupportDialog>
           <ButtonLink
@@ -27,7 +30,7 @@ function NeedAssistanceSection() {
             href="/help-and-supports/support-messages"
             iconEnd={ChevronRight}
           >
-            <span>View All Support Messages</span>
+            <span>{t("viewAllSupportMessages")}</span>
           </ButtonLink>
         </div>
       </div>

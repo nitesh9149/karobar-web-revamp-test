@@ -5,13 +5,14 @@ import { getYoutubeIdFromEmbedLink } from "@/utils";
 import { authAxios } from "@/lib/axios";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { Skeleton } from "@/components/ui/skeleton";
+
 function ChangeLogList() {
   const dateFormatter = useDateFormatter();
   const { data, isLoading } = useQuery({
     queryKey: ["change-logs"],
     queryFn: async function () {
       const response = await authAxios.get(
-        "/support/change-logs/?language=english&platform=web"
+        "/support/change-logs/?language=english&platform=web",
       );
       return response.data;
     },
@@ -30,9 +31,7 @@ function ChangeLogList() {
                   <BodySm className="text-primary pb-1">
                     {dateFormatter(new Date(list.date))}
                   </BodySm>
-                  <HeadingMd weight={"600"} className="pb-3">
-                    {list?.title}
-                  </HeadingMd>
+                  <HeadingMd className="pb-3">{list?.title}</HeadingMd>
                   <ul className="text-default-secondary leading-7 pb-6">
                     {list.meta.changes.map((item) => (
                       <li key={item}>- {item}</li>
@@ -40,7 +39,7 @@ function ChangeLogList() {
                   </ul>
                   {list?.video_link && (
                     <WatchVideoDialog
-                      videoLabel="Watch Video"
+                      videoLabel={t("watchVideo")}
                       linkEmbed={getYoutubeIdFromEmbedLink(list?.video_link)}
                       title={list?.title}
                     />
@@ -52,7 +51,7 @@ function ChangeLogList() {
         ) : (
           <div className="min-h-[45vh] grid items-center">
             <HeadingXl className="text-default-secondary font-semibold">
-              No changelog available at the moment
+              {t("notChangelogAvailable")}
             </HeadingXl>
           </div>
         )

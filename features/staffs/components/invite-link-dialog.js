@@ -6,6 +6,7 @@ import { writeToClipboard } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import { DialogClose, DialogContentBasic } from "@/components/ui/dialog";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const InviteLinkDialogContent = ({ children }) => {
   return (
@@ -17,11 +18,12 @@ const InviteLinkDialogContent = ({ children }) => {
 
 const InviteLink = ({ name, invitationCode }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   async function handleCopy(text) {
     await writeToClipboard(text);
     mixpanel.trackStaffInviteLinkCopy();
-    toast({ title: "Link copied to clipboard!" });
+    toast({ title: t("linkCopiedToClipboard") });
   }
 
   const invitationLink = `https://join.karobar.link/${invitationCode}`;
@@ -189,21 +191,20 @@ const InviteLink = ({ name, invitationCode }) => {
         </span>
         <div className="flex flex-col gap-1">
           <HeadingMd className="text-center">
-            Send Invite Link to {name}
+            {t("sendInviteLinkToName", { name })}
           </HeadingMd>
           <BodySm className="text-16 text-center">
-            To complete adding new user, please send following joining link to
-            the staff from where they can join your business.
+            {t("sendInviteLinkDesc")}
           </BodySm>
         </div>
       </div>
       <div className="flex gap-1.5 items-center">
         <Input value={invitationLink} readOnly />
-        <Button onClick={() => handleCopy(invitationLink)}>Copy</Button>
+        <Button onClick={() => handleCopy(invitationLink)}>{t("copy")}</Button>
       </div>
       <DialogClose asChild>
         <Button intent="outline" className="w-full">
-          Done
+          {t("done")}
         </Button>
       </DialogClose>
     </div>

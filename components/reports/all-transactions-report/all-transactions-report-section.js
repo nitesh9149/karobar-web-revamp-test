@@ -48,6 +48,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
+import { useTranslation } from "next-i18next";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -144,6 +145,7 @@ export const TRANSACTIONS_URL_MAP = {
 };
 
 const AllTransactionsReportSection = ({ type }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortOptions[0].value);
 
@@ -198,7 +200,7 @@ const AllTransactionsReportSection = ({ type }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            title="All Transactions Report"
+            title={t("allTransactionsReport")}
             filterObj={filterObj}
             pdfProps={{
               fromDate: selectedDate?.from,

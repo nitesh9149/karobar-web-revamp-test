@@ -23,6 +23,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { useTranslation } from "next-i18next";
 
 const partyColumnMap = {
   "Party Name": "name",
@@ -43,6 +44,7 @@ export const partyColumns = [
 ];
 
 function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
+  const { t } = useTranslation();
   if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
@@ -51,7 +53,7 @@ function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
           {partyColumns.map((column) => (
             <TableHead key={column}>{column}</TableHead>
           ))}
-          <TableHead>Action</TableHead>
+          <TableHead>{t("action")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -157,7 +159,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                 <TrashIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Delete Party" />
+            <TooltipContent title={t("deleteParty")} />
           </Tooltip>
         </TableCell>
       </TableRow>
