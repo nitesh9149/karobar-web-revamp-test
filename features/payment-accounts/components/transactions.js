@@ -424,7 +424,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           mixpanel.trackViewTransactionDetail(transaction.type);
         }}
       >
-        <TableCell>
+        <TableCell className="max-w-52">
           <div className="flex flex-col gap-1">
             <BodySm className="text-default">
               {transaction.type_name}{" "}
@@ -432,16 +432,12 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
                 ? null
                 : `#${transaction.manual_number || transaction.number}`}
             </BodySm>
-
-            <TextHoverCard
-              className="font-normal text-12 text-default-secondary"
-              text={
-                transaction.party_details?.name ||
+            <p className="font-normal text-12 text-default-secondary">
+              {transaction.party_details?.name ||
                 transaction?.category_name ||
                 TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
-                ""
-              }
-            />
+                ""}
+            </p>
             <ImageGridWithPreviews
               images={transaction.images.map((image) => image.image)}
             />

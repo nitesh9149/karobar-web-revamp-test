@@ -69,7 +69,7 @@ const DiscountReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsDiscountOverview({ ...filterObj });
@@ -171,7 +171,7 @@ const DiscountReportSection = ({ type }) => {
                       purchaseDiscount={purchase_discount}
                       partyType={party_type}
                     />
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={3} />}
@@ -201,9 +201,7 @@ function DiscountReportTableRow({
         idx && isPermissionViewParty ? router.push(`/parties/${idx}`) : null
       }
     >
-      <TableCell>
-        {name ? <TextHoverCard text={name} /> : TABLE_FALLBACK_TEXT}
-      </TableCell>
+      <TableCell>{name ? name : TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>
         {saleDiscount
           ? currencyPositionFormatter(saleDiscount ?? 0)

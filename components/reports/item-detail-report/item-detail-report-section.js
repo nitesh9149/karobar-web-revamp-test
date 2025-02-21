@@ -201,20 +201,16 @@ const TransactionRow = ({ transaction }) => {
       <TableCell>
         {transaction?.date ? <DateTooltip date={transaction.date} /> : null}
       </TableCell>
-      <TableCell>
-        {transaction?.type_title ? (
-          <TextHoverCard
-            text={`${transaction.type_title} ${
+      <TableCell className="max-w-44">
+        {transaction?.type_title
+          ? `${transaction.type_title} ${
               transaction?.manual_number
                 ? `#${transaction.manual_number}`
                 : transaction?.number
                   ? `#${transaction.number}`
                   : ""
-            }`}
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+            }`
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell className="max-w-48">
         {transaction?.party_name

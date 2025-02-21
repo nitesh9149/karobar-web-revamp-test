@@ -97,7 +97,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsVATSaleOverview({ ...filterObj });
@@ -222,18 +222,12 @@ const TransactionRow = ({ transaction }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        {transaction?.number ? (
-          <TextHoverCard
-            text={
-              transaction.manual_number
-                ? transaction.manual_number
-                : transaction.number
-            }
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+      <TableCell className="max-w-44">
+        {transaction?.number
+          ? transaction.manual_number
+            ? transaction.manual_number
+            : transaction.number
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.party_name

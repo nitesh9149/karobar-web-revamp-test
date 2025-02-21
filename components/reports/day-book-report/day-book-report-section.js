@@ -217,10 +217,9 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       transaction={transaction}
       paymentMethods={paymentMethods}
     >
-      <TableCell>
-        {transaction?.type_title ? (
-          <TextHoverCard
-            text={`${transaction.type_title} ${
+      <TableCell className="max-w-52">
+        {transaction?.type_title
+          ? `${transaction.type_title} ${
               transaction?.number
                 ? `#${
                     transaction.manual_number
@@ -228,11 +227,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
                       : transaction.number
                   }`
                 : ""
-            }`}
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}{" "}
+            }`
+          : TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
         {getNameFromTransactionType(transaction)}

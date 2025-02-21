@@ -233,15 +233,13 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
         <TableCell className="min-w-20">
           <div className="space-y-1">
             <BodySm className="text-default">
-              <TextHoverCard
-                text={`${transaction.type_title} ${
-                  transaction?.manual_number
-                    ? `#${transaction.manual_number}`
-                    : transaction?.number
-                      ? `#${transaction.number}`
-                      : ""
-                }`}
-              />
+              {`${transaction.type_title} ${
+                transaction?.manual_number
+                  ? `#${transaction.manual_number}`
+                  : transaction?.number
+                    ? `#${transaction.number}`
+                    : ""
+              }`}
             </BodySm>
             <BodyXs className="capitalize">
               <TextHoverCard
