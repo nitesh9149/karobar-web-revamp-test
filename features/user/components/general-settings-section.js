@@ -60,10 +60,12 @@ import { useShallow } from "zustand/react/shallow";
 import mixpanel from "@/lib/mixpanel";
 import { useUpdateUser } from "../queries-mutations";
 import { format } from "date-fns";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 const debouncedHandler = debounce((fn) => fn(), 5000);
 
 const GeneralSettingsSection = () => {
+  const dateFormatter = useDateFormatter();
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
   const { user, preferences, updateUserPreferences, updateUserInfo } =
     useUserStore(
@@ -72,7 +74,7 @@ const GeneralSettingsSection = () => {
         preferences: state.preferences,
         updateUserInfo: state.updateUserInfo,
         updateUserPreferences: state.updateUserPreferences,
-      }))
+      })),
     );
 
   const { mutate: updateUserMutate } = useUpdateUser();
@@ -284,7 +286,9 @@ const GeneralSettingsSection = () => {
                 updateUserPreferences({ dateFormat: value });
               }}
               options={Object.keys(dateFormats).map((key) => ({
-                label: format(new Date(), dateFormats[key]),
+                label: dateFormatter(new Date(), {
+                  formatStr: dateFormats[key],
+                }),
                 value: dateFormats[key],
               }))}
             />
@@ -507,7 +511,7 @@ const ThemeItems = () => {
             className={cn(
               "w-full aspect-square relative overflow-hidden rounded-4",
               value === theme &&
-                "ring-2 ring-offset-2 ring-offset-soft ring-focus"
+                "ring-2 ring-offset-2 ring-offset-soft ring-focus",
             )}
           >
             <Image src={src} alt={`preview of ${value} theme`} fill />
@@ -515,7 +519,7 @@ const ThemeItems = () => {
               aria-hidden
               className={cn(
                 "absolute bottom-2 left-2 opacity-0",
-                value === theme && "opacity-100"
+                value === theme && "opacity-100",
               )}
             >
               <CheckCircle />
