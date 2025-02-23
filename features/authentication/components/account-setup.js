@@ -32,7 +32,7 @@ import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
-import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();
@@ -42,15 +42,15 @@ function AccountSetup({ profileType, stepBack }) {
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const updateBusinessInfo = useBusinessStore(
-    (state) => state.updateBusinessInfo
+    (state) => state.updateBusinessInfo,
   );
 
   const countryCode = REGION.countries.find(
-    (country) => country.code === user.country?.code
+    (country) => country.code === user.country?.code,
   )?.code;
 
   const { mutate: accountSetupFn, isSuccess, isPending } = useCreateBusiness();

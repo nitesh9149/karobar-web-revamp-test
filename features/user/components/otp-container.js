@@ -12,24 +12,21 @@ import { ResendOtp } from "@/components/resend-otp";
 import { capitalize } from "@/utils";
 import { useUserStore } from "@/stores/user";
 import { otpLogin } from "@/features/authentication/services";
+import { useTranslation } from "next-i18next";
 
 const maxOtpLength = 6;
 
 export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
   const { toast } = useToast();
   const [otp, setOtp] = useState("");
+  const { t } = useTranslation();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   const { mutate: otpLoginFn, isPending } = useMutation({
     mutationFn: otpLogin,
     onSuccess(data) {
-      updateUserInfo({
-        phoneNumber,
-      });
-
-      toast({
-        title: "Phone Number Added Successfully",
-      });
+      updateUserInfo({ phoneNumber });
+      toast({ title: t("phoneNumberAddedSuccessfully") });
 
       afterSuccess();
       setOtp("");
@@ -42,7 +39,7 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
         title:
           errorMessageObj?.detail?.otp?.[0] ??
           capitalize(errorMessageObj?.detail?.phone_number?.[0]) ??
-          "Something went wrong",
+          t("somethingWentWrong"),
       });
     },
   });
@@ -68,10 +65,10 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader disabledAndLoading={isPending}>
-            Verify OTP
+            {t("verifyOTP")}
           </ButtonWithLoader>
         </DialogFooter>
       </div>

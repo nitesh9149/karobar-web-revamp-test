@@ -9,7 +9,7 @@ import {
 import { Dialog, DialogTrigger } from "./ui/dialog";
 import {
   PAYMENT_TYPE,
-  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,
 } from "./sales/payment/payment-form";
@@ -18,7 +18,6 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
-import { capitalize } from "@/utils";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useRouter } from "next/router";
@@ -27,6 +26,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 export function AddTransactionDropdownMenu({
   party = false,
@@ -37,13 +37,14 @@ export function AddTransactionDropdownMenu({
   hideExpense = false,
 }) {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const { isPersonalFinance, enableIncomeTransaction } = useBusinessStore(
     useShallow((state) => ({
       isPersonalFinance: state.business.isPersonalFinance,
       enableIncomeTransaction:
         state.settings.transactionSettings.enableIncomeTransaction,
-    }))
+    })),
   );
 
   const { data: paymentAccounts } = usePaymentAccounts();
@@ -73,7 +74,7 @@ export function AddTransactionDropdownMenu({
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
-    "create_income_expense"
+    "create_income_expense",
   );
 
   if (
@@ -127,7 +128,7 @@ export function AddTransactionDropdownMenu({
               </svg>
             }
           >
-            Sales Invoice
+            {t("salesInvoice")}
           </DropdownMenuItemLink>
         )}
 
@@ -166,7 +167,7 @@ export function AddTransactionDropdownMenu({
               </svg>
             }
           >
-            Purchase
+            {t("purchase")}
           </DropdownMenuItemLink>
         )}
 
@@ -225,7 +226,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/quotations/create"
           >
-            Quotation
+            {t("quotation")}
           </DropdownMenuItemLink>
         )}
 
@@ -255,7 +256,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/sales-return/create"
           >
-            Sales Return
+            {t("salesReturn")}
           </DropdownMenuItemLink>
         )}
 
@@ -289,7 +290,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/purchase-return/create"
           >
-            Purchase Return
+            {t("purchaseReturn")}
           </DropdownMenuItemLink>
         )}
 
@@ -350,6 +351,7 @@ function IncomeExpenseDropdownMenuItem({
   paymentAccounts,
   closeDropdownMenu,
 }) {
+  const { t } = useTranslation();
   const {
     data: serialNumbers,
     isLoading: isSerialLoading,
@@ -357,8 +359,8 @@ function IncomeExpenseDropdownMenuItem({
   } = useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
+    type,
     data: serialNumbers,
-    type: type,
   });
 
   return (
@@ -420,13 +422,12 @@ function IncomeExpenseDropdownMenuItem({
               </svg>
             )}
           </DropdownMenuIcon>
-          {capitalize(type)}
+          {t(type)}
         </DropdownMenuItem>
       </DialogTrigger>
 
       <IncomeExpenseDialogContent
         type={type}
-        title={`Add ${capitalize(type)}`}
         isSerialLoading={isSerialLoading || isSerialFetching}
       >
         <IncomeExpenseForm
@@ -450,6 +451,7 @@ function PaymentInOutDropdownMenuItem({
   onOpenChange,
   closeDropdownMenu,
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -525,7 +527,7 @@ function PaymentInOutDropdownMenuItem({
               </svg>
             )}
           </DropdownMenuIcon>
-          {PAYMENT_TYPE_TITLE[type]}
+          {t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type])}
         </DropdownMenuItem>
       </DialogTrigger>
 

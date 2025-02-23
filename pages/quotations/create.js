@@ -16,6 +16,7 @@ import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 export default function CreateQuotationPage() {
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
@@ -32,7 +33,7 @@ export default function CreateQuotationPage() {
 
   const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
     partyId,
-    { enabled: partyId ? true : false }
+    { enabled: partyId ? true : false },
   );
 
   const createInvoiceSelectedparty = {
@@ -48,7 +49,7 @@ export default function CreateQuotationPage() {
     usePaymentAccounts();
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isLoading =
@@ -56,21 +57,21 @@ export default function CreateQuotationPage() {
 
   return (
     <>
-      <NextSeo title="Create Quotation" />
+      <NextSeo title={t("createQuotation")} />
       <Page className="bg-secondary">
-        <PageHeader back title="Create Quotation">
+        <PageHeader back title={t("createQuotation")}>
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>
                 <TooltipTrigger asChild>
                   <IconButton
-                    href="/settings/feature-settings/transactions"
                     intent="neutralOutline"
+                    href="/settings/feature-settings/transactions"
                   >
                     <SettingsIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent title="Transaction Settings" />
+                <TooltipContent title={t("transactionSettings")} />
               </Tooltip>
             )}
           </PageActions>

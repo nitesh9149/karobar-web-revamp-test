@@ -33,6 +33,7 @@ import { capitalize } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
 import { updateUserInfo } from "../services";
+import { useTranslation } from "next-i18next";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
@@ -40,15 +41,16 @@ export const AddPhoneNumberForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const country = useUserCountry();
 
   const form = useForm({
     resolver: zodResolver(
       z.object({
         phoneNumber: z.string().regex(country.phoneNumberValidationRegex, {
-          message: "Invalid phone number format",
+          message: t("pleaseenterValidPhone"),
         }),
-      })
+      }),
     ),
     defaultValues: {
       dialCode: country.dialCode,
@@ -64,13 +66,13 @@ export const AddPhoneNumberForm = ({
       });
       openOtpDialog();
       updatePhoneNumber(values.phoneNumber);
-      toast({ title: data?.detail || "Otp Sent Successfully!!" });
+      toast({ title: data?.detail || t("otpSentSuccessfully") });
     } catch (error) {
       toast({
         intent: "destructiveOutline",
         title:
           capitalize(error?.response?.data?.detail?.phone_number?.[0]) ??
-          "Something went wrong!!",
+          t("somethingWentWrong"),
       });
     }
   }
@@ -84,12 +86,12 @@ export const AddPhoneNumberForm = ({
             name="phoneNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Add Phone Number</FormLabel>
+                <FormLabel>{t("addPhoneNumber")}</FormLabel>
                 <FormControl>
                   <PhoneNumberWithDialCode
                     intent="transparent"
                     maxLength={country.phoneNumberLength}
-                    placeholder="Enter your number"
+                    placeholder={t("enterYourPhoneNumber")}
                     {...field}
                   />
                 </FormControl>
@@ -101,13 +103,13 @@ export const AddPhoneNumberForm = ({
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
             type="submit"
             disabledAndLoading={form.formState.isSubmitting}
           >
-            Verify Number
+            {t("verifyNumber")}
           </ButtonWithLoader>
         </DialogFooter>
       </form>

@@ -28,6 +28,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   PAYMENT_TYPE,
   PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,
 } from "./payment-form";
@@ -63,6 +64,8 @@ const PaymentActions = ({
 
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
+
+  const translatedType = t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]);
 
   return (
     <div>
@@ -121,7 +124,7 @@ const PaymentActions = ({
                     <DropdownMenuIcon>
                       <EditIcon />
                     </DropdownMenuIcon>
-                    Edit {PAYMENT_TYPE_TITLE[type]}
+                    {t("editType", { type: translatedType })}
                   </>
                 </DropdownMenuItem>
               </DialogTrigger>
@@ -161,7 +164,7 @@ const PaymentActions = ({
                   <DropdownMenuIcon>
                     <TrashIcon />
                   </DropdownMenuIcon>
-                  Delete {PAYMENT_TYPE_TITLE[type]}
+                  {t("deleteType", { type: translatedType })}
                 </DropdownMenuItem>
               </DeletePaymentAlertDialog>
             </AlertDialog>
@@ -179,19 +182,15 @@ export function DeletePaymentAlertDialog({
   type,
   children,
 }) {
-  const { toast } = useToast();
   const router = useRouter();
+  const { toast } = useToast();
+  const { t } = useTranslation();
 
   const deletePaymentMutation = useDeletePayment(idx, {
     onSuccess: (response) => {
       isPdfActions && router.push(`/${type}`);
-      const message = response?.detail;
-      toast({
-        title:
-          message ||
-          `${PAYMENT_TYPE_TITLE[type]} moved to recycle bin successfully.`,
-      });
       afterSuccess();
+      toast({ title: response?.detail });
       mixpanel.trackViewTransactionAction({ type, del: true });
     },
 
@@ -202,7 +201,7 @@ export function DeletePaymentAlertDialog({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -213,9 +212,8 @@ export function DeletePaymentAlertDialog({
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogContentBasic
         className="max-w-md"
-        title="Delete Transaction?"
-        description="Are you sure you want to delete this transaction? The transaction
-          cannot be recovered once it has been deleted."
+        title={`${t("deleteTransaction")}?`}
+        description={t("deleteTransactionConfirm")}
       >
         <AlertDialogFooter>
           <ButtonWithLoader
@@ -224,11 +222,11 @@ export function DeletePaymentAlertDialog({
             onClick={() => deletePaymentMutation.mutate()}
             disabledAndLoading={deletePaymentMutation.isPending}
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button intent="danger" size="2">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>

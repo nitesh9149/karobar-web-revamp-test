@@ -43,7 +43,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
 
   return (
     <Fragment>
-      <NextSeo title={`${partyDetail?.name ?? ""} Party`} />
+      <NextSeo title={`${partyDetail?.name ?? ""} ${t("party")}`} />
       {isLoading ? (
         <div className="border-b border-border pb-6">
           <div className="flex gap-x-3">

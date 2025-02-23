@@ -169,10 +169,11 @@ const AddEditPartyForm = ({
       }
 
       toast({
-        title: `Party ${editMode ? "updated" : "added"} successfully!`,
-        description: `${data.name} has been ${
-          editMode ? "updated successfully!" : `added as a ${data.party_type}`
-        }`,
+        title: t(`party${editMode ? "Updated" : "Added"}`),
+        description: t(`party${editMode ? "Updated" : "Added"}Desc`, {
+          name: data.name,
+          type: data.party_type,
+        }),
       });
 
       if (saveAndAddNewMode) {

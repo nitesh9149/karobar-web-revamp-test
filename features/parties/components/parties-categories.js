@@ -47,6 +47,7 @@ import {
 } from "../queries-mutations";
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
+import { useTranslation } from "next-i18next";
 
 const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
   // value must be defined in order to emit a search event
@@ -57,6 +58,7 @@ const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
 
 export const PartiesCategories = () => {
   const [query, setQuery] = useState("");
+  const { t } = useTranslation();
   const debouncedQuery = useDebounce(query);
   const numberFormatter = useNumberFormatter();
 
@@ -71,7 +73,7 @@ export const PartiesCategories = () => {
       <div className="flex flex-col items-start md:items-center md:flex-row justify-between mb-6 gap-y-4">
         <div className="flex items-center gap-1">
           <GoBackButton />
-          <HeadingLg>Manage Party Categories</HeadingLg>
+          <HeadingLg>{t("managePartyCategories")}</HeadingLg>
         </div>
         <AddCategoryDialog />
       </div>
@@ -83,10 +85,10 @@ export const PartiesCategories = () => {
           </div>
           <div className="space-y-1.5">
             <EmptyTitle className="text-20 font-semibold">
-              No Parties Category Created Yet!
+              {t("notPartiesCategoryCreatedYet")}!
             </EmptyTitle>
             <EmptyDescription>
-              Group parties under various categories to find them easily
+              {t("groupPartiesUnderCategories")}
             </EmptyDescription>
           </div>
         </Empty>
@@ -99,16 +101,16 @@ export const PartiesCategories = () => {
               setQuery(value);
               debouncedTrackSearchCategory({ value });
             }}
-            placeholder="Search party category..."
+            placeholder={`${t("searchPartyCategory")}...`}
           />
 
           {partyCategories?.length > 0 ? (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Category Name</TableHead>
-                  <TableHead>Total Parties</TableHead>
-                  <TableHead action>Action</TableHead>
+                  <TableHead>{t("categoryName")}</TableHead>
+                  <TableHead>{t("totalParties")}</TableHead>
+                  <TableHead action>{t("action")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -144,10 +146,9 @@ export const PartiesCategories = () => {
                   />
                 </figure>
                 <EmptyHeader className="max-w-[400px] px-3">
-                  <EmptyTitle>No Category Found</EmptyTitle>
+                  <EmptyTitle>{t("noCategoryFound")}</EmptyTitle>
                   <EmptyDescription>
-                    Please search different category name or create new
-                    category.
+                    {t("trySearchWithDiffCategoryName")}
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>
@@ -161,19 +162,18 @@ export const PartiesCategories = () => {
 
 const DeleteCategoryDialog = ({ idx, canDelete }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { mutate, isPending } = useDeletePartyCategory({
     onSuccess: () => {
-      toast({
-        title: "Party category deleted successfully",
-      });
       setOpen(false);
+      toast({ title: t("partyCategoryDeletedSuccessfully") });
     },
 
     onError(error) {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail ?? "Something went wrong",
+        title: error?.response?.data?.detail ?? t("somethingWentWrong"),
       });
     },
   });
@@ -191,17 +191,19 @@ const DeleteCategoryDialog = ({ idx, canDelete }) => {
       </AlertDialogTrigger>
       <AlertDialogContentBasic
         className="lg:max-w-md"
-        title={canDelete ? "Delete Category?" : "Cannot Delete This Category"}
+        title={
+          canDelete ? `${t("deleteCategory")}?` : t("cannotDeleteCategory")
+        }
         description={
           canDelete
-            ? "Are you sure you want to delete the party category?"
-            : "You can't delete this category because there are parties linked to it. Please remove the parties before deleting the category."
+            ? `${t("deleteCategoryConfirm")}?`
+            : t("cannotDeleteCategoryDesc")
         }
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button intent="outline" size="2">
-              {canDelete ? "No, Keep" : "Okay, Got It"}
+              {t(canDelete ? "noKeep" : "okayGotIt")}
             </Button>
           </AlertDialogCancel>
           {canDelete && (
@@ -211,7 +213,7 @@ const DeleteCategoryDialog = ({ idx, canDelete }) => {
               onClick={() => mutate(idx)}
               disabledAndLoading={isPending}
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           )}
         </AlertDialogFooter>
@@ -221,15 +223,16 @@ const DeleteCategoryDialog = ({ idx, canDelete }) => {
 };
 
 const AddCategoryDialog = () => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button className="md:w-auto w-full" size="2" iconStart={PlusIcon}>
-          Add New Category
+          {t("addNewCategory")}
         </Button>
       </DialogTrigger>
-      <CategoryDialogContent title="Create Party Category">
+      <CategoryDialogContent title={t("createPartyCategory")}>
         <AddCategoryForm afterSuccess={() => setOpen(false)} />
       </CategoryDialogContent>
     </Dialog>
@@ -237,6 +240,7 @@ const AddCategoryDialog = () => {
 };
 
 const EditCategoryDialog = ({ name, idx }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -245,7 +249,7 @@ const EditCategoryDialog = ({ name, idx }) => {
           <EditIcon />
         </IconButton>
       </DialogTrigger>
-      <CategoryDialogContent title="Edit Party Category">
+      <CategoryDialogContent title={t("editPartyCategory")}>
         <AddCategoryForm
           editMode
           idx={idx}

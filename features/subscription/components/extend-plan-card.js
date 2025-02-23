@@ -51,8 +51,10 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
 import Lottie from "@/lib/lottie";
+import { useTranslation } from "next-i18next";
 
 function ExtendPlanCard() {
+  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
 
   let isTrialuser =
@@ -76,7 +78,9 @@ function ExtendPlanCard() {
           <div className="flex gap-2.5">
             <OrangeCrownIcon />{" "}
             <HeadingSm>
-              {isTrialuser ? "Karobar Trial" : `${proPlan?.title} Plan`}
+              {isTrialuser
+                ? t("karobarTrial")
+                : t("planFill", { plan: proPlan?.title })}
             </HeadingSm>
           </div>
           <Heading2Xl
@@ -91,14 +95,13 @@ function ExtendPlanCard() {
             {remainingDays}
           </Heading2Xl>
           <div className="flex justify-between items-start w-full">
-            <BodySm className="text-default">Days Remaining</BodySm>
-
+            <BodySm className="text-default">{t("daysRemaining")}</BodySm>
             <SubscriptionDialog
               proPlan={proPlan}
               type={isTrialuser ? "purchase" : "extend"}
             >
               <Button size="2">
-                {isTrialuser ? "Upgrade Plan" : "Extend Plan"}
+                {t(isTrialuser ? "upgradePlan" : "extendPlan")}
               </Button>
             </SubscriptionDialog>
           </div>
@@ -141,6 +144,7 @@ function SubscriptionDialog({
   setOpenSubscriptionDialog,
   fromIncreaseLimit = false,
 }) {
+  const { t } = useTranslation();
   const [showCustomizeDialog, setShowCustomizeDialog] = useState(false);
   const [congratulationsDialogOpen, setCongratulationsDialogOpen] =
     useState(false);
@@ -149,13 +153,13 @@ function SubscriptionDialog({
 
   switch (type) {
     case "extend":
-      dialogTitle = "Extend Karobar Subscription";
+      dialogTitle = t("extendKarobarSubscription");
       break;
     case "purchase":
-      dialogTitle = "Buy Karobar Subscription";
+      dialogTitle = t("buyKarobarSubscription");
       break;
     case "renewal":
-      dialogTitle = "Renew Karobar Subscription";
+      dialogTitle = t("Renew Karobar Subscription");
       break;
   }
 
@@ -166,7 +170,7 @@ function SubscriptionDialog({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title={fromIncreaseLimit ? "Upgrade Limit" : dialogTitle}
+        title={fromIncreaseLimit ? t("upgradeLimit") : dialogTitle}
         className="max-w-[500px]"
         hidden={showCustomizeDialog || congratulationsDialogOpen}
         leadingNode={
@@ -198,6 +202,7 @@ function SubscriptionDialogContent({
   setCongratulationsDialogOpen,
   fromIncreaseLimit = false,
 }) {
+  const { t } = useTranslation();
   const [showCouponCode, setShowCouponCode] = useState(false);
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [couponIdx, setCouponIdx] = useState("");
@@ -206,7 +211,13 @@ function SubscriptionDialogContent({
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const form = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(
+      z.object({
+        code: z.string().optional(),
+        paymentMode: z.string().min(1, { message: t("paymentModeIsRequired") }),
+      }),
+    ),
+
     defaultValues: {
       code: "",
       paymentMode: "esewa",
@@ -229,8 +240,7 @@ function SubscriptionDialogContent({
       form.setError("code", {
         type: "custom",
         message:
-          response?.data?.detail?.code[0] ||
-          "The Coupon you entered is not valid.",
+          response?.data?.detail?.code[0] || t("couponEnteredIsNotValid"),
       });
     },
   });
@@ -348,7 +358,9 @@ function SubscriptionDialogContent({
               <HeadingSm className="text-primary-on-bg-fill">
                 {proPlan?.title} Plan - 1 Year
               </HeadingSm>
-              <BodySm className="text-primary-on-bg-fill">Mobile + Web</BodySm>
+              <BodySm className="text-primary-on-bg-fill">
+                {t("mobilePlusWeb")}
+              </BodySm>
             </div>
           </div>
           <div className="text-right">
@@ -388,13 +400,13 @@ function SubscriptionDialogContent({
             }}
             className="p-0 mr-auto"
           >
-            Apply Coupon Code
+            {t("applyCouponCode")}
           </Button>
         )}
 
         {applyCouponCode && (
           <BodyMd className="text-success-hover">
-            Coupon code applied successfully.
+            {t("couponCodeAppliedSuccessfully")}
           </BodyMd>
         )}
 
@@ -406,13 +418,13 @@ function SubscriptionDialogContent({
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Apply Coupon Code</FormLabel>
+                    <FormLabel>{t("applyCouponCode")}</FormLabel>
                     <FormControl>
                       <div className="flex gap-1.5">
                         <Input
                           maxLength="100"
                           intent="transparent"
-                          placeholder="Enter code here"
+                          placeholder={t("enterCouponCode")}
                           {...field}
                         />
                         <ButtonWithLoader
@@ -420,7 +432,7 @@ function SubscriptionDialogContent({
                           disabled={field.value ? false : true}
                           disabledAndLoading={verifyCouponMutaion.isPending}
                         >
-                          Apply
+                          {t("apply")}
                         </ButtonWithLoader>
                       </div>
                     </FormControl>
@@ -436,7 +448,7 @@ function SubscriptionDialogContent({
                 render={({ field }) => (
                   <FormItem className="gap-2">
                     <FormLabel className="text-16 font-semibold">
-                      Select Payment Method
+                      {t("selectPaymentMethod")}
                     </FormLabel>
                     <FormControl>
                       <ButtonRadioGroup
@@ -472,12 +484,12 @@ function SubscriptionDialogContent({
                   className="w-full"
                   onClick={() => activateSubscription()}
                 >
-                  Activate Subcription
+                  {t("activateSubscription")}
                 </Button>
               ) : (
                 <Fragment>
                   <DialogClose asChild>
-                    <Button intent="outline">Cancel</Button>
+                    <Button intent="outline">{t("cancel")}</Button>
                   </DialogClose>
                   <ButtonWithLoader
                     autoFocus
@@ -485,7 +497,7 @@ function SubscriptionDialogContent({
                     intent="primary"
                     disabledAndLoading={createPaymentMutation?.isPending}
                   >
-                    Buy Now
+                    {t("buyNow")}
                   </ButtonWithLoader>
                 </Fragment>
               )}
@@ -505,6 +517,7 @@ function CongratulationsDialog({
   congratulationsDialogOpen,
   setCongratulationsDialogOpen,
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={congratulationsDialogOpen}
@@ -517,11 +530,9 @@ function CongratulationsDialog({
             animationData={paymentSuccessLottie}
             loop={false}
           />
-          <HeadingLg>Congratulations! 🎉</HeadingLg>
+          <HeadingLg>{t("congratulations")}! 🎉</HeadingLg>
           <BodyMd className="text-default-secondary">
-            You have successfully subscribed to our premium plan. Now you are
-            able to use more features to manage your business. Thank you for
-            choosing & supporting us.
+            {t("subscribedToPremiumPlanDesc")}
           </BodyMd>
           <div className="flex items-center gap-3 p-4">
             <span className="animate-spin">
@@ -584,6 +595,7 @@ function CustomizeSubscriptionPlanDialog({
 }
 
 function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
+  const { t } = useTranslation();
   const [duration, setDuration] = useState(durationValue);
   return (
     <div className="flex flex-col gap-4 pt-4">
@@ -611,15 +623,17 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
           </svg>
           <div>
             <HeadingSm className="text-primary-on-bg-fill">
-              Karobar Pro
+              {t("karobarPro")}
             </HeadingSm>
-            <BodySm className="text-primary-on-bg-fill">Mobile + Web</BodySm>
+            <BodySm className="text-primary-on-bg-fill">
+              {t("mobilePlusWeb")}
+            </BodySm>
           </div>
         </div>
         <HeadingLg className="text-primary-on-bg-fill">Rs. 1600</HeadingLg>
       </div>
       <section className="space-y-1">
-        <Label>Select Duration</Label>
+        <Label>{t("selectDuration")}</Label>
         <ButtonRadioGroup
           value={duration}
           className="gap-3"
@@ -644,25 +658,15 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
       </section>
       <DialogFooterBordered>
         <DialogClose asChild>
-          <Button intent="outline">Cancel</Button>
+          <Button intent="outline">{t("cancel")}</Button>
         </DialogClose>
-        <Button
-          onClick={() => {
-            onPlanSave(duration);
-          }}
-          intent="primary"
-        >
-          Continue
+        <Button intent="primary" onClick={() => onPlanSave(duration)}>
+          {t("continue")}
         </Button>
       </DialogFooterBordered>
     </div>
   );
 }
-
-const schema = z.object({
-  code: z.string().optional(),
-  paymentMode: z.string().min(1, { message: "Payment mode is required" }),
-});
 
 const paymentTypes = [
   {

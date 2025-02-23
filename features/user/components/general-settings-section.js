@@ -95,9 +95,7 @@ const GeneralSettingsSection = () => {
       <CardWrapper className="flex-col gap-4">
         <CardBody>
           <BodyMd className="font-semibold">{t("appearance")}</BodyMd>
-          <BodySm>
-            To adjust website theme, choose from three preset options
-          </BodySm>
+          <BodySm>{t("adjustWebsiteThemeFromOptions")}</BodySm>
         </CardBody>
         <ThemeItems />
       </CardWrapper>
@@ -148,9 +146,9 @@ const GeneralSettingsSection = () => {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">Currency</BodyMd>
+            <BodyMd className="font-semibold">{t("currency")}</BodyMd>
             <BodySm id="currencyType">
-              To adjust currency type, choose from four preset options
+              {t("adjustCurrencyTypeFromOptions")}
             </BodySm>
           </CardBody>
           <Popover
@@ -169,7 +167,7 @@ const GeneralSettingsSection = () => {
                 iconEnd={ChevronDown}
                 className="justify-between border-none text-default font-normal text-14 h-11 px-3 bg-background"
               >
-                {currency?.code || "Select Currency"}
+                {currency?.code || t("selectCurrency")}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[310px] p-0">
@@ -178,7 +176,7 @@ const GeneralSettingsSection = () => {
                   placeholder="Search Currency"
                   autoComplete="off"
                 />
-                <CommandEmpty>Currency not found.</CommandEmpty>
+                <CommandEmpty>{t("currencyNotFound")}</CommandEmpty>
                 <CommandList>
                   {REGION.currencies.map((curr) => (
                     <CommandItem
@@ -206,10 +204,10 @@ const GeneralSettingsSection = () => {
         <CardBodyWrapper>
           <CardBody>
             <BodySm className="font-medium text-default">
-              Currency Position
+              {t("currencyPosition")}
             </BodySm>
             <BodySm className="sr-only" id="currencyPosition">
-              To adjust currency position, choose from two preset options{" "}
+              To adjust currency position, choose from two preset options
             </BodySm>
           </CardBody>
           <SettingsSelect
@@ -236,9 +234,9 @@ const GeneralSettingsSection = () => {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">Calendar</BodyMd>
+            <BodyMd className="font-semibold">{t("calendar")}</BodyMd>
             <BodySm id="calendarType">
-              To adjust calendar type, choose from two preset options
+              {t("adjustCalendarTypeFromOptions")}
             </BodySm>
           </CardBody>
 
@@ -295,7 +293,9 @@ const GeneralSettingsSection = () => {
 
         <CardBodyWrapper>
           <CardBody>
-            <BodySm className="font-medium text-default">Time Format</BodySm>
+            <BodySm className="font-medium text-default">
+              {t("timeFormat")}
+            </BodySm>
           </CardBody>
 
           <div>
@@ -317,9 +317,9 @@ const GeneralSettingsSection = () => {
       {/* Number Format Card */}
       <Card>
         <CardBody>
-          <BodyMd className="font-semibold">Number Format</BodyMd>
+          <BodyMd className="font-semibold">{t("numberFormat")}</BodyMd>
           <BodySm id="numberFormat">
-            To adjust number format, choose from two preset options
+            {t("adjustNumberFormatFromOptions")}
           </BodySm>
         </CardBody>
         <SettingsSelect
@@ -339,10 +339,8 @@ const GeneralSettingsSection = () => {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">Privacy Mode</BodyMd>
-            <BodySm>
-              Hides business stats from homepage & item purchase price.
-            </BodySm>
+            <BodyMd className="font-semibold">{t("privacyMode")}</BodyMd>
+            <BodySm>{t("privacyModeDesc")}</BodySm>
           </CardBody>
           <Switch
             checked={privacyMode}
@@ -377,6 +375,7 @@ const GeneralSettingsSection = () => {
 };
 
 function AppLockSection() {
+  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
   const isAppLockEnabled = !!user.meta.userSettings.appLockEnabled;
   const [createPinDialog, setCreatePinDialog] = useState(false);
@@ -388,8 +387,8 @@ function AppLockSection() {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">App Lock</BodyMd>
-            <BodySm>Secure your business access with a lock screen</BodySm>
+            <BodyMd className="font-semibold">{t("appLock")}</BodyMd>
+            <BodySm>{t("secureBusinessWithLockScreen")}</BodySm>
           </CardBody>
           <Switch
             checked={isAppLockEnabled}
@@ -415,7 +414,7 @@ function AppLockSection() {
                       aria-describedby="pinDialog"
                       className="px-0 text-default"
                     >
-                      Change Pin
+                      {t("changePin")}
                     </Button>
                   </DialogTrigger>
                 </CardBody>
@@ -468,6 +467,7 @@ function AppLockSection() {
 }
 
 const ThemeItems = () => {
+  const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [isMounted, setMounted] = useState(false);
 
@@ -524,7 +524,7 @@ const ThemeItems = () => {
             </span>
           </figure>
 
-          <BodyMd className="font-medium">{label}</BodyMd>
+          <BodyMd className="font-medium">{t(label)}</BodyMd>
         </ButtonRadioItem>
       ))}
     </ButtonRadioGroup>
@@ -552,9 +552,9 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
 };
 
 const themes = [
-  { label: "Light Theme", value: "light", src: "/img/light-theme.png" },
-  { label: "Classic Theme", value: "classic", src: "/img/classic-theme.png" },
-  { label: "Dark Theme", value: "dark", src: "/img/dark-theme.png" },
+  { label: "lightTheme", value: "light", src: "/img/light-theme.png" },
+  { label: "classicTheme", value: "classic", src: "/img/classic-theme.png" },
+  { label: "darkTheme", value: "dark", src: "/img/dark-theme.png" },
 ];
 
 export { GeneralSettingsSection };

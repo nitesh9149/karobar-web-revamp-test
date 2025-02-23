@@ -6,13 +6,13 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
-  SelectLoader,
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
 import { cn, extractPrefixOptions } from "@/utils";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
+import { useTranslation } from "next-i18next";
 
 const PrefixAndSerialInput = React.forwardRef(
   (
@@ -26,12 +26,13 @@ const PrefixAndSerialInput = React.forwardRef(
       placeholder,
       showSelect = true,
     },
-    ref
+    ref,
   ) => {
+    const { t } = useTranslation();
     const { transactionSettings } = useBusinessStore(
       useShallow((state) => ({
         transactionSettings: state.settings.transactionSettings,
-      }))
+      })),
     );
 
     const prefixOptions = transactionSettings?.enableTransactionPrefixes
@@ -65,7 +66,7 @@ const PrefixAndSerialInput = React.forwardRef(
                 sideOffset={4}
               >
                 {prefixOptions?.length < 1 ? (
-                  <span>No results</span>
+                  <span>{t("noResultsFound")}</span>
                 ) : (
                   prefixOptions.map(({ prefix }, i) => {
                     return (
@@ -89,7 +90,7 @@ const PrefixAndSerialInput = React.forwardRef(
               aria-hidden
               className={cn(
                 "text-14 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
-                error && "text-icon-error"
+                error && "text-icon-error",
               )}
             >
               <span className="max-w-[45px] truncate"> {value.prefix}</span>
@@ -104,7 +105,7 @@ const PrefixAndSerialInput = React.forwardRef(
               !!prefixOptions?.length < 1 &&
                 value?.prefix &&
                 value?.prefix !== "None" &&
-                "pl-16"
+                "pl-16",
             )}
             intent="transparent"
             value={value?.serialNumber}
@@ -119,7 +120,7 @@ const PrefixAndSerialInput = React.forwardRef(
         </FormControl>
       </div>
     );
-  }
+  },
 );
 
 PrefixAndSerialInput.displayName = PrefixAndSerialInput;

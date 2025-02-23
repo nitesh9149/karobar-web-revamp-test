@@ -21,6 +21,7 @@ import { AuthorizedSignature } from "../../../features/user/components/authorize
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const UploadSignatureDialogContent = ({ title, children, ...props }) => {
   return (
@@ -42,6 +43,7 @@ const UploadSignatureForm = ({
   mutate,
   ...props
 }) => {
+  const { t } = useTranslation();
   const business = useBusinessStore((state) => state.business);
 
   const form = useForm({
@@ -128,7 +130,7 @@ const UploadSignatureForm = ({
                         onCheckedChange={field.onChange}
                       />
                     </FormControl>
-                    <FormLabel>Show Signature on Invoice</FormLabel>
+                    <FormLabel>{t("showSignatureOnInvoice")}</FormLabel>
                   </div>
                 </FormItem>
               )}
@@ -137,10 +139,10 @@ const UploadSignatureForm = ({
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader disabledAndLoading={isPending} type="submit">
-            Save
+            {t("save")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>

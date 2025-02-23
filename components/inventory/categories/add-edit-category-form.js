@@ -20,6 +20,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useTranslation } from "next-i18next";
 
 const CategoryDialogContent = ({ title, leadingNode, children }) => {
   return (
@@ -40,13 +41,18 @@ const AddEditCategoryForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const createOrUpdateCategoryMutation = useCreateOrUpdateInventoryCategory({
     isEditMode,
     onSuccess: (data) => {
       afterSuccess();
       toast({
-        title: `Category ${isEditMode ? "Updated" : "Added"} Successfully`,
+        title: t(
+          isEditMode
+            ? "categoryAddedSuccessfully"
+            : "categoryUpdatedSuccessfully",
+        ),
       });
     },
 
@@ -61,7 +67,11 @@ const AddEditCategoryForm = ({
   });
 
   const form = useForm({
-    resolver: zodResolver(categorySchema),
+    resolver: zodResolver(
+      z.object({
+        name: z.string().min(1, { message: t("categoryNameIsRequired") }),
+      }),
+    ),
     defaultValues: {
       name: category?.name || "",
     },
@@ -84,11 +94,11 @@ const AddEditCategoryForm = ({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Category Name</FormLabel>
+                <FormLabel>{t("categoryName")}</FormLabel>
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="Enter category name"
+                    placeholder={t("enterCategoryName")}
                     {...field}
                   />
                 </FormControl>
@@ -99,22 +109,18 @@ const AddEditCategoryForm = ({
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
             type="submit"
             disabledAndLoading={createOrUpdateCategoryMutation.isPending}
           >
-            {isEditMode ? "Update Category" : "Save Category"}
+            {t(isEditMode ? "updateCategory" : "saveCategory")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>
   );
 };
-
-const categorySchema = z.object({
-  name: z.string().min(1, { message: "Category name is required" }),
-});
 
 export { CategoryDialogContent, AddEditCategoryForm };

@@ -3,21 +3,21 @@
 
 const businessTypes = [
   {
-    label: "Retailer",
+    label: "retailer",
     value: "retailer",
   },
 
   {
-    label: "Wholesaler",
+    label: "wholesaler",
     value: "wholesaler",
   },
 
   {
-    label: "Distributor",
+    label: "distributor",
     value: "distributor",
   },
   {
-    label: "Manufacturer",
+    label: "manufacturer",
     value: "manufacturer",
   },
 ];

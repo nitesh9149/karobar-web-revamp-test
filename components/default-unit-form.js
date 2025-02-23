@@ -32,6 +32,7 @@ import {
   CommandItemIndicator,
   CommandList,
 } from "./ui/command";
+import { useTranslation } from "next-i18next";
 
 const DefaultUnitDialogContent = ({ title, children }) => {
   return (
@@ -53,6 +54,8 @@ const DefaultUnitForm = ({
   isEditMode = false,
   ...props
 }) => {
+  const { t } = useTranslation();
+  const defaultUnitSchema = useDefaultUnitSchema();
   //to store short names of primary and secondary unit
   const form = useForm({
     resolver: zodResolver(defaultUnitSchema),
@@ -100,7 +103,7 @@ const DefaultUnitForm = ({
                 name="primaryUnit"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Primary Unit</FormLabel>
+                    <FormLabel>{t("primaryUnit")}</FormLabel>
                     <UnitsComboBox
                       isEditMode={isEditMode}
                       value={field.value}
@@ -125,7 +128,7 @@ const DefaultUnitForm = ({
                 name="secondaryUnit"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Secondary Unit</FormLabel>
+                    <FormLabel>{t("secondaryUnit")}</FormLabel>
                     <UnitsComboBox
                       isEditMode={isEditMode}
                       value={field.value}
@@ -150,7 +153,7 @@ const DefaultUnitForm = ({
                 name="conversionRate"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Conversion Rate</FormLabel>
+                    <FormLabel>{t("conversionRate")}</FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
                         decimalPlace={2}
@@ -210,8 +213,7 @@ const DefaultUnitForm = ({
                     </svg>{" "}
                   </span>
                   <p className="text-info">
-                    Conversion rate can&apos;t be changed, as it might have
-                    already been used in a transaction.
+                    {t("conversiontRateCannotBeChanged")}
                   </p>
                 </div>
               )}
@@ -227,7 +229,7 @@ const DefaultUnitForm = ({
                 }}
                 intent="outline"
               >
-                Cancel
+                {t("cancel")}
               </Button>
             </DialogClose>
             <ButtonWithLoader
@@ -235,7 +237,7 @@ const DefaultUnitForm = ({
               intent="primary"
               type="submit"
             >
-              Save
+              {t("save")}
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
@@ -246,8 +248,9 @@ const DefaultUnitForm = ({
 
 const UnitsComboBox = forwardRef(function (
   { value, onChange, units, placeholder, disabledUnit, isEditMode = false },
-  ref
+  ref,
 ) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const filteredUnits = units?.filter((unit) => {
     if (isEditMode) {
@@ -282,8 +285,8 @@ const UnitsComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder="Search Units" />
-          <CommandEmpty>No unit found.</CommandEmpty>
+          <CommandInput placeholder={t("searchUnits")} />
+          <CommandEmpty>.{t("notUnitFound")}</CommandEmpty>
           <CommandList>
             {filteredUnits?.map((unit) => {
               const isSelected = unit.idx === value;
@@ -312,33 +315,36 @@ const UnitsComboBox = forwardRef(function (
 
 UnitsComboBox.displayName = "UnitsComboBox";
 
-const defaultUnitSchema = z
-  .object({
-    primaryUnit: z.any().optional(),
-    secondaryUnit: z.any().optional(),
-    conversionRate: z.coerce
-      .number({ invalid_type_error: "Conversion Rate must be a valid number" })
-      .optional(),
-  })
-  .refine(
-    (val) =>
-      //primaryUnit is required if secondary unit is selected
-      val.secondaryUnit === "" || val.primaryUnit !== "",
-    {
-      message: "Primary Unit is required.",
-      path: ["primaryUnit"],
-    }
-  )
-  .refine(
-    (val) =>
-      // Check if both primaryUnit and secondaryUnit are selected
-      val.primaryUnit === "" ||
-      val.secondaryUnit === "" ||
-      val.conversionRate >= 0.01,
-    {
-      message: "Conversion Rate is required.",
-      path: ["conversionRate"],
-    }
-  );
+function useDefaultUnitSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      primaryUnit: z.any().optional(),
+      secondaryUnit: z.any().optional(),
+      conversionRate: z.coerce
+        .number({ invalid_type_error: t("conversionRateMustBeNumber") })
+        .optional(),
+    })
+    .refine(
+      (val) =>
+        //primaryUnit is required if secondary unit is selected
+        val.secondaryUnit === "" || val.primaryUnit !== "",
+      {
+        message: t("primaryUnitIsRequired"),
+        path: ["primaryUnit"],
+      },
+    )
+    .refine(
+      (val) =>
+        // Check if both primaryUnit and secondaryUnit are selected
+        val.primaryUnit === "" ||
+        val.secondaryUnit === "" ||
+        val.conversionRate >= 0.01,
+      {
+        message: t("conversionRateIsRequired"),
+        path: ["conversionRate"],
+      },
+    );
+}
 
 export { DefaultUnitForm, DefaultUnitDialogContent };

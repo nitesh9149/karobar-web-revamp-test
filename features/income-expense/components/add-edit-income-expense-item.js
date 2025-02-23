@@ -19,6 +19,7 @@ import {
 import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { currencies } from "@/config/region";
+import { useTranslation } from "next-i18next";
 
 export const AddEditIncomeExpenseItem = ({
   disabled,
@@ -26,9 +27,10 @@ export const AddEditIncomeExpenseItem = ({
   form,
   type = "expense",
 }) => {
-  const [autoFocusItems, setAutoFocusItems] = useState(true);
-  const expenseItems = form.watch("expenseItems");
+  const { t } = useTranslation();
   const addItemRef = useRef();
+  const expenseItems = form.watch("expenseItems");
+  const [autoFocusItems, setAutoFocusItems] = useState(true);
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
     control: form.control,
@@ -36,7 +38,7 @@ export const AddEditIncomeExpenseItem = ({
 
   let subtotal = expenseItems?.reduce(
     (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
-    0
+    0,
   );
   const { setValue, clearErrors } = form;
 
@@ -49,7 +51,7 @@ export const AddEditIncomeExpenseItem = ({
         "totalAmount",
         subtotal.toString().includes(".")
           ? roundOffUptoTwoDecimalPlaces(subtotal)
-          : subtotal
+          : subtotal,
       );
       clearErrors("totalAmount");
     }
@@ -60,16 +62,20 @@ export const AddEditIncomeExpenseItem = ({
     <div
       className={cn(
         "overflow-hidden border border-border rounded-4",
-        fields.length === 0 && "border-none"
+        fields.length === 0 && "border-none",
       )}
     >
       {fields.length > 0 && (
         <Table containerClassName="border-none rounded-b-none">
           <TableHeader>
             <TableRow>
-              <TableHead className="border-r border-soft">Name</TableHead>
-              <TableHead className="border-r border-soft">Quantity</TableHead>
-              <TableHead>Rate</TableHead>
+              <TableHead className="border-r border-soft">
+                {t("name")}
+              </TableHead>
+              <TableHead className="border-r border-soft">
+                {t("quantity")}
+              </TableHead>
+              <TableHead>{t("rate")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -80,12 +86,12 @@ export const AddEditIncomeExpenseItem = ({
                   name={`expenseItems.${index}.name`}
                   render={({ field }) => (
                     <IncomeExpenseInputCell
+                      maxLength="100"
                       disabled={disabled}
                       value={field.value}
                       onChange={field.onChange}
                       autoFocus={autoFocusItems}
-                      maxLength="100"
-                      placeholder="Enter item name"
+                      placeholder={t("enterItemName")}
                     />
                   )}
                 />
@@ -139,7 +145,7 @@ export const AddEditIncomeExpenseItem = ({
           }}
           className={cn("m-1 p-0", expenseItems?.length && "p-2")}
         >
-          Add {typeTitle} Item
+          {t(`add${typeTitle}Item`)}
         </Button>
       )}
     </div>
@@ -155,6 +161,11 @@ const IncomeExpenseInputCell = ({
   onChange,
   ...props
 }) => {
+  const { t } = useTranslation();
+  const { preferences } = useUserStore();
+  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
+  const startIcon = `${preferences.currency.code}${isNepaliRupees ? "." : ""}`;
+
   const handleChange = (e) => {
     let text = e.target.value;
     // Remove any non-digit or non-decimal characters, except the first decimal point
@@ -181,16 +192,12 @@ const IncomeExpenseInputCell = ({
     Number.isNaN(Number(text)) ? "" : onChange(text);
   };
 
-  const { preferences } = useUserStore();
-  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
-  const startIcon = `${preferences.currency.code}${isNepaliRupees ? "." : ""}`;
-
   return (
     <td
       className={cn(
         "relative p-0 h-12 border-soft border",
         className,
-        disabled && "border-border"
+        disabled && "border-border",
       )}
     >
       {name === "rate" && (
@@ -208,7 +215,7 @@ const IncomeExpenseInputCell = ({
           "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
           name === "rate" && "px-10",
           disabled &&
-            "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none"
+            "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
         )}
         {...props}
       />
@@ -225,7 +232,7 @@ const IncomeExpenseInputCell = ({
                     <TrashFillIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent title="Remove Item" />
+                <TooltipContent title={t("removeItem")} />
               </Tooltip>
             </span>
           )}

@@ -138,9 +138,9 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
             </Tooltip>
           ) : isPermissionCreateStock ? (
             <Button
+              size="2"
               iconEnd={ChevronDown}
               // className="flex-shrink-0"
-              size="2"
             >
               {t("adjustStock")}
             </Button>
@@ -199,7 +199,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                   </DropdownMenuItem>
                 </DialogTrigger>
 
-                <StockDialogContent title="Reduce Stock">
+                <StockDialogContent title={t("reduceStock")}>
                   <StockForm
                     type="reduce"
                     item={item}
@@ -339,7 +339,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
             (isPermissionEditItem || isPermissionDeleteItem) && (
               <>
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("actions")}</DropdownMenuLabel>
                   {isPermissionEditItem && (
                     <Link
                       href={`/inventory/${item?.idx}/edit`}
@@ -520,10 +520,10 @@ export function ItemActionDropdown({ item }) {
                     </Button>
                   </AlertDialogCancel>
                   <ButtonWithLoader
-                    disabledAndLoading={deleteItemMutation.isPending}
-                    onClick={() => deleteItemMutation.mutate(item.idx)}
                     size="2"
                     intent="secondary"
+                    disabledAndLoading={deleteItemMutation.isPending}
+                    onClick={() => deleteItemMutation.mutate(item.idx)}
                   >
                     {t("yesDelete")}
                   </ButtonWithLoader>

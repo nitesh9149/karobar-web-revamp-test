@@ -12,22 +12,25 @@ import { Badge } from "@/components/ui/badge";
 import { usePostFeatureWaitList } from "@/query-mutations/invoice-settings";
 import { useToast } from "@/hooks/use-toast";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const ThermalPrintComingSoonDialog = ({ children }) => {
-  const [isOpen, setOpen] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
+  const [isOpen, setOpen] = useState(false);
 
   const postFeatureWaitList = usePostFeatureWaitList({
     onSuccess: (response) => {
-      const message = response?.detail ?? "Subscribed to the Feature";
-      toast({ intent: "successOutline", title: message });
       setOpen(false);
+      const message = response?.detail ?? t("subscribedToFeature");
+      toast({ intent: "successOutline", title: message });
     },
     onError: ({ response }) => {
       const message =
         response?.data?.user?.[0] ??
         response?.data?.detail ??
-        "Something went wrong";
+        t("somethingWentWrong");
+
       toast({ intent: "destructiveOutline", title: message });
     },
   });
@@ -45,14 +48,11 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
           />
         </figure>
         <div className="py-6 flex justify-center">
-          <Badge intent="secondarySolid">Coming Soon</Badge>
+          <Badge intent="secondarySolid">{t("comingSoon")}</Badge>
         </div>
         <div className="space-y-3 text-center">
-          <HeadingLg>Thermal Invoice & Print</HeadingLg>
-          <BodySm>
-            So excited to tell you that thermal invoices & print is almost here!
-            Wanna be the first to try?
-          </BodySm>
+          <HeadingLg>{t("thermalInvoiceAndPrint")}</HeadingLg>
+          <BodySm>{t("excitedAboutThermalInvoicesAndPrint")}</BodySm>
         </div>
         <div className="pt-6 flex gap-3">
           <ButtonWithLoader
@@ -63,12 +63,12 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
               postFeatureWaitList.mutate({ feature: "thermal_invoice_print" });
             }}
           >
-            Notify Me
+            {t("notifyMe")}
           </ButtonWithLoader>
 
           <DialogClose asChild>
             <Button intent="outline" className="w-full">
-              Close
+              {t("close")}
             </Button>
           </DialogClose>
         </div>

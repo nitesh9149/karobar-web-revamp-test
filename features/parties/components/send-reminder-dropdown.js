@@ -76,21 +76,35 @@ function SendReminderDropdown({
   let composedMessage;
   let reminderTitle;
 
+  const encodedPartyName = encodeURIComponent(partyName);
+
   if (balanceType === PARTY_STATUS.settled) {
-    composedMessage = `Dear ${encodeURIComponent(
-      partyName,
-    )}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    composedMessage = t("partyBalanceSettledWhatsAppMessage", {
+      businessName,
+      businessAddress,
+      date: currentDate,
+      partyName: encodedPartyName,
+    });
+
     reminderTitle = "";
   } else if (balanceType === PARTY_STATUS.receive) {
     reminderTitle = `Collect ${formattedBalance} from ${partyName}`;
-    composedMessage = `Dear ${encodeURIComponent(
-      partyName,
-    )}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    composedMessage = t("partyBalanceRecieveWhatsAppMessage", {
+      businessName,
+      businessAddress,
+      date: currentDate,
+      balance: formattedBalance,
+      partyName: encodedPartyName,
+    });
   } else if (balanceType === PARTY_STATUS.give) {
     reminderTitle = `Pay ${formattedBalance} to ${partyName}`;
-    composedMessage = `Dear ${encodeURIComponent(
-      partyName,
-    )}, I have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    composedMessage = t("partyBalanceGiveWhatsAppMessage", {
+      businessName,
+      businessAddress,
+      date: currentDate,
+      balance: formattedBalance,
+      partyName: encodedPartyName,
+    });
   }
 
   return (
@@ -113,8 +127,7 @@ function SendReminderDropdown({
               if (!partyPhoneNumber) {
                 toast({
                   intent: "destructiveOutline",
-                  title:
-                    "Please add party phone number to send WhatsApp message",
+                  title: t("addPartyPhoneNoToSendWhatsAppMssg"),
                 });
                 return;
               }
@@ -129,7 +142,7 @@ function SendReminderDropdown({
             <DropdownMenuIcon>
               <WhatsAppIcon />
             </DropdownMenuIcon>
-            WhatsApp
+            {t("whatsapp")}
           </DropdownMenuItem>
 
           <Dialog

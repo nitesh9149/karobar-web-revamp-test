@@ -44,45 +44,50 @@ import {
 import { useShallow } from "zustand/react/shallow";
 import { useHandleStaffLeave } from "@/features/staffs/queries-mutations";
 import Link from "next/link";
+import { useTranslation } from "next-i18next";
 
-const businessProfileSchema = z
-  .object({
-    businessLogo: z.any(),
-    businessName: z.string().min(1, { message: "Business Name is required" }),
-    businessEmail: z
-      .string()
-      .email("Please enter valid email address")
-      .optional()
-      .or(z.literal("")),
-    businessType: z.string().optional(),
-    businessContact: z.string().optional(),
-    businessCategory: z.string().optional(),
-    province: z.string().optional(),
-    municipality: z.string().optional(),
-    district: z.string().optional(),
-    street: z.string().optional(),
-    bankAccounts: z.string().optional(),
-    registrationNumber: z.string().optional(),
-  })
+function useBusinessProfileSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      businessLogo: z.any(),
+      businessName: z.string().min(1, { message: t("businessNameIsRequired") }),
+      businessEmail: z
+        .string()
+        .email(t("pleaseEnterEmailAddress"))
+        .optional()
+        .or(z.literal("")),
+      businessType: z.string().optional(),
+      businessContact: z.string().optional(),
+      businessCategory: z.string().optional(),
+      province: z.string().optional(),
+      municipality: z.string().optional(),
+      district: z.string().optional(),
+      street: z.string().optional(),
+      bankAccounts: z.string().optional(),
+      registrationNumber: z.string().optional(),
+    })
 
-  .superRefine((val, ctx) => {
-    const addressFields = ["province", "district", "municipality"];
-    if (addressFields.some((field) => val[field])) {
-      addressFields.forEach((field) => {
-        const value = val[field];
+    .superRefine((val, ctx) => {
+      const addressFields = ["province", "district", "municipality"];
+      if (addressFields.some((field) => val[field])) {
+        addressFields.forEach((field) => {
+          const value = val[field];
 
-        if (!value) {
-          ctx.addIssue({
-            path: [field],
-            code: z.ZodIssueCode.custom,
-            message: `Please Select ${capitalize(field)}`,
-          });
-        }
-      });
-    }
-  });
+          if (!value) {
+            ctx.addIssue({
+              path: [field],
+              code: z.ZodIssueCode.custom,
+              message: t(`pleaseSelect${capitalize(field)}`),
+            });
+          }
+        });
+      }
+    });
+}
 
 const BusinessProfileForm = () => {
+  const { t } = useTranslation();
   const business = useBusinessStore((state) => state.business);
 
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
@@ -101,11 +106,13 @@ const BusinessProfileForm = () => {
             type: "custom",
             message: errorObject[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
     },
   });
+
+  const businessProfileSchema = useBusinessProfileSchema();
 
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
@@ -164,7 +171,7 @@ const BusinessProfileForm = () => {
           number: registrationNumber ? String(registrationNumber) : "",
           type: "",
         },
-      })
+      }),
     );
 
     updateBusinessFn(formData);
@@ -209,11 +216,11 @@ const BusinessProfileForm = () => {
                   name="businessName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Name</FormLabel>
+                      <FormLabel>{t("businessName")}</FormLabel>
                       <FormControl>
                         <Input
                           maxLength="100"
-                          placeholder="Enter your Business Name"
+                          placeholder={t("enterYourBusinessName")}
                           {...field}
                         />
                       </FormControl>
@@ -226,10 +233,10 @@ const BusinessProfileForm = () => {
                   name="businessContact"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Contact Number</FormLabel>
+                      <FormLabel>{t("businessContactNumber")}</FormLabel>
                       <FormControl>
                         <PhoneNumberInput
-                          placeholder="Enter your Business Contact Number"
+                          placeholder={t("enterYourBusinessContactNumber")}
                           {...field}
                         />
                       </FormControl>
@@ -244,9 +251,12 @@ const BusinessProfileForm = () => {
               name="businessEmail"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Business Email</FormLabel>
+                  <FormLabel>{t("businessEmail")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your Business Email" {...field} />
+                    <Input
+                      placeholder={t("enterYourBusinessEmail")}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -258,7 +268,7 @@ const BusinessProfileForm = () => {
                 name="businessCategory"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Business Category</FormLabel>
+                    <FormLabel>{t("businessCategory")}</FormLabel>
                     <BusinessCategoryComboBox {...field} />
                     <FormMessage />
                   </FormItem>
@@ -269,17 +279,17 @@ const BusinessProfileForm = () => {
                 name="businessType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Business Type</FormLabel>
+                    <FormLabel>{t("businessType")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger intent="form" size="2">
-                          <SelectValue placeholder="Select Category" />
+                          <SelectValue placeholder={t("selectCategory")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent sameAsTriggerWidth>
-                        {businessTypes?.map(({ label, value }) => (
+                        {businessTypes.map(({ label, value }) => (
                           <SelectItemWithItemText key={value} value={value}>
-                            {label}
+                            {t(label)}
                           </SelectItemWithItemText>
                         ))}
                       </SelectContent>
@@ -298,7 +308,7 @@ const BusinessProfileForm = () => {
                 name="province"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Province</FormLabel>
+                    <FormLabel>{t("province")}</FormLabel>
                     <ProvinceComboBox
                       {...field}
                       onChange={(idx) => {
@@ -316,7 +326,7 @@ const BusinessProfileForm = () => {
                 name="district"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>District</FormLabel>
+                    <FormLabel>{t("district")}</FormLabel>
                     <DistrictComboBox
                       province={province}
                       {...field}
@@ -335,7 +345,7 @@ const BusinessProfileForm = () => {
                 name="municipality"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Municipality</FormLabel>
+                    <FormLabel>{t("municipality")}</FormLabel>
                     <MunicipalityComboBox district={district} {...field} />
                     <FormMessage />
                   </FormItem>
@@ -347,12 +357,9 @@ const BusinessProfileForm = () => {
                 name="street"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Street Address</FormLabel>
+                    <FormLabel>{t("streetAddress")}</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="Enter the name of the Street"
-                        {...field}
-                      />
+                      <Input placeholder={t("enterStreetName")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -368,10 +375,10 @@ const BusinessProfileForm = () => {
                 name="registrationNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Registration Number</FormLabel>
+                    <FormLabel>{t("registrationNumber")}</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Enter registration number"
+                        placeholder={t("enterRegistrationNumber")}
                         {...field}
                       />
                     </FormControl>
@@ -385,7 +392,7 @@ const BusinessProfileForm = () => {
           {isPermissionEditBusiness && (
             <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
               <ButtonWithLoader disabledAndLoading={isPending} type="submit">
-                Save Details
+                {t("saveDetails")}
               </ButtonWithLoader>
             </div>
           )}
@@ -397,6 +404,7 @@ const BusinessProfileForm = () => {
 };
 
 function DangerZoneSection() {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const role = useBusinessStore((state) => state.role);
 
@@ -415,7 +423,7 @@ function DangerZoneSection() {
         onClick={toggleExpanded}
         className="p-4 w-full flex items-center justify-between"
       >
-        Danger Zone
+        {t("dangerZone")}
         <ChevronDown className={expanded ? "" : "-rotate-90"} />
       </button>
 
@@ -443,10 +451,8 @@ function DangerZoneSection() {
               </div>
 
               <div className="flex flex-col gap-y-1">
-                <HeadingSm>Delete Business Profile</HeadingSm>
-                <BodySm>
-                  Your business profile will be deleted permanently.
-                </BodySm>
+                <HeadingSm>{t("deleteBusinessProfile")}</HeadingSm>
+                <BodySm>{t("deleteBusinessProfilePermanently")}</BodySm>
               </div>
             </Link>
           ) : (
@@ -459,11 +465,12 @@ function DangerZoneSection() {
 }
 
 function LeaveBusinessAlertDialog() {
+  const { t } = useTranslation();
   const { role, name } = useBusinessStore(
     useShallow((state) => ({
       role: state.role,
       name: state.business.name,
-    }))
+    })),
   );
 
   const { mutate, isSuccess, isPending } = useHandleStaffLeave();
@@ -494,22 +501,19 @@ function LeaveBusinessAlertDialog() {
             </svg>
           </div>
           <div className="flex flex-col gap-y-1">
-            <HeadingSm>Leave this Business</HeadingSm>
-            <BodySm>
-              If you proceed with this, you will no longer be able to access
-              this business.
-            </BodySm>
+            <HeadingSm>{t("leaveThisBusiness")}</HeadingSm>
+            <BodySm>{t("noLongerAccessThisBusiness")}</BodySm>
           </div>
         </button>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title="Leave Business?"
-        description={`Are you sure you want to leave ${name} from ${role} role? `}
+        title={`${t("leaveBusiness")}?`}
+        description={t("leaveBusinessConfirm", { name, role })}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              No, Keep
+              {t("noKeep")}
             </Button>
           </AlertDialogCancel>
 
@@ -520,7 +524,7 @@ function LeaveBusinessAlertDialog() {
             onClick={() => mutate()}
             disabledAndLoading={isPending}
           >
-            Yes, Leave
+            {t("yesLeave")}
           </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>
@@ -529,6 +533,7 @@ function LeaveBusinessAlertDialog() {
 }
 
 function TotalPaymentAccounts() {
+  const { t } = useTranslation();
   const { data: paymentAccountsCount, isLoading } = usePaymentAccounts({
     select: (data) => data.length,
   });
@@ -540,7 +545,7 @@ function TotalPaymentAccounts() {
 
   return (
     <div className="flex flex-col gap-1">
-      <Label>Bank Account</Label>
+      <Label>{t("bankAccount")}</Label>
       {isLoading ? (
         <Skeleton className="h-full rounded-4" />
       ) : (

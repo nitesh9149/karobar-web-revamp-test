@@ -45,12 +45,12 @@ function RecentTransactions() {
         <Table containerClassName="rounded-none border-0 rounded-br-5 rounded-bl-5 ">
           <TableHeader>
             <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Type</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Total </TableHead>
-              <TableHead>Rec/Paid </TableHead>
-              <TableHead>Balance </TableHead>
+              <TableHead>{t("date")}</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("total")} </TableHead>
+              <TableHead>{t("recSlashPaid")}</TableHead>
+              <TableHead>{t("balance")} </TableHead>
             </TableRow>
           </TableHeader>
 

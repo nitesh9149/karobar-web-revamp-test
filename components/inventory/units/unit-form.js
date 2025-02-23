@@ -1,4 +1,3 @@
-"use client";
 import { PlusIcon, VerticalDotIcon } from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
@@ -31,6 +30,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useTranslation } from "next-i18next";
 
 function UnitFormContent({ title = "Add New Unit", children }) {
   return (
@@ -40,8 +40,15 @@ function UnitFormContent({ title = "Add New Unit", children }) {
 
 function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
+
   const form = useForm({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(
+      z.object({
+        name: z.string().min(1, { message: t("pleaseEnterUnitName") }),
+        short: z.string().min(1, { message: t("pleaseEnterShortUnitName") }),
+      }),
+    ),
     defaultValues: {
       name: unitDetails?.name || "",
       short: unitDetails?.short || "",
@@ -54,7 +61,7 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
     onSuccess: () => {
       onClose();
       toast({
-        title: `Unit ${isEditMode ? "Updated" : "Added"} Successfully`,
+        title: isEditMode ? "unitAddedSuccessfully" : "unitUpdatedSuccessfully",
       });
     },
     onError: ({ response }) => {
@@ -71,7 +78,7 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -89,7 +96,7 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Unit Name</FormLabel>
+                <FormLabel>{t("unitName")}</FormLabel>
                 <FormControl>
                   <Input
                     placeholder="eg. Kilogram"
@@ -106,7 +113,7 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
             control={form.control}
             render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
-                <FormLabel>Short Unit Name</FormLabel>
+                <FormLabel>{t("shortUnitName")}</FormLabel>
                 <FormControl>
                   <Input
                     placeholder="eg. Kg"
@@ -128,7 +135,7 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
         </div>
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
             disabledAndLoading={createOrUpdateUnitMutation.isPending}
@@ -136,21 +143,12 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
             className="capitalize"
             intent="primary"
           >
-            {isEditMode ? "Update" : "Add"} Unit
+            {t(isEditMode ? "updateUnit" : "addUnit")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>
   );
 }
-
-const schema = z.object({
-  name: z.string().min(1, {
-    message: "Please enter unit name",
-  }),
-  short: z.string().min(1, {
-    message: "Please enter short unit name",
-  }),
-});
 
 export { UnitForm, UnitFormContent };

@@ -48,7 +48,7 @@ function PartiesLayout({ children }) {
 
 function PartiesEmptyView() {
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
   const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
   return (
@@ -61,15 +61,12 @@ function PartiesEmptyView() {
           className="w-full h-full object-contain"
         />
       </figure>
-      <EmptyTitle>Let’s add your First Party</EmptyTitle>
-      <EmptyDescription>
-        Click on the add new party button and manage receivables & payables with
-        them.
-      </EmptyDescription>
+      <EmptyTitle>{t("addYourFirstParty")}</EmptyTitle>
+      <EmptyDescription>{t("clickToAddNewParty")}</EmptyDescription>
       <EmptyFooter>
         <AddEditPartyWithCustomField saveAndAddNew={false}>
           <Button size="2" iconStart={PlusIcon}>
-            Add New Party
+            {t("addNewParty")}
           </Button>
         </AddEditPartyWithCustomField>
 
@@ -80,7 +77,7 @@ function PartiesEmptyView() {
             iconStart={ImportIcon}
             href="/import-data/parties"
           >
-            Import Parties
+            {t("importParties")}
           </ButtonLink>
         )}
       </EmptyFooter>

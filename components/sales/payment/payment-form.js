@@ -54,10 +54,18 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
   paymentOut: "payment-out",
+};
+
+// Mapping between payment-in and payment-out transaction
+// type with translation key
+const PAYMENT_TYPE_TRANS_KEY_MAPPING = {
+  "payment-in": "paymentIn",
+  "payment-out": "paymentOut",
 };
 
 // payment types get's mapped to the title that is to be displayed in UI
@@ -96,18 +104,22 @@ const PaymentDialogContent = ({
   trailingNode,
   ...props
 }) => {
+  const { t } = useTranslation();
   const [hide, setHide] = useState(false);
-  function onImagePreview(value) {
-    setHide(value);
-  }
+  const onImagePreview = (value) => setHide(value);
+
+  const titleTransKey = `${isEditMode ? "edit" : "add"}Type`;
+
+  const translatedTitle = t(titleTransKey, {
+    type: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
+  });
+
   return (
     <DialogContentBordered
       className="max-w-[600px]"
       hidden={hide}
-      title={
-        title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
-      }
       trailingNode={trailingNode}
+      title={title || translatedTitle}
       onEscapeKeyDown={(event) => {
         if (hide) {
           event.preventDefault();
@@ -183,6 +195,7 @@ const PaymentForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
@@ -198,56 +211,7 @@ const PaymentForm = ({
     initialDisableField || false,
   );
 
-  const paymentSchema = z
-    .object({
-      receiptNumber: z.any().optional(),
-      manualReceiptNumber: z.string().optional(),
-      date: z.coerce.date().optional(),
-      party: z.any().optional(),
-      totalAmount: z.coerce
-        .number({
-          invalid_type_error: "Amount must be a valid number",
-        })
-        .gt(0, { message: "Amount is Required" }),
-      paymentMethod: z
-        .string()
-        .min(1, { message: "Payment Method is required" }),
-      note: z
-        .string()
-        .max(500, { message: "Remarks cannot be more than 500 characters" })
-        .optional(),
-
-      imageData: z.object({
-        images: z.array(z.any()).optional(),
-        deletedImagesId: z.array(z.any()).optional(),
-      }),
-    })
-    .refine(
-      (val) =>
-        val.party !== undefined && val.party !== null && val.party !== "",
-      {
-        message: "Party is required",
-        path: ["party"],
-      },
-    )
-    .superRefine((val, ctx) => {
-      if (!val.receiptNumber.serialNumber && !isManualReceiptNumber) {
-        ctx.addIssue({
-          path: ["receiptNumber"],
-          code: z.ZodIssueCode.custom,
-          message: `Receipt Number is required`,
-        });
-      }
-    })
-    .superRefine((val, ctx) => {
-      if (!val.manualReceiptNumber && isManualReceiptNumber) {
-        ctx.addIssue({
-          path: ["manualReceiptNumber"],
-          code: z.ZodIssueCode.custom,
-          message: `Receipt Number is required`,
-        });
-      }
-    });
+  const paymentSchema = usePaymentSchema({ isManualReceiptNumber });
 
   const isInitalManualNumber = isEditMode
     ? getIsHiddenInvoiceNumber(paymentDetails?.number)
@@ -328,6 +292,7 @@ const PaymentForm = ({
             ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
             : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
+
       form.reset();
       if (!isEditMode) {
         updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
@@ -366,7 +331,7 @@ const PaymentForm = ({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -446,9 +411,12 @@ const PaymentForm = ({
                       className={!isManualReceiptNumber ? "hidden" : ""}
                     >
                       <div className="flex items-center justify-between">
-                        <FormLabel>Receipt Number</FormLabel>
+                        <FormLabel>{t("receiptNumber")}</FormLabel>
                         {!disableField && (
                           <Button
+                            size="2"
+                            intent="plain"
+                            className="p-0 h-auto"
                             onClick={() => {
                               setIsManualReceiptNumber(false);
                               form.setValue("manualReceiptNumber", "");
@@ -457,11 +425,8 @@ const PaymentForm = ({
                                 defaultReceiptNumber,
                               );
                             }}
-                            intent="plain"
-                            size="2"
-                            className="p-0 h-auto"
                           >
-                            Auto-Generate
+                            {t("autoGenerate")}
                           </Button>
                         )}
                       </div>
@@ -483,7 +448,7 @@ const PaymentForm = ({
                   render={({ field }) => (
                     <FormItem className={isManualReceiptNumber ? "hidden" : ""}>
                       <div className="flex items-center justify-between">
-                        <FormLabel>Receipt Number</FormLabel>
+                        <FormLabel>{t("receiptNumber")}</FormLabel>
                         {!disableField && (
                           <Button
                             onClick={() => {
@@ -494,7 +459,7 @@ const PaymentForm = ({
                             size="2"
                             className="p-0 h-auto"
                           >
-                            Manual
+                            {t("manual")}
                           </Button>
                         )}
                       </div>
@@ -514,7 +479,7 @@ const PaymentForm = ({
                   name="date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Date</FormLabel>
+                      <FormLabel>{t("date")}</FormLabel>
                       <DatePicker
                         disabled={disableField}
                         date={field.value}
@@ -532,7 +497,7 @@ const PaymentForm = ({
                   return (
                     <FormItem>
                       <div className="flex items-center justify-between">
-                        <FormLabel>Party Name</FormLabel>
+                        <FormLabel>{t("partyName")}</FormLabel>
                         {typeof field.value?.balance === "number" &&
                           !isNaN(field.value?.balance) && (
                             <AmountIndicator value={field.value?.balance} />
@@ -542,7 +507,7 @@ const PaymentForm = ({
                         {...field}
                         autoFocus={!isEditMode && !paymentDetails?.party}
                         disabled={disableField}
-                        placeholder="Search for party"
+                        placeholder={t("searchForParty")}
                       />
                       <FormMessage />
                     </FormItem>
@@ -557,7 +522,7 @@ const PaymentForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {isPaymentIn ? "Received" : "Paid"} Amount
+                        {t(isPaymentIn ? "receivedAmount" : "paidAmount")}
                       </FormLabel>
                       <FormControl>
                         <InputWithCurrencyPrefix
@@ -576,7 +541,7 @@ const PaymentForm = ({
                   name="paymentMethod"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Payment Method</FormLabel>
+                      <FormLabel>{t("paymentMethod")}</FormLabel>
                       <PaymentSelect
                         value={field.value}
                         options={paymentMethods}
@@ -594,10 +559,10 @@ const PaymentForm = ({
                 name="note"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Remarks</FormLabel>
+                    <FormLabel>{t("remarks")}</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Enter remarks here..."
+                        placeholder={`${t("enterRemarks")}...`}
                         value={field.value}
                         intent="transparent"
                         disabled={disableField}
@@ -644,7 +609,7 @@ const PaymentForm = ({
                     onClick={() => setDisableField(false)}
                     className="order-1"
                   >
-                    Edit Details
+                    {t("editDetails")}
                   </Button>
                 )}
 
@@ -654,7 +619,7 @@ const PaymentForm = ({
                     iconStart={PrintIcon}
                     href={`/preview-invoice/${paymentDetails?.type}?invoiceId=${paymentDetails?.idx}`}
                   >
-                    Print
+                    {t("print")}
                   </ButtonLink>
                 )}
                 {isPermissionDeleteSaleOrPurchase && (
@@ -674,7 +639,7 @@ const PaymentForm = ({
                         iconStart={TrashIcon}
                         intent="secondaryAccentBordered"
                       >
-                        Delete
+                        {t("delete")}
                       </Button>
                     </DeletePaymentAlertDialog>
                   </AlertDialog>
@@ -691,27 +656,27 @@ const PaymentForm = ({
                       createOrUpdatePaymentMutation.isPending
                     }
                   >
-                    {isEditMode ? "Update" : "Save"} {PAYMENT_TYPE_TITLE[type]}
+                    {t(isEditMode ? "update" : "save")}
                   </ButtonWithLoader>
                 )}
                 {isEditMode ? (
                   <DialogClose asChild>
                     <Button className="-order-1" intent="outline">
-                      Cancel
+                      {t("cancel")}
                     </Button>
                   </DialogClose>
                 ) : !removeSaveAndNew ? (
                   <ButtonWithLoader
+                    type="submit"
+                    intent="outline"
+                    className="-order-1"
                     onClick={() => setSaveAndNewMode(true)}
                     disabledAndLoading={
                       isSaveAndNewMode &&
                       createOrUpdatePaymentMutation.isPending
                     }
-                    type="submit"
-                    className="-order-1"
-                    intent="outline"
                   >
-                    Save & New
+                    {t("saveAndNew")}
                   </ButtonWithLoader>
                 ) : null}
               </Fragment>
@@ -739,4 +704,64 @@ const AmountIndicator = ({ value }) => {
   );
 };
 
-export { PAYMENT_TYPE, PAYMENT_TYPE_TITLE, PaymentDialogContent, PaymentForm };
+function usePaymentSchema({ isManualReceiptNumber }) {
+  const { t } = useTranslation();
+  return z
+    .object({
+      receiptNumber: z.any().optional(),
+      manualReceiptNumber: z.string().optional(),
+      date: z.coerce.date().optional(),
+      party: z.any().optional(),
+      totalAmount: z.coerce
+        .number({
+          invalid_type_error: t("amountMustBeAValidNumber"),
+        })
+        .gt(0, { message: t("amountIsRequired") }),
+      paymentMethod: z
+        .string()
+        .min(1, { message: t("paymentMethodIsRequired") }),
+      note: z
+        .string()
+        .max(500, { message: t("remarks500Limit") })
+        .optional(),
+
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
+    })
+    .refine(
+      (val) =>
+        val.party !== undefined && val.party !== null && val.party !== "",
+      {
+        message: t("partyIsRequired"),
+        path: ["party"],
+      },
+    )
+    .superRefine((val, ctx) => {
+      if (!val.receiptNumber.serialNumber && !isManualReceiptNumber) {
+        ctx.addIssue({
+          path: ["receiptNumber"],
+          code: z.ZodIssueCode.custom,
+          message: t("receiptNumberIsRequired"),
+        });
+      }
+    })
+    .superRefine((val, ctx) => {
+      if (!val.manualReceiptNumber && isManualReceiptNumber) {
+        ctx.addIssue({
+          path: ["manualReceiptNumber"],
+          code: z.ZodIssueCode.custom,
+          message: t("receiptNumberIsRequired"),
+        });
+      }
+    });
+}
+
+export {
+  PAYMENT_TYPE,
+  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
+  PaymentDialogContent,
+  PaymentForm,
+};

@@ -26,6 +26,8 @@ import {
   useUnlockAppLock,
 } from "../queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
+import { t } from "i18next";
 
 const maxOtpLength = 4;
 
@@ -37,6 +39,7 @@ function PinDialogContent({ children }) {
 
 const ChangePinForm = ({ afterSuccess }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [currentPin, setCurrentPin] = useState("");
   const [newPin, setNewPin] = useState("");
@@ -46,9 +49,7 @@ const ChangePinForm = ({ afterSuccess }) => {
     onSuccess: () => {
       mixpanel.trackAppSettings({ changePin: true });
       afterSuccess();
-      toast({
-        title: "App Lock Pin Updated Successfully",
-      });
+      toast({ title: t("appLockUpdatedSuccessfully") });
     },
   });
 
@@ -57,7 +58,7 @@ const ChangePinForm = ({ afterSuccess }) => {
       setCurrentPin("");
       toast({
         intent: "destructiveOutline",
-        title: error.response.data?.detail ?? "Something went wrong!!",
+        title: error.response.data?.detail ?? t("somethingWentWrong"),
       });
     },
     onSuccess: () => {
@@ -83,7 +84,7 @@ const ChangePinForm = ({ afterSuccess }) => {
           <IconButton intent="ghost" label="back to create pin" size="1">
             <ChevronLeft />
           </IconButton>
-          <BodyMd className="font-medium">Back</BodyMd>
+          <BodyMd className="font-medium">{t("back")}</BodyMd>
         </div>
       )}
 
@@ -93,11 +94,13 @@ const ChangePinForm = ({ afterSuccess }) => {
             <PinLockedIcon />
           </span>
           <BodyLg className="font-semibold">
-            {step === 0
-              ? "Enter App Lock Pin"
-              : step === 1
-              ? "Enter New App Lock Pin"
-              : "Confirm App Lock Pin"}
+            {t(
+              step === 0
+                ? "enterAppLockPin"
+                : step === 1
+                  ? "enterNewAppLockPin"
+                  : "confirmAppLockPin",
+            )}
           </BodyLg>
         </div>
 
@@ -122,8 +125,8 @@ const ChangePinForm = ({ afterSuccess }) => {
                 const isSamePinAsCurrent = currentPin === value;
                 if (isSamePinAsCurrent) {
                   toast({
-                    title: "New pin shouldn't be same as the current pin",
                     intent: "destructiveOutline",
+                    title: t("newPinNotSameAsCurrentPin"),
                   });
                   return;
                 }
@@ -133,7 +136,7 @@ const ChangePinForm = ({ afterSuccess }) => {
                 if (!isMatch) {
                   setConfirmNewPin("");
                   toast({
-                    title: "Pin doesn't match",
+                    title: t("pinDoesnotMatch"),
                     intent: "destructiveOutline",
                   });
                 } else {
@@ -156,7 +159,7 @@ const ChangePinForm = ({ afterSuccess }) => {
       <DialogFooter
         className={cn(
           "pb-0 pt-4",
-          step === 0 ? "sm:justify-between" : "sm:justify-center "
+          step === 0 ? "sm:justify-between" : "sm:justify-center ",
         )}
       >
         {step === 0 ? (
@@ -165,11 +168,11 @@ const ChangePinForm = ({ afterSuccess }) => {
             onClick={() => setStep(1)}
             className="text-default underline text-14"
           >
-            Reset Pin?
+            {t("resetPin")}
           </Button>
         ) : (
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
         )}
 
@@ -179,7 +182,7 @@ const ChangePinForm = ({ afterSuccess }) => {
             disabled={(step === 0 ? currentPin : newPin).length < maxOtpLength}
             disabledAndLoading={unlockAppLockMutation.isPending}
           >
-            Continue
+            {t("continue")}
           </ButtonWithLoader>
         ) : (
           <ButtonWithLoader
@@ -187,7 +190,7 @@ const ChangePinForm = ({ afterSuccess }) => {
             disabled={confirmNewPin.length < maxOtpLength}
             disabledAndLoading={createAppLockMutation.isPending}
           >
-            Confirm
+            {t("confirm")}
           </ButtonWithLoader>
         )}
       </DialogFooter>
@@ -197,6 +200,7 @@ const ChangePinForm = ({ afterSuccess }) => {
 
 function CreatePinForm({ afterSuccess }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [pin, setPin] = useState("");
   const [step, setStep] = useState(0);
   const [confirmPin, setConfirmPin] = useState("");
@@ -205,7 +209,7 @@ function CreatePinForm({ afterSuccess }) {
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const { mutate: encryptDataFn, isPending: isEncryptingDataPending } =
@@ -223,10 +227,7 @@ function CreatePinForm({ afterSuccess }) {
             },
           },
         });
-
-        toast({
-          title: "App Lock Pin Added Successfully",
-        });
+        toast({ title: t("appLockPinAddedSuccessfully") });
       },
     });
 
@@ -249,7 +250,7 @@ function CreatePinForm({ afterSuccess }) {
             <PinLockedIcon />
           </span>
           <BodyLg className="font-semibold">
-            {step === 0 ? "Enter New App Lock Pin" : "Confirm App Lock Pin"}
+            {t(step === 0 ? "enterNewAppLockPin" : "confirmAppLockPin")}
           </BodyLg>
         </div>
 
@@ -273,7 +274,7 @@ function CreatePinForm({ afterSuccess }) {
                   if (!isMatch) {
                     setConfirmPin("");
                     toast({
-                      title: "Pin doesn't match",
+                      title: t("pinDoesnotMatch"),
                       intent: "destructiveOutline",
                     });
                   } else {
@@ -300,7 +301,7 @@ function CreatePinForm({ afterSuccess }) {
         </DialogClose>
         {step === 0 ? (
           <Button type="submit" disabled={pin.length !== maxOtpLength}>
-            Continue
+            {t("continue")}
           </Button>
         ) : (
           <ButtonWithLoader
@@ -308,7 +309,7 @@ function CreatePinForm({ afterSuccess }) {
             disabledAndLoading={isPending || isEncryptingDataPending}
             disabled={confirmPin.length !== maxOtpLength}
           >
-            Confirm
+            {t("confirm")}
           </ButtonWithLoader>
         )}
       </DialogFooter>
@@ -318,13 +319,14 @@ function CreatePinForm({ afterSuccess }) {
 
 function DisablePinForm({ afterSuccess }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [pin, setPin] = useState("");
 
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const { mutate: disableAppLockFn, isPending } = useDisableAppLock({
@@ -344,14 +346,14 @@ function DisablePinForm({ afterSuccess }) {
       });
 
       toast({
-        title: data.detail || "Pin Disabled Successfully",
+        title: data.detail || t("pinDisabledSuccessfully"),
       });
     },
     onError(error) {
       setPin("");
       toast({
         intent: "destructiveOutline",
-        title: error.response.data?.detail || "Something went wrong!!",
+        title: error.response.data?.detail || t("somethingWentWrong"),
       });
     },
   });
@@ -375,7 +377,7 @@ function DisablePinForm({ afterSuccess }) {
           <span aria-hidden>
             <PinLockedIcon />
           </span>
-          <BodyLg className="font-semibold">Enter Your Karobar Pin</BodyLg>
+          <BodyLg className="font-semibold">{t("enterYourKarobarPin")}</BodyLg>
         </div>
 
         <div className="space-y-3">
@@ -391,7 +393,7 @@ function DisablePinForm({ afterSuccess }) {
 
       <DialogFooter className="sm:justify-center pb-0 pt-4">
         <DialogClose asChild>
-          <Button intent="outline">Cancel</Button>
+          <Button intent="outline">{t("cancel")}</Button>
         </DialogClose>
 
         <ButtonWithLoader
@@ -399,7 +401,7 @@ function DisablePinForm({ afterSuccess }) {
           disabled={pin.length !== maxOtpLength}
           disabledAndLoading={isPending}
         >
-          Disable App Lock
+          {t("disableAppLock")}
         </ButtonWithLoader>
       </DialogFooter>
     </form>

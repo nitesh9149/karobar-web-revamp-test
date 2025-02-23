@@ -8,8 +8,10 @@ import {
 } from "@/components/ui/empty-state";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import Image from "next/image";
+import { useTranslation } from "next-i18next";
 
 function ItemsEmptySection() {
+  const { t } = useTranslation();
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
   const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
   return (
@@ -22,14 +24,14 @@ function ItemsEmptySection() {
           className="w-full h-full object-contain"
         />
       </figure>
-      <EmptyTitle>Let&apos;s add your First Item</EmptyTitle>
+      <EmptyTitle>{t("addYourFirstItem")}</EmptyTitle>
       <EmptyDescription>
-        Click on the add new item button and start managing your items.
+        {t("clickToAddNewItemAndStartManaging")}
       </EmptyDescription>
       <EmptyFooter>
         {isPermissionCreateItem && (
           <ButtonLink size="2" iconStart={PlusIcon} href="/inventory/add">
-            Add New Item
+            {t("addNewItem")}
           </ButtonLink>
         )}
         {isPermissionImportBulk && (
@@ -39,7 +41,7 @@ function ItemsEmptySection() {
             iconStart={ImportIcon}
             href="/import-data/items"
           >
-            Import Items
+            {t("importItems")}
           </ButtonLink>
         )}
       </EmptyFooter>

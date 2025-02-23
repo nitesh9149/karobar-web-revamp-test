@@ -6,16 +6,18 @@ import { useUserStore } from "@/stores/user";
 import { NextSeo } from "next-seo";
 import Script from "next/script";
 import { Fragment } from "react";
+import { useTranslation } from "next-i18next";
 
 export default function Subscriptionpage() {
+  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
   const isTrialuser = user?.trialUser && user?.subscription === "free";
 
   return (
     <Fragment>
-      <NextSeo title="Manage Subscription" />
+      <NextSeo title={t("manageSubscription")} />
       <Page className="space-y-6">
-        <PageHeader title="Manage Subscription" />
+        <PageHeader title={t("manageSubscription")} />
         <div className="md:max-w-[916px] flex flex-col gap-8">
           <SubscriptionCards />
           {/* <div className="flex justify-between bg-gradient-to-b from-[#26A579] to-[#129165] p-4 rounded-4">

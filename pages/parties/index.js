@@ -14,7 +14,7 @@ function PartiesPage() {
   const { t } = useTranslation();
   return (
     <Fragment>
-      <NextSeo title="Parties" />
+      <NextSeo title={t("parties")} />
       <div className="h-full grid place-content-center">
         <Empty>
           <figure className="w-[226px] aspect-square  mx-auto relative">

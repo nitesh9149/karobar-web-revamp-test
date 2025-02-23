@@ -9,8 +9,10 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import { EditIcon, PlusIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "next-i18next";
 
 const AddEditUnitDailog = ({ isEditMode = false, unitDetails }) => {
+  const { t } = useTranslation();
   const [showUnitDialog, setShowUnitDailog] = useState(false);
 
   return (
@@ -24,16 +26,16 @@ const AddEditUnitDailog = ({ isEditMode = false, unitDetails }) => {
               </IconButton>
             </DialogTrigger>
           </TooltipTrigger>
-          <TooltipContent title="Edit Unit" />
+          <TooltipContent title={t("editUnit")} />
         </Tooltip>
       ) : (
         <DialogTrigger asChild>
           <Button size="2" iconStart={PlusIcon}>
-            Add New Unit
+            {t("addNewUnit")}
           </Button>
         </DialogTrigger>
       )}
-      <UnitFormContent title={`${isEditMode ? "Edit " : "Add New "}Unit`}>
+      <UnitFormContent title={t(isEditMode ? "editUnit " : "addNewUnit")}>
         <UnitForm
           isEditMode={isEditMode}
           unitDetails={unitDetails}

@@ -34,8 +34,10 @@ import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
+import { useTranslation } from "next-i18next";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
+  const { t } = useTranslation();
   const { mutate } = useUpdateInvoiceSettings();
   const [showUploadQr, setShowUploadQr] = useState(false);
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
@@ -54,31 +56,31 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     <div className="space-y-4 w-full">
       <SettingsCardWrapper
         className="!rounded-4"
-        title="Select Default Print Type"
-        description="You can select printing type as your preferences."
+        title={t("selectDefaultPrintType")}
+        description={t("selectPrintTypeAsYourPreference")}
       >
         <div className="flex gap-2">
           <Button intent="primaryAccentBordered" size="2">
             <PrinterIcon />
-            Regular
+            {t("regular")}
           </Button>
 
           <ThermalPrintComingSoonDialog>
             <Button intent="neutralAccent" size="2">
-              Thermal
+              {t("thermal")}
             </Button>
           </ThermalPrintComingSoonDialog>
         </div>
       </SettingsCardWrapper>
       {/* invoices section */}
       <InvoiceSettingsSectionWrapper
-        sectionTitle="Invoices"
+        sectionTitle={t("invoices")}
         className="space-y-2"
       >
         <Link href="/settings/feature-settings/invoice-print/default-styles">
           <SettingsCardWrapper
-            title="Default Invoice Style"
-            description="Manage Custom Fields for party-related information"
+            title={t("defaultInvoiceStyle")}
+            description={t("manageCustomFieldForParty")}
           >
             <IconButton label="Manage Invoice Styles" intent="ghost">
               <CaretRight />
@@ -93,15 +95,15 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <DialogTrigger asChild>
               <SettingsCardWrapper
                 className="cursor-pointer"
-                title="Signature"
-                description="Add your signature or create one for invoices"
+                title={t("signature")}
+                description={t("addOrCreateSignatureForInvoices")}
               >
                 <IconButton label="Manage signature" intent="ghost">
                   <CaretRight />
                 </IconButton>
               </SettingsCardWrapper>
             </DialogTrigger>
-            <UploadSignatureDialogContent title="Add Signature for Invoices">
+            <UploadSignatureDialogContent title={t("addSignatureForInvoices")}>
               <UploadSignatureForm
                 initialvalues={{
                   showOnInvoice: invoiceSettings.showSignatureOnInvoice,
@@ -140,7 +142,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           <DialogTrigger asChild>
             <SettingsCardWrapper
               title="Terms & Conditions"
-              description="Thank you for Doing business with us."
+              description={`${t("thankYourForDoingBusiness")}.`}
               className="cursor-pointer"
             >
               <IconButton label="Manage Terms and Conditions" intent="ghost">
@@ -148,20 +150,20 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               </IconButton>
             </SettingsCardWrapper>
           </DialogTrigger>
-          <TermsAndConditionsDialogContent title="Terms & Conditions">
+          <TermsAndConditionsDialogContent title={t("termsAndConditions")}>
             <TermsAndConditionsForm
+              mutate={mutate}
+              updateInvoiceSetting={(value) => updateInvoiceSettings(value)}
               initialvalues={{
                 terms: invoiceSettings.termsAndConditions,
                 showOnInvoice: invoiceSettings.showTermsAndConditionOnInvoice,
               }}
-              updateInvoiceSetting={(value) => updateInvoiceSettings(value)}
-              mutate={mutate}
             />
           </TermsAndConditionsDialogContent>
         </Dialog>
       </InvoiceSettingsSectionWrapper>
       {/* printer settings section */}
-      <InvoiceSettingsSectionWrapper sectionTitle="Printer Settings">
+      <InvoiceSettingsSectionWrapper sectionTitle={t("printerSettings")}>
         {/* <SettingsCardWrapper
           title="Print Text Size"
           description="To adjust text size, choose from three preset options"
@@ -186,8 +188,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Select>
         </SettingsCardWrapper> */}
         <SettingsCardWrapper
-          title="Page Size"
-          description="To adjust page size, choose from two preset options"
+          title={t("pageSize")}
+          description={t("adjustPageSizeFromOptions")}
         >
           <Select
             defaultValue={
@@ -200,7 +202,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             }}
           >
             <SelectTrigger intent="ghost">
-              <SelectValue placeholder="Page Size" />
+              <SelectValue placeholder={t("pageSize")} />
             </SelectTrigger>
             <SelectContent>
               {pageSizesRegular.map(({ label, value }) => (
@@ -214,7 +216,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       </InvoiceSettingsSectionWrapper>
 
       {/* customization section */}
-      <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
+      <InvoiceSettingsSectionWrapper sectionTitle={t("invoiceCustomization")}>
         {/* <div className="w-full px-4 py-5 flex justify-between items-center">
           <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
           <SwitchAsync
@@ -229,7 +231,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         </div> */}
 
         <div className="w-full px-4 py-5 flex justify-between items-center">
-          <BodyMd className="font-normal">Show Signature on Invoice</BodyMd>
+          <BodyMd className="font-normal">{t("showSignatureOnInvoice")}</BodyMd>
           <SwitchAsync
             checked={invoiceSettings.showSignatureOnInvoice}
             debouncedFn={(checked) => {
@@ -242,7 +244,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         </div>
         <div className="w-full px-4 py-5 flex justify-between items-center">
           <BodyMd className="font-normal">
-            Show Terms & Conditions on Invoice
+            {t("showTermsAndConditionsOnInvoice")}
           </BodyMd>
           <SwitchAsync
             checked={invoiceSettings.showTermsAndConditionOnInvoice}
@@ -273,7 +275,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             >
               {value === "defaultAccount" ? (
                 <>
-                  {title}
+                  {t(title)}
                   <Select
                     defaultValue={
                       invoiceSettings.defaultAccount ||
@@ -301,7 +303,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                         })
                       ) : (
                         <div className="grid place-content-center text-14 text-default">
-                          No results Found.
+                          {t("noResultsFound")}
                         </div>
                       )}
                     </SelectContent>
@@ -557,49 +559,49 @@ const PrinterIcon = () => {
 
 const customizationOptions = [
   {
-    title: "Show Business Logo on Invoice",
+    title: "showBusinessLogoOnInvoice",
     value: "showBusinessLogoOnInvoice",
     mutateValue: "show_business_logo_on_invoice",
     trackingName: "showBusinessLogo",
   },
   {
-    title: "Show Phone Number on Invoice",
+    title: "showPhoneNumberOnInvoice",
     value: "showPhoneNumberOnInvoice",
     mutateValue: "show_phone_number_on_invoice",
     trackingName: "showPhoneNumber",
   },
   {
-    title: "Show Address on Invoice",
+    title: "showAddressOnInvoice",
     value: "showAddressOnInvoice",
     mutateValue: "show_address_on_invoice",
     trackingName: "showAddress",
   },
   {
-    title: "Show Email on Invoice",
+    title: "showEmailOnInvoice",
     value: "showEmailOnInvoice",
     mutateValue: "show_email_on_invoice",
     trackingName: "showEmail",
   },
 
   {
-    title: "Show Bank Account on Invoice",
+    title: "showBankAccountOnInvoice",
     value: "showBankAccountOnInvoice",
     mutateValue: "show_bank_account_on_invoice",
     trackingName: "showBankAccount",
   },
   {
-    title: "Select Default Account",
+    title: "selectDefaultAccount",
     value: "defaultAccount",
     mutateValue: "default_account",
   },
   {
-    title: "Show Registration No. on Invoice",
+    title: "showRegNoOnInvoice",
     value: "showPanNumberOnInvoice",
     mutateValue: "show_pan_number_on_invoice",
     trackingName: "showRegistrationNumber",
   },
   {
-    title: "Show Party Balance on Invoice",
+    title: "showPartyBalanceOnInvoice",
     value: "showPartyBalanceOnInvoice",
     mutateValue: "show_party_balance_on_invoice",
     trackingName: "showPartyBalance",
@@ -615,19 +617,19 @@ const customizationOptions = [
   //   mutateValue: "show_item_image_on_invoice",
   // },
   {
-    title: "Show Item Unit on Invoice",
+    title: "showItemUnitOnInvoice",
     value: "showItemUnitOnInvoice",
     mutateValue: "show_item_unit_on_invoice",
     trackingName: "showItemUnit",
   },
   {
-    title: "Hide HS Code on Invoice",
+    title: "hideHSCodeOnInvoice",
     value: "hideHsCodeOnInvoice",
     mutateValue: "hide_hs_code_on_invoice",
     trackingName: "hideHsCodeOnInvoice",
   },
   {
-    title: "Hide Karobar Branding",
+    title: "hideKarobarBranding",
     value: "hideKarobarBranding",
     mutateValue: "hide_karobar_branding",
     trackingName: "hideKarobarBranding",

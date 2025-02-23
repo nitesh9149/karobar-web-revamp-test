@@ -116,7 +116,7 @@ function UpcomingReminders() {
                   </IconButton>
                 </TooltipTrigger>
               </DialogTrigger>
-              <TooltipContent title="Add New Reminder" />
+              <TooltipContent title={t("addNewReminder")} />
             </Tooltip>
           </AddReminderDialog>
         ) : null}

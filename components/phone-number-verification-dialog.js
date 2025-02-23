@@ -3,12 +3,14 @@ import { Dialog, DialogBack, DialogContentBasic } from "./ui/dialog";
 import { AddPhoneNumberForm } from "../features/user/components/add-phone-number";
 import { OtpContainer } from "../features/user/components/otp-container";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useTranslation } from "next-i18next";
 
 export function PhoneNumberVerificationDialog({
   isPhoneDialogOpen,
   setPhoneDialogOpen,
   triggerRef,
 }) {
+  const { t } = useTranslation();
   const country = useUserCountry();
   const [phoneNumber, setPhoneNumber] = useState("");
   const [isOtpDialogOpen, setOtpDialogOpen] = useState(false);
@@ -31,10 +33,10 @@ export function PhoneNumberVerificationDialog({
     <Fragment>
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
         <DialogContentBasic
-          title="Add Phone Number"
-          onCloseAutoFocus={manageFocusOnClose}
-          description="You must need to verify phone number to connect with karobar account."
           className="max-w-[500px]"
+          title={t("addPhoneNumber")}
+          onCloseAutoFocus={manageFocusOnClose}
+          description={t("verifyPhoneNumberToConnect")}
         >
           <AddPhoneNumberForm
             updatePhoneNumber={setPhoneNumber}
@@ -45,9 +47,12 @@ export function PhoneNumberVerificationDialog({
 
       <Dialog open={isOtpDialogOpen} onOpenChange={setOtpDialogOpen}>
         <DialogContentBasic
+          title={t("verifyOTP")}
+          description={t("enterVerificationCode", {
+            code: country.dialCode,
+            phone: phoneNumber,
+          })}
           onCloseAutoFocus={manageFocusOnClose}
-          title="Verify OTP"
-          description={`An OTP code has been sent to ${country.dialCode} ${phoneNumber}`}
           leadingNode={
             <DialogBack
               onClick={() => {

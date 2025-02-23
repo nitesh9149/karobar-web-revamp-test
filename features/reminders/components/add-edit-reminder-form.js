@@ -23,6 +23,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrEditReminder } from "../queries-mutations";
 import { getLocaleTime, getUTCDateTime } from "../utils";
+import { useTranslation } from "next-i18next";
 
 function AddEditReminderForm({
   editMode = false,
@@ -32,6 +33,9 @@ function AddEditReminderForm({
   className,
 }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
+  const schema = useReminderSchema();
+
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -53,16 +57,21 @@ function AddEditReminderForm({
       form.reset();
       onSaveReminder();
       toast({
-        title: `Reminder ${editMode ? "updated" : "added"} successfully`,
+        title: t(
+          editMode
+            ? "reminderUpdatedSuccessfully"
+            : "reminderAddedSuccessfully",
+        ),
       });
     },
+
     onError: (error) => {
       toast({
         intent: "destructiveOutline",
         title:
           error?.response?.data?.detail?.number[0] ||
           error?.response?.data?.detail ||
-          "Something Went Wrong",
+          t("somethingWentWrong"),
       });
     },
   });
@@ -91,7 +100,7 @@ function AddEditReminderForm({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Reminder Title</FormLabel>
+                <FormLabel>{t("reminderTitle")}</FormLabel>
                 <FormControl>
                   <Input
                     intent="transparent"
@@ -105,7 +114,7 @@ function AddEditReminderForm({
             )}
           />
           <div className="flex flex-col gap-1">
-            <Label>Select Date & Time</Label>
+            <Label>{t("selectDateAndTime")}</Label>
             <div className="w-full grid lg:grid-cols-2 gap-x-4 gap-y-2">
               <FormField
                 control={form.control}
@@ -128,10 +137,10 @@ function AddEditReminderForm({
                 render={({ field }) => (
                   <FormItem>
                     <Input
-                      placeholder="Select Time"
                       type="time"
-                      intent="transparent"
                       className="block"
+                      intent="transparent"
+                      placeholder={t("selectTime")}
                       {...field}
                     />
                     <FormMessage />
@@ -146,17 +155,17 @@ function AddEditReminderForm({
               name="type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reminder Type</FormLabel>
+                  <FormLabel>{t("reminderType")}</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger size="2" intent="transparent">
-                        <SelectValue placeholder="Select Reminder Type" />
+                        <SelectValue placeholder={t("selectReminderType")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent sameAsTriggerWidth>
-                      {reminderTypes?.map(({ label, value }) => (
+                      {reminderTypes.map(({ label, value }) => (
                         <SelectItemWithItemText key={value} value={value}>
-                          {label}
+                          {t(label)}
                         </SelectItemWithItemText>
                       ))}
                     </SelectContent>
@@ -198,14 +207,14 @@ function AddEditReminderForm({
 
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
-            disabledAndLoading={createOrEditReminderMutation.isPending}
             type="submit"
             intent="primary"
+            disabledAndLoading={createOrEditReminderMutation.isPending}
           >
-            {editMode ? "Update" : "Save"}
+            {t(editMode ? "update" : "save")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
@@ -213,20 +222,21 @@ function AddEditReminderForm({
   );
 }
 
-const schema = z.object({
-  title: z.string().min(1, {
-    message: "Please enter reminder title",
-  }),
-  date: z.coerce.date(),
-  time: z.string().min(1, { message: "Time is required" }),
-  type: z.string().min(1, { message: "Reminder type is required" }),
-  // frequency: z.string().min(1, { message: "Period is required" }),
-});
+function useReminderSchema() {
+  const { t } = useTranslation();
+  return z.object({
+    title: z.string().min(1, { message: t("pleaseEnterReminderTitle") }),
+    date: z.coerce.date(),
+    time: z.string().min(1, { message: t("timeIsRequired") }),
+    type: z.string().min(1, { message: t("reminderTypeIsRequired") }),
+    // frequency: z.string().min(1, { message: "Period is required" }),
+  });
+}
 
 const reminderTypes = [
-  { label: "Payment Reminder", value: "payment" },
-  { label: "Event Reminder", value: "event" },
-  { label: "Task Reminder", value: "task" },
+  { label: "paymentReminder", value: "payment" },
+  { label: "eventReminder", value: "event" },
+  { label: "taskReminder", value: "task" },
 ];
 
 const reminderPeriods = [

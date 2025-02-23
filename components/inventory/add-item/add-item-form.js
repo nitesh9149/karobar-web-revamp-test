@@ -744,8 +744,10 @@ export const AddItemForm = ({
                       </svg>
                     </span>
                     <span>
-                      Items will be billed at wholesale price for{" "}
-                      {watchWholesaleQuantity} units or more.
+                      {t("itemsBilledAtWholesalePriceForUnits", {
+                        quantity: watchWholesaleQuantity,
+                      })}
+                      .
                     </span>
                   </div>
                 ) : null}

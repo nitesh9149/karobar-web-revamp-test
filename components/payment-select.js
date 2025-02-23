@@ -14,9 +14,11 @@ import { cn } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "./ui/hover-card";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 const PaymentSelect = React.forwardRef(
   ({ value, onChange, disabled, options = [] }, ref) => {
+    const { t } = useTranslation();
     const currencyFormatter = useCurrencyPositionFormatter();
     const isPermissionViewAccount = useStaffPermissionCheck("view_account");
     return (
@@ -24,13 +26,13 @@ const PaymentSelect = React.forwardRef(
         <Select ref={ref} value={value} onValueChange={onChange}>
           <FormControl>
             <SelectTrigger intent="transparent" disabled={disabled} size="2">
-              <SelectValue placeholder="Select Method" />
+              <SelectValue placeholder={t("selectMethod")} />
             </SelectTrigger>
           </FormControl>
           <SelectContent sameAsTriggerWidth>
             {options?.length < 1 ? (
               <div className="text-14 text-default grid place-content-center">
-                No Results Found.
+                {t("noResultsFound")}
               </div>
             ) : (
               options.map(({ idx, account_name, account_type, net_amount }) => (

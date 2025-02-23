@@ -26,8 +26,8 @@ export function ItemListPageAction() {
               <IconButton
                 size="2"
                 intent="neutralOutline"
+                label="Go to Inventory Settings"
                 href="/settings/feature-settings/inventory"
-                label={t("Go to Inventory Settings")}
               >
                 <SettingsIcon />
               </IconButton>

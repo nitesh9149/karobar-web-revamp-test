@@ -70,7 +70,7 @@ const AddInventoryItemPage = () => {
 
   return (
     <>
-      <NextSeo title="Add Item" />
+      <NextSeo title={t("addItem")} />
       <div className="max-w-[600px] m-auto py-4 md:py-6">
         <div className="flex items-center justify-between pb-6">
           <div className="flex items-center gap-1">
@@ -146,4 +146,4 @@ export const InventoryFormSkeleton = () => {
 };
 
 export default AddInventoryItemPage;
-DashboardLayoutWrapper(AddInventoryItemPage, "create_item");
+DashboardLayoutWrapper(AddInventoryItemPage);

@@ -53,9 +53,11 @@ import { ImageGridWithPreviews } from "@/components/image-preview";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { DialogTrigger } from "@/components/ui/dialog";
+import { useTranslation } from "next-i18next";
 
 function IncomeExpenseTransactions({ type = "expense" }) {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [search, setSearch] = useState("");
   const [selectedSortBy, setSelectedSortBy] = useState("");
@@ -88,7 +90,6 @@ function IncomeExpenseTransactions({ type = "expense" }) {
 
   const isInitialFetch =
     !isLoading && !incomeExpenseList.length && !debouncedSearchValue;
-
   return (
     <>
       {!isInitialFetch ? (
@@ -96,7 +97,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
           <div className="space-y-6">
             <div className="flex gap-3 items-center">
               <HeadingSm>
-                All {typeTitle}{" "}
+                {t(`all${typeTitle}`)}{" "}
                 {incomeExpenseCount ? `(${incomeExpenseCount})` : ""}
               </HeadingSm>
               <div className="flex-grow" />
@@ -104,7 +105,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button iconStart={UnfoldIcon} size="2" intent="outline">
-                    Sort
+                    {t("sort")}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -114,7 +115,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                   >
                     {sortByOptions.map(({ label, value }) => (
                       <DropdownMenuRadioItem key={value} value={value}>
-                        {label}
+                        {t(label)}
                       </DropdownMenuRadioItem>
                     ))}
                   </DropdownMenuRadioGroup>
@@ -129,12 +130,12 @@ function IncomeExpenseTransactions({ type = "expense" }) {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>{typeTitle} No.</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Payment Mode</TableHead>
-                    <TableHead>Total Amount</TableHead>
-                    <TableHead>Remarks</TableHead>
-                    <TableHead>Action</TableHead>
+                    <TableHead>{`${t(`${type}No`)}.`}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("paymentMode")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+                    <TableHead>{t("remarks")}</TableHead>
+                    <TableHead>{t("action")}</TableHead>
                   </TableRow>
                 </TableHeader>
 
@@ -187,9 +188,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                                 </TooltipTrigger>
                               </DialogTrigger>
 
-                              <TooltipContent
-                                title={`Edit ${INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}`}
-                              />
+                              <TooltipContent title={t(`edit${typeTitle}`)} />
                             </Tooltip>
                           </AddEditIncomeExpenseDialog>
                           <DeleteOperation
@@ -218,9 +217,9 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                     />
                   </figure>
                   <EmptyHeader>
-                    <EmptyTitle>No {typeTitle} Found</EmptyTitle>
+                    <EmptyTitle>{t("noResultsFound")}</EmptyTitle>
                     <EmptyDescription>
-                      Try searching for other keywords
+                      {t("trySearchingForOtherKeywords")}
                     </EmptyDescription>
                   </EmptyHeader>
                 </Empty>
@@ -240,10 +239,9 @@ function IncomeExpenseTransactions({ type = "expense" }) {
               />
             </figure>
             <EmptyHeader>
-              <EmptyTitle>No {typeTitle} Found</EmptyTitle>
+              <EmptyTitle>{t(`no${typeTitle}Found`)}</EmptyTitle>
               <EmptyDescription>
-                To add {type} to this category, click on the &apos;Add New{" "}
-                {typeTitle}&apos; button.
+                {t(`clickToAddNew${typeTitle}`)}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -254,6 +252,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
 }
 
 function DeleteOperation({ typeTitle, type, expenseIdx }) {
+  const { t } = useTranslation();
   const [deleteIncomeExpenseDialogOpen, setDeleteIncomeExpenseDialogOpen] =
     useState(false);
   return (
@@ -265,16 +264,16 @@ function DeleteOperation({ typeTitle, type, expenseIdx }) {
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>
             <IconButton
-              label={`Delete ${typeTitle} Item`}
-              intent="ghost"
-              className="text-icon-error hover:text-icon-error"
               size="2"
+              intent="ghost"
+              label={`Delete ${typeTitle} Item`}
+              className="text-icon-error hover:text-icon-error"
             >
               <TrashIcon />
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Item" />
+        <TooltipContent title={t(`delete${typeTitle}Item`)} />
       </Tooltip>
       <DeleteIncomeExpenseItem type={type} expenseIdx={expenseIdx} />
     </AlertDialog>
@@ -283,13 +282,14 @@ function DeleteOperation({ typeTitle, type, expenseIdx }) {
 
 const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const typeTitle = type === "income" ? "Income" : "Expense";
 
   const { isPending, mutate } = useDeleteIncomeExpense({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${typeTitle} deleted successfully!`,
+        title: t(`${type}DeletedSuccessfully`),
       });
       afterSuccess();
     },
@@ -302,22 +302,22 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   return (
     <AlertDialogContentBasic
       className="lg:max-w-md"
-      title={`Delete ${typeTitle} Item`}
-      description={`Are you sure you want to delete the ${type} Item?`}
+      title={t(`delete${typeTitle}Item`)}
+      description={`${t(`delete${typeTitle}ItemConfirm`)}?`}
     >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button intent="outline" size="2">
-            Cancel
+            {t("cancel")}
           </Button>
         </AlertDialogCancel>
         <ButtonWithLoader
-          disabledAndLoading={isPending}
-          onClick={deleteExpense}
-          intent="danger"
           size="2"
+          intent="danger"
+          onClick={deleteExpense}
+          disabledAndLoading={isPending}
         >
-          Yes, Delete
+          {t("yesDelete")}
         </ButtonWithLoader>
       </AlertDialogFooter>
     </AlertDialogContentBasic>
@@ -326,19 +326,19 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-created_on",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "created_on",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
   {
-    label: "Amount: Hight to Low",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];

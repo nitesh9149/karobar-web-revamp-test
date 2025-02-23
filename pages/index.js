@@ -24,8 +24,8 @@ function DashboardPage() {
 
   const { privacyMode, userFullname } = useUserStore(
     useShallow((state) => ({
-      privacyMode: state.user.meta.userSettings.privacyMode,
       userFullname: state.user.fullName,
+      privacyMode: state.user.meta.userSettings.privacyMode,
     })),
   );
 
@@ -49,8 +49,7 @@ function DashboardPage() {
 
   return (
     <Page>
-      <NextSeo title="Dashboard" />
-
+      <NextSeo title={t("dashboard")} />
       <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
         <HeadingXl>{t("greeting", { name: userFullname })}</HeadingXl>
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
