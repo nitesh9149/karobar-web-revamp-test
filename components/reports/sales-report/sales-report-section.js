@@ -326,17 +326,11 @@ const TransactionRow = ({ transaction }) => {
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
-        {transaction?.number ? (
-          <TextHoverCard
-            text={
-              transaction.manual_number
-                ? transaction.manual_number
-                : transaction.number
-            }
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+        {transaction?.number
+          ? transaction.manual_number
+            ? transaction.manual_number
+            : transaction.number
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell className="max-w-48">
         {transaction?.party_details?.name

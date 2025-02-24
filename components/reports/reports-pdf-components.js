@@ -17,6 +17,7 @@ export const ReportPDFInfoSection = ({
   trailingTitleText,
   fromDate,
   toDate,
+  partyName,
   children,
 }) => {
   const { pdfStyle } = usePDFStyle();
@@ -37,6 +38,15 @@ export const ReportPDFInfoSection = ({
           <PDFBodyMd>{title}</PDFBodyMd>
           {trailingTitleText && <PDFBodyMd>{trailingTitleText}</PDFBodyMd>}
         </View>
+
+        {partyName && (
+          <ReportPDFLabelValueDisplay
+            width={35}
+            label="Party"
+            value={partyName}
+          />
+        )}
+
         <ReportPDFLabelValueDisplay
           label={showSingleDate || !toDate ? "Date" : "From"}
           type="date"

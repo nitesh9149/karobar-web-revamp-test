@@ -61,11 +61,13 @@ import mixpanel from "@/lib/mixpanel";
 import { useUpdateUser } from "../queries-mutations";
 import { format } from "date-fns";
 import { useTranslation } from "next-i18next";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 const debouncedHandler = debounce((fn) => fn(), 5000);
 
 const GeneralSettingsSection = () => {
   const { t } = useTranslation();
+  const dateFormatter = useDateFormatter();
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
   const { user, preferences, updateUserPreferences, updateUserInfo } =
     useUserStore(
@@ -284,7 +286,9 @@ const GeneralSettingsSection = () => {
                 updateUserPreferences({ dateFormat: value });
               }}
               options={Object.keys(dateFormats).map((key) => ({
-                label: format(new Date(), dateFormats[key]),
+                label: dateFormatter(new Date(), {
+                  formatStr: dateFormats[key],
+                }),
                 value: dateFormats[key],
               }))}
             />

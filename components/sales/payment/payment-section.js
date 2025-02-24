@@ -264,14 +264,14 @@ const PaymentRow = ({ payment, type }) => {
         }}
       >
         <TableCell>
-          <div className="space-y-1">
-            {payment?.manual_number ? (
-              <TextHoverCard text={payment.manual_number} />
-            ) : payment?.number ? (
-              <TextHoverCard text={payment.number} />
-            ) : (
-              TABLE_FALLBACK_TEXT
-            )}
+          <div className="space-y-2">
+            <span>
+              {payment?.manual_number
+                ? payment.manual_number
+                : payment?.number
+                  ? payment.number
+                  : TABLE_FALLBACK_TEXT}
+            </span>
             <ImageGridWithPreviews
               images={payment?.images?.map((data) => data?.image)}
             />

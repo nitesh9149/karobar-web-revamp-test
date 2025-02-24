@@ -30,6 +30,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { reportTransactionTypes } from "../static-data";
 import {
   transactionKeys,
+  useAllTransactionReportsOverview,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
@@ -49,6 +50,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { useTranslation } from "next-i18next";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -148,6 +151,7 @@ const AllTransactionsReportSection = ({ type }) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortOptions[0].value);
+  const [party, setParty] = useState(null);
 
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
@@ -171,6 +175,7 @@ const AllTransactionsReportSection = ({ type }) => {
       ? format(new Date(selectedDate.to), "yyyy-MM-dd")
       : null,
     ordering: sortBy,
+    party: party?.idx || null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -178,6 +183,10 @@ const AllTransactionsReportSection = ({ type }) => {
 
   const transactionCount = data?.pages?.[0]?.count ?? 0;
   const transactionData = data?.pages.flatMap((page) => page.results);
+
+  const { data: overview } = useAllTransactionReportsOverview({
+    ...filterObj,
+  });
 
   const [tableContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
@@ -210,6 +219,11 @@ const AllTransactionsReportSection = ({ type }) => {
                 reportTransactionTypes?.find(
                   ({ value }) => value === selectedType,
                 )?.label || "All Transactions",
+              partyName: party?.name,
+              totalSales: overview?.total_sales,
+              totalPurchases: overview?.total_purchases,
+              totalPaymentsIn: overview?.payment_in,
+              totalPaymentsOut: overview?.payment_out,
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
@@ -244,6 +258,12 @@ const AllTransactionsReportSection = ({ type }) => {
                 ))}
               </SelectContent>
             </Select>
+
+            <ReportsPartyCombobox
+              value={party}
+              onChange={setParty}
+              autoFocus={false}
+            />
 
             <DateRangeFilter
               selected={selectedDate}
@@ -284,6 +304,27 @@ const AllTransactionsReportSection = ({ type }) => {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+
+          <ReportCardWrapper count={transactionCount}>
+            <ReportCard
+              amount={overview?.total_sales ?? 0}
+              description="Total Sales"
+              info="Sales - Sales Return"
+            />
+            <ReportCard
+              amount={overview?.total_purchases ?? 0}
+              description="Total Purchases"
+              info="Purchase - Purchase Return"
+            />
+            <ReportCard
+              amount={overview?.payment_in ?? 0}
+              description="Total Payments In"
+            />
+            <ReportCard
+              amount={overview?.payment_out ?? 0}
+              description="Total Payments Out"
+            />
+          </ReportCardWrapper>
 
           <div>
             {!isLoading && transactionCount < 1 ? (
@@ -340,20 +381,16 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        {transaction?.type_name ? (
-          <TextHoverCard
-            text={`${transaction.type_name} ${
+      <TableCell className="max-w-44">
+        {transaction?.type_name
+          ? `${transaction.type_name} ${
               transaction?.manual_number
                 ? `#${transaction.manual_number}`
                 : transaction?.number
                   ? `#${transaction.number}`
                   : ""
-            }`}
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}{" "}
+            }`
+          : TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
         {getNameFromTransactionType(transaction)}
