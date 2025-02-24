@@ -144,7 +144,7 @@ function CreateEditInvoiceForm({
           enableAdditionalCharges: transactionSettings.enableAdditionalCharges,
           enableRoundOff: transactionSettings.enableRoundOff,
           setCashSaleByDefault: transactionSettings.setCashSaleByDefault,
-          enableDueDateRemainder: transactionSettings.enableDueDateRemainder,
+          enableDueDateReminder: transactionSettings.enableDueDateReminder,
         },
       };
     }),
@@ -949,7 +949,7 @@ function CreateEditInvoiceForm({
       : totalAmountSum > 0 &&
         !isOnCash &&
         !receiveChecked &&
-        transactionSettings.enableDueDateRemainder;
+        transactionSettings.enableDueDateReminder;
 
   return (
     <Form {...form}>
