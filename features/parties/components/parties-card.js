@@ -42,7 +42,7 @@ function PartiesCard({ idx, name, image, balance, phoneNumber, address }) {
             fallback={getInitialsOfFirstTwoWords(name)}
           />
 
-          <div className="flex flex-col flex-grow">
+          <div className="flex flex-col flex-grow gap-0.5">
             <BodyMd
               className={cn(
                 "line-clamp-2",
@@ -51,14 +51,9 @@ function PartiesCard({ idx, name, image, balance, phoneNumber, address }) {
             >
               {name}
             </BodyMd>
-            {phoneNumber || address ? (
-              <>
-                <BodySm>{phoneNumber}</BodySm>
-                <BodySm>{address}</BodySm>
-              </>
-            ) : (
-              <BodySm>---</BodySm>
-            )}
+            <BodySm>
+              {address ? address : phoneNumber ? phoneNumber : "---"}
+            </BodySm>
           </div>
           <div className="flex-shrink-0 flex text-right flex-col gap-0.5">
             <BodyMd className={cn("font-medium", balanceClassName)}>

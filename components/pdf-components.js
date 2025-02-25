@@ -100,8 +100,8 @@ const usePDFStyle = () => {
       borderRadius: 4,
     },
     karobarLogo: {
-      width: 78 * scale,
-      height: 24 * scale,
+      width: 74 * scale,
+      height: 20 * scale,
       objectFit: "contain",
     },
     compactKarobarLogo: {
@@ -246,7 +246,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
         <View>
           <Image
             style={pdfStyle.karobarLogo}
-            src="/img/karobar-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
           />
         </View>
@@ -304,7 +304,7 @@ const PDFCompactHeaderSection = () => {
         <View>
           <Image
             style={pdfStyle.compactKarobarLogo}
-            src="/img/karobar-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
           />
         </View>

@@ -43,11 +43,11 @@ const InvoiceStyleStandard = ({ currentColor }) => {
             <BodyMd className="text-[#65636d] text-14">Reg No. 12342343</BodyMd>
           </div>
         </div>
-        <figure className="relative w-[120px] aspect-[141/44]">
+        <figure className="relative w-[115px] aspect-[141/44]">
           <Image
             fill
             className="object-contain"
-            src="/img/karobar-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
           />
         </figure>
@@ -270,7 +270,7 @@ const InvoiceStyleCompact = () => {
           <Image
             fill
             className="object-contain"
-            src="/img/karobar-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
           />
         </figure>
