@@ -80,23 +80,23 @@ export default function ExpensesPage() {
     !selectedDate.to;
 
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
-    "create_income_expense"
+    "create_income_expense",
   );
   return (
     <>
-      <NextSeo title="Expense" />
+      <NextSeo title={t("expense")} />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Expenses ${
+            title={`${t("expenses")} ${
               incomeExpenseCount > 0 ? "(" + incomeExpenseCount + ")" : ""
             }`}
           >
             <IncomeExpensePageAction
+              type="expense"
               paymentMethods={paymentMethods}
               prevSerialNumber={prevSerialNumber}
               isSerialLoading={isSerialLoading || isSerialFetching}
-              type="expense"
             />
           </ResponsivePageHeader>
           <div className="space-y-4">

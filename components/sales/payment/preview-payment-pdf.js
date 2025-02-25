@@ -36,13 +36,13 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { dateFormatter, currencyPositionFormatter, invoiceSettings } =
+  const { t, dateFormatter, currencyPositionFormatter, invoiceSettings } =
     useBridgeContext();
   const { pdfStyle } = usePDFStyle();
   const partyStatus = getPartyStatus(paymentDetails?.party_details.balance);
-  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const balanceLabel = t(BALANCE_LABEL_MAPPINGS[partyStatus]);
   const isPermissionViewParty = useStaffPermissionCheckInPdf(
-    `view_${paymentDetails?.party_details?.party_type}`
+    `view_${paymentDetails?.party_details?.party_type}`,
   );
 
   const showPartyBalanceOnInvoice =
@@ -53,32 +53,30 @@ const PaymentDetailSection = ({ paymentDetails }) => {
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={pdfStyle.paymentDetailCol}>
         <InfoText
-          label={
-            paymentDetails?.type === "payment-in"
-              ? "Received From:"
-              : "Paid To:"
-          }
+          label={`${t(
+            paymentDetails?.type === "payment-in" ? "receivedFrom" : "paidTo",
+          )}:`}
           value={capitalize(paymentDetails?.party_details?.name)}
         />
         <InfoText
-          label="Phone No:"
+          label={`${t("phoneNo")}:`}
           value={paymentDetails?.party_details?.phone_number}
         />
         <InfoText
-          label="Address:"
+          label={`${t("address")}:`}
           value={paymentDetails?.party_details?.address}
         />
 
         <InfoText
-          label="PAN No:"
+          label={`${t("PANNo")}`}
           value={paymentDetails?.party_details?.pan_number}
         />
         {showPartyBalanceOnInvoice && (
           <InfoText
-            label="Balance:"
+            label={`${t("balance")}`}
             value={
               currencyPositionFormatter(
-                Math.abs(paymentDetails?.party_details?.balance)
+                Math.abs(paymentDetails?.party_details?.balance),
               ) +
               " " +
               `(${balanceLabel})`
@@ -88,7 +86,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
       </View>
       <View style={pdfStyle.paymentDetailCol}>
         <InfoText
-          label="Voucher No:"
+          label={t("voucherNo")}
           value={
             paymentDetails?.manual_number
               ? paymentDetails?.manual_number
@@ -96,7 +94,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           }
         />
         <InfoText
-          label="Date:"
+          label={`${t("date")}`}
           value={
             paymentDetails?.date
               ? dateFormatter(new Date(paymentDetails.date))
@@ -104,7 +102,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           }
         />
         <InfoText
-          label="Payment Mode:"
+          label={`${t("paymentMode")}:`}
           value={paymentDetails?.from_account_name}
         />
       </View>
@@ -113,13 +111,13 @@ const PaymentDetailSection = ({ paymentDetails }) => {
 };
 
 const AmountDetailSection = ({ paymentDetails }) => {
-  const { numberToWordFormatter, currencyPositionFormatter } =
-    useBridgeContext();
   const { pdfStyle } = usePDFStyle();
+  const { t, numberToWordFormatter, currencyPositionFormatter } =
+    useBridgeContext();
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
-        <PDFHeadingMd>Amount in Words</PDFHeadingMd>
+        <PDFHeadingMd>{t("amountInWords")}</PDFHeadingMd>
         <PDFBodySm>
           {numberToWordFormatter(paymentDetails?.total_amount ?? 0)}
         </PDFBodySm>
@@ -132,7 +130,11 @@ const AmountDetailSection = ({ paymentDetails }) => {
         }}
       >
         <PDFHeadingXL>
-          {paymentDetails?.type === "payment-in" ? "Received" : "Paid"} Amount
+          {t(
+            paymentDetails?.type === "payment-in"
+              ? "receivedAmount"
+              : "paidAmount",
+          )}
         </PDFHeadingXL>
         <PDFHeadingXL>
           {currencyPositionFormatter(paymentDetails?.total_amount ?? 0)}
@@ -144,18 +146,19 @@ const AmountDetailSection = ({ paymentDetails }) => {
 
 const RemarksSection = ({ paymentDetails }) => {
   const { pdfStyle } = usePDFStyle();
+  const { t } = useBridgeContext();
   if (!paymentDetails?.note) return null;
   return (
     <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
-      <PDFHeadingMd>Remarks</PDFHeadingMd>
+      <PDFHeadingMd>{t("remarks")}</PDFHeadingMd>
       <PDFBodySm>{paymentDetails.note}</PDFBodySm>
     </View>
   );
 };
 
 const SignatureSection = () => {
-  const { business, invoiceSettings } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
+  const { t, business, invoiceSettings } = useBridgeContext();
 
   if (!invoiceSettings?.showSignatureOnInvoice) return null;
 
@@ -177,24 +180,26 @@ const SignatureSection = () => {
           />
         )}
       </View>
-      <PDFHeadingMd>Authorized Signature</PDFHeadingMd>
+      <PDFHeadingMd>{t("authorizedSignature")}</PDFHeadingMd>
     </View>
   );
 };
 
 const PAYMENT_PDF_TYPE_TITLE = {
-  "payment-in": "PAYMENT RECEIPT",
-  "payment-out": "PAYMENT OUT",
+  "payment-in": "paymentReceipt",
+  "payment-out": "paymentOut",
 };
 
 const PreviewPaymentPdf = ({ paymentDetails }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { business, invoiceSettings } = useBridgeContext();
+  const { t, business, invoiceSettings } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <PDFHeaderSection />
-        <PDFTitle>{PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}</PDFTitle>
+        <PDFTitle style={{ textTransform: "uppercase" }}>
+          {t(PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type])}
+        </PDFTitle>
         <PaymentDetailSection paymentDetails={paymentDetails} />
         <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
         <AmountDetailSection paymentDetails={paymentDetails} />
@@ -203,7 +208,7 @@ const PreviewPaymentPdf = ({ paymentDetails }) => {
           business.bankQr &&
           invoiceSettings.showBankQrOnInvoice && (
             <View style={pdfStyle.flexCol}>
-              <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+              <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
               <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
             </View>
           )}

@@ -16,9 +16,11 @@ import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 export default function CreateSalesPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const partyId = router.query.partyId;
 
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
@@ -31,7 +33,7 @@ export default function CreateSalesPage() {
 
   const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
     partyId,
-    { enabled: Boolean(partyId) }
+    { enabled: Boolean(partyId) },
   );
 
   const createInvoiceSelectedparty = {
@@ -47,7 +49,7 @@ export default function CreateSalesPage() {
     usePaymentAccounts();
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isLoading =
@@ -55,9 +57,9 @@ export default function CreateSalesPage() {
 
   return (
     <>
-      <NextSeo title="Create Sales Invoice" />
+      <NextSeo title={t("createSalesInvoice")} />
       <Page>
-        <PageHeader back title="Create Sales Invoice">
+        <PageHeader back title={t("createSalesInvoice")}>
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>
@@ -69,7 +71,7 @@ export default function CreateSalesPage() {
                     <SettingsIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent title="Transaction Settings" />
+                <TooltipContent title={t("transactionSettings")} />
               </Tooltip>
             )}
           </PageActions>

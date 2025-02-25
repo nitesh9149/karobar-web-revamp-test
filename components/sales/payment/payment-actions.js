@@ -27,7 +27,6 @@ import { useRouter } from "next/router";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   PAYMENT_TYPE,
-  PAYMENT_TYPE_TITLE,
   PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,

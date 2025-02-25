@@ -197,8 +197,8 @@ const PDFEllipsis = () => {
 };
 
 const PDFHeaderSection = ({ showAll = false }) => {
-  const { business, invoiceSettings } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
+  const { t, business, invoiceSettings } = useBridgeContext();
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
       <View style={{ ...pdfStyle.flexRow }}>
@@ -234,7 +234,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
           {(showAll || invoiceSettings?.showPanNumberOnInvoice) &&
             business?.meta?.registrationDetail.number && (
               <View style={pdfStyle.flexRow}>
-                <PDFBodySm>Reg. No:</PDFBodySm>
+                <PDFBodySm>{t("regNo")}:</PDFBodySm>
                 <PDFBodySm>
                   {business?.meta?.registrationDetail.number}
                 </PDFBodySm>
@@ -255,7 +255,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
   );
 };
 const PDFCompactHeaderSection = () => {
-  const { business, invoiceSettings } = useBridgeContext();
+  const { t, business, invoiceSettings } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
@@ -292,7 +292,7 @@ const PDFCompactHeaderSection = () => {
           {invoiceSettings?.showPanNumberOnInvoice &&
             business?.meta?.registrationDetail.number && (
               <View style={pdfStyle.flexRow}>
-                <PDFBodySmCompact>Reg. No:</PDFBodySmCompact>
+                <PDFBodySmCompact>{t("regNo")}:</PDFBodySmCompact>
                 <PDFBodySmCompact>
                   {business?.meta?.registrationDetail.number}
                 </PDFBodySmCompact>
@@ -326,7 +326,7 @@ function getFontFamily(value) {
   }
 }
 
-const PDFTitle = ({ children, fontSize }) => {
+const PDFTitle = ({ children, fontSize, style = {} }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
@@ -337,6 +337,7 @@ const PDFTitle = ({ children, fontSize }) => {
         ...(fontSize && {
           fontSize: fontSize,
         }),
+        ...style,
       }}
     >
       {children}

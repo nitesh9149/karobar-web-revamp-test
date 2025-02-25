@@ -22,7 +22,12 @@ import {
 } from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
-import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
+import {
+  DATE_FILTERS,
+  TABLE_FALLBACK_TEXT,
+  TRANSACTION_STATUS,
+  TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
+} from "@/data/constants";
 import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -38,7 +43,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { getTransactionStatus } from "@/utils";
+import { getTransactionStatusTransKey } from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -323,6 +328,11 @@ const SalesReportSection = ({ type = "sale" }) => {
 
 const TransactionRow = ({ transaction }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+  const statusTransKey = getTransactionStatusTransKey(
+    transaction?.total_amount,
+    transaction?.used_amount,
+  );
+  const badgeIntent = TRANSACTION_STATUS_BADGE_INTENT_MAPPING[statusTransKey];
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
@@ -346,26 +356,7 @@ const TransactionRow = ({ transaction }) => {
         )}
       </TableCell>
       <TableCell>
-        <Badge
-          intent={
-            getTransactionStatus(
-              transaction?.total_amount,
-              transaction?.used_amount,
-            ) === "PAID"
-              ? "primarySoft"
-              : getTransactionStatus(
-                    transaction?.total_amount,
-                    transaction?.used_amount,
-                  ) === "UNPAID"
-                ? "errorSoft"
-                : "cyanSoft"
-          }
-        >
-          {getTransactionStatus(
-            transaction?.total_amount,
-            transaction?.used_amount,
-          )}
-        </Badge>
+        <Badge intent={badgeIntent}>{t(statusTransKey)}</Badge>
       </TableCell>
       <TableCell>
         {Number(transaction?.total_amount)

@@ -25,7 +25,10 @@ import {
   HeadingMd,
   HeadingSm,
 } from "@/components/ui/typography";
-import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import {
+  TABLE_FALLBACK_TEXT,
+  TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
+} from "@/data/constants";
 import {
   Tooltip,
   TooltipContent,
@@ -33,7 +36,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { SalesTableActions } from "./sales-table-actions";
-import { capitalize, cn, getDueDuration, getTransactionStatus } from "@/utils";
+import { cn, getDueDuration, getTransactionStatusTransKey } from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
@@ -75,7 +78,6 @@ import {
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_TITLE_CASH,
 } from "../create-edit-invoice-form";
-import Image from "next/image";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -126,7 +128,7 @@ function SalesTable({
         <Table ref={containerRef}>
           <TableHeader className="sticky top-0 z-10">
             <TableRow>
-              <TableHead>{INVOICE_TYPE_NUMBER[type]}</TableHead>
+              <TableHead>{t(INVOICE_TYPE_NUMBER[type])}.</TableHead>
               <TableHead>{t("partyName")}</TableHead>
               <TableHead>{t("date")}</TableHead>
               {!isQuotation && <TableHead>{t("status")}</TableHead>}
@@ -196,6 +198,11 @@ const SalesTableRow = ({ sale, isQuotation }) => {
   } = sale;
 
   const currencyFormatter = useCurrencyPositionFormatter();
+  const translatedInvoiceTitle = t(INVOICE_TYPE_TITLE[type]);
+  const statusTransKey = getTransactionStatusTransKey(
+    total_amount,
+    used_amount,
+  );
 
   const viewPermissionKey =
     type === "sale" || type === "sale-return" || type === "estimate"
@@ -225,9 +232,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           </div>
         </TableCell>
         <TableCell className="max-w-[15rem]">
-          {party_details?.name
-            ? party_details?.name
-            : INVOICE_TYPE_TITLE_CASH[type]}
+          {party_details?.name ?? t(INVOICE_TYPE_TITLE_CASH[type])}
         </TableCell>
         <TableCell>
           <DateTooltip date={date} />
@@ -235,15 +240,9 @@ const SalesTableRow = ({ sale, isQuotation }) => {
         {!isQuotation && (
           <TableCell>
             <Badge
-              intent={
-                getTransactionStatus(total_amount, used_amount) === "PAID"
-                  ? "primarySoft"
-                  : getTransactionStatus(total_amount, used_amount) === "UNPAID"
-                    ? "errorSoft"
-                    : "cyanSoft"
-              }
+              intent={TRANSACTION_STATUS_BADGE_INTENT_MAPPING[statusTransKey]}
             >
-              {getTransactionStatus(total_amount, used_amount)}
+              {t(statusTransKey)}
             </Badge>
           </TableCell>
         )}
@@ -298,7 +297,9 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                     <PdfIcon />
                   </IconButton>
                 </TooltipTrigger>
-                <TooltipContent title={"Preview " + INVOICE_TYPE_TITLE[type]} />
+                <TooltipContent
+                  title={t("previewTextFill", { text: translatedInvoiceTitle })}
+                />
               </Tooltip>
             )}
             <SalesTableActions idx={idx} type={type}>
@@ -318,7 +319,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           <DialogContentBordered
             hidden={openDeleteModal || hideSalesModal}
             className="max-w-[1100px] bg-background"
-            title={INVOICE_TYPE_TITLE[type] + " #" + invoiceNo}
+            title={translatedInvoiceTitle + " #" + invoiceNo}
             headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
             onEscapeKeyDown={(event) => {
               if (hideSalesModal) {
@@ -432,6 +433,7 @@ const SalesDialogContent = ({
   const amountDue = totalAmount - receivedAmount;
 
   const contextValues = {
+    t,
     permissions,
     preferences,
     business,
@@ -476,7 +478,7 @@ const SalesDialogContent = ({
   );
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
-  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const balanceLabel = t(BALANCE_LABEL_MAPPINGS[partyStatus]);
   const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
   return (
     <>
@@ -494,8 +496,8 @@ const SalesDialogContent = ({
                         {t("party")}:
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        {capitalize(invoiceDetails?.party_details.name) ||
-                          INVOICE_TYPE_TITLE_CASH[type]}
+                        {invoiceDetails?.party_details.name ??
+                          t(INVOICE_TYPE_TITLE_CASH[type])}
                       </BodyMd>
                     </li>
                     {invoiceDetails?.party_details.phone_number && (
@@ -552,7 +554,7 @@ const SalesDialogContent = ({
                   <ul className="space-y-3">
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
-                        {INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
+                        {t(INVOICE_TYPE_NUMBER[invoiceDetails?.type])}.
                       </BodyMd>
                       <BodyMd className="font-medium">
                         #
@@ -779,7 +781,10 @@ const SalesDialogContent = ({
                     {!isQuotation && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+                          {t(
+                            `${INVOICE_TYPE_AMOUNT[invoiceDetails?.type]}Amount`,
+                          )}
+                          :
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(receivedAmount)}
@@ -893,9 +898,9 @@ const SalesDialogContent = ({
                     {previewInvoiceStyle}
                   </BridgeContextProvider>
                 }
-                fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-                  INVOICE_TYPE_TITLE[invoiceDetails?.type]
-                }.pdf`}
+                fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${t(
+                  INVOICE_TYPE_TITLE[invoiceDetails?.type],
+                )}.pdf`}
               >
                 {({ loading, error }) => (
                   <button
@@ -937,41 +942,30 @@ const AlertDialogDeleteInvoice = ({
 }) => {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const invoiceMessageTitle = t(INVOICE_TYPE_MESSAGE_TITLE[type]);
+  const toastTitle = t("deletedSuccessfully", { text: invoiceMessageTitle });
 
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {
-      try {
-        toast({
-          intent: "successOutline",
-          title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-        });
-        afterSuccess();
-        setOpenDeleteModal(false);
-      } catch (error) {
-        console.log({ error });
-      }
+      afterSuccess();
+      setOpenDeleteModal(false);
+      toast({ intent: "successOutline", title: toastTitle });
     },
   });
 
   const deleteQuotationMutation = useDeleteQuotation({
     onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
       afterSuccess();
       setOpenDeleteModal(false);
+      toast({ intent: "successOutline", title: toastTitle });
     },
   });
 
   const deletePurchaseMutation = useDeletePurchase({
     onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
       afterSuccess();
       setOpenDeleteModal(false);
+      toast({ intent: "successOutline", title: toastTitle });
     },
   });
 
@@ -1017,7 +1011,7 @@ const AlertDialogDeleteInvoice = ({
       </Tooltip>
       <AlertDialogContentBasic
         className="max-w-[432px]"
-        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
+        title={`${t("delete")} ${t(INVOICE_TYPE_TITLE[type])}?`}
         description={t("deleteTransactionConfirm")}
       >
         <AlertDialogFooter>
@@ -1041,6 +1035,7 @@ const AlertDialogDeleteInvoice = ({
 };
 
 const SalesDialogSkeleton = () => {
+  const { t } = useTranslation();
   return (
     <>
       <DialogContentBorderedScrollableArea>
@@ -1079,11 +1074,19 @@ const SalesDialogSkeleton = () => {
             <TableHeader>
               <TableRow>
                 <TableHead className="border-r border-soft">S.N</TableHead>
-                <TableHead className="border-r border-soft">Name</TableHead>
-                <TableHead className="border-r border-soft">Quantity</TableHead>
-                <TableHead className="border-r border-soft">Rate</TableHead>
-                <TableHead className="border-r border-soft">Discount</TableHead>
-                <TableHead>Amount</TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("name")}
+                </TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("quantity")}
+                </TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("rate")}
+                </TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("discount")}
+                </TableHead>
+                <TableHead>{t("amount")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

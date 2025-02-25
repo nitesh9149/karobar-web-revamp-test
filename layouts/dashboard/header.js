@@ -60,6 +60,7 @@ import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/com
 import Link from "next/link";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { LanguageSelect } from "@/components/language-select";
+import { useTranslation } from "next-i18next";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -480,6 +481,7 @@ function PartyTabContent({ search }) {
 }
 
 function PartiesCard({ image, name, phoneNumber, balance }) {
+  const { t } = useTranslation();
   const status = getPartyStatus(balance);
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
@@ -503,7 +505,7 @@ function PartiesCard({ image, name, phoneNumber, balance }) {
           >
             {currencyFormatter(Math.abs(balance))}
           </BodyMd>
-          {BALANCE_LABEL_MAPPINGS[status]}
+          {t(BALANCE_LABEL_MAPPINGS[status])}
         </div>
       </div>
     </div>

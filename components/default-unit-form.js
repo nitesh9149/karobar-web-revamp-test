@@ -222,20 +222,20 @@ const DefaultUnitForm = ({
           <DialogFooterBordered>
             <DialogClose asChild>
               <Button
+                intent="outline"
                 onClick={() => {
                   if (!initialvalues?.primaryUnit && closeSection) {
                     closeSection();
                   }
                 }}
-                intent="outline"
               >
                 {t("cancel")}
               </Button>
             </DialogClose>
             <ButtonWithLoader
-              disabledAndLoading={isLoading}
-              intent="primary"
               type="submit"
+              intent="primary"
+              disabledAndLoading={isLoading}
             >
               {t("save")}
             </ButtonWithLoader>

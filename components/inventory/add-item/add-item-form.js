@@ -775,8 +775,9 @@ export const AddItemForm = ({
                     <FormLabel>{t("itemCode")}</FormLabel>
                     <div className="relative">
                       <FormControl>
-                        <Input placeholder="Enter item code" {...field} />
+                        <Input placeholder={t("enterItemCode")} {...field} />
                       </FormControl>
+
                       {/* <Button
                       intent="neutralAccent"
                       size="2"
@@ -799,7 +800,7 @@ export const AddItemForm = ({
                       <FormLabel>{t("hsCode")}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Enter HS code"
+                          placeholder={t("enterHSCode")}
                           maxLength="10"
                           {...field}
                         />
@@ -817,9 +818,9 @@ export const AddItemForm = ({
                 name="itemLocation"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location</FormLabel>
+                    <FormLabel>{t("location")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter Item Location" {...field} />
+                      <Input placeholder={t("enterItemLocation")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -835,7 +836,7 @@ export const AddItemForm = ({
                   <FormControl>
                     <Textarea
                       className="h-13"
-                      placeholder="Write Description here..."
+                      placeholder={`${t("enterDescription")}...`}
                       {...field}
                     />
                   </FormControl>
@@ -867,12 +868,12 @@ export const AddItemForm = ({
             <div className="border border-soft"></div>
             <div className="flex justify-end gap-2 pb-4">
               <ButtonWithLoader
+                size="2"
+                type="submit"
                 className="order-last"
                 disabledAndLoading={
                   !isSaveAndNewMode && createOrUpdateItemsMutation.isPending
                 }
-                type="submit"
-                size="2"
               >
                 {t(isEditMode ? "updateItem" : "addItem")}
               </ButtonWithLoader>
@@ -1022,8 +1023,8 @@ function useAddInventoryFormSchema() {
 }
 
 const itemTypes = [
-  { label: "Product", value: "product" },
-  { label: "Service", value: "service" },
+  { label: "product", value: "product" },
+  { label: "service", value: "service" },
 ];
 
 const taxOptionTypes = [

@@ -1,6 +1,6 @@
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
-  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,
 } from "./payment-form";
@@ -9,12 +9,14 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const AddPaymentDialog = ({
   type,
   paymentDetails,
   removeSaveAndNew = false,
 }) => {
+  const { t } = useTranslation();
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const createPermissionKey =
     type === "payment-in" ? "create_sale" : "create_purchase";
@@ -32,7 +34,7 @@ const AddPaymentDialog = ({
                 mixpanel.trackTransactionCTA({ type, isBtn: true });
               }}
             >
-              Add {PAYMENT_TYPE_TITLE[type]}
+              {t("addType", { type: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]) })}
             </Button>
           )}
         </DialogTrigger>

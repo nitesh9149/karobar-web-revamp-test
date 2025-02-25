@@ -48,7 +48,7 @@ export default function QuotationListPage() {
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   return (
     <>
-      <NextSeo title="Quotations" />
+      <NextSeo title={t("quotations")} />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader

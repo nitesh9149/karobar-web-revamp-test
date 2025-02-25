@@ -31,7 +31,7 @@ import {
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
-  getTransactionStatus,
+  getTransactionStatusTransKey,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
@@ -254,7 +254,6 @@ const PaymentForm = ({
     invalidateSerialNumbers: !!isSaveAndNewMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
     onSuccess: (data) => {
-      console.log({ data });
       if (isEditMode) {
         mixpanel.trackViewTransactionAction({ type, edit: true });
       } else {
@@ -263,7 +262,10 @@ const PaymentForm = ({
           note: data.note,
           party: data.party,
           partyType: data.party_details?.party_type,
-          status: getTransactionStatus(data.total_amount, data.used_amount),
+          status: getTransactionStatusTransKey(
+            data.total_amount,
+            data.used_amount,
+          ),
           mode: data.from_account_name,
           items: data.items?.length > 0,
           itemsCount: data.items?.length,
@@ -281,16 +283,25 @@ const PaymentForm = ({
       const partyName = form.getValues()?.party?.name;
       const amount = form.getValues()?.totalAmount;
       const receiptNumber = form.getValues()?.receiptNumber;
+      const paymentTypeTitle = t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]);
       toast({
         intent: isPaymentIn ? "successOutline" : "destructiveOutline",
-        title: `${PAYMENT_TYPE_TITLE[type]} ${
-          isEditMode ? "updated" : "recorded"
-        } successfully!`,
-        description: isEditMode
-          ? `${partyName}'s ${PAYMENT_TYPE_TITLE[type]} has been updated.`
-          : isPaymentIn
-            ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
-            : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
+        title: t(`${isEditMode ? "added" : "updated"}Successfully`, {
+          text: paymentTypeTitle,
+        }),
+
+        description: t(
+          isEditMode
+            ? "partyPaymentUpdated"
+            : isPaymentIn
+              ? "partyHasGivenToYou"
+              : "youGaveToParty",
+          {
+            partyName,
+            title: paymentTypeTitle,
+            amount: currencyFormatter(amount ?? 0),
+          },
+        ),
       });
 
       form.reset();

@@ -13,6 +13,7 @@ import { INVOICE_TYPE_TITLE } from "./sales/create-edit-invoice-form";
 import { TableRow } from "./ui/table";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const cursorPointerTypes = [
   "payment-in",
@@ -27,6 +28,7 @@ const cursorPointerTypes = [
 ];
 
 const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
+  const { t } = useTranslation();
   const [isPaymentOpen, setPaymentOpen] = useState(false);
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
   const [isSalesOpen, setSalesOpen] = useState(false);
@@ -142,7 +144,7 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
             hidden={deleteConfirmationDialogOpen || hideSalesModal}
             className="max-w-[1100px] bg-background"
             title={
-              INVOICE_TYPE_TITLE[transaction?.type] +
+              t(INVOICE_TYPE_TITLE[transaction?.type]) +
               " #" +
               (transaction.manual_number || transaction?.number)
             }

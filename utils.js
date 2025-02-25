@@ -182,7 +182,7 @@ function getDueDuration(date, dueDate) {
 }
 
 // returns status by comparing total amount and used amount
-function getTransactionStatus(totalAmount, usedAmount) {
+function getTransactionStatusTransKey(totalAmount, usedAmount) {
   const status =
     Number(totalAmount) > 0 && Number(usedAmount) == 0
       ? TRANSACTION_STATUS.unpaid
@@ -702,7 +702,7 @@ export {
   getImageWithPreviews,
   convertToFloat,
   getDueDuration,
-  getTransactionStatus,
+  getTransactionStatusTransKey,
   extractPrefixOptions,
   extractSerialNumber,
   incrementSerialNumber,

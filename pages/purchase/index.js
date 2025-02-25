@@ -55,7 +55,7 @@ export default function PurchaseListPage() {
 
   return (
     <>
-      <NextSeo title="Purchase Bills" />
+      <NextSeo title={t("purchaseBills")} />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader

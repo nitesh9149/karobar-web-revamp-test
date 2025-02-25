@@ -50,7 +50,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { Dialog } from "@/components/ui/dialog";
 import {
-  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,
 } from "./payment-form";
@@ -111,7 +111,7 @@ const PaymentSection = ({ type }) => {
         <div className="h-full pb-6">
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>
-              {PAYMENT_TYPE_TITLE[type]} ({paymentsCount})
+              {t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type])} ({paymentsCount})
             </HeadingLg>
             <AddPaymentDialog type={type} />
           </div>
@@ -122,9 +122,9 @@ const PaymentSection = ({ type }) => {
                   size="slim"
                   value={search}
                   onValueChange={setSearch}
-                  placeholder={`Search ${PAYMENT_TYPE_TITLE[
-                    type
-                  ].toLowerCase()} ...`}
+                  placeholder={`${t("searchFill", {
+                    text: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
+                  })}...`}
                 />
               </div>
               <Select
@@ -135,10 +135,10 @@ const PaymentSection = ({ type }) => {
                 }}
               >
                 <SelectTrigger
-                  aria-description="Filter List Based on Payment Mode"
-                  intent="outline"
                   size="1"
+                  intent="outline"
                   className="max-w-[200px]"
+                  aria-description="Filter List Based on Payment Mode"
                 >
                   <SelectValue placeholder={t("paymentMethods")} />
                 </SelectTrigger>
@@ -278,9 +278,7 @@ const PaymentRow = ({ payment, type }) => {
           </div>
         </TableCell>
         <TableCell className="max-w-[15rem]">
-          {payment?.party_details?.name
-            ? payment.party_details.name
-            : TABLE_FALLBACK_TEXT}
+          {payment?.party_details?.name ?? TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
           <DateTooltip date={payment.date} />
@@ -338,6 +336,7 @@ const PaymentRow = ({ payment, type }) => {
 };
 
 const PaymentEmptySection = ({ type }) => {
+  const { t } = useTranslation();
   return (
     <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
@@ -468,10 +467,15 @@ const PaymentEmptySection = ({ type }) => {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>Record Your {PAYMENT_TYPE_TITLE[type]}</EmptyTitle>
+        <EmptyTitle>
+          {t("recordYourPaymentFill", {
+            text: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
+          })}
+        </EmptyTitle>
         <EmptyDescription>
-          Click on the Add {PAYMENT_TYPE_TITLE[type]} button and start managing
-          your transactions.
+          {t("clickToAddPaymentButtonFill", {
+            text: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
+          })}
         </EmptyDescription>
         <EmptyFooter>
           <AddPaymentDialog type={type} removeSaveAndNew />

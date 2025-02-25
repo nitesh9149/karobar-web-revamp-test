@@ -27,6 +27,7 @@ import { useRouter } from "next/router";
 import {
   TABLE_FALLBACK_TEXT,
   TRANSACTION_STATUS,
+  TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
   TRANSACTION_TYPE,
 } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -36,7 +37,11 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, debounceMixpanelTracking, getTransactionStatus } from "@/utils";
+import {
+  cn,
+  debounceMixpanelTracking,
+  getTransactionStatusTransKey,
+} from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Dialog,
@@ -270,6 +275,7 @@ function PartyTransactionRow({
   partyId,
   isPermissionViewParty,
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -292,7 +298,11 @@ function PartyTransactionRow({
   } = transaction;
 
   const balance = party_net_balance;
-  const status = getTransactionStatus(total_amount, used_amount);
+
+  const statusTransKey = getTransactionStatusTransKey(
+    total_amount,
+    used_amount,
+  );
 
   const viewPermissionKey =
     transaction?.type === "sale" ||
@@ -354,17 +364,11 @@ function PartyTransactionRow({
             <div className="space-y-1.5">
               <Badge
                 size="1"
-                intent={
-                  status === TRANSACTION_STATUS.paid
-                    ? "primarySoft"
-                    : status === TRANSACTION_STATUS.unpaid
-                      ? "errorSoft"
-                      : "cyanSoft"
-                }
+                intent={TRANSACTION_STATUS_BADGE_INTENT_MAPPING[statusTransKey]}
               >
-                {status}
+                {t(statusTransKey)}
               </Badge>
-              {status === TRANSACTION_STATUS.partial && (
+              {statusTransKey === TRANSACTION_STATUS.partial && (
                 <BodyXs>
                   {`${currencyFormatter(balance_amount)} ${t("unpaid")}`}
                 </BodyXs>
@@ -449,7 +453,7 @@ function PartyTransactionRow({
               hidden={deleteConfirmationDialogOpen || hideSalesModal}
               className="max-w-[1100px] bg-background"
               title={
-                INVOICE_TYPE_TITLE[transaction.type] +
+                t(INVOICE_TYPE_TITLE[transaction.type]) +
                 " #" +
                 (transaction.manual_number || transaction.number)
               }

@@ -351,7 +351,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             hidden={deleteConfirmationDialogOpen || hideSalesModal}
             className="max-w-[1100px] bg-background"
             title={
-              INVOICE_TYPE_TITLE[transaction?.type] +
+              t(INVOICE_TYPE_TITLE[transaction?.type]) +
               " #" +
               (transaction.manual_number || transaction?.number)
             }

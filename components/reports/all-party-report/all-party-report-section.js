@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -194,7 +193,7 @@ const ALlPartyReportSection = () => {
                       amount={amount}
                       partyType={party_type}
                     />
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={4} />}
@@ -219,7 +218,7 @@ function AllPartiesReportTableRow({
   const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const isPermissionViewParty = useStaffPermissionCheck(
-    partyType === "supplier" ? "view_supplier" : "view_customer"
+    partyType === "supplier" ? "view_supplier" : "view_customer",
   );
 
   return (

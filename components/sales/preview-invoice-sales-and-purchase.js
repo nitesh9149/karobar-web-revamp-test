@@ -25,6 +25,7 @@ import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
 import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -32,6 +33,7 @@ const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
 
 const PreviewInvoice = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const { invoiceId, type } = router.query;
   const { data: invoiceDetails, isLoading } = useTransactionDetail(invoiceId);
   const { data: paymentMethods, isPaymentMethodsLoading } =
@@ -92,6 +94,7 @@ const PreviewInvoice = () => {
     );
 
   const contextValues = {
+    t,
     permissions,
     preferences,
     business,
@@ -101,9 +104,14 @@ const PreviewInvoice = () => {
     numberToWordFormatter,
   };
 
+  const translatedInvoiceTypeTitle = t(
+    INVOICE_TYPE_TITLE[invoiceDetails?.type],
+  );
   return (
     <>
-      <NextSeo title={`Preview ${INVOICE_TYPE_TITLE[invoiceDetails?.type]}`} />
+      <NextSeo
+        title={t("previewTextFill", { text: translatedInvoiceTypeTitle })}
+      />
       <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center py-6 px-4 md:px-6 bg-background">
         <div className="flex gap-1 items-center">
           <GoBackButton />
@@ -111,7 +119,7 @@ const PreviewInvoice = () => {
             <Skeleton className="w-60 h-6 rounded-4" />
           ) : (
             <HeadingLg>
-              {INVOICE_TYPE_TITLE[invoiceDetails?.type]} #
+              {translatedInvoiceTypeTitle} #
               {invoiceDetails?.manual_number || invoiceDetails?.number}
             </HeadingLg>
           )}
@@ -123,8 +131,8 @@ const PreviewInvoice = () => {
                 {previewInvoiceStyle}
               </BridgeContextProvider>
             }
-            fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-              INVOICE_TYPE_TITLE[invoiceDetails?.type]
+            fileName={`${invoiceDetails?.party_details?.name || t("cash")} ${
+              translatedInvoiceTypeTitle
             }.pdf`}
           >
             {({ loading, error }) => (
@@ -142,7 +150,7 @@ const PreviewInvoice = () => {
                 <span>
                   <DownloadIcon />
                 </span>
-                Download PDF
+                {t("downloadPDF")}
               </button>
             )}
           </PDFDownloadLink>
@@ -171,7 +179,7 @@ const PreviewInvoice = () => {
                 <span>
                   <PrintIcon />
                 </span>
-                Print PDF
+                {t("printPDF")}
               </button>
             )}
           </BlobProvider>

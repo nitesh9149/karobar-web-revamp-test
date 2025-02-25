@@ -24,6 +24,12 @@ export const TRANSACTION_STATUS = {
   partial: "PARTIAL",
 };
 
+export const TRANSACTION_STATUS_BADGE_INTENT_MAPPING = {
+  [TRANSACTION_STATUS.paid]: "primarySoft",
+  [TRANSACTION_STATUS.partial]: "cyanSoft",
+  [TRANSACTION_STATUS.unpaid]: "errorSoft",
+};
+
 export const TRANSACTION_TYPE = {
   partyOpeningBalance: "party-opening-balance",
   addMoney: "add-money",

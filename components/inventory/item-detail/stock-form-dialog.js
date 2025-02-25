@@ -557,7 +557,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
     id: "9jDibgurHYNcCWCpRHxdEF",
     itemId,
     onSuccess: () => {
-      toast({ title: t(`Stock${type === "add" ? "Added" : "Reduced"}`) });
+      toast({ title: t(`stock${type === "add" ? "Added" : "Reduced"}`) });
       onClose();
     },
 

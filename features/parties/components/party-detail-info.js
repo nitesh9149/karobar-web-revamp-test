@@ -23,9 +23,9 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const BALANCE_LABEL_MAPPINGS = {
-  [PARTY_STATUS.give]: "Payable",
-  [PARTY_STATUS.receive]: "Receivable",
-  [PARTY_STATUS.settled]: "Settled",
+  [PARTY_STATUS.give]: "payable",
+  [PARTY_STATUS.receive]: "receivable",
+  [PARTY_STATUS.settled]: "settled",
 };
 
 function PartyDetailInfo({ partyDetail, isLoading }) {
@@ -35,7 +35,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const partyStatus = getPartyStatus(partyDetail?.balance);
-  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const balanceLabel = t(BALANCE_LABEL_MAPPINGS[partyStatus]);
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
 
   const isPermissionViewPartyReports =

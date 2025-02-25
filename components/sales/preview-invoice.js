@@ -3,7 +3,10 @@ import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { PaymentActions } from "./payment/payment-actions";
 import { PreviewPaymentPdf } from "./payment/preview-payment-pdf";
-import { PAYMENT_TYPE_TITLE } from "./payment/payment-form";
+import {
+  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
+} from "./payment/payment-form";
 import { useRouter } from "next/router";
 import { Skeleton } from "../ui/skeleton";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
@@ -21,12 +24,15 @@ import dynamic from "next/dynamic";
 import { BridgeContextProvider } from "@/context/bridge-context";
 import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "react-i18next";
+
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
 
 const PreviewInvoice = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const { invoiceId, type } = router.query;
   const { data: paymentDetails, isLoading } = useTransactionDetail(invoiceId);
 
@@ -57,6 +63,7 @@ const PreviewInvoice = () => {
   };
 
   const contextValues = {
+    t,
     permissions,
     preferences,
     business,
@@ -66,11 +73,18 @@ const PreviewInvoice = () => {
     numberToWordFormatter,
   };
 
+  const translatedPaymentTitle = t(
+    PAYMENT_TYPE_TRANS_KEY_MAPPING[paymentDetails?.type],
+  );
+
   return (
     <>
       <NextSeo
-        title={`Preview ${PAYMENT_TYPE_TITLE[paymentDetails?.type]} Invoice`}
+        title={t("previewTextFill", {
+          text: `${translatedPaymentTitle} ${t("invoice")}`,
+        })}
       />
+
       <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center py-6 px-4 md:px-6 bg-background">
         <div className="flex gap-1 items-center">
           <GoBackButton />
@@ -78,7 +92,7 @@ const PreviewInvoice = () => {
             <Skeleton className="w-60 h-6 rounded-4" />
           ) : (
             <HeadingLg>
-              {PAYMENT_TYPE_TITLE[paymentDetails?.type]} #
+              {translatedPaymentTitle} #
               {paymentDetails?.manual_number || paymentDetails?.number}
             </HeadingLg>
           )}
@@ -91,7 +105,7 @@ const PreviewInvoice = () => {
               </BridgeContextProvider>
             }
             fileName={`${paymentDetails?.party_details?.name} ${
-              PAYMENT_TYPE_TITLE[paymentDetails?.type]
+              translatedPaymentTitle
             }.pdf`}
           >
             {({ loading, error }) => (
@@ -109,7 +123,7 @@ const PreviewInvoice = () => {
                 <span>
                   <DownloadIcon />
                 </span>
-                Download PDF
+                {t("downloadPDF")}
               </button>
             )}
           </PDFDownloadLink>
@@ -138,7 +152,7 @@ const PreviewInvoice = () => {
                 <span>
                   <PrintIcon />
                 </span>
-                Print PDF
+                {t("printPDF")}
               </button>
             )}
           </BlobProvider>
