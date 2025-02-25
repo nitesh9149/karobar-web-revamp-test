@@ -123,6 +123,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={salesCount}
           title={`Tax ${VAT_REPORT_TYPE_TITLE[type]} Report`}
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}

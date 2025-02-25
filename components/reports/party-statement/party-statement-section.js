@@ -163,6 +163,7 @@ const PartyStatementReportSection = () => {
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
+            count={partiesCount}
             title="Party Statement"
             fileName={`${party?.name}_Statement`}
             filterObj={filterObj}

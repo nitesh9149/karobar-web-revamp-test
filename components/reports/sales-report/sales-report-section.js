@@ -164,6 +164,7 @@ const SalesReportSection = ({ type = "sale" }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            count={salesCount}
             type={type}
             title={`${SALES_TYPE_TITLE_MAP[type]} Report`}
             filterObj={filterObj}

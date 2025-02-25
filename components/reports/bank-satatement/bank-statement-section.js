@@ -154,6 +154,7 @@ const BankStatementReportSection = ({ type }) => {
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
+            count={transactionCount}
             title="Bank Statement"
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}

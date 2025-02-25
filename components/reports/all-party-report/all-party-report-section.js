@@ -89,6 +89,7 @@ const ALlPartyReportSection = () => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={partiesCount}
           title="All Party Report"
           filterObj={filterObj}
           disabled={isLoading || partiesCount < 1}
@@ -194,7 +195,7 @@ const ALlPartyReportSection = () => {
                       amount={amount}
                       partyType={party_type}
                     />
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={4} />}
@@ -219,7 +220,7 @@ function AllPartiesReportTableRow({
   const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const isPermissionViewParty = useStaffPermissionCheck(
-    partyType === "supplier" ? "view_supplier" : "view_customer"
+    partyType === "supplier" ? "view_supplier" : "view_customer",
   );
 
   return (

@@ -25,6 +25,7 @@ import { format } from "date-fns";
 import { areDatesEqual } from "@/utils";
 import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
+import { useToast } from "@/hooks/use-toast";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -52,6 +53,7 @@ const getReportTitle = ({ title, fromDate, toDate, calendarType }) => {
 };
 
 const ReportSectionHeaders = ({
+  count = 0,
   type,
   title,
   filterObj,
@@ -76,6 +78,10 @@ const ReportSectionHeaders = ({
     invoiceSettings: state.settings.invoiceSettings,
   }));
 
+  const { toast } = useToast();
+
+  const allowHeaderAction = count <= 5000;
+
   const {
     data: reportsData,
     isLoading: isReportsLoading,
@@ -99,7 +105,7 @@ const ReportSectionHeaders = ({
 
   const memoizedReports = useMemo(() => {
     return !hasReportNextPage && !isReportsLoading
-      ? reportsData?.pages.flatMap((page) => page.results) ?? []
+      ? (reportsData?.pages.flatMap((page) => page.results) ?? [])
       : [];
   }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
 
@@ -178,7 +184,7 @@ const ReportSectionHeaders = ({
             filterObj={memoizedFilterObj}
             pdfProps={memoizedPDFProps}
           />
-        </BridgeContextProvider>
+        </BridgeContextProvider>,
       );
       setPdfReady(true); // Mark PDF as ready after updating instance
     }
@@ -210,7 +216,7 @@ const ReportSectionHeaders = ({
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
             calendarType: preferences?.calendarType,
-          })}.pdf`
+          })}.pdf`,
         );
         document.body.appendChild(link);
         link.click();
@@ -233,12 +239,12 @@ const ReportSectionHeaders = ({
               column.type === "amount" || column.type === "quantity"
                 ? Number(accessedValue)
                 : column.type === "date"
-                ? preferences?.calendarType === "BS"
-                  ? NepaliDate.fromAD(new Date(accessedValue)).format(
-                      "DD/MM/YYYY"
-                    )
-                  : new Date(accessedValue)
-                : accessedValue;
+                  ? preferences?.calendarType === "BS"
+                    ? NepaliDate.fromAD(new Date(accessedValue)).format(
+                        "DD/MM/YYYY",
+                      )
+                    : new Date(accessedValue)
+                  : accessedValue;
             transformedReport[column.column] = formattedValue;
           });
           return transformedReport;
@@ -259,7 +265,7 @@ const ReportSectionHeaders = ({
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
             calendarType: preferences?.calendarType,
-          })}.xlsx`
+          })}.xlsx`,
         );
       }
       setDownloadMode(""); // Reset download mode after print
@@ -298,8 +304,16 @@ const ReportSectionHeaders = ({
             iconStart={PrintIcon}
             className="disabled:border-0"
             onClick={() => {
-              setDownloadMode("print");
-              mixpanel.trackViewReportAction({ type, printPdf: true });
+              if (allowHeaderAction) {
+                setDownloadMode("print");
+                mixpanel.trackViewReportAction({ type, printPdf: true });
+              } else {
+                toast({
+                  intent: "destructiveOutline",
+                  title:
+                    "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                });
+              }
             }}
           >
             Print PDF
@@ -311,8 +325,16 @@ const ReportSectionHeaders = ({
               iconStart={ExcelIcon}
               className="rounded-r-none"
               onClick={() => {
-                setDownloadMode("excel");
-                mixpanel.trackViewReportAction({ type, downloadExcel: true });
+                if (allowHeaderAction) {
+                  setDownloadMode("excel");
+                  mixpanel.trackViewReportAction({ type, downloadExcel: true });
+                } else {
+                  toast({
+                    intent: "destructiveOutline",
+                    title:
+                      "Report Too Large: This report contains too many records to generate an Excel. Please select a shorter date range and try again to perform this action.",
+                  });
+                }
               }}
             >
               Download Excel
@@ -331,8 +353,19 @@ const ReportSectionHeaders = ({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
                   onClick={() => {
-                    setDownloadMode("download");
-                    mixpanel.trackViewReportAction({ type, downloadPdf: true });
+                    if (allowHeaderAction) {
+                      setDownloadMode("download");
+                      mixpanel.trackViewReportAction({
+                        type,
+                        downloadPdf: true,
+                      });
+                    } else {
+                      toast({
+                        intent: "destructiveOutline",
+                        title:
+                          "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                      });
+                    }
                   }}
                 >
                   <DropdownMenuIcon>

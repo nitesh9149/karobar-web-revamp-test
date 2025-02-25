@@ -119,6 +119,7 @@ const DayBookReportSection = ({ type }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            count={transactionCount}
             title="Day Book Report"
             filterObj={filterObj}
             pdfProps={{

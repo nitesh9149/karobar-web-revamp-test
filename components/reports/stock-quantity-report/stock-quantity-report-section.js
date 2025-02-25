@@ -123,6 +123,7 @@ const StockQuantityReportSection = ({ type }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={stockCount}
           title="Stock Quantity Report"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}

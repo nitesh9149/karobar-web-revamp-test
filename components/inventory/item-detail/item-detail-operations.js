@@ -464,7 +464,12 @@ export function ItemActionDropdown({ item }) {
           {/* <IconButton intent="neutralOutline">
             <VerticalDotIcon />
           </IconButton> */}
-          <Button size="2" intent="outline" iconStart={EditItemIcon}>
+          <Button
+            className="flex-shrink-0"
+            size="2"
+            intent="outline"
+            iconStart={EditItemIcon}
+          >
             Manage Item
           </Button>
         </DropdownMenuTrigger>
