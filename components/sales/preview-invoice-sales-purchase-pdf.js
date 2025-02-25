@@ -2,6 +2,7 @@ import { Document, Page, View, Image, Text } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
   PDFBodyMd,
+  PDFBodyMdCompact,
   PDFBodyNormal,
   PDFBodyNormalCompact,
   PDFBodySm,
@@ -63,10 +64,10 @@ const InfoTextCompact = ({ label, value }) => {
       }}
     >
       <View style={{ flexShrink: 0 }}>
-        <PDFBodySm>{label}:</PDFBodySm>
+        <PDFBodySmCompact>{label}:</PDFBodySmCompact>
       </View>
       <View style={{ width: 85 * scale }}>
-        <PDFBodyMd>{value}</PDFBodyMd>
+        <PDFBodyMdCompact>{value}</PDFBodyMdCompact>
       </View>
     </View>
   );
@@ -944,7 +945,7 @@ const StandardPreviewInvoicePdf = ({
                   style={{
                     fontWeight: 400,
                     color: "#211f26",
-                    fontSize: 7 * scale,
+                    fontSize: 8 * scale,
                     fontFamily: "Inter",
                     fontStyle: "italic",
                   }}

@@ -25,7 +25,7 @@ const InfoText = ({ label, value }) => {
         justifyContent: "flex-start",
       }}
     >
-      <View style={{ width: 60 * scale, flexShrink: 0 }}>
+      <View style={{ width: 70 * scale, flexShrink: 0 }}>
         <PDFBodySm>{label}</PDFBodySm>
       </View>
       <View style={{ width: 72 * scale }}>
@@ -42,7 +42,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
   const partyStatus = getPartyStatus(paymentDetails?.party_details.balance);
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isPermissionViewParty = useStaffPermissionCheckInPdf(
-    `view_${paymentDetails?.party_details?.party_type}`
+    `view_${paymentDetails?.party_details?.party_type}`,
   );
 
   const showPartyBalanceOnInvoice =
@@ -78,7 +78,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
             label="Balance:"
             value={
               currencyPositionFormatter(
-                Math.abs(paymentDetails?.party_details?.balance)
+                Math.abs(paymentDetails?.party_details?.balance),
               ) +
               " " +
               `(${balanceLabel})`
