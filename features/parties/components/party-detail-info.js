@@ -68,11 +68,20 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                   fallback={getInitialsOfFirstTwoWords(partyDetail.name)}
                 />
               </ImagePreview>
-              <div className="space-y-1.5">
+              <div>
                 <HeadingLg as="h3">{partyDetail.name}</HeadingLg>
-                <BodyMd className="text-default-secondary">
-                  {partyDetail.phone_number || "---"}
-                </BodyMd>
+                {partyDetail.phone_number || partyDetail.address ? (
+                  <>
+                    <BodyMd className="text-default-secondary">
+                      {partyDetail.phone_number}
+                    </BodyMd>
+                    <BodyMd className="text-default-secondary">
+                      {partyDetail.address}
+                    </BodyMd>
+                  </>
+                ) : (
+                  <BodyMd className="text-default-secondary">---</BodyMd>
+                )}
               </div>
             </div>
             <div className="flex-shrink-0 space-y-1.5">

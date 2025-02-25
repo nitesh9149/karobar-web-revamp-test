@@ -56,7 +56,7 @@ const debouncedTrackSearchParty = debounceMixpanelTracking(({ value }) => {
 function BrowseParties() {
   const router = useRouter();
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
   const [query, setQuery] = useState("");
   const [partyType, setPartyType] = useState(ALL_PARTY_TYPE);
@@ -66,7 +66,7 @@ function BrowseParties() {
   const [paymentType, setPaymentType] = useState(() => {
     const type = router.query["party-payment-type"];
     const isAvailableType = partyPaymentTypes.some(
-      ({ value }) => value === type
+      ({ value }) => value === type,
     );
 
     return isAvailableType ? type : ALL_PAYMENT;
@@ -84,8 +84,8 @@ function BrowseParties() {
   const partyTypeParam = !isPermissionViewPartyCustomer
     ? "supplier"
     : !isPermissionViewPartySupplier
-    ? "customer"
-    : partyType;
+      ? "customer"
+      : partyType;
 
   const isPartyPermissionsApplied =
     !isPermissionViewPartyCustomer || !isPermissionViewPartySupplier;
@@ -98,8 +98,8 @@ function BrowseParties() {
         party_type: isPartyPermissionsApplied
           ? partyTypeParam
           : partyType === ALL_PARTY_TYPE
-          ? null
-          : partyType,
+            ? null
+            : partyType,
         ordering: sortBy,
         amount_type: paymentType === ALL_PAYMENT ? null : paymentType,
       },
@@ -235,6 +235,7 @@ function BrowseParties() {
                   image={party.party_image}
                   balance={party.balance}
                   phoneNumber={party.phone_number}
+                  address={party.address}
                 />
               )}
             </div>
@@ -247,7 +248,7 @@ function BrowseParties() {
 
 function PartyTypeFilter({ value, onValueChange }) {
   const partyCategory = useBusinessStore(
-    (state) => state.settings.partySettings.partyCategory
+    (state) => state.settings.partySettings.partyCategory,
   );
 
   const isPermissionViewPartyCustomer =
@@ -299,7 +300,7 @@ function PartyTypeFilter({ value, onValueChange }) {
 function PartyCategorySelect({ value, onValueChange }) {
   const partyCategoryQuery = usePartyCategories();
   const partyCategory = useBusinessStore(
-    (state) => state.settings.partySettings.partyCategory
+    (state) => state.settings.partySettings.partyCategory,
   );
 
   return partyCategory &&
