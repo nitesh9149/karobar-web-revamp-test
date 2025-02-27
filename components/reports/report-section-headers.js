@@ -310,8 +310,9 @@ const ReportSectionHeaders = ({
               } else {
                 toast({
                   intent: "destructiveOutline",
-                  title:
-                    "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                  title: "Report Too Large",
+                  description:
+                    "This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
                 });
               }
             }}
@@ -331,8 +332,9 @@ const ReportSectionHeaders = ({
                 } else {
                   toast({
                     intent: "destructiveOutline",
-                    title:
-                      "Report Too Large: This report contains too many records to generate an Excel. Please select a shorter date range and try again to perform this action.",
+                    title: "Report Too Large",
+                    description:
+                      "This report contains too many records to generate an Excel. Please select a shorter date range and try again to perform this action.",
                   });
                 }
               }}
@@ -362,8 +364,9 @@ const ReportSectionHeaders = ({
                     } else {
                       toast({
                         intent: "destructiveOutline",
-                        title:
-                          "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                        title: "Report Too Large",
+                        description:
+                          "This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
                       });
                     }
                   }}
