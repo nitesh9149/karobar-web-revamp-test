@@ -190,13 +190,14 @@ const PAYMENT_PDF_TYPE_TITLE = {
 const PreviewPaymentPdf = ({ paymentDetails }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { business, invoiceSettings } = useBridgeContext();
+  const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <PDFHeaderSection />
         <PDFTitle>{PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}</PDFTitle>
         <PaymentDetailSection paymentDetails={paymentDetails} />
-        <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
+        <View style={{ height: 2.5, backgroundColor: styleColor }} />
         <AmountDetailSection paymentDetails={paymentDetails} />
         <RemarksSection paymentDetails={paymentDetails} />
         {paymentDetails?.type === TRANSACTION_TYPE.paymentOut &&
