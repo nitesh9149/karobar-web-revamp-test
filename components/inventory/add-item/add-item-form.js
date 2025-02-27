@@ -61,7 +61,7 @@ export const AddItemForm = ({
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
@@ -117,13 +117,15 @@ export const AddItemForm = ({
             type: "custom",
             message: errorObj[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
       const message =
         typeof errorObj === "string"
           ? errorObj
           : errorObj?.conversion_rate?.[0] ||
+            errorObj?.primary_unit?.[0] ||
+            errorObj?.secondary_unit?.[0] ||
             errorObj?.non_field_errors?.[0] ||
             errorObj?.field_errors?.[0];
 
@@ -261,15 +263,15 @@ export const AddItemForm = ({
     formData.append("sales_price", convertToFloat(salesPrice?.price));
     formData.append(
       "secondary_unit_sales_price",
-      convertToFloat(secondaryUnitSalesPrice)
+      convertToFloat(secondaryUnitSalesPrice),
     );
     formData.append(
       "sales_price_with_tax",
-      salesPrice?.taxType === "with" ? true : false || false
+      salesPrice?.taxType === "with" ? true : false || false,
     );
     formData.append(
       "purchase_price_with_tax",
-      purchasePrice?.taxType === "with" ? true : false || false
+      purchasePrice?.taxType === "with" ? true : false || false,
     );
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
@@ -424,7 +426,7 @@ export const AddItemForm = ({
             <div
               className={cn(
                 "w-full grid content-stretch grid-cols-1 gap-6",
-                watchItemType === "product" && !isEditMode && "md:grid-cols-2"
+                watchItemType === "product" && !isEditMode && "md:grid-cols-2",
               )}
             >
               {watchItemType === "product" && !isEditMode && (
@@ -511,7 +513,7 @@ export const AddItemForm = ({
                   ? showMRP
                     ? "md:grid-cols-3"
                     : "md:grid-cols-2"
-                  : "grid-cols-1"
+                  : "grid-cols-1",
               )}
             >
               <FormField
