@@ -116,6 +116,7 @@ const CashInHandReportSection = () => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={salesCount}
           title="Cash In Hand Statement"
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}

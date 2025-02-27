@@ -100,7 +100,7 @@ const StockRateListReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
@@ -124,6 +124,7 @@ const StockRateListReportSection = ({ type }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={stockCount}
           title="Item Rate List Report"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
@@ -263,7 +264,7 @@ const StockRateListReportSection = ({ type }) => {
                         </TableCell>
                       )}
                     </TableRow>
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && (
@@ -308,8 +309,8 @@ const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
                   checked
                     ? onChange([...value, option])
                     : canUncheck
-                    ? onChange(value.filter((opt) => opt !== option))
-                    : null
+                      ? onChange(value.filter((opt) => opt !== option))
+                      : null
                 }
               />
               <Label htmlFor={option}>{option}</Label>

@@ -88,6 +88,7 @@ const ALlPartyReportSection = () => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={partiesCount}
           title="All Party Report"
           filterObj={filterObj}
           disabled={isLoading || partiesCount < 1}

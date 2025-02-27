@@ -95,6 +95,7 @@ const DiscountReportSection = ({ type }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={salesCount}
           title="Discount Report"
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}

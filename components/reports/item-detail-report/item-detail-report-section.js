@@ -115,6 +115,7 @@ const StockDetailReportSection = ({ type }) => {
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
+            count={stockCount}
             title="Item Detail Report"
             fileName={`${item?.name}_Detail`}
             filterObj={filterObj}

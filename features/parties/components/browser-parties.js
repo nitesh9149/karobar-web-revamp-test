@@ -239,6 +239,7 @@ function BrowseParties() {
                   image={party.party_image}
                   balance={party.balance}
                   phoneNumber={party.phone_number}
+                  address={party.address}
                 />
               )}
             </div>

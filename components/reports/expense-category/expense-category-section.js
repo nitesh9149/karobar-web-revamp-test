@@ -69,7 +69,7 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
       { ...filterObj },
       {
         placeholderData: keepPreviousData,
-      }
+      },
     );
 
   const { data: overview } = useReportsIncomeExpenseCategoriesOverview({
@@ -97,6 +97,7 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            count={categoriesCount}
             type={type}
             title={`${
               type === "income" ? "Income" : "Expense"
@@ -173,7 +174,7 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
                             {currencyFormatter(total_amount ?? 0)}
                           </TableCell>
                         </TableRow>
-                      )
+                      ),
                     )
                   )}
                   {isFetchingNextPage && <TableSkeleton row={10} col={3} />}

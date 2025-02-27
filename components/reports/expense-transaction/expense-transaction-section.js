@@ -126,6 +126,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            count={transactionCount}
             title={`${
               type === "income" ? "Income" : "Expense"
             } Transaction Report`}

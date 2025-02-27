@@ -210,6 +210,7 @@ const AllTransactionsReportSection = ({ type }) => {
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
             title={t("allTransactionsReport")}
+            count={transactionCount}
             filterObj={filterObj}
             pdfProps={{
               fromDate: selectedDate?.from,

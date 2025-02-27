@@ -18,7 +18,6 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDaybookReportsOverview } from "@/features/transaction/queries-mutations";
-import { TextHoverCard } from "@/components/hover-cards";
 import { DaybookPdf } from "./day-book-pdf";
 import {
   transactionRelatedKeys,
@@ -122,6 +121,7 @@ const DayBookReportSection = ({ type }) => {
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
             title={t("dayBookReport")}
+            count={transactionCount}
             filterObj={filterObj}
             pdfProps={{
               moneyIn: overview?.money_in,

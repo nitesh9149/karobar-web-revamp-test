@@ -25,7 +25,7 @@ const InfoText = ({ label, value }) => {
         justifyContent: "flex-start",
       }}
     >
-      <View style={{ width: 60 * scale, flexShrink: 0 }}>
+      <View style={{ width: 70 * scale, flexShrink: 0 }}>
         <PDFBodySm>{label}</PDFBodySm>
       </View>
       <View style={{ width: 72 * scale }}>

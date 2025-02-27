@@ -26,6 +26,7 @@ import { areDatesEqual } from "@/utils";
 import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { useToast } from "@/hooks/use-toast";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -53,6 +54,7 @@ const getReportTitle = ({ title, fromDate, toDate, calendarType }) => {
 };
 
 const ReportSectionHeaders = ({
+  count = 0,
   type,
   title,
   filterObj,
@@ -77,6 +79,10 @@ const ReportSectionHeaders = ({
     business: state.business,
     invoiceSettings: state.settings.invoiceSettings,
   }));
+
+  const { toast } = useToast();
+
+  const allowHeaderAction = count <= 5000;
 
   const {
     data: reportsData,
@@ -303,8 +309,16 @@ const ReportSectionHeaders = ({
             iconStart={PrintIcon}
             className="disabled:border-0"
             onClick={() => {
-              setDownloadMode("print");
-              mixpanel.trackViewReportAction({ type, printPdf: true });
+              if (allowHeaderAction) {
+                setDownloadMode("print");
+                mixpanel.trackViewReportAction({ type, printPdf: true });
+              } else {
+                toast({
+                  intent: "destructiveOutline",
+                  title:
+                    "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                });
+              }
             }}
           >
             {t("printPDF")}
@@ -316,8 +330,16 @@ const ReportSectionHeaders = ({
               iconStart={ExcelIcon}
               className="rounded-r-none"
               onClick={() => {
-                setDownloadMode("excel");
-                mixpanel.trackViewReportAction({ type, downloadExcel: true });
+                if (allowHeaderAction) {
+                  setDownloadMode("excel");
+                  mixpanel.trackViewReportAction({ type, downloadExcel: true });
+                } else {
+                  toast({
+                    intent: "destructiveOutline",
+                    title:
+                      "Report Too Large: This report contains too many records to generate an Excel. Please select a shorter date range and try again to perform this action.",
+                  });
+                }
               }}
             >
               {t("downloadExcel")}
@@ -336,8 +358,19 @@ const ReportSectionHeaders = ({
               <DropdownMenuContent align="end">
                 <DropdownMenuItem
                   onClick={() => {
-                    setDownloadMode("download");
-                    mixpanel.trackViewReportAction({ type, downloadPdf: true });
+                    if (allowHeaderAction) {
+                      setDownloadMode("download");
+                      mixpanel.trackViewReportAction({
+                        type,
+                        downloadPdf: true,
+                      });
+                    } else {
+                      toast({
+                        intent: "destructiveOutline",
+                        title:
+                          "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                      });
+                    }
                   }}
                 >
                   <DropdownMenuIcon>
