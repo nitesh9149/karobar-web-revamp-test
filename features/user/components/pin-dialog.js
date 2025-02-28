@@ -27,7 +27,6 @@ import {
 } from "../queries-mutations";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
-import { t } from "i18next";
 
 const maxOtpLength = 4;
 
@@ -297,7 +296,7 @@ function CreatePinForm({ afterSuccess }) {
 
       <DialogFooter className="sm:justify-center pb-0 pt-4">
         <DialogClose asChild>
-          <Button intent="outline">Cancel</Button>
+          <Button intent="outline">{t("cancel")}</Button>
         </DialogClose>
         {step === 0 ? (
           <Button type="submit" disabled={pin.length !== maxOtpLength}>

@@ -55,8 +55,9 @@ import {
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
-import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import {
+  INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING,
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
@@ -256,10 +257,8 @@ function Transactions() {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>No Transaction Found Yet!</EmptyTitle>
-        <EmptyDescription>
-          There are no transactions to display for this period.
-        </EmptyDescription>
+        <EmptyTitle>{t("noTransactionsFound")}</EmptyTitle>
+        <EmptyDescription>{t("trySearchingForOtherKeywords")}</EmptyDescription>
       </div>
     </Empty>
   ) : (
@@ -306,10 +305,10 @@ function Transactions() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                aria-description="Sort List Based on Given Options"
                 size="2"
                 intent="outline"
                 iconStart={UnfoldIcon}
+                aria-description="Sort List Based on Given Options"
               >
                 {t("sortBy")}
               </Button>
@@ -440,7 +439,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
             <p className="font-normal text-12 text-default-secondary">
               {transaction.party_details?.name ||
                 transaction?.category_name ||
-                TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
+                t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) ||
                 ""}
             </p>
             <ImageGridWithPreviews
@@ -521,9 +520,11 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
               hidden={deleteConfirmationDialogOpen}
-              title={`${
-                transaction.type === "add-money" ? "Added" : "Reduced"
-              } Money Detail`}
+              title={t(
+                transaction.type === "add-money"
+                  ? "addedMoneyDetail"
+                  : "reducedMoneyDetail",
+              )}
             >
               <AddOrReduceBalanceForm
                 editMode
@@ -571,11 +572,13 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         isPermissionViewIncomeExpense && (
           <Dialog open={open} onOpenChange={setOpen}>
             <IncomeExpenseDialogContent
-              hidden={showPrefixDialog || deleteConfirmationDialogOpen}
-              title={`Edit ${
-                transaction.type === "income" ? "Income" : "Expense"
-              }`}
               type={transaction.type}
+              title={t("editFill", {
+                text: t(
+                  INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[transaction.type],
+                ),
+              })}
+              hidden={showPrefixDialog || deleteConfirmationDialogOpen}
             >
               <IncomeExpenseForm
                 editMode={true}

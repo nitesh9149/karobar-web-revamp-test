@@ -35,7 +35,6 @@ import {
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
 import { AllTransactionsPdf } from "./all-transactions-pdf";
-import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
@@ -133,10 +132,10 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
 ];
 
 export const TRANSACTION_PARTY_NAME_MAP = {
-  sale: "Cash Sale",
-  "sale-return": "Cash Sale Return",
-  "purchase-return": "Cash Purchase Return",
-  purchase: "Cash Purchase",
+  sale: "cashSale",
+  "sale-return": "cashSaleReturn",
+  "purchase-return": "cashPurchaseReturn",
+  purchase: "cashPurchase",
 };
 
 export const TRANSACTIONS_URL_MAP = {

@@ -28,18 +28,19 @@ import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { TRANSACTION_TYPE } from "@/data/constants";
+import { useTranslation } from "next-i18next";
 
 export default function ExpensesPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
-
   const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
   const debouncedSearchValue = useDebounce(searchTerm);
@@ -140,12 +141,9 @@ export default function ExpensesPage() {
             </div>
             <EmptyHeader>
               <EmptyTitle className="font-semibold">
-                Create Your First Expense
+                {t("createYourFirstFill", { text: t("expense") })}
               </EmptyTitle>
-              <EmptyDescription>
-                Click on the create expense button and start managing your
-                expense.
-              </EmptyDescription>
+              <EmptyDescription>{t("clickToCreateExpense")}</EmptyDescription>
             </EmptyHeader>
 
             {isPermissionCreateIncomeExpense && (
@@ -168,7 +166,11 @@ export default function ExpensesPage() {
                         });
                       }}
                     >
-                      Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["expense"]}
+                      {t("addNewFill", {
+                        text: t(
+                          INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
+                        ),
+                      })}
                     </Button>
                   </DialogTrigger>
                 </AddEditIncomeExpenseDialog>
@@ -181,4 +183,4 @@ export default function ExpensesPage() {
   );
 }
 
-DashboardLayoutWrapper(ExpensesPage, "view_income_expense");
+DashboardLayoutWrapper(ExpensesPage);

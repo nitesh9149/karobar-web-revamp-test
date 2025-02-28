@@ -155,8 +155,11 @@ const MyAccountForm = () => {
     <Fragment>
       <Dialog open={isOtpDialogOpen} onOpenChange={setIsOtpDialogOpen}>
         <DialogContentBasic
-          title="Verify OTP"
-          description={`An OTP code has been sent to ${country.dialCode} ${phoneNumber}`}
+          title={t("verifyOTP")}
+          description={t("enterVerificationCode", {
+            code: country.dialCode,
+            phone: phoneNumber,
+          })}
           className="p-6 max-w-md overflow-y-auto"
         >
           <OtpContainer
@@ -193,13 +196,13 @@ const MyAccountForm = () => {
                   <FormItem>
                     <FormControl>
                       <ImageUpload
-                        placeholder="Upload Photo"
+                        type="file"
+                        accept="image/*"
                         value={value}
+                        placeholder={t("uploadPhoto")}
                         onChange={(file) => {
                           onChange(file);
                         }}
-                        type="file"
-                        accept="image/*"
                       />
                     </FormControl>
                   </FormItem>

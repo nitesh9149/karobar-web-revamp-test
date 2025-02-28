@@ -395,10 +395,8 @@ function SubscriptionDialogContent({
         {!showCouponCode && (
           <Button
             intent="plain"
-            onClick={() => {
-              setShowCouponCode(true);
-            }}
             className="p-0 mr-auto"
+            onClick={() => setShowCouponCode(true)}
           >
             {t("applyCouponCode")}
           </Button>
@@ -458,14 +456,14 @@ function SubscriptionDialogContent({
                       >
                         {paymentTypes.map(({ label, value, image }) => (
                           <ButtonRadioItem
+                            key={value}
+                            value={value}
                             intent="outline"
                             className={cn(
                               "hover:border-primary-solid",
                               field.value === value &&
                                 "border-primary-solid bg-surface-primary",
                             )}
-                            key={value}
-                            value={value}
                           >
                             {image}
                             {label}
@@ -523,7 +521,7 @@ function CongratulationsDialog({
       open={congratulationsDialogOpen}
       onOpenChange={setCongratulationsDialogOpen}
     >
-      <DialogContentBasic title={" "} hideCross className="max-w-[500px]">
+      <DialogContentBasic hideCross className="max-w-[500px]">
         <CardBody className="items-center text-center p-4">
           <Lottie
             className="w-[220px] h-[220px] mx-auto -my-4"
@@ -568,11 +566,12 @@ function CustomizeSubscriptionPlanDialog({
   setValue,
   duration,
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog open={showCustomizeDialog} onOpenChange={setShowCustomizeDialog}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title="Customize Karobar Plan"
+        title={t("customizeKarobarPlan")}
         className="max-w-[500px]"
         leadingNode={
           <DialogBack

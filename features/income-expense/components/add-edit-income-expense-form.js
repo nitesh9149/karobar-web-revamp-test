@@ -52,9 +52,9 @@ import mixpanel from "@/lib/mixpanel";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useTranslation } from "next-i18next";
 
-const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
-  income: "Income",
-  expense: "Expense",
+const INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING = {
+  income: "income",
+  expense: "expense",
 };
 
 const IncomeExpenseDialogContent = ({
@@ -80,13 +80,15 @@ const IncomeExpenseDialogContent = ({
     setHide(value);
   }
 
-  const translationKey = `${editMode ? "edit" : "add"}${type === "expense" ? "Expense" : "Income"}`;
+  const translatedTitle = t(editMode ? "editFill" : "addFill", {
+    text: t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]),
+  });
 
   return (
     <DialogContentBordered
-      className="max-w-[600px]"
       hidden={hide}
-      title={title || t(translationKey)}
+      className="max-w-[600px]"
+      title={title || translatedTitle}
       onEscapeKeyDown={(event) => {
         if (hide) {
           event.preventDefault();
@@ -146,12 +148,8 @@ const IncomeExpenseForm = ({
     enabled: expenseDetail?.idx ? true : false,
   });
 
-  const typeTitle = type === "income" ? "Income" : "Expense";
-
-  const incomeExpenseSchema = useIncomeExpenseSchema({
-    type,
-    isManualNumber,
-  });
+  const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
+  const incomeExpenseSchema = useIncomeExpenseSchema({ type, isManualNumber });
 
   const isInitalManualNumber = editMode
     ? getIsHiddenInvoiceNumber(expenseDetail?.number)
@@ -373,13 +371,13 @@ const IncomeExpenseForm = ({
                           <FormLabel>{t(`${type}No`)}.</FormLabel>
                           {!disableField && (
                             <Button
+                              size="2"
+                              intent="plain"
+                              className="p-0 h-auto"
                               onClick={() => {
                                 setIsManualNumber(true);
                                 form.clearErrors("number");
                               }}
-                              intent="plain"
-                              size="2"
-                              className="p-0 h-auto"
                             >
                               {t("manual")}
                             </Button>
@@ -424,9 +422,9 @@ const IncomeExpenseForm = ({
                       <FormLabel>{t(`${type}Category`)}</FormLabel>
                       <IncomeExpenseCategorySelect
                         {...field}
+                        type={type}
                         disabled={disableField}
                         autoFocus={!editMode}
-                        type={type}
                         placeholder={t("searchForCategory")}
                       />
                       <FormMessage />
@@ -434,10 +432,10 @@ const IncomeExpenseForm = ({
                   )}
                 />
                 <AddEditIncomeExpenseItem
-                  disabled={disableField}
-                  editMode={editMode}
                   form={form}
                   type={type}
+                  editMode={editMode}
+                  disabled={disableField}
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -567,7 +565,9 @@ const IncomeExpenseForm = ({
                       intent="primary"
                       type="submit"
                     >
-                      {!editMode ? `Save ${typeTitle}` : `Update ${typeTitle}`}
+                      {t(editMode ? "updateFill" : "saveFill", {
+                        text: typeTitle,
+                      })}
                     </ButtonWithLoader>
                   )}
                   {!editMode && !isDisableSaveAndAddnew && (
@@ -671,7 +671,7 @@ function useIncomeExpenseSchema({ type, isManualNumber }) {
 }
 
 export {
-  IncomeExpenseDialogContent,
   IncomeExpenseForm,
-  INCOME_EXPENSE_TYPE_TITLE_MAPPING,
+  IncomeExpenseDialogContent,
+  INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING,
 };

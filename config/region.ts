@@ -166,6 +166,7 @@ const REGIONS: Record<string, Region> = {
 const REGION = REGIONS[process.env.NEXT_PUBLIC_REGION];
 
 export type { Language };
+
 export {
   REGION,
   timeFormats,

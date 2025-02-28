@@ -1,8 +1,7 @@
 import {
   Dialog,
-  DialogContent,
-  DialogContentBordered,
   DialogTrigger,
+  DialogContentBordered,
 } from "@/components/ui/dialog";
 import { ContactSupportForm } from "./contact-support-form";
 import { useState } from "react";

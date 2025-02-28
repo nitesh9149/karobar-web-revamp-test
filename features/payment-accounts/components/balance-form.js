@@ -56,6 +56,7 @@ import {
   usePaymentAccounts,
   paymentAccountKeys,
 } from "@/features/payment-accounts/queries-mutations";
+import { useTranslation } from "next-i18next";
 
 const BalanceDialogContent = ({ title, children, ...props }) => {
   return (
@@ -85,20 +86,19 @@ function TransferBalanceForm({
   ...props
 }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const accountId = router.query.id;
-  const [disableField, setDisableField] = useState(editMode);
   const queryClient = useQueryClient();
+  const [disableField, setDisableField] = useState(editMode);
 
   const deleteTransactionMutation = useDeleteTransaction({
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: paymentAccountKeys.detail(accountId),
       });
-      queryClient.invalidateQueries({
-        queryKey: paymentAccountKeys.lists(),
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       afterSuccess();
-      toast({ title: "Transaction deleted successfully!!" });
+      toast({ title: t("deletedSuccessfully", { text: t("transaction") }) });
     },
   });
 
@@ -111,8 +111,9 @@ function TransferBalanceForm({
         queryKey: paymentAccountKeys.lists(),
       });
       afterSuccess();
-      toast({ title: "Transaction detail updated successfully" });
+      toast({ title: t("updatedSuccessfully", { text: t("transaction") }) });
     },
+
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
       const backEndFrontendMap = {
@@ -124,7 +125,7 @@ function TransferBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -135,7 +136,7 @@ function TransferBalanceForm({
           });
         }
       } else {
-        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+        toast({ intent: "destructiveOutline", title: t("somethingWentWrong") });
       }
     },
   });
@@ -143,9 +144,7 @@ function TransferBalanceForm({
   const adjustBalanceMutation = useAdjustBalance({
     onSuccess: () => {
       afterSuccess();
-      toast({
-        title: "Balance Transfered Successfully",
-      });
+      toast({ title: t("balanceTransfered") });
     },
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
@@ -158,7 +157,7 @@ function TransferBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -169,7 +168,7 @@ function TransferBalanceForm({
           });
         }
       } else {
-        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+        toast({ intent: "destructiveOutline", title: t("somethingWentWrong") });
       }
     },
   });
@@ -222,7 +221,7 @@ function TransferBalanceForm({
                   name="transferFrom"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Transfer From</FormLabel>
+                      <FormLabel>{t("transferFrom")}</FormLabel>
                       <AccountSelect
                         disabled={disableField}
                         value={field.value}
@@ -239,7 +238,7 @@ function TransferBalanceForm({
                   name="transferTo"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Transfer To</FormLabel>
+                      <FormLabel>{t("transferTo")}</FormLabel>
                       <AccountSelect
                         disabled={disableField}
                         value={field.value}
@@ -257,7 +256,7 @@ function TransferBalanceForm({
                   name="totalAmount"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Total Amount</FormLabel>
+                      <FormLabel>{t("totalAmount")}</FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
                           disabled={disableField}
@@ -277,7 +276,7 @@ function TransferBalanceForm({
                   name="date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Date</FormLabel>
+                      <FormLabel>{t("date")}</FormLabel>
                       <FormControl>
                         <DatePicker
                           disabled={disableField}
@@ -296,7 +295,7 @@ function TransferBalanceForm({
                 name="remarks"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Remarks</FormLabel>
+                    <FormLabel>{t("remarks")}</FormLabel>
                     <FormControl>
                       <BalanceRemarksInput disabled={disableField} {...field} />
                     </FormControl>
@@ -314,7 +313,7 @@ function TransferBalanceForm({
                   iconStart={FilledEditIcon}
                   onClick={() => setDisableField(false)}
                 >
-                  Edit Details
+                  {t("editDetails")}
                 </Button>
                 <AlertDialog
                   open={deleteConfirmationDialogOpen}
@@ -326,17 +325,17 @@ function TransferBalanceForm({
                       iconStart={FilledTrashIcon}
                       intent="outline"
                     >
-                      Delete
+                      {t("delete")}
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContentBasic
-                    title="Delete Transfer Balance Money?"
-                    description="Are you sure you want to delete the transfer balance money from this Account?"
+                    title={t("deleteTransferBalanceMoney")}
+                    description={`${t("deleteTransferBalanceMoneyConfirm")}?`}
                   >
                     <AlertDialogFooter>
                       <AlertDialogCancel asChild>
                         <Button intent="outline" size="2">
-                          No, Keep
+                          {t("noKeep")}
                         </Button>
                       </AlertDialogCancel>
                       <ButtonWithLoader
@@ -345,7 +344,7 @@ function TransferBalanceForm({
                         onClick={handleDeleteTransaction}
                         disabledAndLoading={deleteTransactionMutation.isPending}
                       >
-                        Yes, Delete
+                        {t("yesDelete")}
                       </ButtonWithLoader>
                     </AlertDialogFooter>
                   </AlertDialogContentBasic>
@@ -354,7 +353,7 @@ function TransferBalanceForm({
             ) : (
               <Fragment>
                 <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
+                  <Button intent="outline">{t("cancel")}</Button>
                 </DialogClose>
 
                 <ButtonWithLoader
@@ -364,7 +363,7 @@ function TransferBalanceForm({
                     updateTransactionMutation.isPending
                   }
                 >
-                  Transfer Money
+                  {t("transferMoney")}
                 </ButtonWithLoader>
               </Fragment>
             )}
@@ -375,15 +374,19 @@ function TransferBalanceForm({
   );
 }
 
-const addReduceBalanceSchema = z.object({
-  adjustBalanceType: z.string(),
-  account: z.string().min(1, { message: "Please choose an account" }),
-  totalAmount: z.coerce
-    .number()
-    .gt(0, { message: "Total amount must be greater than 0" }),
-  date: z.coerce.date().optional(),
-  remarks: z.string().optional(),
-});
+function useAddReduceBalanceSchema() {
+  const { t } = useTranslation();
+
+  return z.object({
+    adjustBalanceType: z.string(),
+    account: z.string().min(1, { message: t("pleaseChooseAnAccount") }),
+    totalAmount: z.coerce
+      .number()
+      .gt(0, { message: t("totalAmountMustBeGtrThanZero") }),
+    date: z.coerce.date().optional(),
+    remarks: z.string().optional(),
+  });
+}
 
 function AddOrReduceBalanceForm({
   adjustBalanceType,
@@ -396,20 +399,19 @@ function AddOrReduceBalanceForm({
   ...props
 }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const accountId = router.query.id;
-  const [disableField, setDisableField] = useState(editMode);
   const queryClient = useQueryClient();
+  const [disableField, setDisableField] = useState(editMode);
 
   const deleteTransactionMutation = useDeleteTransaction({
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: paymentAccountKeys.detail(accountId),
       });
-      queryClient.invalidateQueries({
-        queryKey: paymentAccountKeys.lists(),
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       afterSuccess();
-      toast({ title: "Transaction deleted successfully!!" });
+      toast({ title: t("deletedSuccessfully", { text: t("transaction") }) });
     },
   });
 
@@ -418,11 +420,9 @@ function AddOrReduceBalanceForm({
       queryClient.invalidateQueries({
         queryKey: paymentAccountKeys.detail(accountId),
       });
-      queryClient.invalidateQueries({
-        queryKey: paymentAccountKeys.lists(),
-      });
+      queryClient.invalidateQueries({ queryKey: paymentAccountKeys.lists() });
       afterSuccess();
-      toast({ title: "Transaction detail updated successfully" });
+      toast({ title: t("updatedSuccessfully", { text: t("transaction") }) });
     },
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
@@ -434,7 +434,7 @@ function AddOrReduceBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -445,7 +445,7 @@ function AddOrReduceBalanceForm({
           });
         }
       } else {
-        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+        toast({ intent: "destructiveOutline", title: t("somethingWentWrong") });
       }
     },
   });
@@ -453,7 +453,7 @@ function AddOrReduceBalanceForm({
   const adjustBalanceMutation = useAdjustBalance({
     onSuccess: () => {
       afterSuccess();
-      toast({ title: "Balance Adjusted Successfully" });
+      toast({ title: t("balanceAdjustedSuccessfully") });
     },
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
@@ -465,7 +465,7 @@ function AddOrReduceBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -476,10 +476,12 @@ function AddOrReduceBalanceForm({
           });
         }
       } else {
-        toast({ intent: "destructiveOutline", title: "Something went wrong" });
+        toast({ intent: "destructiveOutline", title: t("somethingWentWrong") });
       }
     },
   });
+
+  const addReduceBalanceSchema = useAddReduceBalanceSchema();
 
   const form = useForm({
     resolver: zodResolver(addReduceBalanceSchema),
@@ -533,34 +535,34 @@ function AddOrReduceBalanceForm({
                   name="adjustBalanceType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Select Type</FormLabel>
+                      <FormLabel>{t("selectType")}</FormLabel>
                       <ButtonRadioGroup
                         value={field.value}
                         onValueChange={field.onChange}
                       >
                         <ButtonRadioItem
+                          size="2"
+                          value="add-money"
                           intent={
                             field.value === "add-money"
                               ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
-                          size="2"
-                          value="add-money"
                         >
                           <PlusIcon />
-                          Add Money
+                          {t("addMoney")}
                         </ButtonRadioItem>
                         <ButtonRadioItem
+                          size="2"
+                          value="reduce-money"
                           intent={
                             field.value === "reduce-money"
                               ? "secondaryAccentBordered"
                               : "neutralAccent"
                           }
-                          size="2"
-                          value="reduce-money"
                         >
                           <MinusIcon />
-                          Reduce Money
+                          {t("reduceMoney")}
                         </ButtonRadioItem>
                       </ButtonRadioGroup>
                     </FormItem>
@@ -574,7 +576,7 @@ function AddOrReduceBalanceForm({
                   name="account"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Account</FormLabel>
+                      <FormLabel>{t("account")}</FormLabel>
                       <AccountSelect
                         disabled={disableField}
                         value={field.value}
@@ -591,7 +593,7 @@ function AddOrReduceBalanceForm({
                   name="totalAmount"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Total Amount</FormLabel>
+                      <FormLabel>{t("totalAmount")}</FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
                           autoFocus
@@ -612,7 +614,7 @@ function AddOrReduceBalanceForm({
                   name="date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Date</FormLabel>
+                      <FormLabel>{t("date")}</FormLabel>
                       <FormControl>
                         <DatePicker
                           disabled={disableField}
@@ -630,7 +632,7 @@ function AddOrReduceBalanceForm({
                 name="remarks"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Remarks</FormLabel>
+                    <FormLabel>{t("remarks")}</FormLabel>
                     <FormControl>
                       <BalanceRemarksInput disabled={disableField} {...field} />
                     </FormControl>
@@ -648,7 +650,7 @@ function AddOrReduceBalanceForm({
                   iconStart={FilledEditIcon}
                   onClick={() => setDisableField(false)}
                 >
-                  Edit Details
+                  {t("editDetails")}
                 </Button>
 
                 <AlertDialog
@@ -657,25 +659,31 @@ function AddOrReduceBalanceForm({
                 >
                   <AlertDialogTrigger asChild>
                     <Button
+                      intent="outline"
                       className="-order-last"
                       iconStart={FilledTrashIcon}
-                      intent="outline"
                     >
-                      Delete
+                      {t("delete")}
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContentBasic
-                    title={`Delete ${
-                      adjustBalanceType === "reduce-money" ? "Reduced" : "Added"
-                    } Money?`}
-                    description={`Are you sure you want to delete the ${
-                      adjustBalanceType === "reduce-money" ? "reduced" : "added"
-                    } money from this Account?`}
+                    title={`${t(
+                      adjustBalanceType === "reduce-money"
+                        ? "deleteReducedMoney"
+                        : "deleteAddedMoney",
+                    )}?`}
+                    description={t("deleteMoneyFromAccountConfirm", {
+                      text: t(
+                        adjustBalanceType === "reduce-money"
+                          ? "reducedL"
+                          : "addedL",
+                      ),
+                    })}
                   >
                     <AlertDialogFooter>
                       <AlertDialogCancel asChild>
                         <Button intent="outline" size="2">
-                          No, Keep
+                          {t("noKeep")}
                         </Button>
                       </AlertDialogCancel>
                       <ButtonWithLoader
@@ -684,7 +692,7 @@ function AddOrReduceBalanceForm({
                         onClick={handleDeleteTransaction}
                         disabledAndLoading={deleteTransactionMutation.isPending}
                       >
-                        Yes, Delete
+                        {t("yesDelete")}
                       </ButtonWithLoader>
                     </AlertDialogFooter>
                   </AlertDialogContentBasic>
@@ -693,7 +701,7 @@ function AddOrReduceBalanceForm({
             ) : (
               <Fragment>
                 <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
+                  <Button intent="outline">{t("cancel")}</Button>
                 </DialogClose>
                 <ButtonWithLoader
                   type="submit"
@@ -705,11 +713,13 @@ function AddOrReduceBalanceForm({
                     watchSelectType === "add-money" ? "primary" : "secondary"
                   }
                 >
-                  {editMode
-                    ? "Update Details"
-                    : watchSelectType === "add-money"
-                    ? "Add Money"
-                    : "Reduce Money"}{" "}
+                  {t(
+                    editMode
+                      ? "updateDetails"
+                      : watchSelectType === "add-money"
+                        ? "addMoney"
+                        : "reduceMoney",
+                  )}{" "}
                 </ButtonWithLoader>
               </Fragment>
             )}
@@ -726,7 +736,7 @@ function AccountSelect({ disabled, value, onChange, excludedAccountId = [] }) {
     <Select value={value} onValueChange={onChange}>
       <FormControl>
         <SelectTrigger disabled={disabled} intent="transparent" size="2">
-          <SelectValue placeholder="Select Account" />
+          <SelectValue placeholder={t("selectAccount")} />
         </SelectTrigger>
       </FormControl>
       <SelectContent sameAsTriggerWidth>
@@ -747,7 +757,7 @@ function BalanceRemarksInput(props) {
     <Input
       maxLength="500"
       intent="transparent"
-      placeholder="Enter remarks here..."
+      placeholder={`${t("enterRemarks")}...`}
       {...props}
     />
   );

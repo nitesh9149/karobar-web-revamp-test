@@ -17,8 +17,10 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useState } from "react";
+import { useTranslation } from "next-i18next";
 
 export default function RemindersPage() {
+  const { t } = useTranslation();
   const [period, setPeriod] = useState("once");
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchValue = useDebounce(searchTerm);
@@ -49,11 +51,11 @@ export default function RemindersPage() {
   }
 
   const upcomingReminders = upcomingInfiniteReminders.data?.pages?.flatMap(
-    (page) => page.results
+    (page) => page.results,
   );
 
   const completedReminders = completedInfiniteReminders.data?.pages?.flatMap(
-    (page) => page.results
+    (page) => page.results,
   );
 
   const isInitialFetchUpcoming =
@@ -74,10 +76,10 @@ export default function RemindersPage() {
 
   return (
     <>
-      <NextSeo title="Reminders" />
+      <NextSeo title={t("reminders")} />
       <Page>
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <PageHeader back title="Reminders" />
+          <PageHeader back title={t("reminders")} />
           <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
             <AddEditReminderDialog />
           </PageActions>
@@ -86,10 +88,10 @@ export default function RemindersPage() {
           <Tabs defaultValue="upcoming" onValueChange={onTabChange}>
             <TabsList aria-label="Reminders Tab">
               <TabsTrigger value="upcoming">
-                Upcoming ({upcomingReminders?.length ?? 0})
+                {t("upcoming")} ({upcomingReminders?.length ?? 0})
               </TabsTrigger>
               <TabsTrigger value="completed">
-                Completed ({completedReminders?.length ?? 0})
+                {t("completed")} ({completedReminders?.length ?? 0})
               </TabsTrigger>
             </TabsList>
             <div className="mt-6">
@@ -186,6 +188,7 @@ export default function RemindersPage() {
 }
 
 function EmptyFilteredReminders() {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center pt-6">
       <Empty>
@@ -198,9 +201,9 @@ function EmptyFilteredReminders() {
           />
         </figure>
         <EmptyHeader>
-          <EmptyTitle>No Reminders Found</EmptyTitle>
+          <EmptyTitle>{t("noRemindersFound")}</EmptyTitle>
           <EmptyDescription>
-            Please try again with different keywords or create new reminder.
+            {t("trySearchingForOtherKeywords")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

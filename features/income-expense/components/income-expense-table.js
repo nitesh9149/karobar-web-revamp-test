@@ -43,13 +43,14 @@ import Image from "next/image";
 import { Dialog } from "@/components/ui/dialog";
 import { useToggle } from "@/hooks/use-toggle";
 import {
-  INCOME_EXPENSE_TYPE_TITLE_MAPPING,
-  IncomeExpenseDialogContent,
   IncomeExpenseForm,
+  IncomeExpenseDialogContent,
+  INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING,
 } from "./add-edit-income-expense-form";
 import { DialogTrigger } from "@radix-ui/react-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function IncomeExpenseTable({
   type = "expense",
@@ -61,6 +62,7 @@ function IncomeExpenseTable({
   fetchNextPage,
   isFetchingNextPage,
 }) {
+  const { t } = useTranslation();
   const [tableContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
       fetchNextPage,
@@ -69,7 +71,7 @@ function IncomeExpenseTable({
       totalDbRowCount: incomeExpenseCount,
     });
 
-  const typeTitle = INCOME_EXPENSE_TYPE_TITLE_MAPPING[type];
+  const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
   return (
     <>
       {incomeExpenseList?.length || isLoading ? (
@@ -80,12 +82,12 @@ function IncomeExpenseTable({
           <TableHeader>
             <TableRow>
               <TableHead>{type === "expense" ? "Exp" : "Inc"} No.</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Payment Mode</TableHead>
-              <TableHead>Total Amount</TableHead>
-              <TableHead>Remarks</TableHead>
-              <TableHead>Action</TableHead>
+              <TableHead>{t("category")}</TableHead>
+              <TableHead>{t("date")}</TableHead>
+              <TableHead>{t("paymentMode")}</TableHead>
+              <TableHead>{t("totalAmount")}</TableHead>
+              <TableHead>{t("remarks")}</TableHead>
+              <TableHead>{t("action")}</TableHead>
             </TableRow>
           </TableHeader>
 
@@ -108,7 +110,7 @@ function IncomeExpenseTable({
         </Table>
       ) : (
         <div className="py-8">
-          <NoIncomeExpenseEmptyView typeTitle={typeTitle} type={type} />
+          <NoIncomeExpenseEmptyView />
         </div>
       )}
     </>
@@ -116,11 +118,11 @@ function IncomeExpenseTable({
 }
 
 function DeleteOperation({ type, expenseIdx }) {
+  const { t } = useTranslation();
   const [deleteIncomeExpenseDialogOpen, setDeleteIncomeExpenseDialogOpen] =
     useState(false);
 
-  const typeTitle = INCOME_EXPENSE_TYPE_TITLE_MAPPING[type];
-
+  const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
   return (
     <AlertDialog
       open={deleteIncomeExpenseDialogOpen}
@@ -149,13 +151,14 @@ function DeleteOperation({ type, expenseIdx }) {
 
 const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   const { toast } = useToast();
-  const typeTitle = type === "income" ? "Income" : "Expense";
+  const { t } = useTranslation();
+  const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
 
   const { isPending, mutate } = useDeleteIncomeExpense({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${typeTitle} deleted successfully!`,
+        title: t("deletedSuccessfully", { text: typeTitle }),
       });
       afterSuccess();
     },
@@ -168,22 +171,22 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   return (
     <AlertDialogContentBasic
       className="lg:max-w-md"
-      title={`Delete ${typeTitle} Item`}
-      description={`Are you sure you want to delete the ${type} Item?`}
+      title={t("deleteItemFill", { text: typeTitle })}
+      description={t("deleteItemConfirmFill", { text: typeTitle })}
     >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button intent="outline" size="2">
-            Cancel
+            {t("cancel")}
           </Button>
         </AlertDialogCancel>
         <ButtonWithLoader
-          disabledAndLoading={isPending}
-          onClick={deleteExpense}
-          intent="danger"
           size="2"
+          intent="danger"
+          onClick={deleteExpense}
+          disabledAndLoading={isPending}
         >
-          Yes, Delete
+          {t("yesDelete")}
         </ButtonWithLoader>
       </AlertDialogFooter>
     </AlertDialogContentBasic>
@@ -197,6 +200,7 @@ const IncomeExpenseTableRow = ({
   typeTitle,
   mode,
 }) => {
+  const { t } = useTranslation();
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const openCategoryDialog = () => {
@@ -259,12 +263,12 @@ const IncomeExpenseTableRow = ({
               type={type}
               editMode
               expenseDetail={expense}
+              paymentMethods={paymentMethods}
               category={{
                 idx: expense?.category,
                 name: expense?.category_name,
                 type: type,
               }}
-              paymentMethods={paymentMethods}
             >
               <Tooltip>
                 <DialogTrigger asChild>
@@ -278,10 +282,7 @@ const IncomeExpenseTableRow = ({
                     </IconButton>
                   </TooltipTrigger>
                 </DialogTrigger>
-
-                <TooltipContent
-                  title={`Edit ${INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}`}
-                />
+                <TooltipContent title={t("editFill", { text: typeTitle })} />
               </Tooltip>
             </AddEditIncomeExpenseDialog>
           )}
@@ -296,7 +297,9 @@ const IncomeExpenseTableRow = ({
         <IncomeExpenseDialogContent
           hidden={showPrefixDialog}
           type={type}
-          title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
+          title={t(mode === "Add" ? "addFill" : "editFill", {
+            text: typeTitle,
+          })}
         >
           <IncomeExpenseForm
             editMode
@@ -322,7 +325,8 @@ const IncomeExpenseTableRow = ({
   );
 };
 
-function NoIncomeExpenseEmptyView({ typeTitle, type }) {
+function NoIncomeExpenseEmptyView() {
+  const { t } = useTranslation();
   return (
     <Empty className="max-w-[356px]">
       <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
@@ -334,10 +338,8 @@ function NoIncomeExpenseEmptyView({ typeTitle, type }) {
         />
       </figure>
       <EmptyHeader>
-        <EmptyTitle>No {typeTitle} Found</EmptyTitle>
-        <EmptyDescription>
-          Please search with different keywords or create new {type}.
-        </EmptyDescription>
+        <EmptyTitle>{t("noResultsFound")}</EmptyTitle>
+        <EmptyDescription>{t("trySearchingForOtherKeywords")}</EmptyDescription>
       </EmptyHeader>
     </Empty>
   );

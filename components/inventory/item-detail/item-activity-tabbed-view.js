@@ -253,7 +253,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
                 text={
                   transaction?.party_name
                     ? transaction.party_name
-                    : TRANSACTION_PARTY_NAME_MAP[transaction.type] || ""
+                    : t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) || ""
                 }
               />
             </BodyXs>

@@ -1,4 +1,4 @@
-"use client";
+import mixpanel from "@/lib/mixpanel";
 import { CategoryIcon, UnfoldIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { SearchInputWithTransactionTracking } from "@/components/ui/input";
@@ -19,24 +19,25 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
-import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
+import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
 
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];
@@ -55,11 +56,11 @@ function Filter({
   category,
   setCategory,
 }) {
+  const { t } = useTranslation();
   const { data: categories } = useAllIncomeExpenseCategories({
-    params: {
-      type: type,
-    },
+    params: { type: type },
   });
+
   return (
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
@@ -68,7 +69,9 @@ function Filter({
             size="slim"
             value={searchTerm}
             onValueChange={setSearchTerm}
-            placeholder={`Search ${type}s...`}
+            placeholder={`${t("searchFill", {
+              text: t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]),
+            })}...`}
           />
         </div>
         <div className="flex flex-wrap gap-3 flex-1">
@@ -83,7 +86,7 @@ function Filter({
             }}
           >
             <SelectTrigger intent="outline" className="max-w-[200px]">
-              <SelectValue placeholder="All Categories">
+              <SelectValue placeholder={t("allCategories")}>
                 {categories?.find((option) => option.value === category)?.label}
               </SelectValue>
             </SelectTrigger>
@@ -98,7 +101,7 @@ function Filter({
                       className="w-full text-14"
                       href={`/settings/feature-settings/transactions/manage-${type}-categories`}
                     >
-                      Manage Categories
+                      {t("manageCategories")}
                     </ButtonLink>
                   </div>
                 </div>
@@ -106,7 +109,7 @@ function Filter({
               className="max-w-[250px]"
             >
               <SelectItemWithItemText value="all">
-                All Category
+                {t("allCategory")}
               </SelectItemWithItemText>
               {categories?.map(({ name, idx }) => (
                 <SelectItemWithItemText
@@ -135,11 +138,11 @@ function Filter({
               size="1"
               className="max-w-[200px]"
             >
-              <SelectValue placeholder="Payment Methods" />
+              <SelectValue placeholder={t("paymentMethods")} />
             </SelectTrigger>
             <SelectContent className="max-w-[250px]">
               <SelectItemWithItemText value="all">
-                All Payment Modes
+                {t("allPaymentModes")}
               </SelectItemWithItemText>
               {paymentMethods?.map(({ idx, account_name }) => (
                 <SelectItemWithItemText
@@ -164,7 +167,7 @@ function Filter({
                 intent="outline"
                 iconStart={UnfoldIcon}
               >
-                Sort By
+                {t("sortBy")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="min-w-52" align="end">
@@ -177,7 +180,7 @@ function Filter({
               >
                 {sortByOptions.map(({ label, value }) => (
                   <DropdownMenuRadioItem key={label} value={value}>
-                    {label}
+                    {t(label)}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>

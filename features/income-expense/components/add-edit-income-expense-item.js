@@ -20,6 +20,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { currencies } from "@/config/region";
 import { useTranslation } from "next-i18next";
+import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
 export const AddEditIncomeExpenseItem = ({
   disabled,
@@ -57,7 +58,7 @@ export const AddEditIncomeExpenseItem = ({
     }
   }, [subtotal, setValue, clearErrors, expenseItems, editMode]);
 
-  const typeTitle = type === "income" ? "Income" : "Expense";
+  const typeTitle = t([INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]]);
   return (
     <div
       className={cn(
@@ -136,8 +137,8 @@ export const AddEditIncomeExpenseItem = ({
 
       {!disabled && (
         <Button
-          ref={addItemRef}
           intent="plain"
+          ref={addItemRef}
           iconStart={PlusIcon}
           onClick={() => {
             setAutoFocusItems(true);
@@ -145,7 +146,7 @@ export const AddEditIncomeExpenseItem = ({
           }}
           className={cn("m-1 p-0", expenseItems?.length && "p-2")}
         >
-          {t(`add${typeTitle}Item`)}
+          {t("addItemFill", { text: typeTitle })}
         </Button>
       )}
     </div>

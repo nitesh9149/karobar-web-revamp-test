@@ -1,4 +1,5 @@
 import React from "react";
+import { NextSeo } from "next-seo";
 import {
   Empty,
   EmptyDescription,
@@ -7,14 +8,13 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { ManageAccountLayoutWrapper } from "@/layouts/manage-account";
-import { NextSeo } from "next-seo";
 import { useTranslation } from "next-i18next";
 
 export default function ManageAccountPage() {
   const { t } = useTranslation();
   return (
     <>
-      <NextSeo title="Manage Accounts" />
+      <NextSeo title={t("manageAccounts")} />
       <div className="h-full grid place-content-center">
         <Empty>
           <figure className="w-[226px] aspect-square  mx-auto relative">

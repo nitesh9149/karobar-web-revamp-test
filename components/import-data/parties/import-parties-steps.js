@@ -2,8 +2,10 @@ import Image from "next/image";
 import { ImportStep } from "../import-step";
 import { DownloadSampleButton } from "../download-sample-button";
 import { WatchVideoDialog } from "@/components/watch-video-dialog";
+import { useTranslation } from "next-i18next";
 
 function ImportPartiesSteps() {
+  const { t } = useTranslation();
   return (
     <div className="border border-soft rounded-4">
       <ol className="p-6 space-y-6">

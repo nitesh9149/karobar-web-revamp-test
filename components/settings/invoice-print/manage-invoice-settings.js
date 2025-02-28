@@ -74,8 +74,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       </SettingsCardWrapper>
       {/* invoices section */}
       <InvoiceSettingsSectionWrapper
-        sectionTitle={t("invoices")}
         className="space-y-2"
+        sectionTitle={t("invoices")}
       >
         <Link href="/settings/feature-settings/invoice-print/default-styles">
           <SettingsCardWrapper
@@ -141,9 +141,9 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         <Dialog>
           <DialogTrigger asChild>
             <SettingsCardWrapper
-              title="Terms & Conditions"
-              description={`${t("thankYourForDoingBusiness")}.`}
               className="cursor-pointer"
+              title={t("termsAndConditions")}
+              description={`${t("thankUForDoingBusiness")}.`}
             >
               <IconButton label="Manage Terms and Conditions" intent="ghost">
                 <CaretRight />
@@ -290,7 +290,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                     }, 300)}
                   >
                     <SelectTrigger intent="ghost">
-                      <SelectValue placeholder="None" />
+                      <SelectValue placeholder={t("none")} />
                     </SelectTrigger>
                     <SelectContent>
                       {paymentMethods?.length > 0 ? (

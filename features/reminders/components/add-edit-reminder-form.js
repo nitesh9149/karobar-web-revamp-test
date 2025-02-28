@@ -57,11 +57,9 @@ function AddEditReminderForm({
       form.reset();
       onSaveReminder();
       toast({
-        title: t(
-          editMode
-            ? "reminderUpdatedSuccessfully"
-            : "reminderAddedSuccessfully",
-        ),
+        title: t(editMode ? "updatedSuccessfully" : "adddedSuccessfully", {
+          text: t("reminder"),
+        }),
       });
     },
 

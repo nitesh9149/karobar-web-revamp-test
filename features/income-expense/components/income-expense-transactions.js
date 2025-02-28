@@ -54,6 +54,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { useTranslation } from "next-i18next";
+import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
 function IncomeExpenseTransactions({ type = "expense" }) {
   const router = useRouter();
@@ -86,7 +87,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
       totalDbRowCount: incomeExpenseCount,
     });
 
-  const typeTitle = type === "income" ? "Income" : "Expense";
+  const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
 
   const isInitialFetch =
     !isLoading && !incomeExpenseList.length && !debouncedSearchValue;
@@ -125,8 +126,8 @@ function IncomeExpenseTransactions({ type = "expense" }) {
             {incomeExpenseList?.length > 0 || isLoading ? (
               <Table
                 ref={tableContainerRef}
-                containerClassName="max-h-[calc(100vh-10.5rem)] overflow-y-auto"
                 onTableContainerScroll={fetchMoreOnBottomReached}
+                containerClassName="max-h-[calc(100vh-10.5rem)] overflow-y-auto"
               >
                 <TableHeader>
                   <TableRow>
@@ -188,7 +189,9 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                                 </TooltipTrigger>
                               </DialogTrigger>
 
-                              <TooltipContent title={t(`edit${typeTitle}`)} />
+                              <TooltipContent
+                                title={t("editFill", { text: typeTitle })}
+                              />
                             </Tooltip>
                           </AddEditIncomeExpenseDialog>
                           <DeleteOperation
@@ -273,7 +276,11 @@ function DeleteOperation({ typeTitle, type, expenseIdx }) {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title={t(`delete${typeTitle}Item`)} />
+        <TooltipContent
+          title={t("deleteItemFill", {
+            text: t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]),
+          })}
+        />
       </Tooltip>
       <DeleteIncomeExpenseItem type={type} expenseIdx={expenseIdx} />
     </AlertDialog>
@@ -283,13 +290,13 @@ function DeleteOperation({ typeTitle, type, expenseIdx }) {
 const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   const { toast } = useToast();
   const { t } = useTranslation();
-  const typeTitle = type === "income" ? "Income" : "Expense";
+  const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
 
   const { isPending, mutate } = useDeleteIncomeExpense({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: t(`${type}DeletedSuccessfully`),
+        title: t("deletedSuccessfully", { text: typeTitle }),
       });
       afterSuccess();
     },
@@ -302,8 +309,8 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   return (
     <AlertDialogContentBasic
       className="lg:max-w-md"
-      title={t(`delete${typeTitle}Item`)}
-      description={`${t(`delete${typeTitle}ItemConfirm`)}?`}
+      title={t("deleteItemFill", { text: typeTitle })}
+      description={t("deleteItemConfirmFill", { text: typeTitle })}
     >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>

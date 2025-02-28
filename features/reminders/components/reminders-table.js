@@ -31,6 +31,7 @@ import { useDeleteReminder } from "../queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { format } from "date-fns";
+import { useTranslation } from "next-i18next";
 
 function RemindersTable({
   remindersList,
@@ -40,11 +41,12 @@ function RemindersTable({
   isFetchingNextPage,
   remindersCount,
 }) {
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
   const { timeFormat } = useUserStore(
     useShallow((state) => ({
       timeFormat: state.preferences.timeFormat,
-    }))
+    })),
   );
 
   const [tableContainerRef, fetchMoreOnBottomReached] =
@@ -61,11 +63,11 @@ function RemindersTable({
     >
       <TableHeader>
         <TableRow>
-          <TableHead>Type</TableHead>
-          <TableHead>Title</TableHead>
-          <TableHead>Date</TableHead>
+          <TableHead>{t("type")}</TableHead>
+          <TableHead>{t("title")}</TableHead>
+          <TableHead>{t("date")}</TableHead>
           {/* <TableHead>Reminder Period</TableHead> */}
-          <TableHead>Action</TableHead>
+          <TableHead>{t("action")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -87,8 +89,8 @@ function RemindersTable({
                       {type === "payment"
                         ? "payments"
                         : type === "event"
-                        ? "event_available"
-                        : "task_alt"}
+                          ? "event_available"
+                          : "task_alt"}
                     </span>
                     {type_title}
                   </div>
@@ -132,7 +134,7 @@ function RemindersTable({
                   </div>
                 </TableCell>
               </TableRow>
-            )
+            ),
           )
         ) : (
           <TableSkeleton col={4} row={15} />
@@ -144,11 +146,12 @@ function RemindersTable({
 }
 function DeleteReminderModal({ idx }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { isPending, mutate } = useDeleteReminder({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: "Reminder Deleted Successfullly!",
+        title: t("deletedSuccessfully", { text: t("reminder") }),
       });
     },
   });
@@ -165,27 +168,27 @@ function DeleteReminderModal({ idx }) {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Reminder" />
+        <TooltipContent title={t("deleteFill", { text: t("reminder") })} />
       </Tooltip>
       <AlertDialogContentBasic
-        title="Delete Reminder?"
-        description="Are you sure you want to delete this reminder? This action cannot be undone."
         className="max-w-[432px]"
+        title={`${t("deleteFill", { text: t("reminder") })}...`}
+        description={t("deleteReminderConfirm")}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              No, Keep
+              {t("noKeep")}
             </Button>
           </AlertDialogCancel>
           <AlertDialogCancel asChild>
             <ButtonWithLoader
-              onClick={removeReminder}
-              disabledAndLoading={isPending}
               size="2"
               intent="secondary"
+              onClick={removeReminder}
+              disabledAndLoading={isPending}
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           </AlertDialogCancel>
         </AlertDialogFooter>

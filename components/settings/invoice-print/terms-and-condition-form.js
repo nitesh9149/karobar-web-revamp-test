@@ -19,6 +19,7 @@ import mixpanel from "@/lib/mixpanel";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useTranslation } from "next-i18next";
 
 const TermsAndConditionsDialogContent = ({ title, children, ...props }) => {
   return (
@@ -28,22 +29,23 @@ const TermsAndConditionsDialogContent = ({ title, children, ...props }) => {
   );
 };
 
-const termsSchema = z.object({
-  terms: z
-    .string()
-    .max(500, { message: "Terms & Conditions cannot exceed 500 characters" })
-    .optional(),
-  showOnInvoice: z.boolean().default(false).optional(),
-});
-
 const TermsAndConditionsForm = ({
   initialvalues,
   mutate,
   updateInvoiceSetting,
   ...props
 }) => {
+  const { t } = useTranslation();
   const form = useForm({
-    resolver: zodResolver(termsSchema),
+    resolver: zodResolver(
+      z.object({
+        terms: z
+          .string()
+          .max(500, { message: t("termsAndConditionsLimit", { limit: 500 }) })
+          .optional(),
+        showOnInvoice: z.boolean().default(false).optional(),
+      }),
+    ),
     defaultValues: {
       terms: initialvalues?.terms || "",
       showOnInvoice: initialvalues?.showOnInvoice || false,
@@ -83,13 +85,13 @@ const TermsAndConditionsForm = ({
               name="terms"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Terms & Conditions</FormLabel>
+                  <FormLabel>{t("termsAndConditions")}</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Enter terms and conditions here..."
-                      intent="transparent"
-                      maxLength="500"
                       rows={5}
+                      maxLength="500"
+                      intent="transparent"
+                      placeholder={`${t("enterTermsAndConditions")}...`}
                       {...field}
                     />
                   </FormControl>
@@ -109,7 +111,9 @@ const TermsAndConditionsForm = ({
                         onCheckedChange={field.onChange}
                       />
                     </FormControl>
-                    <FormLabel>Show Terms & Conditions on Invoice</FormLabel>
+                    <FormLabel>
+                      {t("showTermsAndConditioinsOnInvoice")}
+                    </FormLabel>
                   </div>
                 </FormItem>
               )}
@@ -118,11 +122,11 @@ const TermsAndConditionsForm = ({
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <DialogClose asChild>
             <Button disabled={false} type="submit">
-              Save
+              {t("save")}
             </Button>
           </DialogClose>
         </DialogFooterBordered>

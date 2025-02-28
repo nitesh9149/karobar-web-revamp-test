@@ -17,6 +17,7 @@ function ChangeLogList() {
       return response.data;
     },
   });
+
   return (
     <>
       {!isLoading ? (

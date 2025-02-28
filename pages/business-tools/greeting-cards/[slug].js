@@ -11,9 +11,11 @@ import { SelectGreetingCard } from "@/features/greeting-cards/components/select-
 import { HeadingMd } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useGreetingCardsDetail } from "@/features/greeting-cards/queries-mutations";
+import { useTranslation } from "next-i18next";
 
 export default function GreetingCardDetailpage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const slug = router.query.slug;
   const selectGreetingCardRef = useRef();
   const [formValues, setFormValues] = useState({
@@ -61,13 +63,13 @@ export default function GreetingCardDetailpage() {
               onClick={() => downloadCard()}
               className="rounded-5 w-full sm:w-fit"
             >
-              Download Card
+              {t("downloadCard")}
             </Button>
           </PageActions>
         </header>
         <div className="pt-6 flex justify-between flex-wrap gap-8">
           <div className="w-full md:w-auto">
-            <HeadingMd className="pb-6">Your Details</HeadingMd>
+            <HeadingMd className="pb-6">{t("yourDetails")}</HeadingMd>
             <GreetingForm
               formValues={formValues}
               setFormValues={setFormValues}

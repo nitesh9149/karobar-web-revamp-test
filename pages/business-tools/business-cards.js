@@ -7,8 +7,10 @@ import { NextSeo } from "next-seo";
 import { useState } from "react";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useTranslation } from "next-i18next";
 
 function BusinessCardsPage() {
+  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
   const businessData = useBusinessStore(useShallow((state) => state.business));
 
@@ -37,9 +39,9 @@ function BusinessCardsPage() {
 
   return (
     <Page className="2xl:w-fit 2xl:mx-auto">
-      <NextSeo title="Generate Your Business Card" />
+      <NextSeo title={t("generateYourBusinessCard")} />
       <header className="pb-12">
-        <PageHeader title="Generate Your Business Card"></PageHeader>
+        <PageHeader title={t("generateYourBusinessCard")} />
       </header>
       <div className="flex justify-between flex-wrap gap-8">
         <div className="flex-grow 2xl:flex-grow-0">
@@ -62,5 +64,5 @@ function BusinessCardsPage() {
   );
 }
 
-DashboardLayoutWrapper(BusinessCardsPage, "use_business_cards");
+DashboardLayoutWrapper(BusinessCardsPage);
 export default BusinessCardsPage;

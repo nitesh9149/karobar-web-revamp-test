@@ -187,7 +187,7 @@ const BusinessProfileForm = () => {
           onSubmit={form.handleSubmit(onSubmit)}
           className="border border-soft px-6 bg-background rounded-4"
         >
-          <SectionTitle title="Basic Information" />
+          <SectionTitle title={t("basicInformation")} />
           <div className="border-t border-soft -mx-6 p-6 space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_110px] gap-8">
               <div className="lg:order-last">
@@ -198,12 +198,12 @@ const BusinessProfileForm = () => {
                     <FormItem>
                       <FormControl>
                         <ImageUpload
-                          placeholder="Upload Logo"
-                          placeholderSource="/img/logo-placeholder.png"
-                          value={value}
-                          onChange={onChange}
                           type="file"
+                          value={value}
                           accept="image/*"
+                          onChange={onChange}
+                          placeholder={t("uploadLogo")}
+                          placeholderSource="/img/logo-placeholder.png"
                         />
                       </FormControl>
                     </FormItem>
@@ -301,7 +301,7 @@ const BusinessProfileForm = () => {
             </div>
           </div>
           <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
-            <SectionTitle title="Address Information" />
+            <SectionTitle title={t("addressInformation")} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
@@ -367,8 +367,9 @@ const BusinessProfileForm = () => {
               />
             </div>
           </div>
+
           <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
-            <SectionTitle title="Financial Information" />
+            <SectionTitle title={t("financialInformation")} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
@@ -555,8 +556,10 @@ function TotalPaymentAccounts() {
           href="/manage-account"
           className="pl-3 justify-between text-primary"
         >
-          {totalAccounts ? "Total" : ""} {totalAccounts || "Add"} Bank Account
-          {totalAccounts > 1 ? "s" : ""}
+          {t(totalAccounts ? "totalBankAccount" : "addFill", {
+            count: totalAccounts,
+            text: t("bankAccount"),
+          })}
         </ButtonLink>
       )}
     </div>

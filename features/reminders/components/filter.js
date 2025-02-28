@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -8,6 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DateRangeFilter } from "@/components/date-range-filter";
+import { useTranslation } from "next-i18next";
 
 function Filter({
   searchTerm,
@@ -17,6 +17,7 @@ function Filter({
   selectedDate,
   setSelectedDate,
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
@@ -25,9 +26,10 @@ function Filter({
             value={searchTerm}
             size="slim"
             onValueChange={setSearchTerm}
-            placeholder="Search reminder..."
+            placeholder={`${t("searchReminder")}...`}
           />
         </div>
+
         {/* <div className="flex flex-wrap gap-3 flex-1">
           <Select value={period} onValueChange={setPeriod}>
             <SelectTrigger intent="outline">

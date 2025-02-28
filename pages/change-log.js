@@ -10,13 +10,13 @@ export default function ChangeLog() {
   const { t } = useTranslation();
   return (
     <>
-      <NextSeo title="What's new" />
+      <NextSeo title={t("whatsNew")} />
       <section className="px-6 pt-8">
         <div className="max-w-[690px] mx-auto">
           <header>
-            <HeadingXl className="pb-3">{t("checkOutWhatsNew")}</HeadingXl>
+            <HeadingXl className="pb-3">{t("checkoutWhatsNew")}</HeadingXl>
             <BodyMd className="text-default-secondary">
-              {`${t("wantToSuggestNewFeature")}?`}
+              {`${t("wantToSuggestNewFeature")}?`}{" "}
               <SendFeedbackDialog>
                 <Button className="p-0 font-normal" intent="link">
                   {t("submitRequest")}

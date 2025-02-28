@@ -52,7 +52,6 @@ import {
 import { ReportSectionHeaders } from "../report-section-headers";
 import { getTransactions } from "@/features/transaction/services";
 import { SalesPdf } from "./sales-pdf";
-import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
@@ -60,10 +59,10 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const SALES_TYPE_TITLE_MAP = {
-  sale: "Sales",
-  purchase: "Purchase",
-  "sale-return": "Sales Return",
-  "purchase-return": "Purchase Return",
+  sale: "sales",
+  purchase: "purchase",
+  "sale-return": "salesReturn",
+  "purchase-return": "purchaseReturn",
 };
 
 export function getTransactionTypeInvoiceHeader(type) {
@@ -173,7 +172,9 @@ const SalesReportSection = ({ type = "sale" }) => {
           <ReportSectionHeaders
             count={salesCount}
             type={type}
-            title={`${SALES_TYPE_TITLE_MAP[type]} Report`}
+            title={t("reportFill", {
+              text: t(SALES_TYPE_TITLE_MAP[type]),
+            })}
             filterObj={filterObj}
             pdfProps={{
               type,
@@ -256,13 +257,13 @@ const SalesReportSection = ({ type = "sale" }) => {
           </div>
           <ReportCardWrapper count={salesCount}>
             <ReportCard
-              amount={overview?.count ?? 0}
               type="entries"
-              description={`Total ${SALES_TYPE_TITLE_MAP[type]}`}
+              amount={overview?.count ?? 0}
+              description={`${t("total")} ${t(SALES_TYPE_TITLE_MAP[type])}`}
             />
             <ReportCard
               amount={overview?.total_amount ?? 0}
-              description={`Total ${SALES_TYPE_TITLE_MAP[type]} Amount`}
+              description={`${t("total")} ${t(SALES_TYPE_TITLE_MAP[type])} ${t("amount")}`}
             />
             {type === "sale" || type === "purchase-return" ? (
               <ReportCard
@@ -328,6 +329,7 @@ const SalesReportSection = ({ type = "sale" }) => {
 };
 
 const TransactionRow = ({ transaction }) => {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const statusTransKey = getTransactionStatusTransKey(
     transaction?.total_amount,

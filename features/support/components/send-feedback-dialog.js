@@ -11,8 +11,8 @@ import { useTranslation } from "next-i18next";
 
 function SendFeedbackDialog({ children }) {
   const { t } = useTranslation();
-  const [openDialog, setOpenDialog] = useState(false);
   const [hide, setHide] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false);
 
   function submitSuccess() {
     setOpenDialog(false);

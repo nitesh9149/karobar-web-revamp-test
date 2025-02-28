@@ -61,8 +61,8 @@ export const ManageTransactionsSection = () => {
         {transactionSettings.enableIncomeTransaction &&
           isPermissionViewIncomeExpense && (
             <Card
-              href="/settings/feature-settings/transactions/manage-income-categories"
               className="flex-row items-center"
+              href="/settings/feature-settings/transactions/manage-income-categories"
             >
               <CardBody>
                 <BodyMd className="font-semibold">
@@ -77,8 +77,8 @@ export const ManageTransactionsSection = () => {
           )}
         {isPermissionViewIncomeExpense && (
           <Card
-            href="/settings/feature-settings/transactions/manage-expense-categories"
             className="flex-row items-center"
+            href="/settings/feature-settings/transactions/manage-expense-categories"
           >
             <CardBody>
               <BodyMd className="font-semibold">

@@ -18,12 +18,14 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { getDistricts } from "@/services/country";
 import { useQuery } from "@tanstack/react-query";
 import React, { forwardRef, useState } from "react";
+import { useTranslation } from "next-i18next";
 
 const DistrictComboBox = forwardRef(function (
   { province, value, triggerIntent, onChange },
-  ref
+  ref,
 ) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const country = useUserCountry();
   const [open, setOpen] = useState(false);
 
@@ -38,8 +40,10 @@ const DistrictComboBox = forwardRef(function (
   });
 
   const displayValue = data?.find(
-    (district) => district.idx === value
+    (district) => district.idx === value,
   )?.english_name;
+
+  const district = t("district");
 
   return (
     <Popover
@@ -49,7 +53,7 @@ const DistrictComboBox = forwardRef(function (
           setOpen(open);
         } else {
           toast({
-            title: "Please Select Province First",
+            title: t("pleaseSelectFirstFill", { text: t("province") }),
             intent: "destructiveOutline",
           });
         }
@@ -62,7 +66,7 @@ const DistrictComboBox = forwardRef(function (
             intent={triggerIntent}
             displayValue={displayValue}
           >
-            {displayValue ?? "Select District"}
+            {displayValue ?? t("selectFill", { text: district })}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
@@ -72,8 +76,8 @@ const DistrictComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput onClick={() => {}} placeholder="Search District" />
-          <CommandEmpty>No district found.</CommandEmpty>
+          <CommandInput placeholder={t("searchFill", { text: district })} />
+          <CommandEmpty>{t("noDistrictFound")}.</CommandEmpty>
           <CommandList>
             {data?.map((district) => {
               const isSelectedDistrict = value === district.idx;

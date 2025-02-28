@@ -17,12 +17,14 @@ import { useToast } from "@/hooks/use-toast";
 import { getMunicipalities } from "@/services/country";
 import { useQuery } from "@tanstack/react-query";
 import React, { forwardRef, useState } from "react";
+import { useTranslation } from "next-i18next";
 
 const MunicipalityComboBox = forwardRef(function (
   { triggerIntent, district, value, onChange },
-  ref
+  ref,
 ) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const { data } = useQuery({
@@ -33,8 +35,10 @@ const MunicipalityComboBox = forwardRef(function (
   });
 
   const displayValue = data?.find(
-    (municipality) => municipality.idx === value
+    (municipality) => municipality.idx === value,
   )?.english_name;
+
+  const municipality = t("municipality");
 
   return (
     <Popover
@@ -44,7 +48,7 @@ const MunicipalityComboBox = forwardRef(function (
           setOpen(open);
         } else {
           toast({
-            title: "Please Select District First",
+            title: t("pleaseSelectFirstFill", { text: municipality }),
             intent: "destructiveOutline",
           });
         }
@@ -57,7 +61,7 @@ const MunicipalityComboBox = forwardRef(function (
             intent={triggerIntent}
             displayValue={displayValue}
           >
-            {displayValue ?? "Select Municipality"}
+            {displayValue ?? t("selectFill", { text: municipality })}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
@@ -67,8 +71,8 @@ const MunicipalityComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder="Search District" />
-          <CommandEmpty>No municipality found.</CommandEmpty>
+          <CommandInput placeholder={t("searchFill", { text: municipality })} />
+          <CommandEmpty>{t("noMunicipalityFound")}</CommandEmpty>
           <CommandList>
             {data?.map((municipality) => {
               const isSelectedMunicipality = municipality.idx === value;

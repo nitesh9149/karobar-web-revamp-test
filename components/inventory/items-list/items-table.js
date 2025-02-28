@@ -142,7 +142,7 @@ export function ItemsTable() {
               }}
             >
               <SelectTrigger intent="outline">
-                <SelectValue placeholder="Stock">
+                <SelectValue placeholder={t("stock")}>
                   {t(
                     stockOptions.find((option) => option.value === stock)
                       ?.label,
@@ -165,7 +165,7 @@ export function ItemsTable() {
               }}
             >
               <SelectTrigger intent="outline">
-                <SelectValue placeholder="Type">
+                <SelectValue placeholder={t("type")}>
                   {t(
                     typeOptions.find((option) => option.value === type)?.label,
                   )}

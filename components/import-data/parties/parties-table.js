@@ -72,6 +72,7 @@ function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
 }
 
 const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isModalOpen, setModalOpen] = useState(false);
   const rowId = row.local_id.toString();

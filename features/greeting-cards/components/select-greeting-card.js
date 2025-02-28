@@ -10,10 +10,12 @@ import { toPng } from "html-to-image";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { Skeleton } from "@/components/ui/skeleton";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const SelectGreetingCard = React.forwardRef(
   ({ formValues, cardData, isLoading }, ref) => {
     const contentEl = useRef([]);
+    const { t } = useTranslation();
     const [selectedFrame, setSelectedFrame] = useState(2);
     const [toggleKarobarLogoHide, setToggleKarobarLogoHide] = useState(false);
 
@@ -41,7 +43,7 @@ const SelectGreetingCard = React.forwardRef(
             >
               block
             </span>
-            <BodyXs className="text-default font-medium">None</BodyXs>
+            <BodyXs className="text-default font-medium">{t("none")}</BodyXs>
           </div>
         ),
       },
@@ -60,7 +62,7 @@ const SelectGreetingCard = React.forwardRef(
                 style={{ color: cardData?.color }}
                 className="text-[4px] pb-0.5 font-medium"
               >
-                Business Name
+                {t("businessName")}
               </p>
               <div
                 className="flex justify-between items-center px-1 text-white py-[1px]"
@@ -73,7 +75,7 @@ const SelectGreetingCard = React.forwardRef(
                   >
                     call
                   </span>
-                  <p className="text-white text-[3px]">Phone Number</p>
+                  <p className="text-white text-[3px]">{t("phoneNumber")}</p>
                 </div>
                 <div className="flex justify-center items-center gap-[1px]">
                   <span
@@ -82,7 +84,7 @@ const SelectGreetingCard = React.forwardRef(
                   >
                     location_on
                   </span>
-                  <p className="text-white text-[3px]">Address</p>
+                  <p className="text-white text-[3px]">{t("address")}</p>
                 </div>
               </div>
             </div>
@@ -105,13 +107,13 @@ const SelectGreetingCard = React.forwardRef(
                 style={{ backgroundColor: cardData?.color }}
               >
                 <p className="text-white text-[4px] font-medium">
-                  Business Name
+                  {t("businessName")}
                 </p>
                 <div className="flex items-center gap-x-[1px]">
                   <p className="text-white text-[3px] opacity-90">Address</p>
                   <span className="text-[3px] -mt-0.5">.</span>
                   <p className="text-white text-[3px] opacity-90">
-                    Phone Number
+                    {t("phoneNumber")}
                   </p>
                 </div>
               </div>
@@ -134,7 +136,7 @@ const SelectGreetingCard = React.forwardRef(
                 className="text-[4px] font-medium"
                 color={{ color: cardData?.color }}
               >
-                Business Name
+                {t("businessName")}
               </p>
               <div className="flex justify-between items-center px-1 py-0.5">
                 <div className="flex justify-center items-center gap-[1px]">
@@ -144,7 +146,7 @@ const SelectGreetingCard = React.forwardRef(
                   >
                     call
                   </span>
-                  <p className="text-[3px]">Phone Number</p>
+                  <p className="text-[3px]">{t("phoneNumber")}</p>
                 </div>
                 <div className="flex justify-center items-center gap-[1px]">
                   <span
@@ -153,7 +155,7 @@ const SelectGreetingCard = React.forwardRef(
                   >
                     location_on
                   </span>
-                  <p className="text-[3px]">Address</p>
+                  <p className="text-[3px]">{t("address")}</p>
                 </div>
               </div>
             </div>
@@ -169,7 +171,7 @@ const SelectGreetingCard = React.forwardRef(
     return (
       <div className="w-full sm:w-[555px] border border-soft bg-secondary rounded-6 p-3 sm:p-7">
         <header className="flex justify-between items-center pb-5">
-          <HeadingLg>Select Card</HeadingLg>
+          <HeadingLg>{t("selectCard")}</HeadingLg>
           <div className="flex">
             <IconButton
               onClick={() => {
@@ -228,7 +230,7 @@ const SelectGreetingCard = React.forwardRef(
         )}
 
         <div className="flex justify-between items-center pb-4">
-          <HeadingLg>Select Frame</HeadingLg>
+          <HeadingLg>{t("selectFrame")}</HeadingLg>
           <div>
             <IconButton
               intent="neutralSoft"
@@ -255,7 +257,7 @@ const SelectGreetingCard = React.forwardRef(
                 "rounded-4 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft",
                 selectedFrame == id
                   ? "rounded-4 outline-none ring-2 ring-offset-2 ring-focus ring-offset-soft"
-                  : ""
+                  : "",
               )}
               onClick={() => {
                 setSelectedFrame(id);
@@ -268,7 +270,7 @@ const SelectGreetingCard = React.forwardRef(
           ))}
         </div>
         <div className="w-full bg-background flex items-center justify-between p-4 rounded-4">
-          <BodyMd className="font-medium">Hide Karobar Branding</BodyMd>
+          <BodyMd className="font-medium">{t("hideKarobarBranding")}</BodyMd>
           <Switch
             aria-label="Hide or display karobar logo"
             checked={toggleKarobarLogoHide}
@@ -282,7 +284,7 @@ const SelectGreetingCard = React.forwardRef(
         </div>
       </div>
     );
-  }
+  },
 );
 
 SelectGreetingCard.displayName = "SelectGreetingCard";

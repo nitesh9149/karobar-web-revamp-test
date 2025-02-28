@@ -446,9 +446,7 @@ const DefaultUnitSection = ({
       },
     };
     updateInventorySettings(snakeToCamelCase(mutateData));
-    mutate({
-      meta: mutateData,
-    });
+    mutate({ meta: mutateData });
     setIsDefaultUnitSelected(true);
     setDialogOpen(false);
   };

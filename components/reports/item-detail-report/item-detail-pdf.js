@@ -23,7 +23,7 @@ import { getItemQuantitySign } from "./item-detail-report-section";
 
 export const ItemDetailPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { quantityFormatter, dateFormatter } = useBridgeContext();
+  const { t, quantityFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -70,7 +70,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell flexBasis="15%">
                   {report?.party_name
                     ? report.party_name
-                    : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
+                    : t(TRANSACTION_PARTY_NAME_MAP[report?.type]) ||
                       PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>

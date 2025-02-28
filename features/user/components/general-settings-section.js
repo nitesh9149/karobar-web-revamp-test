@@ -175,8 +175,8 @@ const GeneralSettingsSection = () => {
             <PopoverContent align="end" className="w-[310px] p-0">
               <Command>
                 <CommandInput
-                  placeholder="Search Currency"
                   autoComplete="off"
+                  placeholder={t("searchCurrency")}
                 />
                 <CommandEmpty>{t("currencyNotFound")}</CommandEmpty>
                 <CommandList>

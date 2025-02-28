@@ -21,9 +21,9 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 function BrowseTutorialsList() {
+  const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
-  const { t } = useTranslation();
   const [isActiveCategory, SetIsActiveCategory] = useState("all-videos");
 
   let category = isActiveCategory != "all-videos" ? isActiveCategory : "";

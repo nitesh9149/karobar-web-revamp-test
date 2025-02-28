@@ -7,9 +7,11 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
+import { useTranslation } from "next-i18next";
 import { Button } from "../ui/button";
 
 export const CancelEditDialog = ({ onBack }) => {
+  const { t } = useTranslation();
   return (
     <div>
       <AlertDialog>
@@ -39,16 +41,16 @@ export const CancelEditDialog = ({ onBack }) => {
         </AlertDialogTrigger>
         <AlertDialogContentBasic
           className="max-w-[432px]"
-          title="Discard Changes?"
-          description="Are you sure you want to go back?"
-          note="Note: Your saved changes will be lost."
+          title={`${t("discardChanges")}?`}
+          description={`${t("sureWantToGoback")}?`}
+          note={`${t("noteSaveChangesWillBeLost")}.`}
         >
           <AlertDialogFooter>
             <Button size="2" onClick={onBack} intent="outline">
-              Discard Changes
+              {t("discardChanges")}
             </Button>
             <AlertDialogCancel asChild>
-              <Button size="2">Continue Editing</Button>
+              <Button size="2">{t("continueEditing")}</Button>
             </AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContentBasic>

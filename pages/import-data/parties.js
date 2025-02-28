@@ -58,15 +58,26 @@ export default function ImportPartiesPage() {
 
   data.forEach((row) => {
     let error = false;
+    // Make a copy of original row so we can mutate it without causing any bugs
     let modifiedRow = { ...row };
+
     const errorEntry = errors.find(
       (error) => parseInt(Object.keys(error)[0]) === row.local_id,
     )?.[row.local_id];
 
     for (const column in row) {
       const cell = modifiedRow[column];
+
       if (errorEntry?.[column]) {
         error = true;
+        console.log({
+          type: "error",
+          title: cell ? cell : "Missing",
+          message: !cell
+            ? missingErrorMessage[column]
+            : errorEntry[column]?.[0],
+          [column]: modifiedRow[column],
+        });
         modifiedRow[column] = {
           type: "error",
           title: cell ? cell : "Missing",

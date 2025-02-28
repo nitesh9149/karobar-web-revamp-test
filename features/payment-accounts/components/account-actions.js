@@ -131,7 +131,7 @@ function AdjustBalanceDropdownMenu({ children }) {
             </DropdownMenuItem>
           </DialogTrigger>
 
-          <BalanceDialogContent title="Adjust Balance">
+          <BalanceDialogContent title={t("adjustBalance")}>
             <AddOrReduceBalanceForm
               adjustBalanceType="add-money"
               afterSuccess={() => {
@@ -161,7 +161,7 @@ function AdjustBalanceDropdownMenu({ children }) {
               {t("reduceMoney")}
             </DropdownMenuItem>
           </DialogTrigger>
-          <BalanceDialogContent title="Adjust Balance">
+          <BalanceDialogContent title={t("adjustBalance")}>
             <AddOrReduceBalanceForm
               adjustBalanceType="reduce-money"
               afterSuccess={() => {
@@ -251,11 +251,9 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(
     {
       onSuccess() {
-        toast({
-          title: t("accountDeletedSuccessfully"),
-        });
-        router.push("/manage-account");
+        toast({ title: t("deletedSuccessfully", { text: t("account") }) });
         setOpen(false);
+        router.push("/manage-account");
       },
       onError: (error) => {
         toast({

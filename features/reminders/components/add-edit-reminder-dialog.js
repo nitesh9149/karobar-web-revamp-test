@@ -13,12 +13,15 @@ import {
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
 import { AddEditReminderForm } from "./add-edit-reminder-form";
+import { useTranslation } from "next-i18next";
 
 function AddEditReminderDialog({
   editMode = false,
   reminderIdx,
   reminderDetail,
 }) {
+  const { t } = useTranslation();
+  const translatedReminder = t("reminder");
   const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
     useState(false);
 
@@ -37,16 +40,18 @@ function AddEditReminderDialog({
             </TooltipTrigger>
           ) : (
             <Button size="2" className="w-full sm:w-fit" iconStart={PlusIcon}>
-              Add New Reminder
+              {t("addNewFill", { text: translatedReminder })}
             </Button>
           )}
         </DialogTrigger>
-        <TooltipContent title="Edit Reminder" />
+        <TooltipContent title={t("editFill", { text: translatedReminder })} />
       </Tooltip>
 
       <DialogContentBordered
         className="max-w-[600px]"
-        title={editMode ? "Edit Reminder" : "Add New Reminder"}
+        title={t(editMode ? "editFill" : "addNewFill", {
+          text: translatedReminder,
+        })}
       >
         <AddEditReminderForm
           editMode={editMode}

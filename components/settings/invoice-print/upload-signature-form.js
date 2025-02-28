@@ -109,10 +109,10 @@ const UploadSignatureForm = ({
               render={({ field }) => (
                 <FormItem>
                   <AuthorizedSignature
-                    className="bg-transparent sm:w-full h-[150px]"
-                    onRemove={() => field.onChange("")}
                     value={field.value}
                     onChange={field.onChange}
+                    onRemove={() => field.onChange("")}
+                    className="bg-transparent sm:w-full h-[150px]"
                   />
                   <FormMessage />
                 </FormItem>

@@ -175,8 +175,8 @@ export const ReportsSection = () => {
           })
         ) : (
           <PageNotSelectedState
-            title="No Report Found!"
-            description="Please search different report name."
+            title={t("noReportFound")}
+            description={t("trySearchDiffReportName")}
           />
         )}
       </section>
