@@ -80,7 +80,7 @@ const ReportSectionHeaders = ({
 
   const { toast } = useToast();
 
-  const allowHeaderAction = count <= 5000;
+  const allowHeaderAction = count <= 10;
 
   const {
     data: reportsData,
