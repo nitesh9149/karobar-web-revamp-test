@@ -193,7 +193,7 @@ const DefaultUnitForm = ({
                   </FormItem>
                 )}
               />
-              {isEditMode && initialvalues?.conversionRate && (
+              {isEditMode && initialvalues?.conversionRate > 0 && (
                 <div className="flex gap-2 bg-surface-info items-center p-4 rounded-lg">
                   <span className="text-info">
                     <svg
@@ -246,7 +246,7 @@ const DefaultUnitForm = ({
 
 const UnitsComboBox = forwardRef(function (
   { value, onChange, units, placeholder, disabledUnit, isEditMode = false },
-  ref
+  ref,
 ) {
   const [open, setOpen] = useState(false);
   const filteredUnits = units?.filter((unit) => {
@@ -327,7 +327,7 @@ const defaultUnitSchema = z
     {
       message: "Primary Unit is required.",
       path: ["primaryUnit"],
-    }
+    },
   )
   .refine(
     (val) =>
@@ -338,7 +338,7 @@ const defaultUnitSchema = z
     {
       message: "Conversion Rate is required.",
       path: ["conversionRate"],
-    }
+    },
   );
 
 export { DefaultUnitForm, DefaultUnitDialogContent };
