@@ -92,6 +92,17 @@ const ReportSectionHeaders = ({
     initialPageParam: 1,
     queryKey: querykeyFn({ ...filterObj, page_size: REPORTS_PDF_PAGE_SIZE }),
     getNextPageParam(lastPage, allPages) {
+      const hasPreviousTotal = Boolean(lastPage?.previous_total);
+
+      if (hasPreviousTotal) {
+        return lastPage.next
+          ? {
+              page: allPages.length + 1,
+              previous_total: lastPage?.previous_total,
+            }
+          : undefined;
+      }
+
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     queryFn: fetchFn({

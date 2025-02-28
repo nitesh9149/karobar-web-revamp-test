@@ -14,7 +14,7 @@ function getReportsIncomeExpenseCategories(params) {
       "/reports/income-expense-categories/",
       {
         params: { page: pageParam, ...params },
-      }
+      },
     );
     return response.data;
   };
@@ -141,8 +141,10 @@ function getReportsCashStatment(params) {
     return response.data;
   };
 }
+
 function getReportsBankStatment(params) {
   return async (props) => {
+    console.log("getReportsBankStatment", props);
     const response = await authAxios.get("/reports/bank-statement/", {
       params: {
         page: props?.pageParam?.page,
@@ -175,7 +177,7 @@ function getAllPartyOverview(params) {
       "/reports/all-party-report-overview/",
       {
         params: { page: pageParam, ...params },
-      }
+      },
     );
     return response.data;
   };
@@ -226,7 +228,7 @@ function getIncomeExpenseCategoriesOverview(params) {
       "/reports/income-expense-category-overview/",
       {
         params: { page: pageParam, ...params },
-      }
+      },
     );
     return response.data;
   };
