@@ -10,47 +10,6 @@ import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 
-function filterCards(
-  searchValue,
-  activeButton,
-  isPersonalFinance,
-  isPermissionViewBusinessStatusReports,
-  isPermissionViewIncomeExpenseReports,
-  isPermissionViewItemReports,
-  isPermissionViewPartyReports,
-  isPermissionViewTransactionReports,
-) {
-  const cards = getReportCards(
-    isPersonalFinance,
-    isPermissionViewBusinessStatusReports,
-    isPermissionViewIncomeExpenseReports,
-    isPermissionViewItemReports,
-    isPermissionViewPartyReports,
-    isPermissionViewTransactionReports,
-  );
-  const searchTerm = searchValue.toLowerCase().split(" ").join("");
-  if (searchValue === "") {
-    if (activeButton === "all") {
-      return cards;
-    } else {
-      return cards.filter((card) => card.value === activeButton);
-    }
-  }
-
-  return cards
-    .filter((report) =>
-      report?.cards?.some((card) =>
-        card?.value?.toLowerCase()?.includes(searchTerm),
-      ),
-    )
-    .map((report) => ({
-      ...report,
-      cards: report?.cards.filter((card) =>
-        card?.value?.toLowerCase()?.includes(searchTerm),
-      ),
-    }));
-}
-
 export const ReportsSection = () => {
   const { t } = useTranslation();
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
@@ -107,9 +66,11 @@ export const ReportsSection = () => {
     isPermissionViewPartyReports,
     isPermissionViewTransactionReports,
   );
+
   const handleNavigationClick = (value) => {
     setActiveButton(value);
   };
+
   const handleSearch = (value) => {
     setSearchValue(value);
     setActiveButton("all");
@@ -383,3 +344,44 @@ const getReportCards = (
     ],
   },
 ];
+
+function filterCards(
+  searchValue,
+  activeButton,
+  isPersonalFinance,
+  isPermissionViewBusinessStatusReports,
+  isPermissionViewIncomeExpenseReports,
+  isPermissionViewItemReports,
+  isPermissionViewPartyReports,
+  isPermissionViewTransactionReports,
+) {
+  const cards = getReportCards(
+    isPersonalFinance,
+    isPermissionViewBusinessStatusReports,
+    isPermissionViewIncomeExpenseReports,
+    isPermissionViewItemReports,
+    isPermissionViewPartyReports,
+    isPermissionViewTransactionReports,
+  );
+  const searchTerm = searchValue.toLowerCase().split(" ").join("");
+  if (searchValue === "") {
+    if (activeButton === "all") {
+      return cards;
+    } else {
+      return cards.filter((card) => card.value === activeButton);
+    }
+  }
+
+  return cards
+    .filter((report) =>
+      report?.cards?.some((card) =>
+        card?.value?.toLowerCase()?.includes(searchTerm),
+      ),
+    )
+    .map((report) => ({
+      ...report,
+      cards: report?.cards.filter((card) =>
+        card?.value?.toLowerCase()?.includes(searchTerm),
+      ),
+    }));
+}

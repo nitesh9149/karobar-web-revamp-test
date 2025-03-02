@@ -27,12 +27,14 @@ import { useShallow } from "zustand/react/shallow";
 import { useMemo } from "react";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useTranslation } from "next-i18next";
 
 function ImportItemDetailModal({ children, ...props }) {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
       className="max-w-2xl"
-      title="Edit Item Details"
+      title={t("editItemDetails")}
       {...props}
     >
       {children}
@@ -60,12 +62,13 @@ function ImportItemDetailForm({
   errors = {},
 }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const memoizedErrors = useMemo(() => {
@@ -74,6 +77,7 @@ function ImportItemDetailForm({
 
   // Get initial values from itemData
   const initialValues = getInitialValues(itemData);
+  const schema = useSchema();
   const form = useForm({
     errors: memoizedErrors,
     resolver: zodResolver(schema),
@@ -101,7 +105,7 @@ function ImportItemDetailForm({
               type: "custom",
               message: errorObj[key][0],
             },
-            { shouldFocus: true }
+            { shouldFocus: true },
           );
         }
       } else {
@@ -137,7 +141,7 @@ function ImportItemDetailForm({
             type: "custom",
             message: errorObj[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
       const message =
@@ -145,9 +149,10 @@ function ImportItemDetailForm({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
+
       return;
     },
   });
@@ -190,11 +195,11 @@ function ImportItemDetailForm({
               control={form.control}
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Item Name</FormLabel>
+                  <FormLabel>{t("itemName")}</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder="Enter item name"
+                      placeholder={t("enterItemName")}
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("name");
@@ -211,11 +216,11 @@ function ImportItemDetailForm({
               control={form.control}
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Item Category</FormLabel>
+                  <FormLabel>{t("itemCategory")}</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder="Enter item category name"
+                      placeholder={t("enterItemCategory")}
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("itemCategory");
@@ -232,11 +237,11 @@ function ImportItemDetailForm({
               control={form.control}
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Sales Price</FormLabel>
+                  <FormLabel>{t("salesPrice")}</FormLabel>
                   <FormControl>
                     <InputWithCurrencyPrefix
                       intent="transparent"
-                      placeholder="Enter sales price"
+                      placeholder={t("enterSalesPrice")}
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("salesPrice");
@@ -253,11 +258,11 @@ function ImportItemDetailForm({
               control={form.control}
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Purchase Price</FormLabel>
+                  <FormLabel>{t("purchasePrice")}</FormLabel>
                   <FormControl>
                     <InputWithCurrencyPrefix
                       intent="transparent"
-                      placeholder="Enter purchase price"
+                      placeholder={t("enterPurchasePrice")}
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("purchasePrice");
@@ -275,12 +280,12 @@ function ImportItemDetailForm({
               control={form.control}
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Opening Stock</FormLabel>
+                  <FormLabel>{t("openingStock")}</FormLabel>
                   <FormControl>
                     <PositiveDecimalInput
                       decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
-                      placeholder="Enter opening stock"
+                      placeholder={t("enterOpeningStock")}
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("openingStock");
@@ -298,12 +303,12 @@ function ImportItemDetailForm({
               control={form.control}
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Low Stock</FormLabel>
+                  <FormLabel>{t("lowStock")}</FormLabel>
                   <FormControl>
                     <PositiveDecimalInput
                       decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
-                      placeholder="Enter low stock"
+                      placeholder={t("enterLowStock")}
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("lowStock");
@@ -320,11 +325,11 @@ function ImportItemDetailForm({
               control={form.control}
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Item Code</FormLabel>
+                  <FormLabel>{t("itemCode")}</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder="Enter Item Code"
+                      placeholder={t("enterItemCode")}
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("itemCode");
@@ -342,7 +347,7 @@ function ImportItemDetailForm({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
@@ -363,17 +368,17 @@ function ImportItemDetailForm({
               intent="secondaryAccentBordered"
               onClick={() => deleteRow(rowId)}
             >
-              Delete
+              {t("delete")}
             </Button>
           </DialogClose>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
             disabledAndLoading={checkItemMutation.isPending}
             type="submit"
           >
-            Update Details
+            {t("updateDetails")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
@@ -381,40 +386,41 @@ function ImportItemDetailForm({
   );
 }
 
-const schema = z.object({
-  name: z
-    .string()
-    .min(1, {
-      message: "Item name is required",
-    })
-    .max(100, { message: "Item Name cannot exceed 100 characters" }),
-  itemCategory: z.string().min(1, { message: "Item Category is required" }),
-  itemCode: z.coerce.string().optional(),
-  salesPrice: z.coerce
-    .number({
-      invalid_type_error: "Sales price must be a valid number",
-    })
-    .min(0, { message: "Sales price cannot be negative" })
-    .optional(),
-  openingStock: z.coerce
-    .number({
-      invalid_type_error: "Opening stock must be a valid number",
-    })
-    .min(0, { message: "Opening stock cannot be negative" })
-    .optional(),
-  lowStock: z.coerce
-    .number({
-      invalid_type_error: "Low stock must be a valid number",
-    })
-    .min(0, { message: "Low stock cannot be negative" })
-    .optional(),
-  purchasePrice: z.coerce
-    .number({
-      invalid_type_error: "Purchase price must be a valid number",
-    })
-    .min(0, { message: "Purchase price cannot be negative" })
-    .optional(),
-  description: z.string().optional(),
-});
+function useSchema() {
+  const { t } = useTranslation();
+  return z.object({
+    name: z
+      .string()
+      .min(1, { message: t("itemNameIsRequired") })
+      .max(100, { message: t("itemNameLimit") }),
+    itemCategory: z.string().min(1, { message: t("itemCategoryIsRequired") }),
+    itemCode: z.coerce.string().optional(),
+    salesPrice: z.coerce
+      .number({
+        invalid_type_error: t("salesPriceMustBeValidNumber"),
+      })
+      .min(0, { message: t("salesPriceCantBeNegative") })
+      .optional(),
+    openingStock: z.coerce
+      .number({
+        invalid_type_error: t("openingStockMustBeValidNumber"),
+      })
+      .min(0, { message: t("openingStockCantBeNegative") })
+      .optional(),
+    lowStock: z.coerce
+      .number({
+        invalid_type_error: t("lowStockMustBeValidNumber"),
+      })
+      .min(0, { message: t("lowStockCannotBeNegative") })
+      .optional(),
+    purchasePrice: z.coerce
+      .number({
+        invalid_type_error: t("purchasePriceMustBeValidNumber"),
+      })
+      .min(0, { message: t("purchasePriceCantBeNegative") })
+      .optional(),
+    description: z.string().optional(),
+  });
+}
 
 export { ImportItemDetailModal, ImportItemDetailForm };

@@ -71,17 +71,15 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
           </figure>
 
           <AlertDialogTitle className="mb-1.5 pr-0">
-            {`${
-              (t(
-                type === "PARTIES"
-                  ? "nofOfPartiesImported"
-                  : "noOfItemsImported",
-              ),
-              { noOfImports })
-            } 🎉`}
+            {`${t(
+              type === PARTIES ? "noOfPartiesImported" : "noOfItemsImported",
+              { noOfImports },
+            )} 🎉`}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            {t(type === PARTIES ? "importPartiesSuccess" : "importItemsSucess")}
+            {t(
+              type === PARTIES ? "importPartiesSuccess" : "importItemsSuccess",
+            )}
           </AlertDialogDescription>
           <AlertDialogFooter className="justify-center">
             {type === PARTIES && (

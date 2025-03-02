@@ -27,21 +27,21 @@ const tabOptions = [
 ];
 
 const missingErrorMessage = {
-  name: "Party Name is Missing",
-  party_type: "Party Type is Missing",
-  opening_balance: "opening Balance is Missing",
+  name: "partyNameIsMissing",
+  party_type: "partyTypeIsMissing",
+  opening_balance: "openingBalanceIsMissing",
 };
 
 const typeCastingErrorMessage = {
-  phone_number: "Error on Party Phone Number",
-  party_type: "Error on Party Type",
-  opening_balance: "Error on Opening balance",
-  balance_type: "Error on Balance Type",
+  phone_number: "errorOnPartyPhoneNo",
+  party_type: "errorOnPartyType",
+  opening_balance: "errorOnOpeningBalance",
+  balance_type: "errorOnBalanceType",
 };
 
 const alreadyExistErrorMessage = {
-  name: "Party name already exists.",
-  phone_number: "Party phone number already exists.",
+  name: "partyNameAlreadyExist",
+  phone_number: "partyPhoneNoAlreadyExist",
 };
 
 export default function ImportPartiesPage() {
@@ -70,17 +70,10 @@ export default function ImportPartiesPage() {
 
       if (errorEntry?.[column]) {
         error = true;
-        console.log({
-          type: "error",
-          title: cell ? cell : "Missing",
-          message: !cell
-            ? missingErrorMessage[column]
-            : errorEntry[column]?.[0],
-          [column]: modifiedRow[column],
-        });
+
         modifiedRow[column] = {
           type: "error",
-          title: cell ? cell : "Missing",
+          title: cell ? cell : t("missing"),
           message: !cell
             ? missingErrorMessage[column]
             : errorEntry[column]?.[0],
@@ -92,8 +85,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Missing",
-            message: missingErrorMessage[column],
+            title: t("missing"),
+            message: t(missingErrorMessage[column]),
             [column]: cell,
           };
         }
@@ -105,8 +98,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
-            message: alreadyExistErrorMessage[column],
+            title: cell || t("error"),
+            message: t(alreadyExistErrorMessage[column]),
             [column]: cell,
           };
         } else {
@@ -117,8 +110,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
-            message: typeCastingErrorMessage[column],
+            title: cell || t("error"),
+            message: t(typeCastingErrorMessage[column]),
             [column]: cell,
           };
         }
@@ -133,9 +126,9 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
+            title: cell || t("error"),
             message: cell
-              ? `"${cell}" is not a  valid choice.`
+              ? t("isNotAValidChoiceFill", { choice: cell })
               : typeCastingErrorMessage[column],
             [column]: cell,
           };
@@ -145,8 +138,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Error",
-            message: typeCastingErrorMessage[column],
+            title: t("error"),
+            message: t(typeCastingErrorMessage[column]),
             [column]: cell,
           };
         } else if (cell < 0) {
@@ -155,6 +148,7 @@ export default function ImportPartiesPage() {
         }
       }
     }
+
     if (error) {
       partiesWithError.push(modifiedRow);
     } else {
@@ -233,11 +227,11 @@ export default function ImportPartiesPage() {
                 </TabsContent>
                 <TabsContent value={tabOptions[1].value}>
                   <PartiesTable
+                    isError
+                    errors={errors}
                     deleteRow={deleteRow}
                     updateRow={updateRow}
                     data={partiesWithError}
-                    errors={errors}
-                    isError
                   />
                 </TabsContent>
               </div>

@@ -43,6 +43,15 @@ export const partyColumns = [
   "Address",
 ];
 
+const partyColumnsTransKeyMapping = {
+  "Party Name": "partyName",
+  "Phone Number": "phoneNumber",
+  "Customer/Supplier": "customerSlashSupplier",
+  "Opening Balance": "openingBalance",
+  "Receivable/Payable": "receivableSlashPayable",
+  Address: "address",
+};
+
 function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
   const { t } = useTranslation();
   if (!data?.length) return <ImportEmptySection isError={isError} />;
@@ -51,7 +60,9 @@ function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
       <TableHeader>
         <TableRow>
           {partyColumns.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
+            <TableHead key={column}>
+              {t(partyColumnsTransKeyMapping[column])}
+            </TableHead>
           ))}
           <TableHead>{t("action")}</TableHead>
         </TableRow>
@@ -73,8 +84,9 @@ function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
 
 const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
   const { t } = useTranslation();
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [isModalOpen, setModalOpen] = useState(false);
+  const currencyFormatter = useCurrencyPositionFormatter();
+
   const rowId = row.local_id.toString();
   const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
   return (
@@ -144,7 +156,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Edit Party" />
+            <TooltipContent title={t("editParty")} />
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
