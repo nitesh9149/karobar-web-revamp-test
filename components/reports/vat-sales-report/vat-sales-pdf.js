@@ -22,7 +22,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 
 export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -35,29 +35,29 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
-              label="Taxable Amount"
+              label={t("taxableAmount")}
               value={currencyPositionFormatter(pdfProps?.taxableAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Tax Amount"
+              label={t("taxAmount")}
               value={currencyPositionFormatter(pdfProps?.vatAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Total Amount"
+              label={t("totalAmount")}
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Transactions"
+            infoTitle={t("totalTransactions")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Invoice No.</PDFTableHead>
-              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
-              <PDFTableHead>PAN No.</PDFTableHead>
+              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("invoiceNo")}.</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
+              <PDFTableHead>{t("PANNo")}.</PDFTableHead>
               <PDFTableHead>Taxable Amt</PDFTableHead>
               <PDFTableHead>Tax Amt</PDFTableHead>
               <PDFTableHead>Total Amt</PDFTableHead>

@@ -25,7 +25,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 
 export const SalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -33,7 +33,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`${SALES_TYPE_TITLE_MAP[pdfProps?.type]} Report`}
+            title={`${t(SALES_TYPE_TITLE_MAP[pdfProps?.type])} ${t("report")}`}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
@@ -41,48 +41,51 @@ export const SalesPdf = ({ reports, pdfProps }) => {
             pdfProps?.type === "purchase-return" ? (
               <ReportPDFLabelValueDisplay
                 width="80"
-                label="Received"
+                label={t("received")}
                 value={currencyPositionFormatter(pdfProps?.received ?? 0)}
               />
             ) : (
               <ReportPDFLabelValueDisplay
                 width="80"
-                label="Paid"
+                label={t("paid")}
                 value={currencyPositionFormatter(pdfProps?.paid ?? 0)}
               />
             )}
             <ReportPDFLabelValueDisplay
               width="80"
-              label="Unpaid"
+              label={t("unpaid")}
               value={currencyPositionFormatter(pdfProps?.unpaid ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="80"
-              label={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
               color="dark"
+              label={`${t("total")} ${t(SALES_TYPE_TITLE_MAP[pdfProps?.type])}`}
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
+
           <ReportPDFTableInfo
-            infoTitle={`Total ${SALES_TYPE_TITLE_MAP[pdfProps?.type]}`}
+            infoTitle={`${t("total")} ${t(SALES_TYPE_TITLE_MAP[pdfProps?.type])}`}
             infoValue={pdfProps?.totalTransactions}
           />
+
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>
                 {getTransactionTypeInvoiceHeader(pdfProps?.type)}
               </PDFTableHead>
-              <PDFTableHead flexBasis="12%">Party Name</PDFTableHead>
-              <PDFTableHead flexBasis="7%">Date</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
+              <PDFTableHead flexBasis="12%">{t("partyName")}</PDFTableHead>
+              <PDFTableHead flexBasis="7%">{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("totalAmount")}</PDFTableHead>
               <PDFTableHead>
-                {pdfProps?.type === "sale" ||
-                pdfProps?.type === "purchase-return"
-                  ? "Received"
-                  : "Paid"}
+                {t(
+                  ["sale", "purchase-return"].includes(pdfProps?.type)
+                    ? "received"
+                    : "paid",
+                )}
               </PDFTableHead>
-              <PDFTableHead>Balance</PDFTableHead>
+              <PDFTableHead>{t("balance")}</PDFTableHead>
             </PDFTableHeaderRow>
             {/* index is used as key because data is being duplicated when sorting when idx is used as key */}
             {reports?.length > 0 &&

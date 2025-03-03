@@ -11,16 +11,15 @@ import {
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
-  ReportPDFLabelValueDisplay,
-  ReportPDFInfoSection,
   ReportPDFSeparator,
   ReportPDFTableInfo,
+  ReportPDFLabelValueDisplay,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 
 export const ItemRateListPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -31,35 +30,35 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
             style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
           >
             <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>Item Rate List</Text>
+              <Text style={pdfStyle.reportTitle}>{t("itemRateList")}</Text>
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
-                label="Category"
                 color="dark"
+                label={t("category")}
                 value={pdfProps?.category}
               />
             </View>
           </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Items"
+            infoTitle={t("totalItems")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead flexValue="1 1 15%">Item Name</PDFTableHead>
+              <PDFTableHead flexValue="1 1 15%">{t("itemName")}</PDFTableHead>
               {pdfProps.columns.includes("Sales Price") && (
-                <PDFTableHead>Sales Price</PDFTableHead>
+                <PDFTableHead>{t("salesPrice")}</PDFTableHead>
               )}
               {pdfProps.columns.includes("Purchase Price") && (
-                <PDFTableHead>Purchase Price</PDFTableHead>
+                <PDFTableHead>{t("purchasePrice")}</PDFTableHead>
               )}
               {pdfProps.columns.includes("MRP") && (
-                <PDFTableHead>MRP</PDFTableHead>
+                <PDFTableHead>{t("mrp")}</PDFTableHead>
               )}
               {pdfProps.columns.includes("Wholesale Price") && (
-                <PDFTableHead>Wholesale Price</PDFTableHead>
+                <PDFTableHead>{t("wholesalePrice")}</PDFTableHead>
               )}
             </PDFTableHeaderRow>
             {reports?.map((report) => (

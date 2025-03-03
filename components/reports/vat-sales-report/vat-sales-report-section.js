@@ -34,6 +34,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { DateTooltip } from "@/components/date-tooltip";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -71,11 +72,12 @@ const VAT_REPORT_COLUMN_MAP = (type) => [
 ];
 
 export const VAT_REPORT_TYPE_TITLE = {
-  sale: "Sales",
-  purchase: "Purchase",
+  sale: "sales",
+  purchase: "purchase",
 };
 
 const VATSalesReportSection = ({ type = "sale" }) => {
+  const {} = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -124,7 +126,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={salesCount}
-          title={`Tax ${VAT_REPORT_TYPE_TITLE[type]} Report`}
+          title={`${t("tax")} ${t(VAT_REPORT_TYPE_TITLE[type])} ${t("report")}`}
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -144,10 +146,10 @@ const VATSalesReportSection = ({ type = "sale" }) => {
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search...`}
+              value={search}
+              placeholder={`${t("search")}...`}
+              onValueChange={(value) => setSearch(value)}
             />
           </div>
           <DateRangeFilter
@@ -160,21 +162,23 @@ const VATSalesReportSection = ({ type = "sale" }) => {
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
+            description={t("totalAmount")}
             amount={overview?.total_amount ?? 0}
-            description="Total Amount"
           />
           <ReportCard
+            description={t("taxableAmount")}
             amount={overview?.taxable_amount ?? 0}
-            description="Taxable Amount"
           />
           <ReportCard
+            description={t("taxAmount")}
             amount={overview?.vat_amount ?? 0}
-            description="Tax Amount"
           />
         </ReportCardWrapper>
         {!isLoading && salesCount < 1 ? (
           <NotFoundSection
-            title={`No Tax ${VAT_REPORT_TYPE_TITLE[type]} Data Found!`}
+            title={t("noTaxDataFoundFill", {
+              text: t(VAT_REPORT_TYPE_TITLE[type]),
+            })}
           />
         ) : (
           <Table
@@ -183,10 +187,10 @@ const VATSalesReportSection = ({ type = "sale" }) => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Invoice No.</TableHead>
-                <TableHead>Party Name</TableHead>
-                <TableHead>PAN No.</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("invoiceNo")}.</TableHead>
+                <TableHead>{t("partyName")}</TableHead>
+                <TableHead>{t("PANNo")}.</TableHead>
                 <TableHead>Taxable Amt</TableHead>
                 <TableHead>Tax Amt</TableHead>
                 <TableHead>Total Amt</TableHead>

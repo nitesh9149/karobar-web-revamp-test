@@ -34,6 +34,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -69,6 +70,7 @@ const CASH_STATEMENT_COLUMN_MAP = [
 ];
 
 const CashInHandReportSection = () => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -117,7 +119,7 @@ const CashInHandReportSection = () => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={salesCount}
-          title="Cash In Hand Statement"
+          title={t("cashInHandStatement")}
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -135,10 +137,10 @@ const CashInHandReportSection = () => {
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search...`}
+              value={search}
+              placeholder={`${t("search")}...`}
+              onValueChange={(value) => setSearch(value)}
             />
           </div>
           <DateRangeFilter
@@ -151,12 +153,12 @@ const CashInHandReportSection = () => {
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
+            description={t("closingBalance")}
             amount={overview?.total_amount ?? 0}
-            description="Closing Balance"
           />
         </ReportCardWrapper>
         {!isLoading && salesCount < 1 ? (
-          <NotFoundSection title="No Transactions Found!" />
+          <NotFoundSection />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -164,12 +166,12 @@ const CashInHandReportSection = () => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Particular</TableHead>
-                <TableHead>Notes/Remarks</TableHead>
-                <TableHead>Money In</TableHead>
-                <TableHead>Money Out</TableHead>
-                <TableHead>Balance</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("particular")}</TableHead>
+                <TableHead>{t("notesSlashRemarks")}</TableHead>
+                <TableHead>{t("moneyIn")}</TableHead>
+                <TableHead>{t("moneyOut")}</TableHead>
+                <TableHead>{t("balance")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -243,47 +245,5 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     </TransactionRowWrapper>
   );
 };
-
-export const transactionTypes = [
-  {
-    label: "All Transactions",
-    value: "all",
-  },
-  {
-    label: "Sales",
-    value: "sale",
-  },
-  {
-    label: "Purchase",
-    value: "purchase",
-  },
-  {
-    label: "Payment In",
-    value: "payment-in",
-  },
-  {
-    label: "Payment Out",
-    value: "payment-out",
-  },
-  {
-    label: "Income",
-    value: "income",
-  },
-  {
-    label: "Expense",
-    value: "expense",
-  },
-  {
-    label: "Sales Return",
-    value: "sale-return",
-  },
-  {
-    label: "Purchase Return",
-    value: "purchase-return",
-  },
-  { label: "Add Money", value: "add-money" },
-  { label: "Reduce Money", value: "reduce-money" },
-  { label: "Transfer Balance", value: "transfer-balance" },
-];
 
 export { CashInHandReportSection };

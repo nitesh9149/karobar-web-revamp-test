@@ -215,10 +215,11 @@ const AllTransactionsReportSection = ({ type }) => {
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
               totalTransactions: transactionCount,
-              transactionType:
+              transactionType: t(
                 reportTransactionTypes?.find(
                   ({ value }) => value === selectedType,
-                )?.label || "All Transactions",
+                )?.label || "allTransactions",
+              ),
               partyName: party?.name,
               totalSales: overview?.total_sales,
               totalPurchases: overview?.total_purchases,
@@ -231,12 +232,13 @@ const AllTransactionsReportSection = ({ type }) => {
             querykeyFn={transactionKeys.infiniteList}
             pdfComponent={AllTransactionsPdf}
           />
+
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
                 size="slim"
                 value={search}
-                placeholder="Search..."
+                placeholder={`${t("search")}...`}
                 onValueChange={(value) => setSearch(value)}
               />
             </div>
@@ -248,12 +250,12 @@ const AllTransactionsReportSection = ({ type }) => {
               }}
             >
               <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Transactions" />
+                <SelectValue placeholder={t("allTransactions")} />
               </SelectTrigger>
               <SelectContent>
                 {reportTransactionTypes?.map(({ label, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </SelectItemWithItemText>
                 ))}
               </SelectContent>
@@ -284,7 +286,7 @@ const AllTransactionsReportSection = ({ type }) => {
                   className="md:ml-auto"
                   iconStart={UnfoldIcon}
                 >
-                  Sort By
+                  {t("sortBy")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-52" align="end">
@@ -297,7 +299,7 @@ const AllTransactionsReportSection = ({ type }) => {
                 >
                   {sortOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={label} value={value}>
-                      {label}
+                      {t(label)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -308,21 +310,21 @@ const AllTransactionsReportSection = ({ type }) => {
           <ReportCardWrapper count={transactionCount}>
             <ReportCard
               amount={overview?.total_sales ?? 0}
-              description="Total Sales"
-              info="Sales - Sales Return"
+              description={t("totalSales")}
+              info={`${t("sales")} - ${t("salesReturn")}`}
             />
             <ReportCard
               amount={overview?.total_purchases ?? 0}
-              description="Total Purchases"
-              info="Purchase - Purchase Return"
+              description={t("totalPurchases")}
+              info={`${t("purchase")} - ${t("purchaseReturn")}`}
             />
             <ReportCard
               amount={overview?.payment_in ?? 0}
-              description="Total Payments In"
+              description={t("totalPaymentsIn")}
             />
             <ReportCard
               amount={overview?.payment_out ?? 0}
-              description="Total Payments Out"
+              description={t("totalPaymentsOut")}
             />
           </ReportCardWrapper>
 
@@ -336,12 +338,18 @@ const AllTransactionsReportSection = ({ type }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Transaction Type</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Total Amount</TableHead>
-                    <TableHead>Rec/Paid Amount</TableHead>
-                    <TableHead>Balance Amount</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>
+                      {t("transaction")} {t("type")}
+                    </TableHead>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+                    <TableHead>
+                      {t("recSlashPaid")} {t("amount")}
+                    </TableHead>
+                    <TableHead>
+                      {t("balance")} {t("amount")}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -417,20 +425,20 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
 
 const sortOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "abs_total_amount",
   },
 
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-abs_total_amount",
   },
 ];

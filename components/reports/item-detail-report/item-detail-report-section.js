@@ -30,6 +30,7 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { getReportsStockDetail } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -70,10 +71,11 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
 ];
 
 const StockDetailReportSection = ({ type }) => {
+  const { t } = useTranslation();
+  const [item, setItem] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
-  const [item, setItem] = useState("");
 
   const filterObj = {
     page_size: 10,
@@ -115,7 +117,7 @@ const StockDetailReportSection = ({ type }) => {
         <div className="space-y-4">
           <ReportSectionHeaders
             count={stockCount}
-            title="Item Detail Report"
+            title={t("itemDetailReport")}
             fileName={`${item?.name}_Detail`}
             filterObj={filterObj}
             disabled={isLoading || stockCount < 1}
@@ -152,9 +154,9 @@ const StockDetailReportSection = ({ type }) => {
             />
           </div>
           {!item?.idx ? (
-            <NotFoundSection title="Select Item to View Report" type="items" />
+            <NotFoundSection title={t("selectItemToViewReport")} type="items" />
           ) : !isLoading && stockCount < 1 ? (
-            <NotFoundSection title="No Transactions Found!" />
+            <NotFoundSection title={t("noTransactionsFound")} />
           ) : (
             <Table
               ref={tableContainerRef}
@@ -162,11 +164,11 @@ const StockDetailReportSection = ({ type }) => {
             >
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Transaction Type</TableHead>
-                  <TableHead>Party Name</TableHead>
-                  <TableHead>Quantity</TableHead>
-                  <TableHead>Closing Quantity</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("transactionType")}</TableHead>
+                  <TableHead>{t("partyName")}</TableHead>
+                  <TableHead>{t("quantity")}</TableHead>
+                  <TableHead>{t("closingQuantity")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

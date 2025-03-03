@@ -35,6 +35,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { t } from "i18next";
 
 const ALL_PARTY_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -89,17 +90,19 @@ const ALlPartyReportSection = () => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={partiesCount}
-          title="All Party Report"
+          title={t("allPartyReport")}
           filterObj={filterObj}
           disabled={isLoading || partiesCount < 1}
           pdfProps={{
             totalEntries: partiesCount,
-            partyType:
+            partyType: t(
               partyTypes.find((type) => type.value === partyType)?.label ||
-              "All Type",
-            dueType:
+                "allType",
+            ),
+            dueType: t(
               partyAmountTypes.find((type) => type.value === dueType)?.label ||
-              "All Type",
+                "allType",
+            ),
             receivable: overview?.to_receive,
             payable: overview?.to_give,
           }}
@@ -111,19 +114,19 @@ const ALlPartyReportSection = () => {
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search...`}
+              value={search}
+              placeholder={`${t("search")}...`}
+              onValueChange={(value) => setSearch(value)}
             />
           </div>
           <Select value={partyType} onValueChange={setPartyType}>
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Party" />
+              <SelectValue placeholder={t("allParty")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItemWithItemText value="all">
-                All Party
+                {t("allParty")}
               </SelectItemWithItemText>
               {partyTypes.map((partyType) => (
                 <SelectItemWithItemText
@@ -137,11 +140,11 @@ const ALlPartyReportSection = () => {
           </Select>
           <Select value={dueType} onValueChange={setDueType}>
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="Due Type" />
+              <SelectValue placeholder={t("dueType")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItemWithItemText value="all">
-                All Due Types
+                {t("allDueTypes")}
               </SelectItemWithItemText>
               {partyAmountTypes.map((amountType) => (
                 <SelectItemWithItemText
@@ -157,15 +160,15 @@ const ALlPartyReportSection = () => {
         <ReportCardWrapper count={partiesCount}>
           <ReportCard
             amount={overview?.to_receive ?? 0}
-            description="Total Receivables"
+            description={t("totalReceivables")}
           />
           <ReportCard
+            description={t("totalPayables")}
             amount={Math.abs(overview?.to_give ?? 0)}
-            description="Total Payables"
           />
         </ReportCardWrapper>
         {!isLoading && partiesCount < 1 ? (
-          <NotFoundSection type="parties" title="No Parties Data Found" />
+          <NotFoundSection type="parties" title={t("noPartiesDataFound")} />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -173,10 +176,10 @@ const ALlPartyReportSection = () => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Party Name</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Receivable</TableHead>
-                <TableHead>Payable</TableHead>
+                <TableHead>{t("partyName")}</TableHead>
+                <TableHead>{t("contact")}</TableHead>
+                <TableHead>{t("receivable")}</TableHead>
+                <TableHead>{t("payable")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -256,26 +259,26 @@ function AllPartiesReportTableRow({
 }
 const partyTypes = [
   {
-    label: "Customer",
+    label: "customer",
     value: "customer",
   },
   {
-    label: "Supplier",
+    label: "supplier",
     value: "supplier",
   },
 ];
 
 const partyAmountTypes = [
   {
-    label: "Receivable",
+    label: "receivable",
     value: "receivable",
   },
   {
-    label: "Payable",
+    label: "payable",
     value: "payable",
   },
   {
-    label: "Settled",
+    label: "settled",
     value: "settled",
   },
 ];

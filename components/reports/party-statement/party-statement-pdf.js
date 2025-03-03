@@ -22,7 +22,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter, business } =
+  const { t, currencyPositionFormatter, dateFormatter, business } =
     useBridgeContext();
 
   return (
@@ -41,12 +41,12 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               <Fragment>
                 <ReportPDFLabelValueDisplay
                   width="140"
-                  label="Total Sales (Sales - Sales Return)"
+                  label={`${t("totalSales")} (${t("sales")} - ${t("salesReturn")})`}
                   value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
                 />
                 <ReportPDFLabelValueDisplay
                   width="140"
-                  label="Total Purchases (Purchase - Purchase Return)"
+                  label={`${t("totalPurchases")} (${t("purchase")} - ${t("purchaseReturn")})`}
                   value={currencyPositionFormatter(
                     pdfProps?.totalPurchases ?? 0,
                   )}
@@ -55,21 +55,19 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             )}
             <ReportPDFLabelValueDisplay
               width="140"
-              label="Money In"
+              label={t("moneyIn")}
               value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label="Money Out"
+              label={t("moneyOut")}
               value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="140"
               weight="500"
-              label={
-                pdfProps?.balance >= 0 ? "Total Receivable" : "Total Payable"
-              }
               color="dark"
+              label={`${t("total")} ${t(pdfProps?.balance >= 0 ? "receivable" : "payable")}`}
               value={
                 pdfProps?.balance
                   ? currencyPositionFormatter(Math.abs(pdfProps.balance ?? 0))
@@ -79,17 +77,17 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Transactions"
+            infoTitle={t("totalTransactions")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead flexBasis="12%">Transaction</PDFTableHead>
-              <PDFTableHead>Total</PDFTableHead>
-              <PDFTableHead>Rec/Paid</PDFTableHead>
-              <PDFTableHead>Due</PDFTableHead>
-              <PDFTableHead>Running Balance</PDFTableHead>
+              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead flexBasis="12%">{t("transaction")}</PDFTableHead>
+              <PDFTableHead>{t("total")}</PDFTableHead>
+              <PDFTableHead>{t("recSlashPaid")}</PDFTableHead>
+              <PDFTableHead>{t("due")}</PDFTableHead>
+              <PDFTableHead>{t("runningBalance")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

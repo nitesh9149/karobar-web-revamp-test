@@ -41,6 +41,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
@@ -69,6 +70,7 @@ const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
 ];
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
+  const {} = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
 
@@ -127,9 +129,11 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
             count={transactionCount}
-            title={`${
-              type === "income" ? "Income" : "Expense"
-            } Transaction Report`}
+            title={t(
+              type === "income"
+                ? "incomeTransactionReport"
+                : "expenseTransactoinReport",
+            )}
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
@@ -139,7 +143,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               toDate: selectedDate?.to,
               category:
                 categories?.find((cat) => cat.idx === category)?.name ||
-                "All Category",
+                t("allCategory"),
             }}
             columnMap={EXPENSE_TRANSACTION_COLUMN_MAP(type)}
             fetchFn={getReportsIncomeExpenseTransactions}
@@ -149,10 +153,10 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
-                value={search}
-                onValueChange={(value) => setSearch(value)}
                 size="slim"
-                placeholder={`Search...`}
+                value={search}
+                placeholder={`${t("search")}...`}
+                onValueChange={(value) => setSearch(value)}
               />
             </div>
             <Select
@@ -166,11 +170,11 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               }}
             >
               <SelectTrigger intent="outline" className="max-w-[150px]">
-                <SelectValue placeholder="All Category" />
+                <SelectValue placeholder={t("allCategory")} />
               </SelectTrigger>
               <SelectContent className="max-w-[200px]">
                 <SelectItemWithItemText value="all">
-                  All Category
+                  {t("allCategory")}
                 </SelectItemWithItemText>
                 {categories?.map(({ name, idx }) => (
                   <SelectItemWithItemText key={idx} value={idx}>
@@ -190,7 +194,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
           <ReportCardWrapper count={transactionCount}>
             <ReportCard
               amount={overview?.total ?? 0}
-              description="Total Amount"
+              description={t("totalAmount")}
             />
           </ReportCardWrapper>
           <div>
@@ -206,11 +210,11 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                     <TableHead>
                       {type === "income" ? "Inc" : "Exp"} No.
                     </TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Payment Mode</TableHead>
-                    <TableHead>Total Amount</TableHead>
-                    <TableHead>Notes/Remarks</TableHead>
+                    <TableHead>{t("category")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("paymentMode")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+                    <TableHead>{t("notesSlashRemarks")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

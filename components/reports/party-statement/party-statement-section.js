@@ -1,10 +1,3 @@
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import React, { Fragment, useState } from "react";
 import {
   Table,
@@ -36,12 +29,12 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { PartyStatementPdf } from "./party-statement-pdf";
 import { getReportsPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
-import { TextHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
+import { useTranslation } from "next-i18next";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -90,6 +83,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
 
 const PartyStatementReportSection = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
   const isPersonalFinance = useBusinessStore(
@@ -143,18 +137,6 @@ const PartyStatementReportSection = () => {
       totalDbRowCount: partiesCount,
     });
 
-  console.log({
-    partyName: party?.name,
-    totalEntries: partiesCount,
-    fromDate: selectedDate?.from,
-    toDate: selectedDate?.to,
-    totalSales: overview?.total_sales,
-    totalPurchases: overview?.total_purchases,
-    moneyIn: overview?.total_money_in,
-    moneyOut: overview?.total_money_out,
-    balance: overview?.balance,
-  });
-
   return (
     <>
       <NextSeo
@@ -164,7 +146,7 @@ const PartyStatementReportSection = () => {
         <div className="space-y-4">
           <ReportSectionHeaders
             count={partiesCount}
-            title="Party Statement"
+            title={t("partyStatement")}
             fileName={`${party?.name}_Statement`}
             filterObj={filterObj}
             disabled={isLoading || partiesCount < 1}
@@ -203,7 +185,9 @@ const PartyStatementReportSection = () => {
                   overview?.balance >= 0 ? "text-primary" : "text-error"
                 }
                 description={
-                  overview?.balance >= 0 ? "Total Receivable" : "Total Payable"
+                  overview?.balance >= 0
+                    ? `${t("total")} ${t("receivable")}`
+                    : `${t("total ")} ${t("payable")}`
                 }
               />
 
@@ -211,30 +195,30 @@ const PartyStatementReportSection = () => {
                 <Fragment>
                   <ReportCard
                     amount={overview?.total_sales ?? 0}
-                    description="Total Sales"
-                    info="Sales - Sales Return"
+                    description={t("totalSales")}
+                    info={`${t("sales")} - ${t("salesReturn")}`}
                   />
                   <ReportCard
                     amount={overview?.total_purchases ?? 0}
-                    description="Total Purchases"
-                    info="Purchase - Purchase Return"
+                    description={t("totalPurchases")}
+                    info={`${t("purchase")} - ${t("purchaseReturn")}`}
                   />
                 </Fragment>
               )}
               <ReportCard
+                description={t("moneyIn")}
                 amount={overview?.total_money_in ?? 0}
-                description="Money In"
               />
               <ReportCard
+                description={t("moneyOut")}
                 amount={overview?.total_money_out ?? 0}
-                description="Money Out"
               />
             </ReportCardWrapper>
           )}
           {!party?.idx ? (
-            <NotFoundSection title="Select Party to View Report" />
+            <NotFoundSection title={t("selectPartyToViewReport")} />
           ) : !isLoading && partiesCount < 1 ? (
-            <NotFoundSection title="No Transactions Found!" />
+            <NotFoundSection />
           ) : (
             <Table
               ref={tableContainerRef}
@@ -242,12 +226,12 @@ const PartyStatementReportSection = () => {
             >
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Transaction</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Rec/Paid</TableHead>
-                  <TableHead>Due</TableHead>
-                  <TableHead>Running Balance</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("transaction")}</TableHead>
+                  <TableHead>{t("total")}</TableHead>
+                  <TableHead>{t("recSlashPaid")}</TableHead>
+                  <TableHead>{t("due")}</TableHead>
+                  <TableHead>{t("runningBalance")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -339,36 +323,5 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     </TransactionRowWrapper>
   );
 };
-
-const itemActivityFilterOptions = [
-  {
-    label: "All Transactions",
-    value: "all",
-  },
-  {
-    label: "Sales",
-    value: "sale",
-  },
-  {
-    label: "Purchase",
-    value: "purchase",
-  },
-  {
-    label: "Payment In",
-    value: "payment-in",
-  },
-  {
-    label: "Payment Out",
-    value: "payment-out",
-  },
-  {
-    label: "Sales Return",
-    value: "sale-return",
-  },
-  {
-    label: "Purchase Return",
-    value: "purchase-return",
-  },
-];
 
 export { PartyStatementReportSection };

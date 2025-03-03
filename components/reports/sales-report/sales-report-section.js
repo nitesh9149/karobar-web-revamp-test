@@ -74,15 +74,12 @@ export function getTransactionTypeInvoiceHeader(type) {
 const getSalesTypeColumns = (type) => [
   {
     column: getTransactionTypeInvoiceHeader(type),
-    accessor: (value) =>
-      value?.manual_number ? value?.manual_number : value?.number,
+    accessor: (value) => value?.manual_number || value?.number,
   },
   {
     column: "Party Name",
     accessor: (value) =>
-      value?.party_details?.name
-        ? value.party_details.name
-        : TRANSACTION_PARTY_NAME_MAP[value?.type],
+      value?.party_details?.name || TRANSACTION_PARTY_NAME_MAP[value?.type],
   },
   {
     column: "Date",
@@ -95,10 +92,9 @@ const getSalesTypeColumns = (type) => [
     type: "amount",
   },
   {
-    column:
-      type === "sale" || type === "purchase-retutn"
-        ? "Received Amount"
-        : "Paid Amount",
+    column: ["sale", "purchase-return"].includes(type)
+      ? "Received Amount"
+      : "Paid Amount",
     accessor: (value) => value?.used_amount,
     type: "amount",
   },
@@ -230,9 +226,9 @@ const SalesReportSection = ({ type = "sale" }) => {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  className="md:ml-auto"
                   size="2"
                   intent="outline"
+                  className="md:ml-auto"
                   iconStart={UnfoldIcon}
                 >
                   {t("sortBy")}
@@ -299,9 +295,11 @@ const SalesReportSection = ({ type = "sale" }) => {
                     <TableHead>{t("status")}</TableHead>
                     <TableHead>{t("totalAmount")}</TableHead>
                     <TableHead>
-                      {type === "sale" || type === "purchase-return"
-                        ? "receivedAmount"
-                        : "paidAmount"}
+                      {t(
+                        type === "sale" || type === "purchase-return"
+                          ? "receivedAmount"
+                          : "paidAmount",
+                      )}
                     </TableHead>
                     <TableHead>{t("balanceAmount")}</TableHead>
                   </TableRow>

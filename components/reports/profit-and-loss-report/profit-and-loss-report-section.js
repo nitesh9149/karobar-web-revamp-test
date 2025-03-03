@@ -1,4 +1,3 @@
-"use client";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Table,
@@ -32,7 +31,7 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { DATE_FILTERS } from "@/data/constants";
 import { format } from "date-fns";
 import { usePDF } from "@react-pdf/renderer";
 import { BridgeContextProvider } from "@/context/bridge-context";
@@ -41,8 +40,9 @@ import { useUserStore } from "@/stores/user";
 import * as XLSX from "xlsx";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -85,8 +85,9 @@ export const PROFIT_LOSS_DATA_MAP = [
 ];
 
 const ProfitAndLossReportSection = ({ type }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
@@ -153,12 +154,12 @@ const ProfitAndLossReportSection = ({ type }) => {
               ? "Gross Loss"
               : "Gross Profit"
             : profitLoss.column === "Net Loss"
-            ? data?.[profitLoss?.accessor] < 0
-              ? "Net Loss"
-              : "Net Profit"
-            : `${profitLoss.column} ${
-                profitLoss?.symbol ? `(${profitLoss.symbol})` : ""
-              }`,
+              ? data?.[profitLoss?.accessor] < 0
+                ? "Net Loss"
+                : "Net Profit"
+              : `${profitLoss.column} ${
+                  profitLoss?.symbol ? `(${profitLoss.symbol})` : ""
+                }`,
         Amount: data[profitLoss.accessor ?? 0],
       };
     });
@@ -188,14 +189,14 @@ const ProfitAndLossReportSection = ({ type }) => {
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
         />
-      </BridgeContextProvider>
+      </BridgeContextProvider>,
     );
   }, [data, invoiceSettings, business, preferences, updateInstance]);
 
   return (
     <div className="h-full pb-6 max-w-[850px]">
-      <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2 pb-6">
-        <PageHeader back title="Profit And Loss Report" />
+      <div className="flex flex-col md:flex-row justify-start md:items-center gap-2 pb-6">
+        <PageHeader back title={t("profitAndLossReport")} />
         <PageActions>
           <DateRangeFilter
             selected={selectedDate}
@@ -215,7 +216,7 @@ const ProfitAndLossReportSection = ({ type }) => {
               mixpanel.trackViewReportAction({ type, printPdf: true });
             }}
           >
-            Print PDF
+            {t("printPDF")}
           </Button>
           <div className="flex">
             <Button
@@ -228,7 +229,7 @@ const ProfitAndLossReportSection = ({ type }) => {
                 mixpanel.trackViewReportAction({ type, downloadExcel: true });
               }}
             >
-              Download Excel
+              {t("downloadExcel")}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -251,7 +252,7 @@ const ProfitAndLossReportSection = ({ type }) => {
                   <DropdownMenuIcon>
                     <DownloadIcon />
                   </DropdownMenuIcon>
-                  Download PDF
+                  {t("downloadPDF")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -262,8 +263,8 @@ const ProfitAndLossReportSection = ({ type }) => {
       <div className="space-y-4 pb-6">
         <Table containerClassName="max-h-full">
           <TableHeader>
-            <TableHead>Particulars</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
+            <TableHead>{t("particulars")}</TableHead>
+            <TableHead className="text-right">{t("amount")}</TableHead>
           </TableHeader>
           <TableBody>
             {isLoading ? (
@@ -273,13 +274,13 @@ const ProfitAndLossReportSection = ({ type }) => {
                 <SaleRowSection data={data} />
                 <PurchaseRowSection data={data} />
                 <TableRow>
-                  <TableCell>Opening Stock (-)</TableCell>
+                  <TableCell>{t("openingStock")} (-)</TableCell>
                   <TableCell className="text-right pr-10">
                     {currencyPositionFormatter(data?.opening_stock ?? 0)}
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Closing Stock (+)</TableCell>
+                  <TableCell>{t("closingStock")} (+)</TableCell>
                   <TableCell className="text-right pr-10">
                     {currencyPositionFormatter(data?.closing_stock ?? 0)}
                   </TableCell>
@@ -289,33 +290,35 @@ const ProfitAndLossReportSection = ({ type }) => {
                     data?.gross_profit_loss < 0
                       ? "!bg-surface-error"
                       : data?.gross_profit_loss > 0
-                      ? "!bg-surface-primary"
-                      : ""
+                        ? "!bg-surface-primary"
+                        : ""
                   }
                 >
                   <TableCell className="font-medium">
-                    Gross {data?.gross_profit_loss < 0 ? "Loss" : "Profit"}
+                    {t(
+                      data?.gross_profit_loss < 0 ? "grossLoss" : "grossProfit",
+                    )}
                   </TableCell>
                   <TableCell
                     className={cn(
                       "font-semibold text-right pr-10",
                       data?.gross_profit_loss < 0 && "text-error-active",
-                      data?.gross_profit_loss > 0 && "text-primary-hover"
+                      data?.gross_profit_loss > 0 && "text-primary-hover",
                     )}
                   >
                     {currencyPositionFormatter(
-                      Math.abs(data?.gross_profit_loss ?? 0)
+                      Math.abs(data?.gross_profit_loss ?? 0),
                     )}
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Other Income (+)</TableCell>
+                  <TableCell>{t("otherIncome")} (+)</TableCell>
                   <TableCell className="text-right pr-10">
                     {currencyPositionFormatter(data?.income ?? 0)}
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Expense (-)</TableCell>
+                  <TableCell>{t("expense")} (-)</TableCell>
                   <TableCell className="text-right pr-10">
                     {currencyPositionFormatter(data?.expense ?? 0)}
                   </TableCell>
@@ -325,22 +328,22 @@ const ProfitAndLossReportSection = ({ type }) => {
                     data?.net_profit_loss < 0
                       ? "!bg-surface-error"
                       : data?.net_profit_loss > 0
-                      ? "!bg-surface-primary"
-                      : ""
+                        ? "!bg-surface-primary"
+                        : ""
                   }
                 >
                   <TableCell className="font-medium">
-                    Net {data?.net_profit_loss < 0 ? "Loss" : "Profit"}
+                    {t(data?.net_profit_loss < 0 ? "netLoss" : "netProfit")}
                   </TableCell>
                   <TableCell
                     className={cn(
                       "font-semibold text-right pr-10",
                       data?.net_profit_loss < 0 && "text-error-active",
-                      data?.net_profit_loss > 0 && "text-primary-hover"
+                      data?.net_profit_loss > 0 && "text-primary-hover",
                     )}
                   >
                     {currencyPositionFormatter(
-                      Math.abs(data?.net_profit_loss ?? 0)
+                      Math.abs(data?.net_profit_loss ?? 0),
                     )}
                   </TableCell>
                 </TableRow>
@@ -354,12 +357,13 @@ const ProfitAndLossReportSection = ({ type }) => {
 };
 
 const SaleRowSection = ({ data }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>Net Sales (+)</TableCell>
+        <TableCell>{t("netSales")} (+)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(data?.net_sale ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">
@@ -370,19 +374,19 @@ const SaleRowSection = ({ data }) => {
       {isOpen && (
         <>
           <TableRow>
-            <TableCell className="pl-[22px]">Sales</TableCell>
+            <TableCell className="pl-[22px]">{t("sales")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Sales Return (-)</TableCell>
+            <TableCell className="pl-[22px]">{t("salesReturn")} (-)</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale_return ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Tax Payable (-)</TableCell>
+            <TableCell className="pl-[22px]">{t("taxPayable")} (-)</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale_tax)}
             </TableCell>
@@ -392,13 +396,15 @@ const SaleRowSection = ({ data }) => {
     </>
   );
 };
+
 const PurchaseRowSection = ({ data }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>Net Purchase (-)</TableCell>
+        <TableCell>{t("netPurchase")} (-)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(data?.net_purchase ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">
@@ -409,19 +415,23 @@ const PurchaseRowSection = ({ data }) => {
       {isOpen && (
         <>
           <TableRow>
-            <TableCell className="pl-[22px]">Purchase</TableCell>
+            <TableCell className="pl-[22px]">{t("purchase")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Purchase Return (-)</TableCell>
+            <TableCell className="pl-[22px]">
+              {t("purchaseReturn")} (-)
+            </TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase_return ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Tax Receivable (-)</TableCell>
+            <TableCell className="pl-[22px]">
+              {t("taxReceivable")} (-)
+            </TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase_tax)}
             </TableCell>

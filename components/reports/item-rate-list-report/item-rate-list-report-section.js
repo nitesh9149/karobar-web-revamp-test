@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -44,6 +43,7 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
@@ -79,6 +79,7 @@ const ITEM_RATE_COLUMN_OPTIONS = [
 
 const StockRateListReportSection = ({ type }) => {
   const router = useRouter();
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [columns, setColumns] = useState(ITEM_RATE_COLUMN_OPTIONS);
@@ -125,14 +126,14 @@ const StockRateListReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title="Item Rate List Report"
+          title={t("itemRateListReport")}
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
             totalEntries: stockCount,
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
-              "All Category",
+              t("allCategories"),
             columns,
           }}
           columnMap={STOCK_RATE_COLUMN_MAP(columns)}
@@ -145,7 +146,7 @@ const StockRateListReportSection = ({ type }) => {
             <SearchInput
               size="slim"
               value={search}
-              placeholder="Search..."
+              placeholder={`${t("search")}...`}
               onValueChange={setSearch}
             />
           </div>
@@ -157,11 +158,11 @@ const StockRateListReportSection = ({ type }) => {
             }}
           >
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="All Categories" />
+              <SelectValue placeholder={t("allCategories")} />
             </SelectTrigger>
             <SelectContent className="max-w-[200px]">
               <SelectItemWithItemText value="all">
-                All Categories
+                {t("allCategories")}
               </SelectItemWithItemText>
               {categories?.map(({ idx, name }) => (
                 <SelectItemWithItemText key={idx} value={idx}>
@@ -181,7 +182,7 @@ const StockRateListReportSection = ({ type }) => {
           />
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Item Found!" />
+          <NotFoundSection type="items" title={t("noItemsFound")} />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -189,16 +190,16 @@ const StockRateListReportSection = ({ type }) => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Item Name</TableHead>
+                <TableHead>{t("itemName")}</TableHead>
                 {columns.includes("Sales Price") && (
-                  <TableHead>Sales Price</TableHead>
+                  <TableHead>{t("salesPrice")}</TableHead>
                 )}
                 {columns.includes("Purchase Price") && (
-                  <TableHead>Purchase Price</TableHead>
+                  <TableHead>{t("purchasePrice")}</TableHead>
                 )}
-                {columns.includes("MRP") && <TableHead>MRP</TableHead>}
+                {columns.includes("MRP") && <TableHead>{t("mrp")}</TableHead>}
                 {columns.includes("Wholesale Price") && (
-                  <TableHead>Wholesale Price</TableHead>
+                  <TableHead>{t("wholesalePrice")}</TableHead>
                 )}
               </TableRow>
             </TableHeader>
@@ -282,6 +283,7 @@ const StockRateListReportSection = ({ type }) => {
 };
 
 const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -292,12 +294,12 @@ const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
           size="2"
           iconEnd={ChevronDown}
         >
-          Select Rate List
+          {t("selectRateList")}
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-[210px] bg-background p-2 border border-border"
         align="start"
+        className="w-[210px] bg-background p-2 border border-border"
       >
         <div>
           {options.map((option) => (

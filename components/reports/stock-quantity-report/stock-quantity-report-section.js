@@ -39,6 +39,7 @@ import { format } from "date-fns";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -70,6 +71,7 @@ const STOCK_QUANTITY_COLUMN_MAP = [
 
 const StockQuantityReportSection = ({ type }) => {
   const router = useRouter();
+  const {} = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const quantityFormatter = useQuantityFormatter();
@@ -124,7 +126,7 @@ const StockQuantityReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title="Stock Quantity Report"
+          title={t("stockQuantityReport")}
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
@@ -133,7 +135,7 @@ const StockQuantityReportSection = ({ type }) => {
             toDate: selectedDate?.to,
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
-              "All Category",
+              t("allCategory"),
           }}
           columnMap={STOCK_QUANTITY_COLUMN_MAP}
           fetchFn={getReportsStockQuantity}
@@ -145,7 +147,7 @@ const StockQuantityReportSection = ({ type }) => {
             <SearchInput
               size="slim"
               value={search}
-              placeholder="Search..."
+              placeholder={`${t("search")}...`}
               onValueChange={(value) => setSearch(value)}
             />
           </div>
@@ -157,11 +159,11 @@ const StockQuantityReportSection = ({ type }) => {
             }}
           >
             <SelectTrigger intent="outline" className="max-w-[150px]">
-              <SelectValue placeholder="All Categories" />
+              <SelectValue placeholder={t("allCategories")} />
             </SelectTrigger>
             <SelectContent className="max-w-[200px]">
               <SelectItemWithItemText value="all">
-                All Categories
+                {t("allCategories")}
               </SelectItemWithItemText>
               {categories?.map(({ idx, name }) => (
                 <SelectItemWithItemText key={idx} value={idx}>
@@ -179,7 +181,7 @@ const StockQuantityReportSection = ({ type }) => {
           />
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Items Found!" />
+          <NotFoundSection type="items" title={t("noItemsFound")} />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -187,11 +189,11 @@ const StockQuantityReportSection = ({ type }) => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Item Name</TableHead>
-                <TableHead>Opening Stock</TableHead>
-                <TableHead>Quantity In</TableHead>
-                <TableHead>Quantity Out</TableHead>
-                <TableHead>Closing Quantity</TableHead>
+                <TableHead>{t("itemName")}</TableHead>
+                <TableHead>{t("openingStock")}</TableHead>
+                <TableHead>{t("quantityIn")}</TableHead>
+                <TableHead>{t("quantityOut")}</TableHead>
+                <TableHead>{t("closingQuantity")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

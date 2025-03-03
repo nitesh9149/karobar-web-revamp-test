@@ -20,7 +20,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const CashInHandPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -28,30 +28,30 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Cash In Hand Statement"
-            fromDate={pdfProps?.fromDate}
             toDate={pdfProps.toDate}
+            fromDate={pdfProps?.fromDate}
+            title={t("cashInHandStatement")}
           >
             <ReportPDFLabelValueDisplay
-              label="Closing Balance"
               color="dark"
               weight="500"
+              label={t("closingBalance")}
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Entries"
+            infoTitle={t("totalEntries")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Particular</PDFTableHead>
-              <PDFTableHead>Notes/Remarks</PDFTableHead>
-              <PDFTableHead>Money In</PDFTableHead>
-              <PDFTableHead>Money Out</PDFTableHead>
-              <PDFTableHead>Balance</PDFTableHead>
+              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("particular")}</PDFTableHead>
+              <PDFTableHead>{t("notesSlashRemarks")}</PDFTableHead>
+              <PDFTableHead>{t("moneyIn")}</PDFTableHead>
+              <PDFTableHead>{t("moneyOut")}</PDFTableHead>
+              <PDFTableHead>{t("balance")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
@@ -66,8 +66,8 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                         report?.manual_number
                           ? report?.manual_number
                           : report?.number
-                          ? `#${report.number}`
-                          : ""
+                            ? `#${report.number}`
+                            : ""
                       }`
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>

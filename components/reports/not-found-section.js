@@ -1,12 +1,16 @@
 import React from "react";
-import { Empty, EmptyTitle } from "../ui/empty-state";
 import Image from "next/image";
+import { useTranslation } from "next-i18next";
+import { Empty, EmptyTitle } from "../ui/empty-state";
 
-const NotFoundSection = ({ title = "No Transactions Found!", type = "" }) => {
+const NotFoundSection = ({ title, type = "" }) => {
+  const { t } = useTranslation();
+  const translatedTitle = title ?? t("noTransactionsFound");
   return (
     <Empty className="w-full pt-[40px] flex flex-col items-center justify-center gap-6">
       <figure className="relative size-[226px] overflow-hidden">
         <Image
+          fill
           alt="not-found"
           src={`/img/${
             type === "items"
@@ -15,11 +19,10 @@ const NotFoundSection = ({ title = "No Transactions Found!", type = "" }) => {
                 ? "empty-list.webp"
                 : "empty-transaction.png"
           }`}
-          fill
         />
       </figure>
       <div className="max-w-96">
-        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyTitle>{translatedTitle}</EmptyTitle>
       </div>
     </Empty>
   );

@@ -24,7 +24,7 @@ import {
 
 export const AllTransactionsPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -32,51 +32,51 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="All Transactions Report"
+            title={t("allTransactionsReport")}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
             partyName={pdfProps?.partyName}
           >
             <ReportPDFLabelValueDisplay
-              label="Type"
+              label={t("type")}
               width="140"
               weight="500"
               value={pdfProps?.transactionType}
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label="Total Sales (Sales - Sales Return)"
+              label={`${t("totalSales")} (${t("sales")} - ${t("salesReturn")})`}
               value={currencyPositionFormatter(pdfProps?.totalSales)}
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label="Total Purchases (Purchase - Purchase Return)"
+              label={`${t("totalPurchases")} (${t("purchase")} - ${t("purchaseReturn")})`}
               value={currencyPositionFormatter(pdfProps?.totalPurchases)}
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label="Total Payments In"
+              label={t("totalPaymentsIn")}
               value={currencyPositionFormatter(pdfProps?.totalPaymentsIn)}
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label="Total Payments Out"
+              label={t("totalPaymentsOut")}
               value={currencyPositionFormatter(pdfProps?.totalPaymentsOut)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Transactions"
+            infoTitle={`${t("total")} ${t("transactions")}`}
             infoValue={pdfProps?.totalTransactions}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
+              <PDFTableHead>{t("date")}</PDFTableHead>
               <PDFTableHead>Txn Type</PDFTableHead>
-              <PDFTableHead>Name</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
+              <PDFTableHead>{t("name")}</PDFTableHead>
+              <PDFTableHead>{t("totalAmount")}</PDFTableHead>
               <PDFTableHead>Rec/Paid Amt</PDFTableHead>
-              <PDFTableHead>Balance</PDFTableHead>
+              <PDFTableHead>{t("balance")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => (

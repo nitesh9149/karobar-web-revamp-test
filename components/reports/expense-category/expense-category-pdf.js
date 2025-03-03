@@ -20,7 +20,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const ExpenseCategoryPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -28,27 +28,27 @@ export const ExpenseCategoryPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Expense Categories"
-            fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
+            fromDate={pdfProps?.fromDate}
+            title={t("expenseCategories")}
           >
             <ReportPDFLabelValueDisplay
-              label="Total Amount"
               color="dark"
               weight="500"
+              label={t("totalAmount")}
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Category"
+            infoTitle={t("totalCategory")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Category</PDFTableHead>
-              <PDFTableHead>Total Transactions</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
+              <PDFTableHead>{t("category")}</PDFTableHead>
+              <PDFTableHead>{t("totalTransactions")}</PDFTableHead>
+              <PDFTableHead>{t("totalAmount")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

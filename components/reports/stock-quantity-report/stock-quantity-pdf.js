@@ -20,7 +20,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const StockQuantityPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { quantityFormatter, dateFormatter } = useBridgeContext();
+  const { t, quantityFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -28,24 +28,24 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Stock Quantity Report"
+            title={t("stockQuantityReport")}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
-              label="Category"
+              label={t("category")}
               color="dark"
               value={pdfProps?.category}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Items"
+            infoTitle={t("totalItems")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead flexBasis="15%">Item Name</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("itemName")}</PDFTableHead>
               <PDFTableHead>Opening Qty.</PDFTableHead>
               <PDFTableHead>Qty. In</PDFTableHead>
               <PDFTableHead>Qty. Out</PDFTableHead>

@@ -48,6 +48,7 @@ import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -85,6 +86,7 @@ const BANK_STATEMENT_COLUMN_MAP = [
 
 const BankStatementReportSection = ({ type }) => {
   const router = useRouter();
+  const { t } = useTranslation();
   const initialId = router?.query?.paymentAccountId;
   const initialName = router?.query?.paymentAccountName;
   const [search, setSearch] = useState("");
@@ -150,12 +152,16 @@ const BankStatementReportSection = ({ type }) => {
 
   return (
     <>
-      <NextSeo title={`Bank Statement ${bankName ? `of ${bankName}` : ""}`} />
+      <NextSeo
+        title={t(bankName ? "bankStatement" : "bankStatementFill", {
+          bankName,
+        })}
+      />
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
             count={transactionCount}
-            title="Bank Statement"
+            title={t("bankStatement")}
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
@@ -185,10 +191,11 @@ const BankStatementReportSection = ({ type }) => {
                 <SearchInput
                   size="slim"
                   value={search}
-                  placeholder="Search..."
+                  placeholder={`${t("search")}...`}
                   onValueChange={(value) => setSearch(value)}
                 />
               </div>
+
               <Select
                 value={bankAccount}
                 onValueChange={(value) => {
@@ -200,7 +207,7 @@ const BankStatementReportSection = ({ type }) => {
                 }}
               >
                 <SelectTrigger intent="outline" className="max-w-[150px]">
-                  <SelectValue placeholder="Select Bank" />
+                  <SelectValue placeholder={t("selectBank")} />
                 </SelectTrigger>
                 <SelectContent className="max-w-[250px]" align="start">
                   {!isAccountsLoading && accounts?.length > 1 ? (
@@ -212,7 +219,9 @@ const BankStatementReportSection = ({ type }) => {
                         </SelectItemWithItemText>
                       ))
                   ) : (
-                    <div className="text-14 text-center">No results found</div>
+                    <div className="text-14 text-center">
+                      {t("noResultsFound")}
+                    </div>
                   )}
                 </SelectContent>
               </Select>
@@ -231,15 +240,15 @@ const BankStatementReportSection = ({ type }) => {
               <ReportCardSkeleton />
             ) : (
               <ReportCard
+                description={t("closingBalance")}
                 amount={overview?.total_amount ?? 0}
-                description="Closing Balance"
               />
             )}
           </ReportCardWrapper>
           {!isLoading &&
           !isAccountsLoading &&
           (transactionCount < 1 || accounts?.length < 2) ? (
-            <NotFoundSection title="No Transactions Found!" />
+            <NotFoundSection />
           ) : (
             <Table
               ref={tableContainerRef}
@@ -247,12 +256,12 @@ const BankStatementReportSection = ({ type }) => {
             >
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Particular</TableHead>
-                  <TableHead>Notes/Remarks</TableHead>
-                  <TableHead>Money In</TableHead>
-                  <TableHead>Money Out</TableHead>
-                  <TableHead>Balance</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("particular")}</TableHead>
+                  <TableHead>{t("notesSlashRemarks")}</TableHead>
+                  <TableHead>{t("moneyIn")}</TableHead>
+                  <TableHead>{t("moneyOut")}</TableHead>
+                  <TableHead>{t("balance")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

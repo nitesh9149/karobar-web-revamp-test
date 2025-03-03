@@ -8,7 +8,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -17,14 +17,11 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import {
-  getNameFromTransactionType,
-  TRANSACTION_PARTY_NAME_MAP,
-} from "../all-transactions-report/all-transactions-report-section";
+import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -32,36 +29,36 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Day Book Report"
+            title={t("dayBookReport")}
             fromDate={pdfProps?.currentDate}
           >
             <ReportPDFLabelValueDisplay
-              label="Money In"
+              label={t("moneyIn")}
               value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Money Out"
+              label={t("moneyOut")}
               value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Net Amount"
               color="dark"
               weight="500"
+              label={t("netAmount")}
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Transactions"
+            infoTitle={`${t("total")} ${t("transactions")}`}
             infoValue={pdfProps?.totalTransactions}
           />
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead flexBasis="15%">Txn Type</PDFTableHead>
-              <PDFTableHead flexBasis="15%">Name</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
-              <PDFTableHead>Money In</PDFTableHead>
-              <PDFTableHead>Money Out</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("name")}</PDFTableHead>
+              <PDFTableHead>{t("totalAmount")}</PDFTableHead>
+              <PDFTableHead>{t("moneyIn")}</PDFTableHead>
+              <PDFTableHead>{t("moneyOut")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => (

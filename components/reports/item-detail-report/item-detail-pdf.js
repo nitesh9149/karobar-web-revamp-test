@@ -38,16 +38,16 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
           ></ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Activity"
+            infoTitle={t("totalActivity")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
+              <PDFTableHead>{t("date")}</PDFTableHead>
               <PDFTableHead>Txn Type</PDFTableHead>
-              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
-              <PDFTableHead>Quantity</PDFTableHead>
-              <PDFTableHead>Closing Quantity</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
+              <PDFTableHead>{t("quantity")}</PDFTableHead>
+              <PDFTableHead>{t("closingQuantity")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

@@ -119,6 +119,7 @@ const ReportSectionHeaders = ({
     document: (
       <BridgeContextProvider
         value={{
+          t,
           preferences,
           business,
           invoiceSettings,
@@ -315,8 +316,7 @@ const ReportSectionHeaders = ({
               } else {
                 toast({
                   intent: "destructiveOutline",
-                  title:
-                    "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                  title: t("reportTooLargeDesc"),
                 });
               }
             }}
@@ -336,8 +336,7 @@ const ReportSectionHeaders = ({
                 } else {
                   toast({
                     intent: "destructiveOutline",
-                    title:
-                      "Report Too Large: This report contains too many records to generate an Excel. Please select a shorter date range and try again to perform this action.",
+                    title: t("reportTooLargeDesc"),
                   });
                 }
               }}
@@ -367,8 +366,7 @@ const ReportSectionHeaders = ({
                     } else {
                       toast({
                         intent: "destructiveOutline",
-                        title:
-                          "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                        title: t("reportTooLargeDesc"),
                       });
                     }
                   }}

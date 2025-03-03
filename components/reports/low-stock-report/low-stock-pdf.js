@@ -19,7 +19,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const LowStockPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { quantityFormatter } = useBridgeContext();
+  const { t, quantityFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -34,7 +34,7 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
-                label="Category"
+                label={t("category")}
                 color="dark"
                 value={pdfProps?.category}
               />
@@ -42,14 +42,14 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
           </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Items"
+            infoTitle={t("totalItems")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Item Name</PDFTableHead>
-              <PDFTableHead>Low Stock Level</PDFTableHead>
-              <PDFTableHead>Stock Quantity</PDFTableHead>
+              <PDFTableHead>{t("itemName")}</PDFTableHead>
+              <PDFTableHead>{t("lowStockLevel")}</PDFTableHead>
+              <PDFTableHead>{t("stockQuantity")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
