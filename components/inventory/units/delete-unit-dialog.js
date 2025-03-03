@@ -17,13 +17,25 @@ import {
 } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
 import { useDeleteInventoryUnit } from "@/query-mutations/inventory-units";
+import { useBusinessStore } from "@/stores/business";
+import { snakeToCamelCase } from "@/utils";
 import { useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 function DeleteUnitDialog({ idx }) {
   const { toast } = useToast();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [canDelete, setCanDelete] = useState(false);
   const [hasPermission, setHasPermission] = useState(true);
+
+  const { inventorySettings, updateInventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+      updateInventorySettings: state.updateInventorySettings,
+    })),
+  );
+
+  const defaultUnit = inventorySettings?.defaultUnit;
 
   const deleteUnitMutation = useDeleteInventoryUnit(idx, {
     canDelete,
@@ -32,6 +44,21 @@ function DeleteUnitDialog({ idx }) {
         return setCanDelete(true);
       }
       if (canDelete && response?.status === 200) {
+        // Check if the deleted unit is the default unit and if it is, reset the default unit
+        if (
+          defaultUnit?.primaryUnit === idx ||
+          defaultUnit?.secondaryUnit === idx
+        ) {
+          const mutateData = {
+            default_unit: {
+              is_selected: false,
+              primary_unit: "",
+              secondary_unit: "",
+              conversion_rate: "",
+            },
+          };
+          updateInventorySettings(snakeToCamelCase(mutateData));
+        }
         toast({
           title: "Unit Deleted Successfully",
         });

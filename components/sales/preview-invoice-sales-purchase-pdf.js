@@ -538,6 +538,7 @@ const TermsSectionCompact = ({ invoiceSettings }) => {
 
 const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
   const { pdfStyle } = usePDFStyle();
+  if (!accountDetail) return null;
   if (
     accountDetail?.account_type === "cash" ||
     !invoiceSettings.showBankAccountOnInvoice
@@ -579,6 +580,7 @@ const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
 
 const BankDetailSectionCompact = ({ accountDetail, invoiceSettings }) => {
   const { pdfStyle, scale } = usePDFStyle();
+  if (!accountDetail) return null;
   if (
     accountDetail?.account_type === "cash" ||
     !invoiceSettings.showBankAccountOnInvoice

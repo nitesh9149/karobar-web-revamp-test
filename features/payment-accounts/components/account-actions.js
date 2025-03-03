@@ -48,12 +48,15 @@ import {
   AddUpdateAccountDialogContent,
 } from "./add-update-account-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+import { snakeToCamelCase } from "@/utils";
 
 const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   const isPermissionEditAccount = useStaffPermissionCheck("edit_account");
   const isPermissionDeleteAccount = useStaffPermissionCheck("delete_account");
   const isPermissionCreateTransactionAdjustment = useStaffPermissionCheck(
-    "create_transaction_adjustment"
+    "create_transaction_adjustment",
   );
   return (
     <div className="flex gap-2">
@@ -244,9 +247,25 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
 
+  const { invoiceSettings, updateInvoiceSettings } = useBusinessStore(
+    useShallow((state) => ({
+      invoiceSettings: state.settings.invoiceSettings,
+      updateInvoiceSettings: state.updateInvoiceSettings,
+    })),
+  );
+  const accountId = router.query.id;
+
   const { mutate: deletePaymentAccountFn, isPending } = useDeletePaymentAccount(
     {
       onSuccess() {
+        // Check if the deleted account is the default account and if it is, reset the default account
+
+        if (invoiceSettings?.defaultAccount === accountId) {
+          const mutateData = {
+            default_account: "",
+          };
+          updateInvoiceSettings(snakeToCamelCase(mutateData));
+        }
         toast({
           title: "Account deleted successfully",
         });
@@ -259,7 +278,7 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
           title: error?.response?.data?.detail ?? "Something went wrong!!",
         });
       },
-    }
+    },
   );
 
   return (
