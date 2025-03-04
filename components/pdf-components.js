@@ -660,8 +660,7 @@ const PDFTableCell = ({
           paddingLeft: textPaddingLeft,
         }}
       >
-        {/* if we don't split numbers overflow the col */}
-        {typeof children === "string" ? children.split("") : children}
+        {children}
       </Text>
     </View>
   );

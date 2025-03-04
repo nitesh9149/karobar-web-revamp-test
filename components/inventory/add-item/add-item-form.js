@@ -128,6 +128,8 @@ export const AddItemForm = ({
         typeof errorObj === "string"
           ? errorObj
           : errorObj?.conversion_rate?.[0] ||
+            errorObj?.primary_unit?.[0] ||
+            errorObj?.secondary_unit?.[0] ||
             errorObj?.non_field_errors?.[0] ||
             errorObj?.field_errors?.[0];
 

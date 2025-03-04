@@ -1211,6 +1211,7 @@
   "lowStockCannotBeNegative": "Low stock cannot be negative",
   "purchasePriceMustBeValidNumber": "Purchase price must be a valid number",
   "purchasePriceCantBeNegative": "Purchase price cannot be negative",
+  "reportTooLarge": "Report Too Large",
   "reportTooLargeDesc": "Report Too Large: This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action",
   "entries": "Entries",
   "totalPaymentsIn": "Total Payments In",

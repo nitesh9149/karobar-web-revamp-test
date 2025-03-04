@@ -196,7 +196,7 @@ const DefaultUnitForm = ({
                   </FormItem>
                 )}
               />
-              {isEditMode && initialvalues?.conversionRate && (
+              {isEditMode && initialvalues?.conversionRate > 0 && (
                 <div className="flex gap-2 bg-surface-info items-center p-4 rounded-lg">
                   <span className="text-info">
                     <svg
