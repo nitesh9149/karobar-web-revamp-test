@@ -33,13 +33,17 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
-  { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Transaction Type",
+    type: "date",
+    column: "date",
+    accessor: (value) => value?.date,
+  },
+  {
+    column: "transactionType",
     accessor: (value) => `${value?.type_title || ""}`,
   },
   {
-    column: "Bill No",
+    column: "billNo",
     accessor: (value) =>
       value?.manual_number
         ? `${value.manual_number}`
@@ -48,26 +52,26 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
           : "",
   },
   {
-    column: "Party Name",
+    column: "partyName",
     accessor: (value) =>
       value?.party_name
         ? value.party_name
         : TRANSACTION_PARTY_NAME_MAP[value?.type],
   },
   {
-    column: "Quantity",
+    column: "quantity",
     accessor: (value) =>
       `${getItemQuantitySign(value?.quantity, value?.type)} ${Number(
         value?.quantity ?? 0,
       )} ${value?.unit_title || ""}`,
   },
   {
-    column: "Closing Quantity",
+    column: "closingQuantity",
     accessor: (value) =>
       itemType != "service" ? (value?.net_quantity ?? 0) : null,
     type: itemType != "service" && "quantity",
   },
-  { column: "Unit", accessor: (value) => value?.primary_unit_title },
+  { column: "unit", accessor: (value) => value?.primary_unit_title },
 ];
 
 const StockDetailReportSection = ({ type }) => {
@@ -111,7 +115,9 @@ const StockDetailReportSection = ({ type }) => {
   return (
     <>
       <NextSeo
-        title={`Item Detail Report ${item?.name ? `of ${item.name}` : ""}`}
+        title={t(item?.name ? "itemDetailReportFill" : "itemDetailReport", {
+          itemName: item?.name,
+        })}
       />
       <div className="h-full pb-6">
         <div className="space-y-4">

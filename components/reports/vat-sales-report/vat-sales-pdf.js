@@ -30,7 +30,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`Tax ${VAT_REPORT_TYPE_TITLE[pdfProps?.type]} Report`}
+            title={`${t("tax")} ${VAT_REPORT_TYPE_TITLE[pdfProps?.type]} ${t("report")}`}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
@@ -58,9 +58,9 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>{t("invoiceNo")}.</PDFTableHead>
               <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
               <PDFTableHead>{t("PANNo")}.</PDFTableHead>
-              <PDFTableHead>Taxable Amt</PDFTableHead>
-              <PDFTableHead>Tax Amt</PDFTableHead>
-              <PDFTableHead>Total Amt</PDFTableHead>
+              <PDFTableHead>{t("taxableAmt")}</PDFTableHead>
+              <PDFTableHead>{t("taxAmt")}</PDFTableHead>
+              <PDFTableHead>{t("totalAmt")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

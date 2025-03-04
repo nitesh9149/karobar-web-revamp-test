@@ -54,7 +54,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead flexBasis="15%">Txn Type</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("txnType")}</PDFTableHead>
               <PDFTableHead flexBasis="15%">{t("name")}</PDFTableHead>
               <PDFTableHead>{t("totalAmount")}</PDFTableHead>
               <PDFTableHead>{t("moneyIn")}</PDFTableHead>

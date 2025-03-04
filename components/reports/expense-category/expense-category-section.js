@@ -34,16 +34,16 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = [
-  { column: "Category", accessor: (value) => value?.name },
+  { column: "category", accessor: (value) => value?.name },
   {
-    column: "Total Transactions",
-    accessor: (value) => value?.total_transactions,
     type: "amount",
+    column: "totalTransactions",
+    accessor: (value) => value?.total_transactions,
   },
   {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
     type: "amount",
+    column: "totalAmount",
+    accessor: (value) => value?.total_amount,
   },
 ];
 

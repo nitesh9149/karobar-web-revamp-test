@@ -72,10 +72,10 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>{t("date")}</PDFTableHead>
-              <PDFTableHead>Txn Type</PDFTableHead>
+              <PDFTableHead>{t("txnType")}</PDFTableHead>
               <PDFTableHead>{t("name")}</PDFTableHead>
               <PDFTableHead>{t("totalAmount")}</PDFTableHead>
-              <PDFTableHead>Rec/Paid Amt</PDFTableHead>
+              <PDFTableHead>{t("recSlashPaidAmt")}</PDFTableHead>
               <PDFTableHead>{t("balance")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&

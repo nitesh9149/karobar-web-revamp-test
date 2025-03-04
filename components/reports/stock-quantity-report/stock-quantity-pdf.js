@@ -8,7 +8,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -46,10 +46,10 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead flexBasis="15%">{t("itemName")}</PDFTableHead>
-              <PDFTableHead>Opening Qty.</PDFTableHead>
-              <PDFTableHead>Qty. In</PDFTableHead>
-              <PDFTableHead>Qty. Out</PDFTableHead>
-              <PDFTableHead>Closing Qty.</PDFTableHead>
+              <PDFTableHead>{t("openingQty")}.</PDFTableHead>
+              <PDFTableHead>{t("qtyIn")}</PDFTableHead>
+              <PDFTableHead>{t("qtyOut")}</PDFTableHead>
+              <PDFTableHead>{t("closingQty")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

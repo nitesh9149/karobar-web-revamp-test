@@ -47,53 +47,71 @@ import { useTranslation } from "next-i18next";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
-    { column: "Item Name", accessor: (value) => value?.name },
+    { column: "itemName", accessor: (value) => value?.name },
     columns.includes("Sales Price") && {
-      column: "Sales Price",
-      accessor: (value) => value?.sales_price,
       type: "amount",
+      column: "salesPrice",
+      accessor: (value) => value?.sales_price,
     },
     columns.includes("Purchase Price") && {
-      column: "Purchase Price",
-      accessor: (value) => value?.purchase_price,
       type: "amount",
+      column: "purchasePrice",
+      accessor: (value) => value?.purchase_price,
     },
     columns.includes("MRP") && {
-      column: "MRP",
-      accessor: (value) => value?.market_price,
       type: "amount",
+      column: "mrp",
+      accessor: (value) => value?.market_price,
     },
     columns.includes("Wholesale Price") && {
-      column: "Wholesale Price",
-      accessor: (value) => value?.wholesale_price,
       type: "amount",
+      column: "wholesalePrice",
+      accessor: (value) => value?.wholesale_price,
     },
   ].filter(Boolean);
 
-const ITEM_RATE_COLUMN_OPTIONS = [
-  "Sales Price",
-  "Purchase Price",
-  "MRP",
-  "Wholesale Price",
+const itemRateListOptions = [
+  {
+    label: "salesPrice",
+    value: "Sales Price",
+  },
+  {
+    label: "purchasePrice",
+    value: "Purchase Price",
+  },
+  {
+    label: "mrp",
+    value: "MRP",
+  },
+  {
+    label: "wholesalePrice",
+    value: "Wholesale Price",
+  },
 ];
 
 const StockRateListReportSection = ({ type }) => {
   const router = useRouter();
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
-  const [columns, setColumns] = useState(ITEM_RATE_COLUMN_OPTIONS);
   const debouncedSearch = useDebounce(search);
+
+  const [category, setCategory] = useState("all");
   const { data: categories } = useAllInventoryCategories();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
+  const [selectedItemRateList, setSelectedItemList] =
+    useState(itemRateListOptions);
+
+  const selectedItemRateListValues = selectedItemRateList.map(
+    (itemRate) => itemRate.value,
+  );
 
   const filterObj = {
-    search: debouncedSearch,
     page_size: 10,
-    category: category === "all" ? null : category,
-    columns,
     ordering: "name",
+    search: debouncedSearch,
+    columns: selectedItemRateListValues,
+    category: category === "all" ? null : category,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -134,9 +152,9 @@ const StockRateListReportSection = ({ type }) => {
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
               t("allCategories"),
-            columns,
+            columns: selectedItemRateListValues,
           }}
-          columnMap={STOCK_RATE_COLUMN_MAP(columns)}
+          columnMap={STOCK_RATE_COLUMN_MAP(selectedItemRateListValues)}
           fetchFn={getReportsStockRate}
           querykeyFn={stockReportsKeys.stockRateInfiniteList}
           pdfComponent={ItemRateListPdf}
@@ -171,14 +189,14 @@ const StockRateListReportSection = ({ type }) => {
               ))}
             </SelectContent>
           </Select>
-          <ColumnsCombobox
-            value={columns}
-            onChange={(newColumns) => {
-              setColumns(newColumns);
-              mixpanel.trackViewReportFilters({ rateList: newColumns });
+          <ItemRateListCombobox
+            options={itemRateListOptions}
+            value={selectedItemRateList}
+            onChange={(rateList) => {
+              setSelectedItemList(rateList);
+              mixpanel.trackViewReportFilters({ rateList: rateList });
             }}
-            options={ITEM_RATE_COLUMN_OPTIONS}
-            canUncheck={columns?.length > 1}
+            canUncheck={selectedItemRateListValues?.length > 1}
           />
         </div>
         {!isLoading && stockCount < 1 ? (
@@ -191,27 +209,34 @@ const StockRateListReportSection = ({ type }) => {
             <TableHeader>
               <TableRow>
                 <TableHead>{t("itemName")}</TableHead>
-                {columns.includes("Sales Price") && (
+                {selectedItemRateListValues.includes("Sales Price") && (
                   <TableHead>{t("salesPrice")}</TableHead>
                 )}
-                {columns.includes("Purchase Price") && (
+                {selectedItemRateListValues.includes("Purchase Price") && (
                   <TableHead>{t("purchasePrice")}</TableHead>
                 )}
-                {columns.includes("MRP") && <TableHead>{t("mrp")}</TableHead>}
-                {columns.includes("Wholesale Price") && (
+                {selectedItemRateListValues.includes("MRP") && (
+                  <TableHead>{t("mrp")}</TableHead>
+                )}
+                {selectedItemRateListValues.includes("Wholesale Price") && (
                   <TableHead>{t("wholesalePrice")}</TableHead>
                 )}
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={columns?.length ? columns.length + 1 : 5} />
+                <TableSkeleton
+                  col={
+                    selectedItemRateListValues.length
+                      ? selectedItemRateListValues.length + 1
+                      : 5
+                  }
+                />
               ) : (
                 stockData?.map(
                   ({
                     idx,
                     name,
-                    type,
                     sales_price,
                     purchase_price,
                     market_price,
@@ -236,28 +261,32 @@ const StockRateListReportSection = ({ type }) => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      {columns.includes("Sales Price") && (
+                      {selectedItemRateListValues.includes("Sales Price") && (
                         <TableCell>
                           {sales_price
                             ? currencyPositionFormatter(sales_price)
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
-                      {columns.includes("Purchase Price") && (
+                      {selectedItemRateListValues.includes(
+                        "Purchase Price",
+                      ) && (
                         <TableCell>
                           {purchase_price
                             ? currencyPositionFormatter(purchase_price)
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
-                      {columns.includes("MRP") && (
+                      {selectedItemRateListValues.includes("MRP") && (
                         <TableCell>
                           {market_price
                             ? currencyPositionFormatter(market_price)
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
-                      {columns.includes("Wholesale Price") && (
+                      {selectedItemRateListValues.includes(
+                        "Wholesale Price",
+                      ) && (
                         <TableCell>
                           {wholesale_price
                             ? currencyPositionFormatter(wholesale_price)
@@ -271,7 +300,11 @@ const StockRateListReportSection = ({ type }) => {
               {isFetchingNextPage && (
                 <TableSkeleton
                   row={10}
-                  col={columns?.length ? columns.length + 1 : 5}
+                  col={
+                    selectedItemRateListValues?.length
+                      ? selectedItemRateListValues.length + 1
+                      : 5
+                  }
                 />
               )}
             </TableBody>
@@ -282,17 +315,17 @@ const StockRateListReportSection = ({ type }) => {
   );
 };
 
-const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
+const ItemRateListCombobox = ({ value, onChange, options, canUncheck }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          intent="outline"
-          className="text-default font-normal"
           size="2"
+          intent="outline"
           iconEnd={ChevronDown}
+          className="text-default font-normal"
         >
           {t("selectRateList")}
         </Button>
@@ -303,19 +336,19 @@ const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
       >
         <div>
           {options.map((option) => (
-            <div key={option} className="flex gap-2 p-1.5">
+            <div key={option.label} className="flex gap-2 p-1.5">
               <Checkbox
-                id={option}
+                id={option.label}
                 checked={value.includes(option)}
-                onCheckedChange={(checked) =>
-                  checked
-                    ? onChange([...value, option])
-                    : canUncheck
-                      ? onChange(value.filter((opt) => opt !== option))
-                      : null
-                }
+                onCheckedChange={(checked) => {
+                  if (checked) {
+                    onChange([...value, option]);
+                  } else if (canUncheck) {
+                    onChange(value.filter((v) => v !== option));
+                  }
+                }}
               />
-              <Label htmlFor={option}>{option}</Label>
+              <Label htmlFor={option.label}>{t(option.label)}</Label>
             </div>
           ))}
         </div>

@@ -37,13 +37,17 @@ import { useBusinessStore } from "@/stores/business";
 import { useTranslation } from "next-i18next";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Transaction",
+    type: "date",
+    column: "date",
+    accessor: (value) => value?.date,
+  },
+  {
+    column: "transaction",
     accessor: (value) => `${value?.type_title}`,
   },
   {
-    column: "Bill No",
+    column: "billNo",
     accessor: (value) =>
       value?.manual_number
         ? `${value.manual_number}`
@@ -52,32 +56,32 @@ const PARTY_STATEMENT_COLUMN_MAP = [
           : "",
   },
   {
-    column: "Total",
-    accessor: (value) => Math.abs(value?.total_amount ?? 0),
     type: "amount",
+    column: "total",
+    accessor: (value) => Math.abs(value?.total_amount ?? 0),
   },
   {
-    column: "Rec/Paid",
+    type: "amount",
+    column: "recSlashPaid",
     accessor: (value) =>
       value?.type === "party-opening-balance"
         ? 0
         : value?.debit > 0
           ? value.debit
           : (value?.credit ?? 0),
-    type: "amount",
   },
   {
-    column: "Due",
+    type: "amount",
+    column: "due",
     accessor: (value) =>
       value?.type === "payment-in" || value?.type === "payment-out"
         ? 0
         : Math.abs(value?.balance_amount ?? 0),
-    type: "amount",
   },
   {
-    column: "Running Balance",
-    accessor: (value) => value?.running_total ?? 0,
     type: "amount",
+    column: "runningBalance",
+    accessor: (value) => value?.running_total ?? 0,
   },
 ];
 
@@ -140,8 +144,11 @@ const PartyStatementReportSection = () => {
   return (
     <>
       <NextSeo
-        title={`Party Statement ${party?.name ? `of ${party.name}` : ""}`}
+        title={t(party?.name ? "partyStatementFill" : "partyStatement", {
+          partyName: party?.name,
+        })}
       />
+
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders

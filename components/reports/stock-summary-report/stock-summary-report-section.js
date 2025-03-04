@@ -19,12 +19,7 @@ import {
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
-import {
-  inventoryKeys,
-  useAllInventoryCategories,
-  useInfiniteInventoryList,
-  useInventoryTransactionsOverview,
-} from "@/query-mutations/inventory";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
@@ -42,12 +37,12 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useTranslation } from "next-i18next";
 
 const STOCK_SUMMARY_COLUMN_MAP = [
-  { column: "Item Name", accessor: (value) => value?.name },
+  { column: "itemName", accessor: (value) => value?.name },
   {
-    column: "Stock Quantity",
+    column: "stockQuantity",
     accessor: (value) => value?.net_quantity,
   },
-  { column: "Stock Value", accessor: (value) => value?.stock_value },
+  { column: "stockValue", accessor: (value) => value?.stock_value },
 ];
 
 const StockSummaryReportSection = () => {

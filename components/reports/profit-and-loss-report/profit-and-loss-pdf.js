@@ -17,7 +17,7 @@ import { PROFIT_LOSS_DATA_MAP } from "./profit-and-loss-report-section";
 
 export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -25,53 +25,55 @@ export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Profit and Loss Report"
+            title={t("profitAndLossReport")}
             fromDate={fromDate}
             toDate={toDate}
           ></ReportPDFInfoSection>
           <ReportPDFSeparator />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Particulars</PDFTableHead>
-              <PDFTableHead>Amount</PDFTableHead>
+              <PDFTableHead>{t("particulars")}</PDFTableHead>
+              <PDFTableHead>{t("amount")}</PDFTableHead>
             </PDFTableHeaderRow>
-            {PROFIT_LOSS_DATA_MAP.map((profitLoss) => (
-              <PDFTableRow key={profitLoss.column}>
+            {PROFIT_LOSS_DATA_MAP.map(({ column, accessor, symbol, level }) => (
+              <PDFTableRow key={column}>
                 <PDFTableCell
-                  textPaddingLeft={profitLoss?.level === 2 ? 24 : 0}
+                  textPaddingLeft={level === 2 ? 24 : 0}
                   fontWeight={
-                    profitLoss.column === "Gross Profit" ||
-                    profitLoss.column === "Net Loss" ||
-                    profitLoss.column === "Net Sale" ||
-                    profitLoss.column === "Net Purchase"
+                    [
+                      "grossProfit",
+                      "netLoss",
+                      "netSale",
+                      "netPurchase",
+                    ].includes(column)
                       ? "600"
                       : "400"
                   }
                 >
-                  {profitLoss.column === "Gross Profit"
-                    ? reports?.[profitLoss?.accessor] < 0
-                      ? "Gross Loss"
-                      : "Gross Profit"
-                    : profitLoss.column === "Net Loss"
-                    ? reports?.[profitLoss?.accessor] < 0
-                      ? "Net Loss"
-                      : "Net Profit"
-                    : profitLoss.column}{" "}
-                  {profitLoss?.symbol ? `(${profitLoss.symbol})` : null}
+                  {column === "grossProfit"
+                    ? reports?.[accessor] < 0
+                      ? t("grossLoss")
+                      : t("grossProfit")
+                    : profitLoss.column === "netLoss"
+                      ? reports?.[accessor] < 0
+                        ? t("netLoss")
+                        : t("netProfit")
+                      : column}{" "}
+                  {symbol ? `(${symbol})` : null}
                 </PDFTableCell>
                 <PDFTableCell
                   fontWeight={
-                    profitLoss.column === "Gross Profit" ||
-                    profitLoss.column === "Net Loss" ||
-                    profitLoss.column === "Net Sale" ||
-                    profitLoss.column === "Net Purchase"
+                    [
+                      "grossProfit",
+                      "netLoss",
+                      "netSale",
+                      "netPurchase",
+                    ].includes(column)
                       ? "600"
                       : "400"
                   }
                 >
-                  {currencyPositionFormatter(
-                    reports?.[profitLoss.accessor] ?? 0
-                  )}
+                  {currencyPositionFormatter(reports?.[accessor] ?? 0)}
                 </PDFTableCell>
               </PDFTableRow>
             ))}

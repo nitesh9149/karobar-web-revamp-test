@@ -28,9 +28,9 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`${t("expense")} ${t("report")}`}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
+            title={`${t("expense")} ${t("report")}`}
           >
             <ReportPDFLabelValueDisplay
               label={t("category")}
@@ -51,7 +51,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>
-                {pdfProps?.type === "income" ? "Inc" : "Exp"} No.
+                {t(pdfProps?.type === "income" ? "incNo" : "expNo")} .
               </PDFTableHead>
               <PDFTableHead>{t("category")}</PDFTableHead>
               <PDFTableHead>{t("date")}</PDFTableHead>

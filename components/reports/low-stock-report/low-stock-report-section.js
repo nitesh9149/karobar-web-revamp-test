@@ -23,7 +23,6 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
-import { TextHoverCard } from "@/components/hover-cards";
 import { LowStockPdf } from "./low-stock-pdf";
 import {
   stockReportsKeys,
@@ -37,19 +36,19 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const LOW_STOCK_COLUMN_MAP = [
-  { column: "Item Name", accessor: (value) => value?.name },
+  { column: "itemName", accessor: (value) => value?.name },
   {
-    column: "Low Stock Level",
+    type: "quantity",
+    column: "lowStockLevel",
     accessor: (value) => value?.low_stock,
-    type: "quantity",
   },
   {
-    column: "Stock Quantity",
+    type: "quantity",
+    column: "stockQuantity",
     accessor: (value) => value?.net_quantity,
-    type: "quantity",
   },
   {
-    column: "Unit",
+    column: "unit",
     accessor: (value) => value?.primary_unit_title,
   },
 ];

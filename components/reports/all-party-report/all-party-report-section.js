@@ -38,20 +38,20 @@ import mixpanel from "@/lib/mixpanel";
 import { t } from "i18next";
 
 const ALL_PARTY_COLUMN_MAP = [
-  { column: "Party Name", accessor: (value) => value?.name },
+  { column: "partyName", accessor: (value) => value?.name },
   {
-    column: "Contact",
+    column: "contact",
     accessor: (value) => value?.phone_number,
   },
   {
-    column: "Receivable",
-    accessor: (value) => (value?.amount > 0 ? value.amount : null),
     type: "amount",
+    column: "receivable",
+    accessor: (value) => (value?.amount > 0 ? value.amount : null),
   },
   {
-    column: "Payable",
-    accessor: (value) => (value?.amount < 0 ? Math.abs(value.amount) : null),
     type: "amount",
+    column: "payable",
+    accessor: (value) => (value?.amount < 0 ? Math.abs(value.amount) : null),
   },
 ];
 

@@ -25,7 +25,6 @@ import { NotFoundSection } from "../not-found-section";
 import {
   DATE_FILTERS,
   TABLE_FALLBACK_TEXT,
-  TRANSACTION_STATUS,
   TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
 } from "@/data/constants";
 import { format } from "date-fns";
@@ -65,43 +64,47 @@ const SALES_TYPE_TITLE_MAP = {
   "purchase-return": "purchaseReturn",
 };
 
-export function getTransactionTypeInvoiceHeader(type) {
-  return `${
-    type === "sale" ? "Invoice" : type === "purchase" ? "Bill" : "Return"
-  } No.`;
+export function getTransactionTypeInvoiceHeaderTransKey(type) {
+  if (type === "sale") {
+    return "invoiceNo";
+  } else if (type === "purchase") {
+    return "billNo";
+  } else {
+    return "returnNo";
+  }
 }
 
 const getSalesTypeColumns = (type) => [
   {
-    column: getTransactionTypeInvoiceHeader(type),
+    column: getTransactionTypeInvoiceHeaderTransKey(type),
     accessor: (value) => value?.manual_number || value?.number,
   },
   {
-    column: "Party Name",
+    column: "partyName",
     accessor: (value) =>
       value?.party_details?.name || TRANSACTION_PARTY_NAME_MAP[value?.type],
   },
   {
-    column: "Date",
-    accessor: (value) => value?.date,
     type: "date",
+    column: "date",
+    accessor: (value) => value?.date,
   },
   {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
     type: "amount",
+    column: "totalAmount",
+    accessor: (value) => value?.total_amount,
   },
   {
     column: ["sale", "purchase-return"].includes(type)
-      ? "Received Amount"
-      : "Paid Amount",
+      ? "receivedAmount"
+      : "paidAmount",
     accessor: (value) => value?.used_amount,
     type: "amount",
   },
   {
-    column: "Balance Amount",
-    accessor: (value) => value?.balance_amount,
     type: "amount",
+    column: "balanceAmount",
+    accessor: (value) => value?.balance_amount,
   },
 ];
 
@@ -184,9 +187,9 @@ const SalesReportSection = ({ type = "sale" }) => {
             }}
             disabled={isLoading || salesCount < 1}
             columnMap={getSalesTypeColumns(type)}
+            pdfComponent={SalesPdf}
             fetchFn={getTransactions}
             querykeyFn={transactionKeys.infiniteList}
-            pdfComponent={SalesPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
@@ -261,7 +264,7 @@ const SalesReportSection = ({ type = "sale" }) => {
               amount={overview?.total_amount ?? 0}
               description={`${t("total")} ${t(SALES_TYPE_TITLE_MAP[type])} ${t("amount")}`}
             />
-            {type === "sale" || type === "purchase-return" ? (
+            {["sale", "purchase-return"].includes(type) ? (
               <ReportCard
                 amount={overview?.received_amount ?? 0}
                 description={t("receivedAmount")}
@@ -288,7 +291,7 @@ const SalesReportSection = ({ type = "sale" }) => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>
-                      {getTransactionTypeInvoiceHeader(type)}
+                      {t(getTransactionTypeInvoiceHeaderTransKey(type))}
                     </TableHead>
                     <TableHead>{t("partyName")}</TableHead>
                     <TableHead>{t("date")}</TableHead>
@@ -296,7 +299,7 @@ const SalesReportSection = ({ type = "sale" }) => {
                     <TableHead>{t("totalAmount")}</TableHead>
                     <TableHead>
                       {t(
-                        type === "sale" || type === "purchase-return"
+                        ["sale", "purchase-return"].includes(type)
                           ? "receivedAmount"
                           : "paidAmount",
                       )}

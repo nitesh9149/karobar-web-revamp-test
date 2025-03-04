@@ -35,37 +35,38 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { DateTooltip } from "@/components/date-tooltip";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { t } from "i18next";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
-  { column: "Date", accessor: (value) => value?.date, type: "date" },
+  { column: "date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Invoice No.",
+    column: "invoiceNo",
     accessor: (value) =>
       value?.manual_number ? value?.manual_number : value?.number,
   },
   {
-    column: "Party Name",
+    column: "partyName",
     accessor: (value) =>
       value?.party_name
         ? value.party_name
         : TRANSACTION_PARTY_NAME_MAP[type] || "",
   },
   {
-    column: "PAN No.",
+    column: "PANNo",
     accessor: (value) => value?.pan_number,
   },
   {
-    column: "Taxable Amt",
+    column: "taxableAmt",
     accessor: (value) => value?.after_discount_amount,
     type: "amount",
   },
   {
-    column: "Tax Amt",
+    column: "taxAmt",
     accessor: (value) => value?.tax_amount,
     type: "amount",
   },
   {
-    column: "Total Amt",
+    column: "totalAmt",
     accessor: (value) => value?.total,
     type: "amount",
   },
@@ -191,9 +192,9 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                 <TableHead>{t("invoiceNo")}.</TableHead>
                 <TableHead>{t("partyName")}</TableHead>
                 <TableHead>{t("PANNo")}.</TableHead>
-                <TableHead>Taxable Amt</TableHead>
-                <TableHead>Tax Amt</TableHead>
-                <TableHead>Total Amt</TableHead>
+                <TableHead>{t("taxableAmt")}</TableHead>
+                <TableHead>{t("taxAmt")}</TableHead>
+                <TableHead>{t("totalAmt")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -29,9 +29,8 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
           <ReportPDFSeparator />
           <ReportPDFInfoSection
             toDate={pdfProps?.toDate}
-            title={pdfProps?.bankName}
             fromDate={pdfProps?.fromDate}
-            trailingTitleText={t("bankStatement")}
+            title={`${pdfProps?.bankName} ${t("bankStatement")}`}
           >
             <ReportPDFLabelValueDisplay
               width="65"

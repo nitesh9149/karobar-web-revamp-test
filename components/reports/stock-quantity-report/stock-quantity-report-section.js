@@ -23,7 +23,6 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
-import { TextHoverCard } from "@/components/hover-cards";
 import {
   stockReportsKeys,
   useReportsStockQuantity,
@@ -42,36 +41,36 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
-  { column: "Item Name", accessor: (value) => value?.name },
+  { column: "itemName", accessor: (value) => value?.name },
   {
-    column: "Opening Stock",
-    accessor: (value) => value?.opening_stock,
     type: "quantity",
+    column: "openingStock",
+    accessor: (value) => value?.opening_stock,
   },
   {
-    column: "Unit",
+    column: "unit",
     accessor: (value) => value?.primary_unit_title,
   },
   {
-    column: "Quantity In",
+    type: "quantity",
+    column: "quantityIn",
     accessor: (value) => value?.quantity_in,
-    type: "quantity",
   },
   {
-    column: "Quantity Out",
+    type: "quantity",
+    column: "quantityOut",
     accessor: (value) => value?.quantity_out,
-    type: "quantity",
   },
   {
-    column: "Closing Stock",
-    accessor: (value) => value?.closing_quantity,
     type: "quantity",
+    column: "closingStock",
+    accessor: (value) => value?.closing_quantity,
   },
 ];
 
 const StockQuantityReportSection = ({ type }) => {
   const router = useRouter();
-  const {} = useTranslation();
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const quantityFormatter = useQuantityFormatter();

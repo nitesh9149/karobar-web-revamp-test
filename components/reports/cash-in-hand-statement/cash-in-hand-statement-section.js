@@ -37,13 +37,13 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const CASH_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date, type: "date" },
+  { column: "date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Particular",
+    column: "particular",
     accessor: (value) => `${value?.type_title}`,
   },
   {
-    column: "Bill No",
+    column: "billNo",
     accessor: (value) =>
       value?.manual_number
         ? `${value.manual_number}`
@@ -51,21 +51,21 @@ const CASH_STATEMENT_COLUMN_MAP = [
           ? `${value.number}`
           : "",
   },
-  { column: "Notes/Remarks", accessor: (value) => value?.note },
+  { column: "notesSlashRemarks", accessor: (value) => value?.note },
   {
-    column: "Money In",
+    type: "amount",
+    column: "moneyIn",
     accessor: (value) => Math.abs(value?.money_in ?? 0),
-    type: "amount",
   },
   {
-    column: "Money Out",
+    type: "amount",
+    column: "moneyOut",
     accessor: (value) => Math.abs(value?.money_out ?? 0),
-    type: "amount",
   },
   {
-    column: "Balance",
-    accessor: (value) => value?.total ?? 0,
     type: "amount",
+    column: "balance",
+    accessor: (value) => value?.total ?? 0,
   },
 ];
 

@@ -45,27 +45,27 @@ import { useTranslation } from "next-i18next";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
-    column: `${type === "income" ? "Inc" : "Exp"} No.`,
+    column: type === "income" ? "incNo" : "expNo",
     accessor: (value) =>
       value?.manual_number ? value?.manual_number : value?.number,
   },
-  { column: "Category", accessor: (value) => value?.category_title },
+  { column: "category", accessor: (value) => value?.category_title },
   {
-    column: "Date",
-    accessor: (value) => value?.date,
     type: "date",
+    column: "date",
+    accessor: (value) => value?.date,
   },
-  { column: "Payment Mode", accessor: (value) => value?.from_account_name },
+  { column: "paymentMode", accessor: (value) => value?.from_account_name },
   {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
     type: "amount",
     showTotal: true,
+    accessor: (value) => value?.total_amount,
+    column: "totalAmount",
   },
   {
-    column: "Notes/Remarks",
-    accessor: (value) => value?.note,
     type: "remarks",
+    column: "notesSlashRemarks",
+    accessor: (value) => value?.note,
   },
 ];
 
@@ -208,7 +208,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>
-                      {type === "income" ? "Inc" : "Exp"} No.
+                      {t(type === "income" ? "incNo" : "expNo")}
                     </TableHead>
                     <TableHead>{t("category")}</TableHead>
                     <TableHead>{t("date")}</TableHead>

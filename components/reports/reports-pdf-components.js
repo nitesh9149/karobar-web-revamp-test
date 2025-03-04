@@ -13,8 +13,6 @@ import { format } from "date-fns";
 
 export const ReportPDFInfoSection = ({
   title,
-  leadingTitleText,
-  trailingTitleText,
   fromDate,
   toDate,
   partyName,
@@ -34,9 +32,7 @@ export const ReportPDFInfoSection = ({
             flexWrap: "wrap",
           }}
         >
-          {leadingTitleText && <PDFBodyMd>{leadingTitleText}</PDFBodyMd>}
           <PDFBodyMd>{title}</PDFBodyMd>
-          {trailingTitleText && <PDFBodyMd>{trailingTitleText}</PDFBodyMd>}
         </View>
 
         {partyName && (

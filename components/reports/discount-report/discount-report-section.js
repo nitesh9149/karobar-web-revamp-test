@@ -36,16 +36,16 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const DISCOUNT_REPORT_COLUMN_MAP = [
-  { column: "Party Name", accessor: (value) => value?.name },
+  { column: "partyName", accessor: (value) => value?.name },
   {
-    column: "Total Sales Amount",
-    accessor: (value) => value?.sale_discount,
     type: "amount",
+    column: "totalSalesAmount",
+    accessor: (value) => value?.sale_discount,
   },
   {
-    column: "Total Purchase Amount",
-    accessor: (value) => value?.purchase_discount,
     type: "amount",
+    column: "totalPurchaseAmount",
+    accessor: (value) => value?.purchase_discount,
   },
 ];
 

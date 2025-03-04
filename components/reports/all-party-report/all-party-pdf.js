@@ -30,7 +30,7 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
             style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
           >
             <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>All Party Report</Text>
+              <Text style={pdfStyle.reportTitle}>{t("allPartyReport")}</Text>
               <ReportPDFLabelValueDisplay
                 label={t("partyType")}
                 value={pdfProps?.partyType}

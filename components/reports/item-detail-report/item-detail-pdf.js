@@ -31,11 +31,10 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            leadingTitleText="Item Detail Report of"
-            title={pdfProps?.itemName}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
-          ></ReportPDFInfoSection>
+            title={t("itemDetailReportFill", { itemName: pdfProps?.itemName })}
+          />
           <ReportPDFSeparator />
           <ReportPDFTableInfo
             infoTitle={t("totalActivity")}

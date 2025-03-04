@@ -34,8 +34,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <ReportPDFInfoSection
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
-            leadingTitleText={"Party Statement of "}
-            title={`${pdfProps?.partyName}`}
+            title={t("partyStatementFill", { partyName: pdfProps?.partyName })}
           >
             {business.isPersonalFinance ? null : (
               <Fragment>

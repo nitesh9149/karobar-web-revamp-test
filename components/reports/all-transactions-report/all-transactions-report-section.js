@@ -51,6 +51,7 @@ import { UnfoldIcon } from "@/components/icons";
 import { useTranslation } from "next-i18next";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
+import { t } from "i18next";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -83,7 +84,13 @@ export function getNameFromTransactionType({
     if (party_name || party_details?.name) {
       return party_name || party_details.name;
     } else {
-      return TRANSACTION_PARTY_NAME_MAP[type];
+      // Translate following trans key.
+      // Here we are using "t" from i18next so
+      // user of this function need to make sure
+      // that this function run's whenever translation
+      // get's changed. One way of doing so is by just reading
+      // currently resolved language from useTranslation()
+      return t(TRANSACTION_PARTY_NAME_MAP[type]);
     }
   } else {
     return party_details?.name || party_name || TABLE_FALLBACK_TEXT;
@@ -92,16 +99,16 @@ export function getNameFromTransactionType({
 
 const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
-    column: "Date",
-    accessor: (value) => value?.date,
     type: "date",
+    column: "date",
+    accessor: (value) => value?.date,
   },
   {
-    column: "Transaction Type",
-    accessor: (value) => `${value?.type_name}`,
+    column: "transactionType",
+    accessor: (value) => value?.type_name,
   },
   {
-    column: "Bill No",
+    column: "billNo",
     accessor: (value) =>
       value?.manual_number
         ? `${value.manual_number}`
@@ -110,24 +117,24 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
           : "",
   },
   {
-    column: "Name",
+    column: "name",
     accessor: (value) => getNameFromTransactionType(value),
   },
   {
-    column: "Total Amount",
+    type: "amount",
+    column: "totalAmount",
     accessor: (value) =>
       TRANSACTION_TYPES?.includes(value?.type) && value?.total_amount,
-    type: "amount",
   },
   {
-    column: "Received Amount",
+    type: "amount",
+    column: "receivedAmount",
     accessor: (value) => value?.used_amount,
-    type: "amount",
   },
   {
-    column: "Balance Amount",
-    accessor: (value) => value?.balance_amount,
     type: "amount",
+    column: "balanceAmount",
+    accessor: (value) => value?.balance_amount,
   },
 ];
 
@@ -263,8 +270,8 @@ const AllTransactionsReportSection = ({ type }) => {
 
             <ReportsPartyCombobox
               value={party}
-              onChange={setParty}
               autoFocus={false}
+              onChange={setParty}
             />
 
             <DateRangeFilter

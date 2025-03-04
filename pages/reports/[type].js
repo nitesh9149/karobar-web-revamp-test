@@ -19,9 +19,11 @@ import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
+import { useErrorBoundary } from "react-error-boundary";
 
 const ReportTypePage = () => {
   const router = useRouter();
+  const { showBoundary } = useErrorBoundary();
   const section = router.query.type;
 
   let Comp;
@@ -109,7 +111,7 @@ const ReportTypePage = () => {
       break;
 
     default:
-      Comp = SalesReportSection;
+      showBoundary({ response: { status: 404 } });
       break;
   }
 

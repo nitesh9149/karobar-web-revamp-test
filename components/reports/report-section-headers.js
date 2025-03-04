@@ -66,15 +66,15 @@ const ReportSectionHeaders = ({
   fileName = "",
   pdfComponent: PDFComponent = () => {},
 }) => {
-  const { t } = useTranslation();
-  const [downloadMode, setDownloadMode] = useState("");
-  const [pdfReady, setPdfReady] = useState(false); // Track if PDF is ready
   const targetRef = useRef(null);
-  const preferences = useUserStore((state) => state.preferences);
+  const { t } = useTranslation();
+  const [pdfReady, setPdfReady] = useState(false); // Track if PDF is ready
+  const [downloadMode, setDownloadMode] = useState("");
   const dateFormatter = useDateFormatter();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const numberToWordFormatter = useNumberToWordFormatter();
   const quantityFormatter = useQuantityFormatter();
+  const numberToWordFormatter = useNumberToWordFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const preferences = useUserStore((state) => state.preferences);
   const { business, invoiceSettings } = useBusinessStore((state) => ({
     business: state.business,
     invoiceSettings: state.settings.invoiceSettings,
@@ -232,11 +232,17 @@ const ReportSectionHeaders = ({
           iframe.contentWindow.print();
         };
       } else if (downloadMode === "excel") {
-        const columns = memoizedColumnMap.map((column) => column.column);
-        // Transform the data, format cells, and determine types
+        const translatedColumnMap = memoizedColumnMap.map((columnMap) => ({
+          ...columnMap,
+          column: t(columnMap.column),
+        }));
+
+        const columns = translatedColumnMap.map((column) => column.column);
+
         const transformedReports = memoizedReports.map((report) => {
           const transformedReport = {};
-          memoizedColumnMap.forEach((column) => {
+
+          translatedColumnMap.forEach((column) => {
             const accessedValue = column.accessor(report);
             const formattedValue =
               column.type === "amount" || column.type === "quantity"
@@ -258,6 +264,7 @@ const ReportSectionHeaders = ({
           raw: false,
           dateNF: 'dd"/"mm"/"yyyy',
         });
+
         worksheet["!cols"] = columns.map(() => ({ wch: 25 })); // 50 characters wide
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");

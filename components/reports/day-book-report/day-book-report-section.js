@@ -25,10 +25,7 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsDayBook } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
-import {
-  getNameFromTransactionType,
-  TRANSACTION_PARTY_NAME_MAP,
-} from "../all-transactions-report/all-transactions-report-section";
+import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 import {
   Popover,
   PopoverContent,
@@ -45,11 +42,11 @@ import { useTranslation } from "next-i18next";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
-    column: "Transaction Type",
+    column: "transactionType",
     accessor: (value) => `${value?.type_title}`,
   },
   {
-    column: "Bill No",
+    column: "billNo",
     accessor: (value) =>
       value?.manual_number
         ? `${value.manual_number}`
@@ -58,23 +55,23 @@ const DAY_BOOK_COLUMN_MAP = [
           : "",
   },
   {
-    column: "Name",
+    column: "name",
     accessor: (value) => getNameFromTransactionType(value),
   },
   {
-    column: "Total Amount",
+    type: "amount",
+    column: "totalAmount",
     accessor: (value) => value?.total_amount,
-    type: "amount",
   },
   {
-    column: "Money In",
+    type: "amount",
+    column: "moneyIn",
     accessor: (value) => value?.money_in,
-    type: "amount",
   },
   {
-    column: "Money Out",
-    accessor: (value) => value?.money_out,
     type: "amount",
+    column: "moneyOut",
+    accessor: (value) => value?.money_out,
   },
 ];
 
@@ -155,8 +152,8 @@ const DayBookReportSection = ({ type }) => {
           </div>
           <ReportCardWrapper count={transactionCount}>
             <ReportCard
-              amount={overview?.count ?? 0}
               type="entries"
+              amount={overview?.count ?? 0}
               description={t("totalEntries")}
             />
             <ReportCard
@@ -255,16 +252,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
 };
 
 const DayBookDatePicker = React.forwardRef(
-  (
-    {
-      placeholder = "Pick a date",
-      date,
-      disabled,
-      setDate,
-      prevDateDisabled = false,
-    },
-    ref,
-  ) => {
+  ({ placeholder, date, disabled, setDate, prevDateDisabled = false }, ref) => {
+    const { t } = useTranslation();
     const dateFormatter = useDateFormatter();
     const [open, setOpen] = React.useState(false);
     return (
@@ -280,11 +269,11 @@ const DayBookDatePicker = React.forwardRef(
           >
             {date
               ? isToday(date)
-                ? "Today"
+                ? t("today")
                 : isYesterday(date)
-                  ? "Yesterday"
+                  ? t("yesterday")
                   : dateFormatter(date)
-              : placeholder}
+              : (placeholder ?? t("pickADate"))}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" sideOffset="1">

@@ -47,41 +47,41 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 export const PROFIT_LOSS_DATA_MAP = [
   {
     accessor: "net_sale",
-    column: "Net Sale",
+    column: "netSale",
     symbol: "+",
   },
   {
     accessor: "sale",
-    column: "Sales",
+    column: "sales",
     level: 2,
   },
   {
     accessor: "sale_return",
-    column: "Sale Return",
+    column: "saleReturn",
     symbol: "-",
     level: 2,
   },
   {
     accessor: "sale_tax",
-    column: "Tax Payable",
+    column: "taxPayable",
     symbol: "-",
     level: 2,
   },
-  { accessor: "net_purchase", column: "Net Purchase", symbol: "-" },
-  { accessor: "purchase", column: "Purchase", level: 2 },
+  { accessor: "net_purchase", column: "netPurchase", symbol: "-" },
+  { accessor: "purchase", column: "purchase", level: 2 },
   {
     accessor: "purchase_return",
-    column: "Purchase Return",
+    column: "purchaseReturn",
     symbol: "-",
     level: 2,
   },
-  { accessor: "purchase_tax", column: "Tax Receivable", symbol: "-", level: 2 },
-  { accessor: "opening_stock", column: "Opening Stock", symbol: "-" },
-  { accessor: "closing_stock", column: "Closing Stock", symbol: "+" },
-  { accessor: "gross_profit_loss", column: "Gross Profit" },
-  { accessor: "income", column: "Other Income", symbol: "+" },
-  { accessor: "expense", column: "Expense", symbol: "-" },
-  { accessor: "net_profit_loss", column: "Net Loss" },
+  { accessor: "purchase_tax", column: "taxReceivable", symbol: "-", level: 2 },
+  { accessor: "opening_stock", column: "openingStock", symbol: "-" },
+  { accessor: "closing_stock", column: "closingStock", symbol: "+" },
+  { accessor: "gross_profit_loss", column: "grossProfit" },
+  { accessor: "income", column: "otherIncome", symbol: "+" },
+  { accessor: "expense", column: "expense", symbol: "-" },
+  { accessor: "net_profit_loss", column: "netLoss" },
 ];
 
 const ProfitAndLossReportSection = ({ type }) => {
@@ -110,6 +110,7 @@ const ProfitAndLossReportSection = ({ type }) => {
     document: (
       <BridgeContextProvider
         value={{
+          t,
           preferences,
           business,
           invoiceSettings,
@@ -145,29 +146,31 @@ const ProfitAndLossReportSection = ({ type }) => {
   };
 
   const handleExcelExport = () => {
-    const columns = ["Particulars", "Amount"];
-    const transformedReports = PROFIT_LOSS_DATA_MAP.map((profitLoss) => {
-      return {
-        Particulars:
-          profitLoss.column === "Gross Profit"
-            ? data?.[profitLoss?.accessor] < 0
-              ? "Gross Loss"
-              : "Gross Profit"
-            : profitLoss.column === "Net Loss"
-              ? data?.[profitLoss?.accessor] < 0
-                ? "Net Loss"
-                : "Net Profit"
-              : `${profitLoss.column} ${
-                  profitLoss?.symbol ? `(${profitLoss.symbol})` : ""
-                }`,
-        Amount: data[profitLoss.accessor ?? 0],
-      };
-    });
+    const transformedReports = PROFIT_LOSS_DATA_MAP.map(
+      ({ accessor, column, symbol }) => {
+        return {
+          [t("particulars")]:
+            column === "grossProfit"
+              ? data?.[accessor] < 0
+                ? t("grossLoss")
+                : t("grossProfit")
+              : column === "netLoss"
+                ? data?.[accessor] < 0
+                  ? t("netLoss")
+                  : t("netProfit")
+                : `${t(column)} ${symbol ? `(${symbol})` : ""}`,
+          [t("amount")]: data[accessor ?? 0],
+        };
+      },
+    );
+
+    const translatedColumns = ["particulars", "amount"].map(t);
     const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
-      header: columns,
       raw: false,
+      header: translatedColumns,
     });
-    worksheet["!cols"] = columns.map(() => ({ wch: 25 })); // 50 characters wide
+
+    worksheet["!cols"] = translatedColumns.map(() => ({ wch: 25 })); // 50 characters wide
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
     XLSX.writeFile(workbook, "Profit And Loss Report.xlsx");
@@ -177,6 +180,7 @@ const ProfitAndLossReportSection = ({ type }) => {
     updateInstance(
       <BridgeContextProvider
         value={{
+          t,
           preferences,
           business,
           invoiceSettings,

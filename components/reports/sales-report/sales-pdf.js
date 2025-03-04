@@ -18,8 +18,8 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
-  getTransactionTypeInvoiceHeader,
   SALES_TYPE_TITLE_MAP,
+  getTransactionTypeInvoiceHeaderTransKey,
 } from "./sales-report-section";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 
@@ -37,8 +37,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
-            {pdfProps?.type === "sale" ||
-            pdfProps?.type === "purchase-return" ? (
+            {["sale", "purchase-return"].includes(pdfProps?.type) ? (
               <ReportPDFLabelValueDisplay
                 width="80"
                 label={t("received")}
@@ -73,7 +72,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>
-                {getTransactionTypeInvoiceHeader(pdfProps?.type)}
+                {t(getTransactionTypeInvoiceHeaderTransKey(pdfProps?.type))}
               </PDFTableHead>
               <PDFTableHead flexBasis="12%">{t("partyName")}</PDFTableHead>
               <PDFTableHead flexBasis="7%">{t("date")}</PDFTableHead>
