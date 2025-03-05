@@ -1,11 +1,14 @@
 import { BodyMd, HeadingXl } from "@/components/ui/typography";
 import { REGION } from "@/config/region";
+import { bypassCORS } from "@/utils";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 
 const GreetingCard = React.forwardRef(
   ({ frameNumber, hideKarobarLogo, image, formValues, color }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
+    bypassCORS(formValues?.businessImage);
+    bypassCORS(image);
     useEffect(() => {
       if (typeof formValues?.businessImage == "string") {
         setImgPreview(formValues?.businessImage);
@@ -168,7 +171,7 @@ const GreetingCard = React.forwardRef(
         )}
       </figure>
     );
-  }
+  },
 );
 
 GreetingCard.displayName = "GreetingCard";
