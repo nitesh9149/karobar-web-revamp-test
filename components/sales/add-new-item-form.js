@@ -176,10 +176,7 @@ const AddnewItemForm = ({
     formData.append("meta", JSON.stringify(meta));
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
-    formData.append(
-      "purchase_price",
-      itemType === "product" ? convertToFloat(purchasePrice?.price) : 0,
-    );
+    formData.append("purchase_price", convertToFloat(purchasePrice?.price));
     formData.append("primary_unit", primaryUnit || "");
     formData.append("secondary_unit", secondaryUnit || "");
     formData.append("conversion_rate", conversionRate || "");
@@ -271,9 +268,6 @@ const AddnewItemForm = ({
                           value="service"
                           onClick={() => {
                             form.setValue("openingStock", "");
-                            form.setValue("purchasePrice", {
-                              price: "",
-                            });
                           }}
                         >
                           Service
@@ -362,7 +356,7 @@ const AddnewItemForm = ({
                             field.onChange(value);
                             if (!value) {
                               form.setValue("secondaryUnit", "");
-                              form.setValue("conversionRate", 1);
+                              form.setValue("conversionRate", "");
                             }
                           }}
                           units={units}

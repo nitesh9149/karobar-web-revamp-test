@@ -140,7 +140,7 @@ const InvoiceDetailsection = ({
               label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
               value={
                 invoiceDetails?.manual_number
-                  ? invoiceDetails?.manual_number
+                  ? invoiceDetails?.manual_number?.toString()?.split("")
                   : invoiceDetails?.number
               }
             />
@@ -182,7 +182,7 @@ const InvoiceDetailsection = ({
             label="Invoice No"
             value={
               invoiceDetails?.manual_number
-                ? invoiceDetails?.manual_number
+                ? invoiceDetails?.manual_number?.toString()?.split("")
                 : invoiceDetails?.number
             }
           />

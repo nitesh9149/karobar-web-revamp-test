@@ -91,7 +91,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           label="Voucher No:"
           value={
             paymentDetails?.manual_number
-              ? paymentDetails?.manual_number
+              ? paymentDetails?.manual_number?.toString().split("")
               : paymentDetails?.number
           }
         />
