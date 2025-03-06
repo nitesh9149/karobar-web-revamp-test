@@ -1,6 +1,5 @@
 import { BodyMd, HeadingXl } from "@/components/ui/typography";
 import { REGION } from "@/config/region";
-import { bypassCORS } from "@/utils";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 
@@ -10,7 +9,6 @@ const GreetingCard = React.forwardRef(
 
     useEffect(() => {
       if (typeof formValues?.businessImage == "string") {
-        bypassCORS(formValues?.businessImage);
         setImgPreview(formValues?.businessImage);
         return;
       } else if (!formValues?.businessImage) {
@@ -24,12 +22,6 @@ const GreetingCard = React.forwardRef(
       // free memory when ever this component is unmounted
       return () => URL.revokeObjectURL(objectUrl);
     }, [formValues?.businessImage]);
-
-    useEffect(() => {
-      if (image) {
-        bypassCORS(image);
-      }
-    }, [image]);
 
     const isEmptyData =
       !formValues.businessName &&

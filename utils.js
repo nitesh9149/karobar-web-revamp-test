@@ -679,16 +679,6 @@ function getIsHiddenInvoiceNumber(number) {
   return serialnum.prefix.toLowerCase() === firstFourLettersOfBusinessIdx;
 }
 
-async function bypassCORS(imageUrl) {
-  try {
-    const response = await fetch(imageUrl, { cache: "no-cache", mode: "cors" }); // Try to bypass CORS
-    if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-  } catch (error) {
-    console.error("Failed to fetch image due to CORS policy:", error);
-    return null;
-  }
-}
-
 export {
   cn,
   debounce,
@@ -729,5 +719,4 @@ export {
   setBusinessCookieAndReload,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
-  bypassCORS,
 };

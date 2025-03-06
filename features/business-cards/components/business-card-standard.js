@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { bypassCORS, cn, getFirstLetterOfEveryWord } from "@/utils";
+import { cn, getFirstLetterOfEveryWord } from "@/utils";
 import React, { useEffect, useState } from "react";
 import { Heading2Xl } from "@/components/ui/typography";
 
@@ -9,7 +9,6 @@ const BusinessCardStandard = React.forwardRef(
 
     useEffect(() => {
       if (typeof formValues?.businessImage == "string") {
-        bypassCORS(formValues?.businessImage);
         setImgPreview(formValues?.businessImage);
         return;
       } else if (!formValues?.businessImage) {

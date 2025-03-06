@@ -1,5 +1,5 @@
 import { useBridgeContext } from "@/context/bridge-context";
-import { bypassCORS, capitalize } from "@/utils";
+import { capitalize } from "@/utils";
 import {
   Circle,
   Font,
@@ -199,7 +199,6 @@ const PDFEllipsis = () => {
 const PDFHeaderSection = ({ showAll = false }) => {
   const { business, invoiceSettings } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
-  bypassCORS(business.photo);
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
       <View style={{ ...pdfStyle.flexRow }}>
@@ -207,7 +206,12 @@ const PDFHeaderSection = ({ showAll = false }) => {
           business?.photo && (
             <Image
               style={pdfStyle.businessLogo}
-              src={business.photo}
+              src={{
+                uri: business?.photo,
+                method: "GET",
+                headers: { "Cache-Control": "no-cache" },
+                body: "",
+              }}
               alt={business?.name}
             />
           )}

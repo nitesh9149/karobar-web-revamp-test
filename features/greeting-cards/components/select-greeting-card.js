@@ -19,7 +19,7 @@ const SelectGreetingCard = React.forwardRef(
 
     useImperativeHandle(ref, () => ({
       downloadCard: () => {
-        toPng(contentEl.current[index], { cacheBust: false })
+        toPng(contentEl.current[index], { cacheBust: true })
           .then((dataUrl) => {
             const link = document.createElement("a");
             link.download = `${cardData?.category_title?.split(" ").join("_")}`;
@@ -255,7 +255,7 @@ const SelectGreetingCard = React.forwardRef(
                 "rounded-4 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft",
                 selectedFrame == id
                   ? "rounded-4 outline-none ring-2 ring-offset-2 ring-focus ring-offset-soft"
-                  : ""
+                  : "",
               )}
               onClick={() => {
                 setSelectedFrame(id);
@@ -282,7 +282,7 @@ const SelectGreetingCard = React.forwardRef(
         </div>
       </div>
     );
-  }
+  },
 );
 
 SelectGreetingCard.displayName = "SelectGreetingCard";
