@@ -395,7 +395,7 @@ const IncomeExpenseForm = ({
                         </div>
                         <FormControl>
                           <Input
-                            maxLength="15"
+                            maxLength="25"
                             disabled={disableField}
                             intent="transparent"
                             {...field}

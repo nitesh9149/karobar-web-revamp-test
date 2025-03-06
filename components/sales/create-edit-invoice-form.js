@@ -1008,7 +1008,7 @@ function CreateEditInvoiceForm({
                       </Button>
                     </div>
                     <FormControl>
-                      <Input maxLength="15" {...field} />
+                      <Input maxLength="25" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

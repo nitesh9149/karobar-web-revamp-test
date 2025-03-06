@@ -468,7 +468,7 @@ const PaymentForm = ({
                       <FormControl>
                         <Input
                           disabled={disableField}
-                          maxLength="15"
+                          maxLength="25"
                           intent="transparent"
                           {...field}
                         />
