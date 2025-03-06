@@ -6,9 +6,10 @@ import { Heading2Xl } from "@/components/ui/typography";
 const BusinessCardStandard = React.forwardRef(
   ({ formValues, color, colorDarkShade }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
-    bypassCORS(formValues?.businessImage);
+
     useEffect(() => {
       if (typeof formValues?.businessImage == "string") {
+        bypassCORS(formValues?.businessImage);
         setImgPreview(formValues?.businessImage);
         return;
       } else if (!formValues?.businessImage) {

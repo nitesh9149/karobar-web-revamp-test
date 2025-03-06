@@ -7,10 +7,10 @@ import React, { useEffect, useState } from "react";
 const GreetingCard = React.forwardRef(
   ({ frameNumber, hideKarobarLogo, image, formValues, color }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
-    bypassCORS(formValues?.businessImage);
-    bypassCORS(image);
+
     useEffect(() => {
       if (typeof formValues?.businessImage == "string") {
+        bypassCORS(formValues?.businessImage);
         setImgPreview(formValues?.businessImage);
         return;
       } else if (!formValues?.businessImage) {
@@ -24,6 +24,13 @@ const GreetingCard = React.forwardRef(
       // free memory when ever this component is unmounted
       return () => URL.revokeObjectURL(objectUrl);
     }, [formValues?.businessImage]);
+
+    useEffect(() => {
+      if (image) {
+        bypassCORS(image);
+      }
+    }, [image]);
+
     const isEmptyData =
       !formValues.businessName &&
       !formValues.contactNumber &&
