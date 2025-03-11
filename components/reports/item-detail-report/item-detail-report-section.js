@@ -31,6 +31,7 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { getReportsStockDetail } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -80,12 +81,8 @@ const StockDetailReportSection = ({ type }) => {
     page_size: 10,
     item: item?.idx || null,
     ordering: "date",
-    start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

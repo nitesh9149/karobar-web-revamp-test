@@ -42,6 +42,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
+import { formatDateToISOWithTime } from "@/utils";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -107,10 +108,8 @@ const PartyStatementReportSection = () => {
   const filterObj = {
     page_size: 10,
     party: party?.idx || null,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

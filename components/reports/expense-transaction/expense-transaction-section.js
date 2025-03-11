@@ -41,6 +41,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
@@ -87,14 +88,12 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
 
   const filterObj = {
     type,
-    search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from ? format(selectedDate.to, "yyyy-MM-dd") : null,
-    category: category === "all" ? null : category,
     ordering: "-date",
+    search: debouncedSearch,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    category: category === "all" ? null : category,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

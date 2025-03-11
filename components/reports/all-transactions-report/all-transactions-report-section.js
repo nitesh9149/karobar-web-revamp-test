@@ -35,7 +35,6 @@ import {
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
 import { AllTransactionsPdf } from "./all-transactions-pdf";
-import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
@@ -51,6 +50,7 @@ import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
+import { formatDateToISOWithTime } from "@/utils";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -166,12 +166,8 @@ const AllTransactionsReportSection = ({ type }) => {
     search: debouncedSearch,
     page_size: 10,
     exclude_party_opening_balance: true,
-    start_date: selectedDate.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
     ordering: sortBy,
     party: party?.idx || null,
   };

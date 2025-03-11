@@ -48,6 +48,7 @@ import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -100,10 +101,8 @@ const BankStatementReportSection = ({ type }) => {
     search: debouncedSearch,
     page_size: 10,
     from_account: bankAccount ? bankAccount : null,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

@@ -25,7 +25,7 @@ import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Table,
@@ -78,8 +78,8 @@ const PaymentSection = ({ type }) => {
       search: debouncedSearch,
       ordering: sortBy,
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
-      start_date: formatBackendDate(selectedDate.from),
-      end_date: formatBackendDate(selectedDate.to),
+      start_date: formatDateToISOWithTime(selectedDate.from),
+      end_date: formatDateToISOWithTime(selectedDate.to, false),
     });
 
   const paymentsCount = data?.pages?.[0]?.count ?? 0;

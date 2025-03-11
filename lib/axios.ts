@@ -1,16 +1,13 @@
 import { BUSINESS_HEADER_KEY, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
-import a from "axios";
+import a, { CreateAxiosDefaults } from "axios";
 import Cookies from "js-cookie";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-const axios = a.create({
-  baseURL: API_URL,
-});
+const config: CreateAxiosDefaults = { baseURL: API_URL };
 
-const authAxios = a.create({
-  baseURL: API_URL,
-});
+const axios = a.create(config);
+const authAxios = a.create(config);
 
 authAxios.interceptors.request.use(
   (req) => {
