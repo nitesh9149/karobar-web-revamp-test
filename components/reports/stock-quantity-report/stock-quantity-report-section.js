@@ -39,6 +39,7 @@ import { format } from "date-fns";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -85,13 +86,11 @@ const StockQuantityReportSection = ({ type }) => {
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
-    category: category === "all" ? null : category,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
     ordering: "name",
     item_type: "product",
+    category: category === "all" ? null : category,
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    start_date: formatDateToISOWithTime(selectedDate.from),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

@@ -40,7 +40,7 @@ import { ProfitAndLossPdf } from "./profit-and-loss-pdf";
 import { useUserStore } from "@/stores/user";
 import * as XLSX from "xlsx";
 import { useBusinessStore } from "@/stores/business";
-import { cn } from "@/utils";
+import { cn, formatDateToISOWithTime } from "@/utils";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
 
@@ -90,13 +90,10 @@ const ProfitAndLossReportSection = ({ type }) => {
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
+
   const { data, isLoading } = useReportsProfitAndLoss({
-    start_date: selectedDate.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   });
 
   const preferences = useUserStore((state) => state.preferences);
@@ -153,12 +150,12 @@ const ProfitAndLossReportSection = ({ type }) => {
               ? "Gross Loss"
               : "Gross Profit"
             : profitLoss.column === "Net Loss"
-            ? data?.[profitLoss?.accessor] < 0
-              ? "Net Loss"
-              : "Net Profit"
-            : `${profitLoss.column} ${
-                profitLoss?.symbol ? `(${profitLoss.symbol})` : ""
-              }`,
+              ? data?.[profitLoss?.accessor] < 0
+                ? "Net Loss"
+                : "Net Profit"
+              : `${profitLoss.column} ${
+                  profitLoss?.symbol ? `(${profitLoss.symbol})` : ""
+                }`,
         Amount: data[profitLoss.accessor ?? 0],
       };
     });
@@ -188,7 +185,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
         />
-      </BridgeContextProvider>
+      </BridgeContextProvider>,
     );
   }, [data, invoiceSettings, business, preferences, updateInstance]);
 
@@ -289,8 +286,8 @@ const ProfitAndLossReportSection = ({ type }) => {
                     data?.gross_profit_loss < 0
                       ? "!bg-surface-error"
                       : data?.gross_profit_loss > 0
-                      ? "!bg-surface-primary"
-                      : ""
+                        ? "!bg-surface-primary"
+                        : ""
                   }
                 >
                   <TableCell className="font-medium">
@@ -300,11 +297,11 @@ const ProfitAndLossReportSection = ({ type }) => {
                     className={cn(
                       "font-semibold text-right pr-10",
                       data?.gross_profit_loss < 0 && "text-error-active",
-                      data?.gross_profit_loss > 0 && "text-primary-hover"
+                      data?.gross_profit_loss > 0 && "text-primary-hover",
                     )}
                   >
                     {currencyPositionFormatter(
-                      Math.abs(data?.gross_profit_loss ?? 0)
+                      Math.abs(data?.gross_profit_loss ?? 0),
                     )}
                   </TableCell>
                 </TableRow>
@@ -325,8 +322,8 @@ const ProfitAndLossReportSection = ({ type }) => {
                     data?.net_profit_loss < 0
                       ? "!bg-surface-error"
                       : data?.net_profit_loss > 0
-                      ? "!bg-surface-primary"
-                      : ""
+                        ? "!bg-surface-primary"
+                        : ""
                   }
                 >
                   <TableCell className="font-medium">
@@ -336,11 +333,11 @@ const ProfitAndLossReportSection = ({ type }) => {
                     className={cn(
                       "font-semibold text-right pr-10",
                       data?.net_profit_loss < 0 && "text-error-active",
-                      data?.net_profit_loss > 0 && "text-primary-hover"
+                      data?.net_profit_loss > 0 && "text-primary-hover",
                     )}
                   >
                     {currencyPositionFormatter(
-                      Math.abs(data?.net_profit_loss ?? 0)
+                      Math.abs(data?.net_profit_loss ?? 0),
                     )}
                   </TableCell>
                 </TableRow>

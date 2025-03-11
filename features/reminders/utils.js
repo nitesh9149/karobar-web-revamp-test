@@ -1,4 +1,6 @@
-import { formatBackendDate } from "@/utils";
+function formatBackendDate(date) {
+  return date ? formatDate(new Date(date), "yyyy-MM-dd") : "";
+}
 
 function getUTCDateTime(date, time) {
   const localSetupTimeString = new Date(formatBackendDate(date) + " " + time);

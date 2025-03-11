@@ -23,7 +23,7 @@ import {
 import { useInfiniteBillGallery } from "@/query-mutations/bill-gallery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReportsPartyCombobox } from "@/components/reports/party-statement/reports-party-combobox";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import {
   Empty,
   EmptyDescription,
@@ -41,11 +41,12 @@ function BillGalleryPage() {
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
 
   const { data, isLoading } = useInfiniteBillGallery({
-    transaction_type: billType === ALL_TRANSACTIONS ? "" : billType,
     party: party?.idx,
-    start_date: formatBackendDate(range?.from),
-    end_date: formatBackendDate(range?.to),
+    start_date: formatDateToISOWithTime(range.from),
+    end_date: formatDateToISOWithTime(range.to, false),
+    transaction_type: billType === ALL_TRANSACTIONS ? "" : billType,
   });
+
   const galleryCount = data?.pages?.[0]?.count ?? 0;
   const galleryList = data?.pages.flatMap((page) => page.results);
   const isInitialFetch =

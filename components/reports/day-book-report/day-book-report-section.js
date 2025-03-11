@@ -42,6 +42,7 @@ import { Button } from "@/components/ui/button";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -84,11 +85,11 @@ const DayBookReportSection = ({ type }) => {
   const debouncedSearch = useDebounce(search);
 
   const filterObj = {
-    search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
-    end_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
     ordering: "-created_on",
+    search: debouncedSearch,
+    start_date: formatDateToISOWithTime(selectedDate),
+    end_date: formatDateToISOWithTime(selectedDate, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

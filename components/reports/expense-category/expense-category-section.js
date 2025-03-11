@@ -31,6 +31,7 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsIncomeExpenseCategories } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = [
   { column: "Category", accessor: (value) => value?.name },
@@ -56,12 +57,10 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
   const debouncedSearch = useDebounce(search);
   const filterObj = {
     type,
-    search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    search: debouncedSearch,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
