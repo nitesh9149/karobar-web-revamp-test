@@ -22,7 +22,7 @@ export default function SalesReturnPage() {
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
   const debouncedSearchValue = useDebounce(searchTerm);
-  const [selectedDate, setSelectedDate] = useDateRangeFilter;
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
   const { data, isLoading, hasNextPage, fetchNextPage } =
     useInfiniteTransactions({
