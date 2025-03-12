@@ -676,7 +676,7 @@ function formatDateToISOWithTime(value, start = true) {
       value.getFullYear(),
       value.getMonth(),
       value.getDate(),
-      12,
+      0,
       0,
       0,
       0,
@@ -692,6 +692,12 @@ function formatDateToISOWithTime(value, start = true) {
       999,
     );
   }
+
+  console.log({
+    date,
+    formatted: date.toISOString(),
+    encoded: encodeURIComponent(date.toISOString()),
+  });
 
   return date.toISOString();
 }

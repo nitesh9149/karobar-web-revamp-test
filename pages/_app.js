@@ -12,6 +12,7 @@ import "../styles/icons.css";
 import mixpanel from "@/lib/mixpanel";
 import { useRouter } from "next/router";
 import { capitalize } from "lodash";
+import { formatDateToISOWithTime } from "@/utils";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -62,6 +63,8 @@ function MyApp({ Component, pageProps }) {
       mixpanel.trackPageView(eventName);
     }
   }, [router.route, router.isReady, type]);
+
+  const currentDate = new Date();
 
   const getLayout = Component.getLayout ?? ((page) => page);
   return (
