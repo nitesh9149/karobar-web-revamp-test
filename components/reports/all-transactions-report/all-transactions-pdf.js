@@ -87,17 +87,13 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : null}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.type_name
-                      ? `${report.type_name} ${
-                          report?.number
-                            ? `#${
-                                report.manual_number
-                                  ? report.manual_number
-                                  : report.number
-                              }`
-                            : ""
-                        }`
-                      : PDF_FALLBACK_TEXT}
+                    {report?.type_name ? report?.type_name : ""}{" "}
+                    {report?.number || report.manual_number ? "#" : ""}
+                    {report?.manual_number
+                      ? report?.manual_number.split("")
+                      : report?.number
+                        ? report?.number
+                        : ""}
                   </PDFTableCell>
                   <PDFTableCell>
                     {getNameFromTransactionType(report)}

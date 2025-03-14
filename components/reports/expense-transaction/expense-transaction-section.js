@@ -243,17 +243,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       paymentMethods={paymentMethods}
     >
       <TableCell>
-        {transaction?.number ? (
-          <TextHoverCard
-            text={
-              transaction.manual_number
-                ? transaction.manual_number
-                : transaction.number
-            }
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+        {transaction?.number
+          ? transaction.manual_number
+            ? transaction.manual_number
+            : transaction.number
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell className="max-w-48">
         {transaction?.category_title
