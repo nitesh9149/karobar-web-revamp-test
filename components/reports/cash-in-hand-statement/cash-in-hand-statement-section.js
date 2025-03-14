@@ -69,7 +69,7 @@ const CASH_STATEMENT_COLUMN_MAP = [
   },
 ];
 
-const CashInHandReportSection = () => {
+const CashInHandReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -109,7 +109,7 @@ const CashInHandReportSection = () => {
     if (debouncedSearch && type) {
       mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
     }
-  }, [debouncedSearch]);
+  }, [debouncedSearch, type]);
 
   return (
     <div className="h-full pb-6">
