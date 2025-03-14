@@ -51,8 +51,8 @@ export const ReportPDFInfoSection = ({
 
         {partyPhoneNumber && (
           <ReportPDFLabelValueDisplay
-            width={48}
-            label="Phone Number"
+            width={35}
+            label="Phone No"
             value={partyPhoneNumber}
           />
         )}
