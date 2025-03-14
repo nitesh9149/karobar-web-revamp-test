@@ -18,6 +18,8 @@ export const ReportPDFInfoSection = ({
   fromDate,
   toDate,
   partyName,
+  partyPhoneNumber,
+  partyAddress,
   children,
 }) => {
   const { pdfStyle } = usePDFStyle();
@@ -44,6 +46,22 @@ export const ReportPDFInfoSection = ({
             width={35}
             label="Party"
             value={partyName}
+          />
+        )}
+
+        {partyPhoneNumber && (
+          <ReportPDFLabelValueDisplay
+            width={48}
+            label="Phone Number"
+            value={partyPhoneNumber}
+          />
+        )}
+
+        {partyAddress && (
+          <ReportPDFLabelValueDisplay
+            width={35}
+            label="Address"
+            value={partyAddress}
           />
         )}
 

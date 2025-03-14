@@ -169,6 +169,8 @@ const PartyStatementReportSection = () => {
             disabled={isLoading || partiesCount < 1}
             pdfProps={{
               partyName: party?.name,
+              partyPhoneNumber: party?.phone_number,
+              partyAddress: party?.address,
               totalEntries: partiesCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
