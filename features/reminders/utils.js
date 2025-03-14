@@ -1,3 +1,5 @@
+import { formatDate } from "date-fns";
+
 function formatBackendDate(date) {
   return date ? formatDate(new Date(date), "yyyy-MM-dd") : "";
 }
