@@ -21,9 +21,7 @@ export default function SalesListPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
-  const [selectedDate, setSelectedDate] = useDateRangeFilter({
-    keyword: "This Month",
-  });
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
   const debouncedSearchValue = useDebounce(searchTerm);
 
