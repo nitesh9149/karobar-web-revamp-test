@@ -422,7 +422,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           mixpanel.trackViewTransactionDetail(transaction.type);
         }}
       >
-        <TableCell className="max-w-52">
+        <TableCell className="max-w-52 break-words">
           <div className="flex flex-col gap-1">
             <BodySm className="text-default">
               {transaction.type_name}{" "}

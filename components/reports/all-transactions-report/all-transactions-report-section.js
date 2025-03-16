@@ -376,7 +376,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell className="max-w-44">
+      <TableCell className="max-w-44 break-words">
         {transaction?.type_name
           ? `${transaction.type_name} ${
               transaction?.manual_number
