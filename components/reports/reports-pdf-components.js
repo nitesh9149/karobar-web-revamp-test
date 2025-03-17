@@ -49,19 +49,19 @@ export const ReportPDFInfoSection = ({
           />
         )}
 
-        {partyPhoneNumber && (
-          <ReportPDFLabelValueDisplay
-            width={35}
-            label="Phone No"
-            value={partyPhoneNumber}
-          />
-        )}
-
         {partyAddress && (
           <ReportPDFLabelValueDisplay
             width={35}
             label="Address"
             value={partyAddress}
+          />
+        )}
+
+        {partyPhoneNumber && (
+          <ReportPDFLabelValueDisplay
+            width={35}
+            label="Phone No"
+            value={partyPhoneNumber}
           />
         )}
 

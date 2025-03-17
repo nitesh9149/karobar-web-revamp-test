@@ -111,13 +111,14 @@ const InvoiceDetailsection = ({
               }
             />
             <InfoText
-              label="Phone No:"
-              value={invoiceDetails?.party_details?.phone_number}
-            />
-            <InfoText
               label="Address:"
               value={invoiceDetails?.party_details?.address}
             />
+            <InfoText
+              label="Phone No:"
+              value={invoiceDetails?.party_details?.phone_number}
+            />
+
             <InfoText
               label="PAN No:"
               value={invoiceDetails?.party_details?.pan_number}
@@ -215,14 +216,17 @@ const InvoiceDetailsection = ({
               INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type]
             }
           />
-          <InfoTextCompact
-            label="Phone No"
-            value={invoiceDetails?.party_details?.phone_number}
-          />
+
           <InfoTextCompact
             label="Address"
             value={invoiceDetails?.party_details?.address}
           />
+
+          <InfoTextCompact
+            label="Phone No"
+            value={invoiceDetails?.party_details?.phone_number}
+          />
+
           <InfoTextCompact
             label="PAN No"
             value={invoiceDetails?.party_details?.pan_number}
