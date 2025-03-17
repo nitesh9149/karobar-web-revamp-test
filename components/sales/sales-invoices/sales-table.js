@@ -494,16 +494,6 @@ const SalesDialogContent = ({
                           INVOICE_TYPE_TITLE_CASH[type]}
                       </BodyMd>
                     </li>
-                    {invoiceDetails?.party_details.phone_number && (
-                      <li className="flex">
-                        <BodyMd className="text-default-secondary w-[90px]">
-                          Phone No.
-                        </BodyMd>
-                        <BodyMd className="font-medium">
-                          {invoiceDetails?.party_details.phone_number}
-                        </BodyMd>
-                      </li>
-                    )}
 
                     {invoiceDetails?.party_details.address && (
                       <li className="flex">
@@ -512,6 +502,17 @@ const SalesDialogContent = ({
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails?.party_details.address}
+                        </BodyMd>
+                      </li>
+                    )}
+
+                    {invoiceDetails?.party_details.phone_number && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[90px]">
+                          Phone No.
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {invoiceDetails?.party_details.phone_number}
                         </BodyMd>
                       </li>
                     )}
