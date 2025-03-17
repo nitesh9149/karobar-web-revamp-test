@@ -93,6 +93,8 @@ const PartyStatementReportSection = () => {
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
+  const initialAddress = router?.query?.partyAddress || "";
+  const initialPhoneNumber = router?.query?.partyPhoneNumber || "";
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
@@ -102,7 +104,14 @@ const PartyStatementReportSection = () => {
   });
 
   const [party, setParty] = useState(
-    initialId && initialName ? { idx: initialId, name: initialName } : "",
+    initialId && initialName
+      ? {
+          idx: initialId,
+          name: initialName,
+          address: initialAddress,
+          phone_number: initialPhoneNumber,
+        }
+      : "",
   );
 
   const filterObj = {
