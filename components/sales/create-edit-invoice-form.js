@@ -308,9 +308,10 @@ function CreateEditInvoiceForm({
       editMode && !isConvertToSale
         ? (transactionDetail?.manual_number ?? "")
         : "",
-    date: transactionDetail?.date
-      ? new Date(transactionDetail?.date)
-      : new Date(),
+    date:
+      transactionDetail?.date && !isConvertToSale
+        ? new Date(transactionDetail?.date)
+        : new Date(),
     invoiceItems: invoiceItemsDetail || [
       {
         idx: "",
