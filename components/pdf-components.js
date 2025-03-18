@@ -268,7 +268,12 @@ const PDFCompactHeaderSection = () => {
         {invoiceSettings?.showBusinessLogoOnInvoice && business?.photo && (
           <Image
             style={pdfStyle.compactBusinessLogo}
-            src={business.photo}
+            src={{
+              uri: business?.photo,
+              method: "GET",
+              headers: { "Cache-Control": "no-cache" },
+              body: "",
+            }}
             alt={business?.name}
           />
         )}
