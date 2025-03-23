@@ -114,7 +114,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Dialog>
         )}
 
-        {/* <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
+        <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
           <DialogTrigger asChild>
             <SettingsCardWrapper
               title="Upload Bank QR"
@@ -134,7 +134,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               }}
             />
           </DialogContentBordered>
-        </Dialog> */}
+        </Dialog>
 
         <Dialog>
           <DialogTrigger asChild>

@@ -101,7 +101,7 @@ const BusinessProfileForm = () => {
             type: "custom",
             message: errorObject[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
     },
@@ -164,7 +164,7 @@ const BusinessProfileForm = () => {
           number: registrationNumber ? String(registrationNumber) : "",
           type: "",
         },
-      })
+      }),
     );
 
     updateBusinessFn(formData);
@@ -404,11 +404,6 @@ function DangerZoneSection() {
     setExpanded(!expanded);
   }
 
-  // for now, hide dangerzone section for business admin
-  if (role === "Admin") {
-    return null;
-  }
-
   return (
     <section className="mt-8 border border-soft bg-background rounded-4">
       <button
@@ -463,7 +458,7 @@ function LeaveBusinessAlertDialog() {
     useShallow((state) => ({
       role: state.role,
       name: state.business.name,
-    }))
+    })),
   );
 
   const { mutate, isSuccess, isPending } = useHandleStaffLeave();
