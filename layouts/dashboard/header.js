@@ -63,12 +63,12 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const keyboardShortcuts = getOsAndProfileTypeSpecificKeyboardShortcutList(
     ["ios", "macos"].includes(os),
-    isPersonalFinance
+    isPersonalFinance,
   );
 
   return (
@@ -96,7 +96,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
               </motion.button>
             )}
           </AnimatePresence>
-          {/* <GlobalSearch shortCuts={keyboardShortcuts} /> */}
+          <GlobalSearch shortCuts={keyboardShortcuts} />
         </div>
         <div className="flex gap-x-3 ml-auto items-center">
           <KeyboardShortCutsPopover
@@ -129,6 +129,11 @@ function GlobalSearch({ shortCuts }) {
   });
 
   const showShortCuts = debouncedSearch === "";
+  console.log({
+    shortCuts,
+    addingData: shortCuts.addingData,
+    showShortCuts,
+  });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -153,8 +158,8 @@ function GlobalSearch({ shortCuts }) {
           {os === "undetermined"
             ? ""
             : ["ios", "macos"].includes(os)
-            ? "(⌘) + K"
-            : "Ctrl + K"}
+              ? "(⌘) + K"
+              : "Ctrl + K"}
         </span>
       </DialogTrigger>
 
@@ -177,6 +182,7 @@ function GlobalSearch({ shortCuts }) {
               <BodySm>Shortcuts (for adding data)</BodySm>
               <div className="-mx-4 px-4 pt-3 scrollbar-thin min-h-0 flex-grow overflow-y-auto">
                 <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+                  {/* {JSON.stringify(shortCuts.addingData)} */}
                   {shortCuts.addingData.map(({ id, key, label, icon }) => (
                     <ShortCutCard
                       key={id}
@@ -233,9 +239,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   const [open, _setOpen] = useState(false);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
-
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
 
   function setOpen(open) {
@@ -251,7 +255,6 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
     ...(isPermissionCreateSale && {
       [ADD_SHORTCUT_ID.salesReturn]: "/sales-return/create",
     }),
-
     ...(isPermissionCreatePurchase && {
       [ADD_SHORTCUT_ID.purchaseInvoice]: "/purchase/create",
     }),
@@ -271,9 +274,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
 
   // if it doesn't have a url for respective Id, then we know that It has a corresponding dialog
   const url = idUrlMapping[id];
-
   const Comp = url ? Link : "button";
-
   const onClose = () => onOpenChange(false);
 
   return (
@@ -296,8 +297,8 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
 
       {ADD_SHORTCUT_ID.expense === id && (
         <AddEditIncomeExpenseDialogWrapper
-          type="expense"
           open={open}
+          type="expense"
           onOpenChange={setOpen}
         />
       )}
@@ -343,7 +344,7 @@ function CustomTabContent({ className, ...props }) {
     <TabsContent
       className={cn(
         "min-h-0 data-[state=active]:flex data-[state=inactive]:hidden flex-col flex-grow px-4 pt-3 pb-4",
-        className
+        className,
       )}
       {...props}
     />
@@ -594,7 +595,7 @@ function InventoryTabContent({ search }) {
                 />
                 <TableCell>{currencyFormatter(3000)}</TableCell>
               </TableRow>
-            )
+            ),
           )
         )}
         {isFetchingNextPage && <TableSkeleton col={5} row={2} />}
@@ -619,7 +620,7 @@ const ADD_SHORTCUT_ID = {
 
 function getOsAndProfileTypeSpecificKeyboardShortcutList(
   isAppleOs,
-  isPersonalFinance
+  isPersonalFinance,
 ) {
   const altKey = isAppleOs ? "⌥ " : "Alt +  ";
 

@@ -604,6 +604,7 @@ function areDatesEqual(date1, date2) {
 
   return isEqual(d1, d2);
 }
+
 const convertMsToDays = (ms) => {
   const msInOneSecond = 1000;
   const secondsInOneMinute = 60;
@@ -692,12 +693,6 @@ function formatDateToISOWithTime(value, start = true) {
       999,
     );
   }
-
-  console.log({
-    date,
-    formatted: date.toISOString(),
-    encoded: encodeURIComponent(date.toISOString()),
-  });
 
   return date.toISOString();
 }

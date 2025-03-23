@@ -1,9 +1,9 @@
 import { create } from "zustand";
 import Cookies from "js-cookie";
 import { snakeToCamelCase } from "@/utils";
+import { toast } from "@/hooks/use-toast";
 import { BUSINESS_IDX } from "@/data/constants";
 import { getBusinessDetailWithRolesAndPermissions } from "@/features/business/services";
-import { toast } from "@/hooks/use-toast";
 
 const useBusinessStore = create((set) => ({
   role: null,
