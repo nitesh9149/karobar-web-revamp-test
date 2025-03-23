@@ -135,6 +135,21 @@ function GlobalSearch({ shortCuts }) {
     showShortCuts,
   });
 
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
+
+  const partyTypeParam = !isPermissionViewPartyCustomer
+    ? "supplier"
+    : !isPermissionViewPartySupplier
+      ? "customer"
+      : "";
+  const isPartyPermissionsApplied =
+    isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className="text-14 flex items-center gap-x-1 rounded-4 py-2 px-3 text-default-tertiary hover:bg-surface-hover active:bg-surface-hover w-[320px] bg-tertiary">
@@ -212,21 +227,32 @@ function GlobalSearch({ shortCuts }) {
             >
               <TabsList>
                 <TabsTrigger value="transaction">Transactions</TabsTrigger>
-                <TabsTrigger value="party">Parties</TabsTrigger>
-                <TabsTrigger value="inventory">Inventory</TabsTrigger>
+                {isPartyPermissionsApplied && (
+                  <TabsTrigger value="party">Parties</TabsTrigger>
+                )}
+                {isPermissionViewItem && (
+                  <TabsTrigger value="inventory">Inventory</TabsTrigger>
+                )}
               </TabsList>
 
               <CustomTabContent value="transaction">
                 <TransactionTabContent search={debouncedSearch} />
               </CustomTabContent>
 
-              <CustomTabContent value="inventory">
-                <InventoryTabContent search={debouncedSearch} />
-              </CustomTabContent>
+              {isPermissionViewItem && (
+                <CustomTabContent value="inventory">
+                  <InventoryTabContent search={debouncedSearch} />
+                </CustomTabContent>
+              )}
 
-              <CustomTabContent value="party">
-                <PartyTabContent search={debouncedSearch} />
-              </CustomTabContent>
+              {isPartyPermissionsApplied && (
+                <CustomTabContent value="party">
+                  <PartyTabContent
+                    search={debouncedSearch}
+                    partyTypeParam={partyTypeParam}
+                  />
+                </CustomTabContent>
+              )}
             </Tabs>
           )}
         </div>
@@ -419,11 +445,16 @@ function TransactionTabContent({ search }) {
   );
 }
 
-function PartyTabContent({ search }) {
+function PartyTabContent({ search, partyTypeParam }) {
   const containerRef = useRef(null);
 
   const { data, isLoading, fetchNextPage, isFetchingNextPage, hasNextPage } =
-    useInfinitePartiesList({ params: { search } });
+    useInfinitePartiesList({
+      params: {
+        search,
+        party_type: partyTypeParam,
+      },
+    });
 
   const parties = data?.pages?.flatMap((page) => page.results) ?? [];
 
