@@ -6,7 +6,7 @@ export function usePrefixAndBusinessIdxMatcher() {
   const { business } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
-    }))
+    })),
   );
 
   return (number) => {

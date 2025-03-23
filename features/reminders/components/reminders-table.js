@@ -44,7 +44,7 @@ function RemindersTable({
   const { timeFormat } = useUserStore(
     useShallow((state) => ({
       timeFormat: state.preferences.timeFormat,
-    }))
+    })),
   );
 
   const [tableContainerRef, fetchMoreOnBottomReached] =
@@ -87,8 +87,8 @@ function RemindersTable({
                       {type === "payment"
                         ? "payments"
                         : type === "event"
-                        ? "event_available"
-                        : "task_alt"}
+                          ? "event_available"
+                          : "task_alt"}
                     </span>
                     {type_title}
                   </div>
@@ -132,7 +132,7 @@ function RemindersTable({
                   </div>
                 </TableCell>
               </TableRow>
-            )
+            ),
           )
         ) : (
           <TableSkeleton col={4} row={15} />

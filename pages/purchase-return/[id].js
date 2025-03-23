@@ -38,7 +38,7 @@ export default function EditPurchaseReturnPage() {
     useTransactionDetail(router.query.id);
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isLoading =

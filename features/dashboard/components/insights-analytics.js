@@ -117,7 +117,7 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
               as="span"
               className={cn(
                 "flex gap-1 font-medium ",
-                increaseBy >= 0 ? "text-success" : "text-error"
+                increaseBy >= 0 ? "text-success" : "text-error",
               )}
             >
               <svg

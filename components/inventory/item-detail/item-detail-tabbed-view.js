@@ -21,8 +21,8 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
         {type === "currency"
           ? currencyFormatter(value)
           : type === "quantity"
-          ? `${quantityFormatter(value)} ${primaryUnit}`
-          : value}
+            ? `${quantityFormatter(value)} ${primaryUnit}`
+            : value}
       </BodyMd>
     </div>
   );
@@ -32,7 +32,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
   const { user } = useUserStore();
-  
+
   if (isLoading) {
     return (
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
@@ -63,9 +63,9 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={
             Number(itemDetail?.wholesale_price)
               ? `${currencyFormatter(
-                  itemDetail?.wholesale_price ?? 0
+                  itemDetail?.wholesale_price ?? 0,
                 )} for ${quantityFormatter(
-                  itemDetail?.wholesale_quantity ?? 0
+                  itemDetail?.wholesale_quantity ?? 0,
                 )} ${itemDetail?.primary_unit_title || "Units"}`
               : null
           }
@@ -86,7 +86,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={
             Number(itemDetail?.secondary_unit_sales_price)
               ? `${currencyFormatter(
-                  itemDetail?.secondary_unit_sales_price ?? 0
+                  itemDetail?.secondary_unit_sales_price ?? 0,
                 )} per ${itemDetail?.secondary_unit_title}`
               : null
           }

@@ -23,12 +23,12 @@ export function useDateFormatter() {
       timeFormat: state.preferences.timeFormat,
       dateFormat: state.preferences.dateFormat,
       calendarType: state.preferences.calendarType,
-    }))
+    })),
   );
 
   return function formatter(
     value,
-    { time, formatStr, turnOffMapping = false } = {}
+    { time, formatStr, turnOffMapping = false } = {},
   ) {
     const date = value instanceof Date ? value : new Date(value);
     const dateFormatStr = formatStr ?? dateFormat;
@@ -38,7 +38,7 @@ export function useDateFormatter() {
       return `${NepaliDate.fromAD(date).format(
         turnOffMapping
           ? dateFormatStr
-          : NEPALI_DATE_FORMAT_MAPPING[dateFormatStr]
+          : NEPALI_DATE_FORMAT_MAPPING[dateFormatStr],
       )} ${formattedTime}`;
     }
 

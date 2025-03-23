@@ -69,6 +69,7 @@ const usePDFStyle = () => {
   const { invoiceSettings } = useBridgeContext();
   const pageSize = invoiceSettings?.printPageSize || "a4";
   const scale = PDF_SCALE_MAP[pageSize];
+  const thermalPaddingX = pageSize === "inch2" ? 4 : 7;
   const pdfStyle = StyleSheet.create({
     page: {
       display: "flex",
@@ -81,6 +82,15 @@ const usePDFStyle = () => {
       flexDirection: "column",
       gap: 12.5 * scale,
       padding: 16 * scale,
+    },
+    thermalPage: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 2 * scale,
+      paddingLeft: thermalPaddingX * scale,
+      paddingRight: thermalPaddingX * scale,
+      paddingBottom: 10 * scale,
+      paddingTop: 10 * scale,
     },
     title: {
       fontSize: 14 * scale,
@@ -114,9 +124,19 @@ const usePDFStyle = () => {
       height: 80 * scale,
       objectFit: "contain",
     },
+    thermalKarobarLogo: {
+      width: 33 * scale,
+      height: 10 * scale,
+      objectFit: "contain",
+    },
     signature: {
       width: 80 * scale,
       height: 50 * scale,
+      objectFit: "contain",
+    },
+    thermalSignature: {
+      width: 30 * scale,
+      height: 15 * scale,
       objectFit: "contain",
     },
     justifyBetween: {
@@ -180,6 +200,9 @@ const usePDFStyle = () => {
 const PDF_SCALE_MAP = {
   a4: 1.4,
   a5: 1,
+  inch2: 1.3,
+  inch3: 1.5,
+  inch4: 1.8,
 };
 
 const PDFEllipsis = () => {
@@ -323,6 +346,77 @@ const PDFCompactHeaderSection = () => {
   );
 };
 
+const PDFThermalHeaderSection = () => {
+  const { business, invoiceSettings } = useBridgeContext();
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexCol,
+        alignItems: "center",
+        marginBottom: 2 * scale,
+      }}
+    >
+      <View style={{ ...pdfStyle.flexCol, alignItems: "center" }}>
+        <View
+          style={{ ...pdfStyle.flexCol, alignItems: "center", gap: 2 * scale }}
+        >
+          <PDFHeadingLgThermal fontSize={7 * scale}>
+            {capitalize(business?.name)}
+          </PDFHeadingLgThermal>
+          {invoiceSettings?.showAddressOnInvoice && business?.address && (
+            <PDFBodySmThermal>{business.address}</PDFBodySmThermal>
+          )}
+          <View
+            style={{
+              ...pdfStyle.flexRow,
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 1 * scale,
+              flexWrap: "wrap",
+            }}
+          >
+            {invoiceSettings?.showPhoneNumberOnInvoice &&
+              business?.phoneNumber && (
+                <>
+                  <PDFBodySmThermal>{business.phoneNumber}</PDFBodySmThermal>
+                  {invoiceSettings?.showEmailOnInvoice && business?.email && (
+                    <PDFBodySmThermal>|</PDFBodySmThermal>
+                  )}
+                </>
+              )}
+
+            {invoiceSettings?.showEmailOnInvoice && business?.email && (
+              <>
+                <PDFBodySmThermal>{business.email}</PDFBodySmThermal>
+              </>
+            )}
+          </View>
+
+          {invoiceSettings?.showPanNumberOnInvoice &&
+            business?.meta?.registrationDetail.number && (
+              <View style={{ ...pdfStyle.flexRow, gap: 1 * scale }}>
+                <PDFBodySmThermal>Reg. No:</PDFBodySmThermal>
+                <PDFBodySmThermal>
+                  {business?.meta?.registrationDetail.number}
+                </PDFBodySmThermal>
+              </View>
+            )}
+        </View>
+      </View>
+      {/* {!invoiceSettings?.hideKarobarBranding && (
+        <View>
+          <Image
+            style={pdfStyle.compactKarobarLogo}
+            src="/img/karobar-branding.png"
+            alt="logo of Karobar"
+          />
+        </View>
+      )} */}
+    </View>
+  );
+};
+
 function getFontFamily(value) {
   const character = Array.isArray(value) ? value[0] : value;
 
@@ -336,7 +430,7 @@ function getFontFamily(value) {
   }
 }
 
-const PDFTitle = ({ children, fontSize }) => {
+const PDFTitle = ({ children, fontSize, color }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
@@ -346,6 +440,9 @@ const PDFTitle = ({ children, fontSize }) => {
         fontFamily,
         ...(fontSize && {
           fontSize: fontSize,
+        }),
+        ...(color && {
+          color: color,
         }),
       }}
     >
@@ -378,8 +475,26 @@ const PDFHeadingLg = ({ children, fontSize }) => {
     </Text>
   );
 };
+const PDFHeadingLgThermal = ({ children, fontSize }) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle } = usePDFStyle();
+  return (
+    <Text
+      style={{
+        ...pdfStyle.headingLg,
+        fontFamily,
+        ...(fontSize && {
+          fontSize: fontSize,
+        }),
+        color: "black",
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
 
-const PDFHeadingMd = ({ children, fontSize }) => {
+const PDFHeadingMd = ({ children, fontSize, color }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
@@ -389,6 +504,9 @@ const PDFHeadingMd = ({ children, fontSize }) => {
         fontFamily,
         ...(fontSize && {
           fontSize: fontSize,
+        }),
+        ...(color && {
+          color: color,
         }),
       }}
     >
@@ -444,6 +562,23 @@ const PDFBodyNormalCompact = ({ children }) => {
     </Text>
   );
 };
+const PDFBodyMdThermal = ({ children }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodyMd,
+        fontSize: 6 * scale,
+        fontFamily,
+        color: "black",
+        fontWeight: 400,
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
 const PDFBodySm = ({ children }) => {
   const { pdfStyle, scale } = usePDFStyle();
   const fontFamily = getFontFamily(children);
@@ -472,6 +607,37 @@ const PDFBodySmCompact = ({ children }) => {
     >
       {children}
     </Text>
+  );
+};
+
+const PDFBodySmThermal = ({ children }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodySm,
+        fontFamily,
+        fontSize: 6 * scale,
+        color: "black",
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
+
+const DottedLine = () => {
+  const { scale } = usePDFStyle();
+  return (
+    <Text
+      style={{
+        width: "100%",
+        borderTop: "0.5px dashed black",
+        marginTop: 2 * scale,
+        marginBottom: 2 * scale,
+      }}
+    ></Text>
   );
 };
 
@@ -634,6 +800,38 @@ const PDFInvoiceTableHeadCompact = ({
   );
 };
 
+const PDFInvoiceTableHeadThermal = ({
+  children,
+  flexBasis = "20%",
+  flexValue = 1,
+  textAlign = "center",
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        flexBasis: flexBasis,
+        paddingTop: 4,
+        paddingBottom: 4,
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodyMd,
+          fontSize: 6 * scale,
+          textAlign: textAlign,
+          color: "black",
+          fontFamily,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+};
+
 const PDFTableCell = ({
   children,
   flexValue = 1,
@@ -746,6 +944,56 @@ const PDFInvoiceTableCellCompact = ({
     </View>
   );
 };
+
+const PDFInvoiceTableCellThermal = ({
+  children,
+  flexBasis = "20%",
+  flexValue = 1,
+  textAlign = "center",
+  hasDiscount = false,
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <>
+      {hasDiscount ? (
+        <View
+          style={{
+            flex: flexValue,
+            paddingTop: 4,
+            paddingBottom: 4,
+            flexBasis: flexBasis,
+            flexDirection: "column",
+          }}
+        >
+          {children}
+        </View>
+      ) : (
+        <View
+          style={{
+            flex: flexValue,
+            paddingTop: 4,
+            paddingBottom: 4,
+            flexBasis: flexBasis,
+          }}
+        >
+          <Text
+            style={{
+              ...pdfStyle.bodySm,
+              fontSize: 5.5 * scale,
+              fontWeight: 400,
+              textAlign: textAlign,
+              color: "black",
+              fontFamily,
+            }}
+          >
+            {children}
+          </Text>
+        </View>
+      )}{" "}
+    </>
+  );
+};
 const PDFInvoiceTableSubcell = ({ children }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
@@ -755,6 +1003,24 @@ const PDFInvoiceTableSubcell = ({ children }) => {
         ...pdfStyle.bodySm,
         color: "#65636D",
         fontSize: 5.5 * scale,
+        fontFamily,
+      }}
+    >
+      {children}
+    </Text>
+  );
+};
+
+const PDFInvoiceTableSubcellThermal = ({ children }) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <Text
+      style={{
+        ...pdfStyle.bodySm,
+        color: "black",
+        fontSize: 4.8 * scale,
+        width: 35 * scale,
         fontFamily,
       }}
     >
@@ -796,6 +1062,7 @@ export {
   PDFInvoiceTableCell,
   PDFInvoiceTableSubcell,
   PDFCompactHeaderSection,
+  PDFThermalHeaderSection,
   PDFBodyNormal,
   PDFBodySmCompact,
   PDFBodyNormalCompact,
@@ -803,4 +1070,11 @@ export {
   PDFInvoiceTableCellCompact,
   PDFReportTitle,
   getFontFamily,
+  DottedLine,
+  PDFBodySmThermal,
+  PDFBodyMdThermal,
+  PDFInvoiceTableHeadThermal,
+  PDFInvoiceTableCellThermal,
+  PDFHeadingLgThermal,
+  PDFInvoiceTableSubcellThermal,
 };

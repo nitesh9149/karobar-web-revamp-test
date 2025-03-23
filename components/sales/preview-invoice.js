@@ -21,6 +21,7 @@ import dynamic from "next/dynamic";
 import { BridgeContextProvider } from "@/context/bridge-context";
 import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
+import { ThermalPreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -56,6 +57,17 @@ const PreviewInvoice = () => {
     };
   };
 
+  const previewInvoiceStyle =
+    invoiceSettings?.defaultPrintType === "thermal" ? (
+      <ThermalPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={paymentDetails}
+        isLoading={isLoading}
+      />
+    ) : (
+      <PreviewPaymentPdf paymentDetails={paymentDetails} />
+    );
+
   const contextValues = {
     permissions,
     preferences,
@@ -84,39 +96,41 @@ const PreviewInvoice = () => {
           )}
         </div>
         <div className="flex items-center gap-3">
-          <PDFDownloadLink
-            document={
-              <BridgeContextProvider value={contextValues}>
-                <PreviewPaymentPdf paymentDetails={paymentDetails} />
-              </BridgeContextProvider>
-            }
-            fileName={`${paymentDetails?.party_details?.name} ${
-              PAYMENT_TYPE_TITLE[paymentDetails?.type]
-            }.pdf`}
-          >
-            {({ loading, error }) => (
-              <button
-                onClick={() => {
-                  mixpanel.trackViewInvoiceAction({ download: true });
-                }}
-                className={cn(
-                  buttonVariants({
-                    size: 2,
-                    disabled: isLoading || !!loading || !!error,
-                  }),
-                )}
-              >
-                <span>
-                  <DownloadIcon />
-                </span>
-                Download PDF
-              </button>
-            )}
-          </PDFDownloadLink>
+          {invoiceSettings?.defaultPrintType !== "thermal" && (
+            <PDFDownloadLink
+              document={
+                <BridgeContextProvider value={contextValues}>
+                  {previewInvoiceStyle}
+                </BridgeContextProvider>
+              }
+              fileName={`${paymentDetails?.party_details?.name} ${
+                PAYMENT_TYPE_TITLE[paymentDetails?.type]
+              }.pdf`}
+            >
+              {({ loading, error }) => (
+                <button
+                  onClick={() => {
+                    mixpanel.trackViewInvoiceAction({ download: true });
+                  }}
+                  className={cn(
+                    buttonVariants({
+                      size: 2,
+                      disabled: isLoading || !!loading || !!error,
+                    }),
+                  )}
+                >
+                  <span>
+                    <DownloadIcon />
+                  </span>
+                  Download PDF
+                </button>
+              )}
+            </PDFDownloadLink>
+          )}
           <BlobProvider
             document={
               <BridgeContextProvider value={contextValues}>
-                <PreviewPaymentPdf paymentDetails={paymentDetails} />
+                {previewInvoiceStyle}
               </BridgeContextProvider>
             }
           >
@@ -153,33 +167,47 @@ const PreviewInvoice = () => {
       <BlobProvider
         document={
           <BridgeContextProvider value={contextValues}>
-            <PreviewPaymentPdf paymentDetails={paymentDetails} />
+            {previewInvoiceStyle}
           </BridgeContextProvider>
         }
       >
         {({ url, loading, error }) => (
-          <div className="py-6 bg-secondary">
+          <div className="py-6 bg-secondary min-h-[calc(100vh-148px)]">
             {loading || error ? (
               <div
                 className={cn(
                   "w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3",
                   invoiceSettings?.printPageSize === "a5" &&
                     "w-[420px] h-[595px]",
+                  invoiceSettings?.printPageSize === "inch3" &&
+                    "w-[350px] min-h-[350px]",
+                  invoiceSettings?.printPageSize === "inch2" &&
+                    "w-[300px] min-h-[350px]",
                 )}
               />
             ) : (
               <div
                 className={cn(
-                  "w-[595px] h-[842px] mx-auto rounded-3 bg-surface",
+                  "w-[595px] min-h-[842px] mx-auto rounded-3 bg-surface",
                   invoiceSettings?.printPageSize === "a5" &&
                     "w-[420px] h-[595px]",
+                  invoiceSettings?.printPageSize === "inch3" &&
+                    "w-[350px] min-h-[350px]",
+                  invoiceSettings?.printPageSize === "inch2" &&
+                    "w-[300px] min-h-[350px]",
                 )}
               >
                 <DynamicPdfViewer
                   url={url}
                   pageLoading={false}
                   pageWidth={
-                    invoiceSettings?.printPageSize === "a5" ? 420 : 595
+                    invoiceSettings?.printPageSize === "a5"
+                      ? 420
+                      : invoiceSettings?.printPageSize === "inch3"
+                        ? 350
+                        : invoiceSettings?.printPageSize === "inch2"
+                          ? 300
+                          : 595
                   }
                 />
               </div>

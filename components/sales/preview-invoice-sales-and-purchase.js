@@ -20,6 +20,7 @@ import { BridgeContextProvider } from "@/context/bridge-context";
 import {
   CompactPreviewInvoicePdf,
   StandardPreviewInvoicePdf,
+  ThermalPreviewInvoicePdf,
 } from "./preview-invoice-sales-purchase-pdf";
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
@@ -70,10 +71,27 @@ const PreviewInvoice = () => {
     }
   };
 
+  const contextValues = {
+    permissions,
+    preferences,
+    business,
+    invoiceSettings,
+    dateFormatter,
+    currencyPositionFormatter,
+    numberToWordFormatter,
+  };
+
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
 
   const previewInvoiceStyle =
-    defaultInvoiceStyle.style === "compact" ? (
+    invoiceSettings?.defaultPrintType === "thermal" ? (
+      <ThermalPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+        isLoading={isLoading}
+      />
+    ) : defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf
         isLoading={isLoading}
         user={user}
@@ -91,16 +109,6 @@ const PreviewInvoice = () => {
       />
     );
 
-  const contextValues = {
-    permissions,
-    preferences,
-    business,
-    invoiceSettings,
-    dateFormatter,
-    currencyPositionFormatter,
-    numberToWordFormatter,
-  };
-
   return (
     <>
       <NextSeo title={`Preview ${INVOICE_TYPE_TITLE[invoiceDetails?.type]}`} />
@@ -117,35 +125,38 @@ const PreviewInvoice = () => {
           )}
         </div>
         <div className="flex items-center gap-3">
-          <PDFDownloadLink
-            document={
-              <BridgeContextProvider value={contextValues}>
-                {previewInvoiceStyle}
-              </BridgeContextProvider>
-            }
-            fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-              INVOICE_TYPE_TITLE[invoiceDetails?.type]
-            }.pdf`}
-          >
-            {({ loading, error }) => (
-              <button
-                className={cn(
-                  buttonVariants({
-                    size: 2,
-                    disabled: isLoading || !!loading || !!error,
-                  }),
-                )}
-                onClick={() => {
-                  mixpanel.trackViewInvoiceAction({ download: true });
-                }}
-              >
-                <span>
-                  <DownloadIcon />
-                </span>
-                Download PDF
-              </button>
-            )}
-          </PDFDownloadLink>
+          {invoiceSettings?.defaultPrintType !== "thermal" && (
+            <PDFDownloadLink
+              document={
+                <BridgeContextProvider value={contextValues}>
+                  {previewInvoiceStyle}
+                </BridgeContextProvider>
+              }
+              fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
+                INVOICE_TYPE_TITLE[invoiceDetails?.type]
+              }.pdf`}
+            >
+              {({ loading, error }) => (
+                <button
+                  className={cn(
+                    buttonVariants({
+                      size: 2,
+                      disabled: isLoading || !!loading || !!error,
+                    }),
+                  )}
+                  onClick={() => {
+                    mixpanel.trackViewInvoiceAction({ download: true });
+                  }}
+                >
+                  <span>
+                    <DownloadIcon />
+                  </span>
+                  Download PDF
+                </button>
+              )}
+            </PDFDownloadLink>
+          )}
+
           <BlobProvider
             document={
               <BridgeContextProvider value={contextValues}>
@@ -193,13 +204,17 @@ const PreviewInvoice = () => {
         }
       >
         {({ url, loading, error }) => (
-          <div className="py-6 bg-secondary">
+          <div className="py-6 bg-secondary min-h-[calc(100vh-148px)]">
             {loading || isLoading || error ? (
               <div
                 className={cn(
                   "w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3",
                   invoiceSettings?.printPageSize === "a5" &&
                     "w-[420px] h-[595px]",
+                  invoiceSettings?.printPageSize === "inch3" &&
+                    "w-[350px] min-h-[400px]",
+                  invoiceSettings?.printPageSize === "inch2" &&
+                    "w-[300px] min-h-[400px]",
                 )}
               />
             ) : (
@@ -208,13 +223,23 @@ const PreviewInvoice = () => {
                   "w-[595px] min-h-[842px] mx-auto rounded-3 bg-surface",
                   invoiceSettings?.printPageSize === "a5" &&
                     "w-[420px] min-h-[595px]",
+                  invoiceSettings?.printPageSize === "inch3" &&
+                    "w-[350px] min-h-[400px]",
+                  invoiceSettings?.printPageSize === "inch2" &&
+                    "w-[300px] min-h-[400px]",
                 )}
               >
                 <DynamicPdfViewer
                   url={url}
                   pageLoading={false}
                   pageWidth={
-                    invoiceSettings?.printPageSize === "a5" ? 420 : 595
+                    invoiceSettings?.printPageSize === "a5"
+                      ? 420
+                      : invoiceSettings?.printPageSize === "inch3"
+                        ? 350
+                        : invoiceSettings?.printPageSize === "inch2"
+                          ? 300
+                          : 595
                   }
                 />
               </div>
