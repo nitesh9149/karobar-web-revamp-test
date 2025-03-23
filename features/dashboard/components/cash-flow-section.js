@@ -55,7 +55,7 @@ function CashFlowSection() {
     <DashboardCard>
       <DashboardHeader>
         <div className="flex items-center gap-x-2">
-          <HeadingMd>Cashflow </HeadingMd>
+          <HeadingMd>Cashflow</HeadingMd>
 
           <BodyMd className="text-default-secondary">
             {duration === DURATION.monthly && !isPlaceholderData
@@ -82,8 +82,8 @@ function CashFlowSection() {
         </Select>
       </DashboardHeader>
       <DashboardContent
-        style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
         className="pb-4"
+        style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
       >
         <div className="pt-8 h-[350px]">
           <ResponsiveContainer width="100%" height="100%">
@@ -124,6 +124,7 @@ function CashFlowSection() {
                 dataKey="moneyIn"
                 fill="#0FCA7A"
                 activeBar={false}
+                minPointSize={(value) => (value > 0 ? 1 : 0)}
               />
               <Bar
                 name="Total Money Out"
@@ -132,6 +133,7 @@ function CashFlowSection() {
                 activeBar={false}
                 dataKey="moneyOut"
                 fill="#F75D5F"
+                minPointSize={(value) => (value > 0 ? 1 : 0)}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -195,7 +197,7 @@ function CustomCashFlowLegend({ payload, totalMoneyIn, totalMoneyOut }) {
           </div>
           <p style={{ color }} className="text-16 font-medium">
             {currencyFormatter(
-              dataKey === "moneyIn" ? totalMoneyIn : totalMoneyOut
+              dataKey === "moneyIn" ? totalMoneyIn : totalMoneyOut,
             )}
           </p>
         </div>

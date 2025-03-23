@@ -35,12 +35,33 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
             title="All Transactions Report"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
+            partyName={pdfProps?.partyName}
           >
             <ReportPDFLabelValueDisplay
               label="Type"
-              color="dark"
+              width="140"
               weight="500"
               value={pdfProps?.transactionType}
+            />
+            <ReportPDFLabelValueDisplay
+              width="140"
+              label="Total Sales (Sales - Sales Return)"
+              value={currencyPositionFormatter(pdfProps?.totalSales)}
+            />
+            <ReportPDFLabelValueDisplay
+              width="140"
+              label="Total Purchases (Purchase - Purchase Return)"
+              value={currencyPositionFormatter(pdfProps?.totalPurchases)}
+            />
+            <ReportPDFLabelValueDisplay
+              width="140"
+              label="Total Payments In"
+              value={currencyPositionFormatter(pdfProps?.totalPaymentsIn)}
+            />
+            <ReportPDFLabelValueDisplay
+              width="140"
+              label="Total Payments Out"
+              value={currencyPositionFormatter(pdfProps?.totalPaymentsOut)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
@@ -66,11 +87,13 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : null}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.type_name
-                      ? `${report.type_name} ${
-                          report?.number ? `#${report.number}` : ""
-                        }`
-                      : PDF_FALLBACK_TEXT}
+                    {report?.type_name ? report?.type_name : ""}{" "}
+                    {report?.number || report.manual_number ? "#" : ""}
+                    {report?.manual_number
+                      ? report?.manual_number.split("")
+                      : report?.number
+                        ? report?.number
+                        : ""}
                   </PDFTableCell>
                   <PDFTableCell>
                     {getNameFromTransactionType(report)}

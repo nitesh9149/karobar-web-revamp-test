@@ -16,7 +16,7 @@ export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
       });
       onChange(uploadedFile);
     },
-    [onChange]
+    [onChange],
   );
 
   const { getRootProps, getInputProps, inputRef, rootRef } = useImageDropzone({
@@ -37,7 +37,7 @@ export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
       {...getRootProps()}
       className={cn(
         "relative rounded-5 py-0 border border-dashed border-border bg-background w-full sm:w-[390px] aspect-[2.6] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-focus focus-visible:ring-offset-soft outline-none",
-        value?.preview && "aspect-[1.89]"
+        value?.preview && "aspect-[1.89] bg-white",
       )}
     >
       <input {...getInputProps()} />
@@ -55,7 +55,7 @@ export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
           <div className="w-full flex gap-1 justify-end items-center z-10">
             <IconButton
               intent="ghost"
-              className="text-icon-error hover:text-icon-error"
+              className="text-icon-error hover:text-icon-error hover:bg-[rgba(26,2,62,.08)] focus:ring-offset-[#e4faef] focus:ring-[rgba(0,151,111,.66)]"
               label="remove signature"
               size="2"
               onClick={handleRemoveImage}
@@ -65,6 +65,7 @@ export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
             </IconButton>
             <IconButton
               intent="ghost"
+              className="text-[#65636d] hover:text-[#211f26] hover:bg-[rgba(26,2,62,.08)] focus:ring-offset-[#e4faef] focus:ring-[rgba(0,151,111,.66)]"
               size="2"
               label="change signature"
               aria-description="Re-Upload Your Signature"

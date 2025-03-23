@@ -48,7 +48,7 @@ const buttonVariants = cva(
       intent: "primary",
       size: 3,
     },
-  }
+  },
 );
 
 const iconsClasses = {
@@ -83,7 +83,7 @@ const Button = React.forwardRef(
       children,
       ...props
     },
-    ref
+    ref,
   ) => {
     const iconClassName = iconsClasses[intent];
     return (
@@ -97,7 +97,7 @@ const Button = React.forwardRef(
             size,
             disabled,
             className,
-          })
+          }),
         )}
         {...props}
       >
@@ -114,7 +114,7 @@ const Button = React.forwardRef(
         )}
       </Comp>
     );
-  }
+  },
 );
 
 Button.displayName = "Button";
@@ -129,7 +129,7 @@ const ButtonWithLoader = React.forwardRef(
       children,
       ...props
     },
-    ref
+    ref,
   ) => {
     // If type of children is text then, we know that It is a text node
     // For text node, we wrap it with span and provide the appropriate class
@@ -152,11 +152,11 @@ const ButtonWithLoader = React.forwardRef(
         disabled={disabledAndLoading || disabled}
         iconStartClassName={cn(
           iconStartClassName,
-          disabledAndLoading && "opacity-0"
+          disabledAndLoading && "opacity-0",
         )}
         iconEndClassName={cn(
           iconEndClassName,
-          disabledAndLoading && "opacity-0"
+          disabledAndLoading && "opacity-0",
         )}
         {...props}
       >
@@ -183,7 +183,7 @@ const ButtonWithLoader = React.forwardRef(
         {modifiedChildren}
       </Button>
     );
-  }
+  },
 );
 
 ButtonWithLoader.displayName = "ButtonWithLoader";
@@ -191,6 +191,7 @@ ButtonWithLoader.displayName = "ButtonWithLoader";
 const ButtonLink = React.forwardRef(({ href, ...props }, ref) => {
   return <Button ref={ref} as={Link} href={href} {...props} />;
 });
+
 ButtonLink.displayName = "ButtonLink";
 
 const ButtonAsInput = React.forwardRef(
@@ -208,7 +209,7 @@ const ButtonAsInput = React.forwardRef(
       containerClassname,
       ...props
     },
-    ref
+    ref,
   ) => {
     return (
       <button
@@ -222,7 +223,7 @@ const ButtonAsInput = React.forwardRef(
             disabled,
             intent,
             className: cn("relative pr-10", startIcon && "pl-10", className),
-          })
+          }),
         )}
       >
         {startIcon && (
@@ -230,7 +231,7 @@ const ButtonAsInput = React.forwardRef(
             aria-hidden
             className={cn(
               "pointer-events-none text-icon-icon hover:text-icon-hover absolute inset-y-0 left-0 pl-3 flex items-center",
-              error && "text-icon-error"
+              error && "text-icon-error",
             )}
           >
             {startIcon}
@@ -239,8 +240,9 @@ const ButtonAsInput = React.forwardRef(
 
         <span
           className={cn(
+            "truncate",
             !displayValue && "text-default-tertiary",
-            containerClassname
+            containerClassname,
           )}
         >
           {children}
@@ -271,7 +273,7 @@ const ButtonAsInput = React.forwardRef(
         </span>
       </button>
     );
-  }
+  },
 );
 
 ButtonAsInput.displayName = "ButtonAsInput";

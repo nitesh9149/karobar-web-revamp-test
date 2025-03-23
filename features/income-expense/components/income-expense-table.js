@@ -206,15 +206,15 @@ const IncomeExpenseTableRow = ({
   const imagesForPreview = expense.images.map((image) => image.image);
 
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
-    "view_income_expense"
+    "view_income_expense",
   );
 
   const isPermissionEditIncomeExpense = useStaffPermissionCheck(
-    "edit_income_expense"
+    "edit_income_expense",
   );
 
   const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
-    "delete_income_expense"
+    "delete_income_expense",
   );
 
   return (
@@ -230,16 +230,12 @@ const IncomeExpenseTableRow = ({
       >
         <TableCell className="min-w-[80px]">
           <div className="flex flex-col gap-1">
-            {expense.number}
+            {expense.manual_number ? expense.manual_number : expense.number}
             <ImageGridWithPreviews images={imagesForPreview} />
           </div>
         </TableCell>
-        <TableCell>
-          {expense.category_name ? (
-            <TextHoverCard text={expense.category_name} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
+        <TableCell className="max-w-48">
+          {expense.category_name ? expense.category_name : TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
           <DateTooltip date={expense.date} />
@@ -299,6 +295,7 @@ const IncomeExpenseTableRow = ({
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
         <IncomeExpenseDialogContent
           hidden={showPrefixDialog}
+          type={type}
           title={mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`}
         >
           <IncomeExpenseForm

@@ -41,11 +41,13 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
     column: `${type === "income" ? "Inc" : "Exp"} No.`,
-    accessor: (value) => value?.number,
+    accessor: (value) =>
+      value?.manual_number ? value?.manual_number : value?.number,
   },
   { column: "Category", accessor: (value) => value?.category_title },
   {
@@ -86,14 +88,12 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
 
   const filterObj = {
     type,
-    search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from ? format(selectedDate.to, "yyyy-MM-dd") : null,
-    category: category === "all" ? null : category,
     ordering: "-date",
+    search: debouncedSearch,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    category: category === "all" ? null : category,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -125,6 +125,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            count={transactionCount}
             title={`${
               type === "income" ? "Income" : "Expense"
             } Transaction Report`}
@@ -242,18 +243,16 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       paymentMethods={paymentMethods}
     >
       <TableCell>
-        {transaction?.number ? (
-          <TextHoverCard text={transaction.number} />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+        {transaction?.number
+          ? transaction.manual_number
+            ? transaction.manual_number
+            : transaction.number
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
-      <TableCell>
-        {transaction?.category_title ? (
-          <TextHoverCard text={transaction.category_title} />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+      <TableCell className="max-w-48">
+        {transaction?.category_title
+          ? transaction.category_title
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.date ? (

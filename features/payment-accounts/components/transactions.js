@@ -41,7 +41,7 @@ import {
   TransferBalanceForm,
 } from "./balance-form";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { cn, formatBackendDate } from "@/utils";
+import { cn, formatDateToISOWithTime } from "@/utils";
 import {
   useSerialNumbers,
   useInfiniteTransactions,
@@ -72,13 +72,13 @@ const ALL_TRANSACTIONS = "all_transactions";
 
 function Transactions() {
   const router = useRouter();
+  const accountId = router.query.id;
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
-  const accountId = router.query.id;
-
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedRange, setSelectedRange] = useState({
     from: undefined,
@@ -86,7 +86,7 @@ function Transactions() {
   });
 
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
-  const debouncedSearch = useDebounce(search);
+  const { data: paymentAccounts } = usePaymentAccounts();
 
   // If api call is made using default params then It would be true otherwise false
   const isDefaultParams =
@@ -101,11 +101,9 @@ function Transactions() {
     from_account: accountId,
     search: debouncedSearch,
     ordering: sortBy,
+    start_date: formatDateToISOWithTime(selectedRange.from),
+    end_date: formatDateToISOWithTime(selectedRange.to, false),
     type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
-    start_date: selectedRange.from
-      ? formatBackendDate(selectedRange.from)
-      : null,
-    end_date: selectedRange.to ? formatBackendDate(selectedRange.to) : null,
   });
 
   const showBalance = transactionsQuery.data?.pages?.[0]?.showBalance;
@@ -357,6 +355,7 @@ function Transactions() {
                       showBalance={showBalance}
                       key={transaction.idx}
                       transaction={transaction}
+                      paymentAccounts={paymentAccounts}
                     />
                   );
                 })
@@ -372,15 +371,14 @@ function Transactions() {
   );
 }
 
-function TransactionRow({ transaction, showBalance }) {
+function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   const { data } = useSerialNumbers();
   const [open, setOpen] = useState(false);
-  const { data: paymentAccounts } = usePaymentAccounts();
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
-
+  const [hideSalesModal, setHideSalesModal] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const transactionTypes = [
@@ -401,18 +399,18 @@ function TransactionRow({ transaction, showBalance }) {
     useStaffPermissionCheck(viewPermissionKey);
 
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
-    "view_income_expense"
+    "view_income_expense",
   );
 
   const viewPermissionKeyPayment =
     transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
 
   const isPermissionViewPayment = useStaffPermissionCheck(
-    viewPermissionKeyPayment
+    viewPermissionKeyPayment,
   );
 
   const isPermissionEditDeleteTransactionAdjustment = useStaffPermissionCheck(
-    "edit_delete_transaction_adjustment"
+    "edit_delete_transaction_adjustment",
   );
 
   return (
@@ -424,23 +422,20 @@ function TransactionRow({ transaction, showBalance }) {
           mixpanel.trackViewTransactionDetail(transaction.type);
         }}
       >
-        <TableCell>
+        <TableCell className="max-w-52 break-words">
           <div className="flex flex-col gap-1">
             <BodySm className="text-default">
               {transaction.type_name}{" "}
               {transactionTypes.includes(transaction.type)
                 ? null
-                : `#${transaction.number}`}
+                : `#${transaction.manual_number || transaction.number}`}
             </BodySm>
-
-            <TextHoverCard
-              className="font-normal text-12 text-default-secondary"
-              text={
-                transaction.party_details?.name ||
+            <p className="font-normal text-12 text-default-secondary">
+              {transaction.party_details?.name ||
+                transaction?.category_name ||
                 TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
-                ""
-              }
-            />
+                ""}
+            </p>
             <ImageGridWithPreviews
               images={transaction.images.map((image) => image.image)}
             />
@@ -458,7 +453,7 @@ function TransactionRow({ transaction, showBalance }) {
               TRANSACTION_TYPE.purchaseReturn,
             ].includes(transaction.type)
               ? transaction.used_amount
-              : transaction.total_amount
+              : transaction.total_amount,
           )}
         </TableCell>
         <TableCell
@@ -468,7 +463,7 @@ function TransactionRow({ transaction, showBalance }) {
                   transaction.from_account_net_balance < 0
                     ? "text-error-hover"
                     : "text-primary-hover",
-                  transaction.from_account_net_balance === 0 && "text-default"
+                  transaction.from_account_net_balance === 0 && "text-default",
                 )
               : ""
           }
@@ -573,6 +568,7 @@ function TransactionRow({ transaction, showBalance }) {
               title={`Edit ${
                 transaction.type === "income" ? "Income" : "Expense"
               }`}
+              type={transaction.type}
             >
               <IncomeExpenseForm
                 editMode={true}
@@ -584,7 +580,7 @@ function TransactionRow({ transaction, showBalance }) {
                   setDeleteConfirmationDialogOpen
                 }
                 initialDisableField={true}
-                prevSerialNumber={data?.[transaction.type]}
+                // prevSerialNumber={data?.[transaction.type]}
                 category={{
                   idx: transaction.category,
                   name: transaction.category_name,
@@ -604,11 +600,18 @@ function TransactionRow({ transaction, showBalance }) {
         isPermissionViewSaleOrPurchase && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContentBordered
-              hidden={deleteConfirmationDialogOpen}
+              hidden={deleteConfirmationDialogOpen || hideSalesModal}
               className="max-w-[1100px] bg-background"
               title={
-                INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+                INVOICE_TYPE_TITLE[transaction.type] +
+                " #" +
+                (transaction.manual_number || transaction.number)
               }
+              onEscapeKeyDown={(event) => {
+                if (hideSalesModal) {
+                  event.preventDefault();
+                }
+              }}
               headerClassName="bg-secondary"
             >
               <SalesDialogContent
@@ -618,6 +621,9 @@ function TransactionRow({ transaction, showBalance }) {
                 setOpenDeleteModal={setDeleteConfirmationDialogOpen}
                 afterSuccess={() => {
                   setOpen(false);
+                }}
+                onImagePreview={(value) => {
+                  setHideSalesModal(value);
                 }}
               />
             </DialogContentBordered>

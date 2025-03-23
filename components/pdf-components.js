@@ -110,8 +110,8 @@ const usePDFStyle = () => {
       borderRadius: 4,
     },
     karobarLogo: {
-      width: 78 * scale,
-      height: 24 * scale,
+      width: 74 * scale,
+      height: 20 * scale,
       objectFit: "contain",
     },
     compactKarobarLogo: {
@@ -167,17 +167,17 @@ const usePDFStyle = () => {
       color: "#211f26",
     },
     headingMd: {
-      fontSize: 8 * scale,
+      fontSize: 8.5 * scale,
       fontWeight: 600,
       color: "#211f26",
     },
     bodyMd: {
-      fontSize: 8 * scale,
+      fontSize: 8.5 * scale,
       fontWeight: 500,
       color: "#211f26",
     },
     bodySm: {
-      fontSize: 8 * scale,
+      fontSize: 8.5 * scale,
       fontWeight: 400,
       color: "#65636d",
     },
@@ -229,7 +229,12 @@ const PDFHeaderSection = ({ showAll = false }) => {
           business?.photo && (
             <Image
               style={pdfStyle.businessLogo}
-              src={business.photo}
+              src={{
+                uri: business?.photo,
+                method: "GET",
+                headers: { "Cache-Control": "no-cache" },
+                body: "",
+              }}
               alt={business?.name}
             />
           )}
@@ -269,7 +274,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
         <View>
           <Image
             style={pdfStyle.karobarLogo}
-            src="/img/karobar-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
           />
         </View>
@@ -286,7 +291,12 @@ const PDFCompactHeaderSection = () => {
         {invoiceSettings?.showBusinessLogoOnInvoice && business?.photo && (
           <Image
             style={pdfStyle.compactBusinessLogo}
-            src={business.photo}
+            src={{
+              uri: business?.photo,
+              method: "GET",
+              headers: { "Cache-Control": "no-cache" },
+              body: "",
+            }}
             alt={business?.name}
           />
         )}
@@ -327,7 +337,7 @@ const PDFCompactHeaderSection = () => {
         <View>
           <Image
             style={pdfStyle.compactKarobarLogo}
-            src="/img/karobar-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
           />
         </View>
@@ -510,6 +520,17 @@ const PDFBodyMd = ({ children }) => {
   const fontFamily = getFontFamily(children);
   return <Text style={{ ...pdfStyle.bodyMd, fontFamily }}>{children}</Text>;
 };
+
+const PDFBodyMdCompact = ({ children }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  return (
+    <Text style={{ ...pdfStyle.bodyMd, fontSize: 7 * scale, fontFamily }}>
+      {children}
+    </Text>
+  );
+};
+
 const PDFBodyNormal = ({ children }) => {
   const { pdfStyle } = usePDFStyle();
   const fontFamily = getFontFamily(children);
@@ -565,7 +586,7 @@ const PDFBodySm = ({ children }) => {
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontSize: 7 * scale,
+        fontSize: 8 * scale,
         fontFamily,
       }}
     >
@@ -737,7 +758,7 @@ const PDFInvoiceTableHead = ({
         style={{
           ...pdfStyle.bodyMd,
           color: "#ffffff",
-          fontSize: 7 * scale,
+          fontSize: 8 * scale,
           textAlign: textAlign,
         }}
       >
@@ -769,7 +790,7 @@ const PDFInvoiceTableHeadCompact = ({
         style={{
           ...pdfStyle.bodyMd,
           color: "#211F26",
-          fontSize: 6 * scale,
+          fontSize: 7 * scale,
           textAlign: textAlign,
         }}
       >
@@ -846,8 +867,7 @@ const PDFTableCell = ({
           paddingLeft: textPaddingLeft,
         }}
       >
-        {/* if we don't split numbers overflow the col */}
-        {typeof children === "string" ? children.split("") : children}
+        {children}
       </Text>
     </View>
   );
@@ -878,7 +898,7 @@ const PDFInvoiceTableCell = ({
         style={{
           ...pdfStyle.bodySm,
           color: "#211F26",
-          fontSize: 7 * scale,
+          fontSize: 8 * scale,
           textAlign: textAlign,
           fontFamily,
         }}
@@ -914,7 +934,7 @@ const PDFInvoiceTableCellCompact = ({
         style={{
           ...pdfStyle.bodySm,
           color: "#211F26",
-          fontSize: 6 * scale,
+          fontSize: 7 * scale,
           textAlign: textAlign,
           fontFamily,
         }}
@@ -982,7 +1002,7 @@ const PDFInvoiceTableSubcell = ({ children }) => {
       style={{
         ...pdfStyle.bodySm,
         color: "#65636D",
-        fontSize: 5 * scale,
+        fontSize: 5.5 * scale,
         fontFamily,
       }}
     >
@@ -1030,6 +1050,7 @@ export {
   PDFHeadingMd,
   PDFHeadingXL,
   PDFBodyMd,
+  PDFBodyMdCompact,
   PDFBodySm,
   PDFTable,
   PDFInvoiceTable,

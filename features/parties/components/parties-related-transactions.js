@@ -70,7 +70,7 @@ const debouncedTrackTransactionByParty = debounceMixpanelTracking(
     if (value) {
       mixpanel.trackSearchTransactionByParty();
     }
-  }
+  },
 );
 
 function PartiesRelatedTransactions({ partyType }) {
@@ -78,7 +78,7 @@ function PartiesRelatedTransactions({ partyType }) {
   const partyId = router.query.id;
 
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const [query, setQuery] = useState("");
@@ -271,12 +271,14 @@ function PartyTransactionRow({
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
+  const [hideSalesModal, setHideSalesModal] = useState(false);
 
   const {
     party_net_balance,
     used_amount,
     total_amount,
     number,
+    manual_number,
     type,
     date,
     note,
@@ -302,7 +304,7 @@ function PartyTransactionRow({
     transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
 
   const isPermissionViewPayment = useStaffPermissionCheck(
-    viewPermissionKeyPayment
+    viewPermissionKeyPayment,
   );
 
   return (
@@ -325,7 +327,7 @@ function PartyTransactionRow({
                 "transfer-balance",
               ].includes(type)
                 ? null
-                : `#${number}`}
+                : `#${manual_number ? manual_number : number}`}
             </BodySm>
             <ImageGridWithPreviews
               images={images.map((image) => image.image)}
@@ -352,8 +354,8 @@ function PartyTransactionRow({
                   status === TRANSACTION_STATUS.paid
                     ? "primarySoft"
                     : status === TRANSACTION_STATUS.unpaid
-                    ? "errorSoft"
-                    : "cyanSoft"
+                      ? "errorSoft"
+                      : "cyanSoft"
                 }
               >
                 {status}
@@ -377,7 +379,7 @@ function PartyTransactionRow({
                     : "",
                   "text-error-hover",
                   balance === 0 && "text-default",
-                  balance > 0 && "text-primary-hover"
+                  balance > 0 && "text-primary-hover",
                 )
               : ""
           }
@@ -414,7 +416,7 @@ function PartyTransactionRow({
         )}
 
       {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(
-        transaction.type
+        transaction.type,
       ) &&
         isPermissionViewPayment && (
           <Dialog open={open} onOpenChange={setOpen}>
@@ -440,11 +442,18 @@ function PartyTransactionRow({
         isPermissionViewSaleOrPurchase && (
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContentBordered
-              hidden={deleteConfirmationDialogOpen}
+              hidden={deleteConfirmationDialogOpen || hideSalesModal}
               className="max-w-[1100px] bg-background"
               title={
-                INVOICE_TYPE_TITLE[transaction.type] + " #" + transaction.number
+                INVOICE_TYPE_TITLE[transaction.type] +
+                " #" +
+                (transaction.manual_number || transaction.number)
               }
+              onEscapeKeyDown={(event) => {
+                if (hideSalesModal) {
+                  event.preventDefault();
+                }
+              }}
               headerClassName="bg-secondary"
             >
               <SalesDialogContent
@@ -455,6 +464,9 @@ function PartyTransactionRow({
                 setOpenDeleteModal={setDeleteConfirmationDialogOpen}
                 afterSuccess={() => {
                   setOpen(false);
+                }}
+                onImagePreview={(value) => {
+                  setHideSalesModal(value);
                 }}
               />
             </DialogContentBordered>

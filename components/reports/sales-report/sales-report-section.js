@@ -38,7 +38,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { getTransactionStatus } from "@/utils";
+import { formatDateToISOWithTime, getTransactionStatus } from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -69,7 +69,8 @@ export function getTransactionTypeInvoiceHeader(type) {
 const getSalesTypeColumns = (type) => [
   {
     column: getTransactionTypeInvoiceHeader(type),
-    accessor: (value) => value?.number,
+    accessor: (value) =>
+      value?.manual_number ? value?.manual_number : value?.number,
   },
   {
     column: "Party Name",
@@ -118,12 +119,8 @@ const SalesReportSection = ({ type = "sale" }) => {
     type,
     search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    start_date: formatDateToISOWithTime(selectedDate.from),
     invoice_status: status === salesStatusTypes[0]?.value ? null : status,
     ordering: sortBy === salesReportSortOptions[0]?.value ? null : sortBy,
   };
@@ -133,7 +130,7 @@ const SalesReportSection = ({ type = "sale" }) => {
       { ...filterObj },
       {
         placeholderData: keepPreviousData,
-      }
+      },
     );
 
   const { data: overview } = useTransactionReportsOverview({
@@ -163,6 +160,7 @@ const SalesReportSection = ({ type = "sale" }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            count={salesCount}
             type={type}
             title={`${SALES_TYPE_TITLE_MAP[type]} Report`}
             filterObj={filterObj}
@@ -324,21 +322,17 @@ const TransactionRow = ({ transaction }) => {
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
-        {transaction?.number ? (
-          <TextHoverCard text={transaction.number} />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+        {transaction?.number
+          ? transaction.manual_number
+            ? transaction.manual_number
+            : transaction.number
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
-      <TableCell>
-        <TextHoverCard
-          text={
-            transaction?.party_details?.name
-              ? transaction.party_details.name
-              : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
-                TABLE_FALLBACK_TEXT
-          }
-        />
+      <TableCell className="max-w-48">
+        {transaction?.party_details?.name
+          ? transaction.party_details.name
+          : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
+            TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.date ? (
@@ -352,20 +346,20 @@ const TransactionRow = ({ transaction }) => {
           intent={
             getTransactionStatus(
               transaction?.total_amount,
-              transaction?.used_amount
+              transaction?.used_amount,
             ) === "PAID"
               ? "primarySoft"
               : getTransactionStatus(
-                  transaction?.total_amount,
-                  transaction?.used_amount
-                ) === "UNPAID"
-              ? "errorSoft"
-              : "cyanSoft"
+                    transaction?.total_amount,
+                    transaction?.used_amount,
+                  ) === "UNPAID"
+                ? "errorSoft"
+                : "cyanSoft"
           }
         >
           {getTransactionStatus(
             transaction?.total_amount,
-            transaction?.used_amount
+            transaction?.used_amount,
           )}
         </Badge>
       </TableCell>

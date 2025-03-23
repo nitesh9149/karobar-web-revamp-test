@@ -108,7 +108,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
     }
     let fileName = formValues.yourName + " Business Card";
     fileName = fileName.split(" ").join("_");
-    toPng(dynamicRef.current, { cacheBust: false })
+    toPng(dynamicRef.current, { cacheBust: true })
       .then((dataUrl) => {
         const link = document.createElement("a");
         link.download = `${fileName}.png`;
@@ -222,7 +222,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
                 aria-hidden
                 className={cn(
                   "material-symbols-outlined h-[18px] w-[18px] text-20 opacity-0 pointer-events-none",
-                  isColor === color ? "opacity-1" : ""
+                  isColor === color ? "opacity-1" : "",
                 )}
               >
                 done

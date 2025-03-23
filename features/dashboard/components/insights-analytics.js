@@ -8,6 +8,8 @@ import { BodySm, BodyXs, HeadingXl } from "../../../components/ui/typography";
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   ResponsiveContainer,
   Tooltip,
@@ -57,8 +59,8 @@ const QUARTERLY_MAPPING_WITH_MONTH = {
 };
 
 export function InsightsAnalytics({ duration, type, intent = "primary" }) {
-  const { data, isPlaceholderData } = useInsightsChart({ type, duration });
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { data, isPlaceholderData } = useInsightsChart({ type, duration });
   const calendarType = useUserStore((state) => state.preferences.calendarType);
 
   const transformedChartData = data?.labels_list.map((label, index) => {
@@ -115,7 +117,7 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
               as="span"
               className={cn(
                 "flex gap-1 font-medium ",
-                increaseBy >= 0 ? "text-success" : "text-error"
+                increaseBy >= 0 ? "text-success" : "text-error",
               )}
             >
               <svg
@@ -153,21 +155,7 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
 
       <DashboardContent className="pb-4 h-72">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={transformedChartData}>
-            <defs>
-              <linearGradient id="gradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={cssVariable} stopOpacity={0.2} />
-                <stop offset="95%" stopColor={cssVariable} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <Tooltip
-              cursor={{
-                strokeDasharray: "5 5",
-                stroke: "var(--neutral-alpha-5)",
-              }}
-              content={<CustomToolTip />}
-            />
-
+          <BarChart data={transformedChartData}>
             <CartesianGrid
               vertical={false}
               strokeDasharray="5 5"
@@ -176,29 +164,26 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
 
             <XAxis
               dataKey="label"
-              tickLine={false}
               dy={10}
               axisLine={false}
+              tickLine={false}
               className="text-12"
               stroke="var(--neutral-10)"
             />
 
+            <Tooltip cursor={false} content={<CustomToolTip />} />
+
             <YAxis
+              width={50}
               tickLine={false}
               axisLine={false}
-              width={50}
+              dataKey="amount"
               className="text-12"
               stroke="var(--neutral-10)"
               tickFormatter={formatNumberToMetricPrefix}
             />
-            <Area
-              activeDot={{ r: 5 }}
-              dataKey="amount"
-              stroke={cssVariable}
-              fillOpacity={1}
-              fill="url(#gradient)"
-            />
-          </AreaChart>
+            <Bar radius={4} dataKey="amount" fill={cssVariable} />
+          </BarChart>
         </ResponsiveContainer>
       </DashboardContent>
     </DashboardCard>

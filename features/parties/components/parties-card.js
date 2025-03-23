@@ -16,7 +16,7 @@ const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.settled]: "Settled",
 };
 
-function PartiesCard({ idx, name, image, balance, phoneNumber }) {
+function PartiesCard({ idx, name, image, balance, phoneNumber, address }) {
   const { query } = useRouter();
   const active = query.id === idx;
 
@@ -46,13 +46,14 @@ function PartiesCard({ idx, name, image, balance, phoneNumber }) {
             <BodyMd
               className={cn(
                 "line-clamp-2",
-                active ? "font-semibold" : "font-normal"
+                active ? "font-semibold" : "font-normal",
               )}
             >
               {name}
             </BodyMd>
-
-            <BodySm>{phoneNumber || "---"}</BodySm>
+            <BodySm>
+              {address ? address : phoneNumber ? phoneNumber : "---"}
+            </BodySm>
           </div>
           <div className="flex-shrink-0 flex text-right flex-col gap-0.5">
             <BodyMd className={cn("font-medium", balanceClassName)}>

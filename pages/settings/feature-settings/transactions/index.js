@@ -1,8 +1,8 @@
 import React from "react";
+import { NextSeo } from "next-seo";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { ManageTransactionsSection } from "@/components/settings/transactions/manage-transactions-section";
-import { NextSeo } from "next-seo";
 
 const TransactionsSettingsPage = () => {
   return (

@@ -1,3 +1,4 @@
+import { useDateRangeFilter } from "@/components/date-range-filter";
 import { EmptyTransactionState } from "@/components/empty-transaction-state";
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import {
@@ -12,7 +13,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
 
@@ -20,21 +21,17 @@ export default function SalesReturnPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
-  });
-
   const debouncedSearchValue = useDebounce(searchTerm);
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
   const { data, isLoading, hasNextPage, fetchNextPage } =
     useInfiniteTransactions({
-      type: "sale-return",
       page_size: 15,
-      search: debouncedSearchValue,
-      start_date: formatBackendDate(selectedDate?.from),
-      end_date: formatBackendDate(selectedDate?.to),
       ordering: sortBy,
+      type: "sale-return",
+      search: debouncedSearchValue,
+      start_date: formatDateToISOWithTime(selectedDate?.from),
+      end_date: formatDateToISOWithTime(selectedDate?.to, false),
       invoice_status: status === statusOptions[0].value ? "" : status,
     });
 

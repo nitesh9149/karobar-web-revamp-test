@@ -20,13 +20,21 @@ import {
 import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
 import { AddEditIncomeExpenseItem } from "./add-edit-income-expense-item";
 import { useToast } from "@/hooks/use-toast";
-import { extractImageFiles, extractSerialNumber } from "@/utils";
+import {
+  extractImageFiles,
+  extractSerialNumber,
+  getHiddenInvoiceNumber,
+  getIsHiddenInvoiceNumber,
+} from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
 import { DeleteIncomeExpenseItem } from "./income-expense-transactions";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import { AlertDialogTrigger } from "@radix-ui/react-alert-dialog";
-import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/features/transaction/queries-mutations";
 import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import { PaymentSelect } from "@/components/payment-select";
 import { IncomeExpenseCategorySelect } from "@/components/income-expense-category-select";
@@ -41,6 +49,7 @@ import { Slot } from "@radix-ui/react-slot";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
   income: "Income",
@@ -50,26 +59,51 @@ const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
 const IncomeExpenseDialogContent = ({
   title,
   type,
+  hidden,
   editMode = false,
   isSerialLoading,
   children,
   ...props
 }) => {
+  const [hide, setHide] = useState(false);
+
+  const { data: serialNumbers, isLoading } = useSerialNumbers();
+
+  const prevSerialNumber = useIncrementSerialNumber({
+    type: type,
+    data: serialNumbers,
+  });
+
+  function onImagePreview(value) {
+    setHide(value);
+  }
+
   return (
     <DialogContentBordered
-      className="max-w-[550px]"
+      className="max-w-[600px]"
+      hidden={hide}
       title={
         title ||
         `${editMode ? "Edit" : "Add"} ${
           INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]
         }`
       }
+      onEscapeKeyDown={(event) => {
+        if (hide) {
+          event.preventDefault();
+        }
+      }}
       {...props}
     >
-      {isSerialLoading ? (
+      {isSerialLoading || isLoading ? (
         <IncomeExpenseFormSkeleton />
       ) : (
-        <Slot type={type} editMode={editMode}>
+        <Slot
+          type={type}
+          editMode={editMode}
+          prevSerialNumber={prevSerialNumber}
+          onImagePreview={onImagePreview}
+        >
           {children}
         </Slot>
       )}
@@ -94,12 +128,15 @@ const IncomeExpenseForm = ({
   setDeleteConfirmationDialogOpen,
   onSaveExpense,
   initialDisableField,
+  onImagePreview,
   ...props
 }) => {
   const { toast } = useToast();
-  const [disableField, setDisableField] = useState(initialDisableField);
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-
+  const [disableField, setDisableField] = useState(initialDisableField);
+  const [isManualNumber, setIsManualNumber] = useState(
+    expenseDetail?.manual_number ? true : false,
+  );
   const {
     data: expenseTransactionDetail,
     isLoading,
@@ -118,6 +155,7 @@ const IncomeExpenseForm = ({
           serialNumber: z.coerce.number().optional(),
         })
         .optional(),
+      manualNumber: z.string().optional(),
       date: z.coerce.date(),
       category: z.any().optional(),
       totalAmount: z.coerce.number().optional(),
@@ -127,7 +165,7 @@ const IncomeExpenseForm = ({
           name: z.string().optional(),
           quantity: z.coerce.number().optional(),
           rate: z.coerce.number().optional(),
-        })
+        }),
       ),
       note: z.string().optional(),
       imageData: z.object({
@@ -139,17 +177,39 @@ const IncomeExpenseForm = ({
       message: `${typeTitle} category is required`,
       path: ["category"],
     })
-    .refine((val) => val.number.serialNumber, {
-      message: `${typeTitle} No is required`,
-      path: ["number"],
+    .superRefine((val, ctx) => {
+      if (!val.number?.serialNumber && !isManualNumber) {
+        ctx.addIssue({
+          path: ["number"],
+          code: z.ZodIssueCode.custom,
+          message: `${typeTitle} No is required`,
+        });
+      }
+    })
+    .superRefine((val, ctx) => {
+      if (!val.manualNumber && isManualNumber) {
+        ctx.addIssue({
+          path: ["manualNumber"],
+          code: z.ZodIssueCode.custom,
+          message: `${typeTitle} No is required`,
+        });
+      }
     });
+
+  const isInitalManualNumber = editMode
+    ? getIsHiddenInvoiceNumber(expenseDetail?.number)
+    : false;
+
+  const defaultNumber =
+    editMode && !isInitalManualNumber
+      ? extractSerialNumber(expenseDetail?.number, false)
+      : prevSerialNumber;
 
   const form = useForm({
     resolver: zodResolver(expenseSchema),
     defaultValues: {
-      number: editMode
-        ? extractSerialNumber(expenseDetail?.number, false)
-        : prevSerialNumber,
+      number: defaultNumber,
+      manualNumber: expenseDetail?.manual_number || "",
       date: expenseDetail?.date ? new Date(expenseDetail?.date) : new Date(),
       category: category || "",
       totalAmount: Number(expenseTransactionDetail?.total_amount) || "",
@@ -167,18 +227,18 @@ const IncomeExpenseForm = ({
   useEffect(() => {
     if (
       expenseTransactionDetail?.details?.meta.hasOwnProperty(
-        "income_expense_title_breakdown"
+        "income_expense_title_breakdown",
       )
     ) {
       setValue(
         "expenseItems",
-        expenseTransactionDetail?.details?.meta.income_expense_title_breakdown
+        expenseTransactionDetail?.details?.meta.income_expense_title_breakdown,
       );
     } else {
       setValue("expenseItems", []);
       setValue(
         "totalAmount",
-        Number(expenseTransactionDetail?.total_amount) || ""
+        Number(expenseTransactionDetail?.total_amount) || "",
       );
     }
   }, [expenseTransactionDetail, setValue]);
@@ -218,7 +278,7 @@ const IncomeExpenseForm = ({
             errorObj["total_amount"][0] || errorObj || "Something Went Wrong",
         });
       },
-    }
+    },
   );
 
   function onSubmit(data) {
@@ -242,7 +302,7 @@ const IncomeExpenseForm = ({
           type: "custom",
           message: "Total Amount is required",
         },
-        { shouldFocus: true }
+        { shouldFocus: true },
       );
     }
     const concatenatedSerialNumber =
@@ -254,7 +314,12 @@ const IncomeExpenseForm = ({
       imageData: { images, deletedImagesId },
     } = data;
     let formData = new FormData();
-    formData.append("number", concatenatedSerialNumber);
+    formData.append(
+      "number",
+      isManualNumber ? getHiddenInvoiceNumber() : concatenatedSerialNumber,
+    );
+
+    formData.append("manual_number", data.manualNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("type", type);
     formData.append("category", data.category.idx);
@@ -279,7 +344,7 @@ const IncomeExpenseForm = ({
         "meta",
         JSON.stringify({
           income_expense_title_breakdown: [...data.expenseItems],
-        })
+        }),
       );
     } else {
       formData.append("meta", "{}");
@@ -288,12 +353,13 @@ const IncomeExpenseForm = ({
   }
 
   const isPermissionEditIncomeExpense = useStaffPermissionCheck(
-    "edit_income_expense"
+    "edit_income_expense",
   );
 
   const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
-    "delete_income_expense"
+    "delete_income_expense",
   );
+
   return (
     <>
       {(isLoading || isFetching) && editMode ? (
@@ -306,10 +372,61 @@ const IncomeExpenseForm = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <FormField
                     control={form.control}
+                    name="manualNumber"
+                    render={({ field }) => (
+                      <FormItem className={!isManualNumber ? "hidden" : ""}>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>{typeTitle} No.</FormLabel>
+                          {!disableField && (
+                            <Button
+                              size="2"
+                              intent="plain"
+                              className="p-0 h-auto"
+                              onClick={() => {
+                                console.log({ defaultNumber });
+                                setIsManualNumber(false);
+                                form.setValue("manualNumber", "");
+                                form.setValue("number", defaultNumber);
+                              }}
+                            >
+                              Auto-Generate
+                            </Button>
+                          )}
+                        </div>
+                        <FormControl>
+                          <Input
+                            maxLength="25"
+                            disabled={disableField}
+                            intent="transparent"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
                     name="number"
                     render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{typeTitle} No.</FormLabel>
+                      <FormItem className={isManualNumber ? "hidden" : ""}>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>{typeTitle} No.</FormLabel>
+                          {!disableField && (
+                            <Button
+                              onClick={() => {
+                                setIsManualNumber(true);
+                                form.clearErrors("number");
+                              }}
+                              intent="plain"
+                              size="2"
+                              className="p-0 h-auto"
+                            >
+                              Manual
+                            </Button>
+                          )}
+                        </div>
+
                         <FormControl>
                           <PrefixAndSerialInput
                             {...field}
@@ -433,6 +550,12 @@ const IncomeExpenseForm = ({
                         imageCount={3}
                         value={value}
                         onChange={onChange}
+                        onOpen={() => {
+                          onImagePreview(true);
+                        }}
+                        onClose={() => {
+                          onImagePreview(false);
+                        }}
                       />
                     </FormItem>
                   )}

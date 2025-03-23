@@ -18,21 +18,25 @@ import { useRouter } from "next/router";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useErrorBoundary } from "react-error-boundary";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 
 export default function EditQuotationPage() {
+  const router = useRouter();
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
     usePaymentAccounts();
 
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
     useSerialNumbers();
-
-  const router = useRouter();
+  const prevSerialNumber = useIncrementSerialNumber({
+    type: "estimate",
+    data: serialNumbers,
+  });
 
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isLoading =
@@ -78,6 +82,7 @@ export default function EditQuotationPage() {
               transactionDetail={transactionDetail}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
+              prevSerialNumber={prevSerialNumber}
               showDiscountSection={
                 Number(transactionDetail?.details.discount_amount) > 0
                   ? true

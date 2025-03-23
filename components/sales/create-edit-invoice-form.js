@@ -1,8 +1,4 @@
-import {
-  Button,
-  ButtonAsInput,
-  ButtonWithLoader,
-} from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -30,6 +26,8 @@ import {
   extractImageFiles,
   extractSerialNumber,
   getConcatenatedPrefixAndSerial,
+  getHiddenInvoiceNumber,
+  getIsHiddenInvoiceNumber,
   getTransactionStatus,
   updatePrefixInLocalStorage,
 } from "@/utils";
@@ -101,18 +99,21 @@ function CreateEditInvoiceForm({
   const [showTax, setShowTax] = useState(showTaxSection);
   const [showRoundoff, setShowRoundoff] = useState(showRoundoffSection);
   const [isAddRoundOff, setIsAddRoundOff] = useState(
-    Number(transactionDetail?.details?.round_off) < 0 ? false : true
+    Number(transactionDetail?.details?.round_off) < 0 ? false : true,
   );
   const [receiveChecked, setReceiveChecked] = useState(
     Number(transactionDetail?.total_amount) ==
-      Number(transactionDetail?.used_amount)
+      Number(transactionDetail?.used_amount),
   );
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
-    editMode ? true : false
+    editMode ? true : false,
   );
   const [dueDays, setDueDays] = useState("none");
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
   const [deletedItems, setDeletedItems] = useState([]);
+  const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(
+    transactionDetail?.manual_number && !isConvertToSale ? true : false,
+  );
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
@@ -143,10 +144,10 @@ function CreateEditInvoiceForm({
           enableAdditionalCharges: transactionSettings.enableAdditionalCharges,
           enableRoundOff: transactionSettings.enableRoundOff,
           setCashSaleByDefault: transactionSettings.setCashSaleByDefault,
-          enableDueDateRemainder: transactionSettings.enableDueDateRemainder,
+          enableDueDateReminder: transactionSettings.enableDueDateReminder,
         },
       };
-    })
+    }),
   );
 
   const additionalCharges = transactionDetail?.details?.meta.additional_charges;
@@ -182,7 +183,7 @@ function CreateEditInvoiceForm({
   const daysInDueDate = transactionDetail?.due_date
     ? differenceInDays(
         new Date(transactionDetail?.due_date),
-        new Date(transactionDetail?.date)
+        new Date(transactionDetail?.date),
       ).toString()
     : "";
 
@@ -193,7 +194,7 @@ function CreateEditInvoiceForm({
     : "None";
 
   const isPermissionViewParty = useStaffPermissionCheck(
-    `view_${transactionDetail?.party_details?.party_type}`
+    `view_${transactionDetail?.party_details?.party_type}`,
   );
 
   const defaultParty = transactionDetail?.party
@@ -205,8 +206,8 @@ function CreateEditInvoiceForm({
           : null,
       }
     : editMode || transactionSettings.setCashSaleByDefault
-    ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
-    : "";
+      ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
+      : "";
 
   const discountPercentFromTransactionDetail =
     (Number(transactionDetail?.details?.discount_amount) /
@@ -215,15 +216,102 @@ function CreateEditInvoiceForm({
 
   const updatedPartyDetails = transactionDetail?.party_details;
 
+  const invoiceSchema = z
+    .object({
+      party: z.any().optional(),
+      invoiceNumber: z
+        .object({
+          prefix: z.string().optional(),
+          serialNumber: z.coerce.number().optional(),
+        })
+        .optional(),
+      manualInvoiceNumber: z.string().optional(),
+      date: z.coerce.date(),
+      invoiceItems: z.array(
+        z.object({
+          idx: z.any().optional(),
+          name: z.any().optional(),
+          quantity: z.coerce.number().optional(),
+          rate: z.coerce.number().optional(),
+          discountPercent: z.any().optional(),
+          discountAmount: z.coerce.number().optional(),
+          taxPercent: z.coerce.number().optional(),
+          secondaryUnit: z.boolean().optional(),
+          taxAmount: z.coerce.number().optional(),
+          amount: z.coerce.number().optional(),
+        }),
+      ),
+      tax: z.object({
+        taxPercent: z.string().optional(),
+        taxAmount: z.coerce.number().optional(),
+      }),
+      totalAmount: z.coerce
+        .number()
+        .gt(0, { message: "Total amount is required" }),
+      receivedAmount: z.coerce.number().optional(),
+      remarks: z.string().optional(),
+      discount: z.object({
+        discountPercent: z.coerce.number().optional(),
+        discountAmount: z.coerce.number().optional(),
+      }),
+      roundOff: z.coerce.number().optional(),
+      charges: z.array(
+        z.object({
+          title: z.string().optional(),
+          charge: z.coerce.number().optional(),
+        }),
+      ),
+      paymentMode: z.string().min(1, { message: `Payment mode is required` }),
+      dueDate: z.any().optional(),
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
+    })
+    .superRefine((val, ctx) => {
+      if (!val.party) {
+        ctx.addIssue({
+          path: ["party"],
+          code: z.ZodIssueCode.custom,
+          message: "Party name is required",
+        });
+      }
+      if (!val.invoiceNumber.serialNumber && !isManualInvoiceNumber) {
+        ctx.addIssue({
+          path: ["invoiceNumber"],
+          code: z.ZodIssueCode.custom,
+          message: "Invoice no. is required",
+        });
+      }
+      if (!val.manualInvoiceNumber && isManualInvoiceNumber) {
+        ctx.addIssue({
+          path: ["manualInvoiceNumber"],
+          code: z.ZodIssueCode.custom,
+          message: "Invoice no. is required",
+        });
+      }
+    });
+
+  const isInitalManualNumber = editMode
+    ? getIsHiddenInvoiceNumber(transactionDetail?.number)
+    : false;
+
+  const defaultInvoiceNumber =
+    editMode && !isConvertToSale && !isInitalManualNumber
+      ? extractSerialNumber(transactionDetail?.number, type, false)
+      : prevSerialNumber;
+
   const defaultValues = {
     party: isQuotation && !editMode ? "" : defaultParty,
-    invoiceNumber:
+    invoiceNumber: defaultInvoiceNumber,
+    manualInvoiceNumber:
       editMode && !isConvertToSale
-        ? extractSerialNumber(transactionDetail?.number, type, false)
-        : prevSerialNumber,
-    date: transactionDetail?.date
-      ? new Date(transactionDetail?.date)
-      : new Date(),
+        ? (transactionDetail?.manual_number ?? "")
+        : "",
+    date:
+      transactionDetail?.date && !isConvertToSale
+        ? new Date(transactionDetail?.date)
+        : new Date(),
     invoiceItems: invoiceItemsDetail || [
       {
         idx: "",
@@ -262,10 +350,14 @@ function CreateEditInvoiceForm({
     },
   };
 
+  console.log({ defaultValues });
+
   const form = useForm({
     resolver: zodResolver(invoiceSchema),
     defaultValues: defaultValues,
   });
+
+  console.log("form.formState.errors", form.formState.errors);
 
   const { fields, append, remove } = useFieldArray({
     name: "charges",
@@ -277,7 +369,7 @@ function CreateEditInvoiceForm({
   const invoiceItems = form.watch("invoiceItems");
 
   const hasAnyBillingItemQuantityOrRate = invoiceItems.some(
-    (billingItem) => billingItem.quantity || billingItem.rate
+    (billingItem) => billingItem.quantity || billingItem.rate,
   );
 
   const isTotalAmountDisabled =
@@ -355,7 +447,7 @@ function CreateEditInvoiceForm({
         setDueDays(requiredDueDay.value);
         const dueDate = addDays(
           new Date(transactionDetail?.date),
-          Number(requiredDueDay.value)
+          Number(requiredDueDay.value),
         );
         setValue("dueDate", dueDate);
       } else {
@@ -369,7 +461,7 @@ function CreateEditInvoiceForm({
     }
     setValue(
       "receivedAmount",
-      receiveChecked || isOnCash ? watchTotalAmount : watchreceivedAmount
+      receiveChecked || isOnCash ? watchTotalAmount : watchreceivedAmount,
     );
   }, [
     charges,
@@ -395,7 +487,7 @@ function CreateEditInvoiceForm({
   ]);
 
   const showAdditionalDetails = invoiceItems?.some(
-    (item) => Number(item.quantity) > 0 || Number(item.rate) > 0
+    (item) => Number(item.quantity) > 0 || Number(item.rate) > 0,
   );
 
   useEffect(() => {
@@ -428,10 +520,10 @@ function CreateEditInvoiceForm({
   ]);
 
   useEffect(() => {
-    if (prevSerialNumber) {
+    if (prevSerialNumber && !editMode) {
       setValue("invoiceNumber", prevSerialNumber);
     }
-  }, [prevSerialNumber, setValue]);
+  }, [prevSerialNumber, setValue, editMode]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
@@ -494,10 +586,10 @@ function CreateEditInvoiceForm({
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
-          : null ??
+          : (null ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0] ??
-            response?.data?.detail;
+            response?.data?.detail);
       }
       return toast({
         intent: "destructiveOutline",
@@ -566,9 +658,9 @@ function CreateEditInvoiceForm({
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
-          : null ??
+          : (null ??
             response?.data?.detail?.total_amount?.[0] ??
-            response?.data?.detail?.note?.[0];
+            response?.data?.detail?.note?.[0]);
       }
 
       return toast({
@@ -637,9 +729,9 @@ function CreateEditInvoiceForm({
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? "Invoice with this number already exists"
-          : null ??
+          : (null ??
             response?.data?.detail?.total_amount?.[0] ??
-            response?.data?.detail?.note?.[0];
+            response?.data?.detail?.note?.[0]);
       }
       return toast({
         intent: "destructiveOutline",
@@ -655,12 +747,13 @@ function CreateEditInvoiceForm({
 
   function onSubmit(data) {
     let billingItemsError = false;
+    console.log("submit data", data);
     const isBillingItems = data.invoiceItems.filter(
       (billingItem) =>
         billingItem.rate ||
         billingItem.quantity ||
         billingItem.name ||
-        billingItem.amount
+        billingItem.amount,
     );
 
     isBillingItems.forEach((billingItem) => {
@@ -692,25 +785,25 @@ function CreateEditInvoiceForm({
       return;
     }
 
-    const duplicateItem = () => {
-      for (let i = 0; i < isBillingItems.length; i++) {
-        for (let j = i + 1; j < isBillingItems.length; j++) {
-          if (isBillingItems[i].name.idx === isBillingItems[j].name.idx) {
-            return isBillingItems[i].name;
-          }
-        }
-      }
-      return null;
-    };
-    if (duplicateItem()) {
-      toast({
-        intent: "destructiveOutline",
-        title: `${
-          duplicateItem().name
-        } is repeated multiple times. Please fix the entry to record the transaction.`,
-      });
-      return;
-    }
+    // const duplicateItem = () => {
+    //   for (let i = 0; i < isBillingItems.length; i++) {
+    //     for (let j = i + 1; j < isBillingItems.length; j++) {
+    //       if (isBillingItems[i].name.idx === isBillingItems[j].name.idx) {
+    //         return isBillingItems[i].name;
+    //       }
+    //     }
+    //   }
+    //   return null;
+    // };
+    // if (duplicateItem()) {
+    //   toast({
+    //     intent: "destructiveOutline",
+    //     title: `${
+    //       duplicateItem().name
+    //     } is repeated multiple times. Please fix the entry to record the transaction.`,
+    //   });
+    //   return;
+    // }
     let isChargeError = false;
     const additionalCharges = data.charges.filter((charge) => {
       if (charge.title || charge.charge) {
@@ -744,6 +837,7 @@ function CreateEditInvoiceForm({
       const {
         name,
         rate,
+        idx,
         quantity,
         taxPercent,
         discountAmount,
@@ -751,6 +845,10 @@ function CreateEditInvoiceForm({
       } = billingItem;
       return {
         item: name?.idx,
+        ...(editMode &&
+          idx && {
+            idx: idx,
+          }),
         rate: rate,
         quantity: quantity,
         tax_percent: taxPercent,
@@ -759,16 +857,18 @@ function CreateEditInvoiceForm({
       };
     });
 
-    const concatenatedSerialNumber = getConcatenatedPrefixAndSerial(
-      data.invoiceNumber
-    );
+    const concatenatedSerialNumber = isManualInvoiceNumber
+      ? getHiddenInvoiceNumber()
+      : getConcatenatedPrefixAndSerial(data.invoiceNumber);
     let formData = new FormData();
     if (!isQuotation) {
       formData.append("type", type);
       formData.append("from_account", data.paymentMode);
       formData.append("used_amount", data.receivedAmount);
     }
+
     formData.append("number", concatenatedSerialNumber);
+    formData.append("manual_number", data.manualInvoiceNumber);
     formData.append("date", formatISO(new Date(data.date)));
     formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
     formData.append("note", data.remarks);
@@ -796,7 +896,7 @@ function CreateEditInvoiceForm({
           }),
         },
         billing_items: isBillingItems.length ? billingItems : [],
-      })
+      }),
     );
 
     const {
@@ -850,7 +950,7 @@ function CreateEditInvoiceForm({
       : totalAmountSum > 0 &&
         !isOnCash &&
         !receiveChecked &&
-        transactionSettings.enableDueDateRemainder;
+        transactionSettings.enableDueDateReminder;
 
   return (
     <Form {...form}>
@@ -886,13 +986,54 @@ function CreateEditInvoiceForm({
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full sm:w-[400px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full sm:w-[460px]">
+              <FormField
+                control={form.control}
+                name="manualInvoiceNumber"
+                render={({ field }) => (
+                  <FormItem className={!isManualInvoiceNumber ? "hidden" : ""}>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
+                      <Button
+                        onClick={() => {
+                          setIsManualInvoiceNumber(false);
+                          setValue("manualInvoiceNumber", "");
+                          setValue("invoiceNumber", defaultInvoiceNumber);
+                          form.clearErrors("invoiceNumber");
+                        }}
+                        intent="plain"
+                        size="2"
+                        className="p-0 h-auto"
+                      >
+                        Auto-Generate
+                      </Button>
+                    </div>
+                    <FormControl>
+                      <Input maxLength="25" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
               <FormField
                 control={form.control}
                 name="invoiceNumber"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
+                  <FormItem className={isManualInvoiceNumber ? "hidden" : ""}>
+                    <div className="flex items-center justify-between">
+                      <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
+                      <Button
+                        onClick={() => {
+                          setIsManualInvoiceNumber(true);
+                        }}
+                        intent="plain"
+                        size="2"
+                        className="p-0 h-auto"
+                      >
+                        Manual
+                      </Button>
+                    </div>
                     <FormControl>
                       <PrefixAndSerialInput
                         type={type}
@@ -905,6 +1046,7 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="date"
@@ -918,7 +1060,7 @@ function CreateEditInvoiceForm({
                         if (!Number.isNaN(Number(dueDays))) {
                           const dueDate = addDays(
                             new Date(value),
-                            Number(dueDays)
+                            Number(dueDays),
                           );
                           setValue("dueDate", dueDate);
                         }
@@ -1029,7 +1171,7 @@ function CreateEditInvoiceForm({
                                           (
                                             subtotal *
                                             (discountValue / 100)
-                                          ).toFixed(2)
+                                          ).toFixed(2),
                                         ) || "",
                                       discountPercent: discountValue,
                                     });
@@ -1050,8 +1192,8 @@ function CreateEditInvoiceForm({
                                       let discountPercentValue = value
                                         ? Number(
                                             ((value / subtotal) * 100).toFixed(
-                                              2
-                                            )
+                                              2,
+                                            ),
                                           )
                                         : "";
                                       if (discountPercentValue >= 100) {
@@ -1108,7 +1250,7 @@ function CreateEditInvoiceForm({
                                         subtotal -
                                         Number(
                                           form.getValues("discount")
-                                            .discountAmount
+                                            .discountAmount,
                                         );
                                       onChange({
                                         taxAmount:
@@ -1118,7 +1260,7 @@ function CreateEditInvoiceForm({
                                                   discountedTotal *
                                                   (Number(textPercentValue) /
                                                     100)
-                                                ).toFixed(2)
+                                                ).toFixed(2),
                                               )
                                             : "",
                                         taxPercent: textPercentValue,
@@ -1479,8 +1621,8 @@ function CreateEditInvoiceForm({
                                 {currencyFormatter(
                                   Math.abs(
                                     Number(watchTotalAmount) -
-                                      Number(watchreceivedAmount)
-                                  )
+                                      Number(watchreceivedAmount),
+                                  ),
                                 )}
                               </BodyMd>
                             </li>
@@ -1521,8 +1663,8 @@ function CreateEditInvoiceForm({
                                   {currencyFormatter(
                                     Math.abs(
                                       Number(watchTotalAmount) -
-                                        Number(watchreceivedAmount)
-                                    )
+                                        Number(watchreceivedAmount),
+                                    ),
                                   )}
                                 </BodyMd>
                               </li>
@@ -1586,7 +1728,7 @@ function CreateEditInvoiceForm({
                                     ? ""
                                     : addDays(
                                         new Date(form.getValues("date")),
-                                        Number(value)
+                                        Number(value),
                                       );
                                 setValue("dueDate", dueDate);
                               }}
@@ -1633,10 +1775,10 @@ function CreateEditInvoiceForm({
         <div
           className={cn(
             "flex justify-end gap-3 mt-8",
-            editMode && "justify-between"
+            editMode && !isConvertToSale && "justify-between",
           )}
         >
-          {editMode && (
+          {editMode && !isConvertToSale && (
             <AlertDialogDeleteInvoice
               type={type}
               idx={transactionDetail?.idx}
@@ -1693,8 +1835,8 @@ function CreateEditInvoiceForm({
                   {isConvertToSale
                     ? "Convert To Sale"
                     : editMode
-                    ? `Update `
-                    : `Save `}
+                      ? `Update `
+                      : `Save `}
                   {!isConvertToSale && INVOICE_TYPE_TITLE[type]}
                 </ButtonWithLoader>
                 {!editMode && (
@@ -1754,7 +1896,7 @@ const AmountIndicator = ({ value }) => {
       className={cn(
         "text-primary font-medium",
         value === 0 && "text-default",
-        value < 0 && "text-error"
+        value < 0 && "text-error",
       )}
     >
       {currencyFormatter(Math.abs(value ?? 0))}
@@ -1893,73 +2035,6 @@ const dueDates = [
   { label: "Custom", value: "custom" },
 ];
 
-const invoiceSchema = z
-  .object({
-    party: z.any().optional(),
-    invoiceNumber: z
-      .object({
-        prefix: z.string().optional(),
-        serialNumber: z.coerce.number().optional(),
-      })
-      .optional(),
-    date: z.coerce.date(),
-    invoiceItems: z.array(
-      z.object({
-        idx: z.any().optional(),
-        name: z.any().optional(),
-        quantity: z.coerce.number().optional(),
-        rate: z.coerce.number().optional(),
-        discountPercent: z.any().optional(),
-        discountAmount: z.coerce.number().optional(),
-        taxPercent: z.coerce.number().optional(),
-        secondaryUnit: z.boolean().optional(),
-        taxAmount: z.coerce.number().optional(),
-        amount: z.coerce.number().optional(),
-      })
-    ),
-    tax: z.object({
-      taxPercent: z.string().optional(),
-      taxAmount: z.coerce.number().optional(),
-    }),
-    totalAmount: z.coerce
-      .number()
-      .gt(0, { message: "Total amount is required" }),
-    receivedAmount: z.coerce.number().optional(),
-    remarks: z.string().optional(),
-    discount: z.object({
-      discountPercent: z.coerce.number().optional(),
-      discountAmount: z.coerce.number().optional(),
-    }),
-    roundOff: z.coerce.number().optional(),
-    charges: z.array(
-      z.object({
-        title: z.string().optional(),
-        charge: z.coerce.number().optional(),
-      })
-    ),
-    paymentMode: z.string().min(1, { message: `Payment mode is required` }),
-    dueDate: z.any().optional(),
-    imageData: z.object({
-      images: z.array(z.any()).optional(),
-      deletedImagesId: z.array(z.any()).optional(),
-    }),
-  })
-  .superRefine((val, ctx) => {
-    if (!val.party) {
-      ctx.addIssue({
-        path: ["party"],
-        code: z.ZodIssueCode.custom,
-        message: "Party name is required",
-      });
-    }
-    if (!val.invoiceNumber.serialNumber) {
-      ctx.addIssue({
-        path: ["invoiceNumber"],
-        code: z.ZodIssueCode.custom,
-        message: "Invoice no. is required",
-      });
-    }
-  });
 const INVOICE_TYPE_TITLE = {
   sale: "Sales Invoice",
   "sale-return": "Sales Return",

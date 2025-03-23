@@ -21,6 +21,7 @@ import {
   useSerialNumbers,
   useTransactionDetail,
 } from "@/features/transaction/queries-mutations";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { NextSeo } from "next-seo";
@@ -34,13 +35,18 @@ export default function EditSalesReturnPage() {
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
     useSerialNumbers();
 
+  const prevSerialNumber = useIncrementSerialNumber({
+    type: "sale-return",
+    data: serialNumbers,
+  });
+
   const router = useRouter();
 
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(router.query.id);
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isLoading =
@@ -86,6 +92,7 @@ export default function EditSalesReturnPage() {
               transactionDetail={transactionDetail}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
+              prevSerialNumber={prevSerialNumber}
               showDiscountSection={
                 Number(transactionDetail?.details.discount_amount) > 0
                   ? true

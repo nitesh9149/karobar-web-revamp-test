@@ -39,6 +39,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { PlusIcon } from "../icons";
+import { useUserStore } from "@/stores/user";
+import { Textarea } from "../ui/text-area";
 
 const AddNewItemDialogContent = ({ title, children, ...props }) => {
   return (
@@ -58,10 +60,12 @@ const AddnewItemForm = ({
 
   const { toast } = useToast();
 
+  const user = useUserStore((state) => state.user);
+
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const form = useForm({
@@ -80,6 +84,9 @@ const AddnewItemForm = ({
         price: "",
       },
       openingStock: "",
+      code: "",
+      hsCode: "",
+      description: "",
     },
   });
 
@@ -116,6 +123,9 @@ const AddnewItemForm = ({
         category: "category",
         sales_price: "salesPrice",
         purchase_price: "purchasePrice",
+        code: "code",
+        hs_code: "hsCode",
+        description: "description",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(
@@ -124,11 +134,17 @@ const AddnewItemForm = ({
             type: "custom",
             message: errorObj[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
       const message =
-        errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+        typeof errorObj === "string"
+          ? errorObj
+          : errorObj?.conversion_rate?.[0] ||
+            errorObj?.primary_unit?.[0] ||
+            errorObj?.secondary_unit?.[0] ||
+            errorObj?.non_field_errors?.[0] ||
+            errorObj?.field_errors?.[0];
       if (message) {
         toast({
           intent: "destructiveOutline",
@@ -149,6 +165,9 @@ const AddnewItemForm = ({
       salesPrice,
       purchasePrice,
       openingStock,
+      hsCode,
+      code,
+      description,
     } = values;
     const meta = { batch: null, serial: null };
     const formData = new FormData();
@@ -157,14 +176,14 @@ const AddnewItemForm = ({
     formData.append("meta", JSON.stringify(meta));
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
-    formData.append(
-      "purchase_price",
-      itemType === "product" ? convertToFloat(purchasePrice?.price) : 0
-    );
+    formData.append("purchase_price", convertToFloat(purchasePrice?.price));
     formData.append("primary_unit", primaryUnit || "");
     formData.append("secondary_unit", secondaryUnit || "");
     formData.append("conversion_rate", conversionRate || "");
     formData.append("opening_stock", openingStock || "");
+    formData.append("code", code);
+    formData.append("hs_code", hsCode);
+    formData.append("description", description);
 
     createOrUpdateItemsMutation.mutate({
       formData,
@@ -249,9 +268,6 @@ const AddnewItemForm = ({
                           value="service"
                           onClick={() => {
                             form.setValue("openingStock", "");
-                            form.setValue("purchasePrice", {
-                              price: "",
-                            });
                           }}
                         >
                           Service
@@ -340,7 +356,7 @@ const AddnewItemForm = ({
                             field.onChange(value);
                             if (!value) {
                               form.setValue("secondaryUnit", "");
-                              form.setValue("conversionRate", 1);
+                              form.setValue("conversionRate", "");
                             }
                           }}
                           units={units}
@@ -443,6 +459,66 @@ const AddnewItemForm = ({
                   />
                 )}
               </div>
+              <hr className="w-full border-soft" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="code"
+                  render={({ field }) => (
+                    <FormItem className="relative">
+                      <FormLabel>Item Code</FormLabel>
+                      <div className="relative">
+                        <FormControl>
+                          <Input
+                            intent="transparent"
+                            placeholder="Enter item code"
+                            {...field}
+                          />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {user?.country?.code === "np" && (
+                  <FormField
+                    control={form.control}
+                    name="hsCode"
+                    render={({ field }) => (
+                      <FormItem className="relative">
+                        <FormLabel>HS Code</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter HS code"
+                            intent="transparent"
+                            maxLength="10"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+              </div>
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        intent="transparent"
+                        className="h-13"
+                        placeholder="Write Description here..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
@@ -460,7 +536,7 @@ const AddnewItemForm = ({
 };
 const UnitsComboBox = forwardRef(function (
   { value, onChange, units, placeholder, disabledUnit },
-  ref
+  ref,
 ) {
   const [open, setOpen] = useState(false);
   const filteredUnits = units?.filter((unit) => unit.idx !== disabledUnit);
@@ -534,6 +610,15 @@ const addInventoryFormSchema = z
     salesPrice: z.any().optional(),
     purchasePrice: z.any().optional(),
     openingStock: z.any().optional(),
+    code: z
+      .string()
+      .max(50, { message: "Item Code cannot exceed 50 characters" })
+      .optional(),
+    hsCode: z.string().optional(),
+    description: z
+      .string()
+      .max(300, { message: "Item Description cannot exceed 300 characters" })
+      .optional(),
   })
   .refine(
     (val) =>
@@ -543,7 +628,7 @@ const addInventoryFormSchema = z
     {
       message: "Category is required.",
       path: ["category"],
-    }
+    },
   )
   .refine(
     (val) =>
@@ -552,7 +637,7 @@ const addInventoryFormSchema = z
     {
       message: "Primary Unit is required.",
       path: ["primaryUnit"],
-    }
+    },
   )
   .refine(
     (val) =>
@@ -563,6 +648,6 @@ const addInventoryFormSchema = z
     {
       message: "Conversion Rate is required.",
       path: ["conversionRate"],
-    }
+    },
   );
 export { AddnewItemForm, AddNewItemDialogContent };

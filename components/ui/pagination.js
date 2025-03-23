@@ -10,6 +10,7 @@ const Pagination = ({ className, ...props }) => (
     {...props}
   />
 );
+
 Pagination.displayName = "Pagination";
 
 const PaginationContent = React.forwardRef(({ className, ...props }, ref) => (
@@ -19,11 +20,13 @@ const PaginationContent = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   />
 ));
+
 PaginationContent.displayName = "PaginationContent";
 
 const PaginationItem = React.forwardRef(({ className, ...props }, ref) => (
   <li ref={ref} className={className} {...props} />
 ));
+
 PaginationItem.displayName = "PaginationItem";
 
 const PaginationLink = ({ className, isActive, size = "2", ...props }) => (
@@ -35,7 +38,7 @@ const PaginationLink = ({ className, isActive, size = "2", ...props }) => (
     className={cn(
       "w-[40px] h-[40px] border-soft text-default-secondary hover:text-primary hover:border hover:border-soft hover:bg-secondary",
       className,
-      isActive && "text-white"
+      isActive && "text-white",
     )}
   />
 );
@@ -50,12 +53,14 @@ const PaginationPrevious = ({ className, disabled = false, ...props }) => (
       "w-auto h-auto border-none hover:text-default-secondary",
       className,
       disabled &&
-        "text-disabled active:text-disabled hover:text-disabled bg-background hover:bg-background active:bg-background disabled:cursor-not-allowed"
+        "text-disabled active:text-disabled hover:text-disabled bg-background hover:bg-background active:bg-background disabled:cursor-not-allowed",
     )}
     {...props}
   >
     <>
-      <span className="material-symbols-outlined text-[20px]">chevron_left</span>{" "}
+      <span className="material-symbols-outlined text-[20px]">
+        chevron_left
+      </span>{" "}
       Prev
     </>
   </PaginationLink>
@@ -71,13 +76,15 @@ const PaginationNext = ({ className, disabled = false, ...props }) => (
       "w-auto h-auto border-none hover:text-default-secondary",
       className,
       disabled &&
-        "text-disabled active:text-disabled hover:text-disabled bg-background hover:bg-background active:bg-background disabled:cursor-not-allowed"
+        "text-disabled active:text-disabled hover:text-disabled bg-background hover:bg-background active:bg-background disabled:cursor-not-allowed",
     )}
     {...props}
   >
     <>
       Next{" "}
-      <span className="material-symbols-outlined text-[20px]">chevron_right</span>
+      <span className="material-symbols-outlined text-[20px]">
+        chevron_right
+      </span>
     </>
   </PaginationLink>
 );
@@ -89,7 +96,9 @@ const PaginationEllipsis = ({ className, ...props }) => (
     className={cn("flex h-9 w-9 items-center justify-center", className)}
     {...props}
   >
-    <span className="material-symbols-outlined text-14 text-default-secondary">more_horiz</span>
+    <span className="material-symbols-outlined text-14 text-default-secondary">
+      more_horiz
+    </span>
     <span className="sr-only">More pages</span>
   </span>
 );

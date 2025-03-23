@@ -25,7 +25,7 @@ const InfoText = ({ label, value }) => {
         justifyContent: "flex-start",
       }}
     >
-      <View style={{ width: 60 * scale, flexShrink: 0 }}>
+      <View style={{ width: 70 * scale, flexShrink: 0 }}>
         <PDFBodySm>{label}</PDFBodySm>
       </View>
       <View style={{ width: 72 * scale }}>
@@ -42,7 +42,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
   const partyStatus = getPartyStatus(paymentDetails?.party_details.balance);
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isPermissionViewParty = useStaffPermissionCheckInPdf(
-    `view_${paymentDetails?.party_details?.party_type}`
+    `view_${paymentDetails?.party_details?.party_type}`,
   );
 
   const showPartyBalanceOnInvoice =
@@ -60,13 +60,14 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           }
           value={capitalize(paymentDetails?.party_details?.name)}
         />
-        <InfoText
-          label="Phone No:"
-          value={paymentDetails?.party_details?.phone_number}
-        />
+
         <InfoText
           label="Address:"
           value={paymentDetails?.party_details?.address}
+        />
+        <InfoText
+          label="Phone No:"
+          value={paymentDetails?.party_details?.phone_number}
         />
 
         <InfoText
@@ -78,7 +79,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
             label="Balance:"
             value={
               currencyPositionFormatter(
-                Math.abs(paymentDetails?.party_details?.balance)
+                Math.abs(paymentDetails?.party_details?.balance),
               ) +
               " " +
               `(${balanceLabel})`
@@ -87,7 +88,14 @@ const PaymentDetailSection = ({ paymentDetails }) => {
         )}
       </View>
       <View style={pdfStyle.paymentDetailCol}>
-        <InfoText label="Voucher No:" value={paymentDetails?.number} />
+        <InfoText
+          label="Voucher No:"
+          value={
+            paymentDetails?.manual_number
+              ? paymentDetails?.manual_number?.toString().split("")
+              : paymentDetails?.number
+          }
+        />
         <InfoText
           label="Date:"
           value={
@@ -146,6 +154,21 @@ const RemarksSection = ({ paymentDetails }) => {
   );
 };
 
+const TermsSection = ({ invoiceSettings }) => {
+  const { pdfStyle } = usePDFStyle();
+  if (
+    !invoiceSettings?.termsAndConditions ||
+    !invoiceSettings?.showTermsAndConditionOnInvoice
+  )
+    return null;
+  return (
+    <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
+      <PDFHeadingMd>Terms &amp; Conditions</PDFHeadingMd>
+      <PDFBodySm>{invoiceSettings.termsAndConditions}</PDFBodySm>
+    </View>
+  );
+};
+
 const SignatureSection = () => {
   const { business, invoiceSettings } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
@@ -183,15 +206,17 @@ const PAYMENT_PDF_TYPE_TITLE = {
 const PreviewPaymentPdf = ({ paymentDetails }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { business, invoiceSettings } = useBridgeContext();
+  const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <PDFHeaderSection />
         <PDFTitle>{PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]}</PDFTitle>
         <PaymentDetailSection paymentDetails={paymentDetails} />
-        <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
+        <View style={{ height: 2.5, backgroundColor: styleColor }} />
         <AmountDetailSection paymentDetails={paymentDetails} />
         <RemarksSection paymentDetails={paymentDetails} />
+        <TermsSection invoiceSettings={invoiceSettings} />
         {paymentDetails?.type === TRANSACTION_TYPE.paymentOut &&
           business.bankQr &&
           invoiceSettings.showBankQrOnInvoice && (

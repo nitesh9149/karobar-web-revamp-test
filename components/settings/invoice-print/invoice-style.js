@@ -43,11 +43,11 @@ const InvoiceStyleStandard = ({ currentColor }) => {
             <BodyMd className="text-[#65636d] text-14">Reg No. 12342343</BodyMd>
           </div>
         </div>
-        <figure className="relative w-[120px] aspect-[141/44]">
+        <figure className="relative w-[115px] aspect-[141/44]">
           <Image
             fill
             className="object-contain"
-            src="/img/karobar-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
           />
         </figure>
@@ -59,8 +59,8 @@ const InvoiceStyleStandard = ({ currentColor }) => {
         <div className="flex">
           <div>
             <BodySm className="text-[#65636D] w-[90px] mb-2">Party:</BodySm>
-            <BodySm className="text-[#65636D] w-[90px] mb-2">Phone No.</BodySm>
-            <BodySm className="text-[#65636D] w-[90px]">Address:</BodySm>
+            <BodySm className="text-[#65636D] w-[90px] mb-2">Address:</BodySm>
+            <BodySm className="text-[#65636D] w-[90px]">Phone No.</BodySm>
           </div>
           <div>
             <BodySm className="font-medium mb-2 text-[#211F26]">
@@ -270,7 +270,7 @@ const InvoiceStyleCompact = () => {
           <Image
             fill
             className="object-contain"
-            src="/img/karobar-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
           />
         </figure>
@@ -300,13 +300,13 @@ const InvoiceStyleCompact = () => {
           <BodySm className="font-medium mb-2 text-[#211F26]">Ram Karki</BodySm>
         </div>
         <div className="flex w-[33%] gap-2">
-          <BodySm className="text-[#65636D] mb-2">Phone No.</BodySm>
+          <BodySm className="text-[#65636D]  mb-2">Address:</BodySm>
           <BodySm className="font-medium mb-2 text-[#211F26]">
             9812345678
           </BodySm>
         </div>
         <div className="flex w-[33%] gap-2">
-          <BodySm className="text-[#65636D]">Address:</BodySm>
+          <BodySm className="text-[#65636D">Phone No.</BodySm>
           <BodySm className="font-medium text-[#211F26]">
             Kathmandu, Nepal
           </BodySm>

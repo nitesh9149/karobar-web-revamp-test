@@ -39,6 +39,7 @@ import { format } from "date-fns";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "Item Name", accessor: (value) => value?.name },
@@ -85,13 +86,11 @@ const StockQuantityReportSection = ({ type }) => {
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
-    category: category === "all" ? null : category,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
     ordering: "name",
     item_type: "product",
+    category: category === "all" ? null : category,
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    start_date: formatDateToISOWithTime(selectedDate.from),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -99,7 +98,7 @@ const StockQuantityReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
@@ -123,6 +122,7 @@ const StockQuantityReportSection = ({ type }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={stockCount}
           title="Stock Quantity Report"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
@@ -216,12 +216,8 @@ const StockQuantityReportSection = ({ type }) => {
                         }
                       }}
                     >
-                      <TableCell>
-                        {name ? (
-                          <TextHoverCard text={name} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
+                      <TableCell className="max-w-64">
+                        {name ? name : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>
                         {opening_stock
@@ -246,7 +242,7 @@ const StockQuantityReportSection = ({ type }) => {
                         {primary_unit_title}
                       </TableCell>
                     </TableRow>
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={5} />}

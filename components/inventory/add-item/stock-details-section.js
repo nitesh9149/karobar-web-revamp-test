@@ -1,4 +1,3 @@
-"use client";
 import {
   BellIcon,
   CaretRight,
@@ -59,7 +58,7 @@ export const StockDetailsSection = ({
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const watchLowStock = watch("lowStockQuantity");

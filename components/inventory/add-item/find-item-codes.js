@@ -1,4 +1,3 @@
-"use client";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -48,7 +47,7 @@ export const FindItemCodes = ({ onChange, type = "HSN" }) => {
                     value={item.label}
                     onSelect={(currentValue) => {
                       const value = hsnItems.find(
-                        (option) => option.label.toLowerCase() === currentValue
+                        (option) => option.label.toLowerCase() === currentValue,
                       )?.value;
                       onChange(value ?? "");
                       toggleDialog();

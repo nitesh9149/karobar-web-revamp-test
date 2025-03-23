@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn, debounceMixpanelTracking } from "@/utils";
 import { CalendarIcon, SearchIcon } from "../icons";
-import { Popover, PopoverContent, PopoverTrigger } from "./popover.js";
+import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { Calendar } from "./calendar";
 import { FormControl } from "./form";
 import { ButtonAsInput } from "./button";
@@ -35,7 +35,7 @@ const inputVariants = cva(
       size: "normal",
       intent: "default",
     },
-  }
+  },
 );
 
 const Input = React.forwardRef(
@@ -49,7 +49,7 @@ const Input = React.forwardRef(
       error = false,
       ...props
     },
-    ref
+    ref,
   ) => {
     return (
       <input
@@ -62,13 +62,13 @@ const Input = React.forwardRef(
             disabled,
             size,
             className,
-          })
+          }),
         )}
         ref={ref}
         {...props}
       />
     );
-  }
+  },
 );
 
 Input.displayName = "Input";
@@ -76,7 +76,7 @@ Input.displayName = "Input";
 const SearchInput = React.forwardRef(
   (
     { value, onValueChange, className, placeholder = "Search", ...props },
-    ref
+    ref,
   ) => {
     const handleInputChange = (event) => onValueChange(event.target.value);
 
@@ -131,7 +131,7 @@ const SearchInput = React.forwardRef(
         )}
       </div>
     );
-  }
+  },
 );
 
 SearchInput.displayName = "SearchInput";
@@ -141,7 +141,7 @@ const debouncedTrackSearchTransaction = debounceMixpanelTracking(
     if (value) {
       mixpanel.trackSearchTransaction();
     }
-  }
+  },
 );
 
 const SearchInputWithTransactionTracking = React.forwardRef(
@@ -156,7 +156,7 @@ const SearchInputWithTransactionTracking = React.forwardRef(
         {...props}
       />
     );
-  }
+  },
 );
 
 SearchInputWithTransactionTracking.displayName =
@@ -191,7 +191,7 @@ const PositiveDecimalInput = React.forwardRef(
     };
 
     return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
-  }
+  },
 );
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
@@ -212,7 +212,7 @@ const PhoneNumberInput = React.forwardRef(
         maxLength={maxLength}
       />
     );
-  }
+  },
 );
 
 PhoneNumberInput.displayName = "PhoneNumberInput";
@@ -231,7 +231,7 @@ const InputwithIcons = React.forwardRef(
       error,
       ...props
     },
-    ref
+    ref,
   ) => {
     return (
       <div className={cn("relative w-full", containerClassName)}>
@@ -242,7 +242,7 @@ const InputwithIcons = React.forwardRef(
               "text-16 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 ps-3 flex items-center",
               error && "text-icon-error",
               typeof startIcon === "string" && "text-default",
-              startIconClassName
+              startIconClassName,
             )}
           >
             {startIcon}
@@ -255,7 +255,7 @@ const InputwithIcons = React.forwardRef(
             "w-full",
             startIcon && "pl-10",
             endIcon && "pr-10",
-            className
+            className,
           )}
           error={error}
           placeholder={placeholder}
@@ -267,7 +267,7 @@ const InputwithIcons = React.forwardRef(
             className={cn(
               "text-14 py-2 text-icon-icon hover:text-icon-hover pointer-events-none absolute inset-y-0 end-0 pe-3 flex items-center",
               error && "text-icon-error",
-              endIconClassName
+              endIconClassName,
             )}
           >
             {endIcon}
@@ -275,7 +275,7 @@ const InputwithIcons = React.forwardRef(
         )}
       </div>
     );
-  }
+  },
 );
 
 InputwithIcons.displayName = "InputwithIcons";
@@ -289,7 +289,7 @@ const DatePicker = React.forwardRef(
       setDate,
       prevDateDisabled = false,
     },
-    ref
+    ref,
   ) => {
     const dateFormatter = useDateFormatter();
     const [open, setOpen] = React.useState(false);
@@ -305,7 +305,7 @@ const DatePicker = React.forwardRef(
               iconEnd={<CalendarIcon />}
               className={cn(
                 "justify-between font-normal h-11 text-16",
-                !date && "text-default-tertiary"
+                !date && "text-default-tertiary",
               )}
             >
               {(date && dateFormatter(date)) || placeholder}
@@ -331,7 +331,7 @@ const DatePicker = React.forwardRef(
                 currentDateAndTime.getHours(),
                 currentDateAndTime.getMinutes(),
                 currentDateAndTime.getSeconds(),
-                currentDateAndTime.getMilliseconds()
+                currentDateAndTime.getMilliseconds(),
               );
 
               setDate(dateWithTimeAttached);
@@ -341,7 +341,7 @@ const DatePicker = React.forwardRef(
                 ? (date) => {
                     return isBefore(
                       date,
-                      new Date(new Date().setHours(0, 0, 0, 0))
+                      new Date(new Date().setHours(0, 0, 0, 0)),
                     );
                   }
                 : false
@@ -350,7 +350,7 @@ const DatePicker = React.forwardRef(
         </PopoverContent>
       </Popover>
     );
-  }
+  },
 );
 
 DatePicker.displayName = "DatePicker";
@@ -366,13 +366,13 @@ const TimePicker = React.forwardRef(
             intent,
             size,
             className,
-          })
+          }),
         )}
         ref={ref}
         {...props}
       />
     );
-  }
+  },
 );
 
 TimePicker.displayName = "TimePicker";

@@ -34,10 +34,15 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { DateTooltip } from "@/components/date-tooltip";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
-  { column: "Invoice No.", accessor: (value) => value?.number },
+  {
+    column: "Invoice No.",
+    accessor: (value) =>
+      value?.manual_number ? value?.manual_number : value?.number,
+  },
   {
     column: "Party Name",
     accessor: (value) =>
@@ -82,10 +87,8 @@ const VATSalesReportSection = ({ type = "sale" }) => {
     search: debouncedSearch,
     type,
     page_size: 10,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -93,7 +96,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsVATSaleOverview({ ...filterObj });
@@ -119,6 +122,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={salesCount}
           title={`Tax ${VAT_REPORT_TYPE_TITLE[type]} Report`}
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
@@ -218,12 +222,12 @@ const TransactionRow = ({ transaction }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        {transaction?.number ? (
-          <TextHoverCard text={transaction.number} />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+      <TableCell className="max-w-44">
+        {transaction?.number
+          ? transaction.manual_number
+            ? transaction.manual_number
+            : transaction.number
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.party_name

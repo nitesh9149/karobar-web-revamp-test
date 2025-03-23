@@ -26,11 +26,11 @@ export const ManageTransactionsSection = () => {
         isPersonalFinance: state.business.isPersonalFinance,
         transactionSettings: state.settings.transactionSettings,
         updateTransactionSettings: state.updateTransactionSettings,
-      }))
+      })),
     );
 
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
-    "view_income_expense"
+    "view_income_expense",
   );
 
   return (
@@ -220,8 +220,8 @@ const getTransactionSettingCards = (isPersonalFinance) => {
           title: "Enable Due Date Reminder",
           description:
             "You can record the due collection date for unpaid invoices.",
-          value: "enableDueDateRemainder",
-          mutateValue: "enable_due_date_remainder",
+          value: "enableDueDateReminder",
+          mutateValue: "enable_due_date_reminder",
           trackingName: "enableDueDate",
         },
 

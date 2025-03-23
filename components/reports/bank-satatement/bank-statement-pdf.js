@@ -28,11 +28,8 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`${
-              pdfProps?.bankName
-                ? `${pdfProps.bankName} Bank Statement`
-                : "Bank Statement"
-            }`}
+            title={pdfProps?.bankName}
+            trailingTitleText={"Bank Statement"}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
@@ -66,11 +63,13 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type_title
-                    ? `${report.type_title} ${
-                        report?.number ? `#${report.number}` : ""
-                      }`
-                    : PDF_FALLBACK_TEXT}
+                  {report?.type_title ? report?.type_title : ""}{" "}
+                  {report?.number || report.manual_number ? "#" : ""}
+                  {report?.manual_number
+                    ? report?.manual_number.split("")
+                    : report?.number
+                      ? report?.number
+                      : ""}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>

@@ -32,7 +32,7 @@ export const SocialAccounts = () => {
       <ul className="[&>*:last-child]:border-none">
         {availableSocialLinkOptions.map(({ icon, type }) => {
           const account = connectedAccounts.find(
-            (account) => account.provider?.toLowerCase() === type
+            (account) => account.provider?.toLowerCase() === type,
           );
           return (
             <SocialItem key={type} type={type} icon={icon} account={account}>
@@ -114,17 +114,17 @@ function UnlinkSocialAccountAlertDialog({ type }) {
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const unlinkSocialAccountMutation = useUnlinkSocialAccount({
     onSuccess() {
       const unlinkedSocialAccount = user.socialAccounts.find(
-        (socialAccount) => socialAccount.provider === type
+        (socialAccount) => socialAccount.provider === type,
       );
 
       const updatedSocialAccounts = user.socialAccounts.filter(
-        (socialAccount) => socialAccount.provider !== type
+        (socialAccount) => socialAccount.provider !== type,
       );
 
       updateUserInfo({
@@ -190,7 +190,7 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
     <li
       className={cn(
         "flex p-4 gap-3 items-center border-b border-soft justify-between px-6 rounded-none bg-background",
-        className
+        className,
       )}
     >
       <span aria-hidden className="p-1.5">
@@ -210,7 +210,7 @@ function GoogleConnectBtn() {
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const loginViaGoogleMutation = useLoginViaGoogle({
@@ -269,7 +269,7 @@ function useSocialLinkOptions() {
   // const os = useOs();
 
   const socialLinkOptions = [
-    { type: "google", icon: GoogleIcon },
+    // { type: "google", icon: GoogleIcon },
     // { type: "apple", icon: AppleIcon },
   ];
 

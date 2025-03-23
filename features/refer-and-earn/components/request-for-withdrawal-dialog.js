@@ -1,4 +1,3 @@
-"use client";
 import {
   Dialog,
   DialogContentBasic,
@@ -11,7 +10,8 @@ import { PlusIcon } from "@/components/icons";
 import { RequestForWithdrawalForm } from "./request-for-withdrawal-form";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import checklottie from "@/public/lottie-files/success-check.json";
-import Lottie from "lottie-react";
+import Lottie from "@/lib/lottie";
+
 const RequestForWithdrawalDialog = React.forwardRef((props, ref) => {
   const [requestSuccessModalOpen, setRequestSuccessModalOpen] = useState(false);
   const [requestWithdrawalModalOpen, setRequestWithdrawalModalOpen] =

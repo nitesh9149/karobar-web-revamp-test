@@ -16,14 +16,14 @@ const AddEditIncomeExpenseDialog = ({
   isDisableSaveAndAddnew = false,
   expenseDetail,
   paymentMethods,
-  prevSerialNumber,
+  // prevSerialNumber,
   isSerialLoading,
   category,
   children,
   type = "expense",
 }) => {
   const isControlledRef = useRef(
-    typeof open === "boolean" && typeof onOpenChange === "function"
+    typeof open === "boolean" && typeof onOpenChange === "function",
   );
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
@@ -54,7 +54,7 @@ const AddEditIncomeExpenseDialog = ({
             type={type}
             isDisableSaveAndAddnew={isDisableSaveAndAddnew}
             expenseDetail={expenseDetail}
-            prevSerialNumber={prevSerialNumber}
+            // prevSerialNumber={prevSerialNumber}
             category={category}
             openCategoryDialog={openCategoryDialog}
             showPrefixDialog={showPrefixDialog}

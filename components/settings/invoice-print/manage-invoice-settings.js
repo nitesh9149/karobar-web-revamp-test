@@ -45,7 +45,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
       updateInvoiceSettings: state.updateInvoiceSettings,
-    }))
+    })),
   );
 
   const [printType, setPrintType] = useState(invoiceSettings?.defaultPrintType);
@@ -363,7 +363,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                   ? !invoiceSettings?.showBankAccountOnInvoice
                     ? "hidden"
                     : "w-full px-4 py-5 flex justify-between items-center"
-                  : "w-full px-4 py-5 flex justify-between items-center"
+                  : "w-full px-4 py-5 flex justify-between items-center",
               )}
             >
               {value === "defaultAccount" ? (
@@ -373,7 +373,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                     defaultValue={
                       invoiceSettings.defaultAccount ||
                       paymentMethods?.find(
-                        (method) => method?.account_type === "cash"
+                        (method) => method?.account_type === "cash",
                       )?.idx ||
                       ""
                     }
@@ -453,7 +453,7 @@ const SettingsCardWrapper = ({
       {...props}
       className={cn(
         "p-4 bg-background flex justify-between items-center",
-        className
+        className,
       )}
     >
       <div className="space-y-1">
@@ -672,7 +672,7 @@ function SwitchAsync({ checked, debouncedFn, onCheckedChange }) {
     debounce((fn) => {
       fn?.();
     }, 500),
-    []
+    [],
   );
 
   return (

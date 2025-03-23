@@ -178,9 +178,11 @@ const SalesTableRow = ({ sale, isQuotation }) => {
   const [showSalesDialog, setShowSalesDialog] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+
   const {
     idx,
     number,
+    manual_number,
     party_details,
     date,
     total_amount,
@@ -201,7 +203,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
     useStaffPermissionCheck(viewPermissionKey);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-
+  const invoiceNo = manual_number || number;
   return (
     <>
       <TableRow
@@ -213,7 +215,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
       >
         <TableCell>
           <div className="flex flex-col gap-1">
-            {number}
+            {invoiceNo}
             <ImageGridWithPreviews
               images={images?.map((image) => image.image)}
             />
@@ -234,8 +236,8 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                 getTransactionStatus(total_amount, used_amount) === "PAID"
                   ? "primarySoft"
                   : getTransactionStatus(total_amount, used_amount) === "UNPAID"
-                  ? "errorSoft"
-                  : "cyanSoft"
+                    ? "errorSoft"
+                    : "cyanSoft"
               }
             >
               {getTransactionStatus(total_amount, used_amount)}
@@ -313,9 +315,13 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           <DialogContentBordered
             hidden={openDeleteModal || hideSalesModal}
             className="max-w-[1100px] bg-background"
-            title={INVOICE_TYPE_TITLE[type] + " #" + number}
+            title={INVOICE_TYPE_TITLE[type] + " #" + invoiceNo}
             headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
-            onOpenAutoFocus={(event) => event.preventDefault}
+            onEscapeKeyDown={(event) => {
+              if (hideSalesModal) {
+                event.preventDefault();
+              }
+            }}
           >
             <SalesDialogContent
               idx={idx}
@@ -324,6 +330,9 @@ const SalesTableRow = ({ sale, isQuotation }) => {
               setOpenDeleteModal={setOpenDeleteModal}
               afterSuccess={() => {
                 setHideSalesModal(true);
+              }}
+              onImagePreview={(value) => {
+                setHideSalesModal(value);
               }}
             />
           </DialogContentBordered>
@@ -340,6 +349,7 @@ const SalesDialogContent = ({
   setOpenDeleteModal,
   partyId = null,
   afterSuccess,
+  onImagePreview,
 }) => {
   const router = useRouter();
   const targetRef = useRef(null);
@@ -348,7 +358,7 @@ const SalesDialogContent = ({
   const currencyFormatter = useCurrencyPositionFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
-  const preferences = useUserStore((state) => state.preferences);
+  const { preferences, user } = useUserStore();
 
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
 
@@ -357,7 +367,7 @@ const SalesDialogContent = ({
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
       permissions: state.permissions,
-    }))
+    })),
   );
 
   const isQuotation = type === "estimate";
@@ -381,12 +391,12 @@ const SalesDialogContent = ({
     useStaffPermissionCheck(deletePermissionKey);
 
   const isPermissionViewParty = useStaffPermissionCheck(
-    `view_${invoiceDetails?.party_details?.party_type}`
+    `view_${invoiceDetails?.party_details?.party_type}`,
   );
 
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
-    (account) => account.idx == invoiceSettings?.defaultAccount
+    (account) => account.idx == invoiceSettings?.defaultAccount,
   );
 
   const subtotal = Number(invoiceDetails?.billing_total);
@@ -407,7 +417,7 @@ const SalesDialogContent = ({
 
   const totalCharges = additionalCharges?.reduce(
     (total, curr) => total + Number(curr.charge),
-    0
+    0,
   );
   const roundOff = Number(invoiceDetails?.details.round_off);
 
@@ -432,12 +442,14 @@ const SalesDialogContent = ({
   const previewInvoiceStyle =
     defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf
+        user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
       />
     ) : (
       <StandardPreviewInvoicePdf
+        user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
@@ -456,11 +468,12 @@ const SalesDialogContent = ({
   };
 
   const showDiscountColumn = invoiceDetails?.items.some(
-    (item) => Number(item.discount_amount) > 0
+    (item) => Number(item.discount_amount) > 0,
   );
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
   return (
     <>
       {isLoading ? (
@@ -481,16 +494,6 @@ const SalesDialogContent = ({
                           INVOICE_TYPE_TITLE_CASH[type]}
                       </BodyMd>
                     </li>
-                    {invoiceDetails?.party_details.phone_number && (
-                      <li className="flex">
-                        <BodyMd className="text-default-secondary w-[90px]">
-                          Phone No.
-                        </BodyMd>
-                        <BodyMd className="font-medium">
-                          {invoiceDetails?.party_details.phone_number}
-                        </BodyMd>
-                      </li>
-                    )}
 
                     {invoiceDetails?.party_details.address && (
                       <li className="flex">
@@ -499,6 +502,17 @@ const SalesDialogContent = ({
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails?.party_details.address}
+                        </BodyMd>
+                      </li>
+                    )}
+
+                    {invoiceDetails?.party_details.phone_number && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[90px]">
+                          Phone No.
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {invoiceDetails?.party_details.phone_number}
                         </BodyMd>
                       </li>
                     )}
@@ -524,7 +538,7 @@ const SalesDialogContent = ({
                             className={cn("font-medium", balanceClassName)}
                           >
                             {currencyFormatter(
-                              Math.abs(invoiceDetails?.party_details.balance)
+                              Math.abs(invoiceDetails?.party_details.balance),
                             )}
                             &nbsp;
                           </BodyMd>
@@ -538,7 +552,10 @@ const SalesDialogContent = ({
                         {INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
                       </BodyMd>
                       <BodyMd className="font-medium">
-                        #{invoiceDetails?.number}
+                        #
+                        {invoiceDetails?.manual_number
+                          ? invoiceDetails?.manual_number
+                          : invoiceDetails?.number}
                       </BodyMd>
                     </li>
                     <li className="flex">
@@ -555,7 +572,9 @@ const SalesDialogContent = ({
                           Payment Mode:
                         </BodyMd>
                         <BodyMd className="font-medium">
-                          {invoiceDetails.from_account_name}
+                          {isPaymentCredit
+                            ? "Credit"
+                            : invoiceDetails.from_account_name}
                         </BodyMd>
                       </li>
                     )}
@@ -629,7 +648,7 @@ const SalesDialogContent = ({
                                 {currencyFormatter(item?.discount_amount)}{" "}
                                 {"  "}
                                 <span className="text-default-secondary text-12">{`(${Number(
-                                  discountPercent.toFixed(2)
+                                  discountPercent.toFixed(2),
                                 )}%)`}</span>
                               </TableCell>
                             )}
@@ -657,7 +676,7 @@ const SalesDialogContent = ({
                       {invoiceDetails?.images.length > 0 && (
                         <HeadingSm className="mb-1">Images</HeadingSm>
                       )}
-                      <div className="flex gap-1">
+                      {/* <div className="flex gap-1">
                         {invoiceDetails?.images?.map(({ uuid, image }) => (
                           <figure
                             key={uuid}
@@ -673,7 +692,19 @@ const SalesDialogContent = ({
                             </a>
                           </figure>
                         ))}
-                      </div>
+                      </div> */}
+                      <ImageGridWithPreviews
+                        imageClassName="w-16 h-16"
+                        onOpen={() => {
+                          onImagePreview(true);
+                        }}
+                        onClose={() => {
+                          onImagePreview(false);
+                        }}
+                        images={invoiceDetails?.images?.map(
+                          (image) => image.image,
+                        )}
+                      />
                     </div>
                   </div>
                   <ul className="space-y-3 min-w-[20rem]">
@@ -735,7 +766,7 @@ const SalesDialogContent = ({
                         {currencyFormatter(
                           totalAmount > 0
                             ? totalAmount
-                            : Number(invoiceDetails?.total_amount)
+                            : Number(invoiceDetails?.total_amount),
                         )}
                       </BodyMd>
                     </li>
@@ -833,7 +864,7 @@ const SalesDialogContent = ({
                         intent: "outline",
                         disabled: isLoading || !!loading || !!error,
                         className: "cursor-pointer",
-                      })
+                      }),
                     )}
                     onClick={() => {
                       handlePrint(url);
@@ -872,7 +903,7 @@ const SalesDialogContent = ({
                       buttonVariants({
                         size: 2,
                         disabled: isLoading || !!loading || !!error,
-                      })
+                      }),
                     )}
                   >
                     <span>
@@ -902,12 +933,17 @@ const AlertDialogDeleteInvoice = ({
 
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      afterSuccess();
-      setOpenDeleteModal(false);
+      try {
+        console.log("deleteSalesMutation not being invokkkkkkkkeeeed");
+        toast({
+          intent: "successOutline",
+          title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+        });
+        afterSuccess();
+        setOpenDeleteModal(false);
+      } catch (error) {
+        console.log({ error });
+      }
     },
   });
 
@@ -960,6 +996,9 @@ const AlertDialogDeleteInvoice = ({
         deletePurchaseMutation.mutate(idx);
     }
   }
+
+  console.log({ openDeleteModal });
+
   return (
     <AlertDialog open={openDeleteModal} onOpenChange={setOpenDeleteModal}>
       <Tooltip>

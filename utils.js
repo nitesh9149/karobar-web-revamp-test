@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
-import { formatDate as fd } from "date-fns/format";
+import { formatDate } from "date-fns/format";
 import { formatDistance, isEqual } from "date-fns";
 import {
   DATE_FILTERS,
@@ -26,6 +26,7 @@ import { calendarTypes } from "./config/region";
 import NepaliDate from "nepali-date-converter";
 import Cookies from "js-cookie";
 import _debounce from "lodash/debounce";
+import { useBusinessStore } from "./stores/business";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -62,17 +63,7 @@ function parseBoolean(string) {
   return string === "true" ? true : string === "false" ? false : null;
 }
 
-// Will be removed
-function formatDate(date, format = "yyyy MMM dd") {
-  return "use formatter returned by useDateFormatter";
-  // return fd(date, format);
-}
-
 // will be removed
-function formatBackendDate(date) {
-  return date ? fd(new Date(date), "yyyy-MM-dd") : "";
-}
-
 const getImageWithPreviews = (...args) => {
   return args.map((image, i) => {
     if (image) {
@@ -166,7 +157,7 @@ function snakeToCamelCase(obj) {
   for (const key in obj) {
     if (Object.prototype.hasOwnProperty.call(obj, key)) {
       const camelCaseKey = key.replace(/_([a-z])/g, (_, letter) =>
-        letter.toUpperCase()
+        letter.toUpperCase(),
       );
       camelCaseObj[camelCaseKey] = snakeToCamelCase(obj[key]);
     }
@@ -192,8 +183,8 @@ function getTransactionStatus(totalAmount, usedAmount) {
     Number(totalAmount) > 0 && Number(usedAmount) == 0
       ? TRANSACTION_STATUS.unpaid
       : Number(totalAmount) == Number(usedAmount)
-      ? TRANSACTION_STATUS.paid
-      : TRANSACTION_STATUS.partial;
+        ? TRANSACTION_STATUS.paid
+        : TRANSACTION_STATUS.partial;
   return status;
 }
 
@@ -219,7 +210,7 @@ function incrementSerialWithoutPrefix(data) {
     prefix: data?.prefix || "none",
     serialNumber:
       Number(
-        prevSerialNumber?.serialNumber || prevSerialNumber?.last_number || 0
+        prevSerialNumber?.serialNumber || prevSerialNumber?.last_number || 0,
       ) + 1,
   };
 }
@@ -246,7 +237,7 @@ function incrementSerialNumber(data, enabledInSettings = true, type = "") {
   //if there are multiple prefixes available, extract the latest prefix stored in local storage
   const findLatestPrefix = Array.isArray(prevSerialNumbers)
     ? prevSerialNumbers?.find(
-        ({ prefix }) => prefix === latestPrefix?.[type]
+        ({ prefix }) => prefix === latestPrefix?.[type],
       ) || prevSerialNumbers?.[0]
     : prevSerialNumbers;
 
@@ -396,7 +387,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
         const bsMonthStartDate = new NepaliDate(
           currentBsYear,
           currentBsMonth,
-          1
+          1,
         );
 
         const bsEndDateInMonth = YEAR_DATES[currentBsYear][currentBsMonth];
@@ -404,7 +395,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
         const bsMonthEndDate = new NepaliDate(
           currentBsYear,
           currentBsMonth,
-          bsEndDateInMonth
+          bsEndDateInMonth,
         );
 
         return {
@@ -423,7 +414,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
         const bsLastMonthEndDate = new NepaliDate(
           bsYear,
           bsMonth,
-          YEAR_DATES[bsYear][bsMonth]
+          YEAR_DATES[bsYear][bsMonth],
         );
 
         return {
@@ -446,7 +437,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
         const bsYearEndDate = new NepaliDate(
           currentBsYear,
           11,
-          bsLastDateInYear
+          bsLastDateInYear,
         );
 
         return {
@@ -485,13 +476,13 @@ function getFilterKeywordFromDateRange(range, calendarType) {
     const bsMonthEndDate = new NepaliDate(
       bsCurrentYear,
       bsCurrentMonth,
-      bsLastDateInMonth
+      bsLastDateInMonth,
     );
 
     const bsLastMonthStartDate = new NepaliDate(
       bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear,
       bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1,
-      1
+      1,
     );
 
     const bsLastMonthEndDate = new NepaliDate(
@@ -499,14 +490,14 @@ function getFilterKeywordFromDateRange(range, calendarType) {
       bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1,
       YEAR_DATES[bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear][
         bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1
-      ]
+      ],
     );
 
     const bsYearStartDate = new NepaliDate(bsCurrentYear, 0, 1);
     const bsYearEndDate = new NepaliDate(
       bsCurrentYear,
       11,
-      YEAR_DATES[bsCurrentYear][11]
+      YEAR_DATES[bsCurrentYear][11],
     );
 
     function isSameDay(date1, date2) {
@@ -648,10 +639,10 @@ function generateTransactionUUID() {
 }
 
 function generateSignature(totalAmount, transactionUUID, productCode) {
-  const secretKey = "8gBm/:&EnhH.1/q";
+  const secretKey = process.env.NEXT_PUBLIC_ESEWA_SECRET_KEY;
   const hash = CryptoJS.HmacSHA256(
     `total_amount=${totalAmount},transaction_uuid=${transactionUUID},product_code=${productCode}`,
-    secretKey
+    secretKey,
   );
   const hashInBase64 = CryptoJS.enc.Base64.stringify(hash);
   return hashInBase64;
@@ -662,12 +653,69 @@ function setBusinessCookieAndReload(idx) {
   window.location.href = "/";
 }
 
+function getHiddenInvoiceNumber() {
+  // Get current time in seconds since epoch
+  const secondsSinceEpoch = Math.floor(Date.now() / 1000);
+
+  // Generate a random 4-digit number (1000 - 9999)
+  const randomFourDigits = Math.floor(1000 + Math.random() * 9000);
+
+  // Extract the first 4 characters of the business idx
+  const businessIdx = useBusinessStore.getState().business?.idx.substring(0, 4);
+
+  return `${businessIdx}-${secondsSinceEpoch}${randomFourDigits}`;
+}
+
+function formatDateToISOWithTime(value, start = true) {
+  if (!value) return null;
+
+  let date;
+
+  if (start) {
+    date = new Date(
+      value.getFullYear(),
+      value.getMonth(),
+      value.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
+  } else {
+    date = new Date(
+      value.getFullYear(),
+      value.getMonth(),
+      value.getDate(),
+      23,
+      59,
+      59,
+      999,
+    );
+  }
+
+  console.log({
+    date,
+    formatted: date.toISOString(),
+    encoded: encodeURIComponent(date.toISOString()),
+  });
+
+  return date.toISOString();
+}
+
+function getIsHiddenInvoiceNumber(number) {
+  const serialnum = extractSerialNumber(number);
+  const firstFourLettersOfBusinessIdx = useBusinessStore
+    .getState()
+    .business?.idx?.slice(0, 4)
+    .toLowerCase();
+  return serialnum.prefix.toLowerCase() === firstFourLettersOfBusinessIdx;
+}
+
 export {
   cn,
   debounce,
   debounceMixpanelTracking,
   parseBoolean,
-  formatDate,
   writeToClipboard,
   getYoutubeIdFromEmbedLink,
   capitalize,
@@ -678,7 +726,6 @@ export {
   getFirstLetterOfEveryWord,
   copyText,
   snakeToCamelCase,
-  formatBackendDate,
   getImageWithPreviews,
   convertToFloat,
   getDueDuration,
@@ -701,4 +748,7 @@ export {
   generateTransactionUUID,
   generateSignature,
   setBusinessCookieAndReload,
+  getHiddenInvoiceNumber,
+  getIsHiddenInvoiceNumber,
+  formatDateToISOWithTime,
 };

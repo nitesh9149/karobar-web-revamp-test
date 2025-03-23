@@ -1,3 +1,4 @@
+import { useDateRangeFilter } from "@/components/date-range-filter";
 import { EmptyResultState } from "@/components/empty-result-state";
 import {
   Empty,
@@ -13,56 +14,60 @@ import { RemindersTable } from "@/features/reminders/components/reminders-table"
 import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { formatDateToISOWithTime } from "@/utils";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useState } from "react";
 
 export default function RemindersPage() {
-  const [currentTab, setCurrentTab] = useState("upcoming");
-  const [searchTerm, setSearchTerm] = useState("");
   const [period, setPeriod] = useState("once");
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    to: undefined,
+  const [searchTerm, setSearchTerm] = useState("");
+  const debouncedSearchValue = useDebounce(searchTerm);
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
+
+  const filters = {
+    page_size: 15,
+    search: debouncedSearchValue,
+    frequency: period,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+  };
+
+  const upcomingInfiniteReminders = useInfiniteRemindersList({
+    ...filters,
+    completed: false,
   });
 
-  const debouncedSearchValue = useDebounce(searchTerm);
+  const completedInfiniteReminders = useInfiniteRemindersList({
+    ...filters,
+    completed: true,
+  });
 
-  const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
-    useInfiniteRemindersList({
-      page_size: 15,
-      search: debouncedSearchValue,
-      frequency: period,
-      start_date: selectedDate.from ? selectedDate.from.toISOString() : "",
-      end_date: selectedDate.to ? selectedDate.to.toISOString() : "",
-      completed: currentTab == "completed",
-    });
-
-  function onTabChange(value) {
-    setCurrentTab(value);
+  function onTabChange() {
     setSearchTerm("");
     setPeriod("once");
-    setSelectedDate({
-      from: undefined,
-      range: undefined,
-    });
+    setSelectedDate({ from: undefined, range: undefined });
   }
 
-  const reminderList = data?.pages.flatMap((page) => page.results);
+  const upcomingReminders = upcomingInfiniteReminders.data?.pages?.flatMap(
+    (page) => page.results,
+  );
+
+  const completedReminders = completedInfiniteReminders.data?.pages?.flatMap(
+    (page) => page.results,
+  );
 
   const isInitialFetchUpcoming =
-    !isLoading &&
-    !reminderList.length &&
-    currentTab === "upcoming" &&
+    !upcomingInfiniteReminders.isLoading &&
+    !upcomingReminders.length &&
     !debouncedSearchValue &&
     period === "once" &&
     !selectedDate.from &&
     !selectedDate.to;
 
   const isInitialFetchCompleted =
-    !isLoading &&
-    !reminderList.length &&
-    currentTab === "completed" &&
+    !completedInfiniteReminders.isLoading &&
+    !completedReminders.length &&
     !debouncedSearchValue &&
     period === "once" &&
     !selectedDate.from &&
@@ -73,21 +78,20 @@ export default function RemindersPage() {
       <NextSeo title="Reminders" />
       <Page>
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <PageHeader
-            back
-            title={`Reminders ${
-              data?.pages[0]?.count > 0 ? "(" + data?.pages[0]?.count + ")" : ""
-            }`}
-          />
+          <PageHeader back title="Reminders" />
           <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
             <AddEditReminderDialog />
           </PageActions>
         </header>
         <div className="mt-6">
-          <Tabs value={currentTab} onValueChange={onTabChange}>
+          <Tabs defaultValue="upcoming" onValueChange={onTabChange}>
             <TabsList aria-label="Reminders Tab">
-              <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-              <TabsTrigger value="completed">Completed</TabsTrigger>
+              <TabsTrigger value="upcoming">
+                Upcoming ({upcomingReminders?.length ?? 0})
+              </TabsTrigger>
+              <TabsTrigger value="completed">
+                Completed ({completedReminders?.length ?? 0})
+              </TabsTrigger>
             </TabsList>
             <div className="mt-6">
               <TabsContent value="upcoming">
@@ -95,21 +99,28 @@ export default function RemindersPage() {
                   <>
                     <div className="space-y-4">
                       <Filter
-                        searchTerm={searchTerm}
-                        setSearchTerm={setSearchTerm}
                         period={period}
-                        setPeriod={setPeriod}
+                        searchTerm={searchTerm}
                         selectedDate={selectedDate}
+                        setPeriod={setPeriod}
+                        setSearchTerm={setSearchTerm}
                         setSelectedDate={setSelectedDate}
                       />
-                      {reminderList?.length || isLoading ? (
+                      {upcomingReminders?.length ||
+                      upcomingInfiniteReminders.isLoading ? (
                         <RemindersTable
-                          remindersList={reminderList}
-                          isLoading={isLoading}
-                          isFetching={isFetching}
-                          fetchNextPage={fetchNextPage}
-                          isFetchingNextPage={isFetchingNextPage}
-                          remindersCount={data?.pages[0]?.count}
+                          remindersList={upcomingReminders}
+                          isLoading={upcomingInfiniteReminders.isLoading}
+                          isFetching={upcomingInfiniteReminders.isFetching}
+                          fetchNextPage={
+                            upcomingInfiniteReminders.fetchNextPage
+                          }
+                          isFetchingNextPage={
+                            upcomingInfiniteReminders.isFetchingNextPage
+                          }
+                          remindersCount={
+                            upcomingInfiniteReminders.data?.pages[0]?.count
+                          }
                         />
                       ) : (
                         <EmptyFilteredReminders />
@@ -120,7 +131,7 @@ export default function RemindersPage() {
                   <div className="flex items-center justify-center text-center h-[70vh]">
                     <EmptyResultState
                       imageSrc="/img/reminder.png"
-                      title="No any Upcoming Reminders"
+                      title="No any Completed Reminders"
                     />
                   </div>
                 )}
@@ -137,14 +148,21 @@ export default function RemindersPage() {
                         selectedDate={selectedDate}
                         setSelectedDate={setSelectedDate}
                       />
-                      {reminderList?.length || isLoading ? (
+                      {completedReminders?.length ||
+                      completedInfiniteReminders.isLoading ? (
                         <RemindersTable
-                          remindersList={reminderList}
-                          isLoading={isLoading}
-                          isFetching={isFetching}
-                          fetchNextPage={fetchNextPage}
-                          isFetchingNextPage={isFetchingNextPage}
-                          remindersCount={data?.pages[0]?.count}
+                          remindersList={completedReminders}
+                          isLoading={completedInfiniteReminders.isLoading}
+                          isFetching={completedInfiniteReminders.isFetching}
+                          fetchNextPage={
+                            completedInfiniteReminders.fetchNextPage
+                          }
+                          isFetchingNextPage={
+                            completedInfiniteReminders.isFetchingNextPage
+                          }
+                          remindersCount={
+                            completedInfiniteReminders.data?.pages[0]?.count
+                          }
                         />
                       ) : (
                         <EmptyFilteredReminders />
@@ -167,6 +185,7 @@ export default function RemindersPage() {
     </>
   );
 }
+
 function EmptyFilteredReminders() {
   return (
     <div className="h-full grid place-content-center pt-6">

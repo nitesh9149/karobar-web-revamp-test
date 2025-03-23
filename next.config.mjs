@@ -1,5 +1,4 @@
 /** @type {import('next').NextConfig} */
-
 const nextConfig = {
   transpilePackages: ["geist"],
 
@@ -32,6 +31,9 @@ const nextConfig = {
         pathname: "/**",
       },
     ],
+  },
+  typescript: {
+    ignoreBuildErrors: true,
   },
 };
 

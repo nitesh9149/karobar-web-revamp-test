@@ -34,13 +34,22 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Particular",
+    accessor: (value) => `${value?.type_title}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   { column: "Notes/Remarks", accessor: (value) => value?.note },
   {
@@ -60,7 +69,7 @@ const CASH_STATEMENT_COLUMN_MAP = [
   },
 ];
 
-const CashInHandReportSection = () => {
+const CashInHandReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -70,10 +79,8 @@ const CashInHandReportSection = () => {
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -81,7 +88,7 @@ const CashInHandReportSection = () => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsCashStatementOverview({ ...filterObj });
@@ -102,12 +109,13 @@ const CashInHandReportSection = () => {
     if (debouncedSearch && type) {
       mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
     }
-  }, [debouncedSearch]);
+  }, [debouncedSearch, type]);
 
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={salesCount}
           title="Cash In Hand Statement"
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
@@ -198,16 +206,18 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        {transaction?.type_title ? (
-          <TextHoverCard
-            text={`${transaction.type_title} ${
-              transaction?.number ? `#${transaction.number}` : ""
-            }`}
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+      <TableCell className="max-w-44">
+        {transaction?.type_title
+          ? `${transaction.type_title} ${
+              transaction?.number
+                ? `#${
+                    transaction.manual_number
+                      ? transaction.manual_number
+                      : transaction.number
+                  }`
+                : ""
+            }`
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.note ? (

@@ -3,7 +3,7 @@ import {
   useDateRangeFilter,
 } from "@/components/date-range-filter";
 import { CalendarIcon, PlusIcon } from "@/components/icons";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -19,7 +19,7 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useInfiniteNotebook } from "@/query-mutations/notebook";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useState } from "react";
@@ -30,8 +30,8 @@ export default function NotebookPage() {
   const [range, setRange] = useDateRangeFilter();
   const { data, isLoading } = useInfiniteNotebook({
     search: debouncedQuery,
-    start_date: formatBackendDate(range?.from),
-    end_date: formatBackendDate(range?.to),
+    start_date: formatDateToISOWithTime(range?.from),
+    end_date: formatDateToISOWithTime(range?.to, false),
   });
   const notebookList = data?.pages.flatMap((page) => page.results);
 

@@ -28,6 +28,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDeleteReminder } from "../queries-mutations";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
+import { format } from "date-fns";
 
 function RemindersTable({
   remindersList,
@@ -37,6 +40,13 @@ function RemindersTable({
   isFetchingNextPage,
   remindersCount,
 }) {
+  const dateFormatter = useDateFormatter();
+  const { timeFormat } = useUserStore(
+    useShallow((state) => ({
+      timeFormat: state.preferences.timeFormat,
+    })),
+  );
+
   const [tableContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
       fetchNextPage,
@@ -44,7 +54,6 @@ function RemindersTable({
       totalFetchedCount: remindersList?.length,
       totalDbRowCount: remindersCount,
     });
-  const dateFormatter = useDateFormatter();
   return (
     <Table
       ref={tableContainerRef}
@@ -55,7 +64,7 @@ function RemindersTable({
           <TableHead>Type</TableHead>
           <TableHead>Title</TableHead>
           <TableHead>Date</TableHead>
-          <TableHead>Reminder Period</TableHead>
+          {/* <TableHead>Reminder Period</TableHead> */}
           <TableHead>Action</TableHead>
         </TableRow>
       </TableHeader>
@@ -78,8 +87,8 @@ function RemindersTable({
                       {type === "payment"
                         ? "payments"
                         : type === "event"
-                        ? "event_available"
-                        : "task_alt"}
+                          ? "event_available"
+                          : "task_alt"}
                     </span>
                     {type_title}
                   </div>
@@ -91,16 +100,10 @@ function RemindersTable({
                     <li>
                       <span className="block w-1 h-1 rounded-full bg-surface-active"></span>
                     </li>
-                    <li>
-                      {new Date(datetime).toLocaleString("en-US", {
-                        hour: "numeric",
-                        minute: "numeric",
-                        hour12: true,
-                      })}
-                    </li>
+                    <li>{format(new Date(datetime), timeFormat)}</li>
                   </ul>
                 </TableCell>
-                <TableCell>
+                {/* <TableCell>
                   <Badge
                     intent={
                       frequency === "once"
@@ -112,7 +115,7 @@ function RemindersTable({
                   >
                     {frequency_title}
                   </Badge>
-                </TableCell>
+                </TableCell> */}
                 <TableCell>
                   <div className="gap-x-2 flex items-center">
                     <AddEditReminderDialog
@@ -129,12 +132,12 @@ function RemindersTable({
                   </div>
                 </TableCell>
               </TableRow>
-            )
+            ),
           )
         ) : (
-          <TableSkeleton col={5} row={15} />
+          <TableSkeleton col={4} row={15} />
         )}
-        {isFetchingNextPage && <TableSkeleton row={5} col={5} />}
+        {isFetchingNextPage && <TableSkeleton row={5} col={4} />}
       </TableBody>
     </Table>
   );

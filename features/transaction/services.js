@@ -1,7 +1,5 @@
 import { authAxios } from "@/lib/axios";
 
-//type param is sent in this api according to need
-
 function getTransactions(params = {}) {
   return async ({ pageParam }) => {
     let queryString = `page=${pageParam}`;
@@ -16,14 +14,14 @@ function getTransactions(params = {}) {
         value.forEach((item) => {
           if (item !== null && item !== "") {
             queryString += `&${encodeURIComponent(key)}=${encodeURIComponent(
-              item
+              item,
             )}`;
           }
         });
       } else {
         // Add other parameters normally
         queryString += `&${encodeURIComponent(key)}=${encodeURIComponent(
-          value
+          value,
         )}`;
       }
     }
@@ -48,7 +46,7 @@ function getAllTransactionReportsOverview(params) {
       "/reports/all-transactions-overview/",
       {
         params,
-      }
+      },
     );
     return response.data;
   };
@@ -71,7 +69,7 @@ function getDeletedTransactionList({ type, ...params }) {
       searchParams.append("type", type);
     }
     const response = await authAxios.get(
-      `/transactions/deleted-transactions/?${searchParams.toString()}`
+      `/transactions/deleted-transactions/?${searchParams.toString()}`,
     );
     return response.data;
   };
@@ -110,7 +108,7 @@ async function addPrefix(params) {
     `/transactions/create-serial-number-prefix/`,
     {
       ...params,
-    }
+    },
   );
   return response.data;
 }
@@ -120,7 +118,7 @@ async function deletePrefix(params) {
     `/transactions/create-serial-number-prefix/?delete=true`,
     {
       ...params,
-    }
+    },
   );
   return response.data;
 }
@@ -128,14 +126,14 @@ async function deletePrefix(params) {
 async function updateTransaction({ idx, ...payload }) {
   const response = await authAxios.patch(
     `/business-accounts/transactions/${idx}/`,
-    payload
+    payload,
   );
   return response.data;
 }
 
 async function deleteTransaction(idx) {
   const response = await authAxios.delete(
-    `/business-accounts/transactions/${idx}/`
+    `/business-accounts/transactions/${idx}/`,
   );
   return response.data;
 }

@@ -51,11 +51,11 @@ const PreviewInvoice = () => {
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
       permissions: state.permissions,
-    }))
+    })),
   );
 
   const accountDetail = paymentMethods?.find(
-    (account) => account.idx == invoiceSettings?.defaultAccount
+    (account) => account.idx == invoiceSettings?.defaultAccount,
   );
 
   const targetRef = useRef(null);
@@ -120,7 +120,7 @@ const PreviewInvoice = () => {
           ) : (
             <HeadingLg>
               {INVOICE_TYPE_TITLE[invoiceDetails?.type]} #
-              {invoiceDetails?.number}
+              {invoiceDetails?.manual_number || invoiceDetails?.number}
             </HeadingLg>
           )}
         </div>
@@ -142,7 +142,7 @@ const PreviewInvoice = () => {
                     buttonVariants({
                       size: 2,
                       disabled: isLoading || !!loading || !!error,
-                    })
+                    }),
                   )}
                   onClick={() => {
                     mixpanel.trackViewInvoiceAction({ download: true });
@@ -172,7 +172,7 @@ const PreviewInvoice = () => {
                     intent: "outline",
                     disabled: isLoading || !!loading || !!error,
                     className: "cursor-pointer",
-                  })
+                  }),
                 )}
                 onClick={() => {
                   handlePrint(url);
@@ -204,7 +204,7 @@ const PreviewInvoice = () => {
         }
       >
         {({ url, loading, error }) => (
-          <div className="py-6 bg-secondary">
+          <div className="py-6 bg-secondary min-h-[calc(100vh-148px)]">
             {loading || isLoading || error ? (
               <div
                 className={cn(
@@ -212,9 +212,9 @@ const PreviewInvoice = () => {
                   invoiceSettings?.printPageSize === "a5" &&
                     "w-[420px] h-[595px]",
                   invoiceSettings?.printPageSize === "inch3" &&
-                    "w-[350px] min-h-[595px]",
+                    "w-[350px] min-h-[400px]",
                   invoiceSettings?.printPageSize === "inch2" &&
-                    "w-[300px] min-h-[595px]"
+                    "w-[300px] min-h-[400px]",
                 )}
               />
             ) : (
@@ -224,9 +224,9 @@ const PreviewInvoice = () => {
                   invoiceSettings?.printPageSize === "a5" &&
                     "w-[420px] min-h-[595px]",
                   invoiceSettings?.printPageSize === "inch3" &&
-                    "w-[350px] min-h-[595px]",
+                    "w-[350px] min-h-[400px]",
                   invoiceSettings?.printPageSize === "inch2" &&
-                    "w-[300px] min-h-[595px]"
+                    "w-[300px] min-h-[400px]",
                 )}
               >
                 <DynamicPdfViewer
@@ -236,10 +236,10 @@ const PreviewInvoice = () => {
                     invoiceSettings?.printPageSize === "a5"
                       ? 420
                       : invoiceSettings?.printPageSize === "inch3"
-                      ? 350
-                      : invoiceSettings?.printPageSize === "inch2"
-                      ? 300
-                      : 595
+                        ? 350
+                        : invoiceSettings?.printPageSize === "inch2"
+                          ? 300
+                          : 595
                   }
                 />
               </div>

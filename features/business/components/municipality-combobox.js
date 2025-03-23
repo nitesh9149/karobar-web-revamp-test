@@ -20,10 +20,11 @@ import React, { forwardRef, useState } from "react";
 
 const MunicipalityComboBox = forwardRef(function (
   { triggerIntent, district, value, onChange },
-  ref
+  ref,
 ) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
+
   const { data } = useQuery({
     queryKey: ["municipality", "list", district],
     staleTime: Infinity,
@@ -32,7 +33,7 @@ const MunicipalityComboBox = forwardRef(function (
   });
 
   const displayValue = data?.find(
-    (municipality) => municipality.idx === value
+    (municipality) => municipality.idx === value,
   )?.english_name;
 
   return (

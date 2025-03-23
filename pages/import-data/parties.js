@@ -58,7 +58,7 @@ export default function ImportPartiesPage() {
     let error = false;
     let modifiedRow = { ...row };
     const errorEntry = errors.find(
-      (error) => parseInt(Object.keys(error)[0]) === row.local_id
+      (error) => parseInt(Object.keys(error)[0]) === row.local_id,
     )?.[row.local_id];
 
     for (const column in row) {
@@ -84,11 +84,8 @@ export default function ImportPartiesPage() {
             [column]: cell,
           };
         }
-        //if phone_number or name exists,check if they are duplicated
-      } else if (
-        (cell && column === "name") ||
-        (column === "phone_number" && cell)
-      ) {
+        //if name exists,check if they are duplicated
+      } else if (cell && column === "name") {
         const trimmedCell = cell.toString().toLowerCase().replace(/\s+/g, "");
         const alreadyExist = cache[column].includes(trimmedCell);
         if (alreadyExist) {
@@ -154,10 +151,10 @@ export default function ImportPartiesPage() {
 
   function updateRow(rowId, value) {
     const modifiedData = data.map((row) =>
-      row.local_id === rowId ? { local_id: rowId, ...value } : row
+      row.local_id === rowId ? { local_id: rowId, ...value } : row,
     );
     const updatedErrors = errors.filter(
-      (error) => parseInt(Object.keys(error)[0]) !== rowId
+      (error) => parseInt(Object.keys(error)[0]) !== rowId,
     );
     setErrors(updatedErrors);
     setData(modifiedData);
@@ -166,7 +163,7 @@ export default function ImportPartiesPage() {
   function deleteRow(id) {
     const filteredData = data.filter((row) => row.local_id !== id);
     const updatedErrors = errors.filter(
-      (error) => parseInt(Object.keys(error)[0]) !== id
+      (error) => parseInt(Object.keys(error)[0]) !== id,
     );
     setErrors(updatedErrors);
     setData(filteredData);

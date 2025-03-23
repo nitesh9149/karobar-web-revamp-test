@@ -33,6 +33,7 @@ import { DiscountPdf } from "./discount-pdf";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const DISCOUNT_REPORT_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -58,10 +59,8 @@ const DiscountReportSection = ({ type }) => {
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -69,7 +68,7 @@ const DiscountReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsDiscountOverview({ ...filterObj });
@@ -95,6 +94,7 @@ const DiscountReportSection = ({ type }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={salesCount}
           title="Discount Report"
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
@@ -171,7 +171,7 @@ const DiscountReportSection = ({ type }) => {
                       purchaseDiscount={purchase_discount}
                       partyType={party_type}
                     />
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={3} />}
@@ -201,9 +201,7 @@ function DiscountReportTableRow({
         idx && isPermissionViewParty ? router.push(`/parties/${idx}`) : null
       }
     >
-      <TableCell>
-        {name ? <TextHoverCard text={name} /> : TABLE_FALLBACK_TEXT}
-      </TableCell>
+      <TableCell>{name ? name : TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>
         {saleDiscount
           ? currencyPositionFormatter(saleDiscount ?? 0)

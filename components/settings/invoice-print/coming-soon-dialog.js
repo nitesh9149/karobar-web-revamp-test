@@ -24,8 +24,10 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
       setOpen(false);
     },
     onError: ({ response }) => {
-      const message = response?.data?.user?.[0] ?? "Something went wrong";
-      console.log({ response });
+      const message =
+        response?.data?.user?.[0] ??
+        response?.data?.detail ??
+        "Something went wrong";
       toast({ intent: "destructiveOutline", title: message });
     },
   });
@@ -53,24 +55,22 @@ const ThermalPrintComingSoonDialog = ({ children }) => {
           </BodySm>
         </div>
         <div className="pt-6 flex gap-3">
+          <ButtonWithLoader
+            className="w-full order-1"
+            disabledAndLoading={postFeatureWaitList.isPending}
+            onClick={() => {
+              mixpanel.trackNotifyMe({ thermalPrinter: true });
+              postFeatureWaitList.mutate({ feature: "thermal_invoice_print" });
+            }}
+          >
+            Notify Me
+          </ButtonWithLoader>
+
           <DialogClose asChild>
             <Button intent="outline" className="w-full">
               Close
             </Button>
           </DialogClose>
-          <ButtonWithLoader
-            disabledAndLoading={postFeatureWaitList.isPending}
-            onClick={() => {
-              mixpanel.trackNotifyMe({ thermalPrinter: true });
-
-              postFeatureWaitList.mutate({
-                feature: "thermal_invoice_print",
-              });
-            }}
-            className="w-full"
-          >
-            Notify Me
-          </ButtonWithLoader>
         </div>
       </DialogContentBase>
     </Dialog>

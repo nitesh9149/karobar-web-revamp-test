@@ -31,13 +31,22 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { getReportsStockDetail } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction Type",
+    accessor: (value) => `${value?.type_title || ""}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_title || ""} ${value?.number ? `#${value.number}` : ""}`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   {
     column: "Party Name",
@@ -50,13 +59,13 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
     column: "Quantity",
     accessor: (value) =>
       `${getItemQuantitySign(value?.quantity, value?.type)} ${Number(
-        value?.quantity ?? 0
+        value?.quantity ?? 0,
       )} ${value?.unit_title || ""}`,
   },
   {
     column: "Closing Quantity",
     accessor: (value) =>
-      itemType != "service" ? value?.net_quantity ?? 0 : null,
+      itemType != "service" ? (value?.net_quantity ?? 0) : null,
     type: itemType != "service" && "quantity",
   },
   { column: "Unit", accessor: (value) => value?.primary_unit_title },
@@ -72,12 +81,8 @@ const StockDetailReportSection = ({ type }) => {
     page_size: 10,
     item: item?.idx || null,
     ordering: "date",
-    start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -85,7 +90,7 @@ const StockDetailReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { enabled: !!item?.idx }
+      { enabled: !!item?.idx },
     );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
@@ -107,6 +112,7 @@ const StockDetailReportSection = ({ type }) => {
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
+            count={stockCount}
             title="Item Detail Report"
             fileName={`${item?.name}_Detail`}
             filterObj={filterObj}
@@ -193,26 +199,21 @@ const TransactionRow = ({ transaction }) => {
       <TableCell>
         {transaction?.date ? <DateTooltip date={transaction.date} /> : null}
       </TableCell>
-      <TableCell>
-        {transaction?.type_title ? (
-          <TextHoverCard
-            text={`${transaction.type_title} ${
-              transaction?.number ? `#${transaction.number}` : ""
-            }`}
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+      <TableCell className="max-w-44">
+        {transaction?.type_title
+          ? `${transaction.type_title} ${
+              transaction?.manual_number
+                ? `#${transaction.manual_number}`
+                : transaction?.number
+                  ? `#${transaction.number}`
+                  : ""
+            }`
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
-      <TableCell>
-        <TextHoverCard
-          text={
-            transaction?.party_name
-              ? transaction.party_name
-              : TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
-                TABLE_FALLBACK_TEXT
-          }
-        />
+      <TableCell className="max-w-48">
+        {transaction?.party_name
+          ? transaction.party_name
+          : TRANSACTION_PARTY_NAME_MAP[transaction.type] || TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {getItemQuantitySign(transaction?.net_quantity, transaction?.type)}{" "}

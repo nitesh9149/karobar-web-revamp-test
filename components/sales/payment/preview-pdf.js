@@ -104,7 +104,7 @@ const PreviewPdf = React.forwardRef(
           {/* logo section */}
           <Image
             unoptimized
-            src="/img/report-branding.png"
+            src="/region/nepal/karobar-light.png"
             alt="logo of Karobar"
             width={78}
             height={24}
@@ -180,7 +180,7 @@ const PreviewPdf = React.forwardRef(
         </div>
       </div>
     );
-  }
+  },
 );
 
 PreviewPdf.displayName = "PreviewPdf";

@@ -42,12 +42,21 @@ import { Button } from "@/components/ui/button";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { formatDateToISOWithTime } from "@/utils";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
     column: "Transaction Type",
+    accessor: (value) => `${value?.type_title}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   {
     column: "Name",
@@ -76,11 +85,11 @@ const DayBookReportSection = ({ type }) => {
   const debouncedSearch = useDebounce(search);
 
   const filterObj = {
-    search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
-    end_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
     ordering: "-created_on",
+    search: debouncedSearch,
+    start_date: formatDateToISOWithTime(selectedDate),
+    end_date: formatDateToISOWithTime(selectedDate, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -111,6 +120,7 @@ const DayBookReportSection = ({ type }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            count={transactionCount}
             title="Day Book Report"
             filterObj={filterObj}
             pdfProps={{
@@ -209,19 +219,21 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       transaction={transaction}
       paymentMethods={paymentMethods}
     >
-      <TableCell>
-        {transaction?.type_title ? (
-          <TextHoverCard
-            text={`${transaction.type_title} ${
-              transaction?.number ? `#${transaction.number}` : ""
-            }`}
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}{" "}
+      <TableCell className="max-w-52">
+        {transaction?.type_title
+          ? `${transaction.type_title} ${
+              transaction?.number
+                ? `#${
+                    transaction.manual_number
+                      ? transaction.manual_number
+                      : transaction.number
+                  }`
+                : ""
+            }`
+          : TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
-      <TableCell>
-        <TextHoverCard text={getNameFromTransactionType(transaction)} />
+      <TableCell className="max-w-48">
+        {getNameFromTransactionType(transaction)}
       </TableCell>
       <TableCell>
         {transaction?.total_amount
@@ -251,7 +263,7 @@ const DayBookDatePicker = React.forwardRef(
       setDate,
       prevDateDisabled = false,
     },
-    ref
+    ref,
   ) => {
     const dateFormatter = useDateFormatter();
     const [open, setOpen] = React.useState(false);
@@ -270,8 +282,8 @@ const DayBookDatePicker = React.forwardRef(
               ? isToday(date)
                 ? "Today"
                 : isYesterday(date)
-                ? "Yesterday"
-                : dateFormatter(date)
+                  ? "Yesterday"
+                  : dateFormatter(date)
               : placeholder}
           </Button>
         </PopoverTrigger>
@@ -291,7 +303,7 @@ const DayBookDatePicker = React.forwardRef(
                 currentDateAndTime.getHours(),
                 currentDateAndTime.getMinutes(),
                 currentDateAndTime.getSeconds(),
-                currentDateAndTime.getMilliseconds()
+                currentDateAndTime.getMilliseconds(),
               );
               setDate(dateWithTimeAttached);
             }}
@@ -300,7 +312,7 @@ const DayBookDatePicker = React.forwardRef(
                 ? (date) => {
                     return isBefore(
                       date,
-                      new Date(new Date().setHours(0, 0, 0, 0))
+                      new Date(new Date().setHours(0, 0, 0, 0)),
                     );
                   }
                 : false
@@ -309,7 +321,7 @@ const DayBookDatePicker = React.forwardRef(
         </PopoverContent>
       </Popover>
     );
-  }
+  },
 );
 
 DayBookDatePicker.displayName = "DayBookDatePicker";

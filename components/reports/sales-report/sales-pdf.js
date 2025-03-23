@@ -89,7 +89,9 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               reports.map((report, i) => (
                 <PDFTableRow key={i}>
                   <PDFTableCell>
-                    {report?.number || PDF_FALLBACK_TEXT}
+                    {report?.manual_number
+                      ? report?.manual_number.split("")
+                      : report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="12%">
                     {report?.party_details?.name

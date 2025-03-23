@@ -6,6 +6,7 @@ import React, { useEffect, useState } from "react";
 const GreetingCard = React.forwardRef(
   ({ frameNumber, hideKarobarLogo, image, formValues, color }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
+
     useEffect(() => {
       if (typeof formValues?.businessImage == "string") {
         setImgPreview(formValues?.businessImage);
@@ -21,6 +22,7 @@ const GreetingCard = React.forwardRef(
       // free memory when ever this component is unmounted
       return () => URL.revokeObjectURL(objectUrl);
     }, [formValues?.businessImage]);
+
     const isEmptyData =
       !formValues.businessName &&
       !formValues.contactNumber &&
@@ -168,7 +170,7 @@ const GreetingCard = React.forwardRef(
         )}
       </figure>
     );
-  }
+  },
 );
 
 GreetingCard.displayName = "GreetingCard";

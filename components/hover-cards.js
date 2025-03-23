@@ -6,7 +6,7 @@ export function RemarkHoverCard({ remark, className }) {
   return (
     <HoverCard>
       <HoverCardTrigger
-        className={cn("inline-block max-w-32 truncate", className)}
+        className={cn("inline-block max-w-40 truncate", className)}
       >
         {remark}
       </HoverCardTrigger>
@@ -20,7 +20,7 @@ export function TextHoverCard({ text, className }) {
   return (
     <HoverCard>
       <HoverCardTrigger
-        className={cn("inline-block max-w-32 truncate", className)}
+        className={cn("inline-block max-w-40 truncate", className)}
       >
         {text}
       </HoverCardTrigger>

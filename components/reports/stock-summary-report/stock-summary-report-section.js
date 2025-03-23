@@ -68,7 +68,7 @@ const StockSummaryReportSection = () => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsStockSummaryOverview({ ...filterObj });
@@ -91,6 +91,7 @@ const StockSummaryReportSection = () => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={stockCount}
           title="Stock Summary"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
@@ -180,7 +181,7 @@ const StockSummaryReportSection = () => {
                           : TABLE_FALLBACK_TEXT}
                       </TableCell>
                     </TableRow>
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={3} />}

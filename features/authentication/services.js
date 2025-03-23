@@ -16,7 +16,10 @@ async function appleLogin(payload) {
 }
 
 async function otpLogin(payload) {
-  const response = await authAxios.post("/oauth/otp-login/", payload);
+  const response = await authAxios.post(
+    "/oauth/otp-login/?request_source=web",
+    payload,
+  );
   return response.data;
 }
 

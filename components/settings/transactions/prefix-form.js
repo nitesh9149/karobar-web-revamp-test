@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAddOrDeletePrefix } from "@/features/transaction/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
+import { useBusinessStore } from "@/stores/business";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -58,7 +59,7 @@ const PrefixForm = ({ type, onClose, ...props }) => {
           type: "custom",
           message: errorObj["prefix"][0],
         },
-        { shouldFocus: true }
+        { shouldFocus: true },
       );
 
       const message =
@@ -73,9 +74,25 @@ const PrefixForm = ({ type, onClose, ...props }) => {
     },
   });
 
+  const business = useBusinessStore((state) => state.business);
   const onSubmit = (values) => {
     const payload = { ...values, transaction_type: type };
-    createOrUpdatePrefixMutation.mutate(payload);
+    const firstFourLettersOfBusinessIdx = business?.idx
+      ?.slice(0, 4)
+      .toLowerCase();
+    if (firstFourLettersOfBusinessIdx === payload.prefix.toLowerCase()) {
+      form.setError(
+        "prefix",
+        {
+          type: "custom",
+          message: "Cannot create prefix of this name.",
+        },
+        { shouldFocus: true },
+      );
+      return;
+    } else {
+      createOrUpdatePrefixMutation.mutate(payload);
+    }
   };
 
   return (

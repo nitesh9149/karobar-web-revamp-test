@@ -37,7 +37,7 @@ const paymentAccountKeys = {
 
 function usePaymentAccounts(options) {
   return useQuery({
-    queryKey: paymentAccountKeys.list(options),
+    queryKey: paymentAccountKeys.list(),
     queryFn: () => getPaymentAccounts(),
     placeholderData: keepPreviousData,
     ...options,
@@ -71,6 +71,7 @@ function usePaginatedPaymentAccounts() {
 function usePaymentAccountDetail() {
   const router = useRouter();
   const accountId = router.query.id;
+  console.log({ query: router.query });
   return useQuery({
     queryKey: paymentAccountKeys.detail(accountId),
     queryFn: () => getPaymentAccountDetail(accountId),

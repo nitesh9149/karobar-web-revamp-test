@@ -42,6 +42,21 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
   const isPermissionViewPartyReports =
     useStaffPermissionCheck("view_party_reports");
 
+  const urlParams = new URLSearchParams();
+
+  if (partyId) {
+    urlParams.append("partyId", partyId);
+  }
+  if (partyDetail?.name) {
+    urlParams.append("partyName", partyDetail?.name);
+  }
+  if (partyDetail?.address) {
+    urlParams.append("partyAddress", partyDetail?.address);
+  }
+  if (partyDetail?.phone_number) {
+    urlParams.append("partyPhoneNumber", partyDetail?.phone_number);
+  }
+
   return (
     <Fragment>
       <NextSeo title={`${partyDetail?.name ?? ""} Party`} />
@@ -71,7 +86,11 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
               <div className="space-y-1.5">
                 <HeadingLg as="h3">{partyDetail.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
-                  {partyDetail.phone_number || "---"}
+                  {partyDetail?.address
+                    ? partyDetail?.address
+                    : partyDetail?.phone_number
+                      ? partyDetail?.phone_number
+                      : "---"}
                 </BodyMd>
               </div>
             </div>
@@ -111,7 +130,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                 <TooltipTrigger asChild>
                   <IconButton
                     intent="neutralOutline"
-                    href={`/reports/party-statement?partyId=${partyId}&partyName=${partyDetail?.name}`}
+                    href={`/reports/party-statement?${urlParams}`}
                     onClick={() =>
                       mixpanel.trackViewPartyAction({ viewReport: true })
                     }

@@ -31,7 +31,7 @@ import { EmptyResultState } from "./empty-result-state";
 import { MultiImageUploadOnDeletionOrder } from "./multi-image-upload";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateTicket } from "@/features/support/queries-mutations";
-export const ContactSupportForm = () => {
+export const ContactSupportForm = ({ onImagePreview }) => {
   const form = useForm({
     resolver: zodResolver(callbackSchema),
     defaultValues: {
@@ -161,6 +161,12 @@ export const ContactSupportForm = () => {
                         maxSize={5242880}
                         value={value}
                         onChange={onChange}
+                        onOpen={() => {
+                          onImagePreview(true);
+                        }}
+                        onClose={() => {
+                          onImagePreview(false);
+                        }}
                       />
                     </FormItem>
                   )}

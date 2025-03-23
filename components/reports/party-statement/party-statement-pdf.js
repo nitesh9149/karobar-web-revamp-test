@@ -11,7 +11,7 @@ import {
   usePDFStyle,
 } from "@/components/pdf-components";
 import { Document, Page, View } from "@react-pdf/renderer";
-import React from "react";
+import React, { Fragment } from "react";
 import {
   ReportPDFInfoSection,
   ReportPDFLabelValueDisplay,
@@ -22,7 +22,9 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { currencyPositionFormatter, dateFormatter, business } =
+    useBridgeContext();
+
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -30,20 +32,29 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`Party Statement of ${pdfProps?.partyName}`}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
+            leadingTitleText={"Party Statement of "}
+            title={`${pdfProps?.partyName}`}
+            partyAddress={pdfProps?.partyAddress}
+            partyPhoneNumber={pdfProps?.partyPhoneNumber}
           >
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="Total Sales (Sales - Sales Return)"
-              value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
-            />
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="Total Purchases (Purchase - Purchase Return)"
-              value={currencyPositionFormatter(pdfProps?.totalPurchases ?? 0)}
-            />
+            {business.isPersonalFinance ? null : (
+              <Fragment>
+                <ReportPDFLabelValueDisplay
+                  width="140"
+                  label="Total Sales (Sales - Sales Return)"
+                  value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
+                />
+                <ReportPDFLabelValueDisplay
+                  width="140"
+                  label="Total Purchases (Purchase - Purchase Return)"
+                  value={currencyPositionFormatter(
+                    pdfProps?.totalPurchases ?? 0,
+                  )}
+                />
+              </Fragment>
+            )}
             <ReportPDFLabelValueDisplay
               width="140"
               label="Money In"
@@ -92,7 +103,11 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell flexBasis="12%">
                   {report?.type_title
                     ? `${report.type_title} ${
-                        report?.number ? `#${report.number}` : ""
+                        report?.manual_number
+                          ? `#${report.manual_number}`
+                          : report?.number
+                            ? `#${report.number}`
+                            : ""
                       }`
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
@@ -106,20 +121,21 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                   report?.type === "party-opening-balance"
                     ? PDF_FALLBACK_TEXT
                     : report?.debit > 0
-                    ? currencyPositionFormatter(report.debit ?? 0)
-                    : report?.credit > 0
-                    ? currencyPositionFormatter(report.credit ?? 0)
-                    : PDF_FALLBACK_TEXT}
+                      ? currencyPositionFormatter(report.debit ?? 0)
+                      : report?.credit > 0
+                        ? currencyPositionFormatter(report.credit ?? 0)
+                        : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.type === "payment-in" ||
                   report?.type === "payment-out"
                     ? PDF_FALLBACK_TEXT
                     : report?.balance_amount
-                    ? currencyPositionFormatter(
-                        Math.abs(report.balance_amount ?? 0)
-                      )
-                    : PDF_FALLBACK_TEXT}
+                      ? currencyPositionFormatter(
+                          Math.abs(report.balance_amount ?? 0),
+                          ReportPDFInfoSection,
+                        )
+                      : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {currencyPositionFormatter(report?.running_total ?? 0)}

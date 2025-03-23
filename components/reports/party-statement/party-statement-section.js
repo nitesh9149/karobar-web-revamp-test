@@ -1,4 +1,3 @@
-"use client";
 import {
   Select,
   SelectContent,
@@ -43,13 +42,22 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
+import { formatDateToISOWithTime } from "@/utils";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction",
+    accessor: (value) => `${value?.type_title}`,
+  },
+  {
+    column: "Bill No",
     accessor: (value) =>
-      `${value?.type_title} ${value?.number ? `#${value.number}` : ""}`,
+      value?.manual_number
+        ? `${value.manual_number}`
+        : value?.number
+          ? `${value.number}`
+          : "",
   },
   {
     column: "Total",
@@ -62,8 +70,8 @@ const PARTY_STATEMENT_COLUMN_MAP = [
       value?.type === "party-opening-balance"
         ? 0
         : value?.debit > 0
-        ? value.debit
-        : value?.credit ?? 0,
+          ? value.debit
+          : (value?.credit ?? 0),
     type: "amount",
   },
   {
@@ -85,8 +93,10 @@ const PartyStatementReportSection = () => {
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
+  const initialAddress = router?.query?.partyAddress || "";
+  const initialPhoneNumber = router?.query?.partyPhoneNumber || "";
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
@@ -94,16 +104,21 @@ const PartyStatementReportSection = () => {
   });
 
   const [party, setParty] = useState(
-    initialId && initialName ? { idx: initialId, name: initialName } : ""
+    initialId && initialName
+      ? {
+          idx: initialId,
+          name: initialName,
+          address: initialAddress,
+          phone_number: initialPhoneNumber,
+        }
+      : "",
   );
 
   const filterObj = {
     page_size: 10,
     party: party?.idx || null,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -111,7 +126,7 @@ const PartyStatementReportSection = () => {
       {
         ...filterObj,
       },
-      { enabled: !!party?.idx, placeholderData: keepPreviousData }
+      { enabled: !!party?.idx, placeholderData: keepPreviousData },
     );
 
   const { data: overview } = useReportsPartyStatementOverview(
@@ -120,7 +135,7 @@ const PartyStatementReportSection = () => {
     },
     {
       enabled: !!party?.idx,
-    }
+    },
   );
 
   const { data: paymentMethods } = usePaymentAccounts();
@@ -136,6 +151,18 @@ const PartyStatementReportSection = () => {
       totalDbRowCount: partiesCount,
     });
 
+  console.log({
+    partyName: party?.name,
+    totalEntries: partiesCount,
+    fromDate: selectedDate?.from,
+    toDate: selectedDate?.to,
+    totalSales: overview?.total_sales,
+    totalPurchases: overview?.total_purchases,
+    moneyIn: overview?.total_money_in,
+    moneyOut: overview?.total_money_out,
+    balance: overview?.balance,
+  });
+
   return (
     <>
       <NextSeo
@@ -144,12 +171,15 @@ const PartyStatementReportSection = () => {
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
+            count={partiesCount}
             title="Party Statement"
             fileName={`${party?.name}_Statement`}
             filterObj={filterObj}
             disabled={isLoading || partiesCount < 1}
             pdfProps={{
               partyName: party?.name,
+              partyPhoneNumber: party?.phone_number,
+              partyAddress: party?.address,
               totalEntries: partiesCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
@@ -166,9 +196,9 @@ const PartyStatementReportSection = () => {
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
             <ReportsPartyCombobox
-              autoFocus={!party?.idx}
               value={party}
               onChange={setParty}
+              autoFocus={!party?.idx}
             />
             <DateRangeFilter
               selected={selectedDate}
@@ -267,17 +297,18 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell>
-        {transaction?.type_title ? (
-          <TextHoverCard
-            className="max-w-44"
-            text={`${transaction.type_title} ${
-              transaction?.number ? `#${transaction.number}` : ""
-            }`}
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+      <TableCell className="max-w-44">
+        {transaction?.type_title
+          ? `${transaction.type_title} ${
+              transaction?.number
+                ? `#${
+                    transaction.manual_number
+                      ? transaction.manual_number
+                      : transaction.number
+                  }`
+                : ""
+            }`
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.total_amount
@@ -289,26 +320,28 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         transaction?.type === "party-opening-balance"
           ? TABLE_FALLBACK_TEXT
           : transaction?.debit > 0
-          ? currencyPositionFormatter(transaction.debit ?? 0)
-          : transaction?.credit > 0
-          ? currencyPositionFormatter(transaction.credit ?? 0)
-          : TABLE_FALLBACK_TEXT}
+            ? currencyPositionFormatter(transaction.debit ?? 0)
+            : transaction?.credit > 0
+              ? currencyPositionFormatter(transaction.credit ?? 0)
+              : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.type === "payment-in" ||
         transaction?.type === "payment-out"
           ? TABLE_FALLBACK_TEXT
           : transaction?.balance_amount
-          ? currencyPositionFormatter(Math.abs(transaction.balance_amount ?? 0))
-          : TABLE_FALLBACK_TEXT}
+            ? currencyPositionFormatter(
+                Math.abs(transaction.balance_amount ?? 0),
+              )
+            : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell
         className={
           transaction?.running_total > 0
             ? "text-primary"
             : transaction?.running_total < 0
-            ? "text-error"
-            : ""
+              ? "text-error"
+              : ""
         }
       >
         {currencyPositionFormatter(Math.abs(transaction?.running_total ?? 0))}

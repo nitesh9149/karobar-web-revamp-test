@@ -25,7 +25,7 @@ import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Table,
@@ -60,18 +60,16 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useDateRangeFilter } from "../../date-range-filter";
 
 const PaymentSection = ({ type }) => {
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const debouncedSearch = useDebounce(search);
 
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    to: undefined,
-  });
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
-  const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
@@ -80,8 +78,8 @@ const PaymentSection = ({ type }) => {
       search: debouncedSearch,
       ordering: sortBy,
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
-      start_date: formatBackendDate(selectedDate.from),
-      end_date: formatBackendDate(selectedDate.to),
+      start_date: formatDateToISOWithTime(selectedDate.from),
+      end_date: formatDateToISOWithTime(selectedDate.to, false),
     });
 
   const paymentsCount = data?.pages?.[0]?.count ?? 0;
@@ -263,23 +261,23 @@ const PaymentRow = ({ payment, type }) => {
         }}
       >
         <TableCell>
-          <div className="space-y-1">
-            {payment?.number ? (
-              <TextHoverCard text={payment.number} />
-            ) : (
-              TABLE_FALLBACK_TEXT
-            )}
+          <div className="space-y-2">
+            <span>
+              {payment?.manual_number
+                ? payment.manual_number
+                : payment?.number
+                  ? payment.number
+                  : TABLE_FALLBACK_TEXT}
+            </span>
             <ImageGridWithPreviews
               images={payment?.images?.map((data) => data?.image)}
             />
           </div>
         </TableCell>
-        <TableCell className="capitalize">
-          {payment?.party_details?.name ? (
-            <TextHoverCard text={payment.party_details.name} />
-          ) : (
-            TABLE_FALLBACK_TEXT
-          )}
+        <TableCell className="max-w-[15rem]">
+          {payment?.party_details?.name
+            ? payment.party_details.name
+            : TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
           <DateTooltip date={payment.date} />

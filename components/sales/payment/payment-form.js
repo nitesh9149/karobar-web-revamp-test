@@ -29,6 +29,8 @@ import {
   extractImageFiles,
   extractSerialNumber,
   getConcatenatedPrefixAndSerial,
+  getHiddenInvoiceNumber,
+  getIsHiddenInvoiceNumber,
   getTransactionStatus,
   updatePrefixInLocalStorage,
 } from "@/utils";
@@ -89,23 +91,35 @@ const PaymentDialogContent = ({
   title,
   dataNotReady,
   isEditMode = false,
+  hidden,
   children,
   trailingNode,
   ...props
 }) => {
+  const [hide, setHide] = useState(false);
+  function onImagePreview(value) {
+    setHide(value);
+  }
   return (
     <DialogContentBordered
-      className="max-w-[550px]"
+      className="max-w-[600px]"
+      hidden={hide}
       title={
         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
       }
       trailingNode={trailingNode}
+      onEscapeKeyDown={(event) => {
+        if (hide) {
+          event.preventDefault();
+        }
+      }}
       {...props}
     >
       <PaymentFormWrapper
         type={type}
         isEditMode={isEditMode}
         dataNotReady={dataNotReady}
+        onImagePreview={onImagePreview}
       >
         {children}
       </PaymentFormWrapper>
@@ -118,6 +132,7 @@ const PaymentFormWrapper = ({
   type,
   isEditMode,
   children,
+  onImagePreview,
   ...props
 }) => {
   const { data, isLoading, isFetching } = useSerialNumbers();
@@ -126,7 +141,7 @@ const PaymentFormWrapper = ({
     isLoading: isPaymentsLoading,
     isFetching: isPaymentsFetching,
   } = usePaymentAccounts();
-  const serialNumber = useIncrementSerialNumber({ data, type, isEditMode });
+  const serialNumber = useIncrementSerialNumber({ data, type });
 
   if (
     dataNotReady ||
@@ -144,6 +159,7 @@ const PaymentFormWrapper = ({
       serialNumber={serialNumber}
       serialNumbers={data}
       paymentMethods={paymentMethods}
+      onImagePreview={onImagePreview}
       {...props}
     >
       {children}
@@ -163,27 +179,90 @@ const PaymentForm = ({
   closeDialog,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
+  onImagePreview,
   ...props
 }) => {
   const { toast } = useToast();
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const isPaymentIn = type === PAYMENT_TYPE.paymentIn;
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
+  const [isManualReceiptNumber, setIsManualReceiptNumber] = useState(
+    Boolean(paymentDetails?.manual_number),
+  );
 
   const [disableField, setDisableField] = useState(
-    initialDisableField || false
+    initialDisableField || false,
   );
+
+  const paymentSchema = z
+    .object({
+      receiptNumber: z.any().optional(),
+      manualReceiptNumber: z.string().optional(),
+      date: z.coerce.date().optional(),
+      party: z.any().optional(),
+      totalAmount: z.coerce
+        .number({
+          invalid_type_error: "Amount must be a valid number",
+        })
+        .gt(0, { message: "Amount is Required" }),
+      paymentMethod: z
+        .string()
+        .min(1, { message: "Payment Method is required" }),
+      note: z
+        .string()
+        .max(500, { message: "Remarks cannot be more than 500 characters" })
+        .optional(),
+
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
+    })
+    .refine(
+      (val) =>
+        val.party !== undefined && val.party !== null && val.party !== "",
+      {
+        message: "Party is required",
+        path: ["party"],
+      },
+    )
+    .superRefine((val, ctx) => {
+      if (!val.receiptNumber.serialNumber && !isManualReceiptNumber) {
+        ctx.addIssue({
+          path: ["receiptNumber"],
+          code: z.ZodIssueCode.custom,
+          message: `Receipt Number is required`,
+        });
+      }
+    })
+    .superRefine((val, ctx) => {
+      if (!val.manualReceiptNumber && isManualReceiptNumber) {
+        ctx.addIssue({
+          path: ["manualReceiptNumber"],
+          code: z.ZodIssueCode.custom,
+          message: `Receipt Number is required`,
+        });
+      }
+    });
+
+  const isInitalManualNumber = isEditMode
+    ? getIsHiddenInvoiceNumber(paymentDetails?.number)
+    : false;
+
+  const defaultReceiptNumber =
+    isEditMode && !isInitalManualNumber
+      ? extractSerialNumber(paymentDetails?.number, type, false)
+      : serialNumber;
 
   const form = useForm({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
-      receiptNumber: isEditMode
-        ? extractSerialNumber(paymentDetails?.number, type, false)
-        : serialNumber,
+      receiptNumber: defaultReceiptNumber,
+      manualReceiptNumber: paymentDetails?.manual_number || "",
       date: paymentDetails?.date ? new Date(paymentDetails.date) : new Date(),
       party: paymentDetails?.party
         ? {
@@ -246,8 +325,8 @@ const PaymentForm = ({
         description: isEditMode
           ? `${partyName}'s ${PAYMENT_TYPE_TITLE[type]} has been updated.`
           : isPaymentIn
-          ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
-          : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
+            ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
+            : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
       form.reset();
       if (!isEditMode) {
@@ -277,7 +356,7 @@ const PaymentForm = ({
             type: "custom",
             message: errorObj[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
 
@@ -296,6 +375,7 @@ const PaymentForm = ({
   function onSubmit(values) {
     const {
       receiptNumber,
+      manualReceiptNumber,
       party,
       date,
       totalAmount,
@@ -304,11 +384,15 @@ const PaymentForm = ({
       imageData: { images, deletedImagesId },
     } = values;
 
-    const concatenatedSerialNumber =
-      getConcatenatedPrefixAndSerial(receiptNumber);
+    const concatenatedSerialNumber = isManualReceiptNumber
+      ? getHiddenInvoiceNumber()
+      : getConcatenatedPrefixAndSerial(receiptNumber);
 
     const formData = new FormData();
+
+    formData.append("manual_number", manualReceiptNumber);
     formData.append("number", concatenatedSerialNumber);
+
     formData.append("date", formatISO(date));
     formData.append("party", party?.idx);
     formData.append("total_amount", totalAmount);
@@ -356,10 +440,64 @@ const PaymentForm = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
+                  name="manualReceiptNumber"
+                  render={({ field }) => (
+                    <FormItem
+                      className={!isManualReceiptNumber ? "hidden" : ""}
+                    >
+                      <div className="flex items-center justify-between">
+                        <FormLabel>Receipt Number</FormLabel>
+                        {!disableField && (
+                          <Button
+                            onClick={() => {
+                              setIsManualReceiptNumber(false);
+                              form.setValue("manualReceiptNumber", "");
+                              form.setValue(
+                                "receiptNumber",
+                                defaultReceiptNumber,
+                              );
+                            }}
+                            intent="plain"
+                            size="2"
+                            className="p-0 h-auto"
+                          >
+                            Auto-Generate
+                          </Button>
+                        )}
+                      </div>
+                      <FormControl>
+                        <Input
+                          disabled={disableField}
+                          maxLength="25"
+                          intent="transparent"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="receiptNumber"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Receipt Number</FormLabel>
+                    <FormItem className={isManualReceiptNumber ? "hidden" : ""}>
+                      <div className="flex items-center justify-between">
+                        <FormLabel>Receipt Number</FormLabel>
+                        {!disableField && (
+                          <Button
+                            onClick={() => {
+                              setIsManualReceiptNumber(true);
+                              form.clearErrors("receiptNumber");
+                            }}
+                            intent="plain"
+                            size="2"
+                            className="p-0 h-auto"
+                          >
+                            Manual
+                          </Button>
+                        )}
+                      </div>
                       <PrefixAndSerialInput
                         type={type}
                         disabled={disableField}
@@ -483,6 +621,12 @@ const PaymentForm = ({
                         disabled={disableField}
                         value={value}
                         onChange={onChange}
+                        onOpen={() => {
+                          onImagePreview(true);
+                        }}
+                        onClose={() => {
+                          onImagePreview(false);
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -579,44 +723,6 @@ const PaymentForm = ({
   );
 };
 
-const paymentSchema = z
-  .object({
-    receiptNumber: z.any().optional(),
-    date: z.coerce.date().optional(),
-    party: z.any().optional(),
-    totalAmount: z.coerce
-      .number({
-        invalid_type_error: "Amount must be a valid number",
-      })
-      .gt(0, { message: "Amount is Required" }),
-    paymentMethod: z.string().min(1, { message: "Payment Method is required" }),
-    note: z
-      .string()
-      .max(500, { message: "Remarks cannot be more than 500 characters" })
-      .optional(),
-
-    imageData: z.object({
-      images: z.array(z.any()).optional(),
-      deletedImagesId: z.array(z.any()).optional(),
-    }),
-  })
-  .refine(
-    (val) => val.party !== undefined && val.party !== null && val.party !== "",
-    {
-      message: "Party is required",
-      path: ["party"],
-    }
-  )
-  .refine(
-    (val) =>
-      val.receiptNumber.serialNumber !== "" &&
-      val.receiptNumber.serialNumber != 0,
-    {
-      message: "Receipt Number is required",
-      path: ["receiptNumber"],
-    }
-  );
-
 const AmountIndicator = ({ value }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   if (value === "") return;
@@ -625,7 +731,7 @@ const AmountIndicator = ({ value }) => {
       className={cn(
         "text-primary font-medium",
         value === 0 && "text-default",
-        value < 0 && "text-error"
+        value < 0 && "text-error",
       )}
     >
       {currencyFormatter(Math.abs(value ?? 0))}

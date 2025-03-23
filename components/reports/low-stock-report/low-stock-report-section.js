@@ -75,7 +75,7 @@ const LowStockReportSection = ({ type }) => {
       {
         ...filterObj,
       },
-      { placeholderData: keepPreviousData }
+      { placeholderData: keepPreviousData },
     );
 
   const stockCount = data?.pages?.[0]?.count ?? 0;
@@ -102,6 +102,7 @@ const LowStockReportSection = ({ type }) => {
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
+          count={stockCount}
           title="Low Stock Report"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
@@ -182,12 +183,8 @@ const LowStockReportSection = ({ type }) => {
                         }
                       }}
                     >
-                      <TableCell>
-                        {name ? (
-                          <TextHoverCard text={name} />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
-                        )}
+                      <TableCell className="max-w-72">
+                        {name ? name : TABLE_FALLBACK_TEXT}
                       </TableCell>
                       <TableCell>
                         {low_stock
@@ -201,7 +198,7 @@ const LowStockReportSection = ({ type }) => {
                         {primary_unit_title}
                       </TableCell>
                     </TableRow>
-                  )
+                  ),
                 )
               )}
               {isFetchingNextPage && <TableSkeleton row={10} col={3} />}

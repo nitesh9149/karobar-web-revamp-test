@@ -17,7 +17,7 @@ import { useSendFeedback } from "@/features/support/queries-mutations";
 import { MultiImageUploadOnDeletionOrder } from "@/components/multi-image-upload";
 import mixpanel from "@/lib/mixpanel";
 
-export const FeedbackForm = ({ submitSuccess }) => {
+export const FeedbackForm = ({ submitSuccess, onImagePreview }) => {
   const form = useForm({
     resolver: zodResolver(callbackSchema),
     defaultValues: {
@@ -90,6 +90,12 @@ export const FeedbackForm = ({ submitSuccess }) => {
                   maxSize={5242880}
                   value={value}
                   onChange={onChange}
+                  onOpen={() => {
+                    onImagePreview(true);
+                  }}
+                  onClose={() => {
+                    onImagePreview(false);
+                  }}
                 />
               </FormItem>
             )}

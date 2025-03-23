@@ -53,15 +53,19 @@ import {
   currencyPositions,
   dateFormats,
   numberFormats,
+  timeFormats,
 } from "@/config/region";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import mixpanel from "@/lib/mixpanel";
 import { useUpdateUser } from "../queries-mutations";
+import { format } from "date-fns";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 const debouncedHandler = debounce((fn) => fn(), 5000);
 
 const GeneralSettingsSection = () => {
+  const dateFormatter = useDateFormatter();
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
   const { user, preferences, updateUserPreferences, updateUserInfo } =
     useUserStore(
@@ -70,13 +74,19 @@ const GeneralSettingsSection = () => {
         preferences: state.preferences,
         updateUserInfo: state.updateUserInfo,
         updateUserPreferences: state.updateUserPreferences,
-      }))
+      })),
     );
 
   const { mutate: updateUserMutate } = useUpdateUser();
 
-  const { dateFormat, currency, calendarType, numberFormat, currencyPosition } =
-    preferences;
+  const {
+    timeFormat,
+    dateFormat,
+    currency,
+    calendarType,
+    numberFormat,
+    currencyPosition,
+  } = preferences;
 
   const privacyMode = Boolean(user?.meta?.userSettings?.privacyMode);
 
@@ -266,19 +276,43 @@ const GeneralSettingsSection = () => {
               To adjust date format, choose from four preset options
             </BodySm>
           </CardBody>
-          <SettingsSelect
-            aria-label="Date Format"
-            aria-describedby="dateFormat"
-            value={dateFormat}
-            onChange={(value) => {
-              mixpanel.trackAppSettings({ dateFormat: value });
-              updateUserPreferences({ dateFormat: value });
-            }}
-            options={Object.keys(dateFormats).map((key) => ({
-              label: dateFormats[key],
-              value: dateFormats[key],
-            }))}
-          />
+          <div>
+            <SettingsSelect
+              aria-label="Date Format"
+              aria-describedby="dateFormat"
+              value={dateFormat}
+              onChange={(value) => {
+                mixpanel.trackAppSettings({ dateFormat: value });
+                updateUserPreferences({ dateFormat: value });
+              }}
+              options={Object.keys(dateFormats).map((key) => ({
+                label: dateFormatter(new Date(), {
+                  formatStr: dateFormats[key],
+                }),
+                value: dateFormats[key],
+              }))}
+            />
+          </div>
+        </CardBodyWrapper>
+
+        <CardBodyWrapper>
+          <CardBody>
+            <BodySm className="font-medium text-default">Time Format</BodySm>
+          </CardBody>
+
+          <div>
+            <SettingsSelect
+              value={timeFormat}
+              onChange={(value) => {
+                mixpanel.trackAppSettings({ timeFormat: value });
+                updateUserPreferences({ timeFormat: value });
+              }}
+              options={Object.values(timeFormats).map((formatStr) => ({
+                label: format(new Date(), formatStr),
+                value: formatStr,
+              }))}
+            />
+          </div>
         </CardBodyWrapper>
       </CardWrapper>
 
@@ -477,7 +511,7 @@ const ThemeItems = () => {
             className={cn(
               "w-full aspect-square relative overflow-hidden rounded-4",
               value === theme &&
-                "ring-2 ring-offset-2 ring-offset-soft ring-focus"
+                "ring-2 ring-offset-2 ring-offset-soft ring-focus",
             )}
           >
             <Image src={src} alt={`preview of ${value} theme`} fill />
@@ -485,7 +519,7 @@ const ThemeItems = () => {
               aria-hidden
               className={cn(
                 "absolute bottom-2 left-2 opacity-0",
-                value === theme && "opacity-100"
+                value === theme && "opacity-100",
               )}
             >
               <CheckCircle />
