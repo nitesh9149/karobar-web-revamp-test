@@ -51,6 +51,10 @@ const PARTY_STATEMENT_COLUMN_MAP = [
     accessor: (value) => `${value?.type_title}`,
   },
   {
+    column: "Remarks",
+    accessor: (value) => `${value?.note ?? ""}`,
+  },
+  {
     column: "Bill No",
     accessor: (value) =>
       value?.manual_number
@@ -150,6 +154,8 @@ const PartyStatementReportSection = () => {
       totalFetchedCount: partiesData?.length,
       totalDbRowCount: partiesCount,
     });
+
+  const showRemarksColumn = partiesData?.some((item) => item.note);
 
   console.log({
     partyName: party?.name,
@@ -254,6 +260,7 @@ const PartyStatementReportSection = () => {
                 <TableRow>
                   <TableHead>Date</TableHead>
                   <TableHead>Transaction</TableHead>
+                  {showRemarksColumn && <TableHead>Remarks</TableHead>}
                   <TableHead>Total</TableHead>
                   <TableHead>Rec/Paid</TableHead>
                   <TableHead>Due</TableHead>
@@ -267,6 +274,7 @@ const PartyStatementReportSection = () => {
                   partiesData?.map((transaction) => (
                     <TransactionRow
                       key={transaction.idx}
+                      showRemarksColumn={showRemarksColumn}
                       transaction={transaction}
                       paymentMethods={paymentMethods}
                       overviewBalance={overview?.balance}
@@ -283,7 +291,7 @@ const PartyStatementReportSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, paymentMethods }) => {
+const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper
@@ -310,6 +318,9 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
             }`
           : TABLE_FALLBACK_TEXT}
       </TableCell>
+      {showRemarksColumn && (
+        <TableCell className="max-w-32">{transaction?.note}</TableCell>
+      )}
       <TableCell>
         {transaction?.total_amount
           ? currencyPositionFormatter(Math.abs(transaction.total_amount ?? 0))

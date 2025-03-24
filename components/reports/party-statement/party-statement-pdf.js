@@ -25,6 +25,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { currencyPositionFormatter, dateFormatter, business } =
     useBridgeContext();
 
+  const showRemarksColumn = reports?.some((item) => item.note);
+
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -88,6 +90,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
               <PDFTableHead flexBasis="12%">Transaction</PDFTableHead>
+              {showRemarksColumn && <PDFTableHead>Remarks</PDFTableHead>}
               <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>Rec/Paid</PDFTableHead>
               <PDFTableHead>Due</PDFTableHead>
@@ -101,16 +104,17 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="12%">
-                  {report?.type_title
-                    ? `${report.type_title} ${
-                        report?.manual_number
-                          ? `#${report.manual_number}`
-                          : report?.number
-                            ? `#${report.number}`
-                            : ""
-                      }`
-                    : PDF_FALLBACK_TEXT}
+                  {report?.type_title ? report?.type_title : ""}{" "}
+                  {report?.number || report.manual_number ? "#" : ""}
+                  {report?.manual_number
+                    ? report?.manual_number.split("")
+                    : report?.number
+                      ? report?.number
+                      : ""}
                 </PDFTableCell>
+                {showRemarksColumn && (
+                  <PDFTableCell>{report?.note}</PDFTableCell>
+                )}
                 <PDFTableCell>
                   {report?.total_amount
                     ? currencyPositionFormatter(Math.abs(report.total_amount))
