@@ -62,6 +62,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useRouter } from "next/router";
 import TransactionRowWrapper from "@/components/transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-form";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -140,8 +141,6 @@ function GlobalSearch({ shortCuts }) {
     setOpen(false);
   }, [router.route]);
 
-  console.log({ innerDialogOpen, open, hideDialog });
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className="text-14 flex items-center gap-x-1 rounded-4 py-2 px-3 text-default-tertiary hover:bg-surface-hover active:bg-surface-hover w-[320px] bg-tertiary">
@@ -193,6 +192,11 @@ function GlobalSearchDialogContent({
 }) {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
+
+  const isPermissionViewTransactionReports = useStaffPermissionCheck(
+    "view_transaction_reports",
+  );
+
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
   const isPermissionViewPartyCustomer =
     useStaffPermissionCheck("view_customer");
@@ -211,16 +215,29 @@ function GlobalSearchDialogContent({
   const isPartyPermissionsApplied =
     isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
 
+  const showSearchFeature =
+    isPartyPermissionsApplied ||
+    isPermissionViewItem ||
+    isPermissionViewTransactionReports;
+
+  const defaultValue = isPermissionViewTransactionReports
+    ? "transaction"
+    : isPartyPermissionsApplied
+      ? "party"
+      : "inventory";
+
   return (
     <div className="h-full flex flex-col gap-y-3 ">
-      <InputwithIcons
-        startIcon={<SearchIcon />}
-        value={search}
-        size="slim"
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search for transactions, parties & inventory..."
-        className="focus:!ring-0 focus:!ring-offset-0 rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
-      />
+      {showSearchFeature && (
+        <InputwithIcons
+          startIcon={<SearchIcon />}
+          value={search}
+          size="slim"
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search for transactions, parties & inventory..."
+          className="focus:!ring-0 focus:!ring-offset-0 rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
+        />
+      )}
 
       {showShortCuts ? (
         <div className="min-h-0 flex-grow flex flex-col p-4">
@@ -249,11 +266,13 @@ function GlobalSearchDialogContent({
         </div>
       ) : (
         <Tabs
-          defaultValue="transaction"
+          defaultValue={defaultValue}
           className="min-h-0 flex flex-col flex-grow"
         >
           <TabsList>
-            <TabsTrigger value="transaction">Transactions</TabsTrigger>
+            {isPermissionViewTransactionReports && (
+              <TabsTrigger value="transaction">Transactions</TabsTrigger>
+            )}
             {isPartyPermissionsApplied && (
               <TabsTrigger value="party">Parties</TabsTrigger>
             )}
@@ -262,12 +281,14 @@ function GlobalSearchDialogContent({
             )}
           </TabsList>
 
-          <CustomTabContent value="transaction">
-            <TransactionTabContent
-              search={debouncedSearch}
-              setInnerDialogOpen={setInnerDialogOpen}
-            />
-          </CustomTabContent>
+          {isPermissionViewTransactionReports && (
+            <CustomTabContent value="transaction">
+              <TransactionTabContent
+                search={debouncedSearch}
+                setInnerDialogOpen={setInnerDialogOpen}
+              />
+            </CustomTabContent>
+          )}
 
           {isPermissionViewItem && (
             <CustomTabContent value="inventory">
@@ -464,6 +485,8 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
               <TableCell>
                 {transaction.party_details?.name ? (
                   <TextHoverCard text={transaction.party_details.name} />
+                ) : INVOICE_TYPE_TITLE_CASH[transaction.type] ? (
+                  INVOICE_TYPE_TITLE_CASH[transaction.type]
                 ) : (
                   TABLE_FALLBACK_TEXT
                 )}
