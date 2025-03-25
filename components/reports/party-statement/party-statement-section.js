@@ -151,18 +151,6 @@ const PartyStatementReportSection = () => {
       totalDbRowCount: partiesCount,
     });
 
-  console.log({
-    partyName: party?.name,
-    totalEntries: partiesCount,
-    fromDate: selectedDate?.from,
-    toDate: selectedDate?.to,
-    totalSales: overview?.total_sales,
-    totalPurchases: overview?.total_purchases,
-    moneyIn: overview?.total_money_in,
-    moneyOut: overview?.total_money_out,
-    balance: overview?.balance,
-  });
-
   return (
     <>
       <NextSeo

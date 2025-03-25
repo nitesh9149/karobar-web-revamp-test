@@ -26,13 +26,33 @@ const cursorPointerTypes = [
   "estimate",
 ];
 
-const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
-  const [isPaymentOpen, setPaymentOpen] = useState(false);
-  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
-  const [isSalesOpen, setSalesOpen] = useState(false);
+const TransactionRowWrapper = ({
+  children,
+  transaction,
+  paymentMethods,
+  setInnerDialogOpen,
+}) => {
+  const [isSalesOpen, _setSalesOpen] = useState(false);
+  const [isPaymentOpen, _setPaymentOpen] = useState(false);
+  const [hideSalesModal, setHideSalesModal] = useState(false);
+  const [isIncomeExpenseOpen, _setIncomeExpenseOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
-  const [hideSalesModal, setHideSalesModal] = useState(false);
+
+  const setSalesOpen = (open) => {
+    _setSalesOpen(open);
+    setInnerDialogOpen?.(open);
+  };
+
+  const setPaymentOpen = (open) => {
+    _setPaymentOpen(open);
+    setInnerDialogOpen?.(open);
+  };
+
+  const setIncomeExpenseOpen = (open) => {
+    _setIncomeExpenseOpen(open);
+    setInnerDialogOpen?.(open);
+  };
 
   const viewPermissionKey =
     transaction?.type === "sale" ||
@@ -54,6 +74,7 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
   const isPermissionViewPayment = useStaffPermissionCheck(
     viewPermissionKeyPayment,
   );
+
   return (
     <>
       <TableRow
@@ -85,21 +106,20 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
       >
         {children}
       </TableRow>
+
       {isPermissionViewPayment && (
         <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
           <PaymentDialogContent
-            hidden={deleteConfirmationDialogOpen}
-            type={transaction?.type}
             isEditMode
+            type={transaction?.type}
+            hidden={deleteConfirmationDialogOpen}
           >
             <PaymentForm
+              initialDisableField
+              paymentDetails={transaction}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              paymentDetails={transaction}
-              initialDisableField
-              closeDialog={() => {
-                setPaymentOpen(false);
-              }}
+              closeDialog={() => setPaymentOpen(false)}
             />
           </PaymentDialogContent>
         </Dialog>
@@ -108,34 +128,33 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
       {isPermissionViewIncomeExpense && (
         <Dialog
           hidden={deleteConfirmationDialogOpen}
-          open={isIcomeExpenseOpen}
+          open={isIncomeExpenseOpen}
           onOpenChange={setIncomeExpenseOpen}
         >
           <IncomeExpenseDialogContent
+            editMode
             hidden={deleteConfirmationDialogOpen}
-            editMode={true}
             type={transaction.type}
           >
             <IncomeExpenseForm
               editMode
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
               initialDisableField
               type={transaction?.type}
               expenseDetail={transaction}
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
               category={{
                 idx: transaction?.category,
-                name: transaction?.category_name || transaction?.category_title,
                 type: transaction?.type,
+                name: transaction?.category_name || transaction?.category_title,
               }}
               paymentMethods={paymentMethods}
-              onSaveExpense={() => {
-                setIncomeExpenseOpen(false);
-              }}
+              onSaveExpense={() => setIncomeExpenseOpen(false)}
             />
           </IncomeExpenseDialogContent>
         </Dialog>
       )}
+
       {isPermissionViewSaleOrPurchase && (
         <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
           <DialogContentBordered
@@ -159,6 +178,7 @@ const TransactionRowWrapper = ({ transaction, paymentMethods, children }) => {
               openDeleteModal={deleteConfirmationDialogOpen}
               setOpenDeleteModal={setDeleteConfirmationDialogOpen}
               afterSuccess={() => {
+                setSalesOpen(false);
                 setHideSalesModal(true);
               }}
               onImagePreview={(value) => {
