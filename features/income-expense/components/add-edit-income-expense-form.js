@@ -81,7 +81,7 @@ const IncomeExpenseDialogContent = ({
   return (
     <DialogContentBordered
       className="max-w-[600px]"
-      hidden={hide}
+      hidden={hidden || hide}
       title={
         title ||
         `${editMode ? "Edit" : "Add"} ${
@@ -590,6 +590,7 @@ const IncomeExpenseForm = ({
                       <DeleteIncomeExpenseItem
                         type={type}
                         expenseIdx={expenseDetail?.idx}
+                        afterSuccess={() => onSaveExpense()}
                       />
                     </AlertDialog>
                   )}

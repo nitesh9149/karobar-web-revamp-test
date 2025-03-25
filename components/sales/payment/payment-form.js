@@ -103,7 +103,7 @@ const PaymentDialogContent = ({
   return (
     <DialogContentBordered
       className="max-w-[600px]"
-      hidden={hide}
+      hidden={hidden || hide}
       title={
         title || `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
       }
@@ -670,8 +670,8 @@ const PaymentForm = ({
                       }}
                     >
                       <Button
-                        className="-order-last mr-auto"
                         iconStart={TrashIcon}
+                        className="-order-last mr-auto"
                         intent="secondaryAccentBordered"
                       >
                         Delete
