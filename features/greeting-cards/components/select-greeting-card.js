@@ -21,7 +21,7 @@ const SelectGreetingCard = React.forwardRef(
 
     useImperativeHandle(ref, () => ({
       downloadCard: () => {
-        toPng(contentEl.current[index], { cacheBust: false })
+        toPng(contentEl.current[index], { cacheBust: true })
           .then((dataUrl) => {
             const link = document.createElement("a");
             link.download = `${cardData?.category_title?.split(" ").join("_")}`;

@@ -64,7 +64,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
                     {report?.manual_number
-                      ? report?.manual_number
+                      ? report?.manual_number.split("")
                       : report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>

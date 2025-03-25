@@ -110,7 +110,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
     }
     let fileName = formValues.yourName + " Business Card";
     fileName = fileName.split(" ").join("_");
-    toPng(dynamicRef.current, { cacheBust: false })
+    toPng(dynamicRef.current, { cacheBust: true })
       .then((dataUrl) => {
         const link = document.createElement("a");
         link.download = `${fileName}.png`;

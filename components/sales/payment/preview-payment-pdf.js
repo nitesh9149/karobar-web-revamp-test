@@ -62,6 +62,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           label={`${t("phoneNo")}:`}
           value={paymentDetails?.party_details?.phone_number}
         />
+
         <InfoText
           label={`${t("address")}:`}
           value={paymentDetails?.party_details?.address}
@@ -89,7 +90,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           label={t("voucherNo")}
           value={
             paymentDetails?.manual_number
-              ? paymentDetails?.manual_number
+              ? paymentDetails?.manual_number?.toString().split("")
               : paymentDetails?.number
           }
         />
@@ -156,6 +157,21 @@ const RemarksSection = ({ paymentDetails }) => {
   );
 };
 
+const TermsSection = ({ invoiceSettings }) => {
+  const { pdfStyle } = usePDFStyle();
+  if (
+    !invoiceSettings?.termsAndConditions ||
+    !invoiceSettings?.showTermsAndConditionOnInvoice
+  )
+    return null;
+  return (
+    <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
+      <PDFHeadingMd>Terms &amp; Conditions</PDFHeadingMd>
+      <PDFBodySm>{invoiceSettings.termsAndConditions}</PDFBodySm>
+    </View>
+  );
+};
+
 const SignatureSection = () => {
   const { pdfStyle } = usePDFStyle();
   const { t, business, invoiceSettings } = useBridgeContext();
@@ -205,6 +221,7 @@ const PreviewPaymentPdf = ({ paymentDetails }) => {
         <View style={{ height: 2.5, backgroundColor: styleColor }} />
         <AmountDetailSection paymentDetails={paymentDetails} />
         <RemarksSection paymentDetails={paymentDetails} />
+        <TermsSection invoiceSettings={invoiceSettings} />
         {paymentDetails?.type === TRANSACTION_TYPE.paymentOut &&
           business.bankQr &&
           invoiceSettings.showBankQrOnInvoice && (

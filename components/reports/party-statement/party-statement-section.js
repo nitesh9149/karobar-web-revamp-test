@@ -21,7 +21,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "./reports-party-combobox";
@@ -35,6 +34,7 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
 import { useTranslation } from "next-i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   {
@@ -45,6 +45,10 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   {
     column: "transaction",
     accessor: (value) => `${value?.type_title}`,
+  },
+  {
+    column: "remarks",
+    accessor: (value) => `${value?.note ?? ""}`,
   },
   {
     column: "billNo",
@@ -90,6 +94,8 @@ const PartyStatementReportSection = () => {
   const { t } = useTranslation();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
+  const initialAddress = router?.query?.partyAddress || "";
+  const initialPhoneNumber = router?.query?.partyPhoneNumber || "";
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
@@ -99,16 +105,21 @@ const PartyStatementReportSection = () => {
   });
 
   const [party, setParty] = useState(
-    initialId && initialName ? { idx: initialId, name: initialName } : "",
+    initialId && initialName
+      ? {
+          idx: initialId,
+          name: initialName,
+          address: initialAddress,
+          phone_number: initialPhoneNumber,
+        }
+      : "",
   );
 
   const filterObj = {
     page_size: 10,
     party: party?.idx || null,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -141,6 +152,8 @@ const PartyStatementReportSection = () => {
       totalDbRowCount: partiesCount,
     });
 
+  const showRemarksColumn = partiesData?.some((item) => item.note);
+
   return (
     <>
       <NextSeo
@@ -159,6 +172,8 @@ const PartyStatementReportSection = () => {
             disabled={isLoading || partiesCount < 1}
             pdfProps={{
               partyName: party?.name,
+              partyPhoneNumber: party?.phone_number,
+              partyAddress: party?.address,
               totalEntries: partiesCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
@@ -235,6 +250,7 @@ const PartyStatementReportSection = () => {
                 <TableRow>
                   <TableHead>{t("date")}</TableHead>
                   <TableHead>{t("transaction")}</TableHead>
+                  {showRemarksColumn && <TableHead>{t("remarks")}</TableHead>}
                   <TableHead>{t("total")}</TableHead>
                   <TableHead>{t("recSlashPaid")}</TableHead>
                   <TableHead>{t("due")}</TableHead>
@@ -248,6 +264,7 @@ const PartyStatementReportSection = () => {
                   partiesData?.map((transaction) => (
                     <TransactionRow
                       key={transaction.idx}
+                      showRemarksColumn={showRemarksColumn}
                       transaction={transaction}
                       paymentMethods={paymentMethods}
                       overviewBalance={overview?.balance}
@@ -264,7 +281,7 @@ const PartyStatementReportSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, paymentMethods }) => {
+const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper
@@ -291,6 +308,9 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
             }`
           : TABLE_FALLBACK_TEXT}
       </TableCell>
+      {showRemarksColumn && (
+        <TableCell className="max-w-32">{transaction?.note}</TableCell>
+      )}
       <TableCell>
         {transaction?.total_amount
           ? currencyPositionFormatter(Math.abs(transaction.total_amount ?? 0))

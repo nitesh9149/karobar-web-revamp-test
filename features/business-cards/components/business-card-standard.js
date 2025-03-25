@@ -6,6 +6,7 @@ import { Heading2Xl } from "@/components/ui/typography";
 const BusinessCardStandard = React.forwardRef(
   ({ formValues, color, colorDarkShade }, ref) => {
     const [imgPreview, setImgPreview] = useState("");
+
     useEffect(() => {
       if (typeof formValues?.businessImage == "string") {
         setImgPreview(formValues?.businessImage);
@@ -25,7 +26,7 @@ const BusinessCardStandard = React.forwardRef(
       <div
         ref={ref}
         className={cn(
-          "relative w-[520px] bg-white flex aspect-[40/21] rounded-[15.18px] outline-none shadow-2 overflow-hidden"
+          "relative w-[520px] bg-white flex aspect-[40/21] rounded-[15.18px] outline-none shadow-2 overflow-hidden",
         )}
       >
         <div className="absolute z-20">
@@ -200,7 +201,7 @@ const BusinessCardStandard = React.forwardRef(
         </div>
       </div>
     );
-  }
+  },
 );
 BusinessCardStandard.displayName = "BusinessCardStandard";
 export { BusinessCardStandard };

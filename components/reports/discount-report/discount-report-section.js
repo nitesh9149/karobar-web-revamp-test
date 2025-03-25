@@ -14,7 +14,6 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
-import { TextHoverCard } from "@/components/hover-cards";
 import {
   cashRelatedReportKeys,
   useReportsDiscount,
@@ -26,7 +25,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { DiscountPdf } from "./discount-pdf";
@@ -34,6 +32,7 @@ import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 const DISCOUNT_REPORT_COLUMN_MAP = [
   { column: "partyName", accessor: (value) => value?.name },
@@ -60,10 +59,8 @@ const DiscountReportSection = ({ type }) => {
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

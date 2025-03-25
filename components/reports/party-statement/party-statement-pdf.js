@@ -1,8 +1,6 @@
 import {
   PDF_FALLBACK_TEXT,
-  PDFBodyMd,
   PDFHeaderSection,
-  PDFReportTitle,
   PDFTable,
   PDFTableCell,
   PDFTableHead,
@@ -25,6 +23,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { t, currencyPositionFormatter, dateFormatter, business } =
     useBridgeContext();
 
+  const showRemarksColumn = reports?.some((item) => item.note);
+
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -35,6 +35,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
             title={t("partyStatementFill", { partyName: pdfProps?.partyName })}
+            partyAddress={pdfProps?.partyAddress}
+            partyPhoneNumber={pdfProps?.partyPhoneNumber}
           >
             {business.isPersonalFinance ? null : (
               <Fragment>
@@ -83,6 +85,9 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             <PDFTableHeaderRow>
               <PDFTableHead>{t("date")}</PDFTableHead>
               <PDFTableHead flexBasis="12%">{t("transaction")}</PDFTableHead>
+              {showRemarksColumn && (
+                <PDFTableHead>{t("remarks")})</PDFTableHead>
+              )}
               <PDFTableHead>{t("total")}</PDFTableHead>
               <PDFTableHead>{t("recSlashPaid")}</PDFTableHead>
               <PDFTableHead>{t("due")}</PDFTableHead>
@@ -96,16 +101,17 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="12%">
-                  {report?.type_title
-                    ? `${report.type_title} ${
-                        report?.manual_number
-                          ? `#${report.manual_number}`
-                          : report?.number
-                            ? `#${report.number}`
-                            : ""
-                      }`
-                    : PDF_FALLBACK_TEXT}
+                  {report?.type_title ? report?.type_title : ""}{" "}
+                  {report?.number || report.manual_number ? "#" : ""}
+                  {report?.manual_number
+                    ? report?.manual_number.split("")
+                    : report?.number
+                      ? report?.number
+                      : ""}
                 </PDFTableCell>
+                {showRemarksColumn && (
+                  <PDFTableCell>{report?.note}</PDFTableCell>
+                )}
                 <PDFTableCell>
                   {report?.total_amount
                     ? currencyPositionFormatter(Math.abs(report.total_amount))

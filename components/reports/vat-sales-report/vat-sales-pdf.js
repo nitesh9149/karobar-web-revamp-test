@@ -71,7 +71,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.manual_number
-                    ? report?.manual_number
+                    ? report?.manual_number.split("")
                     : report?.number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="15%">

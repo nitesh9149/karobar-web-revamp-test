@@ -39,10 +39,10 @@ import { ProfitAndLossPdf } from "./profit-and-loss-pdf";
 import { useUserStore } from "@/stores/user";
 import * as XLSX from "xlsx";
 import { useBusinessStore } from "@/stores/business";
-import { cn } from "@/utils";
+import { cn, formatDateToISOWithTime } from "@/utils";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -91,13 +91,10 @@ const ProfitAndLossReportSection = ({ type }) => {
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
+
   const { data, isLoading } = useReportsProfitAndLoss({
-    start_date: selectedDate.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   });
 
   const preferences = useUserStore((state) => state.preferences);
@@ -195,7 +192,18 @@ const ProfitAndLossReportSection = ({ type }) => {
         />
       </BridgeContextProvider>,
     );
-  }, [data, invoiceSettings, business, preferences, updateInstance]);
+  }, [
+    data,
+    invoiceSettings,
+    business,
+    preferences,
+    updateInstance,
+    t,
+    dateFormatter,
+    currencyPositionFormatter,
+    selectedDate?.from,
+    selectedDate?.to,
+  ]);
 
   return (
     <div className="h-full pb-6 max-w-[850px]">

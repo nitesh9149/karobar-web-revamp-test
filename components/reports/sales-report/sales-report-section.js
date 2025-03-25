@@ -42,7 +42,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { getTransactionStatusTransKey } from "@/utils";
+import { formatDateToISOWithTime, getTransactionStatusTransKey } from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -124,12 +124,8 @@ const SalesReportSection = ({ type = "sale" }) => {
     type,
     search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    start_date: formatDateToISOWithTime(selectedDate.from),
     invoice_status: status === salesStatusTypes[0]?.value ? null : status,
     ordering: sortBy === salesReportSortOptions[0]?.value ? null : sortBy,
   };

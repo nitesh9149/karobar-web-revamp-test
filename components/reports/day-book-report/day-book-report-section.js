@@ -13,7 +13,7 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format, isToday, isYesterday } from "date-fns";
+import { isToday, isYesterday } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -39,6 +39,7 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -82,11 +83,11 @@ const DayBookReportSection = ({ type }) => {
   const debouncedSearch = useDebounce(search);
 
   const filterObj = {
-    search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
-    end_date: selectedDate ? format(selectedDate, "yyyy-MM-dd") : null,
     ordering: "-created_on",
+    search: debouncedSearch,
+    start_date: formatDateToISOWithTime(selectedDate),
+    end_date: formatDateToISOWithTime(selectedDate, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

@@ -298,7 +298,7 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
         intent: "successOutline",
         title: t("deletedSuccessfully", { text: typeTitle }),
       });
-      afterSuccess();
+      afterSuccess?.();
     },
   });
 

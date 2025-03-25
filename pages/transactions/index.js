@@ -1,4 +1,7 @@
-import { DateRangeFilter } from "@/components/date-range-filter";
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { NoResultsIcon, UnfoldIcon } from "@/components/icons";
 import { ImageGridWithPreviews } from "@/components/image-preview";
@@ -44,7 +47,7 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import { NextSeo } from "next-seo";
 import React, { useState } from "react";
 
@@ -53,22 +56,16 @@ const ALL_TRANSACTIONS = "all_transactions";
 export default function TransactionsPage() {
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
-
-  const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    to: undefined,
-  });
+  const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
 
   const { data, fetchNextPage, isFetching, isLoading, isFetchingNextPage } =
     useInfiniteTransactions({
       search: debouncedQuery,
-      start_date: selectedDate.from
-        ? formatBackendDate(selectedDate.from)
-        : null,
       ordering: sortBy,
-      end_date: selectedDate.from ? formatBackendDate(selectedDate.to) : null,
+      start_date: formatDateToISOWithTime(selectedDate.from),
+      end_date: formatDateToISOWithTime(selectedDate.to, false),
       type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
     });
 
@@ -207,7 +204,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           <BodySm>
             {transaction.type_name}{" "}
             {transactionTypesWithoutUserAddedSerialNumber.includes(
-              transaction.type
+              transaction.type,
             )
               ? null
               : `#${

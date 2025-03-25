@@ -92,7 +92,7 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                 <PDFTableRow key={i}>
                   <PDFTableCell>
                     {report?.manual_number
-                      ? report?.manual_number
+                      ? report?.manual_number.split("")
                       : report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="12%">

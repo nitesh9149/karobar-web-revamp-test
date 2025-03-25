@@ -115,7 +115,12 @@ const GalleryBillDialogContent = ({
               </li>
               <li className="flex gap-4">
                 <BodyXs className="w-[80px]">Invoice ID:</BodyXs>
-                <BodyXs className="text-default">#{transaction?.number}</BodyXs>
+                <BodyXs className="text-default">
+                  #
+                  {transaction?.manual_number
+                    ? transaction?.manual_number
+                    : transaction?.number}
+                </BodyXs>
               </li>
               {transaction?.party_details?.name && (
                 <li className="flex gap-4">

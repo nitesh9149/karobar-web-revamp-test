@@ -86,7 +86,7 @@ const IncomeExpenseDialogContent = ({
 
   return (
     <DialogContentBordered
-      hidden={hide}
+      hidden={hidden || hide}
       className="max-w-[600px]"
       title={title || translatedTitle}
       onEscapeKeyDown={(event) => {
@@ -352,7 +352,7 @@ const IncomeExpenseForm = ({
                         </div>
                         <FormControl>
                           <Input
-                            maxLength="15"
+                            maxLength="25"
                             disabled={disableField}
                             intent="transparent"
                             {...field}
@@ -547,6 +547,7 @@ const IncomeExpenseForm = ({
                       <DeleteIncomeExpenseItem
                         type={type}
                         expenseIdx={expenseDetail?.idx}
+                        afterSuccess={() => onSaveExpense()}
                       />
                     </AlertDialog>
                   )}

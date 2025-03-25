@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import {
@@ -23,7 +23,7 @@ import {
 import { useInfiniteBillGallery } from "@/query-mutations/bill-gallery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReportsPartyCombobox } from "@/components/reports/party-statement/reports-party-combobox";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import {
   Empty,
   EmptyDescription,
@@ -31,6 +31,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { GalleryBillDialogContent } from "@/components/sales/gallery-bill-preview";
+import { useInView } from "react-intersection-observer";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -39,13 +40,28 @@ function BillGalleryPage() {
   const [party, setParty] = useState("");
   const [range, setRange] = useDateRangeFilter();
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const containerRef = useRef();
 
-  const { data, isLoading } = useInfiniteBillGallery({
-    transaction_type: billType === ALL_TRANSACTIONS ? "" : billType,
-    party: party?.idx,
-    start_date: formatBackendDate(range?.from),
-    end_date: formatBackendDate(range?.to),
+  const { ref, inView } = useInView({
+    rootMargin: "0px 0px 200px 0px",
+    root: containerRef.current,
   });
+
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteBillGallery({
+      party: party?.idx,
+      page_size: 24,
+      start_date: formatDateToISOWithTime(range.from),
+      end_date: formatDateToISOWithTime(range.to, false),
+      transaction_type: billType === ALL_TRANSACTIONS ? "" : billType,
+    });
+
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
+
   const galleryCount = data?.pages?.[0]?.count ?? 0;
   const galleryList = data?.pages.flatMap((page) => page.results);
   const isInitialFetch =
@@ -86,9 +102,12 @@ function BillGalleryPage() {
 
       {!isInitialFetch ? (
         isLoading || galleryList?.length ? (
-          <ul className="grid gap-3 grid-cols-[repeat(auto-fit,_minmax(176px,_1fr))] md:grid-cols-4 xl:grid-cols-6">
+          <ul
+            ref={containerRef}
+            className="grid gap-3 grid-cols-[repeat(auto-fit,_minmax(176px,_1fr))] md:grid-cols-4 xl:grid-cols-6 max-h-[calc(100vh-230px)] scrollbar-thin overflow-y-auto"
+          >
             {isLoading
-              ? [...Array(12).keys()].map((id) => <GallerySkeleton key={id} />)
+              ? [...Array(24).keys()].map((id) => <GallerySkeleton key={id} />)
               : galleryList?.map(({ idx, image }) => (
                   <li key={idx}>
                     <Dialog>
@@ -124,6 +143,29 @@ function BillGalleryPage() {
                     </Dialog>
                   </li>
                 ))}
+            {isFetchingNextPage && (
+              <>
+                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                  <Skeleton className="w-full h-full" />
+                </li>
+                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                  <Skeleton className="w-full h-full" />
+                </li>
+                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                  <Skeleton className="w-full h-full" />
+                </li>
+                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                  <Skeleton className="w-full h-full" />
+                </li>
+                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                  <Skeleton className="w-full h-full" />
+                </li>
+                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                  <Skeleton className="w-full h-full" />
+                </li>
+              </>
+            )}
+            <li ref={ref} />
           </ul>
         ) : (
           <EmptyGalleryState />
@@ -147,15 +189,16 @@ const transactionTypes = [
   { label: "Payment Out", value: "payment-out" },
   { label: "Sales Return", value: "sale-return" },
   { label: "Purchase Return", value: "purchase-return" },
+  { label: "Quotation", value: "estimate" },
   { label: "Expense", value: "expense" },
   { label: "Income", value: "income" },
 ];
 
 function GallerySkeleton() {
   return (
-    <div className="rounded-4 w-full h-full relative aspect-[1/1] overflow-hidden">
+    <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
       <Skeleton className="w-full h-full" />
-    </div>
+    </li>
   );
 }
 

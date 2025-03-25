@@ -59,7 +59,7 @@ const PrefixForm = ({ type, onClose, ...props }) => {
           type: "custom",
           message: errorObj["prefix"][0],
         },
-        { shouldFocus: true }
+        { shouldFocus: true },
       );
 
       const message =
@@ -87,7 +87,7 @@ const PrefixForm = ({ type, onClose, ...props }) => {
           type: "custom",
           message: "Cannot create prefix of this name.",
         },
-        { shouldFocus: true }
+        { shouldFocus: true },
       );
       return;
     } else {

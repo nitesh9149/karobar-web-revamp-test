@@ -359,12 +359,11 @@ const SalesDialogContent = ({
   const targetRef = useRef(null);
   const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
+  const { preferences, user } = useUserStore();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
-  const { preferences, user } = useUserStore();
-
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
 
   const { business, invoiceSettings, permissions } = useBusinessStore(
@@ -500,24 +499,25 @@ const SalesDialogContent = ({
                           t(INVOICE_TYPE_TITLE_CASH[type])}
                       </BodyMd>
                     </li>
-                    {invoiceDetails?.party_details.phone_number && (
-                      <li className="flex">
-                        <BodyMd className="text-default-secondary w-[90px]">
-                          {t("phoneNo")}.
-                        </BodyMd>
-                        <BodyMd className="font-medium">
-                          {invoiceDetails?.party_details.phone_number}
-                        </BodyMd>
-                      </li>
-                    )}
 
                     {invoiceDetails?.party_details.address && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
-                          {t("address")}:
+                          {t("address")}
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails?.party_details.address}
+                        </BodyMd>
+                      </li>
+                    )}
+
+                    {invoiceDetails?.party_details.phone_number && (
+                      <li className="flex">
+                        <BodyMd className="text-default-secondary w-[90px]">
+                          {t("phoneNo")}
+                        </BodyMd>
+                        <BodyMd className="font-medium">
+                          {invoiceDetails?.party_details.phone_number}
                         </BodyMd>
                       </li>
                     )}

@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
-import { formatDate } from "date-fns/format";
 import { formatDistance, isEqual } from "date-fns";
 import {
   DATE_FILTERS,
@@ -64,10 +63,6 @@ function parseBoolean(string) {
 }
 
 // will be removed
-function formatBackendDate(date) {
-  return date ? formatDate(new Date(date), "yyyy-MM-dd") : "";
-}
-
 const getImageWithPreviews = (...args) => {
   return args.map((image, i) => {
     if (image) {
@@ -608,6 +603,7 @@ function areDatesEqual(date1, date2) {
 
   return isEqual(d1, d2);
 }
+
 const convertMsToDays = (ms) => {
   const msInOneSecond = 1000;
   const secondsInOneMinute = 60;
@@ -670,6 +666,36 @@ function getHiddenInvoiceNumber() {
   return `${businessIdx}-${secondsSinceEpoch}${randomFourDigits}`;
 }
 
+function formatDateToISOWithTime(value, start = true) {
+  if (!value) return null;
+
+  let date;
+
+  if (start) {
+    date = new Date(
+      value.getFullYear(),
+      value.getMonth(),
+      value.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
+  } else {
+    date = new Date(
+      value.getFullYear(),
+      value.getMonth(),
+      value.getDate(),
+      23,
+      59,
+      59,
+      999,
+    );
+  }
+
+  return date.toISOString();
+}
+
 function getIsHiddenInvoiceNumber(number) {
   const serialnum = extractSerialNumber(number);
   const firstFourLettersOfBusinessIdx = useBusinessStore
@@ -698,7 +724,6 @@ export {
   getFirstLetterOfEveryWord,
   copyText,
   snakeToCamelCase,
-  formatBackendDate,
   getImageWithPreviews,
   convertToFloat,
   getDueDuration,
@@ -724,4 +749,5 @@ export {
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   constructLocaleFromLang,
+  formatDateToISOWithTime,
 };

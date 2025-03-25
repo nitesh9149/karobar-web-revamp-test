@@ -419,11 +419,6 @@ function DangerZoneSection() {
     setExpanded(!expanded);
   }
 
-  // for now, hide dangerzone section for business admin
-  if (role === "Admin") {
-    return null;
-  }
-
   return (
     <section className="mt-8 border border-soft bg-background rounded-4">
       <button

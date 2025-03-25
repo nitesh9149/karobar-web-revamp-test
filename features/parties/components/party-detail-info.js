@@ -41,6 +41,21 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
   const isPermissionViewPartyReports =
     useStaffPermissionCheck("view_party_reports");
 
+  const urlParams = new URLSearchParams();
+
+  if (partyId) {
+    urlParams.append("partyId", partyId);
+  }
+  if (partyDetail?.name) {
+    urlParams.append("partyName", partyDetail?.name);
+  }
+  if (partyDetail?.address) {
+    urlParams.append("partyAddress", partyDetail?.address);
+  }
+  if (partyDetail?.phone_number) {
+    urlParams.append("partyPhoneNumber", partyDetail?.phone_number);
+  }
+
   return (
     <Fragment>
       <NextSeo title={`${partyDetail?.name ?? ""} ${t("party")}`} />
@@ -114,7 +129,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                 <TooltipTrigger asChild>
                   <IconButton
                     intent="neutralOutline"
-                    href={`/reports/party-statement?partyId=${partyId}&partyName=${partyDetail?.name}`}
+                    href={`/reports/party-statement?${urlParams}`}
                     onClick={() =>
                       mixpanel.trackViewPartyAction({ viewReport: true })
                     }

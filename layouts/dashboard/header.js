@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ThemeSwitchButton } from "@/components/theme-switch-btn";
 import { UserProfileDropdown } from "@/components/user-profile-dropdown";
@@ -60,6 +60,10 @@ import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/com
 import Link from "next/link";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
+import { useRouter } from "next/router";
+import TransactionRowWrapper from "@/components/transaction-row-wrapper";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-form";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -82,23 +86,32 @@ export function Header({ handleToggleSidebar, isOpen }) {
     >
       <header className="flex-shrink-0 bg-background flex items-center h-16 px-4 md:px-6 py-4 border-b border-border">
         <div className="flex gap-x-3 items-center">
-          <AnimatePresence initial={false}>
-            {!isOpen && (
-              <motion.button
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={handleToggleSidebar}
-                className="relative text-icon-active group"
-              >
-                <MenuIcon className="group-hover:opacity-0 transition-all" />
-                <DoubleChevronLeftIcon className="rotate-180 absolute inset-0 opacity-0  transition-all group-hover:opacity-100" />
-                <VisuallyHidden>Open Menu</VisuallyHidden>
-              </motion.button>
-            )}
-          </AnimatePresence>
-          {/* <GlobalSearch shortCuts={keyboardShortcuts} /> */}
+          {/* w-6 h-6 make sures that GlobalSearch container size doesn't get expand/shrinked when sidebar is toggled */}
+          <div className="w-6 h-6">
+            <AnimatePresence initial={false}>
+              {!isOpen && (
+                <motion.button
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={handleToggleSidebar}
+                  className="relative text-icon-active group"
+                >
+                  <MenuIcon className="group-hover:opacity-0 transition-all" />
+                  <DoubleChevronLeftIcon className="rotate-180 absolute inset-0 opacity-0  transition-all group-hover:opacity-100" />
+                  <VisuallyHidden>Open Menu</VisuallyHidden>
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
+
+        <div className="flex flex-grow items-center justify-center">
+          <div className="ml-20">
+            <GlobalSearch shortCuts={keyboardShortcuts} />
+          </div>
+        </div>
+
         <div className="flex gap-x-3 ml-auto items-center">
           <KeyboardShortCutsPopover
             shortCuts={keyboardShortcuts}
@@ -115,21 +128,19 @@ export function Header({ handleToggleSidebar, isOpen }) {
 
 function GlobalSearch({ shortCuts }) {
   const os = useOs();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [hideDialog, setHideDialog] = useState(false);
-
-  const [search, setSearch] = useState("");
-  const debouncedSearch = useDebounce(search);
-
-  function handleSearchChange(event) {
-    setSearch(event.target.value);
-  }
+  // keep track of state changes of inner dialog for parent dialog use
+  const [innerDialogOpen, setInnerDialogOpen] = useState(false);
 
   useHotkeys(["ctrl+k", "meta+k"], () => setOpen(true), {
     preventDefault: true,
   });
 
-  const showShortCuts = debouncedSearch === "";
+  useEffect(() => {
+    setOpen(false);
+  }, [router.route]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -154,79 +165,149 @@ function GlobalSearch({ shortCuts }) {
           {os === "undetermined"
             ? ""
             : ["ios", "macos"].includes(os)
-              ? "(⌘) + K"
+              ? "⌘ + K"
               : "Ctrl + K"}
         </span>
       </DialogTrigger>
 
       <DialogContentBase
-        hidden={hideDialog}
-        className="overflow-hidden h-[520px] p-0 max-w-[768px]"
+        hidden={hideDialog || innerDialogOpen}
+        className="h-[520px] p-0 max-w-[768px]"
       >
-        <div className="h-full flex flex-col gap-y-3 ">
-          <InputwithIcons
-            startIcon={<SearchIcon />}
-            value={search}
-            size="slim"
-            onChange={handleSearchChange}
-            placeholder="Search for transactions, parties & inventory..."
-            className="rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
-          />
-
-          {showShortCuts ? (
-            <div className="min-h-0 flex-grow flex flex-col p-4">
-              <BodySm>Shortcuts (for adding data)</BodySm>
-              <div className="-mx-4 px-4 pt-3 scrollbar-thin min-h-0 flex-grow overflow-y-auto">
-                <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-                  {shortCuts.addingData.map(({ id, key, label, icon }) => (
-                    <ShortCutCard
-                      key={id}
-                      id={id}
-                      label={label}
-                      icon={icon}
-                      keyCombination={key}
-                      onOpenChange={(open) => {
-                        if (open === false) {
-                          setOpen(false);
-                          setTimeout(() => {
-                            setHideDialog(false);
-                          });
-                        } else {
-                          setHideDialog(true);
-                        }
-                      }}
-                    />
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ) : (
-            <Tabs
-              defaultValue="transaction"
-              className="min-h-0 flex flex-col flex-grow"
-            >
-              <TabsList>
-                <TabsTrigger value="transaction">Transactions</TabsTrigger>
-                <TabsTrigger value="party">Parties</TabsTrigger>
-                <TabsTrigger value="inventory">Inventory</TabsTrigger>
-              </TabsList>
-
-              <CustomTabContent value="transaction">
-                <TransactionTabContent search={debouncedSearch} />
-              </CustomTabContent>
-
-              <CustomTabContent value="inventory">
-                <InventoryTabContent search={debouncedSearch} />
-              </CustomTabContent>
-
-              <CustomTabContent value="party">
-                <PartyTabContent search={debouncedSearch} />
-              </CustomTabContent>
-            </Tabs>
-          )}
-        </div>
+        <GlobalSearchDialogContent
+          shortCuts={shortCuts}
+          setOpen={setOpen}
+          setHideDialog={setHideDialog}
+          setInnerDialogOpen={setInnerDialogOpen}
+        />
       </DialogContentBase>
     </Dialog>
+  );
+}
+
+function GlobalSearchDialogContent({
+  shortCuts,
+  setOpen,
+  setHideDialog,
+  setInnerDialogOpen,
+}) {
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search);
+
+  const isPermissionViewTransactionReports = useStaffPermissionCheck(
+    "view_transaction_reports",
+  );
+
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
+
+  const partyTypeParam = !isPermissionViewPartyCustomer
+    ? "supplier"
+    : !isPermissionViewPartySupplier
+      ? "customer"
+      : "";
+
+  const showShortCuts = debouncedSearch === "";
+
+  const isPartyPermissionsApplied =
+    isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
+
+  const showSearchFeature =
+    isPartyPermissionsApplied ||
+    isPermissionViewItem ||
+    isPermissionViewTransactionReports;
+
+  const defaultValue = isPermissionViewTransactionReports
+    ? "transaction"
+    : isPartyPermissionsApplied
+      ? "party"
+      : "inventory";
+
+  return (
+    <div className="h-full flex flex-col gap-y-3 ">
+      {showSearchFeature && (
+        <InputwithIcons
+          startIcon={<SearchIcon />}
+          value={search}
+          size="slim"
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search for transactions, parties & inventory..."
+          className="focus:!ring-0 focus:!ring-offset-0 rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
+        />
+      )}
+
+      {showShortCuts ? (
+        <div className="min-h-0 flex-grow flex flex-col p-4">
+          <BodySm>Shortcuts (for adding data)</BodySm>
+          <div className="-mx-4 px-4 pt-3 scrollbar-thin min-h-0 flex-grow overflow-y-auto">
+            <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
+              {shortCuts.addingData.map(({ id, key, label, icon }) => (
+                <ShortCutCard
+                  key={id}
+                  id={id}
+                  label={label}
+                  icon={icon}
+                  keyCombination={key}
+                  onOpenChange={(open) => {
+                    if (open === false) {
+                      setOpen(false);
+                      setTimeout(() => setHideDialog(false));
+                    } else {
+                      setHideDialog(true);
+                    }
+                  }}
+                />
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : (
+        <Tabs
+          defaultValue={defaultValue}
+          className="min-h-0 flex flex-col flex-grow"
+        >
+          <TabsList>
+            {isPermissionViewTransactionReports && (
+              <TabsTrigger value="transaction">Transactions</TabsTrigger>
+            )}
+            {isPartyPermissionsApplied && (
+              <TabsTrigger value="party">Parties</TabsTrigger>
+            )}
+            {isPermissionViewItem && (
+              <TabsTrigger value="inventory">Inventory</TabsTrigger>
+            )}
+          </TabsList>
+
+          {isPermissionViewTransactionReports && (
+            <CustomTabContent value="transaction">
+              <TransactionTabContent
+                search={debouncedSearch}
+                setInnerDialogOpen={setInnerDialogOpen}
+              />
+            </CustomTabContent>
+          )}
+
+          {isPermissionViewItem && (
+            <CustomTabContent value="inventory">
+              <InventoryTabContent search={debouncedSearch} />
+            </CustomTabContent>
+          )}
+
+          {isPartyPermissionsApplied && (
+            <CustomTabContent value="party">
+              <PartyTabContent
+                search={debouncedSearch}
+                partyTypeParam={partyTypeParam}
+              />
+            </CustomTabContent>
+          )}
+        </Tabs>
+      )}
+    </div>
   );
 }
 
@@ -234,9 +315,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   const [open, _setOpen] = useState(false);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
-
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
 
   function setOpen(open) {
@@ -252,7 +331,6 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
     ...(isPermissionCreateSale && {
       [ADD_SHORTCUT_ID.salesReturn]: "/sales-return/create",
     }),
-
     ...(isPermissionCreatePurchase && {
       [ADD_SHORTCUT_ID.purchaseInvoice]: "/purchase/create",
     }),
@@ -272,9 +350,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
 
   // if it doesn't have a url for respective Id, then we know that It has a corresponding dialog
   const url = idUrlMapping[id];
-
   const Comp = url ? Link : "button";
-
   const onClose = () => onOpenChange(false);
 
   return (
@@ -297,8 +373,8 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
 
       {ADD_SHORTCUT_ID.expense === id && (
         <AddEditIncomeExpenseDialogWrapper
-          type="expense"
           open={open}
+          type="expense"
           onOpenChange={setOpen}
         />
       )}
@@ -325,7 +401,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
 
 const noResult = (
   <Empty className="h-full flex flex-col items-center justify-center">
-    <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+    <figure className="w-[160px] aspect-square mx-auto relative">
       <Image
         fill
         className="object-cover"
@@ -334,7 +410,7 @@ const noResult = (
       />
     </figure>
     <EmptyHeader>
-      <EmptyTitle>No Result Found</EmptyTitle>
+      <EmptyTitle className="text-18">No Result Found</EmptyTitle>
     </EmptyHeader>
   </Empty>
 );
@@ -351,10 +427,12 @@ function CustomTabContent({ className, ...props }) {
   );
 }
 
-function TransactionTabContent({ search }) {
+function TransactionTabContent({ search, setInnerDialogOpen }) {
   const dateFormatter = useDateFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
 
+  const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
+    usePaymentAccounts();
   const { data, isFetching, isLoading, fetchNextPage, isFetchingNextPage } =
     useInfiniteTransactions({ search });
 
@@ -381,11 +459,16 @@ function TransactionTabContent({ search }) {
       </TableHeader>
 
       <TableBody>
-        {isLoading ? (
+        {isPaymentMethodsLoading || isLoading ? (
           <TableSkeleton col={4} />
         ) : (
           transactions.map((transaction) => (
-            <TableRow key={transaction.idx}>
+            <TransactionRowWrapper
+              key={transaction.idx}
+              transaction={transaction}
+              paymentMethods={paymentMethods}
+              setInnerDialogOpen={setInnerDialogOpen}
+            >
               <TableCell>
                 <BodySm>
                   {transaction.type_name}{" "}
@@ -396,13 +479,15 @@ function TransactionTabContent({ search }) {
                     TRANSACTION_TYPE.transferBalance,
                   ].includes(transaction.type)
                     ? null
-                    : `#${transaction.number}`}
+                    : `#${transaction.manual_number || transaction.number}`}
                 </BodySm>
               </TableCell>
               <TableCell>{dateFormatter(new Date(transaction.date))}</TableCell>
               <TableCell>
                 {transaction.party_details?.name ? (
                   <TextHoverCard text={transaction.party_details.name} />
+                ) : INVOICE_TYPE_TITLE_CASH[transaction.type] ? (
+                  INVOICE_TYPE_TITLE_CASH[transaction.type]
                 ) : (
                   TABLE_FALLBACK_TEXT
                 )}
@@ -410,7 +495,7 @@ function TransactionTabContent({ search }) {
               <TableCell>
                 {currencyFormatter(transaction.total_amount ?? 0)}
               </TableCell>
-            </TableRow>
+            </TransactionRowWrapper>
           ))
         )}
         {isFetchingNextPage && <TableSkeleton col={4} row={2} />}
@@ -419,11 +504,16 @@ function TransactionTabContent({ search }) {
   );
 }
 
-function PartyTabContent({ search }) {
+function PartyTabContent({ search, partyTypeParam }) {
   const containerRef = useRef(null);
 
   const { data, isLoading, fetchNextPage, isFetchingNextPage, hasNextPage } =
-    useInfinitePartiesList({ params: { search } });
+    useInfinitePartiesList({
+      params: {
+        search,
+        party_type: partyTypeParam,
+      },
+    });
 
   const parties = data?.pages?.flatMap((page) => page.results) ?? [];
 
@@ -465,6 +555,7 @@ function PartyTabContent({ search }) {
               <PartiesCardSkeleton n={1} />
             ) : (
               <PartiesCard
+                idx={party.idx}
                 name={party.name}
                 image={party.party_image}
                 balance={party.balance}
@@ -478,34 +569,36 @@ function PartyTabContent({ search }) {
   );
 }
 
-function PartiesCard({ image, name, phoneNumber, balance }) {
+function PartiesCard({ idx, image, name, phoneNumber, balance }) {
   const { t } = useTranslation();
   const status = getPartyStatus(balance);
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="py-4">
-      <div className="flex items-start gap-3">
-        <Avatar
-          size="2"
-          image={image}
-          alt={`Avatar for ${name}`}
-          className="rounded-full flex-shrink-0"
-          fallback={getInitialsOfFirstTwoWords(name)}
-        />
-        <div className="flex flex-col flex-grow gap-0.5">
-          <BodyMd className="line-clamp-2 font-semibold">{name}</BodyMd>
-          <BodySm>{phoneNumber || TABLE_FALLBACK_TEXT}</BodySm>
-        </div>
+      <Link href={`/parties/${idx}`}>
+        <div className="flex items-start gap-3">
+          <Avatar
+            size="2"
+            src={image}
+            alt={`Avatar for ${name}`}
+            className="rounded-full flex-shrink-0"
+            fallback={getInitialsOfFirstTwoWords(name)}
+          />
+          <div className="flex flex-col flex-grow gap-0.5">
+            <BodyMd className="line-clamp-2 font-semibold">{name}</BodyMd>
+            <BodySm>{phoneNumber || TABLE_FALLBACK_TEXT}</BodySm>
+          </div>
 
-        <div className="flex-shrink-0 flex text-right flex-col gap-0.5">
-          <BodyMd
-            className={cn("font-medium", BALANCE_CLASSNAME_MAPPINGS[status])}
-          >
-            {currencyFormatter(Math.abs(balance))}
-          </BodyMd>
-          {t(BALANCE_LABEL_MAPPINGS[status])}
+          <div className="flex-shrink-0 flex text-right flex-col gap-0.5">
+            <BodyMd
+              className={cn("font-medium", BALANCE_CLASSNAME_MAPPINGS[status])}
+            >
+              {currencyFormatter(Math.abs(balance))}
+            </BodyMd>
+            {t(BALANCE_LABEL_MAPPINGS[status])}
+          </div>
         </div>
-      </div>
+      </Link>
     </div>
   );
 }
@@ -527,6 +620,7 @@ function PartiesCardSkeleton({ n = 10 }) {
 }
 
 function InventoryTabContent({ search }) {
+  const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data, isLoading, fetchNextPage, isFetchingNextPage } =
     useInfiniteInventoryList({ search });
@@ -568,7 +662,13 @@ function InventoryTabContent({ search }) {
               category_title,
               code,
             }) => (
-              <TableRow key={idx}>
+              <TableRow
+                key={idx}
+                className="cursor-pointer"
+                onClick={() => {
+                  router.push(`/inventory/item-detail/${idx}`);
+                }}
+              >
                 <TableCell>
                   <div className="flex gap-3 items-center capitalize">
                     <Avatar
@@ -938,3 +1038,30 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
     ].filter(Boolean),
   };
 }
+
+/*
+    How to implement dialog within dialog? When inner dialog is opened, the outer one should be closed.
+    The outer dialog should be aware about state changes of inner dialog
+
+    What are the possible solutions?
+
+    1. Lift the inner dialog state up to the parent dialog, So parent dialog can mock dialog being closed by hiding it
+        
+        Cons:
+          - Every dialog state manage need to be lifted up to parent dialog
+          - Inner dialog logic need's to change to accept state from parent dialog
+
+        Pros:
+          - Don't know
+
+
+    2. Define a state for parent dialog which would be toggle when interacting with inner dialog. This way parent dialog
+       will be aware of inner dialog state changes and act accordingly.
+
+       Cons:
+          - Inner dialog will have it's own state, so need to sync outer dialog state with inner dialog state  
+
+       Pros:
+          - Only single state need's to be defined for parent dialog
+
+*/

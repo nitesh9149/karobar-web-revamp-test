@@ -17,7 +17,6 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -32,6 +31,7 @@ import {
 import { getReportsIncomeExpenseCategories } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = [
   { column: "category", accessor: (value) => value?.name },
@@ -58,12 +58,10 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
   const debouncedSearch = useDebounce(search);
   const filterObj = {
     type,
-    search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    search: debouncedSearch,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

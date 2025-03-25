@@ -8,7 +8,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
 import { useTranslation } from "next-i18next";
@@ -29,8 +29,8 @@ export default function QuotationListPage() {
       type: "estimate",
       page_size: 15,
       search: debouncedSearchValue,
-      start_date: formatBackendDate(selectedDate?.from),
-      end_date: formatBackendDate(selectedDate?.to),
+      start_date: formatDateToISOWithTime(selectedDate?.from),
+      end_date: formatDateToISOWithTime(selectedDate?.to, false),
       ordering: sortBy,
     });
 

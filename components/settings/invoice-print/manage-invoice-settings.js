@@ -1,9 +1,13 @@
-import React, { useCallback, useState } from "react";
+import React, { useEffect, useCallback, useState } from "react";
 import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
 import { IconButton } from "@/components/ui/icon-button";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContentBordered,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import {
   TermsAndConditionsDialogContent,
   TermsAndConditionsForm,
@@ -31,6 +35,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 import mixpanel from "@/lib/mixpanel";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { t } = useTranslation();
@@ -47,7 +52,104 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     })),
   );
 
+  const [printType, setPrintType] = useState(invoiceSettings?.defaultPrintType);
+  const [pageSizes, setPageSizes] = useState(pageSizesRegular);
+
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
+
+  useEffect(() => {
+    setPageSizes(printType === "thermal" ? pageSizesThermal : pageSizesRegular);
+  }, [printType]);
+
+  function handlePrintType(type) {
+    setPrintType(type);
+    updateInvoiceSettings({
+      defaultPrintType: type,
+      printPageSize: type === "thermal" ? "inch3" : "a4",
+    });
+    mutate({
+      meta: {
+        default_print_type: type,
+        print_page_size: type === "thermal" ? "inch3" : "a4",
+      },
+    });
+  }
+  const customizationOptions = [
+    {
+      title: "Show Business Logo on Invoice",
+      value: "showBusinessLogoOnInvoice",
+      mutateValue: "show_business_logo_on_invoice",
+      trackingName: "showBusinessLogo",
+    },
+    {
+      title: "Show Phone Number on Invoice",
+      value: "showPhoneNumberOnInvoice",
+      mutateValue: "show_phone_number_on_invoice",
+      trackingName: "showPhoneNumber",
+    },
+    {
+      title: "Show Address on Invoice",
+      value: "showAddressOnInvoice",
+      mutateValue: "show_address_on_invoice",
+      trackingName: "showAddress",
+    },
+    {
+      title: "Show Email on Invoice",
+      value: "showEmailOnInvoice",
+      mutateValue: "show_email_on_invoice",
+      trackingName: "showEmail",
+    },
+
+    printType === "thermal"
+      ? null
+      : {
+          title: "Show Bank Account on Invoice",
+          value: "showBankAccountOnInvoice",
+          mutateValue: "show_bank_account_on_invoice",
+          trackingName: "showBankAccount",
+        },
+    printType === "thermal"
+      ? null
+      : {
+          title: "Select Default Account",
+          value: "defaultAccount",
+          mutateValue: "default_account",
+        },
+    {
+      title: "Show Registration No. on Invoice",
+      value: "showPanNumberOnInvoice",
+      mutateValue: "show_pan_number_on_invoice",
+      trackingName: "showRegistrationNumber",
+    },
+    {
+      title: "Show Party Balance on Invoice",
+      value: "showPartyBalanceOnInvoice",
+      mutateValue: "show_party_balance_on_invoice",
+      trackingName: "showPartyBalance",
+    },
+    // {
+    //   title: "Show Item Description on Invoice",
+    //   value: "showItemDescriptionOnInvoice",
+    //   mutateValue: "show_item_description_on_invoice",
+    // },
+    // {
+    //   title: "Show Item Image on Invoice",
+    //   value: "showItemImageOnInvoice",
+    //   mutateValue: "show_item_image_on_invoice",
+    // },
+    {
+      title: "Show Item Unit on Invoice",
+      value: "showItemUnitOnInvoice",
+      mutateValue: "show_item_unit_on_invoice",
+      trackingName: "showItemUnit",
+    },
+    {
+      title: "Hide Karobar Branding",
+      value: "hideKarobarBranding",
+      mutateValue: "hide_karobar_branding",
+      trackingName: "hideKarobarBranding",
+    },
+  ];
 
   return (
     <div className="space-y-4 w-full">
@@ -57,16 +159,32 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         description={t("selectPrintTypeAsYourPreference")}
       >
         <div className="flex gap-2">
-          <Button intent="primaryAccentBordered" size="2">
+          <Button
+            intent={
+              printType === "regular"
+                ? "primaryAccentBordered"
+                : "neutralAccent"
+            }
+            onClick={() => {
+              handlePrintType("regular");
+            }}
+            size="2"
+          >
             <PrinterIcon />
             {t("regular")}
           </Button>
 
-          <ThermalPrintComingSoonDialog>
-            <Button intent="neutralAccent" size="2">
-              {t("thermal")}
-            </Button>
-          </ThermalPrintComingSoonDialog>
+          <Button
+            size="2"
+            onClick={() => handlePrintType("thermal")}
+            intent={
+              printType === "thermal"
+                ? "primaryAccentBordered"
+                : "neutralAccent"
+            }
+          >
+            {t("thermal")}
+          </Button>
         </div>
       </SettingsCardWrapper>
       {/* invoices section */}
@@ -74,16 +192,19 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         className="space-y-2"
         sectionTitle={t("invoices")}
       >
-        <Link href="/settings/feature-settings/invoice-print/default-styles">
-          <SettingsCardWrapper
-            title={t("defaultInvoiceStyle")}
-            description={t("manageCustomFieldForParty")}
-          >
-            <IconButton label="Manage Invoice Styles" intent="ghost">
-              <CaretRight />
-            </IconButton>
-          </SettingsCardWrapper>
-        </Link>
+        {printType === "thermal" && (
+          <Link href="/settings/feature-settings/invoice-print/default-styles">
+            <SettingsCardWrapper
+              title={t("defaultInvoiceStyle")}
+              description={t("manageCustomFieldForParty")}
+            >
+              <IconButton label="Manage Invoice Styles" intent="ghost">
+                <CaretRight />
+              </IconButton>
+            </SettingsCardWrapper>
+          </Link>
+        )}
+
         {isPermissionEditBusiness && (
           <Dialog
             open={showSignatureDialog}
@@ -113,27 +234,29 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Dialog>
         )}
 
-        {/* <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
-          <DialogTrigger asChild>
-            <SettingsCardWrapper
-              title="Upload Bank QR"
-              description="Add your QR"
-              className="cursor-pointer"
-            >
-              <IconButton intent="ghost">
-                <CaretRight />
-              </IconButton>
-            </SettingsCardWrapper>
-          </DialogTrigger>
+        {printType !== "thermal" && (
+          <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
+            <DialogTrigger asChild>
+              <SettingsCardWrapper
+                title="Upload Bank QR"
+                description="Add your QR"
+                className="cursor-pointer"
+              >
+                <IconButton intent="ghost">
+                  <CaretRight />
+                </IconButton>
+              </SettingsCardWrapper>
+            </DialogTrigger>
 
-          <DialogContentBordered title="Upload Bank QR">
-            <UploadBankQRDialogForm
-              afterSuccess={() => {
-                setShowUploadQr(false);
-              }}
-            />
-          </DialogContentBordered>
-        </Dialog> */}
+            <DialogContentBordered title="Upload Bank QR">
+              <UploadBankQRDialogForm
+                afterSuccess={() => {
+                  setShowUploadQr(false);
+                }}
+              />
+            </DialogContentBordered>
+          </Dialog>
+        )}
 
         <Dialog>
           <DialogTrigger asChild>
@@ -189,9 +312,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           description={t("adjustPageSizeFromOptions")}
         >
           <Select
-            defaultValue={
-              invoiceSettings?.printPageSize || pageSizesRegular[0].value
-            }
+            key={invoiceSettings?.printPageSize}
+            defaultValue={invoiceSettings?.printPageSize || pageSizes[0].value}
             onValueChange={(value) => {
               mixpanel.trackInvoiceSettings({ pageSize: value });
               updateInvoiceSettings({ printPageSize: value });
@@ -202,7 +324,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               <SelectValue placeholder={t("pageSize")} />
             </SelectTrigger>
             <SelectContent>
-              {pageSizesRegular.map(({ label, value }) => (
+              {pageSizes.map(({ label, value }) => (
                 <SelectItemWithItemText key={value} value={value}>
                   {label}
                 </SelectItemWithItemText>
@@ -649,9 +771,8 @@ const pageSizesRegular = [
 ];
 
 const pageSizesThermal = [
-  { label: "2 inch (58 mm)", value: "2" },
-  { label: "3 inch (80 mm)", value: "3" },
-  { label: "4 inch (100 mm)", value: "4" },
+  { label: "2 inch (58 mm)", value: "inch2" },
+  { label: "3 inch (80 mm)", value: "inch3" },
 ];
 
 function SwitchAsync({ checked, debouncedFn, onCheckedChange }) {

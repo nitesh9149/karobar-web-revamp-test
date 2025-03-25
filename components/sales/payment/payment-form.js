@@ -117,7 +117,7 @@ const PaymentDialogContent = ({
   return (
     <DialogContentBordered
       className="max-w-[600px]"
-      hidden={hide}
+      hidden={hidden || hide}
       trailingNode={trailingNode}
       title={title || translatedTitle}
       onEscapeKeyDown={(event) => {
@@ -444,7 +444,7 @@ const PaymentForm = ({
                       <FormControl>
                         <Input
                           disabled={disableField}
-                          maxLength="15"
+                          maxLength="25"
                           intent="transparent"
                           {...field}
                         />
@@ -646,8 +646,8 @@ const PaymentForm = ({
                       }}
                     >
                       <Button
-                        className="-order-last mr-auto"
                         iconStart={TrashIcon}
+                        className="-order-last mr-auto"
                         intent="secondaryAccentBordered"
                       >
                         {t("delete")}

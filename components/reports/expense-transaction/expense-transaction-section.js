@@ -24,7 +24,6 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format } from "date-fns";
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -42,6 +41,7 @@ import { getReportsIncomeExpenseTransactions } from "@/features/reports/services
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
@@ -89,14 +89,12 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
 
   const filterObj = {
     type,
-    search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from ? format(selectedDate.to, "yyyy-MM-dd") : null,
-    category: category === "all" ? null : category,
     ordering: "-date",
+    search: debouncedSearch,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    category: category === "all" ? null : category,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -248,17 +246,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       paymentMethods={paymentMethods}
     >
       <TableCell>
-        {transaction?.number ? (
-          <TextHoverCard
-            text={
-              transaction.manual_number
-                ? transaction.manual_number
-                : transaction.number
-            }
-          />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
+        {transaction?.number
+          ? transaction.manual_number
+            ? transaction.manual_number
+            : transaction.number
+          : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell className="max-w-48">
         {transaction?.category_title

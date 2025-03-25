@@ -23,7 +23,6 @@ import {
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -52,6 +51,7 @@ import { useTranslation } from "next-i18next";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { t } from "i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -174,12 +174,8 @@ const AllTransactionsReportSection = ({ type }) => {
     search: debouncedSearch,
     page_size: 10,
     exclude_party_opening_balance: true,
-    start_date: selectedDate.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate.from
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
     ordering: sortBy,
     party: party?.idx || null,
   };
@@ -396,7 +392,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell className="max-w-44">
+      <TableCell className="max-w-44 break-words">
         {transaction?.type_name
           ? `${transaction.type_name} ${
               transaction?.manual_number

@@ -61,15 +61,13 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type_title
-                    ? `${report.type_title} ${
-                        report?.manual_number
-                          ? report?.manual_number
-                          : report?.number
-                            ? `#${report.number}`
-                            : ""
-                      }`
-                    : PDF_FALLBACK_TEXT}
+                  {report?.type_title ? report?.type_title : ""}{" "}
+                  {report?.number || report.manual_number ? "#" : ""}
+                  {report?.manual_number
+                    ? report?.manual_number.split("")
+                    : report?.number
+                      ? report?.number
+                      : ""}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>

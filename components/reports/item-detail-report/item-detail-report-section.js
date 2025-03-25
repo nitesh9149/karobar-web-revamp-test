@@ -21,7 +21,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ItemDetailPdf } from "./item-detail-pdf";
@@ -31,6 +30,7 @@ import { NextSeo } from "next-seo";
 import { getReportsStockDetail } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   {
@@ -85,12 +85,8 @@ const StockDetailReportSection = ({ type }) => {
     page_size: 10,
     item: item?.idx || null,
     ordering: "date",
-    start_date: selectedDate?.from
-      ? format(new Date(selectedDate.from), "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to
-      ? format(new Date(selectedDate.to), "yyyy-MM-dd")
-      : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

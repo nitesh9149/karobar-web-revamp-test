@@ -1,7 +1,8 @@
 import Cookies from "js-cookie";
 import { i18n } from "next-i18next";
-import { BUSINESS_HEADER_KEY, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
 import a, { CreateAxiosDefaults, InternalAxiosRequestConfig } from "axios";
+
+import { BUSINESS_HEADER_KEY, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
 
 function attachLanguageCode(req: InternalAxiosRequestConfig<any>) {
   // Resolved language will be in this format languageCode-countryCode

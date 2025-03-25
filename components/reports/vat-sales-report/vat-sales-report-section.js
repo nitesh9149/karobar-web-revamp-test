@@ -26,7 +26,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { VATSalesPdf } from "./vat-sales-pdf";
 import { ReportCard, ReportCardWrapper } from "../report-card";
@@ -35,7 +34,7 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { DateTooltip } from "@/components/date-tooltip";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
-import { t } from "i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "date", accessor: (value) => value?.date, type: "date" },
@@ -78,7 +77,7 @@ export const VAT_REPORT_TYPE_TITLE = {
 };
 
 const VATSalesReportSection = ({ type = "sale" }) => {
-  const {} = useTranslation();
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -89,10 +88,8 @@ const VATSalesReportSection = ({ type = "sale" }) => {
     search: debouncedSearch,
     type,
     page_size: 10,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =

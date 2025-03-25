@@ -11,7 +11,7 @@ import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import {
   useInfiniteTransactions,
   useSerialNumbers,
@@ -57,14 +57,14 @@ export default function ExpensesPage() {
 
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteTransactions({
-      type: "expense",
       page_size: 15,
-      from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
-      search: debouncedSearchValue,
-      start_date: formatBackendDate(selectedDate?.from),
-      end_date: formatBackendDate(selectedDate?.to),
+      type: "expense",
       ordering: sortBy,
+      search: debouncedSearchValue,
       category: category === "all" ? null : category,
+      start_date: formatDateToISOWithTime(selectedDate?.from),
+      end_date: formatDateToISOWithTime(selectedDate?.to, false),
+      from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
     });
 
   const incomeExpenseList = data?.pages.flatMap((page) => page.results);

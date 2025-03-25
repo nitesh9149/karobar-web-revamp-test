@@ -8,7 +8,7 @@ import {
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import React, { useState } from "react";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -16,16 +16,14 @@ import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { TRANSACTION_TYPE } from "@/data/constants";
 import { useTranslation } from "next-i18next";
+import { useDateRangeFilter } from "@/components/date-range-filter";
 
 export default function SalesListPage() {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
-  const [selectedDate, setSelectedDate] = useState({
-    from: undefined,
-    range: undefined,
-  });
+  const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
   const debouncedSearchValue = useDebounce(searchTerm);
 
@@ -33,10 +31,10 @@ export default function SalesListPage() {
     useInfiniteTransactions({
       type: "sale",
       page_size: 15,
-      search: debouncedSearchValue,
-      start_date: formatBackendDate(selectedDate?.from),
-      end_date: formatBackendDate(selectedDate?.to),
       ordering: sortBy,
+      search: debouncedSearchValue,
+      start_date: formatDateToISOWithTime(selectedDate?.from),
+      end_date: formatDateToISOWithTime(selectedDate?.to, false),
       invoice_status: status === statusOptions[0].value ? "" : status,
     });
 

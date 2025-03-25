@@ -41,7 +41,7 @@ import {
   TransferBalanceForm,
 } from "./balance-form";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { cn, formatBackendDate } from "@/utils";
+import { cn, formatDateToISOWithTime } from "@/utils";
 import {
   useSerialNumbers,
   useInfiniteTransactions,
@@ -104,11 +104,9 @@ function Transactions() {
     from_account: accountId,
     search: debouncedSearch,
     ordering: sortBy,
+    start_date: formatDateToISOWithTime(selectedRange.from),
+    end_date: formatDateToISOWithTime(selectedRange.to, false),
     type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
-    start_date: selectedRange.from
-      ? formatBackendDate(selectedRange.from)
-      : null,
-    end_date: selectedRange.to ? formatBackendDate(selectedRange.to) : null,
   });
 
   const showBalance = transactionsQuery.data?.pages?.[0]?.showBalance;
@@ -428,7 +426,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           mixpanel.trackViewTransactionDetail(transaction.type);
         }}
       >
-        <TableCell className="max-w-52">
+        <TableCell className="max-w-52 break-words">
           <div className="flex flex-col gap-1">
             <BodySm className="text-default">
               {transaction.type_name}{" "}

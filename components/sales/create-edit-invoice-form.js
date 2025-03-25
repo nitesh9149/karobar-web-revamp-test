@@ -236,9 +236,10 @@ function CreateEditInvoiceForm({
       editMode && !isConvertToSale
         ? (transactionDetail?.manual_number ?? "")
         : "",
-    date: transactionDetail?.date
-      ? new Date(transactionDetail?.date)
-      : new Date(),
+    date:
+      transactionDetail?.date && !isConvertToSale
+        ? new Date(transactionDetail?.date)
+        : new Date(),
     invoiceItems: invoiceItemsDetail || [
       {
         idx: "",
@@ -942,7 +943,7 @@ function CreateEditInvoiceForm({
                       </Button>
                     </div>
                     <FormControl>
-                      <Input maxLength="15" {...field} />
+                      <Input maxLength="25" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

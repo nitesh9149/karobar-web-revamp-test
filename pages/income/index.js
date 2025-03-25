@@ -11,7 +11,7 @@ import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import { formatBackendDate } from "@/utils";
+import { formatDateToISOWithTime } from "@/utils";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   useInfiniteTransactions,
@@ -65,8 +65,8 @@ export default function IncomesPage() {
       page_size: 15,
       search: debouncedSearchValue,
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
-      start_date: formatBackendDate(selectedDate?.from),
-      end_date: formatBackendDate(selectedDate?.to),
+      start_date: formatDateToISOWithTime(selectedDate?.from),
+      end_date: formatDateToISOWithTime(selectedDate?.to, false),
       ordering: sortBy,
       category: category === "all" ? null : category,
     });

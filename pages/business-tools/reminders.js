@@ -14,6 +14,7 @@ import { RemindersTable } from "@/features/reminders/components/reminders-table"
 import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { formatDateToISOWithTime } from "@/utils";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useState } from "react";
@@ -30,8 +31,8 @@ export default function RemindersPage() {
     page_size: 15,
     search: debouncedSearchValue,
     frequency: period,
-    start_date: selectedDate.from ? selectedDate.from.toISOString() : "",
-    end_date: selectedDate.to ? selectedDate.to.toISOString() : "",
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const upcomingInfiniteReminders = useInfiniteRemindersList({

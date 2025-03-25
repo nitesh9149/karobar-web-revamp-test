@@ -13,7 +13,7 @@ const SupportMessageCard = React.forwardRef(
     const { timeFormat } = useUserStore(
       useShallow((state) => ({
         timeFormat: state.preferences.timeFormat,
-      }))
+      })),
     );
     return (
       <button
@@ -66,7 +66,7 @@ const SupportMessageCard = React.forwardRef(
         </ul>
       </button>
     );
-  }
+  },
 );
 
 SupportMessageCard.displayName = "SupportMessageCard";

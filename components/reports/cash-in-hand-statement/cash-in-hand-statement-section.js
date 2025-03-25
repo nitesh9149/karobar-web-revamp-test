@@ -26,7 +26,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { CashInHandPdf } from "./cash-in-hand-pdf";
@@ -35,6 +34,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { formatDateToISOWithTime } from "@/utils";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
@@ -80,10 +80,8 @@ const CashInHandReportSection = () => {
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
-    start_date: selectedDate?.from
-      ? format(selectedDate.from, "yyyy-MM-dd")
-      : null,
-    end_date: selectedDate?.to ? format(selectedDate.to, "yyyy-MM-dd") : null,
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -112,7 +110,7 @@ const CashInHandReportSection = () => {
     if (debouncedSearch && type) {
       mixpanel.trackViewReportFilters({ type, search: debouncedSearch });
     }
-  }, [debouncedSearch]);
+  }, [debouncedSearch, type]);
 
   return (
     <div className="h-full pb-6">

@@ -3,7 +3,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { useUserStore } from "@/stores/user";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 
@@ -31,7 +30,6 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
 
 export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
   const { t } = useTranslation();
-  const { user } = useUserStore();
   const country = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();

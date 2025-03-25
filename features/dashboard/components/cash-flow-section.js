@@ -84,8 +84,8 @@ function CashFlowSection() {
         </Select>
       </DashboardHeader>
       <DashboardContent
-        style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
         className="pb-4"
+        style={{ opacity: isPlaceholderData ? 0.6 : 1 }}
       >
         <div className="pt-8 h-[350px]">
           <ResponsiveContainer width="100%" height="100%">
@@ -126,6 +126,7 @@ function CashFlowSection() {
                 dataKey="moneyIn"
                 fill="#0FCA7A"
                 activeBar={false}
+                minPointSize={(value) => (value > 0 ? 1 : 0)}
               />
               <Bar
                 name={t("totalMoneyOut")}
@@ -134,6 +135,7 @@ function CashFlowSection() {
                 activeBar={false}
                 dataKey="moneyOut"
                 fill="#F75D5F"
+                minPointSize={(value) => (value > 0 ? 1 : 0)}
               />
             </BarChart>
           </ResponsiveContainer>
