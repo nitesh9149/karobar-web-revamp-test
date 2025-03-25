@@ -59,6 +59,7 @@ import { AddEditPartyWithCustomField } from "@/features/parties/components/add-e
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import Link from "next/link";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-form";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -142,6 +143,15 @@ function GlobalSearch({ shortCuts }) {
   const isPermissionViewPartySupplier =
     useStaffPermissionCheck("view_supplier");
 
+  const isPermissionViewTransactionReports = useStaffPermissionCheck(
+    "view_transaction_reports",
+  );
+
+  console.log(
+    "isPermissionViewTransactionReports",
+    isPermissionViewTransactionReports,
+  );
+
   const partyTypeParam = !isPermissionViewPartyCustomer
     ? "supplier"
     : !isPermissionViewPartySupplier
@@ -149,6 +159,17 @@ function GlobalSearch({ shortCuts }) {
       : "";
   const isPartyPermissionsApplied =
     isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
+
+  const showSearchFeature =
+    isPartyPermissionsApplied ||
+    isPermissionViewItem ||
+    isPermissionViewTransactionReports;
+
+  const defaultValue = isPermissionViewTransactionReports
+    ? "transaction"
+    : isPartyPermissionsApplied
+      ? "party"
+      : "inventory";
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -183,14 +204,16 @@ function GlobalSearch({ shortCuts }) {
         className="overflow-hidden h-[520px] p-0 max-w-[768px]"
       >
         <div className="h-full flex flex-col gap-y-3 ">
-          <InputwithIcons
-            startIcon={<SearchIcon />}
-            value={search}
-            size="slim"
-            onChange={handleSearchChange}
-            placeholder="Search for transactions, parties & inventory..."
-            className="rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
-          />
+          {showSearchFeature && (
+            <InputwithIcons
+              startIcon={<SearchIcon />}
+              value={search}
+              size="slim"
+              onChange={handleSearchChange}
+              placeholder="Search for transactions, parties & inventory..."
+              className="rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
+            />
+          )}
 
           {showShortCuts ? (
             <div className="min-h-0 flex-grow flex flex-col p-4">
@@ -222,11 +245,13 @@ function GlobalSearch({ shortCuts }) {
             </div>
           ) : (
             <Tabs
-              defaultValue="transaction"
+              defaultValue={defaultValue}
               className="min-h-0 flex flex-col flex-grow"
             >
               <TabsList>
-                <TabsTrigger value="transaction">Transactions</TabsTrigger>
+                {isPermissionViewTransactionReports && (
+                  <TabsTrigger value="transaction">Transactions</TabsTrigger>
+                )}
                 {isPartyPermissionsApplied && (
                   <TabsTrigger value="party">Parties</TabsTrigger>
                 )}
@@ -235,9 +260,11 @@ function GlobalSearch({ shortCuts }) {
                 )}
               </TabsList>
 
-              <CustomTabContent value="transaction">
-                <TransactionTabContent search={debouncedSearch} />
-              </CustomTabContent>
+              {isPermissionViewTransactionReports && (
+                <CustomTabContent value="transaction">
+                  <TransactionTabContent search={debouncedSearch} />
+                </CustomTabContent>
+              )}
 
               {isPermissionViewItem && (
                 <CustomTabContent value="inventory">
@@ -429,6 +456,8 @@ function TransactionTabContent({ search }) {
               <TableCell>
                 {transaction.party_details?.name ? (
                   <TextHoverCard text={transaction.party_details.name} />
+                ) : INVOICE_TYPE_TITLE_CASH[transaction.type] ? (
+                  INVOICE_TYPE_TITLE_CASH[transaction.type]
                 ) : (
                   TABLE_FALLBACK_TEXT
                 )}
