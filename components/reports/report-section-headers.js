@@ -27,6 +27,7 @@ import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { useToast } from "@/hooks/use-toast";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -81,6 +82,7 @@ const ReportSectionHeaders = ({
   }));
 
   const { toast } = useToast();
+  const country = useUserCountry();
 
   const allowHeaderAction = count <= 3000;
 

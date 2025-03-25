@@ -1,5 +1,5 @@
 import { BodyMd, HeadingXl } from "@/components/ui/typography";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 
@@ -51,7 +51,7 @@ const GreetingCard = React.forwardRef(
                 fill
                 quality={1}
                 className="object-contain"
-                src={REGION.logo.light}
+                src="logo-light.png"
               />
             </figure>
           )}
@@ -168,7 +168,7 @@ const GreetingCard = React.forwardRef(
         )}
       </figure>
     );
-  }
+  },
 );
 
 GreetingCard.displayName = "GreetingCard";

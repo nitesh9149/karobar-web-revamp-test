@@ -23,14 +23,14 @@ const calendarTypes = {
   ad: "AD",
 } as const;
 
+const currencyPositions = {
+  start: "start",
+  end: "end",
+} as const;
+
 const numberFormats = {
   nepali: "10,00,000",
   international: "1,000,000",
-} as const;
-
-const currencyPositions = {
-  start: "Start",
-  western: "End",
 } as const;
 
 type Currency = {
@@ -43,7 +43,7 @@ const currencies: Record<string, Currency> = {
   npr: {
     code: "Rs",
     symbol: "रु",
-    label: "Nepalese Rupee",
+    label: "Nepalese Ruppee",
   },
   bdt: {
     code: "Tk",
@@ -55,16 +55,16 @@ const currencies: Record<string, Currency> = {
 type Language = {
   name: string;
   nativeName: string;
-  flag: string;
   languageCode: string;
   countryCode: string;
+  flag: string;
 };
 
 const languages: Record<string, Language> = {
   nepali: {
     name: "नेपाली",
     nativeName: "नेपाली",
-    flag: "/img/flags/flag-nepal.png",
+    flag: "/img/flags/nepal.png",
     languageCode: "ne",
     countryCode: "NP",
   },
@@ -72,7 +72,7 @@ const languages: Record<string, Language> = {
   english: {
     name: "English",
     nativeName: "English",
-    flag: "/img/flags/flag-us.png",
+    flag: "/img/flags/usa.png",
     languageCode: "en",
     countryCode: "US",
   },
@@ -80,7 +80,7 @@ const languages: Record<string, Language> = {
   bangla: {
     name: "বাংলা",
     nativeName: "বাংলা",
-    flag: "/img/flags/flag-bangladesh.png",
+    flag: "/img/flags/bangladesh.png",
     languageCode: "bn",
     countryCode: "BD",
   },
@@ -88,13 +88,22 @@ const languages: Record<string, Language> = {
 
 type Country = {
   name: string;
-  dialCode: string;
   code: string;
   flag: string;
+  dialCode: string;
   phoneNumberHintText: string;
   phoneNumberLength: number;
   phoneNumberValidationRegex: RegExp;
-  hasPhoneLogin: boolean;
+
+  // stores translation key rather than raw values
+  provinceTerm: string;
+  districtTerm: string;
+  municipalityTerm: string;
+
+  // need to implement
+  panNumberTerm?: string;
+  reportPanNumberTerm?: string;
+  showHSCode: boolean;
 };
 
 export const countries: Record<string, Country> = {
@@ -102,30 +111,20 @@ export const countries: Record<string, Country> = {
     name: "Nepal",
     dialCode: "+977",
     code: "np",
-    flag: "/img/flags/flag-nepal.png",
+    flag: "/img/flags/nepal.png",
     phoneNumberHintText: "9XXXXXXXXX",
     phoneNumberLength: 10,
     phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
-    hasPhoneLogin: true,
-  },
 
-  bangladesh: {
-    name: "Bangladesh",
-    code: "bd",
-    flag: "/img/flags/flag-bangladesh.png",
-    dialCode: "+88",
-    phoneNumberLength: 11,
-    phoneNumberHintText: "0XXXXXXXXXX",
-    phoneNumberValidationRegex: /^0\d{10}$/,
-    hasPhoneLogin: true,
+    provinceTerm: "province",
+    districtTerm: "district",
+    municipalityTerm: "municipality",
+    showHSCode: false,
   },
 };
 
 type Region = {
-  logo: {
-    light: string;
-    dark: string;
-  };
+  appName: string;
   defaultCountry: Country;
   countries: Array<Country>;
   defaultCurrency: Currency;
@@ -135,18 +134,20 @@ type Region = {
 
   currencyPosition: string;
   numberFormat: string;
-
   calendarType: CalendarType;
   timeFormat: TimeFormat;
   dateFormat: DateFormat;
+  hasPhoneLogin: boolean;
+  hasSocialLogin: boolean;
+
+  enableBusinessLocation: boolean;
+  enableMultiBusiness: boolean;
+  enableMultiStaff: boolean;
 };
 
 const REGIONS: Record<string, Region> = {
   nepal: {
-    logo: {
-      light: "/region/nepal/karobar-light.png",
-      dark: "/region/nepal/karobar-dark.png",
-    },
+    appName: "Karobar",
     defaultCountry: countries.nepal,
     countries: [countries.nepal],
     defaultCurrency: currencies.npr,
@@ -160,15 +161,22 @@ const REGIONS: Record<string, Region> = {
     numberFormat: numberFormats.nepali,
     timeFormat: timeFormats.twelveHour,
     dateFormat: dateFormats.yyyymmdd,
+
+    hasPhoneLogin: true,
+    hasSocialLogin: false,
+
+    enableMultiStaff: true,
+    enableMultiBusiness: true,
+    enableBusinessLocation: true,
   },
 };
 
-const REGION = REGIONS[process.env.NEXT_PUBLIC_REGION];
+const region: Region = REGIONS[process.env.NEXT_PUBLIC_REGION!];
 
-export type { Language };
+export type { Language, Country };
 
 export {
-  REGION,
+  region,
   timeFormats,
   dateFormats,
   calendarTypes,

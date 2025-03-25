@@ -98,9 +98,9 @@ const NotificationsPopover = () => {
 
       <PopoverContent
         align="start"
-        hidden={isHidePopover}
         sideOffset={30}
         collisionPadding={15}
+        hidden={isHidePopover}
         occupyAvailableHeight
         onScroll={fetchMoreOnBottomReached}
         ref={selectContainerRef}
@@ -231,7 +231,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "ticket_response" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/ticket.png" alt={title} />
+            <Image fill src="/img/notification-icons/ticket.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -251,7 +251,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "offer" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/info.png" alt="info" />
+            <Image fill src="/img/notification-icons/info.png" alt="info" />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -288,7 +288,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "info" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/info.png" alt={title} />
+            <Image fill src="/img/notification-icons/info.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -315,7 +315,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             <Image
               fill
               alt={title}
-              src="/notificatiion-icons/staff-joined.png"
+              src="/img/notification-icons/staff-joined.png"
             />
           </figure>
           <div className="space-y-3">
@@ -332,7 +332,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <figure className="relative w-12 h-12 flex-shrink-0">
             <Image
               fill
-              src="/notificatiion-icons/staff-rejected.png"
+              src="/img/notification-icons/staff-rejected.png"
               alt={title}
             />
           </figure>
@@ -369,7 +369,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <figure className="relative w-12 h-12 flex-shrink-0">
             <Image
               fill
-              src="/notificatiion-icons/payment-reminder.png"
+              src="/img/notification-icons/payment-reminder.png"
               alt={title}
             />
           </figure>
@@ -411,7 +411,11 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "new_video" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/new-video.png" alt={title} />
+            <Image
+              fill
+              alt={title}
+              src="/img/notification-icons/new-video.png"
+            />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -460,7 +464,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "feature" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/feature.png" alt={title} />
+            <Image fill src="/img/notification-icons/feature.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -491,7 +495,11 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "feedback_response" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/feedback.png" alt={title} />
+            <Image
+              fill
+              src="/img/notification-icons/feedback.png"
+              alt={title}
+            />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -656,4 +664,5 @@ function SupportMessageDialogContent({
     </Fragment>
   );
 }
+
 export { NotificationsPopover };

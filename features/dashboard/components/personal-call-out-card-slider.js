@@ -8,6 +8,7 @@ import { AddUserPhoneNumberCalloutCard } from "@/features/user/components/add-ph
 import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { region } from "@/config/region";
 
 function PersonalCallOutCardSlider() {
   const containerRef = useRef();
@@ -38,7 +39,8 @@ function PersonalCallOutCardSlider() {
 
   if (!isPermissionEditBusiness && userPhoneNumber) return null;
 
-  return businessProfileSetupComplete && userPhoneNumber ? null : (
+  return (businessProfileSetupComplete || !region.enableBusinessLocation) &&
+    userPhoneNumber ? null : (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-6">
         <motion.div
@@ -50,12 +52,17 @@ function PersonalCallOutCardSlider() {
           ref={containerRef}
           animate={{ x: `${-activeIndex * 100}%` }}
         >
-          {!businessProfileSetupComplete && <BusinessProfileSetUpCalloutCard />}
+          {businessProfileSetupComplete ||
+          !region.enableBusinessLocation ? null : (
+            <BusinessProfileSetUpCalloutCard />
+          )}
           {!userPhoneNumber && <AddUserPhoneNumberCalloutCard />}
         </motion.div>
       </div>
 
-      {businessProfileSetupComplete || userPhoneNumber ? null : (
+      {!region.enableBusinessLocation ||
+      businessProfileSetupComplete ||
+      userPhoneNumber ? null : (
         <div className="flex gap-x-2">
           {[...Array(2).keys()].map((id, index) => {
             const isActive = index === activeIndex;
@@ -68,7 +75,7 @@ function PersonalCallOutCardSlider() {
                   isActive && "bg-fill-primary-hover w-6",
                 )}
               >
-                <VisuallyHidden>Activate {id + 1} Slider</VisuallyHidden>
+                <VisuallyHidden>Go to Slider {id + 1}</VisuallyHidden>
               </button>
             );
           })}

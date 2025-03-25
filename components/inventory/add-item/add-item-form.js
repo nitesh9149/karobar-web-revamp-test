@@ -41,6 +41,7 @@ import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useUserStore } from "@/stores/user";
 import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -53,10 +54,10 @@ export const AddItemForm = ({
   const router = useRouter();
   const { toast } = useToast();
   const { t } = useTranslation();
+  const country = useUserCountry();
   const user = useUserStore((state) => state.user);
-  const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
-
   const [currentTab, setCurrentTab] = useState("stock");
+  const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
 
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useBusinessStore(
@@ -203,6 +204,7 @@ export const AddItemForm = ({
 
   //if error is in others section, we set tab to others section else to stock detail section
   const errors = form.formState.errors;
+
   useEffect(() => {
     if (errors) {
       for (let key of Object.keys(errors)) {
@@ -271,6 +273,7 @@ export const AddItemForm = ({
       "secondary_unit_sales_price",
       convertToFloat(secondaryUnitSalesPrice),
     );
+
     formData.append(
       "sales_price_with_tax",
       salesPrice?.taxType === "with" ? true : false || false,
@@ -285,6 +288,7 @@ export const AddItemForm = ({
     formData.append("tax_rate", taxRate);
     formData.append("code", code);
     formData.append("hs_code", hsCode);
+
     formData.append("description", description);
 
     formData.append("purchase_price", convertToFloat(purchasePrice?.price));
@@ -768,7 +772,12 @@ export const AddItemForm = ({
             )}
           </TabsContent>
           <TabsContent value="others" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-6",
+                country.showHSCode && "md:grid-cols-2",
+              )}
+            >
               <FormField
                 control={form.control}
                 name="code"
@@ -793,7 +802,7 @@ export const AddItemForm = ({
                   </FormItem>
                 )}
               />
-              {user?.country?.code === "np" && (
+              {country.showHSCode && (
                 <FormField
                   control={form.control}
                   name="hsCode"

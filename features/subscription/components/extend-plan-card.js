@@ -356,7 +356,7 @@ function SubscriptionDialogContent({
             </svg>
             <div>
               <HeadingSm className="text-primary-on-bg-fill">
-                {proPlan?.title} Plan - 1 Year
+                {t("oneYearPlanFill", { plan: proPlan?.title })}
               </HeadingSm>
               <BodySm className="text-primary-on-bg-fill">
                 {t("mobilePlusWeb")}

@@ -1,4 +1,4 @@
-import { REGION } from "./region";
+import { region } from "./region";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
@@ -7,7 +7,7 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    fallbackLng: REGION.defaultLanguage.languageCode,
+    fallbackLng: region.defaultLanguage.languageCode,
     detection: {
       order: ["localStorage"],
       caches: ["localStorage"],

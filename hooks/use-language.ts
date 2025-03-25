@@ -1,5 +1,5 @@
 import Cookies from "js-cookie";
-import { Language, REGION } from "@/config/region";
+import { Language, region } from "@/config/region";
 import { constructLocaleFromLang } from "@/utils";
 import { useTranslation } from "next-i18next";
 
@@ -7,9 +7,9 @@ function useLanguage() {
   const { i18n } = useTranslation();
 
   const selectedLanguage =
-    REGION.languages.find(
+    region.languages.find(
       (language) => constructLocaleFromLang(language) === i18n.resolvedLanguage,
-    ) ?? REGION.defaultLanguage;
+    ) ?? region.defaultLanguage;
 
   function handleLanguageChange(
     language: Language,

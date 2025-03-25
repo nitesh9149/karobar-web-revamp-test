@@ -1,6 +1,5 @@
 // These component's are defined so that
 // switch image with theme work seamlessly
-
 function LightModeImage(props) {
   return <div data-hide-on-theme="dark-classic" {...props} />;
 }

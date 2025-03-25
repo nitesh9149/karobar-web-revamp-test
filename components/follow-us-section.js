@@ -37,6 +37,7 @@ function FollowUsSection({ about }) {
     </div>
   );
 }
+
 const socialIcons = {
   facebook: FacebookIcon,
   instagram: InstagramIcon,
@@ -80,6 +81,7 @@ function FacebookIcon() {
     </svg>
   );
 }
+
 function InstagramIcon() {
   return (
     <svg

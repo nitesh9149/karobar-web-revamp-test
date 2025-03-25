@@ -7,7 +7,7 @@ function attachLanguageCode(req: InternalAxiosRequestConfig<any>) {
   // Resolved language will be in this format languageCode-countryCode
   // we can split string using "-" seperator and access the first element in the array to get
   // only the language code
-  const languageCode = i18n.resolvedLanguage?.split("-")?.at(0);
+  const languageCode = i18n?.resolvedLanguage?.split("-")?.at(0);
 
   if (languageCode) {
     req.headers["Accept-Language"] = languageCode;

@@ -356,8 +356,8 @@ const SalesDialogContent = ({
   onImagePreview,
 }) => {
   const router = useRouter();
-  const { t } = useTranslation();
   const targetRef = useRef(null);
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();

@@ -4,8 +4,8 @@ import Image from "next/image";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { DownloadIcon, LogoutIcon } from "@/components/icons";
 import { DarkAndClassicModeImage, LightModeImage } from "./image-mode";
-import { REGION } from "@/config/region";
 import Link from "next/link";
+import RegionImage from "./region-image";
 
 function DownloadAppCard() {
   return (
@@ -47,23 +47,24 @@ function LightOrDarkModeLogo() {
   return (
     <Link href="/">
       <LightModeImage>
-        <Image
-          alt="Logo for karobar"
+        <RegionImage
           width={132}
           height={24}
-          src={REGION.logo.light}
+          src="logo-light.png"
+          alt="Logo for karobar"
         />
       </LightModeImage>
 
       <DarkAndClassicModeImage>
-        <Image
-          alt="Logo for karobar"
+        <RegionImage
           width={132}
           height={24}
-          src={REGION.logo.dark}
+          src="logo-dark.png"
+          alt="Logo for karobar"
         />
       </DarkAndClassicModeImage>
     </Link>
   );
 }
+
 export { DownloadAppCard, LightOrDarkModeLogo };

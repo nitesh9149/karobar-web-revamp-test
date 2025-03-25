@@ -3,11 +3,7 @@ import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
 import { IconButton } from "@/components/ui/icon-button";
-import {
-  Dialog,
-  DialogContentBordered,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   TermsAndConditionsDialogContent,
   TermsAndConditionsForm,
@@ -32,12 +28,13 @@ import { useBusinessStore } from "@/stores/business";
 import { ThermalPrintComingSoonDialog } from "./coming-soon-dialog";
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import mixpanel from "@/lib/mixpanel";
-import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
 import { useTranslation } from "next-i18next";
+import mixpanel from "@/lib/mixpanel";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { t } = useTranslation();
+  const country = useUserCountry();
   const { mutate } = useUpdateInvoiceSettings();
   const [showUploadQr, setShowUploadQr] = useState(false);
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
@@ -261,7 +258,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           />
         </div>
 
-        {customizationOptions.map(
+        {getCustomizationOptions(country).map(
           ({ title, value, mutateValue, trackingName }) => (
             <div
               key={value}
@@ -311,7 +308,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                 </>
               ) : (
                 <>
-                  <BodyMd className="font-normal">{title}</BodyMd>
+                  <BodyMd className="font-normal">{t(title)}</BodyMd>
                   <Switch
                     aria-label={title}
                     defaultChecked={invoiceSettings?.[value]}
@@ -557,84 +554,88 @@ const PrinterIcon = () => {
   );
 };
 
-const customizationOptions = [
-  {
-    title: "showBusinessLogoOnInvoice",
-    value: "showBusinessLogoOnInvoice",
-    mutateValue: "show_business_logo_on_invoice",
-    trackingName: "showBusinessLogo",
-  },
-  {
-    title: "showPhoneNumberOnInvoice",
-    value: "showPhoneNumberOnInvoice",
-    mutateValue: "show_phone_number_on_invoice",
-    trackingName: "showPhoneNumber",
-  },
-  {
-    title: "showAddressOnInvoice",
-    value: "showAddressOnInvoice",
-    mutateValue: "show_address_on_invoice",
-    trackingName: "showAddress",
-  },
-  {
-    title: "showEmailOnInvoice",
-    value: "showEmailOnInvoice",
-    mutateValue: "show_email_on_invoice",
-    trackingName: "showEmail",
-  },
+function getCustomizationOptions(country) {
+  return [
+    {
+      title: "showBusinessLogoOnInvoice",
+      value: "showBusinessLogoOnInvoice",
+      mutateValue: "show_business_logo_on_invoice",
+      trackingName: "showBusinessLogo",
+    },
+    {
+      title: "showPhoneNumberOnInvoice",
+      value: "showPhoneNumberOnInvoice",
+      mutateValue: "show_phone_number_on_invoice",
+      trackingName: "showPhoneNumber",
+    },
+    {
+      title: "showAddressOnInvoice",
+      value: "showAddressOnInvoice",
+      mutateValue: "show_address_on_invoice",
+      trackingName: "showAddress",
+    },
+    {
+      title: "showEmailOnInvoice",
+      value: "showEmailOnInvoice",
+      mutateValue: "show_email_on_invoice",
+      trackingName: "showEmail",
+    },
 
-  {
-    title: "showBankAccountOnInvoice",
-    value: "showBankAccountOnInvoice",
-    mutateValue: "show_bank_account_on_invoice",
-    trackingName: "showBankAccount",
-  },
-  {
-    title: "selectDefaultAccount",
-    value: "defaultAccount",
-    mutateValue: "default_account",
-  },
-  {
-    title: "showRegNoOnInvoice",
-    value: "showPanNumberOnInvoice",
-    mutateValue: "show_pan_number_on_invoice",
-    trackingName: "showRegistrationNumber",
-  },
-  {
-    title: "showPartyBalanceOnInvoice",
-    value: "showPartyBalanceOnInvoice",
-    mutateValue: "show_party_balance_on_invoice",
-    trackingName: "showPartyBalance",
-  },
-  // {
-  //   title: "Show Item Description on Invoice",
-  //   value: "showItemDescriptionOnInvoice",
-  //   mutateValue: "show_item_description_on_invoice",
-  // },
-  // {
-  //   title: "Show Item Image on Invoice",
-  //   value: "showItemImageOnInvoice",
-  //   mutateValue: "show_item_image_on_invoice",
-  // },
-  {
-    title: "showItemUnitOnInvoice",
-    value: "showItemUnitOnInvoice",
-    mutateValue: "show_item_unit_on_invoice",
-    trackingName: "showItemUnit",
-  },
-  {
-    title: "hideHSCodeOnInvoice",
-    value: "hideHsCodeOnInvoice",
-    mutateValue: "hide_hs_code_on_invoice",
-    trackingName: "hideHsCodeOnInvoice",
-  },
-  {
-    title: "hideKarobarBranding",
-    value: "hideKarobarBranding",
-    mutateValue: "hide_karobar_branding",
-    trackingName: "hideKarobarBranding",
-  },
-];
+    {
+      title: "showBankAccountOnInvoice",
+      value: "showBankAccountOnInvoice",
+      mutateValue: "show_bank_account_on_invoice",
+      trackingName: "showBankAccount",
+    },
+    {
+      title: "selectDefaultAccount",
+      value: "defaultAccount",
+      mutateValue: "default_account",
+    },
+    {
+      title: "showRegNoOnInvoice",
+      value: "showPanNumberOnInvoice",
+      mutateValue: "show_pan_number_on_invoice",
+      trackingName: "showRegistrationNumber",
+    },
+    {
+      title: "showPartyBalanceOnInvoice",
+      value: "showPartyBalanceOnInvoice",
+      mutateValue: "show_party_balance_on_invoice",
+      trackingName: "showPartyBalance",
+    },
+    // {
+    //   title: "Show Item Description on Invoice",
+    //   value: "showItemDescriptionOnInvoice",
+    //   mutateValue: "show_item_description_on_invoice",
+    // },
+    // {
+    //   title: "Show Item Image on Invoice",
+    //   value: "showItemImageOnInvoice",
+    //   mutateValue: "show_item_image_on_invoice",
+    // },
+    {
+      title: "showItemUnitOnInvoice",
+      value: "showItemUnitOnInvoice",
+      mutateValue: "show_item_unit_on_invoice",
+      trackingName: "showItemUnit",
+    },
+    country.showHSCode
+      ? {
+          title: "hideHSCodeOnInvoice",
+          value: "hideHsCodeOnInvoice",
+          mutateValue: "hide_hs_code_on_invoice",
+          trackingName: "hideHsCodeOnInvoice",
+        }
+      : null,
+    {
+      title: "hideKarobarBranding",
+      value: "hideKarobarBranding",
+      mutateValue: "hide_karobar_branding",
+      trackingName: "hideKarobarBranding",
+    },
+  ].filter(Boolean);
+}
 
 const textSizes = [
   { label: "Small", value: "small" },

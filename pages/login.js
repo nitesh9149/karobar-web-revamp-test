@@ -21,7 +21,7 @@ import { useTranslation } from "next-i18next";
 const isRenderingOnServer = typeof window == "undefined";
 
 export default function LoginPage() {
-  const { ready } = useTranslation();
+  const { ready, t } = useTranslation();
   const queryClient = useQueryClient();
   const reset = useUserStore((state) => state.reset);
 
@@ -56,7 +56,7 @@ export default function LoginPage() {
 
   return (
     <Fragment>
-      <NextSeo title="Login" />
+      <NextSeo title={t("login")} />
       <div className="2xl:grid place-items-center relative bg-background md:bg-secondary p-10 px-6 scrollbar-thin h-full overflow-y-auto">
         <OnboardingFlow />
       </div>

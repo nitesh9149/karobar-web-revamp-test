@@ -11,27 +11,24 @@ function MobileInvitationCard() {
     useShallow((state) => ({
       role: state.role,
       name: state.business.name,
-    }))
+    })),
   );
 
   return (
     <article className="md:p-12 md:border md:border-soft rounded-4 w-full max-w-[550px] bg-background mx-auto">
       <LightOrDarkModeLogo />
-      <HeadingLg className="mt-10">Business Invitation Accepted</HeadingLg>
+      <HeadingLg className="mt-10">{t("businessInvitationAccepted")}</HeadingLg>
       <div className="space-y-4 text-default-secondary mt-5 mb-8">
-        <p>
-          You have successfully joined {name} as {role}. Now download Karobar
-          app to manage the business from your phone easily.
-        </p>
+        <p>{t("joinedBusinessAsRoleFill", { name, role })}.</p>
       </div>
       <div className="flex flex-row justify-between gap-4">
         <ButtonLink href="https://qwik.one/karobar" iconStart={DownloadIcon}>
-          Download App
+          {t("downloadApp")}
         </ButtonLink>
 
         <LogoutAlertDialog>
           <Button iconStart={LogoutIcon} intent="plainError">
-            Logout
+            {t("logOut")}
           </Button>
         </LogoutAlertDialog>
       </div>

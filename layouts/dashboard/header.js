@@ -59,7 +59,6 @@ import { AddEditPartyWithCustomField } from "@/features/parties/components/add-e
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import Link from "next/link";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { LanguageSelect } from "@/components/language-select";
 import { useTranslation } from "next-i18next";
 
 export function Header({ handleToggleSidebar, isOpen }) {
@@ -101,7 +100,6 @@ export function Header({ handleToggleSidebar, isOpen }) {
           {/* <GlobalSearch shortCuts={keyboardShortcuts} /> */}
         </div>
         <div className="flex gap-x-3 ml-auto items-center">
-          <LanguageSelect />
           <KeyboardShortCutsPopover
             shortCuts={keyboardShortcuts}
             handleToggleSidebar={handleToggleSidebar}

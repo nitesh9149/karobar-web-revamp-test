@@ -37,7 +37,7 @@ const ProvinceComboBox = forwardRef(function (
     (province) => province.idx === value,
   )?.english_name;
 
-  const province = t("province");
+  const province = t(country.provinceTerm);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -57,10 +57,8 @@ const ProvinceComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput
-            placeholder={t("searchFill", { text: t("province") })}
-          />
-          <CommandEmpty>{t("noProvinceFound")}.</CommandEmpty>
+          <CommandInput placeholder={t("searchFill", { text: province })} />
+          <CommandEmpty>{t("noFoundFill", { term: province })}.</CommandEmpty>
           <CommandList>
             {data?.map((province) => {
               const isSelected = province.idx === value;

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { DoubleChevronLeftIcon, MenuIcon } from "@/components/icons";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import {
@@ -8,7 +7,6 @@ import {
 } from "@/components/image-mode";
 import { AccountSwitch } from "@/components/account-switch";
 import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
-import { REGION } from "@/config/region";
 import { useRouter } from "next/router";
 import { cn } from "@/utils";
 import { useEffect, useMemo, useState } from "react";
@@ -17,6 +15,8 @@ import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "next-i18next";
+import RegionImage from "@/components/region-image";
+import { region } from "@/config/region";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "settings";
@@ -25,20 +25,20 @@ function SidebarLogo({ isSidebarOpen }) {
   return (
     <Link tabIndex={isSidebarOpen ? 0 : -1} href="/">
       <LightModeImage>
-        <Image
-          alt="Logo for karobar"
-          width={132}
+        <RegionImage
           height={24}
-          src={REGION.logo.light}
+          width={132}
+          src="logo-light.png"
+          alt="Logo for karobar"
         />
       </LightModeImage>
 
       <DarkAndClassicModeImage>
-        <Image
-          alt="Logo for karobar"
+        <RegionImage
           width={132}
           height={24}
-          src={REGION.logo.dark}
+          alt="Logo for karobar"
+          src="logo-dark.png"
         />
       </DarkAndClassicModeImage>
     </Link>
@@ -1007,7 +1007,7 @@ function useSidebarOptions() {
                     );
                   },
                 },
-            !isPermissionViewStaff
+            !isPermissionViewStaff || !region.enableMultiStaff
               ? null
               : {
                   title: "manageStaffs",

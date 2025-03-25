@@ -43,7 +43,7 @@ const DistrictComboBox = forwardRef(function (
     (district) => district.idx === value,
   )?.english_name;
 
-  const district = t("district");
+  const district = t(country.districtTerm);
 
   return (
     <Popover
@@ -53,8 +53,10 @@ const DistrictComboBox = forwardRef(function (
           setOpen(open);
         } else {
           toast({
-            title: t("pleaseSelectFirstFill", { text: t("province") }),
             intent: "destructiveOutline",
+            title: t("pleaseSelectFirstFill", {
+              text: t(country.provinceTerm),
+            }),
           });
         }
       }}
@@ -77,7 +79,7 @@ const DistrictComboBox = forwardRef(function (
       >
         <Command>
           <CommandInput placeholder={t("searchFill", { text: district })} />
-          <CommandEmpty>{t("noDistrictFound")}.</CommandEmpty>
+          <CommandEmpty>{t("noFoundFill", { term: district })}.</CommandEmpty>
           <CommandList>
             {data?.map((district) => {
               const isSelectedDistrict = value === district.idx;

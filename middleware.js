@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
 import { isAndroid, isIOS } from "./hooks/use-os";
+import { region } from "./config/region";
 
 const isPage = (req, url) => req.nextUrl.pathname.startsWith(url);
 
@@ -26,7 +27,7 @@ export async function middleware(req) {
   if (!authenticated) {
     if (isLoginPage) return null;
     return NextResponse.redirect(
-      new URL(`/login${req.nextUrl.search}`, req.url)
+      new URL(`/login${req.nextUrl.search}`, req.url),
     );
   }
 
@@ -57,7 +58,7 @@ export async function middleware(req) {
   // only user with business Idx will be handled below:
   const businessIdx = cookieStore.get(BUSINESS_IDX)?.value;
   const business = user.businesses.find(
-    (business) => business.business.idx === businessIdx
+    (business) => business.business.idx === businessIdx,
   );
 
   const isChooseAccountPage = isPage(req, "/choose-account");
@@ -73,14 +74,14 @@ export async function middleware(req) {
         return response;
       } else {
         const response = NextResponse.redirect(
-          new URL(`/invitation/${invitationCode}`, req.url)
+          new URL(`/invitation/${invitationCode}`, req.url),
         );
         response.cookies.delete(BUSINESS_IDX);
         return response;
       }
     } else if (!isChooseAccountPage) {
       const response = NextResponse.redirect(
-        new URL("/choose-account", req.url)
+        new URL("/choose-account", req.url),
       );
       response.cookies.delete(BUSINESS_IDX);
       return response;
@@ -171,6 +172,13 @@ export async function middleware(req) {
   ) {
     return NextResponse.redirect(new URL("/", req.url));
   }
+
+  const isManageStaffPage = isPage(req, "/manage-staffs");
+
+  if (!region.enableMultiStaff && isManageStaffPage) {
+    return NextResponse.redirect(new URL("/", req.url));
+  }
+
   return null;
 }
 

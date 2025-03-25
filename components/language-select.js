@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import Image from "next/image";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
 import { useLanguage } from "@/hooks/use-language";
 
 function LanguageSelect() {
@@ -45,7 +45,7 @@ function LanguageSelect() {
       </Tooltip>
 
       <SelectContent>
-        {REGION.languages.map((language) => (
+        {region.languages.map((language) => (
           <SelectItem key={language.name} value={language} className="px-2">
             <div className="flex gap-2 overflow-hidden items-center">
               {language.flag && (

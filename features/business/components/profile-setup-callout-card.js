@@ -38,7 +38,7 @@ import { useUpdateBusinessInfo } from "../queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
-import { t } from "i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function BusinessProfileCompleteCicularProgressBar() {
   let progress = 0;
@@ -139,11 +139,26 @@ function BusinessProfileSetUpCalloutCard() {
 
 function useBusinessSchema() {
   const { t } = useTranslation();
+  const country = useUserCountry();
+
   return z.object({
     businessType: z.string(),
-    province: z.string().min(1, { message: t("provinceIsRequired") }),
-    district: z.string().min(1, { message: t("districtIsRequired") }),
-    municipality: z.string().min(1, { message: t("municipalityIsRequired") }),
+    province: z.string().min(1, {
+      message: t("isRequiredFill", {
+        term: t(country.provinceTerm),
+      }),
+    }),
+    district: z.string().min(1, {
+      message: t("isRequiredFill", {
+        term: t(country.districtTerm),
+      }),
+    }),
+    municipality: z.string().min(1, {
+      message: t("isRequiredFill", {
+        term: t(country.municipalityTerm),
+      }),
+    }),
+
     streetAddress: z
       .string()
       .trim()
@@ -152,6 +167,8 @@ function useBusinessSchema() {
 }
 
 function MultiStepBusinessForm({ afterSuccess }) {
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const [step, setStep] = useState(0);
   const businessIdx = useBusinessStore((state) => state.business.idx);
 
@@ -170,9 +187,6 @@ function MultiStepBusinessForm({ afterSuccess }) {
 
   const updateBusinessMutation = useUpdateBusinessInfo({
     onSuccess: afterSuccess,
-    onError(error) {
-      console.log({ error });
-    },
   });
 
   async function onSubmit(values) {
@@ -246,7 +260,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("province")}</FormLabel>
+                        <FormLabel>{t(country.provinceTerm)}</FormLabel>
                         <ProvinceComboBox
                           triggerIntent="transparent"
                           {...field}
@@ -261,7 +275,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("district")}</FormLabel>
+                        <FormLabel>{t(country.districtTerm)}</FormLabel>
                         <DistrictComboBox
                           province={province}
                           triggerIntent="transparent"
@@ -277,7 +291,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("municipality")}</FormLabel>
+                        <FormLabel>{t(country.municipalityTerm)}</FormLabel>
                         <MunicipalityComboBox
                           district={district}
                           triggerIntent="transparent"

@@ -1,5 +1,3 @@
-import { REGION } from "@/config/region";
-import Image from "next/image";
 import {
   DarkModeImage,
   LightAndClassicModeImage,
@@ -26,6 +24,7 @@ import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import RegionImage from "@/components/region-image";
 
 function ChooseAccountPage() {
   const router = useRouter();
@@ -49,19 +48,19 @@ function ChooseAccountPage() {
         <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
           <div className="mb-16">
             <LightAndClassicModeImage>
-              <Image
+              <RegionImage
                 alt="Logo for karobar"
                 width={132}
                 height={24}
-                src={REGION.logo.light}
+                src="logo-light.png"
               />
             </LightAndClassicModeImage>
             <DarkModeImage>
-              <Image
+              <RegionImage
                 alt="Logo for karobar"
                 width={132}
                 height={24}
-                src={REGION.logo.dark}
+                src="logo-dark.png"
               />
             </DarkModeImage>
           </div>

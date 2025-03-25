@@ -1,19 +1,20 @@
+import { NextSeo } from "next-seo";
+import { useTranslation } from "next-i18next";
+import { useInfiniteStaffs } from "@/features/staffs/queries-mutations";
 import { ManageStaffsDialogs } from "@/features/staffs/components/manage-staffs-dialogs";
 import { WatchVideo } from "@/features/staffs/components/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { rolePermissions } from "@/data/roles-permissions";
 import { StaffsTable } from "@/features/staffs/components/staffs-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
-import { useInfiniteStaffs } from "@/features/staffs/queries-mutations";
-import { useTranslation } from "next-i18next";
 
 const ManageStaffsPage = () => {
   const { t } = useTranslation();
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteStaffs();
-  const staffList = data?.pages.flatMap((page) => page.results);
+
   const staffsCount = data?.pages?.[0]?.count ?? 0;
+  const staffList = data?.pages.flatMap((page) => page.results);
 
   return (
     <>

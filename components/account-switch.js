@@ -36,6 +36,7 @@ import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { region } from "@/config/region";
 
 function AccountSwitch() {
   const business = useBusinessStore((state) => state.business);
@@ -55,6 +56,7 @@ function AccountSwitch() {
       <Select
         value={business}
         open={accountSwitchOpen}
+        disabled={!region.enableMultiBusiness}
         onValueChange={(idx) => {
           setBusinessCookieAndReload(idx);
           mixpanel.trackSwitchProfile();
@@ -197,7 +199,7 @@ function AccountSwitch() {
                   </div>
                 </div>
               </SelectItem>
-            )
+            ),
           )}
         </SelectContent>
       </Select>

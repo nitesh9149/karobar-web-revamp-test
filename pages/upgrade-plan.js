@@ -6,17 +6,19 @@ import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import { NextSeo } from "next-seo";
 import { Fragment } from "react";
+import { useTranslation } from "next-i18next";
 
 function UpgradePlanPage() {
+  const { t } = useTranslation();
   const role = useBusinessStore((state) => state.role);
   const isAdmin = role === "Admin";
   return (
     <Fragment>
-      <NextSeo title="Upgrade Plan" />
+      <NextSeo title={t("upgradePlan")} />
       <div
         className={cn(
           "place-items-center relative bg-background md:bg-secondary p-10 px-6 scrollbar-thin h-full overflow-y-auto",
-          isAdmin ? "2xl:grid " : "grid"
+          isAdmin ? "2xl:grid " : "grid",
         )}
       >
         {isAdmin ? <UpgradePlanSection /> : <SubscriptionExpiry />}

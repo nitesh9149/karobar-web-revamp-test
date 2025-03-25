@@ -12,6 +12,7 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
+  SelectItemWithItemText,
   SelectJustifyBetween,
   SelectTrigger,
 } from "@/components/ui/select";
@@ -48,7 +49,7 @@ import {
   PinDialogContent,
 } from "./pin-dialog";
 import {
-  REGION,
+  region,
   calendarTypes,
   currencyPositions,
   dateFormats,
@@ -62,12 +63,15 @@ import { useUpdateUser } from "../queries-mutations";
 import { format } from "date-fns";
 import { useTranslation } from "next-i18next";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useLanguage } from "@/hooks/use-language";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const debouncedHandler = debounce((fn) => fn(), 5000);
 
 const GeneralSettingsSection = () => {
   const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
   const { user, preferences, updateUserPreferences, updateUserInfo } =
     useUserStore(
@@ -79,6 +83,7 @@ const GeneralSettingsSection = () => {
       })),
     );
 
+  const [selectedLanguage, setSelectedLanguage] = useLanguage();
   const { mutate: updateUserMutate } = useUpdateUser();
 
   const {
@@ -104,29 +109,22 @@ const GeneralSettingsSection = () => {
 
       {/* Language Card */}
 
-      {/*<Card>
+      <Card>
         <CardBody>
-          <BodyMd className="font-semibold">Language</BodyMd>
-          <BodySm id="languages">
-            To adjust language, choose from four preset options
-          </BodySm>
+          <BodyMd className="font-semibold">{t("language")}</BodyMd>
+          <BodySm id="languages">{t("adjustLanguageFromOptions")}</BodySm>
         </CardBody>
 
-        <Select
-          value={language}
-          onValueChange={(language) => {
-            setLanguage(language.languageCode);
-          }}
-        >
+        <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
           <SelectTrigger
+            intent="ghost"
             aria-label="Language"
             aria-describedby="languages"
-            intent="ghost"
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="min-w-60" align="end">
-            {REGION.languages.map((language) => (
+            {region.languages.map((language) => (
               <SelectItemWithItemText
                 className="justify-between"
                 key={language.languageCode}
@@ -142,7 +140,7 @@ const GeneralSettingsSection = () => {
             ))}
           </SelectContent>
         </Select>
-      </Card>*/}
+      </Card>
 
       {/* Currency Card */}
       <CardWrapper>
@@ -158,9 +156,9 @@ const GeneralSettingsSection = () => {
             onOpenChange={setCurrencyPopoverOpen}
           >
             <PopoverTrigger
+              asChild
               aria-label="Currency Type"
               aria-describedby="currencyType"
-              asChild
             >
               <Button
                 intent="outline"
@@ -180,7 +178,7 @@ const GeneralSettingsSection = () => {
                 />
                 <CommandEmpty>{t("currencyNotFound")}</CommandEmpty>
                 <CommandList>
-                  {REGION.currencies.map((curr) => (
+                  {region.currencies.map((curr) => (
                     <CommandItem
                       key={curr.code}
                       value={curr}
@@ -224,11 +222,15 @@ const GeneralSettingsSection = () => {
                 currencyPosition: selectedCurrencyPosition,
               });
             }}
-            options={Object.keys(currencyPositions).map((key) => ({
-              label: currencyPositions[key],
-              value: currencyPositions[key],
-              info: key === "start" ? "Rs 100" : "100 Rs",
-            }))}
+            options={Object.values(currencyPositions).map((value) => {
+              return {
+                value,
+                label: t(value),
+                info: currencyPositionFormatter(100, {
+                  currencyPosition: value,
+                }),
+              };
+            })}
           />
         </CardBodyWrapper>
       </CardWrapper>
@@ -285,11 +287,9 @@ const GeneralSettingsSection = () => {
                 mixpanel.trackAppSettings({ dateFormat: value });
                 updateUserPreferences({ dateFormat: value });
               }}
-              options={Object.keys(dateFormats).map((key) => ({
-                label: dateFormatter(new Date(), {
-                  formatStr: dateFormats[key],
-                }),
-                value: dateFormats[key],
+              options={Object.values(dateFormats).map((value) => ({
+                value,
+                label: dateFormatter(new Date(), { formatStr: value }),
               }))}
             />
           </div>
@@ -310,8 +310,8 @@ const GeneralSettingsSection = () => {
                 updateUserPreferences({ timeFormat: value });
               }}
               options={Object.values(timeFormats).map((formatStr) => ({
-                label: format(new Date(), formatStr),
                 value: formatStr,
+                label: format(new Date(), formatStr),
               }))}
             />
           </div>
@@ -330,9 +330,9 @@ const GeneralSettingsSection = () => {
           aria-label="Number Format"
           aria-describedby="numberFormat"
           value={numberFormat}
-          options={Object.keys(numberFormats).map((key) => ({
-            label: numberFormats[key],
-            value: numberFormats[key],
+          options={Object.values(numberFormats).map((numberFormat) => ({
+            label: numberFormat,
+            value: numberFormat,
           }))}
           onChange={(selectedNumberFormat) => {
             mixpanel.trackAppSettings({ numberFormat: selectedNumberFormat });

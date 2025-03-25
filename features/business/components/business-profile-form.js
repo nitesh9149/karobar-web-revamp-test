@@ -45,6 +45,8 @@ import { useShallow } from "zustand/react/shallow";
 import { useHandleStaffLeave } from "@/features/staffs/queries-mutations";
 import Link from "next/link";
 import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { region } from "@/config/region";
 
 function useBusinessProfileSchema() {
   const { t } = useTranslation();
@@ -88,6 +90,7 @@ function useBusinessProfileSchema() {
 
 const BusinessProfileForm = () => {
   const { t } = useTranslation();
+  const country = useUserCountry();
   const business = useBusinessStore((state) => state.business);
 
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
@@ -300,73 +303,76 @@ const BusinessProfileForm = () => {
               />
             </div>
           </div>
-          <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
-            <SectionTitle title={t("addressInformation")} />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="province"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("province")}</FormLabel>
-                    <ProvinceComboBox
-                      {...field}
-                      onChange={(idx) => {
-                        field.onChange(idx);
-                        form.setValue("district", "");
-                        form.setValue("municipality", "");
-                      }}
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="district"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("district")}</FormLabel>
-                    <DistrictComboBox
-                      province={province}
-                      {...field}
-                      onChange={(idx) => {
-                        field.onChange(idx);
-                        form.setValue("municipality", "");
-                      }}
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
-              <FormField
-                control={form.control}
-                name="municipality"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("municipality")}</FormLabel>
-                    <MunicipalityComboBox district={district} {...field} />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+          {region.enableBusinessLocation && (
+            <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
+              <SectionTitle title={t("addressInformation")} />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="province"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t(country.provinceTerm)}</FormLabel>
+                      <ProvinceComboBox
+                        {...field}
+                        onChange={(idx) => {
+                          field.onChange(idx);
+                          form.setValue("district", "");
+                          form.setValue("municipality", "");
+                        }}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="district"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t(country.districtTerm)}</FormLabel>
+                      <DistrictComboBox
+                        province={province}
+                        {...field}
+                        onChange={(idx) => {
+                          field.onChange(idx);
+                          form.setValue("municipality", "");
+                        }}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="street"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("streetAddress")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder={t("enterStreetName")} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="municipality"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t(country.municipalityTerm)}</FormLabel>
+                      <MunicipalityComboBox district={district} {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="street"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("streetAddress")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("enterStreetName")} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
             <SectionTitle title={t("financialInformation")} />

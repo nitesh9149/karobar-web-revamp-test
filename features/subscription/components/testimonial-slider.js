@@ -4,17 +4,18 @@ import Image from "next/image";
 import { Card, CardBody } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
+import RegionImage from "@/components/region-image";
 
 function TestimonialSlider({ testimonials }) {
   return (
     <div className="flex flex-col gap-12 items-center justify-between h-full">
       <div className="w-full h-full grid items-end">
         <figure className="w-full aspect-[1/0.6] relative ">
-          <Image
+          <RegionImage
             unoptimized
             fill
-            alt={`Testimonial Slider 1`}
-            src={`/img/login-slider-1.png`}
+            alt="Testimonial Slider 1"
+            src="login-slider-1.png"
             className="w-full h-full object-contain"
           />
         </figure>

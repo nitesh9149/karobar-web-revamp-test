@@ -5,6 +5,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useUserStore } from "@/stores/user";
 import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -31,6 +32,7 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
 export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
   const { t } = useTranslation();
   const { user } = useUserStore();
+  const country = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
 
@@ -110,7 +112,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           }
         />
         <ItemDetailSection label={t("itemCode")} value={itemDetail?.code} />
-        {user?.country?.code === "np" && (
+        {country.showHSCode && (
           <ItemDetailSection label={t("hsCode")} value={itemDetail?.hs_code} />
         )}
         <ItemDetailSection label={t("location")} value={itemDetail?.location} />

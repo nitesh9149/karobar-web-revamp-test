@@ -11,7 +11,7 @@ export default function Document() {
           rel="manifest"
           href={`/region/${process.env.NEXT_PUBLIC_REGION}/manifest.json`}
         />
-        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="icon" type="image/png" href="/img/favicon.png" />
       </Head>
       <body className="overflow-hidden font-normal h-full bg-background !pointer-events-auto">
         <Main />

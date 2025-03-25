@@ -1,76 +1,55 @@
 import { cn } from "@/utils";
 import React, { useEffect, useState } from "react";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
-import Image from "next/image";
-
-const onboardings = [
-  {
-    title: "Manage Business From All Device",
-    description:
-      "Manage your business accounting & inventory easily from your laptop & mobile.",
-  },
-  {
-    title: "Insightful Business Reports",
-    description:
-      "Make better business decisions with your business performance report.",
-  },
-  {
-    title: "Multi Businesses & Staffs",
-    description:
-      "Create & manage multiple business & also your personal finance.",
-  },
-  {
-    title: "Secure & Reliable",
-    description:
-      "Your data is securely stored and backed up which you can recover anytime.",
-  },
-];
+import RegionImage from "@/components/region-image";
+import { useTranslation } from "next-i18next";
 
 function LoginSlider() {
-  const [index, setIndex] = useState(0);
-  const sliderData = onboardings[index];
+  const { t } = useTranslation();
+  const [activeSliderNo, setActiveSliderNo] = useState(1);
 
   useEffect(() => {
-    let id = setTimeout(() => {
-      setIndex(index === onboardings.length - 1 ? 0 : index + 1);
+    let id = setInterval(() => {
+      setActiveSliderNo((n) => (n === 4 ? 1 : n + 1));
     }, 3000);
-    return () => clearTimeout(id);
-  }, [index]);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col items-center">
         <figure className="w-full aspect-[1/0.6] relative ">
-          <Image
-            unoptimized
+          <RegionImage
             fill
-            alt={`Login Slider ${index + 1}`}
-            src={`/img/login-slider-${index + 1}.png`}
+            unoptimized
+            alt={`Login Slider ${activeSliderNo}`}
             className="w-full h-full object-contain"
+            src={`login-slider-${activeSliderNo}.png`}
           />
         </figure>
 
         <div className="text-center max-w-[420px] w-full space-y-2">
           <HeadingLg as="h2" className="text-24">
-            {sliderData.title}
+            {t(`onboardingTitle${activeSliderNo}`)}
           </HeadingLg>
           <BodyMd as="p" className="text-default-secondary">
-            {sliderData.description}
+            {t(`onboardingDesc${activeSliderNo}`)}
           </BodyMd>
         </div>
       </div>
 
       <ol className="flex justify-center gap-x-2.5">
-        {onboardings.map(($, idx) => {
-          const active = idx == index;
+        {[...Array(4).keys()].map((_, index) => {
+          const sliderNo = index + 1;
+          const active = activeSliderNo == sliderNo;
           return (
-            <li key={idx}>
+            <li key={index}>
               <button
-                onClick={() => setIndex(idx)}
-                aria-label={`Move to onboarding slider at position ${idx}`}
+                onClick={() => setActiveSliderNo(sliderNo)}
+                aria-label={`Move to onboarding slider at position ${index}`}
                 className={cn(
                   "w-2 h-2 transition-all duration-200 rounded-full bg-surface",
-                  active && "w-4 bg-fill-primary"
+                  active && "w-4 bg-fill-primary",
                 )}
               />
             </li>

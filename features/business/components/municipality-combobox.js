@@ -18,6 +18,7 @@ import { getMunicipalities } from "@/services/country";
 import { useQuery } from "@tanstack/react-query";
 import React, { forwardRef, useState } from "react";
 import { useTranslation } from "next-i18next";
+import { region } from "@/config/region";
 
 const MunicipalityComboBox = forwardRef(function (
   { triggerIntent, district, value, onChange },
@@ -38,7 +39,7 @@ const MunicipalityComboBox = forwardRef(function (
     (municipality) => municipality.idx === value,
   )?.english_name;
 
-  const municipality = t("municipality");
+  const municipality = t(region.municipalityTerm);
 
   return (
     <Popover
@@ -48,8 +49,10 @@ const MunicipalityComboBox = forwardRef(function (
           setOpen(open);
         } else {
           toast({
-            title: t("pleaseSelectFirstFill", { text: municipality }),
             intent: "destructiveOutline",
+            title: t("pleaseSelectFirstFill", {
+              text: t(region.districtTerm),
+            }),
           });
         }
       }}
@@ -72,7 +75,9 @@ const MunicipalityComboBox = forwardRef(function (
       >
         <Command>
           <CommandInput placeholder={t("searchFill", { text: municipality })} />
-          <CommandEmpty>{t("noMunicipalityFound")}</CommandEmpty>
+          <CommandEmpty>
+            {t("noFoundFill", { term: municipality })}
+          </CommandEmpty>
           <CommandList>
             {data?.map((municipality) => {
               const isSelectedMunicipality = municipality.idx === value;

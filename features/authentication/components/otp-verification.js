@@ -5,11 +5,9 @@ import {
   DarkModeImage,
   LightAndClassicModeImage,
 } from "@/components/image-mode";
-import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
-import { REGION } from "@/config/region";
 import { NextSeo } from "next-seo";
 import { Label } from "@/components/ui/label";
 import {
@@ -25,6 +23,7 @@ import { useOtpLogin } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import RegionImage from "@/components/region-image";
 
 const maxOtpLength = 6;
 
@@ -70,7 +69,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
 
             updateUserInfo(data);
             setOtp("");
-            toast({ title: data.detail || "Otp verified Successfully" });
+            toast({ title: data.detail || t("otpVerifiedSuccessfully") });
           },
         },
       );
@@ -120,12 +119,6 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
     mixpanel.trackPageView("otpVerification");
   }, []);
 
-  // const maskedPhoneNumber = `${country.dialCode} ${
-  //   phoneNumber.slice(0, 2) +
-  //   "*".repeat(phoneNumber.length - 4) +
-  //   phoneNumber.slice(-2)
-  // }`;
-
   const maskedPhoneNumber =
     phoneNumber.slice(0, 2) +
     "*".repeat(phoneNumber.length - 4) +
@@ -138,19 +131,19 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
-            <Image
+            <RegionImage
+              src="logo-light.png"
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={REGION.logo.light}
             />
           </LightAndClassicModeImage>
           <DarkModeImage>
-            <Image
+            <RegionImage
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={REGION.logo.dark}
+              src="logo-dark.png"
             />
           </DarkModeImage>
         </div>
@@ -167,7 +160,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
           </div>
           <div className="mt-8 max-w-[324px]">
             <div className="space-y-1">
-              <Label htmlFor="otp-verification">Enter Code</Label>
+              <Label htmlFor="otp-verification">{t("enterOTPCode")}</Label>
               <InputOTP
                 id="otp-verification"
                 autoFocus
@@ -194,7 +187,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               onClick={stepBack}
               iconStart={ChevronRight}
             >
-              {t("goBack")}
+              {t("back")}
             </Button>
 
             <ButtonWithLoader

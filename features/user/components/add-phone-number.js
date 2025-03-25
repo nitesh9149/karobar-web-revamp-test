@@ -26,7 +26,7 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { capitalize } from "@/utils";
@@ -129,7 +129,7 @@ const PhoneNumberComboBox = ({ value: currentCode, onChange }) => {
             iconEnd={UnfoldIcon}
             className="w-[150px] justify-between font-normal h-11 py-0"
           >
-            {REGION.countries.find(({ dialCode }) => dialCode === currentCode)
+            {region.countries.find(({ dialCode }) => dialCode === currentCode)
               ?.dialCode ?? "Select Country Code"}
           </Button>
         </FormControl>
@@ -139,7 +139,7 @@ const PhoneNumberComboBox = ({ value: currentCode, onChange }) => {
           <CommandInput placeholder="Search country name" autoComplete="off" />
           <CommandEmpty>Country not found.</CommandEmpty>
           <CommandList>
-            {REGION.countries.map(({ name, dialCode, flag }) => (
+            {region.countries.map(({ name, dialCode, flag }) => (
               <CommandItem
                 key={dialCode}
                 value={dialCode}

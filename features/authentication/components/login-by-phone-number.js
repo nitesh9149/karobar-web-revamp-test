@@ -10,7 +10,7 @@ import {
 import { useForm } from "react-hook-form";
 import { ButtonWithLoader } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { PhoneNumberInput } from "@/components/ui/input";
@@ -44,6 +44,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
         }),
       }),
     ),
+
     defaultValues: {
       phoneNumber: "",
     },
@@ -91,7 +92,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
                     />
                   }
                   startIconClassName={
-                    REGION.countries.length > 1 && "pointer-events-auto"
+                    region.countries.length > 1 && "pointer-events-auto"
                   }
                   placeholder={country.phoneNumberHintText}
                   {...field}
@@ -115,6 +116,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
 }
 
 function CountryDialCodeCombobox({ country, setCountry }) {
+  const { t } = useTranslation();
   const [countryPopoverOpen, setCountryPopoverOpen] = useState(false);
 
   return (
@@ -122,7 +124,7 @@ function CountryDialCodeCombobox({ country, setCountry }) {
       open={countryPopoverOpen}
       onOpenChange={(open) => {
         // Only show popover for more than one countries
-        if (REGION.countries.length > 1) {
+        if (region.countries.length > 1) {
           setCountryPopoverOpen(open);
         }
       }}
@@ -147,9 +149,9 @@ function CountryDialCodeCombobox({ country, setCountry }) {
       >
         <Command>
           <CommandInput align="end" placeholder="Search Country" />
-          <CommandEmpty>Country not found.</CommandEmpty>
+          <CommandEmpty>{t("countryNotFound")}.</CommandEmpty>
           <CommandList>
-            {REGION.countries.map((c) => {
+            {region.countries.map((c) => {
               return (
                 <CommandItem
                   key={c.name}

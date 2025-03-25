@@ -66,10 +66,10 @@ export const RequestCallbackForm = () => {
     <Fragment>
       <div className="flex flex-col justify-center items-center text-center pb-4">
         <Image
-          alt="Request a Callback"
           width={226}
           height={226}
           src="/img/callback.png"
+          alt="Request a Callback"
         />
         <HeadingLg className="pb-1.5">
           {t(
