@@ -78,21 +78,21 @@ export default function NotebookPage() {
                 ? [...Array(8).keys()].map((id) => (
                     <NotebookSkeleton key={id} />
                   ))
-                : notebookList?.map(({ idx, title, body, created_on }) => (
+                : notebookList?.map(({ idx, title, body, modified_on }) => (
                     <li key={idx}>
                       <Link
                         href={`/business-tools/notebook/edit/${idx}`}
                         className="block p-4 rounded-5 border border-soft"
                       >
                         <BodyMd className="font-medium line-clamp-2">
-                          {title}
+                          {title || body}
                         </BodyMd>
                         <BodyXs className="flex items-center gap-x-1.5 mt-2 mb-4">
                           <CalendarIcon />
-                          {dateFormatter(created_on)}
+                          {dateFormatter(modified_on)}
                         </BodyXs>
                         <BodySm className="h-[118px] line-clamp-6">
-                          {body}
+                          {body || "No Text"}
                         </BodySm>
                       </Link>
                     </li>

@@ -10,7 +10,7 @@ function NotebookEditPage() {
   const { notebookId } = router.query;
 
   const { data, isLoading } = useNotebookDetail(notebookId);
-  
+
   return (
     <Page>
       {!isLoading && (
@@ -19,7 +19,7 @@ function NotebookEditPage() {
           idx={notebookId}
           title={data?.title}
           body={data?.body}
-          date={data?.created_on}
+          date={data?.modified_on}
         />
       )}
     </Page>
