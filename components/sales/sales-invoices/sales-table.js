@@ -354,12 +354,11 @@ const SalesDialogContent = ({
   const router = useRouter();
   const targetRef = useRef(null);
   const dateFormatter = useDateFormatter();
+  const { preferences, user } = useUserStore();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
-  const { preferences, user } = useUserStore();
-
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
 
   const { business, invoiceSettings, permissions } = useBusinessStore(
@@ -933,17 +932,12 @@ const AlertDialogDeleteInvoice = ({
 
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {
-      try {
-        console.log("deleteSalesMutation not being invokkkkkkkkeeeed");
-        toast({
-          intent: "successOutline",
-          title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-        });
-        afterSuccess();
-        setOpenDeleteModal(false);
-      } catch (error) {
-        console.log({ error });
-      }
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
     },
   });
 
@@ -960,16 +954,12 @@ const AlertDialogDeleteInvoice = ({
 
   const deletePurchaseMutation = useDeletePurchase({
     onSuccess() {
-      try {
-        toast({
-          intent: "successOutline",
-          title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-        });
-        afterSuccess();
-        setOpenDeleteModal(false);
-      } catch (error) {
-        console.log("useDeletePurchase sales-table", error);
-      }
+      toast({
+        intent: "successOutline",
+        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
     },
   });
 
@@ -996,8 +986,6 @@ const AlertDialogDeleteInvoice = ({
         deletePurchaseMutation.mutate(idx);
     }
   }
-
-  console.log({ openDeleteModal });
 
   return (
     <AlertDialog open={openDeleteModal} onOpenChange={setOpenDeleteModal}>
