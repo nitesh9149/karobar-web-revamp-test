@@ -132,9 +132,9 @@ const GalleryBillDialogContent = ({
               )}
               {transaction?.date && (
                 <li className="flex gap-4">
-                  <BodyXs className="w-[80px]">Added Date:</BodyXs>
+                  <BodyXs className="w-[80px]">Invoice Date:</BodyXs>
                   <BodyXs className="text-default">
-                    {dateFormatter(transaction?.created_on)}
+                    {dateFormatter(transaction?.date)}
                   </BodyXs>
                 </li>
               )}

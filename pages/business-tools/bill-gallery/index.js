@@ -102,71 +102,75 @@ function BillGalleryPage() {
 
       {!isInitialFetch ? (
         isLoading || galleryList?.length ? (
-          <ul
+          <section
             ref={containerRef}
-            className="grid gap-3 grid-cols-[repeat(auto-fit,_minmax(176px,_1fr))] md:grid-cols-4 xl:grid-cols-6 max-h-[calc(100vh-230px)] scrollbar-thin overflow-y-auto"
+            className="h-[calc(100vh-230px)] scrollbar-thin overflow-y-auto"
           >
-            {isLoading
-              ? [...Array(24).keys()].map((id) => <GallerySkeleton key={id} />)
-              : galleryList?.map(({ idx, image }) => (
-                  <li key={idx}>
-                    <Dialog>
-                      <DialogTrigger className="group overflow-hidden border rounded-4 border-soft w-full h-full relative aspect-[0.92/1]">
-                        <Image
-                          fill
-                          alt=""
-                          src={image}
-                          className="object-cover"
-                        />
-                        <div className="transition flex items-center justify-center group-hover:opacity-100 opacity-0 absolute inset-0 bg-[#16161999]">
-                          <BodySm className="text-white flex items-center flex-col gap-x-2">
-                            <span>
-                              <EyeIcon />
-                            </span>
-                            <span>Preview</span>
-                          </BodySm>
-                        </div>
-                      </DialogTrigger>
+            <ul className="grid gap-3 grid-cols-[repeat(auto-fit,_minmax(176px,_1fr))] md:grid-cols-4 xl:grid-cols-6">
+              {isLoading
+                ? [...Array(24).keys()].map((id) => (
+                    <GallerySkeleton key={id} />
+                  ))
+                : galleryList?.map(({ idx, image }) => (
+                    <li key={idx}>
+                      <Dialog>
+                        <DialogTrigger className="group overflow-hidden border rounded-4 border-soft w-full h-full relative aspect-[0.92/1]">
+                          <Image
+                            fill
+                            alt=""
+                            src={image}
+                            className="object-cover"
+                          />
+                          <div className="transition flex items-center justify-center group-hover:opacity-100 opacity-0 absolute inset-0 bg-[#16161999]">
+                            <BodySm className="text-white flex items-center flex-col gap-x-2">
+                              <span>
+                                <EyeIcon />
+                              </span>
+                              <span>Preview</span>
+                            </BodySm>
+                          </div>
+                        </DialogTrigger>
 
-                      <DialogContentBordered
-                        hidden={isIcomeExpenseOpen}
-                        title="Bill Preview"
-                        className="max-w-[700px]"
-                      >
-                        <GalleryBillDialogContent
-                          idx={idx}
-                          image={image}
-                          isIcomeExpenseOpen={isIcomeExpenseOpen}
-                          setIncomeExpenseOpen={setIncomeExpenseOpen}
-                        />
-                      </DialogContentBordered>
-                    </Dialog>
+                        <DialogContentBordered
+                          hidden={isIcomeExpenseOpen}
+                          title="Bill Preview"
+                          className="max-w-[700px]"
+                        >
+                          <GalleryBillDialogContent
+                            idx={idx}
+                            image={image}
+                            isIcomeExpenseOpen={isIcomeExpenseOpen}
+                            setIncomeExpenseOpen={setIncomeExpenseOpen}
+                          />
+                        </DialogContentBordered>
+                      </Dialog>
+                    </li>
+                  ))}
+              {isFetchingNextPage && (
+                <>
+                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                    <Skeleton className="w-full h-full" />
                   </li>
-                ))}
-            {isFetchingNextPage && (
-              <>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-              </>
-            )}
-            <li ref={ref} />
-          </ul>
+                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                    <Skeleton className="w-full h-full" />
+                  </li>
+                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                    <Skeleton className="w-full h-full" />
+                  </li>
+                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                    <Skeleton className="w-full h-full" />
+                  </li>
+                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                    <Skeleton className="w-full h-full" />
+                  </li>
+                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
+                    <Skeleton className="w-full h-full" />
+                  </li>
+                </>
+              )}
+            </ul>
+            <div ref={ref} />
+          </section>
         ) : (
           <EmptyGalleryState />
         )
