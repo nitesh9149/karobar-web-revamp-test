@@ -11,10 +11,11 @@ function AddEditPartyWithCustomField({
   saveAndAddNew,
   open,
   onOpenChange,
+  redirectAfter,
   children,
 }) {
   const isControlledRef = useRef(
-    typeof open === "boolean" && typeof onOpenChange === "function"
+    typeof open === "boolean" && typeof onOpenChange === "function",
   );
 
   const [addEditPartyDialogOpen, setAddEditPartyDialogOpen] = useState(false);
@@ -37,6 +38,7 @@ function AddEditPartyWithCustomField({
       >
         <AddEditPartyForm
           saveAndAddNew={saveAndAddNew}
+          redirectAfter={redirectAfter}
           editMode={editMode}
           customFieldDialogOpen={customFieldDialogOpen}
           setCustomFieldDialogOpen={setCustomFieldDialogOpen}
