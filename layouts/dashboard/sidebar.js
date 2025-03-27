@@ -162,7 +162,7 @@ function Sidebar({
         animate={{ x: isOpen ? "0%" : "-100%" }}
         style={{ width: SIDEBAR_WIDTH }}
         className={cn(
-          "text-white sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
+          "text-white sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-thin scrollbar-track-transparent left-0 bg-sidebar-neutral-2 border-r border-border ",
           className,
         )}
       >

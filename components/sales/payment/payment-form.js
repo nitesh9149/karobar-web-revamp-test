@@ -290,7 +290,6 @@ const PaymentForm = ({
     invalidateSerialNumbers: !!isSaveAndNewMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
     onSuccess: (data) => {
-      console.log({ data });
       if (isEditMode) {
         mixpanel.trackViewTransactionAction({ type, edit: true });
       } else {
@@ -317,6 +316,7 @@ const PaymentForm = ({
       const partyName = form.getValues()?.party?.name;
       const amount = form.getValues()?.totalAmount;
       const receiptNumber = form.getValues()?.receiptNumber;
+
       toast({
         intent: isPaymentIn ? "successOutline" : "destructiveOutline",
         title: `${PAYMENT_TYPE_TITLE[type]} ${
@@ -328,10 +328,14 @@ const PaymentForm = ({
             ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
             : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
+
       form.reset();
+
       if (!isEditMode) {
         updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       }
+
+      console.log({ isSaveAndNewMode });
       if (!isSaveAndNewMode) {
         closeDialog();
       }

@@ -75,6 +75,7 @@ const partySchema = z
 
 const AddEditPartyForm = ({
   saveAndAddNew = true,
+  redirectAfter = true,
   editMode,
   customFieldDialogOpen,
   setCustomFieldDialogOpen,
@@ -94,7 +95,7 @@ const AddEditPartyForm = ({
         isPersonalFinance: state.business.isPersonalFinance,
         uploadPartyImage: state.settings.partySettings.uploadPartyImage,
         partyCategory: state.settings.partySettings.partyCategory,
-      }))
+      })),
     );
 
   const partyDetailQuery = usePartyDetail(partyId, { enabled: editMode });
@@ -106,8 +107,8 @@ const AddEditPartyForm = ({
     !isPermissionCreateCustomer && !editMode
       ? partyTypes.filter((type) => type.value === SUPPLIER)
       : !isPermissionCreateSupplier && !editMode
-      ? partyTypes.filter((type) => type.value === CUSTOMER)
-      : partyTypes;
+        ? partyTypes.filter((type) => type.value === CUSTOMER)
+        : partyTypes;
 
   // const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 
@@ -172,7 +173,9 @@ const AddEditPartyForm = ({
       if (saveAndAddNewMode) {
         form.reset();
       } else {
-        router.push(`/parties/${data.idx}`);
+        if (redirectAfter) {
+          router.push(`/parties/${data.idx}`);
+        }
         afterSuccess();
       }
     },
@@ -191,7 +194,7 @@ const AddEditPartyForm = ({
             type: "custom",
             message: errorObj[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
     },
@@ -223,8 +226,8 @@ const AddEditPartyForm = ({
       paymentType === PARTY_OPENING_BALANCE_TYPE.toGive
         ? "-"
         : paymentType === PARTY_OPENING_BALANCE_TYPE.toReceive
-        ? "+"
-        : null;
+          ? "+"
+          : null;
 
     const isPartyImageUrl = typeof userImage === "string";
 
@@ -388,7 +391,7 @@ const AddEditPartyForm = ({
                             field.onChange(value);
                             form.setValue(
                               "paymentType",
-                              partyTypeMappingsToPaymentType[value]
+                              partyTypeMappingsToPaymentType[value],
                             );
                           }}
                         >
@@ -479,7 +482,7 @@ const AddEditPartyForm = ({
                                     >
                                       {label}
                                     </ButtonRadioItem>
-                                  )
+                                  ),
                                 )}
                               </ButtonRadioGroup>
                               <FormMessage />
@@ -698,7 +701,7 @@ const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
 // Right now, It is meant to be used only within dialog and react-hook-form
 const PartyCategoryCombobox = forwardRef(function (
   { value, onChange },
-  inputRef
+  inputRef,
 ) {
   const { toast } = useToast();
   const [query, setQuery] = useState("");
@@ -743,7 +746,7 @@ const PartyCategoryCombobox = forwardRef(function (
         }
 
         onChange(
-          newValue?.idx === value?.idx || createNewEntry ? null : newValue
+          newValue?.idx === value?.idx || createNewEntry ? null : newValue,
         );
       }}
     >
