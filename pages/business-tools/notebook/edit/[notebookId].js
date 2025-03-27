@@ -18,7 +18,7 @@ function NotebookEditPage() {
           editMode={true}
           idx={notebookId}
           title={data?.title}
-          body={data?.body}
+          description={data?.description}
           date={data?.modified_on}
         />
       )}

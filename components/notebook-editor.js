@@ -29,13 +29,13 @@ export function NotebookEditor({
   editMode = false,
   idx,
   title,
-  body,
+  description,
   date = new Date(),
 }) {
   const { toast } = useToast();
 
   const { register, handleSubmit, watch } = useForm({
-    defaultValues: { title: title ?? "", body: body ?? "" },
+    defaultValues: { title: title ?? "", description: description ?? "" },
   });
 
   const dateFormatter = useDateFormatter();
@@ -81,7 +81,7 @@ export function NotebookEditor({
   const form = watch();
 
   const trimmedTitle = form?.title.trim();
-  const trimmedBody = form?.body.trim();
+  const trimmedBody = form?.description.trim();
 
   function deleteNotebook() {
     deleteNotebookMutation.mutate(idx);
@@ -197,10 +197,10 @@ export function NotebookEditor({
           </BodySm>
 
           <TextareaAutosize
-            id="body"
+            id="description"
             placeholder="Start typing"
             className="text-default w-full resize-none appearance-none overflow-hidden bg-transparent focus:outline-none text-16 font-normal placeholder:text-default-tertiary "
-            {...register("body")}
+            {...register("description")}
           />
         </div>
       </form>
