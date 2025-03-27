@@ -1366,23 +1366,31 @@ const StandardPreviewInvoicePdf = ({
                   *Proforma Invoice
                 </Text>
               )}
-
-            {invoiceDetails?.type === "sale" &&
-              business.bankQr &&
-              invoiceSettings.showBankQrOnInvoice && (
-                <View style={pdfStyle.flexCol}>
-                  <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
-                  <Image
-                    alt="QR scan"
-                    style={pdfStyle.qr}
-                    src={business.bankQr}
-                  />
-                </View>
-              )}
           </View>
 
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSection invoiceDetails={invoiceDetails} />
+          </View>
+        </View>
+        <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
+          <View>
+            {invoiceDetails?.type === "sale" &&
+            business.bankQr &&
+            invoiceSettings.showBankQrOnInvoice ? (
+              <View style={pdfStyle.flexCol}>
+                <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+                <Image
+                  alt="QR scan"
+                  style={pdfStyle.qr}
+                  src={business.bankQr}
+                />
+              </View>
+            ) : (
+              <View style={pdfStyle.qr}></View>
+            )}
+          </View>
+
+          <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <SignatureSection />
           </View>
         </View>
