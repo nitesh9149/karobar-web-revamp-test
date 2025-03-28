@@ -72,12 +72,14 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     });
   }
   const customizationOptions = [
-    {
-      title: "Show Business Logo on Invoice",
-      value: "showBusinessLogoOnInvoice",
-      mutateValue: "show_business_logo_on_invoice",
-      trackingName: "showBusinessLogo",
-    },
+    printType === "thermal"
+      ? null
+      : {
+          title: "Show Business Logo on Invoice",
+          value: "showBusinessLogoOnInvoice",
+          mutateValue: "show_business_logo_on_invoice",
+          trackingName: "showBusinessLogo",
+        },
     {
       title: "Show Phone Number on Invoice",
       value: "showPhoneNumberOnInvoice",
@@ -140,12 +142,14 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       mutateValue: "show_item_unit_on_invoice",
       trackingName: "showItemUnit",
     },
-    {
-      title: "Hide Karobar Branding",
-      value: "hideKarobarBranding",
-      mutateValue: "hide_karobar_branding",
-      trackingName: "hideKarobarBranding",
-    },
+    printType === "thermal"
+      ? null
+      : {
+          title: "Hide Karobar Branding",
+          value: "hideKarobarBranding",
+          mutateValue: "hide_karobar_branding",
+          trackingName: "hideKarobarBranding",
+        },
   ];
 
   return (
@@ -185,6 +189,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             }
             size="2"
           >
+            <ThermalIcon />
             Thermal
           </Button>
         </div>

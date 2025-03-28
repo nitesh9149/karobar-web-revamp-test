@@ -96,7 +96,31 @@ const InfoTextThermal = ({ label, value }) => {
       }}
     >
       <PDFBodySmThermal>{label}</PDFBodySmThermal>
-      <PDFBodyMdThermal>{value}</PDFBodyMdThermal>
+      <View style={{ width: "70%", textAlign: "right" }}>
+        <PDFBodyMdThermal>{value}</PDFBodyMdThermal>
+      </View>
+    </View>
+  );
+};
+
+const InfoTextThermalForInvoiceNumber = ({ label, value }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  if (!value) return null;
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexRow,
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 2 * scale,
+        color: "black",
+        width: "100%",
+      }}
+    >
+      <PDFBodySmThermal>{label}</PDFBodySmThermal>
+      <View style={{ width: "70%", textAlign: "right" }}>
+        <PDFBodyMdThermal>#{value.split("")}</PDFBodyMdThermal>
+      </View>
     </View>
   );
 };
@@ -293,6 +317,10 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
     invoiceDetails?.party_details?.balance &&
     isPermissionViewParty;
 
+  const isPaymentCredit = !isQuotation
+    ? Number(invoiceDetails?.used_amount) === 0
+    : false;
+
   return (
     <View
       style={{
@@ -302,9 +330,13 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
         gap: 2 * scale,
       }}
     >
-      <InfoTextThermal
+      <InfoTextThermalForInvoiceNumber
         label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
-        value={invoiceDetails?.number}
+        value={
+          invoiceDetails?.manual_number
+            ? invoiceDetails?.manual_number
+            : invoiceDetails?.number
+        }
       />
       <InfoTextThermal
         label="Invoice Date:"
@@ -316,7 +348,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
       />
       <InfoTextThermal
         label="Payment Mode:"
-        value={invoiceDetails?.from_account_name}
+        value={isPaymentCredit ? "Credit" : invoiceDetails?.from_account_name}
       />
       <InfoTextThermal
         label={isQuotation ? "Valid Upto:" : "Due Date:"}
