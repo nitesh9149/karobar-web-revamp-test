@@ -127,7 +127,6 @@ export function Header({ handleToggleSidebar, isOpen }) {
 
 function GlobalSearch({ shortCuts }) {
   const os = useOs();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [hideDialog, setHideDialog] = useState(false);
   // keep track of state changes of inner dialog for parent dialog use
@@ -136,10 +135,6 @@ function GlobalSearch({ shortCuts }) {
   useHotkeys(["ctrl+k", "meta+k"], () => setOpen(true), {
     preventDefault: true,
   });
-
-  useEffect(() => {
-    setOpen(false);
-  }, [router.route]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -178,6 +173,7 @@ function GlobalSearch({ shortCuts }) {
           setOpen={setOpen}
           setHideDialog={setHideDialog}
           setInnerDialogOpen={setInnerDialogOpen}
+          closeGlobalSearchDialog={() => setOpen(false)}
         />
       </DialogContentBase>
     </Dialog>
@@ -186,9 +182,9 @@ function GlobalSearch({ shortCuts }) {
 
 function GlobalSearchDialogContent({
   shortCuts,
-  setOpen,
   setHideDialog,
   setInnerDialogOpen,
+  closeGlobalSearchDialog,
 }) {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -251,9 +247,9 @@ function GlobalSearchDialogContent({
                   label={label}
                   icon={icon}
                   keyCombination={key}
+                  closeGlobalSearchDialog={closeGlobalSearchDialog}
                   onOpenChange={(open) => {
                     if (open === false) {
-                      setOpen(false);
                       setTimeout(() => setHideDialog(false));
                     } else {
                       setHideDialog(true);
@@ -292,7 +288,10 @@ function GlobalSearchDialogContent({
 
           {isPermissionViewItem && (
             <CustomTabContent value="inventory">
-              <InventoryTabContent search={debouncedSearch} />
+              <InventoryTabContent
+                search={debouncedSearch}
+                closeGlobalSearchDialog={closeGlobalSearchDialog}
+              />
             </CustomTabContent>
           )}
 
@@ -301,6 +300,7 @@ function GlobalSearchDialogContent({
               <PartyTabContent
                 search={debouncedSearch}
                 partyTypeParam={partyTypeParam}
+                closeGlobalSearchDialog={closeGlobalSearchDialog}
               />
             </CustomTabContent>
           )}
@@ -310,17 +310,19 @@ function GlobalSearchDialogContent({
   );
 }
 
-function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
+function ShortCutCard({
+  icon,
+  label,
+  keyCombination,
+  id,
+  onOpenChange,
+  closeGlobalSearchDialog,
+}) {
   const [open, _setOpen] = useState(false);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
-
-  function setOpen(open) {
-    _setOpen(open);
-    onOpenChange(open);
-  }
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
   const idUrlMapping = {
     ...(isPermissionCreateSale && {
@@ -350,25 +352,38 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   // if it doesn't have a url for respective Id, then we know that It has a corresponding dialog
   const url = idUrlMapping[id];
   const Comp = url ? Link : "button";
-  const onClose = () => onOpenChange(false);
+
+  function setOpen(open) {
+    _setOpen(open);
+    onOpenChange(open);
+  }
+
+  const onClose = () => {
+    setOpen(false);
+  };
 
   return (
     <Fragment>
-      {url && (
-        <li>
-          <Comp
-            href={url}
-            onClick={() => !url && setOpen(true)}
-            className="active:translate-y-0.5 transition-transform inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
-          >
-            <span className="text-icon-primary">{icon}</span>
-            <div className="space-y-1">
-              <BodySm className="text-default">{label}</BodySm>
-              <BodyXs>{keyCombination}</BodyXs>
-            </div>
-          </Comp>
-        </li>
-      )}
+      <li>
+        <Comp
+          href={url}
+          onClick={() => {
+            if (url) {
+              // close global search dialog if it's a link
+              closeGlobalSearchDialog();
+            } else {
+              setOpen(true);
+            }
+          }}
+          className="active:translate-y-0.5 transition-transform inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
+        >
+          <span className="text-icon-primary">{icon}</span>
+          <div className="space-y-1">
+            <BodySm className="text-default">{label}</BodySm>
+            <BodyXs>{keyCombination}</BodyXs>
+          </div>
+        </Comp>
+      </li>
 
       {ADD_SHORTCUT_ID.expense === id && (
         <AddEditIncomeExpenseDialogWrapper
@@ -379,7 +394,11 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
       )}
 
       {ADD_SHORTCUT_ID.party === id && (
-        <AddEditPartyWithCustomField open={open} onOpenChange={setOpen} />
+        <AddEditPartyWithCustomField
+          open={open}
+          redirectAfter={false}
+          onOpenChange={setOpen}
+        />
       )}
 
       {[ADD_SHORTCUT_ID.paymentIn, ADD_SHORTCUT_ID.paymentOut].includes(id) && (
@@ -503,7 +522,7 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
   );
 }
 
-function PartyTabContent({ search, partyTypeParam }) {
+function PartyTabContent({ search, partyTypeParam, closeGlobalSearchDialog }) {
   const containerRef = useRef(null);
 
   const { data, isLoading, fetchNextPage, isFetchingNextPage, hasNextPage } =
@@ -559,6 +578,7 @@ function PartyTabContent({ search, partyTypeParam }) {
                 image={party.party_image}
                 balance={party.balance}
                 phoneNumber={party.phone_number}
+                closeGlobalSearchDialog={closeGlobalSearchDialog}
               />
             )}
           </div>
@@ -568,12 +588,19 @@ function PartyTabContent({ search, partyTypeParam }) {
   );
 }
 
-function PartiesCard({ idx, image, name, phoneNumber, balance }) {
+function PartiesCard({
+  idx,
+  image,
+  name,
+  phoneNumber,
+  balance,
+  closeGlobalSearchDialog,
+}) {
   const status = getPartyStatus(balance);
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="py-4">
-      <Link href={`/parties/${idx}`}>
+      <Link href={`/parties/${idx}`} onClick={closeGlobalSearchDialog}>
         <div className="flex items-start gap-3">
           <Avatar
             size="2"
@@ -617,7 +644,7 @@ function PartiesCardSkeleton({ n = 10 }) {
   ));
 }
 
-function InventoryTabContent({ search }) {
+function InventoryTabContent({ search, closeGlobalSearchDialog }) {
   const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data, isLoading, fetchNextPage, isFetchingNextPage } =
@@ -664,6 +691,7 @@ function InventoryTabContent({ search }) {
                 key={idx}
                 className="cursor-pointer"
                 onClick={() => {
+                  closeGlobalSearchDialog();
                   router.push(`/inventory/item-detail/${idx}`);
                 }}
               >
@@ -1034,30 +1062,3 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
     ].filter(Boolean),
   };
 }
-
-/*
-    How to implement dialog within dialog? When inner dialog is opened, the outer one should be closed.
-    The outer dialog should be aware about state changes of inner dialog
-
-    What are the possible solutions?
-
-    1. Lift the inner dialog state up to the parent dialog, So parent dialog can mock dialog being closed by hiding it
-        
-        Cons:
-          - Every dialog state manage need to be lifted up to parent dialog
-          - Inner dialog logic need's to change to accept state from parent dialog
-
-        Pros:
-          - Don't know
-
-
-    2. Define a state for parent dialog which would be toggle when interacting with inner dialog. This way parent dialog
-       will be aware of inner dialog state changes and act accordingly.
-
-       Cons:
-          - Inner dialog will have it's own state, so need to sync outer dialog state with inner dialog state  
-
-       Pros:
-          - Only single state need's to be defined for parent dialog
-
-*/

@@ -78,25 +78,27 @@ export default function NotebookPage() {
                 ? [...Array(8).keys()].map((id) => (
                     <NotebookSkeleton key={id} />
                   ))
-                : notebookList?.map(({ idx, title, body, modified_on }) => (
-                    <li key={idx}>
-                      <Link
-                        href={`/business-tools/notebook/edit/${idx}`}
-                        className="block p-4 rounded-5 border border-soft"
-                      >
-                        <BodyMd className="font-medium line-clamp-2">
-                          {title || body}
-                        </BodyMd>
-                        <BodyXs className="flex items-center gap-x-1.5 mt-2 mb-4">
-                          <CalendarIcon />
-                          {dateFormatter(modified_on)}
-                        </BodyXs>
-                        <BodySm className="h-[118px] line-clamp-6">
-                          {body || "No Text"}
-                        </BodySm>
-                      </Link>
-                    </li>
-                  ))}
+                : notebookList?.map(
+                    ({ idx, title, description, modified_on }) => (
+                      <li key={idx}>
+                        <Link
+                          href={`/business-tools/notebook/edit/${idx}`}
+                          className="block p-4 rounded-5 border border-soft"
+                        >
+                          <BodyMd className="font-medium line-clamp-2">
+                            {title || description}
+                          </BodyMd>
+                          <BodyXs className="flex items-center gap-x-1.5 mt-2 mb-4">
+                            <CalendarIcon />
+                            {dateFormatter(modified_on)}
+                          </BodyXs>
+                          <BodySm className="h-[118px] line-clamp-6">
+                            {description || "No Text"}
+                          </BodySm>
+                        </Link>
+                      </li>
+                    ),
+                  )}
             </ul>
           ) : (
             <NoNotesEmptyView />
