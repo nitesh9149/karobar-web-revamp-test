@@ -64,7 +64,7 @@ const GalleryBillDialogContent = ({
   return (
     <>
       <div className="pt-4">
-        <DialogContentBorderedScrollableArea className="bg-background min-h-[600px] py-6">
+        <DialogContentBorderedScrollableArea className="bg-background py-6">
           <figure className="relative w-full h-[550px]">
             <Image
               className="object-contain"
