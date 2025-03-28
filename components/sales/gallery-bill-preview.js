@@ -64,7 +64,7 @@ const GalleryBillDialogContent = ({
   return (
     <>
       <div className="pt-4">
-        <DialogContentBorderedScrollableArea className="bg-background min-h-[600px] py-6">
+        <DialogContentBorderedScrollableArea className="bg-background py-6">
           <figure className="relative w-full h-[550px]">
             <Image
               className="object-contain"
@@ -132,9 +132,9 @@ const GalleryBillDialogContent = ({
               )}
               {transaction?.date && (
                 <li className="flex gap-4">
-                  <BodyXs className="w-[80px]">Added Date:</BodyXs>
+                  <BodyXs className="w-[80px]">Invoice Date:</BodyXs>
                   <BodyXs className="text-default">
-                    {dateFormatter(transaction?.created_on)}
+                    {dateFormatter(transaction?.date)}
                   </BodyXs>
                 </li>
               )}
