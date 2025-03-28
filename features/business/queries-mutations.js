@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createBusiness,
+  deleteBusiness,
   getBusinessCategories,
   updateBusinessInfo,
 } from "./services";
@@ -25,15 +26,26 @@ function useBusinessCategories() {
   });
 }
 
+function useDeleteBusiness() {
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: deleteBusiness,
+    onSuccess: (data) => {
+      toast({ title: data.detail });
+      window.location.reload();
+    },
+  });
+}
+
 function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
   const { toast } = useToast();
 
   const [businesses, updateUserInfo] = useUserStore(
-    useShallow((state) => [state.user.businesses, state.updateUserInfo])
+    useShallow((state) => [state.user.businesses, state.updateUserInfo]),
   );
 
   const updateBusinessStore = useBusinessStore(
-    (state) => state.updateBusinessInfo
+    (state) => state.updateBusinessInfo,
   );
 
   return useMutation({
@@ -114,4 +126,9 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   });
 }
 
-export { useCreateBusiness, useBusinessCategories, useUpdateBusinessInfo };
+export {
+  useCreateBusiness,
+  useDeleteBusiness,
+  useBusinessCategories,
+  useUpdateBusinessInfo,
+};

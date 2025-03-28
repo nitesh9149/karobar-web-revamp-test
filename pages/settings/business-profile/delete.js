@@ -1,5 +1,5 @@
 import { ChevronLeft } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
@@ -11,6 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BodyLg, BodyMd, BodySm, HeadingXl } from "@/components/ui/typography";
+import { useDeleteBusiness } from "@/features/business/queries-mutations";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
@@ -22,13 +23,11 @@ function DeleteBusinessPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [accepted, setAccepted] = useState(false);
-  const business = useBusinessStore((state) => state.business);
 
-  const form = useForm({
-    defaultValues: {
-      businessName: "",
-    },
-  });
+  const business = useBusinessStore((state) => state.business);
+  const form = useForm({ defaultValues: { businessName: "" } });
+
+  const deleteBusinessMutation = useDeleteBusiness();
 
   function handleBack() {
     if (step === 2) {
@@ -40,6 +39,9 @@ function DeleteBusinessPage() {
 
   function handleFormSubmit(values) {
     const { businessName } = values;
+    const isSame = businessName === business.name;
+    if (!isSame) return;
+    deleteBusinessMutation.mutate(business.idx);
   }
 
   // There are the values derived from our state
@@ -47,7 +49,14 @@ function DeleteBusinessPage() {
   const disableDeleteAccount = business.name !== form.watch("businessName");
 
   const cancelButton = (
-    <Button size="2" intent="dangerOutline" onClick={() => router.back()}>
+    <Button
+      size="2"
+      intent="dangerOutline"
+      onClick={() => router.back()}
+      disabled={
+        deleteBusinessMutation.isPending || deleteBusinessMutation.isSuccess
+      }
+    >
       Cancel
     </Button>
   );
@@ -56,7 +65,7 @@ function DeleteBusinessPage() {
     <div
       className={cn(
         "2xl:grid place-items-center bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto",
-        !isFirstStep && "md:grid"
+        !isFirstStep && "md:grid",
       )}
     >
       <section className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[600px] w-full">
@@ -102,7 +111,7 @@ function DeleteBusinessPage() {
             <p
               className={cn(
                 "border border-soft flex items-center gap-x-4 p-4 rounded-5",
-                accepted && "bg-surface-primary border-primary"
+                accepted && "bg-surface-primary border-primary",
               )}
             >
               <Checkbox
@@ -149,14 +158,18 @@ function DeleteBusinessPage() {
               <div className="flex items-center justify-end gap-x-3">
                 {cancelButton}
 
-                <Button
+                <ButtonWithLoader
                   size="2"
                   intent="danger"
                   type="submit"
                   disabled={disableDeleteAccount}
+                  disabledAndLoading={
+                    deleteBusinessMutation.isSuccess ||
+                    deleteBusinessMutation.isPending
+                  }
                 >
                   Delete Account
-                </Button>
+                </ButtonWithLoader>
               </div>
             </form>
           </Form>

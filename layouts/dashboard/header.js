@@ -63,6 +63,7 @@ import { useRouter } from "next/router";
 import TransactionRowWrapper from "@/components/transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-form";
+import { DateTooltip } from "@/components/date-tooltip";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -500,7 +501,9 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
                     : `#${transaction.manual_number || transaction.number}`}
                 </BodySm>
               </TableCell>
-              <TableCell>{dateFormatter(new Date(transaction.date))}</TableCell>
+              <TableCell>
+                <DateTooltip date={transaction.date} />
+              </TableCell>
               <TableCell>
                 {transaction.party_details?.name ? (
                   <TextHoverCard text={transaction.party_details.name} />
