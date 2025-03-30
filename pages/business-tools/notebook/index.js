@@ -22,17 +22,36 @@ import { useInfiniteNotebook } from "@/query-mutations/notebook";
 import { formatDateToISOWithTime } from "@/utils";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useInView } from "react-intersection-observer";
 
 export default function NotebookPage() {
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
   const [range, setRange] = useDateRangeFilter();
-  const { data, isLoading } = useInfiniteNotebook({
-    search: debouncedQuery,
-    start_date: formatDateToISOWithTime(range?.from),
-    end_date: formatDateToISOWithTime(range?.to, false),
+
+  const containerRef = useRef();
+
+  const { ref, inView } = useInView({
+    rootMargin: "0px 0px 200px 0px",
+    root: containerRef.current,
   });
+
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteNotebook({
+      search: debouncedQuery,
+      page_size: 16,
+      start_date: formatDateToISOWithTime(range?.from),
+      end_date: formatDateToISOWithTime(range?.to, false),
+    });
+
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
+
+  const notebookCount = data?.pages?.[0]?.count ?? 0;
   const notebookList = data?.pages.flatMap((page) => page.results);
 
   const isInitialFetch =
@@ -46,7 +65,9 @@ export default function NotebookPage() {
 
   return (
     <Page>
-      <PageHeader title="Notebook">
+      <PageHeader
+        title={`Notebook ${notebookCount ? "(" + notebookCount + ")" : ""}`}
+      >
         {!isInitialFetch && (
           <PageActions className="ml-auto">
             <ButtonLink
@@ -60,7 +81,7 @@ export default function NotebookPage() {
         )}
       </PageHeader>
       {!isInitialFetch ? (
-        <div className="space-y-6 py-8">
+        <div className="space-y-6 pt-6">
           <div className="flex items-center gap-x-3">
             <div className="max-w-96">
               <SearchInput
@@ -73,33 +94,47 @@ export default function NotebookPage() {
             <DateRangeFilter selected={range} onSelect={setRange} />
           </div>
           {notebookList?.length || isLoading ? (
-            <ul className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-              {isLoading
-                ? [...Array(8).keys()].map((id) => (
-                    <NotebookSkeleton key={id} />
-                  ))
-                : notebookList?.map(
-                    ({ idx, title, description, modified_on }) => (
-                      <li key={idx}>
-                        <Link
-                          href={`/business-tools/notebook/edit/${idx}`}
-                          className="block p-4 rounded-5 border border-soft"
-                        >
-                          <BodyMd className="font-medium line-clamp-2">
-                            {title || description}
-                          </BodyMd>
-                          <BodyXs className="flex items-center gap-x-1.5 mt-2 mb-4">
-                            <CalendarIcon />
-                            {dateFormatter(modified_on)}
-                          </BodyXs>
-                          <BodySm className="h-[118px] line-clamp-6">
-                            {description || "No Text"}
-                          </BodySm>
-                        </Link>
-                      </li>
-                    ),
-                  )}
-            </ul>
+            <section
+              ref={containerRef}
+              className="h-[calc(100vh-232px)] scrollbar-thin overflow-y-auto"
+            >
+              <ul className="grid gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+                {isLoading
+                  ? [...Array(16).keys()].map((id) => (
+                      <NotebookSkeleton key={id} />
+                    ))
+                  : notebookList?.map(
+                      ({ idx, title, description, modified_on }) => (
+                        <li key={idx}>
+                          <Link
+                            href={`/business-tools/notebook/edit/${idx}`}
+                            className="block p-4 rounded-5 border border-border"
+                          >
+                            <BodyMd className="font-medium line-clamp-2">
+                              {title || description}
+                            </BodyMd>
+                            <BodyXs className="flex items-center gap-x-1.5 mt-2 mb-4">
+                              <CalendarIcon />
+                              {dateFormatter(modified_on)}
+                            </BodyXs>
+                            <BodySm className="h-[118px] line-clamp-6">
+                              {description || "No Text"}
+                            </BodySm>
+                          </Link>
+                        </li>
+                      ),
+                    )}
+                {isFetchingNextPage && (
+                  <>
+                    <NotebookSkeleton />
+                    <NotebookSkeleton />
+                    <NotebookSkeleton />
+                    <NotebookSkeleton />
+                  </>
+                )}
+              </ul>
+              <div ref={ref} />
+            </section>
           ) : (
             <NoNotesEmptyView />
           )}
@@ -115,7 +150,7 @@ export default function NotebookPage() {
 
 function NotebookSkeleton() {
   return (
-    <li className="flex flex-col gap-4 p-4 rounded-5 border border-soft h-[11rem]">
+    <li className="flex flex-col gap-4 p-4 rounded-5 border border-soft h-[14rem]">
       <Skeleton className="h-4 rounded-5 w-full" />
       <Skeleton className="h-4 w-1/3 rounded-5 " />
       <div className="flex flex-col gap-2">

@@ -148,24 +148,12 @@ function BillGalleryPage() {
                   ))}
               {isFetchingNextPage && (
                 <>
-                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                    <Skeleton className="w-full h-full" />
-                  </li>
-                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                    <Skeleton className="w-full h-full" />
-                  </li>
-                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                    <Skeleton className="w-full h-full" />
-                  </li>
-                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                    <Skeleton className="w-full h-full" />
-                  </li>
-                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                    <Skeleton className="w-full h-full" />
-                  </li>
-                  <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                    <Skeleton className="w-full h-full" />
-                  </li>
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                  <GallerySkeleton />
                 </>
               )}
             </ul>
