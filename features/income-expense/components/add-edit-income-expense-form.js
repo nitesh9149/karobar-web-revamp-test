@@ -66,7 +66,6 @@ const IncomeExpenseDialogContent = ({
   ...props
 }) => {
   const [hide, setHide] = useState(false);
-
   const { data: serialNumbers, isLoading } = useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({

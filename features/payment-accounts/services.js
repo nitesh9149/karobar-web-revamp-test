@@ -1,6 +1,7 @@
 import { authAxios } from "@/lib/axios";
 
 async function getPaymentAccounts() {
+  console.log("getPaymentAccounts() being invokkeed");
   const response = await authAxios.get("/business-accounts/search-accounts/");
   return response.data;
 }
@@ -27,7 +28,7 @@ async function createPaymentAccount(payload) {
 async function updatePaymentAccount({ accountId, ...payload }) {
   const response = await authAxios.patch(
     `/business-accounts/${accountId}/`,
-    payload
+    payload,
   );
   return response.data;
 }
@@ -40,7 +41,7 @@ async function deletePaymentAccount(accountId) {
 async function adjustBalance(payload) {
   const response = await authAxios.post(
     "/business-accounts/adjust-balance/",
-    payload
+    payload,
   );
   return response.data;
 }
@@ -48,7 +49,7 @@ async function adjustBalance(payload) {
 async function transferBalance(payload) {
   const response = await authAxios.post(
     "/business-accounts/transfer-balance/",
-    payload
+    payload,
   );
   return response.data;
 }

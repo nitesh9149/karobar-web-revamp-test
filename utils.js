@@ -1,6 +1,5 @@
 import clsx from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
-import { formatDate } from "date-fns/format";
 import { formatDistance, isEqual } from "date-fns";
 import {
   DATE_FILTERS,
