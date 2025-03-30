@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useRef, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ThemeSwitchButton } from "@/components/theme-switch-btn";
 import { UserProfileDropdown } from "@/components/user-profile-dropdown";
@@ -27,7 +27,6 @@ import {
 import Avatar from "@/components/avatar";
 import { BodyMd, BodySm, BodyXs } from "@/components/ui/typography";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
 import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
@@ -48,7 +47,6 @@ import { InputwithIcons } from "@/components/ui/input";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { useOs } from "@/hooks/use-os";
-import { useHotkeys } from "react-hotkeys-hook";
 import { useBusinessStore } from "@/stores/business";
 import { NotificationsPopover } from "@/features/notifications/components/notifications-popover";
 import {
@@ -64,6 +62,7 @@ import TransactionRowWrapper from "@/components/transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-form";
 import { DateTooltip } from "@/components/date-tooltip";
+import { useHotKeys } from "@/hooks/use-hot-keys";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -133,8 +132,9 @@ function GlobalSearch({ shortCuts }) {
   // keep track of state changes of inner dialog for parent dialog use
   const [innerDialogOpen, setInnerDialogOpen] = useState(false);
 
-  useHotkeys(["ctrl+k", "meta+k"], () => setOpen(true), {
+  useHotKeys(["ctrl+k", "meta+k"], () => setOpen(true), {
     preventDefault: true,
+    checkDialogInDOM: true,
   });
 
   return (
@@ -208,6 +208,7 @@ function GlobalSearchDialogContent({
       : "";
 
   const showShortCuts = debouncedSearch === "";
+  console.log({ showShortCuts });
 
   const isPartyPermissionsApplied =
     isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
@@ -447,9 +448,8 @@ function CustomTabContent({ className, ...props }) {
 }
 
 function TransactionTabContent({ search, setInnerDialogOpen }) {
-  const dateFormatter = useDateFormatter();
+  console.log("transaction tab content rendered");
   const currencyFormatter = useCurrencyPositionFormatter();
-
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
   const { data, isFetching, isLoading, fetchNextPage, isFetchingNextPage } =
@@ -650,13 +650,14 @@ function PartiesCardSkeleton({ n = 10 }) {
 function InventoryTabContent({ search, closeGlobalSearchDialog }) {
   const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const { data, isLoading, fetchNextPage, isFetchingNextPage } =
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteInventoryList({ search });
 
   const inventories = data?.pages?.flatMap((page) => page.results) ?? [];
 
   const [tableRef, fetchMoreOnBottomReached] = useFetchNextDataOnBottomReached({
     fetchNextPage,
+    isFetching,
     totalDbRowCount: data?.pages?.[0]?.count ?? 0,
     totalFetchedCount: inventories.length,
   });
