@@ -566,6 +566,7 @@ function PartyTabContent({ search, partyTypeParam }) {
                 image={party.party_image}
                 balance={party.balance}
                 phoneNumber={party.phone_number}
+                address={party.address}
               />
             )}
           </div>
@@ -575,7 +576,7 @@ function PartyTabContent({ search, partyTypeParam }) {
   );
 }
 
-function PartiesCard({ idx, image, name, phoneNumber, balance }) {
+function PartiesCard({ idx, image, name, phoneNumber, balance, address }) {
   const status = getPartyStatus(balance);
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
@@ -591,7 +592,7 @@ function PartiesCard({ idx, image, name, phoneNumber, balance }) {
           />
           <div className="flex flex-col flex-grow gap-0.5">
             <BodyMd className="line-clamp-2 font-semibold">{name}</BodyMd>
-            <BodySm>{phoneNumber || TABLE_FALLBACK_TEXT}</BodySm>
+            <BodySm>{address || phoneNumber || TABLE_FALLBACK_TEXT}</BodySm>
           </div>
 
           <div className="flex-shrink-0 flex text-right flex-col gap-0.5">
@@ -649,7 +650,7 @@ function InventoryTabContent({ search }) {
           <TableHead>Category</TableHead>
           <TableHead>Item Code</TableHead>
           <TableHead>Quantity</TableHead>
-          <TableHead>Stock Value</TableHead>
+          {/* <TableHead>Stock Value</TableHead> */}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -698,7 +699,7 @@ function InventoryTabContent({ search }) {
                   netQuantity={net_quantity}
                   primaryUnitTitle={primary_unit_title}
                 />
-                <TableCell>{currencyFormatter(3000)}</TableCell>
+                {/* <TableCell>{currencyFormatter(3000)}</TableCell> */}
               </TableRow>
             ),
           )
