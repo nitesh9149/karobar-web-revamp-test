@@ -483,6 +483,7 @@ const SalesDialogContent = ({
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
+
   return (
     <>
       {isLoading ? (

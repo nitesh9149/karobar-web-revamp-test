@@ -350,14 +350,10 @@ function CreateEditInvoiceForm({
     },
   };
 
-  console.log({ defaultValues });
-
   const form = useForm({
     resolver: zodResolver(invoiceSchema),
     defaultValues: defaultValues,
   });
-
-  console.log("form.formState.errors", form.formState.errors);
 
   const { fields, append, remove } = useFieldArray({
     name: "charges",
