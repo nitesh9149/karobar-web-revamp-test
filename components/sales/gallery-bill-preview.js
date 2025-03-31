@@ -18,6 +18,7 @@ import { BodyXs } from "../ui/typography";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useState } from "react";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const GalleryBillDialogContent = ({
   idx,
@@ -25,11 +26,21 @@ const GalleryBillDialogContent = ({
   isIcomeExpenseOpen,
   setIncomeExpenseOpen,
 }) => {
+  const dateFormatter = useDateFormatter();
+
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
+
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
-  const dateFormatter = useDateFormatter();
+
   const { data: galleryDetail, isLoading } = useBillGaleryDetail(idx);
+
   const transaction = galleryDetail?.bill_info;
+
   const isIncomeExpense =
     transaction?.type === "income" || transaction?.type === "expense";
 
@@ -122,14 +133,16 @@ const GalleryBillDialogContent = ({
                     : transaction?.number}
                 </BodyXs>
               </li>
-              {transaction?.party_details?.name && (
-                <li className="flex gap-4">
-                  <BodyXs className="w-[80px]">Party:</BodyXs>
-                  <BodyXs className="text-default">
-                    {transaction?.party_details?.name}
-                  </BodyXs>
-                </li>
-              )}
+              {isPermissionViewPartyCustomer &&
+                isPermissionViewPartySupplier &&
+                transaction?.party_details?.name && (
+                  <li className="flex gap-4">
+                    <BodyXs className="w-[80px]">Party:</BodyXs>
+                    <BodyXs className="text-default">
+                      {transaction?.party_details?.name}
+                    </BodyXs>
+                  </li>
+                )}
               {transaction?.date && (
                 <li className="flex gap-4">
                   <BodyXs className="w-[80px]">Invoice Date:</BodyXs>
