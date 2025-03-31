@@ -62,6 +62,11 @@ const routePermissionMapping = {
   "/business-tools/greeting-cards": "use_greeting_cards",
   "/business-tools/greeting-cards/[slug]": "use_greeting_cards",
   "/business-tools/business-cards": "use_business_cards",
+  "/business-tools/bill-gallery": [
+    "view_sale",
+    "view_purchase",
+    "view_income_expense",
+  ],
 
   "/manage-account": "view_account",
   "/manage-account/[id]": "view_account",
@@ -204,7 +209,7 @@ function ProtectedLayout({ children }) {
       permissions: state.permissions,
       isBusinessInfoLoading: state.isBusinessInfoLoading,
       fetchAndPopulateBusinessStore: state.fetchAndPopulateBusinessStore,
-    }))
+    })),
   );
 
   // Initially business will be null so we need to fallback to an empty object
@@ -235,7 +240,7 @@ function ProtectedLayout({ children }) {
   // This will check for pages which need's admine role and isn't tied to a particular
   // permission key
   const isPagesWithBusinessAdminRoleReq = ["/settings/subscription"].includes(
-    router.pathname || asPathWithoutQuery
+    router.pathname || asPathWithoutQuery,
   );
 
   // Page check for other than business admin
@@ -259,7 +264,7 @@ function ProtectedLayout({ children }) {
     Boolean(
       isPersonalFinance
         ? business && isPersonalFinanceRestrictedRoute
-        : business && !hasAccess && permissionKey
+        : business && !hasAccess && permissionKey,
     ) ||
     (role !== "Admin" && isPagesWithBusinessAdminRoleReq);
 

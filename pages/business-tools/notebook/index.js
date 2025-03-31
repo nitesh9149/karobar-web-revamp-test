@@ -26,11 +26,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
 
 export default function NotebookPage() {
+  const containerRef = useRef();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
   const [range, setRange] = useDateRangeFilter();
-
-  const containerRef = useRef();
+  const dateFormatter = useDateFormatter();
 
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 200px 0px",
@@ -45,12 +45,6 @@ export default function NotebookPage() {
       end_date: formatDateToISOWithTime(range?.to, false),
     });
 
-  useEffect(() => {
-    if (hasNextPage && inView) {
-      fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, inView]);
-
   const notebookCount = data?.pages?.[0]?.count ?? 0;
   const notebookList = data?.pages.flatMap((page) => page.results);
 
@@ -61,7 +55,11 @@ export default function NotebookPage() {
     !range.from &&
     !range.to;
 
-  const dateFormatter = useDateFormatter();
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
 
   return (
     <Page>
@@ -105,10 +103,10 @@ export default function NotebookPage() {
                     ))
                   : notebookList?.map(
                       ({ idx, title, description, modified_on }) => (
-                        <li key={idx}>
+                        <li key={idx} className="h-full">
                           <Link
                             href={`/business-tools/notebook/edit/${idx}`}
-                            className="block p-4 rounded-5 border border-border"
+                            className="block p-4 rounded-5 h-full border border-border"
                           >
                             <BodyMd className="font-medium line-clamp-2">
                               {title || description}

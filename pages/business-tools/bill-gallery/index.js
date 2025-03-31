@@ -32,15 +32,22 @@ import {
 } from "@/components/ui/empty-state";
 import { GalleryBillDialogContent } from "@/components/sales/gallery-bill-preview";
 import { useInView } from "react-intersection-observer";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
 function BillGalleryPage() {
-  const [billType, setBillType] = useState(ALL_TRANSACTIONS);
+  const containerRef = useRef();
   const [party, setParty] = useState("");
+  const [billType, setBillType] = useState(ALL_TRANSACTIONS);
   const [range, setRange] = useDateRangeFilter();
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
-  const containerRef = useRef();
+
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
 
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 200px 0px",
@@ -56,14 +63,9 @@ function BillGalleryPage() {
       transaction_type: billType === ALL_TRANSACTIONS ? "" : billType,
     });
 
-  useEffect(() => {
-    if (hasNextPage && inView) {
-      fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, inView]);
-
   const galleryCount = data?.pages?.[0]?.count ?? 0;
   const galleryList = data?.pages.flatMap((page) => page.results);
+
   const isInitialFetch =
     billType === ALL_TRANSACTIONS &&
     !isLoading &&
@@ -71,6 +73,13 @@ function BillGalleryPage() {
     !party &&
     !range.from &&
     !range.to;
+
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
+
   return (
     <Page>
       <PageHeader
@@ -90,13 +99,15 @@ function BillGalleryPage() {
             ))}
           </SelectContent>
         </Select>
-        <ReportsPartyCombobox
-          className="w-[250px]"
-          showPartyBalance={false}
-          autoFocus={false}
-          value={party}
-          onChange={setParty}
-        />
+        {isPermissionViewPartyCustomer || isPermissionViewPartySupplier ? (
+          <ReportsPartyCombobox
+            className="w-[250px]"
+            showPartyBalance={false}
+            autoFocus={false}
+            value={party}
+            onChange={setParty}
+          />
+        ) : null}
         <DateRangeFilter selected={range} onSelect={setRange} />
       </div>
 
