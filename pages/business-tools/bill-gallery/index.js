@@ -42,6 +42,7 @@ function BillGalleryPage() {
   const [billType, setBillType] = useState(ALL_TRANSACTIONS);
   const [range, setRange] = useDateRangeFilter();
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const transactionTypes = useTransactionTypes();
 
   const isPermissionViewPartyCustomer =
     useStaffPermissionCheck("view_customer");
@@ -99,6 +100,7 @@ function BillGalleryPage() {
             ))}
           </SelectContent>
         </Select>
+
         {isPermissionViewPartyCustomer || isPermissionViewPartySupplier ? (
           <ReportsPartyCombobox
             className="w-[250px]"
@@ -184,18 +186,28 @@ export default BillGalleryPage;
 
 DashboardLayoutWrapper(BillGalleryPage);
 
-const transactionTypes = [
-  { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Sales", value: "sale" },
-  { label: "Purchase", value: "purchase" },
-  { label: "Payment In", value: "payment-in" },
-  { label: "Payment Out", value: "payment-out" },
-  { label: "Sales Return", value: "sale-return" },
-  { label: "Purchase Return", value: "purchase-return" },
-  { label: "Quotation", value: "estimate" },
-  { label: "Expense", value: "expense" },
-  { label: "Income", value: "income" },
-];
+function useTransactionTypes() {
+  const hasViewSalePerm = useStaffPermissionCheck("view_sale");
+  const hasViewPurchasePerm = useStaffPermissionCheck("view_purchase");
+  const hasViewIncomeExpensePerm = useStaffPermissionCheck(
+    "view_income_expense",
+  );
+
+  return [
+    { label: "All Transactions", value: ALL_TRANSACTIONS },
+    hasViewSalePerm ? { label: "Sales", value: "sale" } : null,
+    hasViewPurchasePerm ? { label: "Purchase", value: "purchase" } : null,
+    hasViewSalePerm ? { label: "Payment In", value: "payment-in" } : null,
+    hasViewPurchasePerm ? { label: "Payment Out", value: "payment-out" } : null,
+    hasViewSalePerm ? { label: "Sales Return", value: "sale-return" } : null,
+    hasViewPurchasePerm
+      ? { label: "Purchase Return", value: "purchase-return" }
+      : null,
+    hasViewSalePerm ? { label: "Quotation", value: "estimate" } : null,
+    hasViewIncomeExpensePerm ? { label: "Expense", value: "expense" } : null,
+    hasViewIncomeExpensePerm ? { label: "Income", value: "income" } : null,
+  ].filter(Boolean);
+}
 
 function GallerySkeleton() {
   return (
