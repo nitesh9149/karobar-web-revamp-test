@@ -71,7 +71,6 @@ function usePaginatedPaymentAccounts() {
 function usePaymentAccountDetail() {
   const router = useRouter();
   const accountId = router.query.id;
-  console.log({ query: router.query });
   return useQuery({
     queryKey: paymentAccountKeys.detail(accountId),
     queryFn: () => getPaymentAccountDetail(accountId),

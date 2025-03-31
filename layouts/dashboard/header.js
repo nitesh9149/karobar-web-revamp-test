@@ -1,4 +1,4 @@
-import React, { Fragment, useRef, useState } from "react";
+import React, { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ThemeSwitchButton } from "@/components/theme-switch-btn";
 import { UserProfileDropdown } from "@/components/user-profile-dropdown";
@@ -127,6 +127,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
 
 function GlobalSearch({ shortCuts }) {
   const os = useOs();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [hideDialog, setHideDialog] = useState(false);
   // keep track of state changes of inner dialog for parent dialog use
@@ -136,6 +137,13 @@ function GlobalSearch({ shortCuts }) {
     preventDefault: true,
     checkDialogInDOM: true,
   });
+
+  // Explicitly passing setOpen for deeply nested component is not feasible
+  // So close the GlobalSearch when there is a change in url
+  useEffect(() => {
+    setOpen(false);
+    setInnerDialogOpen(false);
+  }, [router.asPath]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -174,7 +182,6 @@ function GlobalSearch({ shortCuts }) {
           setOpen={setOpen}
           setHideDialog={setHideDialog}
           setInnerDialogOpen={setInnerDialogOpen}
-          closeGlobalSearchDialog={() => setOpen(false)}
         />
       </DialogContentBase>
     </Dialog>
@@ -185,7 +192,6 @@ function GlobalSearchDialogContent({
   shortCuts,
   setHideDialog,
   setInnerDialogOpen,
-  closeGlobalSearchDialog,
 }) {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
@@ -208,7 +214,6 @@ function GlobalSearchDialogContent({
       : "";
 
   const showShortCuts = debouncedSearch === "";
-  console.log({ showShortCuts });
 
   const isPartyPermissionsApplied =
     isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
@@ -249,7 +254,6 @@ function GlobalSearchDialogContent({
                   label={label}
                   icon={icon}
                   keyCombination={key}
-                  closeGlobalSearchDialog={closeGlobalSearchDialog}
                   onOpenChange={(open) => {
                     if (open === false) {
                       setTimeout(() => setHideDialog(false));
@@ -290,10 +294,7 @@ function GlobalSearchDialogContent({
 
           {isPermissionViewItem && (
             <CustomTabContent value="inventory">
-              <InventoryTabContent
-                search={debouncedSearch}
-                closeGlobalSearchDialog={closeGlobalSearchDialog}
-              />
+              <InventoryTabContent search={debouncedSearch} />
             </CustomTabContent>
           )}
 
@@ -302,7 +303,6 @@ function GlobalSearchDialogContent({
               <PartyTabContent
                 search={debouncedSearch}
                 partyTypeParam={partyTypeParam}
-                closeGlobalSearchDialog={closeGlobalSearchDialog}
               />
             </CustomTabContent>
           )}
@@ -312,14 +312,7 @@ function GlobalSearchDialogContent({
   );
 }
 
-function ShortCutCard({
-  icon,
-  label,
-  keyCombination,
-  id,
-  onOpenChange,
-  closeGlobalSearchDialog,
-}) {
+function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   const [open, _setOpen] = useState(false);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
@@ -369,14 +362,7 @@ function ShortCutCard({
       <li>
         <Comp
           href={url}
-          onClick={() => {
-            if (url) {
-              // close global search dialog if it's a link
-              closeGlobalSearchDialog();
-            } else {
-              setOpen(true);
-            }
-          }}
+          onClick={() => !url && setOpen(true)}
           className="active:translate-y-0.5 transition-transform inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
         >
           <span className="text-icon-primary">{icon}</span>
@@ -448,7 +434,6 @@ function CustomTabContent({ className, ...props }) {
 }
 
 function TransactionTabContent({ search, setInnerDialogOpen }) {
-  console.log("transaction tab content rendered");
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
@@ -525,7 +510,7 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
   );
 }
 
-function PartyTabContent({ search, partyTypeParam, closeGlobalSearchDialog }) {
+function PartyTabContent({ search, partyTypeParam }) {
   const containerRef = useRef(null);
 
   const { data, isLoading, fetchNextPage, isFetchingNextPage, hasNextPage } =
@@ -581,7 +566,6 @@ function PartyTabContent({ search, partyTypeParam, closeGlobalSearchDialog }) {
                 image={party.party_image}
                 balance={party.balance}
                 phoneNumber={party.phone_number}
-                closeGlobalSearchDialog={closeGlobalSearchDialog}
               />
             )}
           </div>
@@ -591,19 +575,12 @@ function PartyTabContent({ search, partyTypeParam, closeGlobalSearchDialog }) {
   );
 }
 
-function PartiesCard({
-  idx,
-  image,
-  name,
-  phoneNumber,
-  balance,
-  closeGlobalSearchDialog,
-}) {
+function PartiesCard({ idx, image, name, phoneNumber, balance }) {
   const status = getPartyStatus(balance);
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="py-4">
-      <Link href={`/parties/${idx}`} onClick={closeGlobalSearchDialog}>
+      <Link href={`/parties/${idx}`}>
         <div className="flex items-start gap-3">
           <Avatar
             size="2"
@@ -647,7 +624,7 @@ function PartiesCardSkeleton({ n = 10 }) {
   ));
 }
 
-function InventoryTabContent({ search, closeGlobalSearchDialog }) {
+function InventoryTabContent({ search }) {
   const router = useRouter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -694,10 +671,7 @@ function InventoryTabContent({ search, closeGlobalSearchDialog }) {
               <TableRow
                 key={idx}
                 className="cursor-pointer"
-                onClick={() => {
-                  closeGlobalSearchDialog();
-                  router.push(`/inventory/item-detail/${idx}`);
-                }}
+                onClick={() => router.push(`/inventory/item-detail/${idx}`)}
               >
                 <TableCell>
                   <div className="flex gap-3 items-center capitalize">

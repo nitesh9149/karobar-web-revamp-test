@@ -1,7 +1,6 @@
 import { authAxios } from "@/lib/axios";
 
 async function getPaymentAccounts() {
-  console.log("getPaymentAccounts() being invokkeed");
   const response = await authAxios.get("/business-accounts/search-accounts/");
   return response.data;
 }

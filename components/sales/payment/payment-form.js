@@ -335,7 +335,6 @@ const PaymentForm = ({
         updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       }
 
-      console.log({ isSaveAndNewMode });
       if (!isSaveAndNewMode) {
         closeDialog();
       }

@@ -382,7 +382,6 @@ const IncomeExpenseForm = ({
                               intent="plain"
                               className="p-0 h-auto"
                               onClick={() => {
-                                console.log({ defaultNumber });
                                 setIsManualNumber(false);
                                 form.setValue("manualNumber", "");
                                 form.setValue("number", defaultNumber);
