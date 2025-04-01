@@ -234,6 +234,6 @@ const lists = [
         ></path>
       </svg>
     ),
-    title: "Your inventory details will will be deleted.",
+    title: "Your inventory details will be deleted.",
   },
 ];
