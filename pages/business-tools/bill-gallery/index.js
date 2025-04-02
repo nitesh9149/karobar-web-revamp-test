@@ -33,6 +33,8 @@ import {
 import { GalleryBillDialogContent } from "@/components/sales/gallery-bill-preview";
 import { useInView } from "react-intersection-observer";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -192,18 +194,33 @@ function useTransactionTypes() {
   const hasViewIncomeExpensePerm = useStaffPermissionCheck(
     "view_income_expense",
   );
+  const { business } = useBusinessStore(
+    useShallow((state) => ({
+      business: state.business,
+    })),
+  );
+
+  const isPersonalFinance = business?.isPersonalFinance;
 
   return [
     { label: "All Transactions", value: ALL_TRANSACTIONS },
-    hasViewSalePerm ? { label: "Sales", value: "sale" } : null,
-    hasViewPurchasePerm ? { label: "Purchase", value: "purchase" } : null,
+    hasViewSalePerm && !isPersonalFinance
+      ? { label: "Sales", value: "sale" }
+      : null,
+    hasViewPurchasePerm && !isPersonalFinance
+      ? { label: "Purchase", value: "purchase" }
+      : null,
     hasViewSalePerm ? { label: "Payment In", value: "payment-in" } : null,
     hasViewPurchasePerm ? { label: "Payment Out", value: "payment-out" } : null,
-    hasViewSalePerm ? { label: "Sales Return", value: "sale-return" } : null,
-    hasViewPurchasePerm
+    hasViewSalePerm && !isPersonalFinance
+      ? { label: "Sales Return", value: "sale-return" }
+      : null,
+    hasViewPurchasePerm && !isPersonalFinance
       ? { label: "Purchase Return", value: "purchase-return" }
       : null,
-    hasViewSalePerm ? { label: "Quotation", value: "estimate" } : null,
+    hasViewSalePerm && !isPersonalFinance
+      ? { label: "Quotation", value: "estimate" }
+      : null,
     hasViewIncomeExpensePerm ? { label: "Expense", value: "expense" } : null,
     hasViewIncomeExpensePerm ? { label: "Income", value: "income" } : null,
   ].filter(Boolean);
