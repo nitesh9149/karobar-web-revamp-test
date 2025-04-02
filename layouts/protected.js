@@ -175,7 +175,6 @@ const personalFinanceRestrictedRoutes = [
   "/refer-and-earn",
   "/recycle-bin",
 
-  "/settings/business-profile",
   "/settings/feature-settings/inventory",
   "/settings/feature-settings/invoice-print",
 ];
