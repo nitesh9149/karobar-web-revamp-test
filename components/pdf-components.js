@@ -950,13 +950,13 @@ const PDFInvoiceTableCellThermal = ({
   flexBasis = "20%",
   flexValue = 1,
   textAlign = "center",
-  hasDiscount = false,
+  hasSubCell = false,
 }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <>
-      {hasDiscount ? (
+      {hasSubCell ? (
         <View
           style={{
             flex: flexValue,

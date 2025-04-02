@@ -618,7 +618,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
   );
 };
 
-const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
+const InvoiceTableThermal = ({ billingItems, invoiceSettings, user }) => {
   const { currencyPositionFormatter } = useBridgeContext();
   const { scale } = usePDFStyle();
   return (
@@ -672,7 +672,7 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
             }}
           >
             <PDFInvoiceTableCellThermal
-              hasDiscount={discountAmount > 0}
+              hasSubCell={discountAmount > 0 || item.hs_code}
               flexBasis="35%"
               textAlign="left"
             >
@@ -704,6 +704,32 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings }) => {
                     </PDFInvoiceTableSubcellThermal>
                   </View>
                 )}
+                {user?.country?.code === "np" &&
+                  !invoiceSettings?.hideHsCodeOnInvoice &&
+                  item.hs_code && (
+                    <View
+                      style={{
+                        display: "flex",
+                        flexDirection: "row",
+                        justifyContent: "flex-start",
+                        gap: 1 * scale,
+                        flexWrap: "wrap",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: "black",
+                          fontSize: 4 * scale,
+                        }}
+                      >
+                        HS Code:
+                      </Text>
+
+                      <PDFInvoiceTableSubcellThermal>
+                        {item.hs_code}
+                      </PDFInvoiceTableSubcellThermal>
+                    </View>
+                  )}
               </View>
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="15%">
@@ -1536,6 +1562,7 @@ const CompactPreviewInvoicePdf = ({
 };
 
 const ThermalPreviewInvoicePdf = ({
+  user,
   invoiceSettings,
   invoiceDetails,
   isLoading,
@@ -1570,6 +1597,7 @@ const ThermalPreviewInvoicePdf = ({
             <InvoiceTableThermal
               billingItems={invoiceDetails?.items}
               invoiceSettings={invoiceSettings}
+              user={user}
             />
           )}
         {invoiceDetails?.type === "payment-in" ||
