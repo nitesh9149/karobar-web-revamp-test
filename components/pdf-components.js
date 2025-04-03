@@ -135,8 +135,8 @@ const usePDFStyle = () => {
       objectFit: "contain",
     },
     thermalSignature: {
-      width: 30 * scale,
-      height: 15 * scale,
+      width: 50 * scale,
+      height: 30 * scale,
       objectFit: "contain",
     },
     justifyBetween: {
@@ -950,13 +950,13 @@ const PDFInvoiceTableCellThermal = ({
   flexBasis = "20%",
   flexValue = 1,
   textAlign = "center",
-  hasDiscount = false,
+  hasSubCell = false,
 }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <>
-      {hasDiscount ? (
+      {hasSubCell ? (
         <View
           style={{
             flex: flexValue,
@@ -1019,8 +1019,7 @@ const PDFInvoiceTableSubcellThermal = ({ children }) => {
       style={{
         ...pdfStyle.bodySm,
         color: "black",
-        fontSize: 4.8 * scale,
-        width: 35 * scale,
+        fontSize: 4 * scale,
         fontFamily,
       }}
     >
