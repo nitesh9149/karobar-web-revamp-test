@@ -390,9 +390,7 @@ const getSettingLinks = (business, permission) => {
         );
       },
       title: isPersonalFinance ? "Personal Profile" : "Business Profile",
-      href: isPersonalFinance
-        ? "/settings/personal-profile"
-        : "/settings/business-profile",
+      href: "/settings/business-profile",
     },
     !permission?.isAdmin
       ? null
