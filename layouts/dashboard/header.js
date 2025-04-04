@@ -195,6 +195,9 @@ function GlobalSearchDialogContent({
 }) {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance,
+  );
 
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
     "view_transaction_reports",
@@ -278,7 +281,7 @@ function GlobalSearchDialogContent({
             {isPartyPermissionsApplied && (
               <TabsTrigger value="party">Parties</TabsTrigger>
             )}
-            {isPermissionViewItem && (
+            {!isPersonalFinance && isPermissionViewItem && (
               <TabsTrigger value="inventory">Inventory</TabsTrigger>
             )}
           </TabsList>
@@ -292,7 +295,7 @@ function GlobalSearchDialogContent({
             </CustomTabContent>
           )}
 
-          {isPermissionViewItem && (
+          {!isPersonalFinance && isPermissionViewItem && (
             <CustomTabContent value="inventory">
               <InventoryTabContent search={debouncedSearch} />
             </CustomTabContent>
@@ -627,7 +630,6 @@ function PartiesCardSkeleton({ n = 10 }) {
 
 function InventoryTabContent({ search }) {
   const router = useRouter();
-  const currencyFormatter = useCurrencyPositionFormatter();
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteInventoryList({ search });
 
@@ -650,12 +652,11 @@ function InventoryTabContent({ search }) {
           <TableHead>Category</TableHead>
           <TableHead>Item Code</TableHead>
           <TableHead>Quantity</TableHead>
-          {/* <TableHead>Stock Value</TableHead> */}
         </TableRow>
       </TableHeader>
       <TableBody>
         {isLoading ? (
-          <TableSkeleton col={5} />
+          <TableSkeleton col={4} />
         ) : (
           inventories.map(
             ({
@@ -699,12 +700,11 @@ function InventoryTabContent({ search }) {
                   netQuantity={net_quantity}
                   primaryUnitTitle={primary_unit_title}
                 />
-                {/* <TableCell>{currencyFormatter(3000)}</TableCell> */}
               </TableRow>
             ),
           )
         )}
-        {isFetchingNextPage && <TableSkeleton col={5} row={2} />}
+        {isFetchingNextPage && <TableSkeleton col={4} row={2} />}
       </TableBody>
     </Table>
   );
