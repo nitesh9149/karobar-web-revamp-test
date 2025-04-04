@@ -88,7 +88,8 @@ function DeleteBusinessPage() {
                   Are you sure you want to delete {business.name}?
                 </HeadingXl>
                 <BodyLg className="font-normal text-default-secondary">
-                  If you choose to delete your business:
+                  If you choose to delete your{" "}
+                  {business.isPersonalFinance ? "profile" : "business"} :
                 </BodyLg>
               </hgroup>
 
@@ -105,7 +106,8 @@ function DeleteBusinessPage() {
             </div>
 
             <BodySm className="py-5 border-t border-soft">
-              If you are sure that you want to delete your business, please
+              If you are sure that you want to delete your{" "}
+              {business.isPersonalFinance ? "profile" : "business"}, please
               confirm by checking the below box.
             </BodySm>
 
@@ -154,7 +156,10 @@ function DeleteBusinessPage() {
                       To confirm, type “{business.name}” in the box below
                     </FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Enter you business name" />
+                      <Input
+                        {...field}
+                        placeholder={`Enter you ${business.isPersonalFinance ? "account" : "business"} name`}
+                      />
                     </FormControl>
                   </FormItem>
                 )}
