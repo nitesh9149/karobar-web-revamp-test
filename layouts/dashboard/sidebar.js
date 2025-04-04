@@ -125,6 +125,8 @@ function Sidebar({
 
   const isPermissionViewStaff = useStaffPermissionCheck("view_staff");
 
+  const isPermissionViewNotebook = useStaffPermissionCheck("view_notebook");
+
   const isShowPartiesMenu =
     isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
 
@@ -199,6 +201,7 @@ function Sidebar({
                 isPermissionViewStaff: isPermissionViewStaff,
                 isShowReportsMenu: isShowReportsMenu,
                 isShowPartiesMenu: isShowPartiesMenu,
+                isPermissionViewNotebook: isPermissionViewNotebook,
               }).map((option) => {
                 if (!option) return null;
                 const { title, categories } = option;
@@ -251,12 +254,12 @@ function SideBarItem({
   const isExpandable = !!categories?.length;
 
   const itemHref = isExpandable
-    ? categories.find((category) => Boolean(category.href)).href
+    ? categories.find((category) => Boolean(category?.href)).href
     : href;
 
   const isActive =
     (isExpandable &&
-      categories.map((category) => category.href).includes(activeHref)) ||
+      categories.map((category) => category?.href).includes(activeHref)) ||
     href === activeHref ||
     (title === SETTINGS_LABEL && settingHrefs.includes(activeHref));
 
@@ -1212,10 +1215,12 @@ const getSidebarOptions = (business, settings, permissions) => {
                   href: "/business-tools/bill-gallery",
                 },
 
-                {
-                  title: "Notebook",
-                  href: "/business-tools/notebook",
-                },
+                !permissions.isPermissionViewNotebook
+                  ? null
+                  : {
+                      title: "Notebook",
+                      href: "/business-tools/notebook",
+                    },
               ],
             },
             // {

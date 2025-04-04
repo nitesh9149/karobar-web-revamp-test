@@ -24,6 +24,7 @@ import { useRouter } from "next/router";
 import { format } from "date-fns";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function NotebookEditor({
   editMode = false,
@@ -111,13 +112,21 @@ export function NotebookEditor({
     createOrUpdateNotebookMutation.mutate(values);
   }
 
+  const isPermissionCreateNotebook = useStaffPermissionCheck("create_notebook");
+  const isPermissionEditNotebook = useStaffPermissionCheck("edit_notebook");
+  const isPermissionDeleteNotebook = useStaffPermissionCheck("delete_notebook");
+
+  const isShowSaveButton = editMode
+    ? isPermissionEditNotebook
+    : isPermissionCreateNotebook;
+
   return (
     <div className="max-w-[800px] mx-auto">
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="flex md:pb-6 pb-4 items-center gap-x-3 justify-between">
           <GoBackButton />
           <div className="flex items-center gap-x-3">
-            {editMode && (
+            {editMode && isPermissionDeleteNotebook && (
               <Tooltip>
                 <AlertDialog>
                   <TooltipTrigger asChild>
@@ -155,15 +164,17 @@ export function NotebookEditor({
               </Tooltip>
             )}
 
-            <ButtonWithLoader
-              disabled={!trimmedTitle && !trimmedBody}
-              disabledAndLoading={createOrUpdateNotebookMutation.isPending}
-              type="submit"
-              size="2"
-              iconStart={CheckIcon}
-            >
-              Save Note
-            </ButtonWithLoader>
+            {isShowSaveButton && (
+              <ButtonWithLoader
+                disabled={!trimmedTitle && !trimmedBody}
+                disabledAndLoading={createOrUpdateNotebookMutation.isPending}
+                type="submit"
+                size="2"
+                iconStart={CheckIcon}
+              >
+                Save Note
+              </ButtonWithLoader>
+            )}
           </div>
         </div>
 
