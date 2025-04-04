@@ -1356,7 +1356,7 @@ const SignatureSectionThermal = () => {
     <View
       style={{
         ...pdfStyle.flexCol,
-        alignItems: "flex-end",
+        alignItems: "center",
         marginTop: 8,
         alignSelf: "flex-end",
       }}
