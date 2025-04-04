@@ -135,8 +135,8 @@ const usePDFStyle = () => {
       objectFit: "contain",
     },
     thermalSignature: {
-      width: 50 * scale,
-      height: 30 * scale,
+      width: 70 * scale,
+      height: 40 * scale,
       objectFit: "contain",
     },
     justifyBetween: {
