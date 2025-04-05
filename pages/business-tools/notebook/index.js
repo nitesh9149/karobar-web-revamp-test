@@ -17,6 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd, BodySm, BodyXs } from "@/components/ui/typography";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useInfiniteNotebook } from "@/query-mutations/notebook";
 import { formatDateToISOWithTime } from "@/utils";
@@ -51,7 +52,7 @@ export default function NotebookPage() {
   const isInitialFetch =
     !debouncedQuery &&
     !isLoading &&
-    !notebookList.length &&
+    !notebookList?.length &&
     !range.from &&
     !range.to;
 
@@ -61,6 +62,8 @@ export default function NotebookPage() {
     }
   }, [fetchNextPage, hasNextPage, inView]);
 
+  const isPermissionCreateNotebook = useStaffPermissionCheck("create_notebook");
+
   return (
     <Page>
       <PageHeader
@@ -68,13 +71,15 @@ export default function NotebookPage() {
       >
         {!isInitialFetch && (
           <PageActions className="ml-auto">
-            <ButtonLink
-              size="2"
-              iconStart={PlusIcon}
-              href="/business-tools/notebook/create"
-            >
-              Create Note
-            </ButtonLink>
+            {isPermissionCreateNotebook && (
+              <ButtonLink
+                size="2"
+                iconStart={PlusIcon}
+                href="/business-tools/notebook/create"
+              >
+                Create Note
+              </ButtonLink>
+            )}
           </PageActions>
         )}
       </PageHeader>
@@ -181,6 +186,8 @@ function NoNotesEmptyView() {
 }
 
 function InitialEmptyNotesState() {
+  const isPermissionCreateNotebook = useStaffPermissionCheck("create_notebook");
+
   return (
     <section className="h-full grid place-content-center pt-20">
       <Empty className="max-w-[450px]">
@@ -201,12 +208,14 @@ function InitialEmptyNotesState() {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyFooter>
-          <ButtonLink
-            iconStart={AddNotesIcon}
-            href="/business-tools/notebook/create"
-          >
-            Create your First Notes
-          </ButtonLink>
+          {isPermissionCreateNotebook && (
+            <ButtonLink
+              iconStart={AddNotesIcon}
+              href="/business-tools/notebook/create"
+            >
+              Create your First Notes
+            </ButtonLink>
+          )}
         </EmptyFooter>
       </Empty>
     </section>
