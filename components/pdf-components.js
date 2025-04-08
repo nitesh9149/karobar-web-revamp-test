@@ -103,7 +103,11 @@ const usePDFStyle = () => {
       fontWeight: 500,
       fontFamily: "Inter",
     },
-    businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
+    businessLogo: {
+      width: 34 * scale,
+      height: 34 * scale,
+      borderRadius: 4,
+    },
     compactBusinessLogo: {
       width: 28 * scale,
       height: 28 * scale,
@@ -228,12 +232,19 @@ const PDFHeaderSection = ({ showAll = false }) => {
         {(showAll || invoiceSettings?.showBusinessLogoOnInvoice) &&
           business?.photo && (
             <Image
-              style={pdfStyle.businessLogo}
               src={{
                 uri: business?.photo,
                 method: "GET",
                 headers: { "Cache-Control": "no-cache" },
                 body: "",
+              }}
+              style={{
+                ...pdfStyle.businessLogo,
+                width: "auto",
+                maxWidth: 60 * scale,
+                height: 34 * scale,
+                borderRadius: 4,
+                objectFit: "contain",
               }}
               alt={business?.name}
             />
