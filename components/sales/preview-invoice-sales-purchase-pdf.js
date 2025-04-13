@@ -39,9 +39,9 @@ import {
 import { getPartyStatus } from "@/features/parties/utils";
 import { PARTY_STATUS } from "@/features/parties/constants";
 
-const InfoText = ({ label, value }) => {
+const InfoText = ({ label, value, showValue = false }) => {
   const { scale, pdfStyle } = usePDFStyle();
-  if (!value) return null;
+  if (!value && !showValue) return null;
   return (
     <View
       style={{
@@ -60,9 +60,9 @@ const InfoText = ({ label, value }) => {
   );
 };
 
-const InfoTextCompact = ({ label, value }) => {
+const InfoTextCompact = ({ label, value, showValue = false }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  if (!value) return null;
+  if (!value && !showValue) return null;
   return (
     <View
       style={{
@@ -82,9 +82,9 @@ const InfoTextCompact = ({ label, value }) => {
   );
 };
 
-const InfoTextThermal = ({ label, value }) => {
+const InfoTextThermal = ({ label, value, showValue = false }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  if (!value) return null;
+  if (!value && !showValue) return null;
   return (
     <View
       style={{
@@ -147,9 +147,7 @@ const InvoiceDetailsection = ({
     : false;
 
   const showPartyBalanceOnInvoice =
-    invoiceSettings?.showPartyBalanceOnInvoice &&
-    invoiceDetails?.party_details?.balance &&
-    isPermissionViewParty;
+    invoiceSettings?.showPartyBalanceOnInvoice && isPermissionViewParty;
 
   return (
     <>
@@ -179,12 +177,15 @@ const InvoiceDetailsection = ({
             {showPartyBalanceOnInvoice && (
               <InfoText
                 label="Balance:"
+                showValue={true}
                 value={
-                  currencyPositionFormatter(
-                    Math.abs(invoiceDetails?.party_details?.balance),
-                  ) +
-                  " " +
-                  `(${balanceLabel})`
+                  invoiceDetails?.party_details?.balance
+                    ? currencyPositionFormatter(
+                        Math.abs(invoiceDetails?.party_details?.balance),
+                      ) +
+                      " " +
+                      `(${balanceLabel})`
+                    : currencyPositionFormatter(0)
                 }
               />
             )}
@@ -288,11 +289,13 @@ const InvoiceDetailsection = ({
             <InfoTextCompact
               label="Balance"
               value={
-                currencyPositionFormatter(
-                  Math.abs(invoiceDetails?.party_details?.balance),
-                ) +
-                " " +
-                `(${balanceLabel})`
+                invoiceDetails?.party_details?.balance
+                  ? currencyPositionFormatter(
+                      Math.abs(invoiceDetails?.party_details?.balance),
+                    ) +
+                    " " +
+                    `(${balanceLabel})`
+                  : currencyPositionFormatter(0)
               }
             />
           )}
@@ -306,7 +309,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
   const { pdfStyle, scale } = usePDFStyle();
   const { currencyPositionFormatter } = useBridgeContext();
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
-  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus] + ":";
+  const balanceLabel = BALANCE_LABEL_MAPPINGS_THERMAL[partyStatus] + ":";
   const isQuotation = invoiceDetails?.type === "estimate";
 
   const isPermissionViewParty = useStaffPermissionCheckInPdf(
@@ -314,9 +317,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
   );
 
   const showPartyBalanceOnInvoice =
-    invoiceSettings?.showPartyBalanceOnInvoice &&
-    invoiceDetails?.party_details?.balance &&
-    isPermissionViewParty;
+    invoiceSettings?.showPartyBalanceOnInvoice && isPermissionViewParty;
 
   const isPaymentCredit = !isQuotation
     ? Number(invoiceDetails?.used_amount) === 0
@@ -386,6 +387,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
       {showPartyBalanceOnInvoice && (
         <InfoTextThermal
           label={balanceLabel}
+          showValue={true}
           value={currencyPositionFormatter(
             Math.abs(invoiceDetails?.party_details?.balance),
           )}
@@ -1384,8 +1386,13 @@ const INVOICE_PDF_TYPE_TITLE = {
   "payment-out": "PAYMENT OUT",
 };
 const BALANCE_LABEL_MAPPINGS = {
+  [PARTY_STATUS.give]: "To Give",
+  [PARTY_STATUS.receive]: "To Receive",
+};
+const BALANCE_LABEL_MAPPINGS_THERMAL = {
   [PARTY_STATUS.give]: "Net Payable",
   [PARTY_STATUS.receive]: "Net Receivable",
+  [PARTY_STATUS.settled]: "Net Receivable",
 };
 
 const StandardPreviewInvoicePdf = ({
