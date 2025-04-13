@@ -24,7 +24,10 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { partyKeys } from "@/features/parties/queries-mutations";
+import {
+  partyKeys,
+  usePartyCategories,
+} from "@/features/parties/queries-mutations";
 import { AllPartyPdf } from "./all-party-pdf";
 import {
   useReportsAllParty,
@@ -36,6 +39,8 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 const ALL_PARTY_COLUMN_MAP = [
   { column: "Party Name", accessor: (value) => value?.name },
@@ -59,14 +64,24 @@ const ALlPartyReportSection = () => {
   const [search, setSearch] = useState("");
   const [dueType, setDueType] = useState("all");
   const [partyType, setPartyType] = useState("all");
+  const [category, setCategory] = useState("all");
 
   const debouncedSearch = useDebounce(search);
+
+  const { data: partyCategories } = usePartyCategories();
+
+  const { partyCategory } = useBusinessStore(
+    useShallow((state) => ({
+      partyCategory: state.settings.partySettings.partyCategory,
+    })),
+  );
 
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
     party_type: partyType === "all" ? null : partyType,
     amount_type: dueType === "all" ? null : dueType,
+    category: category === "all" ? null : category,
     ordering: "name",
   };
 
@@ -154,6 +169,28 @@ const ALlPartyReportSection = () => {
               ))}
             </SelectContent>
           </Select>
+          {partyCategory && (
+            <Select
+              value={category}
+              onValueChange={(value) => {
+                setCategory(value);
+              }}
+            >
+              <SelectTrigger intent="outline" className="max-w-[150px]">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent className="max-w-[200px]">
+                <SelectItemWithItemText value="all">
+                  All Categories
+                </SelectItemWithItemText>
+                {partyCategories?.map(({ idx, name }) => (
+                  <SelectItemWithItemText key={idx} value={idx}>
+                    {name}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </div>
         <ReportCardWrapper count={partiesCount}>
           <ReportCard

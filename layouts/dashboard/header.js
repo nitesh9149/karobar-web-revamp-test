@@ -63,12 +63,19 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-form";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useHotKeys } from "@/hooks/use-hot-keys";
+import { useShallow } from "zustand/react/shallow";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance,
+
+  const { role, isPersonalFinance } = useBusinessStore(
+    useShallow((state) => ({
+      role: state.role,
+      isPersonalFinance: state.business.isPersonalFinance,
+    })),
   );
+
+  console.log({ role, isPersonalFinance });
 
   const keyboardShortcuts = getOsAndProfileTypeSpecificKeyboardShortcutList(
     ["ios", "macos"].includes(os),
@@ -105,11 +112,13 @@ export function Header({ handleToggleSidebar, isOpen }) {
           </div>
         </div>
 
-        <div className="flex flex-grow items-center justify-center">
-          <div className="ml-20">
-            <GlobalSearch shortCuts={keyboardShortcuts} />
+        {role === "Admin" && (
+          <div className="flex flex-grow items-center justify-center">
+            <div className="ml-20">
+              <GlobalSearch shortCuts={keyboardShortcuts} />
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex gap-x-3 ml-auto items-center">
           <KeyboardShortCutsPopover
@@ -676,7 +685,7 @@ function InventoryTabContent({ search }) {
                 onClick={() => router.push(`/inventory/item-detail/${idx}`)}
               >
                 <TableCell>
-                  <div className="flex gap-3 items-center capitalize">
+                  <div className="flex gap-3 items-center">
                     <Avatar
                       size="1"
                       src={item_image}

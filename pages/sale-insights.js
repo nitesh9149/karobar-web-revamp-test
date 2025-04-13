@@ -35,7 +35,6 @@ export default function SalesInsightsPage() {
               duration={duration}
               title="Sales Breakdown"
             />
-
             <TopSellingOrPurchasedItemCard
               type="sale"
               duration={duration}

@@ -15,16 +15,14 @@ import Avatar from "@/components/avatar";
 import { getFirstCharUpperCase } from "@/utils";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
 import { usePartiesBreakdown } from "../queries-mutations";
+import Link from "next/link";
 
 function TopCustomerOrSupplierCard({ title, type, duration, children }) {
   const {
     data: topCustomers,
     isLoading,
     isPlaceholderData,
-  } = usePartiesBreakdown({
-    type,
-    duration,
-  });
+  } = usePartiesBreakdown({ type, duration });
 
   return isLoading || topCustomers?.length > 0 ? (
     <DashboardCard>
