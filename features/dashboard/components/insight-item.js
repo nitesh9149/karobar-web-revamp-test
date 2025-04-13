@@ -43,20 +43,20 @@ function InsightItem({
                 type === "purchase"
                   ? "purchased"
                   : type === "sale"
-                  ? "sold"
-                  : ""
+                    ? "sold"
+                    : ""
               }`
             : totalTransactions > 1
-            ? type === "purchase"
-              ? "purchases"
-              : type === "sale"
-              ? "sales"
-              : "transactions"
-            : type === "purchase"
-            ? "purchase"
-            : type === "sale"
-            ? "sale"
-            : "transaction"}
+              ? type === "purchase"
+                ? "purchases"
+                : type === "sale"
+                  ? "sales"
+                  : "transactions"
+              : type === "purchase"
+                ? "purchase"
+                : type === "sale"
+                  ? "sale"
+                  : "transaction"}
         </BodySm>
       </div>
 
