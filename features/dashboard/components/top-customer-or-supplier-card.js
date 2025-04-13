@@ -5,13 +5,18 @@ import {
   DashboardHeader,
 } from "./dashboard-card";
 import { HeadingMd } from "@/components/ui/typography";
-import { InsightItem, InsightItemSkeleton, InsightList } from "./insight-item";
+import {
+  InsightItem,
+  InsightItemSkeleton,
+  InsightLink,
+  InsightList,
+} from "./insight-item";
 import Avatar from "@/components/avatar";
 import { getFirstCharUpperCase } from "@/utils";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
 import { usePartiesBreakdown } from "../queries-mutations";
 
-function TopCustomerOrSupplierCard({ title, type, duration }) {
+function TopCustomerOrSupplierCard({ title, type, duration, children }) {
   const {
     data: topCustomers,
     isLoading,
@@ -57,10 +62,11 @@ function TopCustomerOrSupplierCard({ title, type, duration }) {
                     fallback={getFirstCharUpperCase(name)}
                   />
                 </InsightItem>
-              )
+              ),
             )
           )}
         </InsightList>
+        {topCustomers?.length > 0 ? children : null}
       </DashboardContent>
     </DashboardCard>
   ) : null;

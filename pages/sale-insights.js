@@ -10,6 +10,7 @@ import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-
 import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-customer-or-supplier-card";
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
 import { NextSeo } from "next-seo";
+import { InsightLink } from "@/features/dashboard/components/insight-item";
 
 export default function SalesInsightsPage() {
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
@@ -39,14 +40,24 @@ export default function SalesInsightsPage() {
               type="sale"
               duration={duration}
               title="Top Selling Items"
-            />
+            >
+              <InsightLink
+                href={`/sale/top/selling-items?duration=${duration}`}
+                label="View all Items"
+              />
+            </TopSellingOrPurchasedItemCard>
           </div>
           <div className="space-y-6">
             <TopCustomerOrSupplierCard
               type="sale"
               duration={duration}
               title="Top Customers"
-            />
+            >
+              <InsightLink
+                href={`/sale/top/customers?duration=${duration}`}
+                label="View all Customers"
+              />
+            </TopCustomerOrSupplierCard>
           </div>
         </div>
       </div>
