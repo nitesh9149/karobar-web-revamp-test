@@ -39,6 +39,7 @@ function TopCustomers() {
 
   const [lastItemRef] = useInView({
     root: containerRef.current,
+    rootMargin: "90px",
     onChange: (inView) => {
       if (inView && !isFetchingNextPage && hasNextPage) {
         fetchNextPage();

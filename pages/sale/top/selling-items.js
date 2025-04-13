@@ -34,6 +34,7 @@ function TopSellingItems() {
   const containerRef = useRef(null);
 
   const [lastElementRef] = useInView({
+    rootMargin: "90px",
     root: containerRef.current,
     onChange: (inView) => {
       if (!isFetchingNextPage && hasNextPage && inView) {
