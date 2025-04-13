@@ -1,11 +1,18 @@
 import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
+import React from "react";
 
-function DashboardCard({ className, ...props }) {
+const DashboardCard = React.forwardRef(({ className, ...props }, ref) => {
   return (
-    <div className={cn("border-soft border rounded-5", className)} {...props} />
+    <div
+      ref={ref}
+      className={cn("border-soft border rounded-5", className)}
+      {...props}
+    />
   );
-}
+});
+
+DashboardCard.displayName = "DashboardCard";
 
 function DashboardHeader({ asChild = false, className, ...props }) {
   const Comp = asChild ? Slot : "div";

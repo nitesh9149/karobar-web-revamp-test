@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import {
   getCashFlow,
   getDashboardOverview,
@@ -87,6 +91,60 @@ function usePartiesBreakdown(params = {}) {
   });
 }
 
+function useInfinitePartiesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: [
+      ...dashboardKeys.all,
+      "party",
+      "breakdown",
+      "infinite",
+      newParams,
+    ],
+
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) =>
+      getPartiesBreakdown({
+        ...newParams,
+        paginate: "yes",
+        page: pageParam,
+        page_size: 8,
+      }),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+  });
+}
+
+function useInfiniteItemsBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: [
+      ...dashboardKeys.all,
+      "items",
+      "breakdown",
+      "infinite",
+      newParams,
+    ],
+    placeholderData: keepPreviousData,
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+
+    queryFn: ({ pageParam }) =>
+      getItemsBreakdown({
+        ...newParams,
+        paginate: "yes",
+        page_size: 8,
+        page: pageParam,
+      }),
+  });
+}
+
 function useItemsBreakDown(params = {}) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
   const newParams = { ...params, calendarType };
@@ -102,7 +160,9 @@ export {
   useDashboardOverview,
   useIncomeCategoriesBreakdown,
   useExpenseCategoriesBreakdown,
-  usePartiesBreakdown,
   useItemsBreakDown,
+  usePartiesBreakdown,
+  useInfiniteItemsBreakdown,
+  useInfinitePartiesBreakdown,
   useInsightsChart,
 };
