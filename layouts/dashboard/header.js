@@ -75,8 +75,6 @@ export function Header({ handleToggleSidebar, isOpen }) {
     })),
   );
 
-  console.log({ role, isPersonalFinance });
-
   const keyboardShortcuts = getOsAndProfileTypeSpecificKeyboardShortcutList(
     ["ios", "macos"].includes(os),
     isPersonalFinance,

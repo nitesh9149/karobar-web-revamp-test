@@ -5,13 +5,18 @@ import {
   DashboardHeader,
 } from "./dashboard-card";
 import { HeadingMd } from "@/components/ui/typography";
-import { InsightItem, InsightItemSkeleton, InsightList } from "./insight-item";
+import {
+  InsightItem,
+  InsightItemSkeleton,
+  InsightLink,
+  InsightList,
+} from "./insight-item";
 import Avatar from "@/components/avatar";
 import { getInitialsOfFirstTwoWords } from "@/utils";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
 import { useItemsBreakDown } from "../queries-mutations";
 
-function TopSellingOrPurchasedItemCard({ type, title, duration }) {
+function TopSellingOrPurchasedItemCard({ type, title, duration, children }) {
   const {
     data: topItems,
     isLoading,
@@ -58,10 +63,12 @@ function TopSellingOrPurchasedItemCard({ type, title, duration }) {
                     fallback={getInitialsOfFirstTwoWords(name)}
                   />
                 </InsightItem>
-              )
+              ),
             )
           )}
         </InsightList>
+
+        {topItems?.length > 0 ? children : null}
       </DashboardContent>
     </DashboardCard>
   ) : null;
