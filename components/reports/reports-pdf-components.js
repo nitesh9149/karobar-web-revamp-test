@@ -26,7 +26,12 @@ export const ReportPDFInfoSection = ({
   const { dateFormatter } = useBridgeContext();
   const showSingleDate = areDatesEqual(fromDate, toDate);
   return (
-    <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
+    <View
+      style={{
+        ...pdfStyle.justifyBetween,
+        alignItems: "flex-start",
+      }}
+    >
       <View style={pdfStyle.reportsLabelValueWrapper}>
         <View
           style={{
