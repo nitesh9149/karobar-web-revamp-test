@@ -44,7 +44,6 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
@@ -73,8 +72,11 @@ const STOCK_RATE_COLUMN_MAP = (columns) =>
 
     columns.includes("Quantity") && {
       column: "Quantity",
-      accessor: (value) => value?.quantity,
-      type: "quantity",
+      accessor: (value) => `${value?.quantity} ${value?.unit ?? ""}`,
+      // There is no proper way of appending unit at the end of type quantity as It would result to NaN
+      // Inside Report Section Headers
+      // Find a Better solution for this
+      // type: "quantity",
     },
   ].filter(Boolean);
 
@@ -223,12 +225,12 @@ const StockRateListReportSection = ({ type }) => {
                   ({
                     idx,
                     name,
-                    type,
                     quantity,
                     sales_price,
                     purchase_price,
                     market_price,
                     wholesale_price,
+                    unit,
                   }) => (
                     <TableRow
                       key={idx}
@@ -282,7 +284,7 @@ const StockRateListReportSection = ({ type }) => {
                       {columns.includes("Quantity") && (
                         <TableCell>
                           {quantity
-                            ? quantityFormatter(quantity)
+                            ? `${quantityFormatter(quantity)} ${unit ?? ""}`
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
