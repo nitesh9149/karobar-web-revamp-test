@@ -24,7 +24,7 @@ import {
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -36,17 +36,31 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
             fromDate={pdfProps?.currentDate}
           >
             <ReportPDFLabelValueDisplay
+              width={140}
               label="Money In"
               value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
+              width={140}
               label="Money Out"
               value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Net Amount"
-              color="dark"
-              weight="500"
+              label="Total Sales (Sales - Sales Return)"
+              width={140}
+              value={currencyPositionFormatter(pdfProps?.total_sales ?? 0)}
+            />
+
+            <ReportPDFLabelValueDisplay
+              label="Total Purchases (Purchase - Purchase Return)"
+              width={140}
+              value={currencyPositionFormatter(pdfProps?.total_purchases ?? 0)}
+            />
+            <ReportPDFLabelValueDisplay
+              label="Net Amount (Money In - Money Out)"
+              width={140}
+              color="black"
+              weight="600"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>

@@ -12,7 +12,6 @@ import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
-  ReportPDFInfoSection,
   ReportPDFSeparator,
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
@@ -20,7 +19,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const ItemRateListPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { quantityFormatter, currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -61,6 +60,9 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
               {pdfProps.columns.includes("Wholesale Price") && (
                 <PDFTableHead>Wholesale Price</PDFTableHead>
               )}
+              {pdfProps.columns.includes("Quantity") && (
+                <PDFTableHead>Quantity</PDFTableHead>
+              )}
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
@@ -92,6 +94,14 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell>
                     {report?.wholesale_price
                       ? currencyPositionFormatter(report.wholesale_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+
+                {pdfProps.columns.includes("Quantity") && (
+                  <PDFTableCell>
+                    {report?.quantity
+                      ? quantityFormatter(report.wholesale_price)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 )}
