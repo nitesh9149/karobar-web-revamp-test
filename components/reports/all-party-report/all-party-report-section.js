@@ -76,6 +76,10 @@ const ALlPartyReportSection = () => {
     })),
   );
 
+  const selectedPartyName =
+    partyCategories?.find((item) => item.idx === category)?.name ||
+    "All Category";
+
   const filterObj = {
     search: debouncedSearch,
     page_size: 10,
@@ -116,6 +120,7 @@ const ALlPartyReportSection = () => {
             dueType:
               partyAmountTypes.find((type) => type.value === dueType)?.label ||
               "All Type",
+            partyCategoryName: selectedPartyName,
             receivable: overview?.to_receive,
             payable: overview?.to_give,
           }}
