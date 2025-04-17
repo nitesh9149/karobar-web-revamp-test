@@ -65,6 +65,33 @@ function useIncomeCategoriesBreakdown(params = {}) {
   });
 }
 
+function useInfiniteIncomeCategoriesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { type: "income", ...params, calendarType };
+
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: [
+      ...dashboardKeys.all,
+      "income",
+      "category",
+      "breakdown",
+      "infinite",
+      newParams,
+    ],
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.next ? allPages.length + 1 : undefined,
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) =>
+      getIncomeCategoryBreakdown({
+        ...newParams,
+        page_size: 8,
+        paginate: "yes",
+        page: pageParam,
+      }),
+  });
+}
+
 function useExpenseCategoriesBreakdown(params = {}) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
   const newParams = { type: "expense", ...params, calendarType };
@@ -78,6 +105,34 @@ function useExpenseCategoriesBreakdown(params = {}) {
     ],
     placeholderData: keepPreviousData,
     queryFn: () => getExpensesCategoryBreakdown(newParams),
+  });
+}
+
+function useInfiniteExpenseCategoriesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { type: "expense", ...params, calendarType };
+
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: [
+      ...dashboardKeys.all,
+      "expense",
+      "category",
+      "breakdown",
+      "infinite",
+      newParams,
+    ],
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.next ? allPages.length + 1 : undefined,
+    placeholderData: keepPreviousData,
+
+    queryFn: ({ pageParam }) =>
+      getExpensesCategoryBreakdown({
+        page_size: 8,
+        page: pageParam,
+        paginate: "yes",
+        ...newParams,
+      }),
   });
 }
 
@@ -158,8 +213,10 @@ function useItemsBreakDown(params = {}) {
 export {
   useCashFlow,
   useDashboardOverview,
+  useInfiniteIncomeCategoriesBreakdown,
   useIncomeCategoriesBreakdown,
   useExpenseCategoriesBreakdown,
+  useInfiniteExpenseCategoriesBreakdown,
   useItemsBreakDown,
   usePartiesBreakdown,
   useInfiniteItemsBreakdown,
