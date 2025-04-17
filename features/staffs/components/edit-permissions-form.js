@@ -175,6 +175,21 @@ const EditPermissionsForm = ({
       }
     }
 
+    if (!updatedRolePermissions.includes("view_notebook")) {
+      if (
+        updatedRolePermissions.includes("create_notebook") ||
+        updatedRolePermissions.includes("edit_notebook") ||
+        updatedRolePermissions.includes("delete_notebook")
+      ) {
+        toast({
+          intent: "destructiveOutline",
+          title:
+            "The View Notebook permission is required to create, edit or delete notebook.",
+        });
+        return;
+      }
+    }
+
     if (!updatedRolePermissions.includes("view_account")) {
       if (
         updatedRolePermissions.includes("	edit_account") ||
@@ -243,13 +258,13 @@ const EditPermissionsForm = ({
                                     field.value?.map((item, i) =>
                                       index == i
                                         ? permissions.map((obj) => obj.code)
-                                        : item
-                                    )
+                                        : item,
+                                    ),
                                   )
                                 : field.onChange(
                                     field.value?.map((item, i) =>
-                                      index == i ? [] : item
-                                    )
+                                      index == i ? [] : item,
+                                    ),
                                   );
                             }}
                           />
@@ -282,17 +297,17 @@ const EditPermissionsForm = ({
                                             field.value.map((item, i) =>
                                               index == i
                                                 ? [...item, code]
-                                                : item
-                                            )
+                                                : item,
+                                            ),
                                           )
                                         : field.onChange(
                                             field.value?.map((item, i) =>
                                               index == i
                                                 ? item.filter(
-                                                    (value) => value !== code
+                                                    (value) => value !== code,
                                                   )
-                                                : item
-                                            )
+                                                : item,
+                                            ),
                                           );
                                     }}
                                   />

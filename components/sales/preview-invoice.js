@@ -22,6 +22,7 @@ import { BridgeContextProvider } from "@/context/bridge-context";
 import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
 import { ThermalPreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -30,6 +31,8 @@ const PreviewInvoice = () => {
   const router = useRouter();
   const { invoiceId, type } = router.query;
   const { data: paymentDetails, isLoading } = useTransactionDetail(invoiceId);
+  const { data: paymentMethods, isPaymentMethodsLoading } =
+    usePaymentAccounts();
 
   if (paymentDetails?.type && paymentDetails?.type !== type) {
     throw { response: { status: 404 } };
@@ -56,6 +59,9 @@ const PreviewInvoice = () => {
       iframe.contentWindow.print();
     };
   };
+  const accountDetail = paymentMethods?.find(
+    (account) => account.idx == invoiceSettings?.defaultAccount,
+  );
 
   const previewInvoiceStyle =
     invoiceSettings?.defaultPrintType === "thermal" ? (
@@ -65,7 +71,10 @@ const PreviewInvoice = () => {
         isLoading={isLoading}
       />
     ) : (
-      <PreviewPaymentPdf paymentDetails={paymentDetails} />
+      <PreviewPaymentPdf
+        paymentDetails={paymentDetails}
+        accountDetail={accountDetail}
+      />
     );
 
   const contextValues = {
@@ -158,7 +167,7 @@ const PreviewInvoice = () => {
           </BlobProvider>
           <PaymentActions
             type={paymentDetails?.type}
-            disabled={isLoading}
+            disabled={isLoading || isPaymentMethodsLoading}
             isPdfActions={true}
             paymentDetails={paymentDetails}
           />
