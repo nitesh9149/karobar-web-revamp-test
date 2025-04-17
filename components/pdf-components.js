@@ -232,12 +232,13 @@ const PDFHeaderSection = ({ showAll = false }) => {
         {(showAll || invoiceSettings?.showBusinessLogoOnInvoice) &&
           business?.photo && (
             <Image
-              src={{
-                uri: business?.photo,
-                method: "GET",
-                headers: { "Cache-Control": "no-cache" },
-                body: "",
-              }}
+              src={business?.photo}
+              // src={{
+              //   uri: business?.photo,
+              //   method: "GET",
+              //   headers: { "Cache-Control": "no-cache" },
+              //   body: "",
+              // }}
               style={{
                 ...pdfStyle.businessLogo,
                 width: "auto",
