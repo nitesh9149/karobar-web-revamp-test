@@ -18,6 +18,7 @@ import { HeadingMd } from "@/components/ui/typography";
 import {
   InsightItem,
   InsightItemSkeleton,
+  InsightLink,
   InsightList,
 } from "@/features/dashboard/components/insight-item";
 import { useIncomeCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
@@ -76,6 +77,12 @@ function CategoriesBreakDownCard({ duration }) {
               />
             ))
           )}
+          {data?.length > 0 ? (
+            <InsightLink
+              label="View all categories breakdown"
+              href={"/income/top/categories-breakdown"}
+            />
+          ) : null}
         </InsightList>
       </DashboardContent>
     </DashboardCard>
