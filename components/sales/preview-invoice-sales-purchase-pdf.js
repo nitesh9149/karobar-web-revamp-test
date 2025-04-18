@@ -1439,20 +1439,6 @@ const StandardPreviewInvoicePdf = ({
               accountDetail={accountDetail}
               invoiceSettings={invoiceSettings}
             />
-            {invoiceDetails?.type === "sale" &&
-              invoiceDetails?.details.tax_percent !== null && (
-                <Text
-                  style={{
-                    fontWeight: 400,
-                    color: "#211f26",
-                    fontSize: 8 * scale,
-                    fontFamily: "Inter",
-                    fontStyle: "italic",
-                  }}
-                >
-                  *Proforma Invoice
-                </Text>
-              )}
           </View>
 
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
@@ -1470,9 +1456,25 @@ const StandardPreviewInvoicePdf = ({
                   src={business.bankQr}
                 />
               </View>
-            ) : (
+            ) : invoiceDetails?.type === "sale" &&
+              invoiceDetails?.details.tax_percent !== null ? null : (
               <View style={pdfStyle.qr}></View>
             )}
+            {invoiceDetails?.type === "sale" &&
+              invoiceDetails?.details.tax_percent !== null && (
+                <Text
+                  style={{
+                    fontWeight: 400,
+                    color: "#211f26",
+                    fontSize: 8 * scale,
+                    fontFamily: "Inter",
+                    fontStyle: "italic",
+                    marginTop: 18.5 * scale,
+                  }}
+                >
+                  *Proforma Invoice
+                </Text>
+              )}
           </View>
 
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
@@ -1528,6 +1530,17 @@ const CompactPreviewInvoicePdf = ({
               accountDetail={accountDetail}
               invoiceSettings={invoiceSettings}
             />
+
+            {business.bankQr && invoiceSettings.showBankQrOnInvoice && (
+              <View style={pdfStyle.flexCol}>
+                <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+                <Image
+                  alt="QR scan"
+                  style={pdfStyle.qr}
+                  src={business.bankQr}
+                />
+              </View>
+            )}
             {invoiceDetails?.type === "sale" &&
               invoiceDetails?.details.tax_percent !== null && (
                 <Text
@@ -1542,17 +1555,6 @@ const CompactPreviewInvoicePdf = ({
                   *Proforma Invoice
                 </Text>
               )}
-
-            {business.bankQr && invoiceSettings.showBankQrOnInvoice && (
-              <View style={pdfStyle.flexCol}>
-                <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
-                <Image
-                  alt="QR scan"
-                  style={pdfStyle.qr}
-                  src={business.bankQr}
-                />
-              </View>
-            )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />
