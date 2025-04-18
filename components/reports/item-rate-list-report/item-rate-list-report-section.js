@@ -317,7 +317,7 @@ const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
           size="2"
           iconEnd={ChevronDown}
         >
-          Select Rate List
+          Select Columns
         </Button>
       </PopoverTrigger>
       <PopoverContent
