@@ -31,7 +31,7 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
             style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
           >
             <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>Item Rate List</Text>
+              <Text style={pdfStyle.reportTitle}>Item List Report</Text>
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay

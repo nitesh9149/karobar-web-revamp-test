@@ -48,13 +48,13 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
             <ReportPDFLabelValueDisplay
               label="Total Sales (Sales - Sales Return)"
               width={140}
-              value={currencyPositionFormatter(pdfProps?.total_sales ?? 0)}
+              value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
             />
 
             <ReportPDFLabelValueDisplay
               label="Total Purchases (Purchase - Purchase Return)"
               width={140}
-              value={currencyPositionFormatter(pdfProps?.total_purchases ?? 0)}
+              value={currencyPositionFormatter(pdfProps?.totalPurchases ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               label="Net Amount (Money In - Money Out)"

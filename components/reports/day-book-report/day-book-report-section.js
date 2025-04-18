@@ -125,6 +125,8 @@ const DayBookReportSection = ({ type }) => {
             pdfProps={{
               moneyIn: overview?.money_in,
               moneyOut: overview?.money_out,
+              totalSales: overview?.total_sales,
+              totalPurchases: overview?.total_purchases,
               totalAmount: overview?.total_amount,
               totalTransactions: overview?.count,
               currentDate: selectedDate,

@@ -77,7 +77,7 @@ function CategoriesBreakDownCard({ duration }) {
               />
             ))
           )}
-          {data?.length > 0 ? (
+          {data?.length === 5 ? (
             <InsightLink
               label="View all categories breakdown"
               href={"/income/top/categories-breakdown"}
