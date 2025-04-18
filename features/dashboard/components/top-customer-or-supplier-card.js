@@ -15,7 +15,6 @@ import Avatar from "@/components/avatar";
 import { getFirstCharUpperCase } from "@/utils";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
 import { usePartiesBreakdown } from "../queries-mutations";
-import Link from "next/link";
 
 function TopCustomerOrSupplierCard({ title, type, duration, children }) {
   const {
@@ -64,7 +63,7 @@ function TopCustomerOrSupplierCard({ title, type, duration, children }) {
             )
           )}
         </InsightList>
-        {topCustomers?.length > 0 ? children : null}
+        {topCustomers?.length === 5 ? children : null}
       </DashboardContent>
     </DashboardCard>
   ) : null;

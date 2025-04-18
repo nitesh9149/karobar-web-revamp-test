@@ -81,7 +81,7 @@ function CategoriesBreakDownCard({ duration }) {
               />
             ))
           )}
-          {data?.length > 0 ? (
+          {data?.length === 5 ? (
             <InsightLink
               href={`/expense/top/categories-breakdown`}
               label="View all Categories Breakdown"

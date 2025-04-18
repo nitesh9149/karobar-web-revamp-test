@@ -5,12 +5,7 @@ import {
   DashboardHeader,
 } from "./dashboard-card";
 import { HeadingMd } from "@/components/ui/typography";
-import {
-  InsightItem,
-  InsightItemSkeleton,
-  InsightLink,
-  InsightList,
-} from "./insight-item";
+import { InsightItem, InsightItemSkeleton, InsightList } from "./insight-item";
 import Avatar from "@/components/avatar";
 import { getInitialsOfFirstTwoWords } from "@/utils";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
@@ -68,7 +63,7 @@ function TopSellingOrPurchasedItemCard({ type, title, duration, children }) {
           )}
         </InsightList>
 
-        {topItems?.length > 0 ? children : null}
+        {topItems?.length === 5 ? children : null}
       </DashboardContent>
     </DashboardCard>
   ) : null;
