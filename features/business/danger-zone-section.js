@@ -23,8 +23,7 @@ function DangerZoneSection() {
     })),
   );
 
-  console.log("isPersonalFinance", isPersonalFinance);
-  console.log("role", role);
+  if (role === "Admin") return null;
 
   return (
     <section className="mt-8 border border-soft bg-background rounded-4">
