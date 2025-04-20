@@ -209,6 +209,7 @@ export function NotebookEditor({
 
           <TextareaAutosize
             id="description"
+            minRows={5}
             placeholder="Start typing"
             className="text-default w-full resize-none appearance-none overflow-hidden bg-transparent focus:outline-none text-16 font-normal placeholder:text-default-tertiary "
             {...register("description")}
