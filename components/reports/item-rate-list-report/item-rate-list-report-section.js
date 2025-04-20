@@ -44,6 +44,7 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
@@ -68,6 +69,15 @@ const STOCK_RATE_COLUMN_MAP = (columns) =>
       accessor: (value) => value?.wholesale_price,
       type: "amount",
     },
+
+    columns.includes("Quantity") && {
+      column: "Quantity",
+      accessor: (value) => `${value?.quantity} ${value?.unit ?? ""}`,
+      // There is no proper way of appending unit at the end of type quantity as It would result to NaN
+      // Inside Report Section Headers
+      // Find a Better solution for this
+      // type: "quantity",
+    },
   ].filter(Boolean);
 
 const ITEM_RATE_COLUMN_OPTIONS = [
@@ -75,6 +85,7 @@ const ITEM_RATE_COLUMN_OPTIONS = [
   "Purchase Price",
   "MRP",
   "Wholesale Price",
+  "Quantity",
 ];
 
 const StockRateListReportSection = ({ type }) => {
@@ -84,6 +95,7 @@ const StockRateListReportSection = ({ type }) => {
   const [columns, setColumns] = useState(ITEM_RATE_COLUMN_OPTIONS);
   const debouncedSearch = useDebounce(search);
   const { data: categories } = useAllInventoryCategories();
+  const quantityFormatter = useQuantityFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
@@ -125,7 +137,7 @@ const StockRateListReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title="Item Rate List Report"
+          title="Item List Report"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
@@ -200,21 +212,25 @@ const StockRateListReportSection = ({ type }) => {
                 {columns.includes("Wholesale Price") && (
                   <TableHead>Wholesale Price</TableHead>
                 )}
+                {columns.includes("Quantity") && (
+                  <TableHead>Quantity</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={columns?.length ? columns.length + 1 : 5} />
+                <TableSkeleton col={columns?.length ? columns.length + 1 : 6} />
               ) : (
                 stockData?.map(
                   ({
                     idx,
                     name,
-                    type,
+                    quantity,
                     sales_price,
                     purchase_price,
                     market_price,
                     wholesale_price,
+                    unit,
                   }) => (
                     <TableRow
                       key={idx}
@@ -235,6 +251,7 @@ const StockRateListReportSection = ({ type }) => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
+
                       {columns.includes("Sales Price") && (
                         <TableCell>
                           {sales_price
@@ -263,6 +280,14 @@ const StockRateListReportSection = ({ type }) => {
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
+
+                      {columns.includes("Quantity") && (
+                        <TableCell>
+                          {quantity
+                            ? `${quantityFormatter(quantity)} ${unit ?? ""}`
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
                     </TableRow>
                   ),
                 )
@@ -270,7 +295,7 @@ const StockRateListReportSection = ({ type }) => {
               {isFetchingNextPage && (
                 <TableSkeleton
                   row={10}
-                  col={columns?.length ? columns.length + 1 : 5}
+                  col={columns?.length ? columns.length + 1 : 6}
                 />
               )}
             </TableBody>
@@ -292,7 +317,7 @@ const ColumnsCombobox = ({ value, onChange, options, canUncheck }) => {
           size="2"
           iconEnd={ChevronDown}
         >
-          Select Rate List
+          Select Columns
         </Button>
       </PopoverTrigger>
       <PopoverContent

@@ -21,6 +21,7 @@ export const ManageStaffsDialogs = ({
   const [showAddStaffDialog, setShowAddStaffDialog] = useState(false);
   const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
     useState(false);
+
   const [showInviteLinkDialog, setShowInviteLinkDialog] = useState(false);
   const [invitationContent, setInvitationContent] = useState(null);
 

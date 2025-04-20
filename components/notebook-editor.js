@@ -24,18 +24,19 @@ import { useRouter } from "next/router";
 import { format } from "date-fns";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function NotebookEditor({
   editMode = false,
   idx,
   title,
-  body,
+  description,
   date = new Date(),
 }) {
   const { toast } = useToast();
 
   const { register, handleSubmit, watch } = useForm({
-    defaultValues: { title: title ?? "", body: body ?? "" },
+    defaultValues: { title: title ?? "", description: description ?? "" },
   });
 
   const dateFormatter = useDateFormatter();
@@ -81,7 +82,7 @@ export function NotebookEditor({
   const form = watch();
 
   const trimmedTitle = form?.title.trim();
-  const trimmedBody = form?.body.trim();
+  const trimmedBody = form?.description.trim();
 
   function deleteNotebook() {
     deleteNotebookMutation.mutate(idx);
@@ -111,13 +112,21 @@ export function NotebookEditor({
     createOrUpdateNotebookMutation.mutate(values);
   }
 
+  const isPermissionCreateNotebook = useStaffPermissionCheck("create_notebook");
+  const isPermissionEditNotebook = useStaffPermissionCheck("edit_notebook");
+  const isPermissionDeleteNotebook = useStaffPermissionCheck("delete_notebook");
+
+  const isShowSaveButton = editMode
+    ? isPermissionEditNotebook
+    : isPermissionCreateNotebook;
+
   return (
     <div className="max-w-[800px] mx-auto">
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="flex md:pb-6 pb-4 items-center gap-x-3 justify-between">
           <GoBackButton />
           <div className="flex items-center gap-x-3">
-            {editMode && (
+            {editMode && isPermissionDeleteNotebook && (
               <Tooltip>
                 <AlertDialog>
                   <TooltipTrigger asChild>
@@ -155,15 +164,17 @@ export function NotebookEditor({
               </Tooltip>
             )}
 
-            <ButtonWithLoader
-              disabled={!trimmedTitle && !trimmedBody}
-              disabledAndLoading={createOrUpdateNotebookMutation.isPending}
-              type="submit"
-              size="2"
-              iconStart={CheckIcon}
-            >
-              Save Note
-            </ButtonWithLoader>
+            {isShowSaveButton && (
+              <ButtonWithLoader
+                disabled={!trimmedTitle && !trimmedBody}
+                disabledAndLoading={createOrUpdateNotebookMutation.isPending}
+                type="submit"
+                size="2"
+                iconStart={CheckIcon}
+              >
+                Save Note
+              </ButtonWithLoader>
+            )}
           </div>
         </div>
 
@@ -197,10 +208,11 @@ export function NotebookEditor({
           </BodySm>
 
           <TextareaAutosize
-            id="body"
+            id="description"
+            minRows={5}
             placeholder="Start typing"
             className="text-default w-full resize-none appearance-none overflow-hidden bg-transparent focus:outline-none text-16 font-normal placeholder:text-default-tertiary "
-            {...register("body")}
+            {...register("description")}
           />
         </div>
       </form>

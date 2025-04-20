@@ -17,7 +17,7 @@ function filterCards(
   isPermissionViewIncomeExpenseReports,
   isPermissionViewItemReports,
   isPermissionViewPartyReports,
-  isPermissionViewTransactionReports
+  isPermissionViewTransactionReports,
 ) {
   const cards = getReportCards(
     isPersonalFinance,
@@ -25,7 +25,7 @@ function filterCards(
     isPermissionViewIncomeExpenseReports,
     isPermissionViewItemReports,
     isPermissionViewPartyReports,
-    isPermissionViewTransactionReports
+    isPermissionViewTransactionReports,
   );
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
   if (searchValue === "") {
@@ -38,23 +38,23 @@ function filterCards(
   return cards
     .filter((report) =>
       report?.cards?.some((card) =>
-        card?.value?.toLowerCase()?.includes(searchTerm)
-      )
+        card?.value?.toLowerCase()?.includes(searchTerm),
+      ),
     )
     .map((report) => ({
       ...report,
       cards: report?.cards.filter((card) =>
-        card?.value?.toLowerCase()?.includes(searchTerm)
+        card?.value?.toLowerCase()?.includes(searchTerm),
       ),
     }));
 }
 
 export const ReportsSection = () => {
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
-    "view_business_status_reports"
+    "view_business_status_reports",
   );
   const isPermissionViewIncomeExpenseReports = useStaffPermissionCheck(
-    "view_income_expense_reports"
+    "view_income_expense_reports",
   );
   const isPermissionViewItemReports =
     useStaffPermissionCheck("view_item_reports");
@@ -63,7 +63,7 @@ export const ReportsSection = () => {
     useStaffPermissionCheck("view_party_reports");
 
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
-    "view_transaction_reports"
+    "view_transaction_reports",
   );
 
   const buttonsList = [
@@ -84,11 +84,11 @@ export const ReportsSection = () => {
       ? null
       : { label: "Business Status", value: "businessStatus" },
   ];
-  
+
   const [searchValue, setSearchValue] = useState("");
   const [activeButton, setActiveButton] = useState(buttonsList[0].value);
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
 
   const filteredCards = filterCards(
@@ -99,7 +99,7 @@ export const ReportsSection = () => {
     isPermissionViewIncomeExpenseReports,
     isPermissionViewItemReports,
     isPermissionViewPartyReports,
-    isPermissionViewTransactionReports
+    isPermissionViewTransactionReports,
   );
   const handleNavigationClick = (value) => {
     setActiveButton(value);
@@ -201,7 +201,7 @@ const getReportCards = (
   isPermissionViewIncomeExpenseReports,
   isPermissionViewItemReports,
   isPermissionViewPartyReports,
-  isPermissionViewTransactionReports
+  isPermissionViewTransactionReports,
 ) => [
   isPermissionViewTransactionReports && {
     title: "Transaction Report",
@@ -283,9 +283,9 @@ const getReportCards = (
           description: "Check stock, transaction of individual item.",
         },
         {
-          label: "Item Rate List Report",
+          label: "Item List Report",
           value: "itemRateListReport",
-          href: "item-rate-list",
+          href: "item-list",
           description:
             "Shows all the item rates like, sales, purchase, MRP price etc...",
         },

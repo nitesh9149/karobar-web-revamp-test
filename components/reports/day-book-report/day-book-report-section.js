@@ -13,12 +13,11 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format, isToday, isYesterday } from "date-fns";
+import { isToday, isYesterday } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDaybookReportsOverview } from "@/features/transaction/queries-mutations";
-import { TextHoverCard } from "@/components/hover-cards";
 import { DaybookPdf } from "./day-book-pdf";
 import {
   transactionRelatedKeys,
@@ -126,6 +125,8 @@ const DayBookReportSection = ({ type }) => {
             pdfProps={{
               moneyIn: overview?.money_in,
               moneyOut: overview?.money_out,
+              totalSales: overview?.total_sales,
+              totalPurchases: overview?.total_purchases,
               totalAmount: overview?.total_amount,
               totalTransactions: overview?.count,
               currentDate: selectedDate,
@@ -170,6 +171,19 @@ const DayBookReportSection = ({ type }) => {
             <ReportCard
               amount={overview?.total_amount ?? 0}
               description="Net Amount"
+              info="Money In - Money Out"
+            />
+
+            <ReportCard
+              amount={overview?.total_sales ?? 0}
+              description="Total Sales"
+              info="Sales - Sales Return"
+            />
+
+            <ReportCard
+              amount={overview?.total_purchases ?? 0}
+              description="Total Purchases"
+              info="Purchase - Purchase Return"
             />
           </ReportCardWrapper>
           <div>

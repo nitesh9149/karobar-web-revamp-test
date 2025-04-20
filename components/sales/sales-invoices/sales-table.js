@@ -61,6 +61,7 @@ import { BridgeContextProvider } from "@/context/bridge-context";
 import {
   CompactPreviewInvoicePdf,
   StandardPreviewInvoicePdf,
+  ThermalPreviewInvoicePdf,
 } from "../preview-invoice-sales-purchase-pdf";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
@@ -439,8 +440,16 @@ const SalesDialogContent = ({
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
 
   const previewInvoiceStyle =
-    defaultInvoiceStyle.style === "compact" ? (
+    invoiceSettings?.defaultPrintType === "thermal" ? (
+      <ThermalPreviewInvoicePdf
+        invoiceSettings={invoiceSettings}
+        invoiceDetails={invoiceDetails}
+        accountDetail={accountDetail}
+        isLoading={isLoading}
+      />
+    ) : defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf
+        isLoading={isLoading}
         user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
@@ -452,6 +461,7 @@ const SalesDialogContent = ({
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
+        isLoading={isLoading}
       />
     );
 
@@ -473,6 +483,7 @@ const SalesDialogContent = ({
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
+
   return (
     <>
       {isLoading ? (
@@ -880,38 +891,40 @@ const SalesDialogContent = ({
                   </button>
                 )}
               </BlobProvider>
-              <PDFDownloadLink
-                document={
-                  <BridgeContextProvider value={contextValues}>
-                    {previewInvoiceStyle}
-                  </BridgeContextProvider>
-                }
-                fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-                  INVOICE_TYPE_TITLE[invoiceDetails?.type]
-                }.pdf`}
-              >
-                {({ loading, error }) => (
-                  <button
-                    onClick={() => {
-                      mixpanel.trackViewTransactionAction({
-                        type,
-                        download: true,
-                      });
-                    }}
-                    className={cn(
-                      buttonVariants({
-                        size: 2,
-                        disabled: isLoading || !!loading || !!error,
-                      }),
-                    )}
-                  >
-                    <span>
-                      <DownloadIcon />
-                    </span>
-                    Download PDF
-                  </button>
-                )}
-              </PDFDownloadLink>
+              {invoiceSettings?.defaultPrintType !== "thermal" && (
+                <PDFDownloadLink
+                  document={
+                    <BridgeContextProvider value={contextValues}>
+                      {previewInvoiceStyle}
+                    </BridgeContextProvider>
+                  }
+                  fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
+                    INVOICE_TYPE_TITLE[invoiceDetails?.type]
+                  }.pdf`}
+                >
+                  {({ loading, error }) => (
+                    <button
+                      onClick={() => {
+                        mixpanel.trackViewTransactionAction({
+                          type,
+                          download: true,
+                        });
+                      }}
+                      className={cn(
+                        buttonVariants({
+                          size: 2,
+                          disabled: isLoading || !!loading || !!error,
+                        }),
+                      )}
+                    >
+                      <span>
+                        <DownloadIcon />
+                      </span>
+                      Download PDF
+                    </button>
+                  )}
+                </PDFDownloadLink>
+              )}
               <iframe ref={targetRef} className="hidden" />
             </div>
           </DialogFooterBordered>

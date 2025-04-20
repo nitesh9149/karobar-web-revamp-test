@@ -6,8 +6,6 @@ import {
 import React from "react";
 import { BodySm, BodyXs, HeadingXl } from "../../../components/ui/typography";
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,

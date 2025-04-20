@@ -30,18 +30,18 @@ function Sidebar() {
   }, [pathname]);
 
   const isPermissionEditInvoiceSettings = useStaffPermissionCheck(
-    "edit_invoice_settings"
+    "edit_invoice_settings",
   );
 
   const isPermissionEditItemSettings =
     useStaffPermissionCheck("edit_item_settings");
 
   const isPermissionEditPartySettings = useStaffPermissionCheck(
-    "edit_party_settings"
+    "edit_party_settings",
   );
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isShowFeatureSettings =
@@ -52,7 +52,7 @@ function Sidebar() {
 
   return (
     <aside
-      className="min-h-0 overflow-y-auto scrollbar-none md:block hidden flex-shrink-0 bg-background px-[18px] py-6"
+      className="min-h-0 overflow-y-auto scrollbar-thin scrollbar-track-track md:block hidden flex-shrink-0 bg-background px-[18px] py-6"
       style={{ width: SIDEBAR_WIDTH }}
     >
       <div className="flex mb-6 gap-2 items-center ">
@@ -76,7 +76,7 @@ function Sidebar() {
               key={props.title}
               {...props}
             />
-          ) : null
+          ) : null,
         )}
       </ul>
     </aside>
@@ -106,7 +106,7 @@ function SettingSidebarItem({
       <Link
         className={cn(
           "flex font-normal hover:bg-surface text-default-secondary items-center gap-x-3 rounded-4 px-4 py-2.5",
-          isActive && "bg-surface text-default font-medium"
+          isActive && "bg-surface text-default font-medium",
         )}
         href={appropriateHref}
         onClick={() => updateActiveHref(appropriateHref, isExpandable)}
@@ -125,7 +125,7 @@ function SettingSidebarItem({
           <span
             className={cn(
               "text-default-secondary transition ml-auto",
-              isActive && "rotate-90"
+              isActive && "rotate-90",
             )}
           >
             <svg
@@ -193,7 +193,7 @@ function SettingSidebarItem({
                     <Link
                       className={cn(
                         "block py-2.5 pr-4 hover:text-default  pl-[47px] rounded-4 text-default-secondary font-normal text-16",
-                        isActive && "text-default font-medium"
+                        isActive && "text-default font-medium",
                       )}
                       href={category.href}
                       onClick={() => updateActiveHref(category.href)}
@@ -390,9 +390,7 @@ const getSettingLinks = (business, permission) => {
         );
       },
       title: isPersonalFinance ? "Personal Profile" : "Business Profile",
-      href: isPersonalFinance
-        ? "/settings/personal-profile"
-        : "/settings/business-profile",
+      href: "/settings/business-profile",
     },
     !permission?.isAdmin
       ? null

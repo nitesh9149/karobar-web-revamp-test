@@ -23,23 +23,28 @@ const useBusinessStore = create((set) => ({
 
   async fetchAndPopulateBusinessStore() {
     const businessIdx = Cookies.get(BUSINESS_IDX);
+    try {
+      if (businessIdx) {
+        set({ isBusinessInfoLoading: true });
+        const data =
+          await getBusinessDetailWithRolesAndPermissions(businessIdx);
 
-    if (businessIdx) {
-      set({ isBusinessInfoLoading: true });
-      const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
+        const formattedData = snakeToCamelCase(data);
 
-      const formattedData = snakeToCamelCase(data);
-
-      set({
-        isBusinessInfoLoading: false,
-        permissions: formattedData.permissions,
-        role: formattedData.role,
-        business: {
-          ...formattedData.business,
-          isPersonalFinance: formattedData.business.profileType === "personal",
-        },
-        settings: formattedData.business.meta,
-      });
+        set({
+          isBusinessInfoLoading: false,
+          permissions: formattedData.permissions,
+          role: formattedData.role,
+          business: {
+            ...formattedData.business,
+            isPersonalFinance:
+              formattedData.business.profileType === "personal",
+          },
+          settings: formattedData.business.meta,
+        });
+      }
+    } catch (error) {
+      console.log("error", error);
     }
   },
 

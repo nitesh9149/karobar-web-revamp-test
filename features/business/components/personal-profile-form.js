@@ -1,4 +1,8 @@
-import { ButtonWithLoader } from "@/components/ui/button";
+import { useBusinessStore } from "@/stores/business";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { useUpdateBusinessInfo } from "../queries-mutations";
 import {
   Form,
   FormControl,
@@ -7,31 +11,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Page, PageHeader } from "@/components/ui/page";
 import { BodyMd } from "@/components/ui/typography";
-import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
-import { SettingsLayoutWrapper } from "@/layouts/settings";
-import { useBusinessStore } from "@/stores/business";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { NextSeo } from "next-seo";
-import React, { Fragment } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-
-export default function PersonalProfilePage() {
-  return (
-    <Fragment>
-      <NextSeo title="Personal Profile" />
-      <Page className="space-y-6">
-        <PageHeader title="Manage Personal Profile" />
-        <div className="md:max-w-[620px]">
-          <PersonalProfileForm />
-        </div>
-      </Page>
-    </Fragment>
-  );
-}
+import { ButtonWithLoader } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function PersonalProfileForm() {
   const business = useBusinessStore((state) => state.business);
@@ -40,7 +22,7 @@ function PersonalProfileForm() {
     resolver: zodResolver(
       z.object({
         name: z.string().min(1, { message: "Profile name is required" }),
-      })
+      }),
     ),
     defaultValues: {
       name: business.name ?? "",
@@ -61,7 +43,7 @@ function PersonalProfileForm() {
             type: "custom",
             message: errorObject[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
     },
@@ -113,4 +95,4 @@ function PersonalProfileForm() {
   );
 }
 
-SettingsLayoutWrapper(PersonalProfilePage);
+export { PersonalProfileForm };

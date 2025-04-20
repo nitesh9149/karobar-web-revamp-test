@@ -103,7 +103,11 @@ const usePDFStyle = () => {
       fontWeight: 500,
       fontFamily: "Inter",
     },
-    businessLogo: { width: 34 * scale, height: 34 * scale, borderRadius: 4 },
+    businessLogo: {
+      width: 34 * scale,
+      height: 34 * scale,
+      borderRadius: 4,
+    },
     compactBusinessLogo: {
       width: 28 * scale,
       height: 28 * scale,
@@ -135,8 +139,8 @@ const usePDFStyle = () => {
       objectFit: "contain",
     },
     thermalSignature: {
-      width: 30 * scale,
-      height: 15 * scale,
+      width: 70 * scale,
+      height: 40 * scale,
       objectFit: "contain",
     },
     justifyBetween: {
@@ -228,12 +232,20 @@ const PDFHeaderSection = ({ showAll = false }) => {
         {(showAll || invoiceSettings?.showBusinessLogoOnInvoice) &&
           business?.photo && (
             <Image
-              style={pdfStyle.businessLogo}
-              src={{
-                uri: business?.photo,
-                method: "GET",
-                headers: { "Cache-Control": "no-cache" },
-                body: "",
+              src={business?.photo}
+              // src={{
+              //   uri: business?.photo,
+              //   method: "GET",
+              //   headers: { "Cache-Control": "no-cache" },
+              //   body: "",
+              // }}
+              style={{
+                ...pdfStyle.businessLogo,
+                width: "auto",
+                maxWidth: 60 * scale,
+                height: 34 * scale,
+                borderRadius: 4,
+                objectFit: "contain",
               }}
               alt={business?.name}
             />
@@ -950,13 +962,13 @@ const PDFInvoiceTableCellThermal = ({
   flexBasis = "20%",
   flexValue = 1,
   textAlign = "center",
-  hasDiscount = false,
+  hasSubCell = false,
 }) => {
   const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <>
-      {hasDiscount ? (
+      {hasSubCell ? (
         <View
           style={{
             flex: flexValue,
@@ -1019,8 +1031,7 @@ const PDFInvoiceTableSubcellThermal = ({ children }) => {
       style={{
         ...pdfStyle.bodySm,
         color: "black",
-        fontSize: 4.8 * scale,
-        width: 35 * scale,
+        fontSize: 4 * scale,
         fontFamily,
       }}
     >

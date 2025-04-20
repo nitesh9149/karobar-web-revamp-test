@@ -66,7 +66,6 @@ const IncomeExpenseDialogContent = ({
   ...props
 }) => {
   const [hide, setHide] = useState(false);
-
   const { data: serialNumbers, isLoading } = useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
@@ -383,7 +382,6 @@ const IncomeExpenseForm = ({
                               intent="plain"
                               className="p-0 h-auto"
                               onClick={() => {
-                                console.log({ defaultNumber });
                                 setIsManualNumber(false);
                                 form.setValue("manualNumber", "");
                                 form.setValue("number", defaultNumber);

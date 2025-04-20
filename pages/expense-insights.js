@@ -17,6 +17,7 @@ import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-
 import {
   InsightItem,
   InsightItemSkeleton,
+  InsightLink,
   InsightList,
 } from "@/features/dashboard/components/insight-item";
 import { useExpenseCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
@@ -80,6 +81,12 @@ function CategoriesBreakDownCard({ duration }) {
               />
             ))
           )}
+          {data?.length === 5 ? (
+            <InsightLink
+              href={`/expense/top/categories-breakdown`}
+              label="View all Categories Breakdown"
+            />
+          ) : null}
         </InsightList>
       </DashboardContent>
     </DashboardCard>

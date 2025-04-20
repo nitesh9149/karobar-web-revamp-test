@@ -10,6 +10,7 @@ import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-
 import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-customer-or-supplier-card";
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
 import { NextSeo } from "next-seo";
+import { InsightLink } from "@/features/dashboard/components/insight-item";
 
 export default function PurchaseInsightsPage() {
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
@@ -32,19 +33,28 @@ export default function PurchaseInsightsPage() {
               duration={duration}
               title="Purchase Breakdown"
             />
-
             <TopSellingOrPurchasedItemCard
               type="purchase"
               duration={duration}
               title="Top Purchased Items"
-            />
+            >
+              <InsightLink
+                href={`/purchase/top/purchased-items?duration=${duration}`}
+                label="View all Purchased Items"
+              />
+            </TopSellingOrPurchasedItemCard>
           </div>
           <div>
             <TopCustomerOrSupplierCard
               type="purchase"
               duration={duration}
               title="Top Suppliers"
-            />
+            >
+              <InsightLink
+                href={`/purchase/top/suppliers?duration=${duration}`}
+                label="View all Suppliers"
+              />
+            </TopCustomerOrSupplierCard>
           </div>
         </div>
       </div>

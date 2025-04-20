@@ -90,6 +90,7 @@ const PreviewInvoice = () => {
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
         isLoading={isLoading}
+        user={user}
       />
     ) : defaultInvoiceStyle.style === "compact" ? (
       <CompactPreviewInvoicePdf

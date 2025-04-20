@@ -1,4 +1,8 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 import {
   getCashFlow,
   getDashboardOverview,
@@ -61,6 +65,33 @@ function useIncomeCategoriesBreakdown(params = {}) {
   });
 }
 
+function useInfiniteIncomeCategoriesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { type: "income", ...params, calendarType };
+
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: [
+      ...dashboardKeys.all,
+      "income",
+      "category",
+      "breakdown",
+      "infinite",
+      newParams,
+    ],
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.next ? allPages.length + 1 : undefined,
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) =>
+      getIncomeCategoryBreakdown({
+        ...newParams,
+        page_size: 8,
+        paginate: "yes",
+        page: pageParam,
+      }),
+  });
+}
+
 function useExpenseCategoriesBreakdown(params = {}) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
   const newParams = { type: "expense", ...params, calendarType };
@@ -77,6 +108,34 @@ function useExpenseCategoriesBreakdown(params = {}) {
   });
 }
 
+function useInfiniteExpenseCategoriesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { type: "expense", ...params, calendarType };
+
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: [
+      ...dashboardKeys.all,
+      "expense",
+      "category",
+      "breakdown",
+      "infinite",
+      newParams,
+    ],
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.next ? allPages.length + 1 : undefined,
+    placeholderData: keepPreviousData,
+
+    queryFn: ({ pageParam }) =>
+      getExpensesCategoryBreakdown({
+        page_size: 8,
+        page: pageParam,
+        paginate: "yes",
+        ...newParams,
+      }),
+  });
+}
+
 function usePartiesBreakdown(params = {}) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
   const newParams = { ...params, calendarType };
@@ -84,6 +143,60 @@ function usePartiesBreakdown(params = {}) {
     queryKey: [...dashboardKeys.all, "party", "breakdown", newParams],
     placeholderData: keepPreviousData,
     queryFn: () => getPartiesBreakdown(newParams),
+  });
+}
+
+function useInfinitePartiesBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: [
+      ...dashboardKeys.all,
+      "party",
+      "breakdown",
+      "infinite",
+      newParams,
+    ],
+
+    placeholderData: keepPreviousData,
+    queryFn: ({ pageParam }) =>
+      getPartiesBreakdown({
+        ...newParams,
+        paginate: "yes",
+        page: pageParam,
+        page_size: 8,
+      }),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+  });
+}
+
+function useInfiniteItemsBreakdown(params = {}) {
+  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const newParams = { ...params, calendarType };
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: [
+      ...dashboardKeys.all,
+      "items",
+      "breakdown",
+      "infinite",
+      newParams,
+    ],
+    placeholderData: keepPreviousData,
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+
+    queryFn: ({ pageParam }) =>
+      getItemsBreakdown({
+        ...newParams,
+        paginate: "yes",
+        page_size: 8,
+        page: pageParam,
+      }),
   });
 }
 
@@ -100,9 +213,13 @@ function useItemsBreakDown(params = {}) {
 export {
   useCashFlow,
   useDashboardOverview,
+  useInfiniteIncomeCategoriesBreakdown,
   useIncomeCategoriesBreakdown,
   useExpenseCategoriesBreakdown,
-  usePartiesBreakdown,
+  useInfiniteExpenseCategoriesBreakdown,
   useItemsBreakDown,
+  usePartiesBreakdown,
+  useInfiniteItemsBreakdown,
+  useInfinitePartiesBreakdown,
   useInsightsChart,
 };

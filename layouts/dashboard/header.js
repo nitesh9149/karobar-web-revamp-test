@@ -26,8 +26,10 @@ import {
 } from "@/components/ui/table";
 import Avatar from "@/components/avatar";
 import { BodyMd, BodySm, BodyXs } from "@/components/ui/typography";
-import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
+import {
+  useInfiniteGlobalSearchTransactions,
+  useInfiniteTransactions,
+} from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
 import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
@@ -48,7 +50,6 @@ import { InputwithIcons } from "@/components/ui/input";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { useOs } from "@/hooks/use-os";
-import { useHotkeys } from "react-hotkeys-hook";
 import { useBusinessStore } from "@/stores/business";
 import { NotificationsPopover } from "@/features/notifications/components/notifications-popover";
 import {
@@ -63,11 +64,18 @@ import { useRouter } from "next/router";
 import TransactionRowWrapper from "@/components/transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-form";
+import { DateTooltip } from "@/components/date-tooltip";
+import { useHotKeys } from "@/hooks/use-hot-keys";
+import { useShallow } from "zustand/react/shallow";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance,
+
+  const { role, isPersonalFinance } = useBusinessStore(
+    useShallow((state) => ({
+      role: state.role,
+      isPersonalFinance: state.business.isPersonalFinance,
+    })),
   );
 
   const keyboardShortcuts = getOsAndProfileTypeSpecificKeyboardShortcutList(
@@ -105,11 +113,13 @@ export function Header({ handleToggleSidebar, isOpen }) {
           </div>
         </div>
 
-        <div className="flex flex-grow items-center justify-center">
-          <div className="ml-20">
-            <GlobalSearch shortCuts={keyboardShortcuts} />
+        {role === "Admin" && (
+          <div className="flex flex-grow items-center justify-center">
+            <div className="ml-20">
+              <GlobalSearch shortCuts={keyboardShortcuts} />
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex gap-x-3 ml-auto items-center">
           <KeyboardShortCutsPopover
@@ -133,13 +143,17 @@ function GlobalSearch({ shortCuts }) {
   // keep track of state changes of inner dialog for parent dialog use
   const [innerDialogOpen, setInnerDialogOpen] = useState(false);
 
-  useHotkeys(["ctrl+k", "meta+k"], () => setOpen(true), {
+  useHotKeys(["ctrl+k", "meta+k"], () => setOpen(true), {
     preventDefault: true,
+    checkDialogInDOM: true,
   });
 
+  // Explicitly passing setOpen for deeply nested component is not feasible
+  // So close the GlobalSearch when there is a change in url
   useEffect(() => {
     setOpen(false);
-  }, [router.route]);
+    setInnerDialogOpen(false);
+  }, [router.asPath]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -186,12 +200,14 @@ function GlobalSearch({ shortCuts }) {
 
 function GlobalSearchDialogContent({
   shortCuts,
-  setOpen,
   setHideDialog,
   setInnerDialogOpen,
 }) {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance,
+  );
 
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
     "view_transaction_reports",
@@ -253,7 +269,6 @@ function GlobalSearchDialogContent({
                   keyCombination={key}
                   onOpenChange={(open) => {
                     if (open === false) {
-                      setOpen(false);
                       setTimeout(() => setHideDialog(false));
                     } else {
                       setHideDialog(true);
@@ -276,7 +291,7 @@ function GlobalSearchDialogContent({
             {isPartyPermissionsApplied && (
               <TabsTrigger value="party">Parties</TabsTrigger>
             )}
-            {isPermissionViewItem && (
+            {!isPersonalFinance && isPermissionViewItem && (
               <TabsTrigger value="inventory">Inventory</TabsTrigger>
             )}
           </TabsList>
@@ -290,7 +305,7 @@ function GlobalSearchDialogContent({
             </CustomTabContent>
           )}
 
-          {isPermissionViewItem && (
+          {!isPersonalFinance && isPermissionViewItem && (
             <CustomTabContent value="inventory">
               <InventoryTabContent search={debouncedSearch} />
             </CustomTabContent>
@@ -314,13 +329,8 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   const [open, _setOpen] = useState(false);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
-
-  function setOpen(open) {
-    _setOpen(open);
-    onOpenChange(open);
-  }
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
   const idUrlMapping = {
     ...(isPermissionCreateSale && {
@@ -350,25 +360,31 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   // if it doesn't have a url for respective Id, then we know that It has a corresponding dialog
   const url = idUrlMapping[id];
   const Comp = url ? Link : "button";
-  const onClose = () => onOpenChange(false);
+
+  function setOpen(open) {
+    _setOpen(open);
+    onOpenChange(open);
+  }
+
+  const onClose = () => {
+    setOpen(false);
+  };
 
   return (
     <Fragment>
-      {url && (
-        <li>
-          <Comp
-            href={url}
-            onClick={() => !url && setOpen(true)}
-            className="active:translate-y-0.5 transition-transform inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
-          >
-            <span className="text-icon-primary">{icon}</span>
-            <div className="space-y-1">
-              <BodySm className="text-default">{label}</BodySm>
-              <BodyXs>{keyCombination}</BodyXs>
-            </div>
-          </Comp>
-        </li>
-      )}
+      <li>
+        <Comp
+          href={url}
+          onClick={() => !url && setOpen(true)}
+          className="active:translate-y-0.5 transition-transform inline-block text-left size-full space-y-5 border border-soft p-4 rounded-4"
+        >
+          <span className="text-icon-primary">{icon}</span>
+          <div className="space-y-1">
+            <BodySm className="text-default">{label}</BodySm>
+            <BodyXs>{keyCombination}</BodyXs>
+          </div>
+        </Comp>
+      </li>
 
       {ADD_SHORTCUT_ID.expense === id && (
         <AddEditIncomeExpenseDialogWrapper
@@ -379,7 +395,11 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
       )}
 
       {ADD_SHORTCUT_ID.party === id && (
-        <AddEditPartyWithCustomField open={open} onOpenChange={setOpen} />
+        <AddEditPartyWithCustomField
+          open={open}
+          redirectAfter={false}
+          onOpenChange={setOpen}
+        />
       )}
 
       {[ADD_SHORTCUT_ID.paymentIn, ADD_SHORTCUT_ID.paymentOut].includes(id) && (
@@ -427,13 +447,12 @@ function CustomTabContent({ className, ...props }) {
 }
 
 function TransactionTabContent({ search, setInnerDialogOpen }) {
-  const dateFormatter = useDateFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
-
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
+
   const { data, isFetching, isLoading, fetchNextPage, isFetchingNextPage } =
-    useInfiniteTransactions({ search });
+    useInfiniteGlobalSearchTransactions({ search });
 
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 
@@ -481,7 +500,9 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
                     : `#${transaction.manual_number || transaction.number}`}
                 </BodySm>
               </TableCell>
-              <TableCell>{dateFormatter(new Date(transaction.date))}</TableCell>
+              <TableCell>
+                <DateTooltip date={transaction.date} />
+              </TableCell>
               <TableCell>
                 {transaction.party_details?.name ? (
                   <TextHoverCard text={transaction.party_details.name} />
@@ -559,6 +580,7 @@ function PartyTabContent({ search, partyTypeParam }) {
                 image={party.party_image}
                 balance={party.balance}
                 phoneNumber={party.phone_number}
+                address={party.address}
               />
             )}
           </div>
@@ -568,7 +590,7 @@ function PartyTabContent({ search, partyTypeParam }) {
   );
 }
 
-function PartiesCard({ idx, image, name, phoneNumber, balance }) {
+function PartiesCard({ idx, image, name, phoneNumber, balance, address }) {
   const status = getPartyStatus(balance);
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
@@ -584,7 +606,7 @@ function PartiesCard({ idx, image, name, phoneNumber, balance }) {
           />
           <div className="flex flex-col flex-grow gap-0.5">
             <BodyMd className="line-clamp-2 font-semibold">{name}</BodyMd>
-            <BodySm>{phoneNumber || TABLE_FALLBACK_TEXT}</BodySm>
+            <BodySm>{address || phoneNumber || TABLE_FALLBACK_TEXT}</BodySm>
           </div>
 
           <div className="flex-shrink-0 flex text-right flex-col gap-0.5">
@@ -619,14 +641,14 @@ function PartiesCardSkeleton({ n = 10 }) {
 
 function InventoryTabContent({ search }) {
   const router = useRouter();
-  const currencyFormatter = useCurrencyPositionFormatter();
-  const { data, isLoading, fetchNextPage, isFetchingNextPage } =
+  const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteInventoryList({ search });
 
   const inventories = data?.pages?.flatMap((page) => page.results) ?? [];
 
   const [tableRef, fetchMoreOnBottomReached] = useFetchNextDataOnBottomReached({
     fetchNextPage,
+    isFetching,
     totalDbRowCount: data?.pages?.[0]?.count ?? 0,
     totalFetchedCount: inventories.length,
   });
@@ -641,12 +663,11 @@ function InventoryTabContent({ search }) {
           <TableHead>Category</TableHead>
           <TableHead>Item Code</TableHead>
           <TableHead>Quantity</TableHead>
-          <TableHead>Stock Value</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {isLoading ? (
-          <TableSkeleton col={5} />
+          <TableSkeleton col={4} />
         ) : (
           inventories.map(
             ({
@@ -663,12 +684,10 @@ function InventoryTabContent({ search }) {
               <TableRow
                 key={idx}
                 className="cursor-pointer"
-                onClick={() => {
-                  router.push(`/inventory/item-detail/${idx}`);
-                }}
+                onClick={() => router.push(`/inventory/item-detail/${idx}`)}
               >
                 <TableCell>
-                  <div className="flex gap-3 items-center capitalize">
+                  <div className="flex gap-3 items-center">
                     <Avatar
                       size="1"
                       src={item_image}
@@ -692,12 +711,11 @@ function InventoryTabContent({ search }) {
                   netQuantity={net_quantity}
                   primaryUnitTitle={primary_unit_title}
                 />
-                <TableCell>{currencyFormatter(3000)}</TableCell>
               </TableRow>
             ),
           )
         )}
-        {isFetchingNextPage && <TableSkeleton col={5} row={2} />}
+        {isFetchingNextPage && <TableSkeleton col={4} row={2} />}
       </TableBody>
     </Table>
   );
@@ -1034,30 +1052,3 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
     ].filter(Boolean),
   };
 }
-
-/*
-    How to implement dialog within dialog? When inner dialog is opened, the outer one should be closed.
-    The outer dialog should be aware about state changes of inner dialog
-
-    What are the possible solutions?
-
-    1. Lift the inner dialog state up to the parent dialog, So parent dialog can mock dialog being closed by hiding it
-        
-        Cons:
-          - Every dialog state manage need to be lifted up to parent dialog
-          - Inner dialog logic need's to change to accept state from parent dialog
-
-        Pros:
-          - Don't know
-
-
-    2. Define a state for parent dialog which would be toggle when interacting with inner dialog. This way parent dialog
-       will be aware of inner dialog state changes and act accordingly.
-
-       Cons:
-          - Inner dialog will have it's own state, so need to sync outer dialog state with inner dialog state  
-
-       Pros:
-          - Only single state need's to be defined for parent dialog
-
-*/

@@ -32,15 +32,25 @@ import {
 } from "@/components/ui/empty-state";
 import { GalleryBillDialogContent } from "@/components/sales/gallery-bill-preview";
 import { useInView } from "react-intersection-observer";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
 function BillGalleryPage() {
-  const [billType, setBillType] = useState(ALL_TRANSACTIONS);
+  const containerRef = useRef();
   const [party, setParty] = useState("");
+  const [billType, setBillType] = useState(ALL_TRANSACTIONS);
   const [range, setRange] = useDateRangeFilter();
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
-  const containerRef = useRef();
+  const transactionTypes = useTransactionTypes();
+
+  const isPermissionViewPartyCustomer =
+    useStaffPermissionCheck("view_customer");
+
+  const isPermissionViewPartySupplier =
+    useStaffPermissionCheck("view_supplier");
 
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 200px 0px",
@@ -56,14 +66,9 @@ function BillGalleryPage() {
       transaction_type: billType === ALL_TRANSACTIONS ? "" : billType,
     });
 
-  useEffect(() => {
-    if (hasNextPage && inView) {
-      fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, inView]);
-
   const galleryCount = data?.pages?.[0]?.count ?? 0;
   const galleryList = data?.pages.flatMap((page) => page.results);
+
   const isInitialFetch =
     billType === ALL_TRANSACTIONS &&
     !isLoading &&
@@ -71,6 +76,13 @@ function BillGalleryPage() {
     !party &&
     !range.from &&
     !range.to;
+
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
+
   return (
     <Page>
       <PageHeader
@@ -90,83 +102,78 @@ function BillGalleryPage() {
             ))}
           </SelectContent>
         </Select>
-        <ReportsPartyCombobox
-          className="w-[250px]"
-          showPartyBalance={false}
-          autoFocus={false}
-          value={party}
-          onChange={setParty}
-        />
+
+        {isPermissionViewPartyCustomer || isPermissionViewPartySupplier ? (
+          <ReportsPartyCombobox
+            className="w-[250px]"
+            showPartyBalance={false}
+            autoFocus={false}
+            value={party}
+            onChange={setParty}
+          />
+        ) : null}
         <DateRangeFilter selected={range} onSelect={setRange} />
       </div>
 
       {!isInitialFetch ? (
         isLoading || galleryList?.length ? (
-          <ul
+          <section
             ref={containerRef}
-            className="grid gap-3 grid-cols-[repeat(auto-fit,_minmax(176px,_1fr))] md:grid-cols-4 xl:grid-cols-6 max-h-[calc(100vh-230px)] scrollbar-thin overflow-y-auto"
+            className="h-[calc(100vh-230px)] scrollbar-thin overflow-y-auto"
           >
-            {isLoading
-              ? [...Array(24).keys()].map((id) => <GallerySkeleton key={id} />)
-              : galleryList?.map(({ idx, image }) => (
-                  <li key={idx}>
-                    <Dialog>
-                      <DialogTrigger className="group overflow-hidden border rounded-4 border-soft w-full h-full relative aspect-[0.92/1]">
-                        <Image
-                          fill
-                          alt=""
-                          src={image}
-                          className="object-cover"
-                        />
-                        <div className="transition flex items-center justify-center group-hover:opacity-100 opacity-0 absolute inset-0 bg-[#16161999]">
-                          <BodySm className="text-white flex items-center flex-col gap-x-2">
-                            <span>
-                              <EyeIcon />
-                            </span>
-                            <span>Preview</span>
-                          </BodySm>
-                        </div>
-                      </DialogTrigger>
+            <ul className="grid gap-3 grid-cols-[repeat(auto-fit,_minmax(176px,_1fr))] md:grid-cols-4 xl:grid-cols-6">
+              {isLoading
+                ? [...Array(24).keys()].map((id) => (
+                    <GallerySkeleton key={id} />
+                  ))
+                : galleryList?.map(({ idx, image }) => (
+                    <li key={idx}>
+                      <Dialog>
+                        <DialogTrigger className="group overflow-hidden border rounded-4 border-soft w-full h-full relative aspect-[0.92/1]">
+                          <Image
+                            fill
+                            alt=""
+                            src={image}
+                            className="object-cover"
+                          />
+                          <div className="transition flex items-center justify-center group-hover:opacity-100 opacity-0 absolute inset-0 bg-[#16161999]">
+                            <BodySm className="text-white flex items-center flex-col gap-x-2">
+                              <span>
+                                <EyeIcon />
+                              </span>
+                              <span>Preview</span>
+                            </BodySm>
+                          </div>
+                        </DialogTrigger>
 
-                      <DialogContentBordered
-                        hidden={isIcomeExpenseOpen}
-                        title="Bill Preview"
-                        className="max-w-[700px]"
-                      >
-                        <GalleryBillDialogContent
-                          idx={idx}
-                          image={image}
-                          isIcomeExpenseOpen={isIcomeExpenseOpen}
-                          setIncomeExpenseOpen={setIncomeExpenseOpen}
-                        />
-                      </DialogContentBordered>
-                    </Dialog>
-                  </li>
-                ))}
-            {isFetchingNextPage && (
-              <>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-                <li className="rounded-4 w-full h-[14rem] relative aspect-[0.92/1] overflow-hidden">
-                  <Skeleton className="w-full h-full" />
-                </li>
-              </>
-            )}
-            <li ref={ref} />
-          </ul>
+                        <DialogContentBordered
+                          hidden={isIcomeExpenseOpen}
+                          title="Bill Preview"
+                          className="max-w-[700px]"
+                        >
+                          <GalleryBillDialogContent
+                            idx={idx}
+                            image={image}
+                            isIcomeExpenseOpen={isIcomeExpenseOpen}
+                            setIncomeExpenseOpen={setIncomeExpenseOpen}
+                          />
+                        </DialogContentBordered>
+                      </Dialog>
+                    </li>
+                  ))}
+              {isFetchingNextPage && (
+                <>
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                  <GallerySkeleton />
+                </>
+              )}
+            </ul>
+            <div ref={ref} />
+          </section>
         ) : (
           <EmptyGalleryState />
         )
@@ -181,18 +188,43 @@ export default BillGalleryPage;
 
 DashboardLayoutWrapper(BillGalleryPage);
 
-const transactionTypes = [
-  { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Sales", value: "sale" },
-  { label: "Purchase", value: "purchase" },
-  { label: "Payment In", value: "payment-in" },
-  { label: "Payment Out", value: "payment-out" },
-  { label: "Sales Return", value: "sale-return" },
-  { label: "Purchase Return", value: "purchase-return" },
-  { label: "Quotation", value: "estimate" },
-  { label: "Expense", value: "expense" },
-  { label: "Income", value: "income" },
-];
+function useTransactionTypes() {
+  const hasViewSalePerm = useStaffPermissionCheck("view_sale");
+  const hasViewPurchasePerm = useStaffPermissionCheck("view_purchase");
+  const hasViewIncomeExpensePerm = useStaffPermissionCheck(
+    "view_income_expense",
+  );
+  const { business } = useBusinessStore(
+    useShallow((state) => ({
+      business: state.business,
+    })),
+  );
+
+  const isPersonalFinance = business?.isPersonalFinance;
+
+  return [
+    { label: "All Transactions", value: ALL_TRANSACTIONS },
+    hasViewSalePerm && !isPersonalFinance
+      ? { label: "Sales", value: "sale" }
+      : null,
+    hasViewPurchasePerm && !isPersonalFinance
+      ? { label: "Purchase", value: "purchase" }
+      : null,
+    hasViewSalePerm ? { label: "Payment In", value: "payment-in" } : null,
+    hasViewPurchasePerm ? { label: "Payment Out", value: "payment-out" } : null,
+    hasViewSalePerm && !isPersonalFinance
+      ? { label: "Sales Return", value: "sale-return" }
+      : null,
+    hasViewPurchasePerm && !isPersonalFinance
+      ? { label: "Purchase Return", value: "purchase-return" }
+      : null,
+    hasViewSalePerm && !isPersonalFinance
+      ? { label: "Quotation", value: "estimate" }
+      : null,
+    hasViewIncomeExpensePerm ? { label: "Expense", value: "expense" } : null,
+    hasViewIncomeExpensePerm ? { label: "Income", value: "income" } : null,
+  ].filter(Boolean);
+}
 
 function GallerySkeleton() {
   return (

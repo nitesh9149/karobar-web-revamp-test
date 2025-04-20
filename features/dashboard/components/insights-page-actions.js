@@ -10,7 +10,6 @@ const INSIGHT_DURATIONS = {
   weekly: "weekly",
   monthly: "monthly",
   quarterly: "quarterly",
-  // yearly: "yearly",
 };
 
 const DURATION_TITLE_MAPPING = {
@@ -18,7 +17,6 @@ const DURATION_TITLE_MAPPING = {
   [INSIGHT_DURATIONS.monthly]: "This Month",
   [INSIGHT_DURATIONS.quarterly]: "This Quarter",
   [INSIGHT_DURATIONS.weekly]: "This Week",
-  // [INSIGHT_DURATIONS.yearly]: "This Year",
 };
 
 const durations = [
