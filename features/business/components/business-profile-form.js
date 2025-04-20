@@ -382,7 +382,7 @@ const BusinessProfileForm = () => {
           )}
         </form>
       </Form>
-      <DangerZoneSection />
+      {/* <DangerZoneSection /> */}
     </Fragment>
   );
 };

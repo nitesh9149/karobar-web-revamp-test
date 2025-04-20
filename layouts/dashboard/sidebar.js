@@ -171,19 +171,20 @@ function Sidebar({
         {text}
 
         <div className="flex flex-col">
-          <div className="flex items-center justify-between h-16 px-6 py-5">
+          <div className="flex items-center justify-between h-16 px-3 py-5">
             <SidebarLogo isSidebarOpen={isOpen} />
             <button
               tabIndex={isOpen ? 0 : -1}
               onClick={handleToggleSidebar}
               className="relative group text-sidebar-neutral-12"
             >
-              <MenuIcon className=" transition-opacity group-hover:opacity-0" />
+              <MenuIcon className="transition-opacity group-hover:opacity-0" />
               <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
               <VisuallyHidden>Close Menu</VisuallyHidden>
             </button>{" "}
           </div>
-          <div className="px-3 pt-4 flex items-center justify-center">
+
+          <div className="px-3 pt-4 w-full flex items-center justify-center">
             <AccountSwitch />
           </div>
 
@@ -1208,19 +1209,19 @@ const getSidebarOptions = (business, settings, permissions) => {
                   href: "/business-tools/reminders",
                 },
 
-                (permissions.isPermissionViewSale ||
-                  permissions.isPermissionViewPurchase ||
-                  permissions.isPermissionViewIncomeExpense) && {
-                  title: "Bill Gallery",
-                  href: "/business-tools/bill-gallery",
-                },
+                // (permissions.isPermissionViewSale ||
+                //   permissions.isPermissionViewPurchase ||
+                //   permissions.isPermissionViewIncomeExpense) && {
+                //   title: "Bill Gallery",
+                //   href: "/business-tools/bill-gallery",
+                // },
 
-                !permissions.isPermissionViewNotebook
-                  ? null
-                  : {
-                      title: "Notebook",
-                      href: "/business-tools/notebook",
-                    },
+                // !permissions.isPermissionViewNotebook
+                //   ? null
+                //   : {
+                //       title: "Notebook",
+                //       href: "/business-tools/notebook",
+                //     },
               ],
             },
             // {
