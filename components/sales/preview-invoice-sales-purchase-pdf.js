@@ -373,13 +373,14 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
         }
       />
       <InfoTextThermal
-        label="Phone No:"
-        value={invoiceDetails?.party_details?.phone_number}
-      />
-      <InfoTextThermal
         label="Address:"
         value={invoiceDetails?.party_details?.address}
       />
+      <InfoTextThermal
+        label="Phone No:"
+        value={invoiceDetails?.party_details?.phone_number}
+      />
+
       <InfoTextThermal
         label="PAN No:"
         value={invoiceDetails?.party_details?.pan_number}
