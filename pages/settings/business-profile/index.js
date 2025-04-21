@@ -25,7 +25,7 @@ const BusinessProfilePage = () => {
           {isPersonalFinance ? (
             <Fragment>
               <PersonalProfileForm />
-              {/* <DangerZoneSection /> */}
+              <DangerZoneSection />
             </Fragment>
           ) : (
             <BusinessProfileForm />

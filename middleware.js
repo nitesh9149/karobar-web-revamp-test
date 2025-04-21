@@ -171,17 +171,6 @@ export async function middleware(req) {
   ) {
     return NextResponse.redirect(new URL("/", req.url));
   }
-
-  const pagesToHideForNow = [
-    "/business-tools/bill-gallery",
-    "/business-tools/notebook",
-    "/settings/business/delete",
-  ];
-
-  if (pagesToHideForNow.some((page) => isPage(req, page))) {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
-
   return null;
 }
 
