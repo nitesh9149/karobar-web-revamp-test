@@ -1,7 +1,26 @@
 /** @type {import('next').NextConfig} */
+
+const securityHeaders = [
+  {
+    key: "X-Frame-Options",
+    value: "DENY",
+  },
+  {
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'none'",
+  },
+];
+
 const nextConfig = {
   transpilePackages: ["geist"],
-
+  async headers() {
+    return [
+      {
+        source: "/(.*)", // Apply to all routes
+        headers: securityHeaders,
+      },
+    ];
+  },
   images: {
     unoptimized: true,
     remotePatterns: [
