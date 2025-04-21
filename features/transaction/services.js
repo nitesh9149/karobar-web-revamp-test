@@ -31,13 +31,6 @@ function getTransactions(params = {}) {
   };
 }
 
-async function getGlobalSearchTransactions(params) {
-  const response = await authAxios.get("/transactions/global-search/", {
-    params,
-  });
-  return response.data;
-}
-
 function getTransactionReportsOverview({ type, ...params }) {
   return async () => {
     const response = await authAxios.get(`/reports/${type}/`, {
@@ -146,7 +139,6 @@ async function deleteTransaction(idx) {
 }
 
 export {
-  getGlobalSearchTransactions,
   getTransactions,
   getSerialNumbers,
   addPrefix,
