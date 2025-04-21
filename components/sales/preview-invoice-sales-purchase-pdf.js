@@ -33,6 +33,7 @@ import {
 import { capitalize } from "@/utils";
 import {
   INVOICE_TYPE_AMOUNT,
+  INVOICE_TYPE_DATE,
   INVOICE_TYPE_NUMBER,
   INVOICE_TYPE_TITLE_CASH,
 } from "./create-edit-invoice-form";
@@ -200,7 +201,7 @@ const InvoiceDetailsection = ({
               }
             />
             <InfoText
-              label="Invoice Date:"
+              label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
               value={
                 invoiceDetails?.date
                   ? dateFormatter(new Date(invoiceDetails.date))
@@ -234,7 +235,7 @@ const InvoiceDetailsection = ({
           }}
         >
           <InfoTextCompact
-            label="Invoice No"
+            label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
             value={
               invoiceDetails?.manual_number
                 ? invoiceDetails?.manual_number
@@ -242,7 +243,7 @@ const InvoiceDetailsection = ({
             }
           />
           <InfoTextCompact
-            label="Invoice Date"
+            label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
             value={
               invoiceDetails?.date
                 ? dateFormatter(new Date(invoiceDetails.date))
@@ -322,7 +323,6 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
   const isPaymentCredit = !isQuotation
     ? Number(invoiceDetails?.used_amount) === 0
     : false;
-
   return (
     <View
       style={{
@@ -341,7 +341,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
         }
       />
       <InfoTextThermal
-        label="Invoice Date:"
+        label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
         value={
           invoiceDetails?.date
             ? dateFormatter(new Date(invoiceDetails.date))
@@ -366,7 +366,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
       <DottedLine />
 
       <InfoTextThermal
-        label="Party:"
+        label={PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type]}
         value={
           capitalize(invoiceDetails?.party_details.name) ||
           INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type]
@@ -1396,6 +1396,26 @@ const BALANCE_LABEL_MAPPINGS_THERMAL = {
   [PARTY_STATUS.settled]: "Net Receivable",
 };
 
+const PARTY_NAME_LABEL_MAPPINGS = {
+  "payment-in": "Received From:",
+  "payment-out": "Paid To:",
+  sale: "Party:",
+  "sale-return": "Party:",
+  estimate: "Party:",
+  purchase: "Party:",
+  "purchase-return": "Party:",
+};
+
+const TOTAL_AMOUNT_LABEL_MAPPINGS = {
+  "payment-in": "Received Amount",
+  "payment-out": "Paid Amount",
+  sale: "Total Amount",
+  "sale-return": "Total Amount",
+  estimate: "Total Amount",
+  purchase: "Total Amount",
+  "purchase-return": "Total Amount",
+};
+
 const StandardPreviewInvoicePdf = ({
   user,
   invoiceSettings,
@@ -1615,7 +1635,7 @@ const ThermalPreviewInvoicePdf = ({
             }}
           >
             <PDFHeadingLgThermal fontSize={6 * scale}>
-              Total Amount:
+              {TOTAL_AMOUNT_LABEL_MAPPINGS[invoiceDetails?.type]}:
             </PDFHeadingLgThermal>
             <PDFHeadingLgThermal fontSize={6 * scale}>
               {currencyPositionFormatter(invoiceDetails?.total_amount ?? 0)}
