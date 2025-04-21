@@ -174,7 +174,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <PrinterIcon />
             Regular
           </Button>
-          {/* <Button
+          <Button
             onClick={() => {
               handlePrintType("thermal");
             }}
@@ -187,7 +187,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           >
             <ThermalIcon />
             Thermal
-          </Button> */}
+          </Button>
         </div>
       </SettingsCardWrapper>
       {/* invoices section */}
