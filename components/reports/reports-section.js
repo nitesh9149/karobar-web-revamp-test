@@ -258,7 +258,7 @@ const getReportCards = (
         {
           label: "itemRateListReport",
           value: "itemRateListReport",
-          href: "item-rate-list",
+          href: "item-list",
           description: "showAllTheItemRatesLike",
         },
         {

@@ -75,12 +75,14 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     });
   }
   const customizationOptions = [
-    {
-      title: "Show Business Logo on Invoice",
-      value: "showBusinessLogoOnInvoice",
-      mutateValue: "show_business_logo_on_invoice",
-      trackingName: "showBusinessLogo",
-    },
+    printType === "thermal"
+      ? null
+      : {
+          title: "Show Business Logo on Invoice",
+          value: "showBusinessLogoOnInvoice",
+          mutateValue: "show_business_logo_on_invoice",
+          trackingName: "showBusinessLogo",
+        },
     {
       title: "Show Phone Number on Invoice",
       value: "showPhoneNumberOnInvoice",
@@ -143,12 +145,14 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       mutateValue: "show_item_unit_on_invoice",
       trackingName: "showItemUnit",
     },
-    {
-      title: "Hide Karobar Branding",
-      value: "hideKarobarBranding",
-      mutateValue: "hide_karobar_branding",
-      trackingName: "hideKarobarBranding",
-    },
+    printType === "thermal"
+      ? null
+      : {
+          title: "Hide Karobar Branding",
+          value: "hideKarobarBranding",
+          mutateValue: "hide_karobar_branding",
+          trackingName: "hideKarobarBranding",
+        },
   ];
 
   return (
@@ -173,18 +177,19 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <PrinterIcon />
             {t("regular")}
           </Button>
-
-          <Button
-            size="2"
-            onClick={() => handlePrintType("thermal")}
+          {/* <Button
+            onClick={() => {
+              handlePrintType("thermal");
+            }}
             intent={
               printType === "thermal"
                 ? "primaryAccentBordered"
                 : "neutralAccent"
             }
           >
+            <ThermalIcon />
             {t("thermal")}
-          </Button>
+          </Button>*/}
         </div>
       </SettingsCardWrapper>
       {/* invoices section */}
@@ -234,7 +239,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Dialog>
         )}
 
-        {printType !== "thermal" && (
+        {/* {printType !== "thermal" && (
           <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
             <DialogTrigger asChild>
               <SettingsCardWrapper
@@ -256,7 +261,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               />
             </DialogContentBordered>
           </Dialog>
-        )}
+        )} */}
 
         <Dialog>
           <DialogTrigger asChild>
@@ -335,50 +340,21 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       </InvoiceSettingsSectionWrapper>
 
       {/* customization section */}
-      <InvoiceSettingsSectionWrapper sectionTitle={t("invoiceCustomization")}>
-        {/* <div className="w-full px-4 py-5 flex justify-between items-center">
-          <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
-          <SwitchAsync
-            checked={invoiceSettings.showBankQrOnInvoice}
-            debouncedFn={(checked) => {
-              mutate({ meta: { show_bank_qr_on_invoice: checked } });
-            }}
-            onCheckedChange={(checked) => {
-              updateInvoiceSettings({ showBankQrOnInvoice: checked });
-            }}
-          />
-        </div> */}
-
-        <div className="w-full px-4 py-5 flex justify-between items-center">
-          <BodyMd className="font-normal">{t("showSignatureOnInvoice")}</BodyMd>
-          <SwitchAsync
-            checked={invoiceSettings.showSignatureOnInvoice}
-            debouncedFn={(checked) => {
-              mutate({ meta: { show_signature_on_invoice: checked } });
-            }}
-            onCheckedChange={(checked) => {
-              updateInvoiceSettings({ showSignatureOnInvoice: checked });
-            }}
-          />
-        </div>
-        <div className="w-full px-4 py-5 flex justify-between items-center">
-          <BodyMd className="font-normal">
-            {t("showTermsAndConditionsOnInvoice")}
-          </BodyMd>
-          <SwitchAsync
-            checked={invoiceSettings.showTermsAndConditionOnInvoice}
-            debouncedFn={(checked) => {
-              mutate({
-                meta: { show_terms_and_condition_on_invoice: checked },
-              });
-            }}
-            onCheckedChange={(checked) => {
-              updateInvoiceSettings({
-                showTermsAndConditionOnInvoice: checked,
-              });
-            }}
-          />
-        </div>
+      <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
+        {/* {printType !== "thermal" && (
+          <div className="w-full px-4 py-5 flex justify-between items-center">
+            <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
+            <SwitchAsync
+              checked={invoiceSettings.showBankQrOnInvoice}
+              debouncedFn={(checked) => {
+                mutate({ meta: { show_bank_qr_on_invoice: checked } });
+              }}
+              onCheckedChange={(checked) => {
+                updateInvoiceSettings({ showBankQrOnInvoice: checked });
+              }}
+            />
+          </div>
+        )} */}
 
         {getCustomizationOptions(country).map(
           ({ title, value, mutateValue, trackingName }) => (

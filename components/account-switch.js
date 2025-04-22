@@ -93,7 +93,7 @@ function AccountSwitch() {
             </svg>
           }
           intent="outline"
-          className="w-[236px] h-[58px] border-sidebar-neutral-alpha-5 hover:border-sidebar-neutral-alpha-5"
+          className="w-full h-[58px] border-sidebar-neutral-alpha-5 hover:border-sidebar-neutral-alpha-5"
         >
           <SelectValue>
             {business ? (

@@ -79,6 +79,7 @@ function usePartySchema() {
 
 const AddEditPartyForm = ({
   saveAndAddNew = true,
+  redirectAfter = true,
   editMode,
   customFieldDialogOpen,
   setCustomFieldDialogOpen,
@@ -179,7 +180,9 @@ const AddEditPartyForm = ({
       if (saveAndAddNewMode) {
         form.reset();
       } else {
-        router.push(`/parties/${data.idx}`);
+        if (redirectAfter) {
+          router.push(`/parties/${data.idx}`);
+        }
         afterSuccess();
       }
     },

@@ -54,7 +54,7 @@ function Sidebar() {
 
   return (
     <aside
-      className="min-h-0 overflow-y-auto scrollbar-none md:block hidden flex-shrink-0 bg-background px-[18px] py-6"
+      className="min-h-0 overflow-y-auto scrollbar-thin scrollbar-track-track md:block hidden flex-shrink-0 bg-background px-[18px] py-6"
       style={{ width: SIDEBAR_WIDTH }}
     >
       <div className="flex mb-6 gap-2 items-center ">
@@ -393,9 +393,7 @@ const getSettingLinks = (business, permission) => {
         );
       },
       title: isPersonalFinance ? "personalProfile" : "businessProfile",
-      href: isPersonalFinance
-        ? "/settings/personal-profile"
-        : "/settings/business-profile",
+      href: "/settings/business-profile",
     },
     !permission?.isAdmin
       ? null

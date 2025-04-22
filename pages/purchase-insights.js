@@ -11,6 +11,7 @@ import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-c
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
 import { NextSeo } from "next-seo";
 import { useTranslation } from "next-i18next";
+import { InsightLink } from "@/features/dashboard/components/insight-item";
 
 export default function PurchaseInsightsPage() {
   const { t } = useTranslation();
@@ -34,19 +35,28 @@ export default function PurchaseInsightsPage() {
               duration={duration}
               title={t("purchaseBreakdown")}
             />
-
             <TopSellingOrPurchasedItemCard
               type="purchase"
               duration={duration}
               title={t("topPurchasedItems")}
-            />
+            >
+              <InsightLink
+                href={`/purchase/top/purchased-items?duration=${duration}`}
+                label="View all Purchased Items"
+              />
+            </TopSellingOrPurchasedItemCard>
           </div>
           <div>
             <TopCustomerOrSupplierCard
               type="purchase"
               duration={duration}
               title={t("topSuppliers")}
-            />
+            >
+              <InsightLink
+                href={`/purchase/top/suppliers?duration=${duration}`}
+                label="View all Suppliers"
+              />
+            </TopCustomerOrSupplierCard>
           </div>
         </div>
       </div>

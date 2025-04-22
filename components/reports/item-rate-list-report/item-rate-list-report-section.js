@@ -44,6 +44,7 @@ import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
@@ -68,6 +69,15 @@ const STOCK_RATE_COLUMN_MAP = (columns) =>
       column: "wholesalePrice",
       accessor: (value) => value?.wholesale_price,
     },
+
+    columns.includes("Quantity") && {
+      column: "Quantity",
+      accessor: (value) => `${value?.quantity} ${value?.unit ?? ""}`,
+      // There is no proper way of appending unit at the end of type quantity as It would result to NaN
+      // Inside Report Section Headers
+      // Find a Better solution for this
+      // type: "quantity",
+    },
   ].filter(Boolean);
 
 const itemRateListOptions = [
@@ -87,6 +97,7 @@ const itemRateListOptions = [
     label: "wholesalePrice",
     value: "Wholesale Price",
   },
+  { label: "quantity", value: "Quantity" },
 ];
 
 const StockRateListReportSection = ({ type }) => {
@@ -97,6 +108,7 @@ const StockRateListReportSection = ({ type }) => {
 
   const [category, setCategory] = useState("all");
   const { data: categories } = useAllInventoryCategories();
+  const quantityFormatter = useQuantityFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
   const [selectedItemRateList, setSelectedItemList] =
@@ -221,6 +233,9 @@ const StockRateListReportSection = ({ type }) => {
                 {selectedItemRateListValues.includes("Wholesale Price") && (
                   <TableHead>{t("wholesalePrice")}</TableHead>
                 )}
+                {columns.includes("Quantity") && (
+                  <TableHead>Quantity</TableHead>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -229,7 +244,7 @@ const StockRateListReportSection = ({ type }) => {
                   col={
                     selectedItemRateListValues.length
                       ? selectedItemRateListValues.length + 1
-                      : 5
+                      : 6
                   }
                 />
               ) : (
@@ -237,10 +252,12 @@ const StockRateListReportSection = ({ type }) => {
                   ({
                     idx,
                     name,
+                    quantity,
                     sales_price,
                     purchase_price,
                     market_price,
                     wholesale_price,
+                    unit,
                   }) => (
                     <TableRow
                       key={idx}
@@ -293,6 +310,14 @@ const StockRateListReportSection = ({ type }) => {
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
+
+                      {selectedItemRateListValues.includes("Quantity") && (
+                        <TableCell>
+                          {quantity
+                            ? `${quantityFormatter(quantity)} ${unit ?? ""}`
+                            : TABLE_FALLBACK_TEXT}
+                        </TableCell>
+                      )}
                     </TableRow>
                   ),
                 )
@@ -303,7 +328,7 @@ const StockRateListReportSection = ({ type }) => {
                   col={
                     selectedItemRateListValues?.length
                       ? selectedItemRateListValues.length + 1
-                      : 5
+                      : 6
                   }
                 />
               )}

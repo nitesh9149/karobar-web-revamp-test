@@ -107,26 +107,27 @@ function Sidebar({
         animate={{ x: isOpen ? "0%" : "-100%" }}
         style={{ width: SIDEBAR_WIDTH }}
         className={cn(
-          "text-white sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-none left-0 bg-sidebar-neutral-2 border-r border-border ",
+          "text-white sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-thin scrollbar-track-transparent left-0 bg-sidebar-neutral-2 border-r border-border ",
           className,
         )}
       >
         {text}
 
         <div className="flex flex-col">
-          <div className="flex items-center justify-between h-16 px-6 py-5">
+          <div className="flex items-center justify-between h-16 px-3 py-5">
             <SidebarLogo isSidebarOpen={isOpen} />
             <button
               tabIndex={isOpen ? 0 : -1}
               onClick={handleToggleSidebar}
               className="relative group text-sidebar-neutral-12"
             >
-              <MenuIcon className=" transition-opacity group-hover:opacity-0" />
+              <MenuIcon className="transition-opacity group-hover:opacity-0" />
               <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
               <VisuallyHidden>Close Menu</VisuallyHidden>
             </button>{" "}
           </div>
-          <div className="px-3 pt-4 flex items-center justify-center">
+
+          <div className="px-3 pt-4 w-full flex items-center justify-center">
             <AccountSwitch />
           </div>
 
@@ -185,12 +186,12 @@ function SideBarItem({
   const isExpandable = !!categories?.length;
 
   const itemHref = isExpandable
-    ? categories.find((category) => Boolean(category.href)).href
+    ? categories.find((category) => Boolean(category?.href)).href
     : href;
 
   const isActive =
     (isExpandable &&
-      categories.map((category) => category.href).includes(activeHref)) ||
+      categories.map((category) => category?.href).includes(activeHref)) ||
     href === activeHref ||
     (title === SETTINGS_LABEL && settingHrefs.includes(activeHref));
 
@@ -1200,15 +1201,19 @@ function useSidebarOptions() {
                   href: "/business-tools/reminders",
                 },
 
-                {
-                  title: "Bill Gallery",
-                  href: "/business-tools/bill-gallery",
-                },
+                // (permissions.isPermissionViewSale ||
+                //   permissions.isPermissionViewPurchase ||
+                //   permissions.isPermissionViewIncomeExpense) && {
+                //   title: "Bill Gallery",
+                //   href: "/business-tools/bill-gallery",
+                // },
 
-                {
-                  title: "Notebook",
-                  href: "/business-tools/notebook",
-                },
+                // !permissions.isPermissionViewNotebook
+                //   ? null
+                //   : {
+                //       title: "Notebook",
+                //       href: "/business-tools/notebook",
+                //     },
               ],
             },
             // {
@@ -1337,6 +1342,14 @@ function useSidebarOptions() {
                 {
                   title: "reminders",
                   href: "/business-tools/reminders",
+                },
+                {
+                  title: "Bill Gallery",
+                  href: "/business-tools/bill-gallery",
+                },
+                {
+                  title: "Notebook",
+                  href: "/business-tools/notebook",
                 },
               ],
             }

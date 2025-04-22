@@ -18,22 +18,8 @@ import { Dialog } from "./ui/dialog";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useBusinessStore } from "@/stores/business";
-import { useHotkeys as useBaseHotKeys } from "react-hotkeys-hook";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
-
-// wrapper around hot keys which emit's shortcut_action event with keys being used
-function useHotKeysWithTracking(keys, callback, options) {
-  return useBaseHotKeys(
-    keys,
-    (...args) => {
-      callback(...args);
-      mixpanel.trackShortCutAction(keys);
-    },
-    options,
-  );
-}
+import { useHotKeys } from "@/hooks/use-hot-keys";
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
@@ -47,107 +33,75 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     (state) => state.business.isPersonalFinance,
   );
 
-  function closeAllDialog() {
-    setPaymentInDialogOpen(false);
-    setPaymentOutDialogOpen(false);
-    setPartyDialogOpen(false);
-    setExpenseDialogOpen(false);
-  }
-
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",
   );
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
-
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
-
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
-
   const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
 
-  useHotKeysWithTracking("alt+s", () => push("/sales-invoices/create"), {
+  useHotKeys("alt+s", () => push("/sales-invoices/create"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotKeysWithTracking("alt+p", () => push("/purchase/create"), {
+  useHotKeys("alt+p", () => push("/purchase/create"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotKeysWithTracking("alt+c", () => push("/sales-return/create"), {
+  useHotKeys("alt+c", () => push("/sales-return/create"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotKeysWithTracking("alt+d", () => push("/purchase-return/create"), {
+  useHotKeys("alt+d", () => push("/purchase-return/create"), {
     preventDefault: true,
     enabled: !isPersonalFinance,
   });
 
-  useHotKeysWithTracking("alt+q", () => push("/quotations/create"), {
+  useHotKeys("alt+q", () => push("/quotations/create"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotKeysWithTracking("alt+m", () => push("/inventory/add"), {
+  useHotKeys("alt+m", () => push("/inventory/add"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotKeysWithTracking("shift+i", () => push("/inventory"), {
+  useHotKeys("shift+i", () => push("/inventory"), {
     enabled: !isPersonalFinance,
   });
 
-  useHotKeysWithTracking(
-    "alt+i",
-    () => {
-      closeAllDialog();
-      setPaymentInDialogOpen((prev) => !prev);
-    },
-    {
-      enabled: isPermissionCreateSale,
-    },
-  );
-
-  useHotKeysWithTracking(
-    "alt+o",
-    () => {
-      closeAllDialog();
-      setPaymentOutDialogOpen((prev) => !prev);
-    },
-    {
-      enabled: isPermissionCreatePurchase,
-    },
-  );
-
-  useHotKeysWithTracking(
-    "alt+e",
-    () => {
-      closeAllDialog();
-      setExpenseDialogOpen((prev) => !prev);
-    },
-    { preventDefault: true, enabled: isPermissionCreateIncomeExpense },
-  );
-
-  useHotKeysWithTracking(
-    "alt+n",
-    () => {
-      closeAllDialog();
-      setPartyDialogOpen((prev) => !prev);
-    },
-    {
-      enabled: isPermissionCreateCustomer || isPermissionCreateSupplier,
-    },
-  );
-
-  useHotKeysWithTracking("shift+m", (...args) => {
-    handleToggleSidebar();
+  useHotKeys("alt+i", () => setPaymentInDialogOpen(true), {
+    checkDialogInDOM: true,
+    enabled: isPermissionCreateSale,
   });
 
-  useHotKeysWithTracking("shift+d", () => push("/"));
-  useHotKeysWithTracking("shift+p", () => push("/parties"));
-  useHotKeysWithTracking("shift+e", () => push("/expense"));
-  useHotKeysWithTracking("shift+s", () => push("/settings/general-settings/"));
-  useHotKeysWithTracking("shift+r", () => push("/reports"));
-  useHotKeysWithTracking("shift+h", () => push("/help-and-supports"));
-  useHotKeysWithTracking("shift+k", () => setOpen((prev) => !prev));
+  useHotKeys("alt+o", () => setPaymentOutDialogOpen(true), {
+    checkDialogInDOM: true,
+    enabled: isPermissionCreatePurchase,
+  });
+
+  useHotKeys("alt+e", () => setExpenseDialogOpen(true), {
+    preventDefault: true,
+    checkDialogInDOM: true,
+    enabled: isPermissionCreateIncomeExpense,
+  });
+
+  useHotKeys("alt+n", () => setPartyDialogOpen(true), {
+    enabled: isPermissionCreateCustomer || isPermissionCreateSupplier,
+  });
+
+  useHotKeys("shift+m", () => handleToggleSidebar(), {
+    checkDialogInDOM: true,
+  });
+
+  useHotKeys("shift+d", () => push("/"));
+  useHotKeys("shift+p", () => push("/parties"));
+  useHotKeys("shift+e", () => push("/expense"));
+  useHotKeys("shift+s", () => push("/settings/general-settings/"));
+  useHotKeys("shift+r", () => push("/reports"));
+  useHotKeys("shift+h", () => push("/help-and-supports"));
+  useHotKeys("shift+k", () => setOpen(true), { checkDialogInDOM: true });
 
   return (
     <Fragment>

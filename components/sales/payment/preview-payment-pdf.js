@@ -2,6 +2,7 @@ import { Document, Page, View, Image } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
   PDFBodyMd,
+  PDFBodyNormal,
   PDFBodySm,
   PDFHeaderSection,
   PDFHeadingMd,
@@ -201,12 +202,54 @@ const SignatureSection = () => {
   );
 };
 
+const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
+  const { pdfStyle } = usePDFStyle();
+  if (!accountDetail) return null;
+  if (
+    accountDetail?.account_type === "cash" ||
+    !invoiceSettings.showBankAccountOnInvoice
+  )
+    return null;
+  return (
+    <View style={pdfStyle.flexCol}>
+      <PDFHeadingMd>
+        {accountDetail?.account_type === "wallet" ? "Wallet" : "Bank"} Details
+      </PDFHeadingMd>
+      <View style={pdfStyle.flexRow}>
+        <PDFBodySm>
+          {accountDetail?.account_type === "wallet"
+            ? "Wallet Name"
+            : "Bank Name"}
+          :
+        </PDFBodySm>
+        <PDFBodyNormal>{accountDetail?.account_name}</PDFBodyNormal>
+      </View>
+      {accountDetail?.account_type !== "wallet" && (
+        <View style={pdfStyle.flexRow}>
+          <PDFBodySm>Account Name:</PDFBodySm>
+          <PDFBodyNormal>{accountDetail?.account_holder}</PDFBodyNormal>
+        </View>
+      )}
+
+      <View style={pdfStyle.flexRow}>
+        <PDFBodySm>
+          {accountDetail?.account_type === "wallet"
+            ? "Wallet ID"
+            : "Account Number"}
+          :
+        </PDFBodySm>
+        <PDFBodyNormal>{accountDetail?.account_id}</PDFBodyNormal>
+      </View>
+    </View>
+  );
+};
+
 const PAYMENT_PDF_TYPE_TITLE = {
   "payment-in": "paymentReceipt",
   "payment-out": "paymentOut",
 };
 
-const PreviewPaymentPdf = ({ paymentDetails }) => {
+const PreviewPaymentPdf = ({ paymentDetails, accountDetail }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, business, invoiceSettings } = useBridgeContext();
   const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
@@ -222,14 +265,24 @@ const PreviewPaymentPdf = ({ paymentDetails }) => {
         <AmountDetailSection paymentDetails={paymentDetails} />
         <RemarksSection paymentDetails={paymentDetails} />
         <TermsSection invoiceSettings={invoiceSettings} />
-        {paymentDetails?.type === TRANSACTION_TYPE.paymentOut &&
+        {invoiceSettings.showBankQrOnInvoice &&
           business.bankQr &&
-          invoiceSettings.showBankQrOnInvoice && (
+          invoiceSettings.showBankQrOnInvoice(
             <View style={pdfStyle.flexCol}>
               <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
               <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
-            </View>
+            </View>,
           )}
+        <BankDetailSection
+          accountDetail={accountDetail}
+          invoiceSettings={invoiceSettings}
+        />
+        {business.bankQr && invoiceSettings.showBankQrOnInvoice && (
+          <View style={pdfStyle.flexCol}>
+            <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+            <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
+          </View>
+        )}
         <SignatureSection />
       </Page>
     </Document>

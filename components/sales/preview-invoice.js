@@ -3,10 +3,7 @@ import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { PaymentActions } from "./payment/payment-actions";
 import { PreviewPaymentPdf } from "./payment/preview-payment-pdf";
-import {
-  PAYMENT_TYPE_TITLE,
-  PAYMENT_TYPE_TRANS_KEY_MAPPING,
-} from "./payment/payment-form";
+import { PAYMENT_TYPE_TRANS_KEY_MAPPING } from "./payment/payment-form";
 import { useRouter } from "next/router";
 import { Skeleton } from "../ui/skeleton";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
@@ -26,6 +23,7 @@ import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "react-i18next";
 import { ThermalPreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -36,6 +34,8 @@ const PreviewInvoice = () => {
   const { t } = useTranslation();
   const { invoiceId, type } = router.query;
   const { data: paymentDetails, isLoading } = useTransactionDetail(invoiceId);
+  const { data: paymentMethods, isPaymentMethodsLoading } =
+    usePaymentAccounts();
 
   if (paymentDetails?.type && paymentDetails?.type !== type) {
     throw { response: { status: 404 } };
@@ -62,6 +62,9 @@ const PreviewInvoice = () => {
       iframe.contentWindow.print();
     };
   };
+  const accountDetail = paymentMethods?.find(
+    (account) => account.idx == invoiceSettings?.defaultAccount,
+  );
 
   const previewInvoiceStyle =
     invoiceSettings?.defaultPrintType === "thermal" ? (
@@ -71,7 +74,10 @@ const PreviewInvoice = () => {
         isLoading={isLoading}
       />
     ) : (
-      <PreviewPaymentPdf paymentDetails={paymentDetails} />
+      <PreviewPaymentPdf
+        paymentDetails={paymentDetails}
+        accountDetail={accountDetail}
+      />
     );
 
   const contextValues = {
@@ -173,7 +179,7 @@ const PreviewInvoice = () => {
           </BlobProvider>
           <PaymentActions
             type={paymentDetails?.type}
-            disabled={isLoading}
+            disabled={isLoading || isPaymentMethodsLoading}
             isPdfActions={true}
             paymentDetails={paymentDetails}
           />

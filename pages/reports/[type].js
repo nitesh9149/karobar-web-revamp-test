@@ -61,7 +61,7 @@ const ReportTypePage = () => {
     case "stock-summary":
       Comp = StockSummaryReportSection;
       break;
-    case "item-rate-list":
+    case "item-list":
       Comp = StockRateListReportSection;
       break;
     case "low-stock-summary":

@@ -19,7 +19,9 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const ItemRateListPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, quantityFormatter, currencyPositionFormatter } =
+    useBridgeContext();
+
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -60,6 +62,9 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
               {pdfProps.columns.includes("Wholesale Price") && (
                 <PDFTableHead>{t("wholesalePrice")}</PDFTableHead>
               )}
+              {pdfProps.columns.includes("Quantity") && (
+                <PDFTableHead>Quantity</PDFTableHead>
+              )}
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
@@ -91,6 +96,14 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell>
                     {report?.wholesale_price
                       ? currencyPositionFormatter(report.wholesale_price)
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+
+                {pdfProps.columns.includes("Quantity") && (
+                  <PDFTableCell>
+                    {report?.quantity
+                      ? `${quantityFormatter(report.quantity)} ${report.unit ?? ""}`
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 )}

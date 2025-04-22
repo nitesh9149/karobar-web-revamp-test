@@ -123,7 +123,7 @@ function useDeleteIncomeExpenseCategory({ onSuccess, onError }) {
 
 function useCreateOrUpdateIncomeExpense(
   expenseId,
-  { editMode = false, invalidateSerialNumbers = true, onSuccess, onError }
+  { editMode = false, invalidateSerialNumbers = true, onSuccess, onError },
 ) {
   const invalidateQueriesRelatedToTransaction =
     useInvalidateAllQueriesRelatedToTransaction({
@@ -158,7 +158,6 @@ function useDeleteIncomeExpense({
   return useMutation({
     mutationFn: deleteIncomeExpense,
     onSuccess: (data) => {
-      console.log({ data });
       invalidateQueriesRelatedToTransaction();
       onSuccess?.(data);
     },

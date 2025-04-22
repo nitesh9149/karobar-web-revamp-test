@@ -76,13 +76,15 @@ const ReportSectionHeaders = ({
   const numberToWordFormatter = useNumberToWordFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const preferences = useUserStore((state) => state.preferences);
-  const { business, invoiceSettings } = useBusinessStore((state) => ({
-    business: state.business,
-    invoiceSettings: state.settings.invoiceSettings,
-  }));
+  const { business, invoiceSettings, partyCategory } = useBusinessStore(
+    (state) => ({
+      business: state.business,
+      invoiceSettings: state.settings.invoiceSettings,
+      partyCategory: state.settings.partySettings.partyCategory,
+    }),
+  );
 
   const { toast } = useToast();
-  const country = useUserCountry();
 
   const allowHeaderAction = count <= 3000;
 
@@ -146,6 +148,7 @@ const ReportSectionHeaders = ({
           reports={memoizedReports}
           filterObj={memoizedFilterObj}
           pdfProps={memoizedPDFProps}
+          partyCategory={partyCategory}
         />
       </BridgeContextProvider>
     ),
@@ -199,6 +202,7 @@ const ReportSectionHeaders = ({
             reports={memoizedReports}
             filterObj={memoizedFilterObj}
             pdfProps={memoizedPDFProps}
+            partyCategory={partyCategory}
           />
         </BridgeContextProvider>,
       );

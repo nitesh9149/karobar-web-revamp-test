@@ -17,7 +17,7 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 
-export const AllPartyPdf = ({ reports, pdfProps }) => {
+export const AllPartyPdf = ({ reports, pdfProps, partyCategory }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, currencyPositionFormatter } = useBridgeContext();
   return (
@@ -39,6 +39,12 @@ export const AllPartyPdf = ({ reports, pdfProps }) => {
                 label={t("dueType")}
                 value={pdfProps?.dueType}
               />
+              {partyCategory && (
+                <ReportPDFLabelValueDisplay
+                  label="Party Category"
+                  value={pdfProps?.partyCategoryName}
+                />
+              )}
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay

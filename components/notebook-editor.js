@@ -21,21 +21,30 @@ import {
   useDeleteNotebook,
 } from "@/query-mutations/notebook";
 import { useRouter } from "next/router";
+import { format } from "date-fns";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 export function NotebookEditor({
   editMode = false,
   idx,
   title,
-  body,
+  description,
   date = new Date(),
 }) {
   const { toast } = useToast();
 
   const { register, handleSubmit, watch } = useForm({
-    defaultValues: { title: title ?? "", body: body ?? "" },
+    defaultValues: { title: title ?? "", description: description ?? "" },
   });
 
   const dateFormatter = useDateFormatter();
+  const { timeFormat } = useUserStore(
+    useShallow((state) => ({
+      timeFormat: state.preferences.timeFormat,
+    })),
+  );
   const router = useRouter();
 
   const createOrUpdateNotebookMutation = useCreateOrUpdateNoteBook({
@@ -57,7 +66,7 @@ export function NotebookEditor({
   const deleteNotebookMutation = useDeleteNotebook({
     onSuccess: () => {
       toast({
-        title: `Note deleted`,
+        title: `Note deleted successfully!`,
       });
       router.push("/business-tools/notebook");
     },
@@ -72,33 +81,44 @@ export function NotebookEditor({
 
   const form = watch();
 
+  const trimmedTitle = form?.title.trim();
+  const trimmedBody = form?.description.trim();
+
   function deleteNotebook() {
     deleteNotebookMutation.mutate(idx);
   }
 
   function onSubmit(values) {
-    const { title, body } = values;
+    // const { title, body } = values;
 
-    const trimmedTitle = title.trim();
-    const trimmedBody = body.trim();
+    // const trimmedTitle = title.trim();
+    // const trimmedBody = body.trim();
 
-    if (!trimmedTitle) {
-      toast({
-        title: "Title is required",
-        intent: "destructiveOutline",
-      });
-      return;
-    }
-    if (!trimmedBody) {
-      toast({
-        title: "Description is required",
-        intent: "destructiveOutline",
-      });
-      return;
-    }
+    // if (!trimmedTitle) {
+    //   toast({
+    //     title: "Title is required",
+    //     intent: "destructiveOutline",
+    //   });
+    //   return;
+    // }
+    // if (!trimmedBody) {
+    //   toast({
+    //     title: "Description is required",
+    //     intent: "destructiveOutline",
+    //   });
+    //   return;
+    // }
 
     createOrUpdateNotebookMutation.mutate(values);
   }
+
+  const isPermissionCreateNotebook = useStaffPermissionCheck("create_notebook");
+  const isPermissionEditNotebook = useStaffPermissionCheck("edit_notebook");
+  const isPermissionDeleteNotebook = useStaffPermissionCheck("delete_notebook");
+
+  const isShowSaveButton = editMode
+    ? isPermissionEditNotebook
+    : isPermissionCreateNotebook;
 
   return (
     <div className="max-w-[800px] mx-auto">
@@ -106,7 +126,7 @@ export function NotebookEditor({
         <div className="flex md:pb-6 pb-4 items-center gap-x-3 justify-between">
           <GoBackButton />
           <div className="flex items-center gap-x-3">
-            {editMode && (
+            {editMode && isPermissionDeleteNotebook && (
               <Tooltip>
                 <AlertDialog>
                   <TooltipTrigger asChild>
@@ -144,15 +164,17 @@ export function NotebookEditor({
               </Tooltip>
             )}
 
-            <ButtonWithLoader
-              disabled={!form.title || !form.body}
-              disabledAndLoading={createOrUpdateNotebookMutation.isPending}
-              type="submit"
-              size="2"
-              iconStart={CheckIcon}
-            >
-              Save Note
-            </ButtonWithLoader>
+            {isShowSaveButton && (
+              <ButtonWithLoader
+                disabled={!trimmedTitle && !trimmedBody}
+                disabledAndLoading={createOrUpdateNotebookMutation.isPending}
+                type="submit"
+                size="2"
+                iconStart={CheckIcon}
+              >
+                Save Note
+              </ButtonWithLoader>
+            )}
           </div>
         </div>
 
@@ -168,14 +190,29 @@ export function NotebookEditor({
 
           <BodySm className="text-default-tertiary mt-2.5 mb-8 flex items-center gap-x-1.5">
             <CalendarIcon />
-            {dateFormatter(date)}
+            <ul className="flex items-center gap-1">
+              <li>
+                <BodySm className="text-default-tertiary">
+                  {dateFormatter(new Date(date))}
+                </BodySm>
+              </li>
+              <li>
+                <span className="block w-1 h-1 rounded-full bg-surface-active"></span>
+              </li>
+              <li>
+                <BodySm className="text-default-tertiary">
+                  {format(new Date(date), timeFormat)}
+                </BodySm>
+              </li>
+            </ul>
           </BodySm>
 
           <TextareaAutosize
-            id="body"
-            placeholder="Type here to write your note..."
+            id="description"
+            minRows={5}
+            placeholder="Start typing"
             className="text-default w-full resize-none appearance-none overflow-hidden bg-transparent focus:outline-none text-16 font-normal placeholder:text-default-tertiary "
-            {...register("body")}
+            {...register("description")}
           />
         </div>
       </form>

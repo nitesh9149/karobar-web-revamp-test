@@ -4,7 +4,6 @@ import { formatDistance, isEqual } from "date-fns";
 import {
   DATE_FILTERS,
   LAST_USED_PREFIX_KEY,
-  YEAR_DATES,
   TRANSACTION_STATUS,
   BUSINESS_IDX,
 } from "./data/constants";
@@ -26,6 +25,10 @@ import NepaliDate from "nepali-date-converter";
 import Cookies from "js-cookie";
 import _debounce from "lodash/debounce";
 import { useBusinessStore } from "./stores/business";
+import {
+  getYearIndex,
+  monthDaysMappings,
+} from "nepali-date-converter/dist/lib/nepali-date-helper";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -355,8 +358,10 @@ function formatNumberToMetricPrefix(value) {
 function getDateRangeFromFilterKeyword(keyword, calendarType) {
   const currentDate = new Date();
   const currentBsDate = NepaliDate.fromAD(currentDate);
+
   const currentBsYear = currentBsDate.getYear();
   const currentBsMonth = currentBsDate.getMonth();
+  const isBikramSambatCalendar = calendarTypes.bs === calendarType;
 
   switch (keyword) {
     case DATE_FILTERS.allDate: {
@@ -382,14 +387,15 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
       const monthStartDate = startOfMonth(currentDate);
       const monthEndDate = endOfMonth(currentDate);
 
-      if (calendarTypes.bs === calendarType) {
+      if (isBikramSambatCalendar) {
         const bsMonthStartDate = new NepaliDate(
           currentBsYear,
           currentBsMonth,
           1,
         );
 
-        const bsEndDateInMonth = YEAR_DATES[currentBsYear][currentBsMonth];
+        const [bsEndDateInMonth] =
+          monthDaysMappings[getYearIndex(currentBsYear)][currentBsMonth];
 
         const bsMonthEndDate = new NepaliDate(
           currentBsYear,
@@ -406,14 +412,15 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
     }
 
     case DATE_FILTERS.lastMonth: {
-      if (calendarTypes.bs === calendarType) {
+      if (isBikramSambatCalendar) {
         const bsYear = currentBsMonth === 0 ? currentBsYear - 1 : currentBsYear;
         const bsMonth = currentBsMonth === 0 ? 11 : currentBsMonth - 1;
         const bsLastMonthStartDate = new NepaliDate(bsYear, bsMonth, 1);
+
         const bsLastMonthEndDate = new NepaliDate(
           bsYear,
           bsMonth,
-          YEAR_DATES[bsYear][bsMonth],
+          monthDaysMappings[getYearIndex(bsYear)][bsMonth][0],
         );
 
         return {
@@ -432,7 +439,10 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
     case DATE_FILTERS.thisYear: {
       if (calendarTypes.bs === calendarType) {
         const bsYearStartDate = new NepaliDate(currentBsYear, 0, 1);
-        const bsLastDateInYear = YEAR_DATES[currentBsYear][11];
+
+        const [bsLastDateInYear] =
+          monthDaysMappings[getYearIndex(currentBsYear)].at(-1);
+
         const bsYearEndDate = new NepaliDate(
           currentBsYear,
           11,
@@ -447,6 +457,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
 
       const yearStartDate = startOfYear(currentDate);
       const yearEndDate = endOfYear(currentDate);
+
       return { from: yearStartDate, to: yearEndDate };
     }
 
@@ -457,21 +468,33 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
 }
 
 function getFilterKeywordFromDateRange(range, calendarType) {
+  if (!range?.from && !range?.to) {
+    return DATE_FILTERS.allDate;
+  }
+
   const currentDate = new Date();
   const yesterdayDate = subDays(currentDate, 1);
+
   const weekStartDate = startOfWeek(currentDate);
   const weekEndDate = endOfWeek(currentDate);
 
-  if (calendarType === calendarTypes.bs) {
+  const isBikramSambatCalendar = calendarTypes.bs === calendarType;
+
+  if (isBikramSambatCalendar) {
     const bsCurrentDate = NepaliDate.fromAD(currentDate);
     const bsCurrentYear = bsCurrentDate.getYear();
     const bsCurrentMonth = bsCurrentDate.getMonth();
-    const bsLastDateInMonth = YEAR_DATES[bsCurrentYear][bsCurrentMonth];
+    const bsCurrentYearIndex = getYearIndex(bsCurrentYear);
+
+    const [bsLastDateInMonth] =
+      monthDaysMappings[bsCurrentYearIndex][bsCurrentMonth];
 
     const bsYesterdayDate = NepaliDate.fromAD(yesterdayDate);
     const bsWeekStartDate = NepaliDate.fromAD(weekStartDate);
     const bsWeekEndDate = NepaliDate.fromAD(weekEndDate);
+
     const bsMonthStartDate = new NepaliDate(bsCurrentYear, bsCurrentMonth, 1);
+
     const bsMonthEndDate = new NepaliDate(
       bsCurrentYear,
       bsCurrentMonth,
@@ -487,16 +510,16 @@ function getFilterKeywordFromDateRange(range, calendarType) {
     const bsLastMonthEndDate = new NepaliDate(
       bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear,
       bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1,
-      YEAR_DATES[bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear][
-        bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1
-      ],
+      monthDaysMappings[
+        getYearIndex(bsCurrentMonth === 0 ? bsCurrentYear - 1 : bsCurrentYear)
+      ][bsCurrentMonth === 0 ? 11 : bsCurrentMonth - 1][0],
     );
 
     const bsYearStartDate = new NepaliDate(bsCurrentYear, 0, 1);
     const bsYearEndDate = new NepaliDate(
       bsCurrentYear,
       11,
-      YEAR_DATES[bsCurrentYear][11],
+      monthDaysMappings[bsCurrentYearIndex][11][0],
     );
 
     function isSameDay(date1, date2) {
@@ -545,14 +568,12 @@ function getFilterKeywordFromDateRange(range, calendarType) {
       ) {
         return DATE_FILTERS.thisYear;
       }
-    } else if (!range?.from && !range?.to) {
-      return DATE_FILTERS.allDate;
     }
   }
 
   const lastMonthDate = subMonths(currentDate, 1);
 
-  if (range?.from && (range?.to || range.from)) {
+  if (range?.from && range?.to) {
     const monthStartDate = startOfMonth(currentDate);
     const monthEndDate = endOfMonth(currentDate);
 
@@ -586,11 +607,7 @@ function getFilterKeywordFromDateRange(range, calendarType) {
       isSameDay(range.to, yearEndDate)
     ) {
       return DATE_FILTERS.thisYear;
-    } else {
-      return null;
     }
-  } else if (!range?.from && !range?.to) {
-    return DATE_FILTERS.allDate;
   }
 }
 

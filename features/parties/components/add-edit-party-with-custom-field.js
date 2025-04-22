@@ -12,6 +12,7 @@ function AddEditPartyWithCustomField({
   saveAndAddNew,
   open,
   onOpenChange,
+  redirectAfter,
   children,
 }) {
   const isControlledRef = useRef(
@@ -39,6 +40,7 @@ function AddEditPartyWithCustomField({
       >
         <AddEditPartyForm
           saveAndAddNew={saveAndAddNew}
+          redirectAfter={redirectAfter}
           editMode={editMode}
           customFieldDialogOpen={customFieldDialogOpen}
           setCustomFieldDialogOpen={setCustomFieldDialogOpen}

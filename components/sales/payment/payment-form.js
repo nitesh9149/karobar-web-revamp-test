@@ -305,9 +305,11 @@ const PaymentForm = ({
       });
 
       form.reset();
+
       if (!isEditMode) {
         updatePrefixInLocalStorage({ [type]: receiptNumber.prefix });
       }
+
       if (!isSaveAndNewMode) {
         closeDialog();
       }

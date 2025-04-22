@@ -124,6 +124,8 @@ const DayBookReportSection = ({ type }) => {
             pdfProps={{
               moneyIn: overview?.money_in,
               moneyOut: overview?.money_out,
+              totalSales: overview?.total_sales,
+              totalPurchases: overview?.total_purchases,
               totalAmount: overview?.total_amount,
               totalTransactions: overview?.count,
               currentDate: selectedDate,
@@ -168,6 +170,19 @@ const DayBookReportSection = ({ type }) => {
             <ReportCard
               amount={overview?.total_amount ?? 0}
               description={t("netAmount")}
+              info="Money In - Money Out"
+            />
+
+            <ReportCard
+              amount={overview?.total_sales ?? 0}
+              description="Total Sales"
+              info="Sales - Sales Return"
+            />
+
+            <ReportCard
+              amount={overview?.total_purchases ?? 0}
+              description="Total Purchases"
+              info="Purchase - Purchase Return"
             />
           </ReportCardWrapper>
           <div>

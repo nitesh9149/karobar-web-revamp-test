@@ -11,7 +11,6 @@ const INSIGHT_DURATIONS = {
   weekly: "weekly",
   monthly: "monthly",
   quarterly: "quarterly",
-  // yearly: "yearly",
 };
 
 // It maps duration with title translation key
@@ -20,7 +19,6 @@ const DURATION_TITLE_MAPPING = {
   [INSIGHT_DURATIONS.monthly]: "thisMonth",
   [INSIGHT_DURATIONS.quarterly]: "thisQuarter",
   [INSIGHT_DURATIONS.weekly]: "thisWeek",
-  // [INSIGHT_DURATIONS.yearly]: "This Year",
 };
 
 const durations = [
