@@ -83,6 +83,11 @@ const PreviewInvoice = () => {
     numberToWordFormatter,
   };
 
+  const printText =
+    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
+      ? "Print Receipt"
+      : "Print PDF";
+
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
   const printPageSize = isQuotation ? "a4" : invoiceSettings?.printPageSize;
 
@@ -186,7 +191,7 @@ const PreviewInvoice = () => {
                 <span>
                   <PrintIcon />
                 </span>
-                Print PDF
+                {printText}
               </button>
             )}
           </BlobProvider>

@@ -438,6 +438,11 @@ const SalesDialogContent = ({
     numberToWordFormatter,
   };
 
+  const printText =
+    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
+      ? "Print Receipt"
+      : "Print PDF";
+
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
 
   const previewInvoiceStyle =
@@ -889,7 +894,7 @@ const SalesDialogContent = ({
                     <span>
                       <PrintIcon />
                     </span>
-                    Print PDF
+                    {printText}
                   </button>
                 )}
               </BlobProvider>
