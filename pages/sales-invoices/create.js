@@ -1,6 +1,6 @@
 import { SettingsIcon } from "@/components/icons";
 import { CreateEditInvoiceForm } from "@/components/sales/create-edit-invoice-form";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import {
   Tooltip,
@@ -31,7 +31,7 @@ export default function CreateSalesPage() {
 
   const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
     partyId,
-    { enabled: Boolean(partyId) }
+    { enabled: Boolean(partyId) },
   );
 
   const createInvoiceSelectedparty = {
@@ -47,7 +47,7 @@ export default function CreateSalesPage() {
     usePaymentAccounts();
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings"
+    "edit_transaction_settings",
   );
 
   const isLoading =
@@ -62,12 +62,12 @@ export default function CreateSalesPage() {
             {isPermissionEditTransactionSettings && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <IconButton
+                  <IconButtonLink
                     intent="neutralOutline"
                     href="/settings/feature-settings/transactions"
                   >
                     <SettingsIcon />
-                  </IconButton>
+                  </IconButtonLink>
                 </TooltipTrigger>
                 <TooltipContent title="Transaction Settings" />
               </Tooltip>

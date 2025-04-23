@@ -1,6 +1,5 @@
 import {
   Dialog,
-  DialogContent,
   DialogContentBordered,
   DialogTrigger,
 } from "@/components/ui/dialog";

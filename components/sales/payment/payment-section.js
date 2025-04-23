@@ -41,7 +41,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { PaymentActions } from "./payment-actions";
 import { AddPaymentDialog } from "./payment-dialogs";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -301,7 +301,7 @@ const PaymentRow = ({ payment, type }) => {
           {isPermissionViewSaleOrPurchase && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton
+                <IconButtonLink
                   intent="ghost"
                   href={`/preview-invoice/${type}?invoiceId=${payment.idx}`}
                   onClick={() => {
@@ -312,7 +312,7 @@ const PaymentRow = ({ payment, type }) => {
                   }}
                 >
                   <PdfIcon />
-                </IconButton>
+                </IconButtonLink>
               </TooltipTrigger>
               <TooltipContent title="Preview Receipt" />
             </Tooltip>

@@ -4,17 +4,27 @@ import {
   ComboboxButton,
   ComboboxOption,
   ComboboxOptions,
+  ComboboxProps,
   ComboboxInput as ComboInput,
   Transition,
 } from "@headlessui/react";
 import { cn } from "@/utils";
 import { inputVariants } from "./input";
 
-const Combobox = React.forwardRef(({ className, ...props }, ref) => {
-  return (
-    <C as="div" className={cn("relative", className)} ref={ref} {...props} />
-  );
-});
+const Combobox =
+  React.forwardRef <
+  React.ElementRef <
+  typeof C >>
+    (({ className, ...props }, ref) => {
+      return (
+        <C
+          as="div"
+          className={cn("relative", className)}
+          ref={ref}
+          {...props}
+        />
+      );
+    });
 
 Combobox.displayName = "Combobox";
 
@@ -31,7 +41,7 @@ const ComboboxInput = React.forwardRef(
       isInvoiceInput,
       ...props
     },
-    ref
+    ref,
   ) => {
     return (
       <div className={cn("relative", isInvoiceInput && "h-[47px]")}>
@@ -42,7 +52,7 @@ const ComboboxInput = React.forwardRef(
             isInvoiceInput
               ? cn(
                   "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none",
-                  className
+                  className,
                 )
               : cn(
                   inputVariants({
@@ -51,7 +61,7 @@ const ComboboxInput = React.forwardRef(
                     error: !!error,
                     intent,
                     className,
-                  })
+                  }),
                 )
           }
           {...props}
@@ -61,7 +71,7 @@ const ComboboxInput = React.forwardRef(
           <ComboboxButton
             className={cn(
               "absolute inset-y-0 right-3 text-icon-icon hover:text-icon-hover group-disabled:text-icon-disabled",
-              isCreating && "animate-spin"
+              isCreating && "animate-spin",
             )}
           >
             {isCreating ? (
@@ -101,7 +111,7 @@ const ComboboxInput = React.forwardRef(
         )}
       </div>
     );
-  }
+  },
 );
 
 ComboboxInput.displayName = "ComboboxInput";
@@ -117,7 +127,7 @@ const ComboboxContent = React.forwardRef(
       children,
       ...props
     },
-    ref
+    ref,
   ) => (
     <Transition
       leave="transition ease-in duration-100"
@@ -134,14 +144,14 @@ const ComboboxContent = React.forwardRef(
           "z-10 p-2 rounded-4 border bg-background [--anchor-max-height:200px] [--anchor-gap:8px]  scrollbar-thin overflow-y-auto  border-border text-default shadow-5",
           sameAsInputWidth ? "w-[var(--input-width)]" : "min-w-[12rem]",
           portal === false && "absolute mt-2 ",
-          className
+          className,
         )}
         {...props}
       >
         {children}
       </ComboboxOptions>
     </Transition>
-  )
+  ),
 );
 
 ComboboxContent.displayName = "ComboboxContent";
@@ -150,7 +160,7 @@ const ComboboxItem = ({ className, ...props }) => (
   <ComboboxOption
     className={cn(
       "relative text-14 flex w-full rounded-3 select-none items-center px-1.5 py-2 text-default outline-none data-[selected]:font-medium data-[focus]:bg-tertiary  ",
-      className
+      className,
     )}
     {...props}
   />
@@ -160,7 +170,7 @@ const ComboboxEmpty = ({ className, text = "No Results Found" }) => (
   <div
     className={cn(
       "grid place-content-center text-14 py-4 px-1.5 text-default",
-      className
+      className,
     )}
   >
     {text}

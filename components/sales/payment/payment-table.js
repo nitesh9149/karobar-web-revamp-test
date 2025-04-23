@@ -1,5 +1,5 @@
 import { PdfIcon } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import {
   Table,
   TableBody,
@@ -73,12 +73,12 @@ const PaymentTable = ({
                 <TableCell className="flex gap-2">
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <IconButton
-                        href={`/preview-invoice/${payment.type}?invoiceId=${payment.idx}`}
+                      <IconButtonLink
                         intent="ghost"
+                        href={`/preview-invoice/${payment.type}?invoiceId=${payment.idx}`}
                       >
                         <PdfIcon />
-                      </IconButton>
+                      </IconButtonLink>
                     </TooltipTrigger>
                     <TooltipContent title="Preview Receipt" />
                   </Tooltip>

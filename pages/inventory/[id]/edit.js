@@ -1,7 +1,7 @@
 import { SettingsIcon } from "@/components/icons";
 import { AddItemForm } from "@/components/inventory/add-item/add-item-form";
 import { GoBackButton } from "@/components/ui/go-back-button";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import {
   Tooltip,
   TooltipContent,
@@ -33,7 +33,7 @@ const EditInventoryItemPage = () => {
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
       taxRate: state.taxRate,
-    }))
+    })),
   );
 
   const { data: units, isLoading: isUnitsLoading } = useAllInventoryUnits();
@@ -41,7 +41,7 @@ const EditInventoryItemPage = () => {
     useAllInventoryCategories();
 
   const selectedCategory = categories?.find(
-    (category) => category.idx === itemDetail?.category
+    (category) => category.idx === itemDetail?.category,
   );
 
   const isPermissionEditItemSettings =
@@ -59,14 +59,14 @@ const EditInventoryItemPage = () => {
           {isPermissionEditItemSettings && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton
+                <IconButtonLink
                   intent="neutralOutline"
                   href="/settings/feature-settings/inventory"
                   label="Go to Inventory Settings"
                   size="2"
                 >
                   <SettingsIcon />
-                </IconButton>
+                </IconButtonLink>
               </TooltipTrigger>
               <TooltipContent title="Inventory Settings" />
             </Tooltip>

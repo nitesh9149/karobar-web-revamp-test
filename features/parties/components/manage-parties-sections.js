@@ -9,7 +9,7 @@ import {
   CardSeparator,
   CardWrapper,
 } from "@/components/ui/card";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdatePartySettings } from "../queries-mutations";
 import { debounce } from "@/utils";
@@ -30,7 +30,7 @@ const ManagePartiesSections = () => {
       partyCategory: state.settings.partySettings.partyCategory,
       uploadPartyImage: state.settings.partySettings.uploadPartyImage,
       updatePartySettings: state.updatePartySettings,
-    }))
+    })),
   );
 
   return (
@@ -91,13 +91,13 @@ const ManagePartiesSections = () => {
                 >
                   Manage Party Categories
                 </ButtonLink>
-                <IconButton
+                <IconButtonLink
                   size="3"
                   intent="ghost"
                   href="/settings/feature-settings/parties/categories"
                 >
                   <CaretRight />
-                </IconButton>
+                </IconButtonLink>
               </div>
             </>
           )}
