@@ -86,6 +86,10 @@ const PreviewInvoice = () => {
     currencyPositionFormatter,
     numberToWordFormatter,
   };
+  const printText =
+    invoiceSettings?.defaultPrintType === "thermal"
+      ? "Print Receipt"
+      : "Print PDF";
 
   return (
     <>
@@ -161,7 +165,7 @@ const PreviewInvoice = () => {
                 <span>
                   <PrintIcon />
                 </span>
-                Print PDF
+                {printText}
               </button>
             )}
           </BlobProvider>

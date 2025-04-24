@@ -26,10 +26,7 @@ import {
 } from "@/components/ui/table";
 import Avatar from "@/components/avatar";
 import { BodyMd, BodySm, BodyXs } from "@/components/ui/typography";
-import {
-  useInfiniteGlobalSearchTransactions,
-  useInfiniteTransactions,
-} from "@/features/transaction/queries-mutations";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
 import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
@@ -450,9 +447,8 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
-
   const { data, isFetching, isLoading, fetchNextPage, isFetchingNextPage } =
-    useInfiniteGlobalSearchTransactions({ search });
+    useInfiniteTransactions({ search });
 
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 

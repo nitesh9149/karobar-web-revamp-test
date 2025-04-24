@@ -75,6 +75,7 @@ import {
   INVOICE_TYPE_LINK,
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_TITLE_CASH,
+  INVOICE_TYPE_DATE,
 } from "../create-edit-invoice-form";
 import Image from "next/image";
 import {
@@ -437,11 +438,17 @@ const SalesDialogContent = ({
     numberToWordFormatter,
   };
 
+  const printText =
+    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
+      ? "Print Receipt"
+      : "Print PDF";
+
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
 
   const previewInvoiceStyle =
-    invoiceSettings?.defaultPrintType === "thermal" ? (
+    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
       <ThermalPreviewInvoicePdf
+        user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
@@ -570,7 +577,7 @@ const SalesDialogContent = ({
                     </li>
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
-                        Invoice Date:
+                        {INVOICE_TYPE_DATE[invoiceDetails?.type]}
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {dateFormatter(new Date(invoiceDetails.date))}
@@ -887,7 +894,7 @@ const SalesDialogContent = ({
                     <span>
                       <PrintIcon />
                     </span>
-                    Print PDF
+                    {printText}
                   </button>
                 )}
               </BlobProvider>

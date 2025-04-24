@@ -174,7 +174,11 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <PrinterIcon />
             Regular
           </Button>
-          {/* <Button
+
+          {/* <ThermalPrintComingSoonDialog>
+            
+          </ThermalPrintComingSoonDialog> */}
+          <Button
             onClick={() => {
               handlePrintType("thermal");
             }}
@@ -187,7 +191,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           >
             <ThermalIcon />
             Thermal
-          </Button> */}
+          </Button>
         </div>
       </SettingsCardWrapper>
       {/* invoices section */}
@@ -236,7 +240,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Dialog>
         )}
 
-        {/* {printType !== "thermal" && (
+        {printType !== "thermal" && (
           <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
             <DialogTrigger asChild>
               <SettingsCardWrapper
@@ -258,7 +262,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               />
             </DialogContentBordered>
           </Dialog>
-        )} */}
+        )}
 
         <Dialog>
           <DialogTrigger asChild>
@@ -338,7 +342,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
       {/* customization section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
-        {/* {printType !== "thermal" && (
+        {printType !== "thermal" && (
           <div className="w-full px-4 py-5 flex justify-between items-center">
             <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
             <SwitchAsync
@@ -351,7 +355,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               }}
             />
           </div>
-        )} */}
+        )}
 
         {customizationOptions.map((option) => {
           if (option === null) return;

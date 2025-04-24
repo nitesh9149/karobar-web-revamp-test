@@ -743,7 +743,6 @@ function CreateEditInvoiceForm({
 
   function onSubmit(data) {
     let billingItemsError = false;
-    console.log("submit data", data);
     const isBillingItems = data.invoiceItems.filter(
       (billingItem) =>
         billingItem.rate ||
@@ -2065,9 +2064,21 @@ const INVOICE_TYPE_LINK = {
 const INVOICE_TYPE_NUMBER = {
   sale: "Invoice No.",
   "sale-return": "Return No.",
-  estimate: "Quotation No.",
+  estimate: "Voucher No.",
   purchase: "Bill No.",
   "purchase-return": "Return No.",
+  "payment-in": "Voucher No.",
+  "payment-out": "Voucher No.",
+};
+
+const INVOICE_TYPE_DATE = {
+  sale: "Invoice Date:",
+  "sale-return": "Return Date",
+  estimate: "Voucher Date:",
+  purchase: "Bill Date:",
+  "purchase-return": "Return Date:",
+  "payment-in": "Voucher Date:",
+  "payment-out": "Voucher Date:",
 };
 
 const INVOICE_TYPE_AMOUNT = {
@@ -2085,4 +2096,5 @@ export {
   INVOICE_TYPE_NUMBER,
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_TITLE_CASH,
+  INVOICE_TYPE_DATE,
 };

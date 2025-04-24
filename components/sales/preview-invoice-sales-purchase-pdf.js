@@ -33,7 +33,7 @@ import {
 import { capitalize } from "@/utils";
 import {
   INVOICE_TYPE_AMOUNT,
-  INVOICE_TYPE_NUMBER,
+  INVOICE_TYPE_DATE,
   INVOICE_TYPE_TITLE_CASH,
 } from "./create-edit-invoice-form";
 import { getPartyStatus } from "@/features/parties/utils";
@@ -200,7 +200,7 @@ const InvoiceDetailsection = ({
               }
             />
             <InfoText
-              label="Invoice Date:"
+              label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
               value={
                 invoiceDetails?.date
                   ? dateFormatter(new Date(invoiceDetails.date))
@@ -234,7 +234,7 @@ const InvoiceDetailsection = ({
           }}
         >
           <InfoTextCompact
-            label="Invoice No"
+            label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
             value={
               invoiceDetails?.manual_number
                 ? invoiceDetails?.manual_number
@@ -242,7 +242,7 @@ const InvoiceDetailsection = ({
             }
           />
           <InfoTextCompact
-            label="Invoice Date"
+            label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
             value={
               invoiceDetails?.date
                 ? dateFormatter(new Date(invoiceDetails.date))
@@ -322,7 +322,6 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
   const isPaymentCredit = !isQuotation
     ? Number(invoiceDetails?.used_amount) === 0
     : false;
-
   return (
     <View
       style={{
@@ -341,7 +340,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
         }
       />
       <InfoTextThermal
-        label="Invoice Date:"
+        label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
         value={
           invoiceDetails?.date
             ? dateFormatter(new Date(invoiceDetails.date))
@@ -366,20 +365,21 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
       <DottedLine />
 
       <InfoTextThermal
-        label="Party:"
+        label={PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type]}
         value={
           capitalize(invoiceDetails?.party_details.name) ||
           INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type]
         }
       />
       <InfoTextThermal
-        label="Phone No:"
-        value={invoiceDetails?.party_details?.phone_number}
-      />
-      <InfoTextThermal
         label="Address:"
         value={invoiceDetails?.party_details?.address}
       />
+      <InfoTextThermal
+        label="Phone No:"
+        value={invoiceDetails?.party_details?.phone_number}
+      />
+
       <InfoTextThermal
         label="PAN No:"
         value={invoiceDetails?.party_details?.pan_number}
@@ -1382,7 +1382,7 @@ const INVOICE_PDF_TYPE_TITLE = {
   estimate: "QUOTATION",
   purchase: "PURCHASE BILL",
   "purchase-return": "PURCHASE RETURN",
-  "payment-in": "PAYMENT IN",
+  "payment-in": "PAYMENT RECEIPT",
   "payment-out": "PAYMENT OUT",
 };
 const BALANCE_LABEL_MAPPINGS = {
@@ -1393,6 +1393,36 @@ const BALANCE_LABEL_MAPPINGS_THERMAL = {
   [PARTY_STATUS.give]: "Net Payable",
   [PARTY_STATUS.receive]: "Net Receivable",
   [PARTY_STATUS.settled]: "Net Receivable",
+};
+
+const PARTY_NAME_LABEL_MAPPINGS = {
+  "payment-in": "Received From:",
+  "payment-out": "Paid To:",
+  sale: "Party:",
+  "sale-return": "Party:",
+  estimate: "Party:",
+  purchase: "Party:",
+  "purchase-return": "Party:",
+};
+
+const TOTAL_AMOUNT_LABEL_MAPPINGS = {
+  "payment-in": "Received Amount",
+  "payment-out": "Paid Amount",
+  sale: "Total Amount",
+  "sale-return": "Total Amount",
+  estimate: "Total Amount",
+  purchase: "Total Amount",
+  "purchase-return": "Total Amount",
+};
+
+const INVOICE_TYPE_NUMBER = {
+  sale: "Invoice No:",
+  "sale-return": "Return No:",
+  estimate: "Voucher No:",
+  purchase: "Bill No:",
+  "purchase-return": "Return No:",
+  "payment-in": "Voucher No:",
+  "payment-out": "Voucher No:",
 };
 
 const StandardPreviewInvoicePdf = ({
@@ -1614,7 +1644,7 @@ const ThermalPreviewInvoicePdf = ({
             }}
           >
             <PDFHeadingLgThermal fontSize={6 * scale}>
-              Total Amount:
+              {TOTAL_AMOUNT_LABEL_MAPPINGS[invoiceDetails?.type]}:
             </PDFHeadingLgThermal>
             <PDFHeadingLgThermal fontSize={6 * scale}>
               {currencyPositionFormatter(invoiceDetails?.total_amount ?? 0)}
