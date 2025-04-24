@@ -123,6 +123,8 @@ const ReportSectionHeaders = ({
       : [];
   }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
 
+  console.log({ reportsData });
+
   const memoizedFilterObj = useMemo(() => filterObj, [filterObj]);
   const memoizedPDFProps = useMemo(() => pdfProps, [pdfProps]);
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);

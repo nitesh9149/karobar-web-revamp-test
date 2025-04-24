@@ -47,7 +47,6 @@ import {
 import { ReportSectionHeaders } from "../report-section-headers";
 import { getTransactions } from "@/features/transaction/services";
 import { SalesPdf } from "./sales-pdf";
-import { TextHoverCard } from "@/components/hover-cards";
 import { DateTooltip } from "@/components/date-tooltip";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
@@ -283,7 +282,11 @@ const SalesReportSection = ({ type = "sale" }) => {
                       {getTransactionTypeInvoiceHeader(type)}
                     </TableHead>
                     <TableHead>Party Name</TableHead>
-                    <TableHead>Date</TableHead>
+                    <TableHead>
+                      {["sale", "purchase"].includes(type)
+                        ? "Date"
+                        : "Return Date"}
+                    </TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Total Amount</TableHead>
                     <TableHead>

@@ -9,7 +9,7 @@ import {
   usePDFStyle,
 } from "@/components/pdf-components";
 import { Document, Page, View } from "@react-pdf/renderer";
-import React from "react";
+import React, { Fragment } from "react";
 import {
   ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
@@ -17,6 +17,8 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
+import { TRANSACTION_TYPE } from "@/data/constants";
+import { getTransferBalanceMssg } from "@/features/reports/utils";
 
 export const CashInHandPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -61,13 +63,22 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type_title ? report?.type_title : ""}{" "}
-                  {report?.number || report.manual_number ? "#" : ""}
-                  {report?.manual_number
-                    ? report?.manual_number.split("")
-                    : report?.number
-                      ? report?.number
-                      : ""}
+                  {report?.type === TRANSACTION_TYPE.transferBalance ? (
+                    getTransferBalanceMssg(
+                      report.from_account_balance,
+                      report.to_account_balance,
+                    )
+                  ) : (
+                    <Fragment>
+                      {report?.type_title ? report?.type_title : ""}{" "}
+                      {report?.number || report.manual_number ? "#" : ""}
+                      {report?.manual_number
+                        ? report?.manual_number.split("")
+                        : report?.number
+                          ? report?.number
+                          : ""}
+                    </Fragment>
+                  )}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
