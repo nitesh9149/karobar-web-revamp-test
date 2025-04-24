@@ -34,7 +34,6 @@ import { capitalize } from "@/utils";
 import {
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_DATE,
-  INVOICE_TYPE_NUMBER,
   INVOICE_TYPE_TITLE_CASH,
 } from "./create-edit-invoice-form";
 import { getPartyStatus } from "@/features/parties/utils";
@@ -1383,7 +1382,7 @@ const INVOICE_PDF_TYPE_TITLE = {
   estimate: "QUOTATION",
   purchase: "PURCHASE BILL",
   "purchase-return": "PURCHASE RETURN",
-  "payment-in": "PAYMENT IN",
+  "payment-in": "PAYMENT RECEIPT",
   "payment-out": "PAYMENT OUT",
 };
 const BALANCE_LABEL_MAPPINGS = {
@@ -1414,6 +1413,16 @@ const TOTAL_AMOUNT_LABEL_MAPPINGS = {
   estimate: "Total Amount",
   purchase: "Total Amount",
   "purchase-return": "Total Amount",
+};
+
+const INVOICE_TYPE_NUMBER = {
+  sale: "Invoice No:",
+  "sale-return": "Return No:",
+  estimate: "Voucher No:",
+  purchase: "Bill No:",
+  "purchase-return": "Return No:",
+  "payment-in": "Voucher No:",
+  "payment-out": "Voucher No:",
 };
 
 const StandardPreviewInvoicePdf = ({
