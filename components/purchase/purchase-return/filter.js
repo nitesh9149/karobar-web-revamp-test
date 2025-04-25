@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import mixpanel from "@/lib/mixpanel";
-import { TRANSACTION_TYPE } from "@/data/constants";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 const statusOptions = [
   {

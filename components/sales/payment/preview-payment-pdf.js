@@ -14,7 +14,6 @@ import { capitalize } from "@/utils";
 import { getPartyStatus } from "@/features/parties/utils";
 import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
 import { useStaffPermissionCheckInPdf } from "../preview-invoice-sales-purchase-pdf";
-import { TRANSACTION_TYPE } from "@/data/constants";
 
 const InfoText = ({ label, value }) => {
   const { scale, pdfStyle } = usePDFStyle();

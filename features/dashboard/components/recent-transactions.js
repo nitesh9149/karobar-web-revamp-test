@@ -8,12 +8,12 @@ import {
   TableSkeleton,
 } from "@/components/ui/table";
 import { HeadingMd } from "@/components/ui/typography";
-import { TRANSACTION_TYPE } from "@/data/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { DashboardCard, DashboardHeader } from "./dashboard-card";
 import { ChevronRight } from "@/components/icons";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { TransactionRow } from "@/components/reports/all-transactions-report/all-transactions-report-section";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 function RecentTransactions() {
   const { data, isLoading } = useInfiniteTransactions({

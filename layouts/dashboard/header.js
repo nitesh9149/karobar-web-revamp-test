@@ -28,7 +28,7 @@ import Avatar from "@/components/avatar";
 import { BodyMd, BodySm, BodyXs } from "@/components/ui/typography";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
 import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import { getPartyStatus } from "@/features/parties/utils";
@@ -64,6 +64,7 @@ import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-
 import { DateTooltip } from "@/components/date-tooltip";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useShallow } from "zustand/react/shallow";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
