@@ -206,7 +206,7 @@ const TransactionRowWrapper = ({
         </Dialog>
       )}
 
-      <Dialog
+      {/* <Dialog
         open={partyAdjustBalanceDialogOpen}
         onOpenChange={setPartyAdjustBalanceDialogOpen}
       >
@@ -226,7 +226,7 @@ const TransactionRowWrapper = ({
             afterSuccess={() => setPartyAdjustBalanceDialogOpen(false)}
           />
         </PartyAdjustBalanceDialogContent>
-      </Dialog>
+      </Dialog> */}
     </>
   );
 };

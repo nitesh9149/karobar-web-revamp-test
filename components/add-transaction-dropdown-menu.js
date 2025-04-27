@@ -567,6 +567,7 @@ function AdjustBalanceDropdownMenuItem({
   closeDropdownMenu,
 }) {
   const closeDialog = () => onOpenChange(false);
+  return null;
   return (
     <Dialog
       open={open}

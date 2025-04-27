@@ -494,8 +494,8 @@ function PartyTransactionRow({
           </Dialog>
         )}
 
-      {[TRANSACTION_TYPE.reduceBalance, TRANSACTION_TYPE.addBalance].includes(
-        type,
+      {/* {[TRANSACTION_TYPE.reduceBalance, TRANSACTION_TYPE.addBalance].includes(
+        type
       ) && (
         <Dialog open={open} onOpenChange={setOpen}>
           <PartyAdjustBalanceDialogContent
@@ -517,7 +517,7 @@ function PartyTransactionRow({
             />
           </PartyAdjustBalanceDialogContent>
         </Dialog>
-      )}
+      )} */}
     </Fragment>
   );
 }
