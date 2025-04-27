@@ -23,6 +23,7 @@ import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
 import { ThermalPreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });

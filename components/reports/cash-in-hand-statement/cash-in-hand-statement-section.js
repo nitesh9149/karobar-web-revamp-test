@@ -12,7 +12,11 @@ import {
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
+import {
+  DATE_FILTERS,
+  TABLE_FALLBACK_TEXT,
+  TRANSACTION_TYPE,
+} from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
@@ -26,7 +30,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { CashInHandPdf } from "./cash-in-hand-pdf";
@@ -35,6 +38,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
+import { getTransferBalanceMssg } from "@/features/reports/utils";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -194,6 +198,10 @@ const CashInHandReportSection = ({ type }) => {
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  if (transaction.type === "transfer-balance") {
+    console.log({ transaction });
+  }
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -207,17 +215,22 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         )}
       </TableCell>
       <TableCell className="max-w-44">
-        {transaction?.type_title
-          ? `${transaction.type_title} ${
-              transaction?.number
-                ? `#${
-                    transaction.manual_number
-                      ? transaction.manual_number
-                      : transaction.number
-                  }`
-                : ""
-            }`
-          : TABLE_FALLBACK_TEXT}
+        {transaction.type === TRANSACTION_TYPE.transferBalance
+          ? getTransferBalanceMssg(
+              transaction.from_account_name,
+              transaction.to_account_name,
+            )
+          : transaction?.type_title
+            ? `${transaction.type_title} ${
+                transaction?.number
+                  ? `#${
+                      transaction.manual_number
+                        ? transaction.manual_number
+                        : transaction.number
+                    }`
+                  : ""
+              }`
+            : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.note ? (
