@@ -12,11 +12,7 @@ import {
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import {
-  DATE_FILTERS,
-  TABLE_FALLBACK_TEXT,
-  TRANSACTION_TYPE,
-} from "@/data/constants";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { TextHoverCard } from "@/components/hover-cards";
 import {
@@ -31,7 +27,6 @@ import {
   useDateRangeFilter,
 } from "@/components/date-range-filter";
 import { format } from "date-fns";
-import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   ReportCard,
   ReportCardSkeleton,
@@ -54,6 +49,7 @@ import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
