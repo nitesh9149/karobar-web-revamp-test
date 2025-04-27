@@ -33,7 +33,7 @@ import { BodySm, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
 import React, { Fragment, useState } from "react";
-import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
   AddOrReduceBalanceForm,
@@ -67,6 +67,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transaction
 import { usePaymentAccounts } from "../queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 const ALL_TRANSACTIONS = "all_transactions";
 

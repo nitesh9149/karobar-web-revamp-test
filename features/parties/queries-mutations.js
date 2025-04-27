@@ -2,8 +2,10 @@ import { useToast } from "@/hooks/use-toast";
 import {
   changeShareCode,
   createParty,
+  createPartyAdjustments,
   createPartyCategory,
   deleteParty,
+  deletePartyAdjustments,
   deletePartyCategory,
   deletePartyOpeningBalance,
   deletePartySettingCustomField,
@@ -14,6 +16,7 @@ import {
   getPartyDetail,
   partyBulkCreate,
   updateParty,
+  updatePartyAdjustments,
   updatePartyCategory,
   updatePartyOpeningBalance,
   updatePartySettings,
@@ -26,7 +29,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import { transactionKeys } from "../transaction/queries-mutations";
+import {
+  transactionKeys,
+  useInvalidateAllQueriesRelatedToTransaction,
+} from "../transaction/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 
@@ -292,6 +298,81 @@ function useDeletePartyOpeningBalance({ onSuccess, ...options } = {}) {
   });
 }
 
+function useCreatePartyAdjustments({ onSuccess, onError, ...rest }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const invalidateAllQueriesRelatedtoTransaction =
+    useInvalidateAllQueriesRelatedToTransaction();
+
+  return useMutation({
+    mutationFn: createPartyAdjustments,
+    onSuccess: (data) => {
+      const partyId = data.party;
+
+      if (partyId) {
+        queryClient.invalidateQueries({ query: partyKeys.detail(partyId) });
+      }
+
+      invalidateAllQueriesRelatedtoTransaction();
+      onSuccess(data);
+      toast({ title: "Party Balance Added Successfully" });
+    },
+    onError: (error) => {
+      onError(error);
+    },
+    ...rest,
+  });
+}
+
+function useUpdatePartyAdjustments({ onSuccess, onError, ...rest }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const invalidateAllQueriesRelatedtoTransaction =
+    useInvalidateAllQueriesRelatedToTransaction();
+
+  return useMutation({
+    mutationFn: updatePartyAdjustments,
+    onSuccess: (data) => {
+      const partyId = data.party;
+
+      if (partyId) {
+        queryClient.invalidateQueries({ query: partyKeys.detail(partyId) });
+      }
+
+      invalidateAllQueriesRelatedtoTransaction();
+      onSuccess(data);
+      toast({ title: "Party Balance Updated Successfully" });
+    },
+    onError: (error) => {
+      onError(error);
+    },
+    ...rest,
+  });
+}
+
+function useDeletePartyAdustments({ onSuccess, ...rest }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const invalidateAllQueriesRelatedtoTransaction =
+    useInvalidateAllQueriesRelatedToTransaction();
+
+  return useMutation({
+    mutationFn: deletePartyAdjustments,
+    onSuccess: (data) => {
+      const partyId = data.party;
+
+      if (partyId) {
+        queryClient.invalidateQueries({ query: partyKeys.detail(partyId) });
+      }
+
+      invalidateAllQueriesRelatedtoTransaction();
+      onSuccess(data);
+      toast({ title: "Party Balance deleted Successfully" });
+    },
+    ...rest,
+  });
+}
+
 export {
   usePartyDetail,
   useInfinitePartiesList,
@@ -309,4 +390,7 @@ export {
   usePartyBulkCreate,
   useUpdatePartyOpeningBalance,
   useDeletePartyOpeningBalance,
+  useCreatePartyAdjustments,
+  useUpdatePartyAdjustments,
+  useDeletePartyAdustments,
 };

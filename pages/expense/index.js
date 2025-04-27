@@ -32,7 +32,7 @@ import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/com
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { TRANSACTION_TYPE } from "@/data/constants";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");

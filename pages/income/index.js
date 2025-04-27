@@ -31,7 +31,7 @@ import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/com
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { TRANSACTION_TYPE } from "@/data/constants";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export default function IncomesPage() {
   const [searchTerm, setSearchTerm] = useState("");

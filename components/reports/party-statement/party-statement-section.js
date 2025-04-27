@@ -1,10 +1,3 @@
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import React, { Fragment, useState } from "react";
 import {
   Table,
@@ -28,7 +21,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "./reports-party-combobox";
@@ -36,19 +28,27 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { PartyStatementPdf } from "./party-statement-pdf";
 import { getReportsPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
-import { TextHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
 import { formatDateToISOWithTime } from "@/utils";
+import {
+  getPartyAdjustmentTitle,
+  isPartyAdjustmentType,
+} from "@/features/parties/utils";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction",
-    accessor: (value) => `${value?.type_title}`,
+    accessor: (value) => {
+      if (isPartyAdjustmentType(value.type)) {
+        return getPartyAdjustmentTitle(value.type);
+      }
+      return `${value?.type_title}`;
+    },
   },
   {
     column: "Remarks",
@@ -294,17 +294,23 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
         )}
       </TableCell>
       <TableCell className="max-w-44">
-        {transaction?.type_title
-          ? `${transaction.type_title} ${
-              transaction?.number
-                ? `#${
-                    transaction.manual_number
-                      ? transaction.manual_number
-                      : transaction.number
-                  }`
-                : ""
-            }`
-          : TABLE_FALLBACK_TEXT}
+        {isPartyAdjustmentType(transaction.type) ? (
+          getPartyAdjustmentTitle(transaction.type)
+        ) : (
+          <Fragment>
+            {transaction?.type_title
+              ? `${transaction.type_title} ${
+                  transaction?.number
+                    ? `#${
+                        transaction.manual_number
+                          ? transaction.manual_number
+                          : transaction.number
+                      }`
+                    : ""
+                }`
+              : TABLE_FALLBACK_TEXT}
+          </Fragment>
+        )}
       </TableCell>
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>

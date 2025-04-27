@@ -28,7 +28,7 @@ export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
             title="Profit and Loss Report"
             fromDate={fromDate}
             toDate={toDate}
-          ></ReportPDFInfoSection>
+          />
           <ReportPDFSeparator />
           <PDFTable>
             <PDFTableHeaderRow>
@@ -53,10 +53,10 @@ export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
                       ? "Gross Loss"
                       : "Gross Profit"
                     : profitLoss.column === "Net Loss"
-                    ? reports?.[profitLoss?.accessor] < 0
-                      ? "Net Loss"
-                      : "Net Profit"
-                    : profitLoss.column}{" "}
+                      ? reports?.[profitLoss?.accessor] < 0
+                        ? "Net Loss"
+                        : "Net Profit"
+                      : profitLoss.column}{" "}
                   {profitLoss?.symbol ? `(${profitLoss.symbol})` : null}
                 </PDFTableCell>
                 <PDFTableCell
@@ -70,7 +70,7 @@ export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
                   }
                 >
                   {currencyPositionFormatter(
-                    reports?.[profitLoss.accessor] ?? 0
+                    reports?.[profitLoss.accessor] ?? 0,
                   )}
                 </PDFTableCell>
               </PDFTableRow>
