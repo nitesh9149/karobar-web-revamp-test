@@ -1,8 +1,6 @@
 import {
   PDF_FALLBACK_TEXT,
-  PDFBodyMd,
   PDFHeaderSection,
-  PDFReportTitle,
   PDFTable,
   PDFTableCell,
   PDFTableHead,
@@ -19,6 +17,10 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
+import {
+  getPartyAdjustmentTitle,
+  isPartyAdjustmentType,
+} from "@/features/parties/utils";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -104,13 +106,19 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="12%">
-                  {report?.type_title ? report?.type_title : ""}{" "}
-                  {report?.number || report.manual_number ? "#" : ""}
-                  {report?.manual_number
-                    ? report?.manual_number.split("")
-                    : report?.number
-                      ? report?.number
-                      : ""}
+                  {isPartyAdjustmentType(report.type) ? (
+                    getPartyAdjustmentTitle(report.type)
+                  ) : (
+                    <Fragment>
+                      {report?.type_title ? report?.type_title : ""}{" "}
+                      {report?.number || report.manual_number ? "#" : ""}
+                      {report?.manual_number
+                        ? report?.manual_number.split("")
+                        : report?.number
+                          ? report?.number
+                          : ""}
+                    </Fragment>
+                  )}
                 </PDFTableCell>
                 {showRemarksColumn && (
                   <PDFTableCell>{report?.note}</PDFTableCell>

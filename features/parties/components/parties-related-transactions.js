@@ -24,11 +24,7 @@ import { ExpandableSearch } from "@/components/expandable-search";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
-import {
-  TABLE_FALLBACK_TEXT,
-  TRANSACTION_STATUS,
-  TRANSACTION_TYPE,
-} from "@/data/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   Empty,
@@ -61,6 +57,15 @@ import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-tabl
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import {
+  PartyAdjustBalanceDialogContent,
+  PartyAdjustBalanceForm,
+} from "./party-adjust-balance";
+import { getPartyAdjustmentTitle } from "../utils";
+import {
+  TRANSACTION_TYPE,
+  TRANSACTION_STATUS,
+} from "@/features/transaction/constants";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -285,6 +290,7 @@ function PartyTransactionRow({
     type_name,
     balance_amount,
     images,
+    party,
   } = transaction;
 
   const balance = party_net_balance;
@@ -319,15 +325,26 @@ function PartyTransactionRow({
         <TableCell>
           <div className="flex flex-col gap-1">
             <BodySm>
-              {type_name}{" "}
               {[
-                "party-opening-balance",
-                "add-money",
-                "reduce-money",
-                "transfer-balance",
-              ].includes(type)
-                ? null
-                : `#${manual_number ? manual_number : number}`}
+                TRANSACTION_TYPE.addBalance,
+                TRANSACTION_TYPE.reduceBalance,
+              ].includes(type) ? (
+                getPartyAdjustmentTitle(type)
+              ) : (
+                <Fragment>
+                  {type_name}{" "}
+                  {[
+                    "party-opening-balance",
+                    "add-money",
+                    "reduce-money",
+                    "transfer-balance",
+                    "add-balance",
+                    "reduce-balance",
+                  ].includes(type)
+                    ? null
+                    : `#${manual_number ? manual_number : number}`}
+                </Fragment>
+              )}
             </BodySm>
             <ImageGridWithPreviews
               images={images.map((image) => image.image)}
@@ -341,10 +358,14 @@ function PartyTransactionRow({
         <TableCell>{currencyFormatter(Math.abs(total_amount))}</TableCell>
 
         <TableCell>
-          {type === TRANSACTION_TYPE.partyOpeningBalance ||
-          type === TRANSACTION_TYPE.paymentIn ||
-          type === TRANSACTION_TYPE.paymentOut ||
-          type === TRANSACTION_TYPE.quotation ? (
+          {[
+            TRANSACTION_TYPE.addBalance,
+            TRANSACTION_TYPE.reduceBalance,
+            TRANSACTION_TYPE.partyOpeningBalance,
+            TRANSACTION_TYPE.paymentIn,
+            TRANSACTION_TYPE.paymentOut,
+            TRANSACTION_TYPE.quotation,
+          ].includes(type) ? (
             TABLE_FALLBACK_TEXT
           ) : (
             <div className="space-y-1.5">
@@ -472,6 +493,31 @@ function PartyTransactionRow({
             </DialogContentBordered>
           </Dialog>
         )}
+
+      {[TRANSACTION_TYPE.reduceBalance, TRANSACTION_TYPE.addBalance].includes(
+        type,
+      ) && (
+        <Dialog open={open} onOpenChange={setOpen}>
+          <PartyAdjustBalanceDialogContent
+            hidden={deleteConfirmationDialogOpen}
+          >
+            <PartyAdjustBalanceForm
+              editMode
+              idx={transaction.idx}
+              partyId={party}
+              balance={+balance_amount}
+              initialValues={{
+                adustmentAmount: total_amount,
+                remarks: note,
+                balanceType: type,
+              }}
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => setOpen(false)}
+            />
+          </PartyAdjustBalanceDialogContent>
+        </Dialog>
+      )}
     </Fragment>
   );
 }

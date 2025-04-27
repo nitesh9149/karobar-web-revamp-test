@@ -81,7 +81,7 @@ function updatePartySettings(businessIdx) {
   return async (payload) => {
     const response = await authAxios.patch(
       `/business/${businessIdx}/party-settings/`,
-      payload
+      payload,
     );
     return response.data;
   };
@@ -91,7 +91,7 @@ function deletePartySettingCustomField(businessIdx) {
   return async (payload) => {
     const response = await authAxios.post(
       `/business/${businessIdx}/delete-party-settings-custom-field/`,
-      payload
+      payload,
     );
     return response.data;
   };
@@ -109,15 +109,30 @@ function partyBulkCreate(params) {
 async function updatePartyOpeningBalance({ partyId, ...payload }) {
   const response = await authAxios.patch(
     `/parties/${partyId}/update-opening-balance/`,
-    payload
+    payload,
   );
   return response.data;
 }
 
 async function deletePartyOpeningBalance(idx) {
   const response = await authAxios.delete(
-    `/parties/${idx}/delete-opening-balance/`
+    `/parties/${idx}/delete-opening-balance/`,
   );
+  return response.data;
+}
+
+async function createPartyAdjustments(payload) {
+  const response = await authAxios.post("/party-adjustments/", payload);
+  return response.data;
+}
+
+async function updatePartyAdjustments({ idx, ...rest }) {
+  const response = await authAxios.patch(`/party-adjustments/${idx}/`, rest);
+  return response.data;
+}
+
+async function deletePartyAdjustments(idx) {
+  const response = await authAxios.delete(`/party-adjustments/${idx}/`);
   return response.data;
 }
 
@@ -139,4 +154,7 @@ export {
   updatePartyOpeningBalance,
   deletePartyOpeningBalance,
   enableShareLinkAndGenerateShareCode,
+  createPartyAdjustments,
+  updatePartyAdjustments,
+  deletePartyAdjustments,
 };

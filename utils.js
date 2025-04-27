@@ -4,7 +4,6 @@ import { formatDistance, isEqual } from "date-fns";
 import {
   DATE_FILTERS,
   LAST_USED_PREFIX_KEY,
-  TRANSACTION_STATUS,
   BUSINESS_IDX,
 } from "./data/constants";
 import {
@@ -29,6 +28,7 @@ import {
   getYearIndex,
   monthDaysMappings,
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
+import { TRANSACTION_STATUS } from "./features/transaction/constants";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
