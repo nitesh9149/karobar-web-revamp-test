@@ -23,7 +23,6 @@ import {
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";

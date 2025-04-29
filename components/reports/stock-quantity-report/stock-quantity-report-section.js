@@ -23,7 +23,6 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ReportSectionHeaders } from "../report-section-headers";
-import { TextHoverCard } from "@/components/hover-cards";
 import {
   stockReportsKeys,
   useReportsStockQuantity,
