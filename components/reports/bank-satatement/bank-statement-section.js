@@ -50,6 +50,7 @@ import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
