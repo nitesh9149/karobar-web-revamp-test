@@ -2,14 +2,10 @@ import {
   Dialog,
   DialogClose,
   DialogContentBasic,
-  DialogContentBorderedScrollableArea,
-  DialogCross,
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { WhatsappIcon } from "@/components/icons";
 import { Fragment, useCallback, useState } from "react";
 import Image from "next/image";
 import { useKeyPress } from "@/hooks/use-key-press";

@@ -18,8 +18,8 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
-import { TRANSACTION_TYPE } from "@/data/constants";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
