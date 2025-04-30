@@ -15,7 +15,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Textarea } from "@/components/ui/text-area";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { Label } from "@/components/ui/label";
 import {
@@ -24,7 +23,7 @@ import {
 } from "@/components/ui/button-radio-group";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { BodyMd } from "@/components/ui/typography";
+import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   AlertDialog,
@@ -41,26 +40,29 @@ import {
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { TrashIcon } from "@/components/icons";
 import { PartyAdjustmentType } from "../types";
+import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
+import { DatePicker, Input } from "@/components/ui/input";
+import { coerceToDate } from "@/utils";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
 function calculateAdjustedBalance({
   balance,
   adjustmentAmount,
-  balanceType,
+  adjustmentType,
 }: {
   balance: number;
   adjustmentAmount: number;
-  balanceType: PartyAdjustmentType;
+  adjustmentType: PartyAdjustmentType;
 }) {
-  if (balanceType === addBalance) {
+  if (adjustmentType === addBalance) {
     return balance + adjustmentAmount;
-  } else if (balanceType === reduceBalance) {
+  } else if (adjustmentType === reduceBalance) {
     return balance - adjustmentAmount;
   }
 }
 
-const OPENING_BALANCE_TYPES = [
+const PARTY_ADJUSTMENT_TYPES = [
   { label: "Add Balance", value: addBalance },
   { label: "Reduce Balance", value: reduceBalance },
 ];
@@ -73,23 +75,25 @@ function PartyAdjustBalanceDialogContent({
   children?: React.ReactNode;
 }) {
   return (
-    <DialogContentBordered title="Adjusted Balance" hidden={hidden}>
+    <DialogContentBordered title="Adjust Balance" hidden={hidden}>
       {children}
     </DialogContentBordered>
   );
 }
 
 type PartyAdjustBalanceFormValues = {
-  balanceType: PartyAdjustmentType;
+  asOfDate: Date;
+  adjustmentType: PartyAdjustmentType;
   adjustmentAmount: string;
   remarks: string;
 };
 
 const partyAdjustBalanceSchema = z.object({
-  balanceType: z.union([z.literal(addBalance), z.literal(reduceBalance)]),
+  asOfDate: z.date(),
+  adjustmentType: z.union([z.literal(addBalance), z.literal(reduceBalance)]),
   adjustmentAmount: z.coerce
     .number()
-    .min(1, { message: "Please enter Adjustment Amount greater than zero" }),
+    .gt(0, { message: "Please enter adjustment amount greater than zero" }),
   remarks: z.string().optional(),
 });
 
@@ -100,19 +104,22 @@ function PartyAdjustBalanceForm({
   className,
   afterSuccess,
   idx,
-  initialValues = {},
+  partyName,
+  initialValues,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
 }: {
   editMode?: boolean;
   partyId: string;
+  partyName?: string;
   balance: number;
   className?: string;
   idx?: string;
-  initialValues: {
-    remarks?: string;
-    adustmentAmount?: string;
-    balanceType?: BalanceType;
+  initialValues?: {
+    remarks: string;
+    adjustmentAmount: string;
+    adjustmentType: PartyAdjustmentType;
+    asOfDate: string | Date;
   };
   deleteConfirmationDialogOpen?: boolean;
   setDeleteConfirmationDialogOpen?: React.Dispatch<
@@ -122,28 +129,17 @@ function PartyAdjustBalanceForm({
 }) {
   const [disableForm, setDisableForm] = useState(editMode);
   const currencyFormatter = useCurrencyPositionFormatter();
+  const decimalPlaceFormatter = useDecimalPlaceFormatter();
 
-  const updatePartyAdustmentMutation = useUpdatePartyAdjustments({
-    onError: (error) => {
-      console.log({ error });
-    },
-    onSuccess: (data) => {
-      afterSuccess();
-      console.log({ data });
-    },
-  });
+  const mutationOptions = { onSuccess: () => afterSuccess() };
 
-  const createPartyAdjustmentsMutation = useCreatePartyAdjustments({
-    onError: (error) => {
-      console.log({ error });
-    },
-    onSuccess: (data) => {
-      afterSuccess();
-      console.log({ data });
-    },
-  });
+  const updatePartyAdustmentMutation =
+    useUpdatePartyAdjustments(mutationOptions);
 
-  // Hook's can be conditionally rendered So we will assign it's value conditionally
+  const createPartyAdjustmentsMutation =
+    useCreatePartyAdjustments(mutationOptions);
+
+  // Hook's can't be conditionally rendered So we will assign it's value conditionally
   const mutation = editMode
     ? updatePartyAdustmentMutation
     : createPartyAdjustmentsMutation;
@@ -151,34 +147,40 @@ function PartyAdjustBalanceForm({
   const form = useForm<PartyAdjustBalanceFormValues>({
     resolver: zodResolver(partyAdjustBalanceSchema),
     defaultValues: {
-      remarks: initialValues.remarks ?? "",
-      adjustmentAmount: initialValues.adustmentAmount ?? "",
-      balanceType: initialValues.balanceType ?? addBalance,
+      asOfDate: coerceToDate(initialValues?.asOfDate, { fallback: true }),
+      remarks: initialValues?.remarks ?? "",
+      adjustmentAmount: initialValues?.adjustmentAmount
+        ? String(decimalPlaceFormatter(initialValues.adjustmentAmount))
+        : "",
+      adjustmentType: initialValues?.adjustmentType ?? addBalance,
     },
   });
 
   const onSubmit = (values: PartyAdjustBalanceFormValues) => {
-    const payload: Record<string, string> = {
-      type: values.balanceType,
+    const payload: Record<string, any> = {
+      type: values.adjustmentType,
       party: partyId,
-      total_amount: values.adjustmentAmount,
       note: values.remarks,
+      date: values.asOfDate,
+      total_amount: values.adjustmentAmount,
     };
 
     if (editMode) {
-      // attach idx to payload
+      // edit mode requires idx to update an entry So attach idx to payload
       payload.idx = idx;
     }
     mutation.mutate(payload);
   };
 
-  const balanceType = form.watch("balanceType");
-  const adjustmentAmount = Number(form.watch("adjustmentAmount"));
+  const adjustmentType = form.watch("adjustmentType");
+  const adjustmentAmount = decimalPlaceFormatter(
+    form.watch("adjustmentAmount"),
+  );
 
   const adjustedBalance = calculateAdjustedBalance({
     balance,
     adjustmentAmount,
-    balanceType,
+    adjustmentType,
   });
 
   return (
@@ -187,18 +189,18 @@ function PartyAdjustBalanceForm({
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <FormField
-              name="balanceType"
+              name="adjustmentType"
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <Label>Opening Balance Type</Label>
+                  <Label>Adjustment Type</Label>
                   <ButtonRadioGroup
                     value={field.value}
-                    onValueChange={(balanceType: BalanceType) => {
-                      form.setValue("balanceType", balanceType);
+                    onValueChange={(adjustmentType: PartyAdjustmentType) => {
+                      form.setValue("adjustmentType", adjustmentType);
                     }}
                   >
-                    {OPENING_BALANCE_TYPES.map(({ label, value }) => (
+                    {PARTY_ADJUSTMENT_TYPES.map(({ label, value }) => (
                       <ButtonRadioItem
                         size="2"
                         key={value}
@@ -218,23 +220,39 @@ function PartyAdjustBalanceForm({
               )}
             />
 
-            <FormField
-              name="adjustmentAmount"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Adjustment Amount</FormLabel>
-                  <FormControl>
-                    <InputWithCurrencyPrefix
-                      intent="transparent"
+            <div className="grid grid-cols-2 gap-6">
+              <FormField
+                name="adjustmentAmount"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Adjustment Amount</FormLabel>
+                    <FormControl>
+                      <InputWithCurrencyPrefix
+                        intent="transparent"
+                        disabled={disableForm}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="asOfDate"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>As of Date</FormLabel>
+                    <DatePicker
+                      date={field.value}
                       disabled={disableForm}
-                      {...field}
+                      setDate={field.onChange}
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               name="remarks"
               control={form.control}
@@ -242,7 +260,7 @@ function PartyAdjustBalanceForm({
                 <FormItem>
                   <FormLabel>Remarks</FormLabel>
                   <FormControl>
-                    <Textarea
+                    <Input
                       {...field}
                       disabled={disableForm}
                       intent="transparent"
@@ -254,24 +272,26 @@ function PartyAdjustBalanceForm({
               )}
             />
 
-            <div className="flex flex-col gap-y-4 p-6 bg-tertiary rounded-4">
-              <div className="flex items-center justify-between">
-                <BodyMd className="text-default-secondary">
-                  Current Balance
-                </BodyMd>
-                <BodyMd className="font-medium">
-                  {currencyFormatter(balance)}
-                </BodyMd>
+            {!disableForm && (
+              <div className="flex flex-col gap-y-3 p-6 bg-tertiary rounded-4">
+                <div className="flex items-center justify-between">
+                  <BodySm className="text-default-secondary">
+                    Current Balance
+                  </BodySm>
+                  <BodySm className="font-medium text-default">
+                    {currencyFormatter(balance)}
+                  </BodySm>
+                </div>
+                <div className="flex items-center justify-between">
+                  <BodyMd className="font-normal text-default-secondary">
+                    Adjusted Balance
+                  </BodyMd>
+                  <BodyMd className="font-medium">
+                    {currencyFormatter(adjustedBalance)}
+                  </BodyMd>
+                </div>
               </div>
-              <div className="flex items-center justify-between">
-                <BodyMd className="text-default-secondary">
-                  Adjusted Balance
-                </BodyMd>
-                <BodyMd className="font-medium">
-                  {currencyFormatter(adjustedBalance)}
-                </BodyMd>
-              </div>
-            </div>
+            )}
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered
@@ -303,6 +323,7 @@ function PartyAdjustBalanceForm({
           {editMode && disableForm ? (
             <DeletePartyAdjustBalanceAlertDialog
               idx={idx}
+              partyName={partyName}
               afterDeleteSuccess={afterSuccess}
               open={deleteConfirmationDialogOpen}
               onOpenChange={setDeleteConfirmationDialogOpen}
@@ -316,12 +337,14 @@ function PartyAdjustBalanceForm({
 
 function DeletePartyAdjustBalanceAlertDialog({
   idx,
+  partyName,
   open,
   onOpenChange,
   afterDeleteSuccess,
 }: {
   idx: string;
   open: boolean;
+  partyName: string;
   afterDeleteSuccess?: () => void;
   onOpenChange: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
@@ -349,8 +372,8 @@ function DeletePartyAdjustBalanceAlertDialog({
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title="Delete Adjusted Balance"
-        description="Are you sure you want to delete the Adjusted Balance for Nisha Gautam?"
+        title="Delete Adjusted Balance?"
+        description={`Are you sure you want to delete the Adjusted Balance for ${partyName}?`}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>

@@ -18,8 +18,6 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
-import { getTransferBalanceMssg } from "@/features/reports/utils";
-import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -80,22 +78,17 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell flexBasis="15%">
-                    {report.type === TRANSACTION_TYPE.transferBalance
-                      ? getTransferBalanceMssg(
-                          report.from_account_name,
-                          report.to_account_name,
-                        )
-                      : report?.type_title
-                        ? `${report.type_title} ${
-                            report?.number
-                              ? `#${
-                                  report.manual_number
-                                    ? report.manual_number
-                                    : report.number
-                                }`
-                              : ""
-                          }`
-                        : PDF_FALLBACK_TEXT}
+                    {report?.type_title
+                      ? `${report.type_title} ${
+                          report?.number
+                            ? `#${
+                                report.manual_number
+                                  ? report.manual_number
+                                  : report.number
+                              }`
+                            : ""
+                        }`
+                      : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="15%">
                     {getNameFromTransactionType(report)}

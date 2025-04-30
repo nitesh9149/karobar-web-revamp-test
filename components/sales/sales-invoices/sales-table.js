@@ -21,7 +21,6 @@ import {
 import {
   BodyMd,
   BodyXs,
-  HeadingLg,
   HeadingMd,
   HeadingSm,
 } from "@/components/ui/typography";

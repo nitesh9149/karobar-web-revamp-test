@@ -38,6 +38,8 @@ const TransactionRowWrapper = ({
   transaction,
   paymentMethods,
   setInnerDialogOpen,
+  getPartyName = (transaction) => transaction.party_details?.name,
+  getPartyBalance = (transaction) => transaction.party_net_balance,
 }) => {
   const [isSalesOpen, _setSalesOpen] = useState(false);
   const [isPaymentOpen, _setPaymentOpen] = useState(false);
@@ -215,11 +217,13 @@ const TransactionRowWrapper = ({
             editMode
             idx={transaction.idx}
             partyId={transaction.party}
-            balance={transaction.balance_amount}
+            partyName={getPartyName(transaction)}
+            balance={getPartyBalance(transaction)}
             initialValues={{
               remarks: transaction.note,
-              balanceType: transaction.type,
-              adustmentAmount: transaction.total_amount,
+              asOfDate: transaction.date,
+              adjustmentType: transaction.type,
+              adjustmentAmount: transaction.total_amount,
             }}
             deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
             setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
