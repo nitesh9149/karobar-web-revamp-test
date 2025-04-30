@@ -35,6 +35,7 @@ import {
 } from "../transaction/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { TRANSACTION_TYPE } from "../transaction/constants";
 
 export const partyKeys = {
   all: ["business", "party"],
@@ -298,7 +299,7 @@ function useDeletePartyOpeningBalance({ onSuccess, ...options } = {}) {
   });
 }
 
-function useCreatePartyAdjustments({ onSuccess, onError, ...rest }) {
+function useCreatePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const invalidateAllQueriesRelatedtoTransaction =
@@ -315,16 +316,26 @@ function useCreatePartyAdjustments({ onSuccess, onError, ...rest }) {
 
       invalidateAllQueriesRelatedtoTransaction();
       onSuccess(data);
-      toast({ title: "Party Balance Added Successfully" });
-    },
-    onError: (error) => {
-      onError(error);
+
+      let toastOptions = {
+        title: "Party Balance Added Successfully",
+        intent: "successOutline",
+      };
+
+      if (data.type === TRANSACTION_TYPE.reduceBalance) {
+        toastOptions = {
+          title: "Party Balance Reduced Successfully",
+          intent: "destructiveOutline",
+        };
+      }
+
+      toast(toastOptions);
     },
     ...rest,
   });
 }
 
-function useUpdatePartyAdjustments({ onSuccess, onError, ...rest }) {
+function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const invalidateAllQueriesRelatedtoTransaction =
@@ -341,10 +352,17 @@ function useUpdatePartyAdjustments({ onSuccess, onError, ...rest }) {
 
       invalidateAllQueriesRelatedtoTransaction();
       onSuccess(data);
-      toast({ title: "Party Balance Updated Successfully" });
-    },
-    onError: (error) => {
-      onError(error);
+
+      let toastIntent = "successOutline";
+
+      if (data.type === TRANSACTION_TYPE.reduceBalance) {
+        toastIntent = "destructiveOutline";
+      }
+
+      toast({
+        title: "Party Balance Updated Successfully",
+        intent: toastIntent,
+      });
     },
     ...rest,
   });

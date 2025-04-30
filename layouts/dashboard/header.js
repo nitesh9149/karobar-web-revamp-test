@@ -31,7 +31,11 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
 import { cn, getInitialsOfFirstTwoWords } from "@/utils";
-import { getPartyStatus } from "@/features/parties/utils";
+import {
+  getPartyAdjustmentTitle,
+  getPartyStatus,
+  isPartyAdjustmentType,
+} from "@/features/parties/utils";
 import { BALANCE_CLASSNAME_MAPPINGS } from "@/features/parties/constants";
 import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
 import { useInfiniteInventoryList } from "@/query-mutations/inventory";
@@ -486,15 +490,21 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
             >
               <TableCell>
                 <BodySm>
-                  {transaction.type_name}{" "}
-                  {[
-                    TRANSACTION_TYPE.partyOpeningBalance,
-                    TRANSACTION_TYPE.addMoney,
-                    TRANSACTION_TYPE.reduceMoney,
-                    TRANSACTION_TYPE.transferBalance,
-                  ].includes(transaction.type)
-                    ? null
-                    : `#${transaction.manual_number || transaction.number}`}
+                  {isPartyAdjustmentType(transaction.type) ? (
+                    getPartyAdjustmentTitle(transaction.type)
+                  ) : (
+                    <Fragment>
+                      {transaction.type_name}{" "}
+                      {[
+                        TRANSACTION_TYPE.partyOpeningBalance,
+                        TRANSACTION_TYPE.addMoney,
+                        TRANSACTION_TYPE.reduceMoney,
+                        TRANSACTION_TYPE.transferBalance,
+                      ].includes(transaction.type)
+                        ? null
+                        : `#${transaction.manual_number || transaction.number}`}
+                    </Fragment>
+                  )}
                 </BodySm>
               </TableCell>
               <TableCell>

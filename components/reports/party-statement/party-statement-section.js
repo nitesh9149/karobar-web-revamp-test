@@ -285,6 +285,8 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
     <TransactionRowWrapper
       transaction={transaction}
       paymentMethods={paymentMethods}
+      getPartyName={(transaction) => transaction.party_name}
+      getPartyBalance={(transaction) => transaction.running_total}
     >
       <TableCell>
         {transaction?.date ? (
@@ -321,8 +323,7 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.type === "opening-balance" ||
-        transaction?.type === "party-opening-balance"
+        {["openin-balance", "party-opening-balance"].includes(transaction?.type)
           ? TABLE_FALLBACK_TEXT
           : transaction?.debit > 0
             ? currencyPositionFormatter(transaction.debit ?? 0)
@@ -354,36 +355,5 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
     </TransactionRowWrapper>
   );
 };
-
-const itemActivityFilterOptions = [
-  {
-    label: "All Transactions",
-    value: "all",
-  },
-  {
-    label: "Sales",
-    value: "sale",
-  },
-  {
-    label: "Purchase",
-    value: "purchase",
-  },
-  {
-    label: "Payment In",
-    value: "payment-in",
-  },
-  {
-    label: "Payment Out",
-    value: "payment-out",
-  },
-  {
-    label: "Sales Return",
-    value: "sale-return",
-  },
-  {
-    label: "Purchase Return",
-    value: "purchase-return",
-  },
-];
 
 export { PartyStatementReportSection };
