@@ -41,7 +41,8 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { TrashIcon } from "@/components/icons";
 import { PartyAdjustmentType } from "../types";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
-import { Input } from "@/components/ui/input";
+import { DatePicker, Input } from "@/components/ui/input";
+import { coerceToDate } from "@/utils";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
@@ -55,7 +56,6 @@ function calculateAdjustedBalance({
   adjustmentType: PartyAdjustmentType;
 }) {
   if (adjustmentType === addBalance) {
-    console.log({ balance, adjustmentAmount, sum: balance + adjustmentAmount });
     return balance + adjustmentAmount;
   } else if (adjustmentType === reduceBalance) {
     return balance - adjustmentAmount;
@@ -82,12 +82,14 @@ function PartyAdjustBalanceDialogContent({
 }
 
 type PartyAdjustBalanceFormValues = {
+  asOfDate: Date;
   adjustmentType: PartyAdjustmentType;
   adjustmentAmount: string;
   remarks: string;
 };
 
 const partyAdjustBalanceSchema = z.object({
+  asOfDate: z.date(),
   adjustmentType: z.union([z.literal(addBalance), z.literal(reduceBalance)]),
   adjustmentAmount: z.coerce
     .number()
@@ -117,6 +119,7 @@ function PartyAdjustBalanceForm({
     remarks: string;
     adjustmentAmount: string;
     adjustmentType: PartyAdjustmentType;
+    asOfDate: string | Date;
   };
   deleteConfirmationDialogOpen?: boolean;
   setDeleteConfirmationDialogOpen?: React.Dispatch<
@@ -128,15 +131,15 @@ function PartyAdjustBalanceForm({
   const currencyFormatter = useCurrencyPositionFormatter();
   const decimalPlaceFormatter = useDecimalPlaceFormatter();
 
-  const updatePartyAdustmentMutation = useUpdatePartyAdjustments({
-    onSuccess: () => afterSuccess(),
-  });
+  const mutationOptions = { onSuccess: () => afterSuccess() };
 
-  const createPartyAdjustmentsMutation = useCreatePartyAdjustments({
-    onSuccess: () => afterSuccess(),
-  });
+  const updatePartyAdustmentMutation =
+    useUpdatePartyAdjustments(mutationOptions);
 
-  // Hook's can be conditionally rendered So we will assign it's value conditionally
+  const createPartyAdjustmentsMutation =
+    useCreatePartyAdjustments(mutationOptions);
+
+  // Hook's can't be conditionally rendered So we will assign it's value conditionally
   const mutation = editMode
     ? updatePartyAdustmentMutation
     : createPartyAdjustmentsMutation;
@@ -144,6 +147,7 @@ function PartyAdjustBalanceForm({
   const form = useForm<PartyAdjustBalanceFormValues>({
     resolver: zodResolver(partyAdjustBalanceSchema),
     defaultValues: {
+      asOfDate: coerceToDate(initialValues?.asOfDate, { fallback: true }),
       remarks: initialValues?.remarks ?? "",
       adjustmentAmount: initialValues?.adjustmentAmount
         ? String(decimalPlaceFormatter(initialValues.adjustmentAmount))
@@ -153,11 +157,12 @@ function PartyAdjustBalanceForm({
   });
 
   const onSubmit = (values: PartyAdjustBalanceFormValues) => {
-    const payload: Record<string, string> = {
+    const payload: Record<string, any> = {
       type: values.adjustmentType,
       party: partyId,
-      total_amount: values.adjustmentAmount,
       note: values.remarks,
+      date: values.asOfDate,
+      total_amount: values.adjustmentAmount,
     };
 
     if (editMode) {
@@ -215,23 +220,39 @@ function PartyAdjustBalanceForm({
               )}
             />
 
-            <FormField
-              name="adjustmentAmount"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Adjustment Amount</FormLabel>
-                  <FormControl>
-                    <InputWithCurrencyPrefix
-                      intent="transparent"
+            <div className="grid grid-cols-2 gap-6">
+              <FormField
+                name="adjustmentAmount"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Adjustment Amount</FormLabel>
+                    <FormControl>
+                      <InputWithCurrencyPrefix
+                        intent="transparent"
+                        disabled={disableForm}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                name="asOfDate"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>As of Date</FormLabel>
+                    <DatePicker
+                      date={field.value}
                       disabled={disableForm}
-                      {...field}
+                      setDate={field.onChange}
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+                  </FormItem>
+                )}
+              />
+            </div>
             <FormField
               name="remarks"
               control={form.control}

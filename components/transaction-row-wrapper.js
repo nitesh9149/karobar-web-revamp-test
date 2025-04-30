@@ -217,13 +217,11 @@ const TransactionRowWrapper = ({
             editMode
             idx={transaction.idx}
             partyId={transaction.party}
-            // partyName={transaction.party_details?.name}
             partyName={getPartyName(transaction)}
             balance={getPartyBalance(transaction)}
-            // balanc
-            // balance={transaction.balance_amount}
             initialValues={{
               remarks: transaction.note,
+              asOfDate: transaction.date,
               adjustmentType: transaction.type,
               adjustmentAmount: transaction.total_amount,
             }}

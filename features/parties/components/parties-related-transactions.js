@@ -505,6 +505,7 @@ function PartyTransactionRow({
               initialValues={{
                 remarks: note,
                 adjustmentType: type,
+                asOfDate: date,
                 adjustmentAmount: total_amount,
               }}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
