@@ -318,13 +318,13 @@ function useCreatePartyAdjustments({ onSuccess, ...rest }) {
       onSuccess(data);
 
       let toastOptions = {
-        title: "Party Balance Added Successfully",
+        title: "Party balance added successfully",
         intent: "successOutline",
       };
 
       if (data.type === TRANSACTION_TYPE.reduceBalance) {
         toastOptions = {
-          title: "Party Balance Reduced Successfully",
+          title: "Party balance reduced successfully",
           intent: "destructiveOutline",
         };
       }
@@ -360,7 +360,7 @@ function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
       }
 
       toast({
-        title: "Party Balance Updated Successfully",
+        title: "Party balance updated successfully",
         intent: toastIntent,
       });
     },
@@ -385,7 +385,7 @@ function useDeletePartyAdustments({ onSuccess, ...rest }) {
 
       invalidateAllQueriesRelatedtoTransaction();
       onSuccess(data);
-      toast({ title: "Party Balance deleted Successfully" });
+      toast({ title: "Party balance deleted successfully" });
     },
     ...rest,
   });

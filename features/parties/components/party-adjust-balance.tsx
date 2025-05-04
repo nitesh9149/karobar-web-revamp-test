@@ -177,10 +177,26 @@ function PartyAdjustBalanceForm({
     form.watch("adjustmentAmount"),
   );
 
+  const isAdjustmentAmtSameAsInitiallyProvided =
+    adjustmentAmount === decimalPlaceFormatter(initialValues?.adjustmentAmount);
+
+  /*
+    If initially provided Adjustment Amount is same as Adjustment Amount in form 
+    then we need to calculate Adjusted Balance differently. These values will only
+    be same in edit mode where user hasn't edited Adjustment Amount
+    
+    When both of these values are same then we should use 0 as an adjustment and In other
+    case we should use the user supplied adjustmentAmount as it is.
+
+  */
+  const adjustmentAmountToBeUsedForCalc = isAdjustmentAmtSameAsInitiallyProvided
+    ? 0
+    : adjustmentAmount;
+
   const adjustedBalance = calculateAdjustedBalance({
     balance,
-    adjustmentAmount,
     adjustmentType,
+    adjustmentAmount: adjustmentAmountToBeUsedForCalc,
   });
 
   return (
@@ -264,6 +280,7 @@ function PartyAdjustBalanceForm({
                       {...field}
                       disabled={disableForm}
                       intent="transparent"
+                      maxLength="500"
                       placeholder="Enter remarks here..."
                     />
                   </FormControl>
