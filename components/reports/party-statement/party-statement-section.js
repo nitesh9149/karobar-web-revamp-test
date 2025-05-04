@@ -71,6 +71,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   {
     column: "Rec/Paid",
     accessor: (value) =>
+      isPartyAdjustmentType(value?.type) ||
       value?.type === "party-opening-balance"
         ? 0
         : value?.debit > 0
@@ -81,7 +82,9 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   {
     column: "Due",
     accessor: (value) =>
-      value?.type === "payment-in" || value?.type === "payment-out"
+      isPartyAdjustmentType(value?.type) ||
+      value?.type === "payment-in" ||
+      value?.type === "payment-out"
         ? 0
         : Math.abs(value?.balance_amount ?? 0),
     type: "amount",
@@ -323,7 +326,8 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {["openin-balance", "party-opening-balance"].includes(transaction?.type)
+        {isPartyAdjustmentType(transaction.type) ||
+        ["opening-balance", "party-opening-balance"].includes(transaction?.type)
           ? TABLE_FALLBACK_TEXT
           : transaction?.debit > 0
             ? currencyPositionFormatter(transaction.debit ?? 0)
@@ -333,7 +337,8 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
       </TableCell>
       <TableCell>
         {transaction?.type === "payment-in" ||
-        transaction?.type === "payment-out"
+        transaction?.type === "payment-out" ||
+        isPartyAdjustmentType(transaction?.type)
           ? TABLE_FALLBACK_TEXT
           : transaction?.balance_amount
             ? currencyPositionFormatter(

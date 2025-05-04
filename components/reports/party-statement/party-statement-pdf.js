@@ -130,7 +130,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                 </PDFTableCell>
                 <PDFTableCell>
                   {report?.type === "opening-balance" ||
-                  report?.type === "party-opening-balance"
+                  report?.type === "party-opening-balance" ||
+                  isPartyAdjustmentType(report?.type)
                     ? PDF_FALLBACK_TEXT
                     : report?.debit > 0
                       ? currencyPositionFormatter(report.debit ?? 0)
@@ -139,7 +140,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                         : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type === "payment-in" ||
+                  {isPartyAdjustmentType(report?.type) ||
+                  report?.type === "payment-in" ||
                   report?.type === "payment-out"
                     ? PDF_FALLBACK_TEXT
                     : report?.balance_amount
