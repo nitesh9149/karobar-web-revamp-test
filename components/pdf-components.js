@@ -848,6 +848,8 @@ const PDFTableCell = ({
   children,
   flexValue = 1,
   flexBasis,
+  title,
+  subcells,
   textPaddingLeft = 0,
   fontWeight = 400,
 }) => {
@@ -881,6 +883,36 @@ const PDFTableCell = ({
       >
         {children}
       </Text>
+
+      {subcells?.length > 0 && title && (
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            fontSize: 6.4 * scale,
+            color: "#817F8B",
+            fontWeight,
+            fontFamily,
+            paddingTop: 8,
+          }}
+        >
+          {title}
+        </Text>
+      )}
+      {subcells?.map((name, id) => (
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            fontSize: 6.4 * scale,
+            color: "#211F26",
+            fontWeight,
+            fontFamily,
+            paddingTop: 2,
+          }}
+          key={id}
+        >
+          {name}
+        </Text>
+      ))}
     </View>
   );
 };

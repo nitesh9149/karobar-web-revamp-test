@@ -91,7 +91,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead flexBasis="12%">Transaction</PDFTableHead>
+              <PDFTableHead flexBasis="12%">Particular</PDFTableHead>
               {showRemarksColumn && <PDFTableHead>Remarks</PDFTableHead>}
               <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>Rec/Paid</PDFTableHead>
@@ -105,7 +105,11 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell flexBasis="12%">
+                <PDFTableCell
+                  flexBasis="12%"
+                  title="Items"
+                  subcells={["Banana", "Apple"]}
+                >
                   {isPartyAdjustmentType(report.type) ? (
                     getPartyAdjustmentTitle(report.type)
                   ) : (
@@ -123,12 +127,15 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                 {showRemarksColumn && (
                   <PDFTableCell>{report?.note}</PDFTableCell>
                 )}
-                <PDFTableCell>
+                <PDFTableCell title="Quantity" subcells={["20 PCs", "12 BAGS"]}>
                   {report?.total_amount
                     ? currencyPositionFormatter(Math.abs(report.total_amount))
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell
+                  title="Rate"
+                  subcells={["Rs. 1,000", "Rs, 2,000"]}
+                >
                   {report?.type === "opening-balance" ||
                   report?.type === "party-opening-balance" ||
                   isPartyAdjustmentType(report?.type)
@@ -139,7 +146,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                         ? currencyPositionFormatter(report.credit ?? 0)
                         : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell title="Discount" subcells={["---", "20%"]}>
                   {isPartyAdjustmentType(report?.type) ||
                   report?.type === "payment-in" ||
                   report?.type === "payment-out"
@@ -151,7 +158,10 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                         )
                       : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell
+                  title="Total"
+                  subcells={["Rs. 1,000", "Rs, 2,000"]}
+                >
                   {currencyPositionFormatter(report?.running_total ?? 0)}
                 </PDFTableCell>
               </PDFTableRow>
