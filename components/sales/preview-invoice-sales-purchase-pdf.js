@@ -192,7 +192,7 @@ const InvoiceDetailsection = ({
           </View>
           <View style={pdfStyle.paymentDetailCol}>
             <InfoText
-              label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
+              label={INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type]}
               value={
                 invoiceDetails?.manual_number
                   ? invoiceDetails?.manual_number
@@ -234,7 +234,7 @@ const InvoiceDetailsection = ({
           }}
         >
           <InfoTextCompact
-            label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
+            label={INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type]}
             value={
               invoiceDetails?.manual_number
                 ? invoiceDetails?.manual_number
@@ -332,7 +332,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
       }}
     >
       <InfoTextThermalForInvoiceNumber
-        label={INVOICE_TYPE_NUMBER[invoiceDetails?.type]}
+        label={INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type]}
         value={
           invoiceDetails?.manual_number
             ? invoiceDetails?.manual_number
@@ -1415,7 +1415,7 @@ const TOTAL_AMOUNT_LABEL_MAPPINGS = {
   "purchase-return": "Total Amount",
 };
 
-const INVOICE_TYPE_NUMBER = {
+const INVOICE_TYPE_NUMBER_PRINT = {
   sale: "Invoice No:",
   "sale-return": "Return No:",
   estimate: "Voucher No:",
@@ -1691,4 +1691,9 @@ export {
   CompactPreviewInvoicePdf,
   useStaffPermissionCheckInPdf,
   ThermalPreviewInvoicePdf,
+  INVOICE_PDF_TYPE_TITLE,
+  INVOICE_TYPE_NUMBER_PRINT,
+  PARTY_NAME_LABEL_MAPPINGS,
+  BALANCE_LABEL_MAPPINGS_THERMAL,
+  TOTAL_AMOUNT_LABEL_MAPPINGS,
 };
