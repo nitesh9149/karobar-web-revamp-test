@@ -211,6 +211,16 @@ const ReportSectionHeaders = ({
     isFetchingNextReportPage,
     hasReportNextPage,
     updateInstance,
+    preferences,
+    business,
+    invoiceSettings,
+    numberToWordFormatter,
+    currencyPositionFormatter,
+    dateFormatter,
+    quantityFormatter,
+    memoizedFilterObj,
+    memoizedPDFProps,
+    partyCategory,
   ]);
 
   // Handle download and print modes

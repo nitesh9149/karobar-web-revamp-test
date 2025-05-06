@@ -266,9 +266,9 @@ function Transactions() {
         <div className="flex flex-wrap gap-3">
           <div className="w-full sm:max-w-[220px]">
             <SearchInputWithTransactionTracking
+              size="slim"
               value={search}
               onValueChange={setSearch}
-              size="slim"
               placeholder="Search transaction..."
             />
           </div>
