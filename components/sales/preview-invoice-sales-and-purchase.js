@@ -167,7 +167,7 @@ const PreviewInvoice = () => {
             </PDFDownloadLink>
           )}
 
-          {invoiceSettings?.defaultPrintType === "thermal" ? (
+          {invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
             <ThermalPrinterButton
               isLoading={isLoading}
               business={business}

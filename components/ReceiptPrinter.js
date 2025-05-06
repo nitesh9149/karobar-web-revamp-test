@@ -31,8 +31,6 @@ export default function ThermalPrinterButton({
   invoiceDetails,
 }) {
   const { device, setDevice, services, setServices } = useBluetooth();
-  // const [device, setDevice] = useState(null);
-  // const [services, setServices] = useState([]);
   const [isConnecting, setIsConnecting] = useState(false);
 
   const { toast } = useToast();
@@ -45,7 +43,6 @@ export default function ThermalPrinterButton({
       setIsConnecting(true);
 
       const btDevice = await navigator.bluetooth.requestDevice({
-        // acceptAllDevices: true,
         optionalServices: ["generic_access", ...thermalPrinterServices],
         filters: [
           { services: thermalPrinterServices }, // Ensure this matches the printer's advertised services
@@ -89,61 +86,6 @@ export default function ThermalPrinterButton({
       setIsConnecting(false);
     }
   };
-
-  const connectToUsbPrinter = async () => {
-    // navigator.usb.getDevices().then(devices => {
-    //   console.log('Already granted devices:', devices);
-    // });
-
-    try {
-      // Request the device (add filters to target your printer model/vendor)
-      const vendorId = 1155 || 19267;
-      const device = await navigator.usb.requestDevice({
-        filters: [],
-      });
-
-      console.log("device", await device);
-
-      await device.open(); // Required before claiming
-      if (device.configuration === null) {
-        await device.selectConfiguration(1);
-      }
-
-      await device.claimInterface(0); // Usually interface 0
-      toast({ title: `Connected to USB printer: ${device.productName}` });
-
-      // Store or return the device
-      return device;
-    } catch (err) {
-      toast({
-        intent: "destructiveOutline",
-        title: `${err.message || err}`,
-      });
-    }
-  };
-
-  // let port;
-
-  // async function connectSerialPrinter() {
-  //   try {
-  //     port = await navigator.serial.requestPort();
-  //     await port.open({ baudRate: 9600 }); // Check your printer’s baud rate
-
-  //     const encoder = new TextEncoderStream();
-  //     const writableStreamClosed = encoder.readable.pipeTo(port.writable);
-  //     const writer = encoder.writable.getWriter();
-
-  //     await writer.write("Hello, Printer!\n");
-  //     // ESC/POS example: await writer.write("\x1B\x40"); // Initialize
-
-  //     writer.releaseLock();
-  //     await writableStreamClosed;
-
-  //     console.log("✅ Sent data to serial printer");
-  //   } catch (err) {
-  //     console.error("❌ Serial connection failed:", err.message);
-  //   }
-  // }
 
   const disconnectDevice = () => {
     if (device?.gatt?.connected) {
@@ -681,7 +623,7 @@ export default function ThermalPrinterButton({
 
   return (
     <>
-      <div className="flex gap-4">
+      <div className="flex gap-2">
         <button
           className={cn(
             buttonVariants({
@@ -696,7 +638,6 @@ export default function ThermalPrinterButton({
               printReceipt();
             } else {
               connectToDevice();
-              // connectToUsbPrinter();
             }
 
             mixpanel.trackViewInvoiceAction({ print: true });
@@ -938,8 +879,8 @@ export default function ThermalPrinterButton({
     const canvasWidth = printPageSize === "inch2" ? 384 : 576;
     const normalFontSize = 22;
     const smallFontSize = 18;
-    const lineHeight = 26; // for 22px font
-    const smallLineHeight = 22; // for 18px font
+    const lineHeight = 26;
+    const smallLineHeight = 22;
 
     const columnSettings =
       printPageSize === "inch2"
