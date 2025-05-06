@@ -96,6 +96,7 @@ import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-ca
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import ThermalPrinterButton from "@/components/ReceiptPrinter";
 
 function SalesTable({
   type,
@@ -865,38 +866,49 @@ const SalesDialogContent = ({
                 </Tooltip>
               )}
 
-              <BlobProvider
-                document={
-                  <BridgeContextProvider value={contextValues}>
-                    {previewInvoiceStyle}
-                  </BridgeContextProvider>
-                }
-              >
-                {({ url, loading, error }) => (
-                  <button
-                    className={cn(
-                      buttonVariants({
-                        size: 2,
-                        intent: "outline",
-                        disabled: isLoading || !!loading || !!error,
-                        className: "cursor-pointer",
-                      }),
-                    )}
-                    onClick={() => {
-                      handlePrint(url);
-                      mixpanel.trackViewTransactionAction({
-                        type,
-                        print: true,
-                      });
-                    }}
-                  >
-                    <span>
-                      <PrintIcon />
-                    </span>
-                    {printText}
-                  </button>
-                )}
-              </BlobProvider>
+              {invoiceSettings?.defaultPrintType === "thermal" &&
+              !isQuotation ? (
+                <ThermalPrinterButton
+                  isLoading={isLoading}
+                  business={business}
+                  invoiceSettings={invoiceSettings}
+                  invoiceDetails={invoiceDetails}
+                />
+              ) : (
+                <BlobProvider
+                  document={
+                    <BridgeContextProvider value={contextValues}>
+                      {previewInvoiceStyle}
+                    </BridgeContextProvider>
+                  }
+                >
+                  {({ url, loading, error }) => (
+                    <button
+                      className={cn(
+                        buttonVariants({
+                          size: 2,
+                          intent: "outline",
+                          disabled: isLoading || !!loading || !!error,
+                          className: "cursor-pointer",
+                        }),
+                      )}
+                      onClick={() => {
+                        handlePrint(url);
+                        mixpanel.trackViewTransactionAction({
+                          type,
+                          print: true,
+                        });
+                      }}
+                    >
+                      <span>
+                        <PrintIcon />
+                      </span>
+                      {printText}
+                    </button>
+                  )}
+                </BlobProvider>
+              )}
+
               {invoiceSettings?.defaultPrintType !== "thermal" && (
                 <PDFDownloadLink
                   document={
