@@ -27,7 +27,7 @@ import {
   MinusIcon,
   PlusIcon,
 } from "@/components/icons";
-import { cn } from "@/utils";
+import { cn, extractImageFiles } from "@/utils";
 import {
   Select,
   SelectContent,
@@ -56,6 +56,9 @@ import {
   usePaymentAccounts,
   paymentAccountKeys,
 } from "@/features/payment-accounts/queries-mutations";
+import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
+import { Label } from "@/components/ui/label";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 const BalanceDialogContent = ({ title, children, ...props }) => {
   return (
@@ -73,6 +76,10 @@ const transferBalanceSchema = z.object({
     .gt(0, { message: "Total amount must be greater than 0" }),
   date: z.coerce.date().optional(),
   remarks: z.string().optional(),
+  // imageData: z.object({
+  //   images: z.array(z.any()).optional(),
+  //   deletedImagesId: z.array(z.any()).optional(),
+  // }),
 });
 
 function TransferBalanceForm({
@@ -124,7 +131,7 @@ function TransferBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -158,7 +165,7 @@ function TransferBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -182,6 +189,10 @@ function TransferBalanceForm({
       totalAmount: "",
       date: new Date(),
       remarks: "",
+      imageData: {
+        images: [],
+        deletedImagesId: [],
+      },
       ...defaultValues,
     },
   });
@@ -189,18 +200,32 @@ function TransferBalanceForm({
   function onSubmit(values) {
     if (disableField) return;
 
-    let payload = {
-      to_account: values.transferTo,
-      from_account: values.transferFrom,
-      total_amount: values.totalAmount,
-      date: values.date ? formatISO(new Date(values.date)) : null,
-      note: values.remarks,
-    };
+    const formData = new FormData();
+    const imgFiles = extractImageFiles(values.imageData.images);
+
+    for (const imgFile of imgFiles) {
+      formData.append("images", imgFile);
+    }
+
+    for (const deletedImageId in values.imageData.deletedImagesId) {
+      formData.append("deleted_images", deletedImageId);
+    }
+
+    formData.append("to_account", values.transferTo);
+    formData.append("from_account", values.transferFrom);
+    formData.append("total_amount", values.totalAmount);
+    formData.append(
+      "date",
+      values.date ? formatISO(new Date(values.date)) : null,
+    );
+
+    formData.append("note", values.remarks);
 
     if (editMode) {
-      updateTransactionMutation.mutate({ ...payload, idx: transactionIdx });
+      updateTransactionMutation.mutate({ formData, idx: transactionIdx });
     } else {
-      adjustBalanceMutation.mutate({ type: "transfer-balance", ...payload });
+      formData.append("type", TRANSACTION_TYPE.transferBalance);
+      adjustBalanceMutation.mutate(formData);
     }
   }
 
@@ -304,6 +329,21 @@ function TransferBalanceForm({
                   </FormItem>
                 )}
               />
+              {/* <FormField
+                control={form.control}
+                name="imageData"
+                render={({ field: { value, onChange } }) => (
+                  <FormItem>
+                    <Label>Attach Image</Label>
+                    <MultiImageUploadWithDeletedImagesId
+                      disabled={disableField}
+                      imageCount={3}
+                      value={value}
+                      onChange={onChange}
+                    />
+                  </FormItem>
+                )}
+              /> */}
             </div>
           </DialogContentBorderedScrollableArea>
 
@@ -434,7 +474,7 @@ function AddOrReduceBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -465,7 +505,7 @@ function AddOrReduceBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -708,8 +748,8 @@ function AddOrReduceBalanceForm({
                   {editMode
                     ? "Update Details"
                     : watchSelectType === "add-money"
-                    ? "Add Money"
-                    : "Reduce Money"}{" "}
+                      ? "Add Money"
+                      : "Reduce Money"}{" "}
                 </ButtonWithLoader>
               </Fragment>
             )}
