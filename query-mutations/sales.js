@@ -16,7 +16,7 @@ import {
   useInvalidateAllQueriesRelatedToTransaction,
 } from "@/features/transaction/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
-import { TRANSACTION_TYPE } from "@/data/constants";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 function useCreateOrUpdateSales({
   editMode,

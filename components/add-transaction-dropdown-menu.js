@@ -27,10 +27,14 @@ import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import {
+  PartyAdjustBalanceDialogContent,
+  PartyAdjustBalanceForm,
+} from "@/features/parties/components/party-adjust-balance";
 
 export function AddTransactionDropdownMenu({
-  party = false,
   children,
+  party = false,
   hideSales = false,
   hidePurchase = false,
   hideIncome = false,
@@ -43,7 +47,7 @@ export function AddTransactionDropdownMenu({
       isPersonalFinance: state.business.isPersonalFinance,
       enableIncomeTransaction:
         state.settings.transactionSettings.enableIncomeTransaction,
-    }))
+    })),
   );
 
   const { data: paymentAccounts } = usePaymentAccounts();
@@ -52,6 +56,8 @@ export function AddTransactionDropdownMenu({
   const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
   const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
+  const [adjustBalanceDialogOpen, setAdjustBalanceDialogOpen] = useState(false);
+
   const closeDropdownMenu = () => setDropdownOpen(false);
 
   const partyId = router.query.id;
@@ -73,7 +79,7 @@ export function AddTransactionDropdownMenu({
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
-    "create_income_expense"
+    "create_income_expense",
   );
 
   if (
@@ -91,7 +97,8 @@ export function AddTransactionDropdownMenu({
           paymentInDialogOpen ||
           paymentOutDialogOpen ||
           incomeDialogOpen ||
-          expenseDialogOpen
+          expenseDialogOpen ||
+          adjustBalanceDialogOpen
         }
       >
         {isPersonalFinance || hideSales || !isPermissionCreateSale ? null : (
@@ -312,6 +319,16 @@ export function AddTransactionDropdownMenu({
             open={incomeDialogOpen}
             paymentAccounts={paymentAccounts}
             onOpenChange={setIncomeDialogOpen}
+            closeDropdownMenu={closeDropdownMenu}
+          />
+        )}
+
+        {party && (
+          <AdjustBalanceDropdownMenuItem
+            party={partyDetails?.idx}
+            balance={partyDetails?.balance}
+            open={adjustBalanceDialogOpen}
+            onOpenChange={setAdjustBalanceDialogOpen}
             closeDropdownMenu={closeDropdownMenu}
           />
         )}
@@ -538,6 +555,66 @@ function PaymentInOutDropdownMenuItem({
           }}
         />
       </PaymentDialogContent>
+    </Dialog>
+  );
+}
+
+function AdjustBalanceDropdownMenuItem({
+  open,
+  party,
+  balance,
+  onOpenChange,
+  closeDropdownMenu,
+}) {
+  const closeDialog = () => onOpenChange(false);
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(open) => {
+        if (open === false) closeDropdownMenu();
+        onOpenChange(open);
+      }}
+    >
+      <DialogTrigger asChild>
+        <DropdownMenuItem
+          onSelect={(e) => {
+            e.preventDefault();
+          }}
+        >
+          <DropdownMenuIcon>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="none"
+              viewBox="0 0 16 16"
+            >
+              <path
+                fill="currentColor"
+                d="M4.667 2.667v10.666zm0 10.666L2 10.667zm0 0 2.666-2.666zm6.666-10.666v10.666zm0 0L14 5.333zm0 0L8.667 5.333z"
+              ></path>
+              <path
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
+                d="M4.667 2.667v10.666m0 0L2 10.667m2.667 2.666 2.666-2.666m4-8v10.666m0-10.666L14 5.333m-2.667-2.666L8.667 5.333"
+              ></path>
+            </svg>
+          </DropdownMenuIcon>
+          Adjust Balance
+        </DropdownMenuItem>
+      </DialogTrigger>
+      <PartyAdjustBalanceDialogContent>
+        <PartyAdjustBalanceForm
+          balance={balance}
+          partyId={party}
+          afterSuccess={() => {
+            closeDialog();
+            closeDropdownMenu();
+          }}
+        />
+      </PartyAdjustBalanceDialogContent>
     </Dialog>
   );
 }

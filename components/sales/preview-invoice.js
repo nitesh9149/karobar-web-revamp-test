@@ -24,6 +24,7 @@ import mixpanel from "@/lib/mixpanel";
 import { ThermalPreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import ThermalPrinterButton from "../ReceiptPrinter";
+
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });

@@ -74,7 +74,11 @@ export const SalesPdf = ({ reports, pdfProps }) => {
                 {getTransactionTypeInvoiceHeader(pdfProps?.type)}
               </PDFTableHead>
               <PDFTableHead flexBasis="12%">Party Name</PDFTableHead>
-              <PDFTableHead flexBasis="7%">Date</PDFTableHead>
+              <PDFTableHead flexBasis="7%">
+                {["sale", "purchase"].includes(pdfProps.type)
+                  ? "Date"
+                  : "Return Date"}
+              </PDFTableHead>
               <PDFTableHead>Total Amount</PDFTableHead>
               <PDFTableHead>
                 {pdfProps?.type === "sale" ||

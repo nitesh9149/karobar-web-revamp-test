@@ -1,5 +1,5 @@
 import { PlusIcon } from "@/components/icons";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import {
   Empty,
   EmptyDescription,
@@ -7,9 +7,9 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import { TRANSACTION_TYPE } from "@/data/constants";
 import mixpanel from "@/lib/mixpanel";
 import Image from "next/image";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 function EmptyTransactionState({
   // type that will get sent to mixpanel events

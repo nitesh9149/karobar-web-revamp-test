@@ -20,12 +20,7 @@ import {
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
 import { useDebounce } from "@/hooks/use-debounce";
-import {
-  inventoryKeys,
-  useAllInventoryCategories,
-  useInfiniteInventoryList,
-  useInventoryTransactionsOverview,
-} from "@/query-mutations/inventory";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";

@@ -23,7 +23,6 @@ import {
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -51,6 +50,8 @@ import { UnfoldIcon } from "@/components/icons";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { formatDateToISOWithTime } from "@/utils";
+import { getTransferBalanceMssg } from "@/features/reports/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -61,25 +62,26 @@ export const TRANSACTION_TYPES = [
 
 export function getNameFromTransactionType({
   type,
-  from_account_name,
   category_title,
   category_name,
   party_name,
   party_details,
+  from_account_name,
+  to_account_name,
 }) {
   if (
     (type === "income" || type === "expense") &&
     (category_title || category_name)
   ) {
     return category_title || category_name;
+  } else if (type === TRANSACTION_TYPE.transferBalance) {
+    return getTransferBalanceMssg(from_account_name, to_account_name);
   } else if (
-    (type === "add-money" ||
-      type === "reduce-money" ||
-      type === "transfer-balance") &&
+    (type === "add-money" || type === "reduce-money") &&
     from_account_name
   ) {
     return from_account_name;
-  } else if (TRANSACTION_TYPES?.includes(type)) {
+  } else if (TRANSACTION_TYPES.includes(type)) {
     if (party_name || party_details?.name) {
       return party_name || party_details.name;
     } else {

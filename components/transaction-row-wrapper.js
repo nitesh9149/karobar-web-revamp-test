@@ -13,8 +13,13 @@ import { INVOICE_TYPE_TITLE } from "./sales/create-edit-invoice-form";
 import { TableRow } from "./ui/table";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import {
+  PartyAdjustBalanceDialogContent,
+  PartyAdjustBalanceForm,
+} from "@/features/parties/components/party-adjust-balance";
+import { isPartyAdjustmentType } from "@/features/parties/utils";
 
-const cursorPointerTypes = [
+const TRANSACTION_TYPE_WITH_CURSOR_POINTER = [
   "payment-in",
   "payment-out",
   "expense",
@@ -24,6 +29,8 @@ const cursorPointerTypes = [
   "sale-return",
   "purchase-return",
   "estimate",
+  "add-balance",
+  "reduce-balance",
 ];
 
 const TransactionRowWrapper = ({
@@ -31,11 +38,15 @@ const TransactionRowWrapper = ({
   transaction,
   paymentMethods,
   setInnerDialogOpen,
+  getPartyName = (transaction) => transaction.party_details?.name,
+  getPartyBalance = (transaction) => transaction.party_net_balance,
 }) => {
   const [isSalesOpen, _setSalesOpen] = useState(false);
   const [isPaymentOpen, _setPaymentOpen] = useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
   const [isIncomeExpenseOpen, _setIncomeExpenseOpen] = useState(false);
+  const [partyAdjustBalanceDialogOpen, _setPartyAdjustBalanceDialogOpen] =
+    useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
 
@@ -51,6 +62,11 @@ const TransactionRowWrapper = ({
 
   const setIncomeExpenseOpen = (open) => {
     _setIncomeExpenseOpen(open);
+    setInnerDialogOpen?.(open);
+  };
+
+  const setPartyAdjustBalanceDialogOpen = (open) => {
+    _setPartyAdjustBalanceDialogOpen(open);
     setInnerDialogOpen?.(open);
   };
 
@@ -79,7 +95,8 @@ const TransactionRowWrapper = ({
     <>
       <TableRow
         className={
-          cursorPointerTypes.includes(transaction?.type) && "cursor-pointer"
+          TRANSACTION_TYPE_WITH_CURSOR_POINTER.includes(transaction?.type) &&
+          "cursor-pointer"
         }
         onClick={() => {
           mixpanel.trackViewTransactionDetail(transaction.type);
@@ -101,6 +118,8 @@ const TransactionRowWrapper = ({
             transaction?.type === "estimate"
           ) {
             setSalesOpen(true);
+          } else if (isPartyAdjustmentType(transaction.type)) {
+            setPartyAdjustBalanceDialogOpen(true);
           }
         }}
       >
@@ -188,6 +207,30 @@ const TransactionRowWrapper = ({
           </DialogContentBordered>
         </Dialog>
       )}
+
+      <Dialog
+        open={partyAdjustBalanceDialogOpen}
+        onOpenChange={setPartyAdjustBalanceDialogOpen}
+      >
+        <PartyAdjustBalanceDialogContent hidden={deleteConfirmationDialogOpen}>
+          <PartyAdjustBalanceForm
+            editMode
+            idx={transaction.idx}
+            partyId={transaction.party}
+            partyName={getPartyName(transaction)}
+            balance={getPartyBalance(transaction)}
+            initialValues={{
+              remarks: transaction.note,
+              asOfDate: transaction.date,
+              adjustmentType: transaction.type,
+              adjustmentAmount: transaction.total_amount,
+            }}
+            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+            afterSuccess={() => setPartyAdjustBalanceDialogOpen(false)}
+          />
+        </PartyAdjustBalanceDialogContent>
+      </Dialog>
     </>
   );
 };

@@ -1,10 +1,9 @@
-import clsx from "clsx";
+import clsx, { ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { formatDistance, isEqual } from "date-fns";
 import {
   DATE_FILTERS,
   LAST_USED_PREFIX_KEY,
-  TRANSACTION_STATUS,
   BUSINESS_IDX,
 } from "./data/constants";
 import {
@@ -29,6 +28,7 @@ import {
   getYearIndex,
   monthDaysMappings,
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
+import { TRANSACTION_STATUS } from "./features/transaction/constants";
 
 function debounce(fn, wait = 300, options) {
   return _debounce(fn, wait, options);
@@ -57,12 +57,12 @@ const customTwMerge = extendTailwindMerge({
   },
 });
 
-function cn(...input) {
+function cn(...input: ClassValue[]) {
   return customTwMerge(clsx(input));
 }
 
-function parseBoolean(string) {
-  return string === "true" ? true : string === "false" ? false : null;
+function parseBoolean(value: string) {
+  return value === "true" ? true : value === "false" ? false : null;
 }
 
 // will be removed
@@ -76,17 +76,17 @@ const getImageWithPreviews = (...args) => {
   });
 };
 
-async function writeToClipboard(text) {
+async function writeToClipboard(text: string) {
   navigator.clipboard.writeText(text);
 }
 
-function getYoutubeIdFromEmbedLink(url) {
+function getYoutubeIdFromEmbedLink(url: string) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
   const match = url?.match(regExp);
   return match && match[2].length === 11 ? match[2] : null;
 }
 
-function capitalize(word) {
+function capitalize(word: string) {
   if (!word) return "";
   return word[0].toUpperCase() + word.substring(1);
 }
@@ -113,11 +113,11 @@ function scrollTo(position, scrollRef, scrollAmount) {
   });
 }
 
-function getFirstLetter(input) {
+function getFirstLetter(input: string) {
   return input.slice(0, 1);
 }
 
-function getFirstLetterOfEveryWord(inputString) {
+function getFirstLetterOfEveryWord(inputString: string) {
   if (!inputString || inputString.length === 0) {
     return "";
   }
@@ -139,7 +139,7 @@ function getFirstLetterOfEveryWord(inputString) {
   return firstLetters.join("");
 }
 
-function copyText(text) {
+function copyText(text: string) {
   if (text) {
     navigator.clipboard.writeText(`${text}`);
   }
@@ -283,7 +283,7 @@ function updatePrefixInLocalStorage(newPrefixObj) {
   localStorage.setItem(LAST_USED_PREFIX_KEY, JSON.stringify(lastUsedPrefixObj));
 }
 
-function getInitialsOfFirstTwoWords(str) {
+function getInitialsOfFirstTwoWords(str: string) {
   if (!str?.trim()) return "";
   const words = str.trim().split(" ");
 
@@ -683,10 +683,10 @@ function getHiddenInvoiceNumber() {
   return `${businessIdx}-${secondsSinceEpoch}${randomFourDigits}`;
 }
 
-function formatDateToISOWithTime(value, start = true) {
+function formatDateToISOWithTime(value: Date, start = true) {
   if (!value) return null;
 
-  let date;
+  let date: Date;
 
   if (start) {
     date = new Date(
@@ -711,6 +711,21 @@ function formatDateToISOWithTime(value, start = true) {
   }
 
   return date.toISOString();
+}
+
+function coerceToDate(
+  value: string | Date,
+  options: { fallback?: boolean } = { fallback: false },
+) {
+  if (value instanceof Date) return value;
+
+  const date = new Date(value);
+
+  if (date.toString() === "Invalid Date") {
+    return options.fallback ? new Date() : null;
+  }
+
+  return date;
 }
 
 function getIsHiddenInvoiceNumber(number) {
@@ -762,4 +777,5 @@ export {
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   formatDateToISOWithTime,
+  coerceToDate,
 };
