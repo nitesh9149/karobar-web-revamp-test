@@ -607,7 +607,7 @@ function AdjustBalanceDropdownMenuItem({
       </DialogTrigger>
       <PartyAdjustBalanceDialogContent>
         <PartyAdjustBalanceForm
-          balance={balance}
+          partyBalance={balance}
           partyId={party}
           afterSuccess={() => {
             closeDialog();

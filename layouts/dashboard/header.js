@@ -142,6 +142,7 @@ function GlobalSearch({ shortCuts }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [hideDialog, setHideDialog] = useState(false);
+
   // keep track of state changes of inner dialog for parent dialog use
   const [innerDialogOpen, setInnerDialogOpen] = useState(false);
 
@@ -487,6 +488,10 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
               transaction={transaction}
               paymentMethods={paymentMethods}
               setInnerDialogOpen={setInnerDialogOpen}
+              disableDialogTransactionTypes={[
+                TRANSACTION_TYPE.addBalance,
+                TRANSACTION_TYPE.reduceBalance,
+              ]}
             >
               <TableCell>
                 <BodySm>
