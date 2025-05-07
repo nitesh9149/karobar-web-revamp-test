@@ -1,9 +1,9 @@
 import React from "react";
-import { BodySm, HeadingMd } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { writeToClipboard } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
+import { BodySm, HeadingMd } from "@/components/ui/typography";
 import { DialogClose, DialogContentBasic } from "@/components/ui/dialog";
 import mixpanel from "@/lib/mixpanel";
 

@@ -62,11 +62,6 @@ function calculateAdjustedBalance({
   }
 }
 
-const PARTY_ADJUSTMENT_TYPES = [
-  { label: "Add Balance", value: addBalance },
-  { label: "Reduce Balance", value: reduceBalance },
-];
-
 function PartyAdjustBalanceDialogContent({
   hidden,
   children,
@@ -204,37 +199,46 @@ function PartyAdjustBalanceForm({
       <form onSubmit={form.handleSubmit(onSubmit)} className={className}>
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
-            <FormField
-              name="adjustmentType"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <Label>Adjustment Type</Label>
-                  <ButtonRadioGroup
-                    value={field.value}
-                    onValueChange={(adjustmentType: PartyAdjustmentType) => {
-                      form.setValue("adjustmentType", adjustmentType);
-                    }}
-                  >
-                    {PARTY_ADJUSTMENT_TYPES.map(({ label, value }) => (
+            {editMode ? null : (
+              <FormField
+                name="adjustmentType"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Adjustment Type</Label>
+                    <ButtonRadioGroup
+                      value={field.value}
+                      onValueChange={(adjustmentType: PartyAdjustmentType) => {
+                        form.setValue("adjustmentType", adjustmentType);
+                      }}
+                    >
                       <ButtonRadioItem
                         size="2"
-                        key={value}
-                        value={value}
-                        disabled={field.value === value ? false : disableForm}
+                        value={addBalance}
                         intent={
-                          field.value === value
+                          field.value === addBalance
                             ? "primaryAccentBordered"
                             : "neutralAccent"
                         }
                       >
-                        {label}
+                        Add Balance
                       </ButtonRadioItem>
-                    ))}
-                  </ButtonRadioGroup>
-                </FormItem>
-              )}
-            />
+                      <ButtonRadioItem
+                        size="2"
+                        value={reduceBalance}
+                        intent={
+                          reduceBalance === field.value
+                            ? "secondaryAccentBordered"
+                            : "neutralAccent"
+                        }
+                      >
+                        Reduce Balance
+                      </ButtonRadioItem>
+                    </ButtonRadioGroup>
+                  </FormItem>
+                )}
+              />
+            )}
 
             <div className="grid grid-cols-2 gap-6">
               <FormField
@@ -330,6 +334,11 @@ function PartyAdjustBalanceForm({
             <ButtonWithLoader
               size="2"
               type="submit"
+              intent={
+                adjustmentType === TRANSACTION_TYPE.addBalance
+                  ? "primary"
+                  : "secondary"
+              }
               disabled={disableForm}
               disabledAndLoading={mutation.isPending}
             >

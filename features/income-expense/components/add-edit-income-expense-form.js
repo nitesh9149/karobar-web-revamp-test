@@ -314,7 +314,6 @@ const IncomeExpenseForm = ({
     } = data;
     let formData = new FormData();
     formData.append(
-      "number",
       isManualNumber ? getHiddenInvoiceNumber() : concatenatedSerialNumber,
     );
 
