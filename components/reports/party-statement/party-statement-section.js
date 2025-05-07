@@ -38,6 +38,7 @@ import {
   getPartyAdjustmentTitle,
   isPartyAdjustmentType,
 } from "@/features/parties/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -288,6 +289,10 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
     <TransactionRowWrapper
       transaction={transaction}
       paymentMethods={paymentMethods}
+      disableDialogTransactionTypes={[
+        TRANSACTION_TYPE.addBalance,
+        TRANSACTION_TYPE.reduceBalance,
+      ]}
       getPartyName={(transaction) => transaction.party_name}
       getPartyBalance={(transaction) => transaction.running_total}
     >

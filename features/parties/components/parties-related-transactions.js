@@ -292,6 +292,7 @@ function PartyTransactionRow({
     images,
     party,
     party_details,
+    current_party_balance,
   } = transaction;
 
   const status = getTransactionStatus(total_amount, used_amount);
@@ -501,16 +502,16 @@ function PartyTransactionRow({
               idx={transaction.idx}
               partyId={party}
               partyName={party_details?.name}
-              balance={party_net_balance}
+              partyBalance={current_party_balance}
               initialValues={{
                 remarks: note,
-                adjustmentType: type,
                 asOfDate: date,
+                adjustmentType: type,
                 adjustmentAmount: total_amount,
               }}
+              afterSuccess={() => setOpen(false)}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setOpen(false)}
             />
           </PartyAdjustBalanceDialogContent>
         </Dialog>
