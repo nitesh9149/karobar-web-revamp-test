@@ -23,6 +23,12 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { getPartyStatus } from "@/features/parties/utils";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBluetooth } from "@/context/bluetooth-context";
+import Script from "next/script";
+import {
+  ClientPrintJob,
+  InstalledPrinter,
+  JSPrintManager as JSPM,
+} from "jsprintmanager";
 
 export default function ThermalPrinterButton({
   isLoading,
@@ -84,6 +90,20 @@ export default function ThermalPrinterButton({
       });
     } finally {
       setIsConnecting(false);
+    }
+  };
+  const connectToUsbPrinter = async () => {
+    try {
+      const device = await navigator.usb.requestDevice({ filters: [] });
+      await device.open();
+      await device.selectConfiguration(1);
+      await device.claimInterface(0);
+      await device.transferOut(
+        1,
+        new TextEncoder().encode("\x1B\x40Hello World!"),
+      );
+    } catch (err) {
+      console.error("❌ Serial connection failed:", err.message);
     }
   };
 
@@ -588,6 +608,7 @@ export default function ThermalPrinterButton({
 
   const printReceipt = async () => {
     const data = generateInvoice();
+    console.log("data", data);
     try {
       if (!device?.gatt?.connected || services.length === 0) {
         toast({
@@ -620,6 +641,27 @@ export default function ThermalPrinterButton({
       });
     }
   };
+  useEffect(() => {
+    // Wait for JSPrintManager to be ready
+    JSPM.auto_reconnect = true;
+    JSPM.start();
+  }, []);
+  const printUsb = async () => {
+    // console.log(JSPM.websocket_status,JSPM.WS.s)
+    // await JSPM.WSWait(); // wait for connection
+    const data = generateInvoice();
+    const cpj = new ClientPrintJob();
+    cpj.clientPrinter = new InstalledPrinter("WP-80C"); // use default printer
+    // ESC/POS commands
+    const rawCommands = uint8ArrayToString(data);
+    console.log("rawCommands", rawCommands);
+    // cpj.printerCommands = rawCommands;
+    // try {
+    //   await cpj.sendToClient();
+    // } catch (err) {
+    //   console.error("Print failed", err);
+    // }
+  };
 
   return (
     <>
@@ -634,10 +676,11 @@ export default function ThermalPrinterButton({
           )}
           disabled={isConnecting}
           onClick={() => {
-            if (device) {
-              printReceipt();
+            if (true) {
+              printUsb();
             } else {
               connectToDevice();
+              // connectToUsbPrinter();
             }
 
             mixpanel.trackViewInvoiceAction({ print: true });
@@ -646,7 +689,7 @@ export default function ThermalPrinterButton({
           <span>
             <PrintIcon />
           </span>
-          {device
+          {true
             ? "Print Receipt"
             : isConnecting || isLoading
               ? "Connecting..."
@@ -1065,5 +1108,9 @@ export default function ThermalPrinterButton({
       result.push(leftPart + rightPart);
     }
     return result.join("\n");
+  }
+
+  function uint8ArrayToString(uint8Array) {
+    return String.fromCharCode(...uint8Array);
   }
 }
