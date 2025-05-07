@@ -1,7 +1,3 @@
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "@/features/income-expense/components/add-edit-income-expense-form";
 import React, { useState } from "react";
 import { Dialog, DialogContentBordered } from "./ui/dialog";
 import {
@@ -18,6 +14,10 @@ import {
   PartyAdjustBalanceForm,
 } from "@/features/parties/components/party-adjust-balance";
 import { isPartyAdjustmentType } from "@/features/parties/utils";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
 
 const TRANSACTION_TYPE_WITH_CURSOR_POINTER = [
   "payment-in",
@@ -39,7 +39,8 @@ const TransactionRowWrapper = ({
   paymentMethods,
   setInnerDialogOpen,
   getPartyName = (transaction) => transaction.party_details?.name,
-  getPartyBalance = (transaction) => transaction.party_net_balance,
+  getPartyBalance = (transaction) => transaction.current_party_balance,
+  disableDialogTransactionTypes = [],
 }) => {
   const [isSalesOpen, _setSalesOpen] = useState(false);
   const [isPaymentOpen, _setPaymentOpen] = useState(false);
@@ -91,12 +92,20 @@ const TransactionRowWrapper = ({
     viewPermissionKeyPayment,
   );
 
+  const cursorPointerTransactionTypeAfterDisableTypeFilter =
+    TRANSACTION_TYPE_WITH_CURSOR_POINTER.filter((type) => {
+      const includedInDisableTypes =
+        disableDialogTransactionTypes.includes(type);
+      return !includedInDisableTypes;
+    });
+
   return (
     <>
       <TableRow
         className={
-          TRANSACTION_TYPE_WITH_CURSOR_POINTER.includes(transaction?.type) &&
-          "cursor-pointer"
+          cursorPointerTransactionTypeAfterDisableTypeFilter.includes(
+            transaction?.type,
+          ) && "cursor-pointer"
         }
         onClick={() => {
           mixpanel.trackViewTransactionDetail(transaction.type);
@@ -118,7 +127,10 @@ const TransactionRowWrapper = ({
             transaction?.type === "estimate"
           ) {
             setSalesOpen(true);
-          } else if (isPartyAdjustmentType(transaction.type)) {
+          } else if (
+            isPartyAdjustmentType(transaction.type) &&
+            !disableDialogTransactionTypes.includes(transaction.type)
+          ) {
             setPartyAdjustBalanceDialogOpen(true);
           }
         }}
@@ -218,7 +230,7 @@ const TransactionRowWrapper = ({
             idx={transaction.idx}
             partyId={transaction.party}
             partyName={getPartyName(transaction)}
-            balance={getPartyBalance(transaction)}
+            partyBalance={getPartyBalance(transaction)}
             initialValues={{
               remarks: transaction.note,
               asOfDate: transaction.date,
