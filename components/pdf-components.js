@@ -849,6 +849,7 @@ const PDFTableCell = ({
   flexValue = 1,
   flexBasis,
   title,
+  borderTopWidth = 0.5,
   subcells,
   textPaddingLeft = 0,
   fontWeight = 400,
@@ -865,7 +866,7 @@ const PDFTableCell = ({
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
-        borderTopWidth: 0.5,
+        borderTopWidth: borderTopWidth,
         ...(flexBasis && {
           flexBasis: flexBasis,
         }),
@@ -906,13 +907,64 @@ const PDFTableCell = ({
             color: "#211F26",
             fontWeight,
             fontFamily,
-            paddingTop: 2,
+            paddingTop: 4,
           }}
           key={id}
         >
           {name}
         </Text>
       ))}
+    </View>
+  );
+};
+const PDFRemarksTableCell = ({
+  children,
+  flexValue = 1,
+  flexBasis,
+  fontWeight = 400,
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderColor: "#E6E3E9",
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderTopWidth: 0,
+        ...(flexBasis && {
+          flexBasis: flexBasis,
+        }),
+      }}
+    >
+      <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            fontSize: 6.4 * scale,
+            color: "#817F8B",
+            fontWeight,
+            fontFamily,
+          }}
+        >
+          Remarks:{" "}
+        </Text>
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            fontSize: 6.4 * scale,
+            color: "#211F26",
+            fontWeight,
+            fontFamily,
+          }}
+        >
+          {children}
+        </Text>
+      </View>
     </View>
   );
 };
@@ -1120,4 +1172,5 @@ export {
   PDFInvoiceTableCellThermal,
   PDFHeadingLgThermal,
   PDFInvoiceTableSubcellThermal,
+  PDFRemarksTableCell,
 };

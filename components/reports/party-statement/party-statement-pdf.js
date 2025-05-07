@@ -1,6 +1,7 @@
 import {
   PDF_FALLBACK_TEXT,
   PDFHeaderSection,
+  PDFRemarksTableCell,
   PDFTable,
   PDFTableCell,
   PDFTableHead,
@@ -26,8 +27,6 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { currencyPositionFormatter, dateFormatter, business } =
     useBridgeContext();
-
-  const showRemarksColumn = reports?.some((item) => item.note);
 
   return (
     <Document>
@@ -91,81 +90,101 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead flexBasis="12%">Particular</PDFTableHead>
-              {showRemarksColumn && <PDFTableHead>Remarks</PDFTableHead>}
+              <PDFTableHead flexBasis="12%">Particulars</PDFTableHead>
               <PDFTableHead>Total</PDFTableHead>
               <PDFTableHead>Rec/Paid</PDFTableHead>
               <PDFTableHead>Due</PDFTableHead>
               <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
-            {reports?.map((report) => (
-              <PDFTableRow key={report.idx}>
-                <PDFTableCell>
-                  {report?.date
-                    ? dateFormatter(report.date)
-                    : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell
-                  flexBasis="12%"
-                  title="Items"
-                  subcells={["Banana", "Apple"]}
-                >
-                  {isPartyAdjustmentType(report.type) ? (
-                    getPartyAdjustmentTitle(report.type)
-                  ) : (
-                    <Fragment>
-                      {report?.type_title ? report?.type_title : ""}{" "}
-                      {report?.number || report.manual_number ? "#" : ""}
-                      {report?.manual_number
-                        ? report?.manual_number.split("")
-                        : report?.number
-                          ? report?.number
-                          : ""}
-                    </Fragment>
-                  )}
-                </PDFTableCell>
-                {showRemarksColumn && (
-                  <PDFTableCell>{report?.note}</PDFTableCell>
-                )}
-                <PDFTableCell title="Quantity" subcells={["20 PCs", "12 BAGS"]}>
-                  {report?.total_amount
-                    ? currencyPositionFormatter(Math.abs(report.total_amount))
-                    : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell
-                  title="Rate"
-                  subcells={["Rs. 1,000", "Rs, 2,000"]}
-                >
-                  {report?.type === "opening-balance" ||
-                  report?.type === "party-opening-balance" ||
-                  isPartyAdjustmentType(report?.type)
-                    ? PDF_FALLBACK_TEXT
-                    : report?.debit > 0
-                      ? currencyPositionFormatter(report.debit ?? 0)
-                      : report?.credit > 0
-                        ? currencyPositionFormatter(report.credit ?? 0)
+            {reports?.map((report) => {
+              const itemNames = report?.items.map((item) => item.item_name);
+              const totals = report?.items.map((item) =>
+                currencyPositionFormatter(item.total),
+              );
+              const quantities = report?.items.map(
+                (item) => `${Number(item.quantity)} ${item.unit}`,
+              );
+
+              const rates = report?.items.map((item) =>
+                currencyPositionFormatter(item.rate),
+              );
+              const discounts = report?.items.map((item) =>
+                Number(item.discount_amount) > 0
+                  ? `${currencyPositionFormatter(item.discount_amount)} (${item.discount_percent}%)`
+                  : "--",
+              );
+              return (
+                <>
+                  <PDFTableRow key={report.idx}>
+                    <PDFTableCell>
+                      {report?.date
+                        ? dateFormatter(report.date)
                         : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell title="Discount" subcells={["---", "20%"]}>
-                  {isPartyAdjustmentType(report?.type) ||
-                  report?.type === "payment-in" ||
-                  report?.type === "payment-out"
-                    ? PDF_FALLBACK_TEXT
-                    : report?.balance_amount
-                      ? currencyPositionFormatter(
-                          Math.abs(report.balance_amount ?? 0),
-                          ReportPDFInfoSection,
-                        )
-                      : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
-                <PDFTableCell
-                  title="Total"
-                  subcells={["Rs. 1,000", "Rs, 2,000"]}
-                >
-                  {currencyPositionFormatter(report?.running_total ?? 0)}
-                </PDFTableCell>
-              </PDFTableRow>
-            ))}
+                    </PDFTableCell>
+                    <PDFTableCell
+                      flexBasis="12%"
+                      title="Items"
+                      subcells={itemNames}
+                    >
+                      {isPartyAdjustmentType(report.type) ? (
+                        getPartyAdjustmentTitle(report.type)
+                      ) : (
+                        <Fragment>
+                          {report?.type_title ? report?.type_title : ""}{" "}
+                          {report?.number || report.manual_number ? "#" : ""}
+                          {report?.manual_number
+                            ? report?.manual_number.split("")
+                            : report?.number
+                              ? report?.number
+                              : ""}
+                        </Fragment>
+                      )}
+                    </PDFTableCell>
+                    <PDFTableCell title="Total" subcells={totals}>
+                      {report?.total_amount
+                        ? currencyPositionFormatter(
+                            Math.abs(report.total_amount),
+                          )
+                        : PDF_FALLBACK_TEXT}
+                    </PDFTableCell>
+                    <PDFTableCell title="Quantity" subcells={quantities}>
+                      {report?.type === "opening-balance" ||
+                      report?.type === "party-opening-balance" ||
+                      isPartyAdjustmentType(report?.type)
+                        ? PDF_FALLBACK_TEXT
+                        : report?.debit > 0
+                          ? currencyPositionFormatter(report.debit ?? 0)
+                          : report?.credit > 0
+                            ? currencyPositionFormatter(report.credit ?? 0)
+                            : PDF_FALLBACK_TEXT}
+                    </PDFTableCell>
+                    <PDFTableCell title="Rate" subcells={rates}>
+                      {isPartyAdjustmentType(report?.type) ||
+                      report?.type === "payment-in" ||
+                      report?.type === "payment-out"
+                        ? PDF_FALLBACK_TEXT
+                        : report?.balance_amount
+                          ? currencyPositionFormatter(
+                              Math.abs(report.balance_amount ?? 0),
+                              ReportPDFInfoSection,
+                            )
+                          : PDF_FALLBACK_TEXT}
+                    </PDFTableCell>
+                    <PDFTableCell title="Discount" subcells={discounts}>
+                      {currencyPositionFormatter(report?.running_total ?? 0)}
+                    </PDFTableCell>
+                  </PDFTableRow>
+                  {report?.note && (
+                    <PDFTableRow>
+                      <PDFTableCell borderTopWidth={0}></PDFTableCell>
+                      <PDFRemarksTableCell flexBasis="73%">
+                        {report?.note}
+                      </PDFRemarksTableCell>
+                    </PDFTableRow>
+                  )}
+                </>
+              );
+            })}
           </PDFTable>
         </View>
       </Page>

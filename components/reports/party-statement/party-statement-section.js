@@ -26,7 +26,7 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "./reports-party-combobox";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { PartyStatementPdf } from "./party-statement-pdf";
-import { getReportsPartyStatement } from "@/features/reports/services";
+import { getReportsPdfPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -187,7 +187,7 @@ const PartyStatementReportSection = () => {
               balance: overview?.balance,
             }}
             columnMap={PARTY_STATEMENT_COLUMN_MAP}
-            fetchFn={getReportsPartyStatement}
+            fetchFn={getReportsPdfPartyStatement}
             querykeyFn={partyReportsKeys.partyStatementInfiniteList}
             pdfComponent={PartyStatementPdf}
           />
