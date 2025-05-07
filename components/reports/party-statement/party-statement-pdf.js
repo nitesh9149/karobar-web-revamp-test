@@ -97,18 +97,18 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const itemNames = report?.items.map((item) => item.item_name);
-              const totals = report?.items.map((item) =>
+              const itemNames = report?.items?.map((item) => item.item_name);
+              const totals = report?.items?.map((item) =>
                 currencyPositionFormatter(item.total),
               );
-              const quantities = report?.items.map(
+              const quantities = report?.items?.map(
                 (item) => `${Number(item.quantity)} ${item.unit}`,
               );
 
-              const rates = report?.items.map((item) =>
+              const rates = report?.items?.map((item) =>
                 currencyPositionFormatter(item.rate),
               );
-              const discounts = report?.items.map((item) =>
+              const discounts = report?.items?.map((item) =>
                 Number(item.discount_amount) > 0
                   ? `${currencyPositionFormatter(item.discount_amount)} (${item.discount_percent}%)`
                   : "--",

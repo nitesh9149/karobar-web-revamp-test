@@ -892,28 +892,31 @@ const PDFTableCell = ({
             fontSize: 6.4 * scale,
             color: "#817F8B",
             fontWeight,
-            fontFamily,
+
             paddingTop: 8,
           }}
         >
           {title}
         </Text>
       )}
-      {subcells?.map((name, id) => (
-        <Text
-          style={{
-            ...pdfStyle.bodySm,
-            fontSize: 6.4 * scale,
-            color: "#211F26",
-            fontWeight,
-            fontFamily,
-            paddingTop: 4,
-          }}
-          key={id}
-        >
-          {name}
-        </Text>
-      ))}
+      {subcells?.map((name, index) => {
+        const fontFamilyItems = getFontFamily(name);
+        return (
+          <Text
+            key={index}
+            style={{
+              ...pdfStyle.bodySm,
+              fontSize: 6.4 * scale,
+              color: "#211F26",
+              fontWeight,
+              fontFamily: fontFamilyItems,
+              paddingTop: 4,
+            }}
+          >
+            {name}
+          </Text>
+        );
+      })}
     </View>
   );
 };
