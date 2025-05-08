@@ -209,7 +209,7 @@ function PartyAdjustBalanceForm({
   );
 
   const oldAdjustmentAmount = decimalPlaceFormatter(
-    initialValues.adjustmentAmount ?? 0,
+    initialValues?.adjustmentAmount ?? 0,
   );
 
   const adjustedBalance = calculatePartyAdjustedBalance({
