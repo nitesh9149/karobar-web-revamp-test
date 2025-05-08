@@ -62,7 +62,7 @@ const ViewPermissions = ({
                     key={idx}
                     className={cn(
                       "flex items-center gap-3 text-default-tertiary py-2",
-                      code && "text-default"
+                      code && "text-default",
                     )}
                   >
                     <span
@@ -70,7 +70,7 @@ const ViewPermissions = ({
                       className={cn(
                         "text-icon-primary",
                         !rolePermissionsList.includes(code) &&
-                          "text-icon-disabled"
+                          "text-icon-disabled",
                       )}
                     >
                       {rolePermissionsList.includes(code) ? (
@@ -131,7 +131,7 @@ const ViewPermissions = ({
                       className={cn(
                         "font-normal",
                         !rolePermissionsList.includes(code) &&
-                          "text-default-secondary"
+                          "text-default-secondary",
                       )}
                     >
                       {title}
@@ -174,7 +174,7 @@ const ViewPermissions = ({
             />
           </EditPermissionsDialogContent>
         </Dialog>
-        <DialogClose>
+        <DialogClose asChild>
           <Button iconStart={CheckIcon}>Done</Button>
         </DialogClose>
       </DialogFooterBordered>
