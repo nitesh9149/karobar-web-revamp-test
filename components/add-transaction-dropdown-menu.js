@@ -82,7 +82,12 @@ export function AddTransactionDropdownMenu({
     "create_income_expense",
   );
 
+  const hasManagePartyAdjustmentPerm = useStaffPermissionCheck(
+    "manage_party_adjustment",
+  );
+
   if (
+    !hasManagePartyAdjustmentPerm &&
     !isPermissionCreateSale &&
     !isPermissionCreatePurchase &&
     !isPermissionCreateIncomeExpense
@@ -323,7 +328,7 @@ export function AddTransactionDropdownMenu({
           />
         )}
 
-        {party && (
+        {party && hasManagePartyAdjustmentPerm && (
           <AdjustBalanceDropdownMenuItem
             party={partyDetails?.idx}
             balance={partyDetails?.balance}

@@ -20,12 +20,13 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   { value, onChange, className, addNewRow, isInvoiceInput = false, ...props },
-  ref
+  ref,
 ) {
   const [query, setQuery] = useState("");
   const [isContentOpen, setIsContentOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
   const debouncedQuery = useDebounce(query);
+  const hasHidePurchasePrice = useStaffPermissionCheck("hide_purchase_price");
 
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteInventorySearchList({
@@ -84,7 +85,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
               <div
                 className={cn(
                   "grid grid-cols-6 gap-x-3 w-full",
-                  isSaleOrPurchasePermmission && "grid-cols-4"
+                  isSaleOrPurchasePermmission && "grid-cols-4",
                 )}
               >
                 <BodyXs className="col-span-2 font-medium text-default-secondary">
@@ -98,7 +99,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                     Sales Price
                   </BodyXs>
                 )}
-                {isPermissionCreatePurchase && (
+                {isPermissionCreatePurchase && !hasHidePurchasePrice && (
                   <BodyXs className="font-medium text-default-secondary">
                     Purchase Price
                   </BodyXs>
@@ -114,7 +115,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                 <div
                   className={cn(
                     "grid grid-cols-6 gap-x-3 items-center flex-grow",
-                    isSaleOrPurchasePermmission && "grid-cols-4"
+                    isSaleOrPurchasePermmission && "grid-cols-4",
                   )}
                 >
                   <div className="flex gap-3 items-center col-span-2">
@@ -140,7 +141,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                       <BodySm>{currencyFormatter(item.sales_price)}</BodySm>
                     </div>
                   )}
-                  {isPermissionCreatePurchase && (
+                  {!hasHidePurchasePrice && isPermissionCreatePurchase && (
                     <div>
                       <BodySm>{currencyFormatter(item.purchase_price)}</BodySm>
                     </div>
