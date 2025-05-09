@@ -26,8 +26,12 @@ import { useBluetooth } from "@/context/bluetooth-context";
 import Script from "next/script";
 import {
   ClientPrintJob,
+  ClientPrintJobGroup,
+  FileSourceType,
   InstalledPrinter,
   JSPrintManager as JSPM,
+  PrintFile,
+  WSStatus,
 } from "jsprintmanager";
 
 export default function ThermalPrinterButton({
@@ -138,12 +142,597 @@ export default function ThermalPrinterButton({
       console.error("Failed to load image:", err);
     });
 
-  const generateInvoice = useCallback(() => {
+  const generateInvoice = useCallback(async () => {
     const encoder = new ReceiptPrinterEncoder({
       printerModel: printPageSize === "inch2" ? "pos-5890" : "pos-8360",
       language: "esc-pos",
-      imageMode: "raster",
     });
+
+    const cpj2 = new ClientPrintJob();
+    cpj2.clientPrinter = new InstalledPrinter("WP-80C");
+
+    const devanagariRegex = /[\u0900-\u097F]/;
+
+    const dottedLineValue = printPageSize === "inch2" ? 32 : 48;
+
+    encoder.initialize();
+
+    const title = capitalize(business?.name);
+    const businessNameCanvas = renderTextToCanvas(title, printPageSize, "bold");
+    const cpj1 = new ClientPrintJob();
+    cpj1.clientPrinter = new InstalledPrinter("WP-80C");
+
+    if (devanagariRegex.test(title)) {
+      const imageBlob = await canvasToBlob(businessNameCanvas);
+      const imageFile = new PrintFile(
+        imageBlob,
+        FileSourceType.BLOB,
+        "businessname.png",
+        1,
+      );
+      imageFile.printAsImage = true;
+      cpj1.files.push(imageFile);
+    } else {
+      cpj1.printerCommands = uint8ArrayToString(
+        encoder
+          .newline()
+          .bold(true)
+          .align("center")
+          .newline()
+          .text(title)
+          .newline()
+          .bold(false)
+          .encode(),
+      );
+    }
+    // devanagariRegex.test(title)
+    //   ? async () => {
+    //       const imageBlob = await canvasToBlob(businessNameCanvas);
+    //       const imageFile = new PrintFile(
+    //         imageBlob,
+    //         FileSourceType.BLOB,
+    //         "businessname.png",
+    //         1
+    //       );
+    //       imageFile.printAsImage = true;
+    //       cpj1.files.push(imageFile);
+    //     }
+    //   : () => {
+    //       console.log(
+    //         "command",
+    //         uint8ArrayToString(
+    //           encoder
+    //             .newline()
+    //             .bold(true)
+    //             .align("center")
+    //             .newline()
+    //             .text(title)
+    //             .newline()
+    //             .bold(false)
+    //             .encode()
+    //         )
+    //       );
+    //       cpj1.printerCommands = uint8ArrayToString(
+    //         encoder
+    //           .newline()
+    //           .bold(true)
+    //           .align("center")
+    //           .newline()
+    //           .text(title)
+    //           .newline()
+    //           .bold(false)
+    //           .encode()
+    //       );
+    //     };
+
+    if (invoiceSettings?.showAddressOnInvoice && business?.address) {
+      const address = business.address;
+      const addressCanvas = renderTextToCanvas(address, printPageSize);
+      const cpj2 = new ClientPrintJob();
+      cpj2.clientPrinter = new InstalledPrinter("WP-80C");
+      devanagariRegex.test(address)
+        ? async () => {
+            const imageBlob = await canvasToBlob(addressCanvas);
+            const imageFile = new PrintFile(
+              imageBlob,
+              FileSourceType.BLOB,
+              "address.png",
+              1,
+            );
+            imageFile.printAsImage = true;
+            cpj2.files.push(imageFile);
+          }
+        : () => {
+            cpj2.printerCommands = uint8ArrayToString(
+              encoder.line(address).newline().encode(),
+            );
+          };
+    }
+
+    const phoneNumber = invoiceSettings?.showPhoneNumberOnInvoice
+      ? business?.phoneNumber
+      : "";
+    const email = invoiceSettings?.showEmailOnInvoice ? business?.email : "";
+
+    const phoneNumberOrEmail =
+      phoneNumber && email ? `${phoneNumber}|${email}` : phoneNumber || email;
+    const cpj3 = new ClientPrintJob();
+    cpj3.clientPrinter = new InstalledPrinter("WP-80C");
+
+    if (phoneNumberOrEmail) {
+      const phoneNumberOrEmailCanvas = renderTextToCanvas(
+        phoneNumberOrEmail,
+        printPageSize,
+      );
+
+      devanagariRegex.test(phoneNumberOrEmail)
+        ? async () => {
+            const imageBlob = await canvasToBlob(phoneNumberOrEmailCanvas);
+            const imageFile = new PrintFile(
+              imageBlob,
+              FileSourceType.BLOB,
+              "phonenumber.png",
+              1,
+            );
+            imageFile.printAsImage = true;
+            cpj3.files.push(imageFile);
+          }
+        : () => {
+            cpj3.printerCommands = uint8ArrayToString(
+              encoder.line(phoneNumberOrEmail).newline().encode(),
+            );
+          };
+    }
+
+    // const regNo = invoiceSettings?.showPanNumberOnInvoice
+    //   ? `Reg No: ${business?.meta?.registrationDetail.number}`
+    //   : "";
+
+    // if (regNo) {
+    //   const regNoCanvas = renderTextToCanvas(regNo, printPageSize);
+    //   devanagariRegex.test(regNo)
+    //     ? encoder
+    //         .align("center")
+    //         .image(regNoCanvas, regNoCanvas.width, regNoCanvas.height)
+    //     : encoder.line(regNo).newline();
+    // }
+
+    const cpj4 = new ClientPrintJob();
+    cpj4.clientPrinter = new InstalledPrinter("WP-80C");
+    cpj4.printerCommands = uint8ArrayToString(
+      encoder
+        .bold(true)
+        .text(INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type])
+        .bold(false)
+        .newline()
+        .text("-".repeat(dottedLineValue))
+        .encode(),
+    );
+
+    const invoiceNumber = `#${
+      invoiceDetails?.manual_number
+        ? invoiceDetails?.manual_number
+        : invoiceDetails?.number
+    }`;
+    const invoiceNumberCanvas = renderTwoColumnSeparateCanvasRightWrap(
+      INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type],
+      invoiceNumber,
+      printPageSize,
+    );
+
+    const cpj5 = new ClientPrintJob();
+    cpj5.clientPrinter = new InstalledPrinter("WP-80C");
+
+    devanagariRegex.test(invoiceNumber)
+      ? async () => {
+          const imageBlob = await canvasToBlob(invoiceNumberCanvas);
+          const imageFile = new PrintFile(
+            imageBlob,
+            FileSourceType.BLOB,
+            "invoicenumber.png",
+            1,
+          );
+          imageFile.printAsImage = true;
+          cpj5.files.push(imageFile);
+        }
+      : () => {
+          cpj5.printerCommands = uint8ArrayToString(
+            encoder
+              .line(
+                formatTwoColumn(
+                  INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type],
+                  invoiceNumber,
+                  printPageSize,
+                ),
+              )
+              .encode(),
+          );
+        };
+
+    const cpj6 = new ClientPrintJob();
+    cpj6.clientPrinter = new InstalledPrinter("WP-80C");
+    cpj6.printerCommands = uint8ArrayToString(
+      encoder
+        .line(
+          formatTwoColumn(
+            INVOICE_TYPE_DATE[invoiceDetails?.type],
+            dateFormatter(new Date(invoiceDetails.date)).trim(),
+            printPageSize,
+          ),
+        )
+        .line(
+          formatTwoColumn(
+            isQuotation ? "Valid Upto:" : "Due Date:",
+            dateFormatter(new Date(invoiceDetails.due_date)).trim(),
+            printPageSize,
+          ),
+        )
+        .line(
+          formatTwoColumn(
+            "Payment Mode:",
+            isPaymentCredit ? "Credit" : invoiceDetails?.from_account_name,
+            printPageSize,
+          ),
+        )
+        .text("-".repeat(dottedLineValue))
+        .encode(),
+    );
+    const partyname =
+      capitalize(invoiceDetails?.party_details.name) ||
+      INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type];
+    const partynameCanvas = renderTwoColumnSeparateCanvasRightWrap(
+      PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type],
+      partyname,
+      printPageSize,
+    );
+    const cpj7 = new ClientPrintJob();
+    cpj7.clientPrinter = new InstalledPrinter("WP-80C");
+    devanagariRegex.test(partyname)
+      ? async () => {
+          const imageBlob = await canvasToBlob(partynameCanvas);
+          const imageFile = new PrintFile(
+            imageBlob,
+            FileSourceType.BLOB,
+            "partyname.png",
+            1,
+          );
+          imageFile.printAsImage = true;
+          cpj7.files.push(imageFile);
+        }
+      : () => {
+          cpj7.printerCommands = uint8ArrayToString(
+            encoder
+              .line(
+                formatTwoColumn(
+                  PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type],
+                  partyname,
+                  printPageSize,
+                ),
+              )
+              .encode(),
+          );
+        };
+    // const partyAddress = invoiceDetails?.party_details?.address || "";
+    // if (partyAddress) {
+    //   const partyAddressCanvas = renderTwoColumnSeparateCanvasRightWrap(
+    //     "Address:",
+    //     partyAddress,
+    //     printPageSize
+    //   );
+    //   devanagariRegex.test(partyAddress)
+    //     ? encoder.image(
+    //         partyAddressCanvas,
+    //         partyAddressCanvas.width,
+    //         partyAddressCanvas.height,
+    //         "atkinson"
+    //       )
+    //     : encoder.line(
+    //         formatTwoColumn("Address:", partyAddress, printPageSize)
+    //       );
+    // }
+
+    // const partyPhoneNumber = `${invoiceDetails?.party_details?.phone_number || ""}`;
+    // if (partyPhoneNumber) {
+    //   const partyPhoneNumberCanvas = renderTwoColumnSeparateCanvasRightWrap(
+    //     "Phone No:",
+    //     partyPhoneNumber,
+    //     printPageSize
+    //   );
+    //   devanagariRegex.test(partyPhoneNumber)
+    //     ? encoder.image(
+    //         partyPhoneNumberCanvas,
+    //         partyPhoneNumberCanvas.width,
+    //         partyPhoneNumberCanvas.height,
+    //         "atkinson"
+    //       )
+    //     : encoder.line(
+    //         formatTwoColumn("Phone No:", partyPhoneNumber, printPageSize)
+    //       );
+    // }
+
+    // const panNumber = `${invoiceDetails?.party_details?.pan_number || ""}`;
+    // if (panNumber) {
+    //   const panNumberCanvas = renderTwoColumnSeparateCanvasRightWrap(
+    //     "PAN No:",
+    //     panNumber,
+    //     printPageSize
+    //   );
+    //   devanagariRegex.test(panNumber)
+    //     ? encoder.image(
+    //         panNumberCanvas,
+    //         panNumberCanvas.width,
+    //         panNumberCanvas.height,
+    //         "atkinson"
+    //       )
+    //     : encoder.line(formatTwoColumn("PAN No:", panNumber, printPageSize));
+    // }
+    // const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
+    // const balanceLabel = BALANCE_LABEL_MAPPINGS_THERMAL[partyStatus] + ":";
+    // const partyBalance = showPartyBalanceOnInvoice
+    //   ? currencyPositionFormatter(
+    //       Math.abs(invoiceDetails?.party_details?.balance)
+    //     )
+    //   : "";
+
+    // if (partyBalance) {
+    //   const partyBalanceCanvas = renderTwoColumnSeparateCanvasRightWrap(
+    //     balanceLabel,
+    //     panNumber,
+    //     printPageSize
+    //   );
+    //   devanagariRegex.test(partyBalance)
+    //     ? encoder.image(
+    //         partyBalanceCanvas,
+    //         partyBalanceCanvas.width,
+    //         partyBalanceCanvas.height,
+    //         "atkinson"
+    //       )
+    //     : encoder.line(
+    //         formatTwoColumn(balanceLabel, partyBalance, printPageSize)
+    //       );
+    // }
+
+    // const tableHeader =
+    //   printPageSize === "inch2"
+    //     ? [
+    //         { width: 14, align: "left" },
+    //         { width: 6, align: "center" },
+    //         { width: 6, align: "center" },
+    //         { width: 6, align: "right" },
+    //       ]
+    //     : [
+    //         { width: 20, align: "left" },
+    //         { width: 8, align: "center" },
+    //         { width: 10, align: "center" },
+    //         { width: 10, align: "right" },
+    //       ];
+
+    // if (
+    //   invoiceDetails?.items.length > 0 &&
+    //   invoiceDetails?.type !== "payment-in" &&
+    //   invoiceDetails?.type !== "payment-out"
+    // ) {
+    //   encoder
+    //     .text("-".repeat(dottedLineValue))
+    //     .bold(true)
+    //     .table(tableHeader, [["Item", "Qty", "Rate", "Amount"]])
+    //     .bold(false)
+    //     .text("-".repeat(dottedLineValue));
+
+    //   const billingItems = invoiceDetails?.items;
+
+    //   billingItems.map((item) => {
+    //     const normalAmount = Number(item.quantity) * Number(item.rate);
+    //     const discountAmount = Number(item.discount_amount);
+    //     const discountPercent = discountAmount
+    //       ? (discountAmount / normalAmount) * 100
+    //       : 0;
+    //     const discountedAmount = normalAmount - discountAmount;
+    //     const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
+    //     const itemTotal = normalAmount - discountAmount + taxAmount;
+
+    //     const quantity = `${Number(item.quantity)} ${invoiceSettings?.showItemUnitOnInvoice && item?.secondary_unit ? item?.secondary_unit_title : invoiceSettings?.showItemUnitOnInvoice ? item.primary_unit_title : ""}`;
+    //     const discountDisplay =
+    //       discountAmount > 0 ? `${discountAmount}(${discountPercent}%)` : "";
+
+    //     const modifiedItem = {
+    //       name: item.item_name,
+    //       qty: quantity,
+    //       rate: `${Number(item.rate)}`,
+    //       amount: `${Number(itemTotal.toFixed(2))}`,
+    //       hsCode: item.hs_code,
+    //       discount: discountDisplay,
+    //     };
+
+    //     const receiptCanvas = createSingleRowWithWrappingCanvas(
+    //       modifiedItem,
+    //       printPageSize
+    //     );
+
+    //     if (
+    //       devanagariRegex.test(item.item_name) ||
+    //       devanagariRegex.test(item.quantity) ||
+    //       devanagariRegex.test(item.hs_code)
+    //     ) {
+    //       encoder
+    //         .image(
+    //           receiptCanvas,
+    //           receiptCanvas.width,
+    //           receiptCanvas.height,
+    //           "threshold"
+    //         )
+    //         .text("-".repeat(dottedLineValue));
+    //     } else {
+    //       const lines = renderItemLine(modifiedItem, printPageSize);
+    //       for (const line of lines) {
+    //         encoder.line(line); // use encoder.line for each
+    //       }
+    //       encoder.font("9x17");
+
+    //       const printTypePadding = printPageSize === "inch2" ? 42 : 63;
+
+    //       discountedAmount > 0 &&
+    //         encoder.line(
+    //           pad(`Discount: ${discountDisplay}`, printTypePadding, "left")
+    //         );
+
+    //       item.hs_code &&
+    //         encoder.line(
+    //           pad(`HS Code: ${item.hs_code}`, printTypePadding, "left")
+    //         );
+
+    //       encoder.font("12x24").text("-".repeat(dottedLineValue));
+    //     }
+    //   });
+    // }
+
+    // const printTypeWidthLeft = printPageSize === "inch2" ? 17 : 25;
+    // const printTypeWidthRight = printPageSize === "inch2" ? 13 : 21;
+
+    // if (
+    //   invoiceDetails?.type === "payment-in" ||
+    //   invoiceDetails?.type === "payment-out"
+    // ) {
+    //   encoder.table(
+    //     [
+    //       { width: printTypeWidthLeft, marginRight: 2, align: "left" },
+    //       { width: printTypeWidthRight, align: "right" },
+    //     ],
+    //     [
+    //       [
+    //         (encoder) =>
+    //           encoder
+    //             .bold()
+    //             .text(TOTAL_AMOUNT_LABEL_MAPPINGS[invoiceDetails?.type]),
+    //         (encoder) =>
+    //           encoder
+    //             .bold()
+    //             .text(
+    //               currencyPositionFormatter(invoiceDetails?.total_amount ?? 0)
+    //             ),
+    //       ],
+    //     ]
+    //   );
+    // } else {
+    //   const isQuotation = invoiceDetails?.type === "estimate";
+    //   const additionalCharges =
+    //     invoiceDetails?.details.meta.additional_charges || [];
+
+    //   const roundOff = Number(invoiceDetails?.details.round_off);
+    //   const receivedAmount = Number(invoiceDetails?.used_amount);
+    //   const subtotal = Number(invoiceDetails?.billing_total);
+    //   const discountAmount = Number(invoiceDetails?.details.discount_amount);
+    //   const discountedAmount = subtotal - discountAmount;
+    //   const discountPercent = discountAmount
+    //     ? (discountAmount / subtotal) * 100
+    //     : 0;
+    //   const taxAmount =
+    //     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
+    //   const totalAmount = Number(invoiceDetails?.total_amount);
+    //   const amountDue = totalAmount - receivedAmount;
+    //   encoder.table(
+    //     [
+    //       { width: printTypeWidthLeft, marginRight: 2, align: "left" },
+    //       { width: printTypeWidthRight, align: "right" },
+    //     ],
+    //     [
+    //       invoiceDetails?.billing_total > 0
+    //         ? ["Subtotal:", currencyPositionFormatter(subtotal)]
+    //         : [],
+    //       Number(invoiceDetails?.details.discount_amount) > 0
+    //         ? [
+    //             `Discount (${Number(discountPercent.toFixed(2))}%):`,
+    //             currencyPositionFormatter(
+    //               invoiceDetails?.details.discount_amount
+    //             ),
+    //           ]
+    //         : [],
+    //       invoiceDetails?.details.tax_percent !== null
+    //         ? [
+    //             `Tax (${Number(invoiceDetails?.details.tax_percent)}%):`,
+    //             currencyPositionFormatter(taxAmount),
+    //           ]
+    //         : [],
+    //       additionalCharges?.map((charge, i) => [
+    //         `${charge.title}:`,
+    //         currencyPositionFormatter(charge.charge),
+    //       ]),
+    //       Math.abs(roundOff) > 0
+    //         ? [
+    //             `Round Off ${Number(roundOff) > 0 ? "(+)" : "(-)"}:`,
+    //             currencyPositionFormatter(Math.abs(roundOff)),
+    //           ]
+    //         : [],
+    //       [
+    //         "Total Amount:",
+    //         currencyPositionFormatter(
+    //           totalAmount > 0
+    //             ? totalAmount
+    //             : Number(invoiceDetails?.total_amount)
+    //         ),
+    //       ],
+    //       !isQuotation
+    //         ? [
+    //             `${INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:`,
+    //             currencyPositionFormatter(receivedAmount),
+    //           ]
+    //         : [],
+    //       amountDue > 0 && !isQuotation
+    //         ? [
+    //             (encoder) => encoder.bold().text("Amount Due"),
+    //             (encoder) =>
+    //               encoder.bold().text(currencyPositionFormatter(amountDue)),
+    //           ]
+    //         : [],
+    //     ]
+    //   );
+    // }
+
+    // encoder
+    //   .text("-".repeat(dottedLineValue))
+    //   .newline()
+    //   .bold(true)
+    //   .align("left")
+    //   .text("Amount in Words:")
+    //   .bold(false)
+    //   .newline()
+    //   .text(numberToWordFormatter(invoiceDetails?.total_amount ?? 0))
+    //   .text("-".repeat(dottedLineValue));
+
+    // if (
+    //   invoiceSettings?.termsAndConditions &&
+    //   invoiceSettings?.showTermsAndConditionOnInvoice
+    // ) {
+    //   encoder
+    //     .text(invoiceSettings.termsAndConditions)
+    //     .text("-".repeat(dottedLineValue));
+    // }
+
+    // if (invoiceSettings?.showSignatureOnInvoice && business.signature) {
+    //   encoder
+    //     .newline()
+    //     .newline()
+    //     .align("right")
+    //     .image(sigcanvas, sigcanvas.width, sigcanvas.height, "atkinson")
+    //     .align("right")
+    //     .text("Authorized Signature");
+    // }
+
+    encoder.newline().newline().newline();
+    return [cpj1, cpj2, cpj3, cpj4, cpj5, cpj6, cpj7];
+  }, [invoiceDetails, business, invoiceSettings]);
+
+  const generateInvoiceUsb = useCallback(() => {
+    const encodedAndCanvasArray = [];
+    const encoder = new ReceiptPrinterEncoder({
+      printerModel: printPageSize === "inch2" ? "pos-5890" : "pos-8360",
+      language: "esc-pos",
+    });
+
+    const cpj = new ClientPrintJob();
+    const cpj2 = new ClientPrintJob();
+    cpj.clientPrinter = new InstalledPrinter("WP-80C");
+    cpj2.clientPrinter = new InstalledPrinter("WP-80C");
 
     const devanagariRegex = /[\u0900-\u097F]/;
 
@@ -154,30 +743,24 @@ export default function ThermalPrinterButton({
     const title = capitalize(business?.name);
     const businessNameCanvas = renderTextToCanvas(title, printPageSize, "bold");
     devanagariRegex.test(title)
-      ? encoder
-          .align("center")
-          .image(
-            businessNameCanvas,
-            businessNameCanvas.width,
-            businessNameCanvas.height,
-          )
-      : encoder
-          .newline()
-          .bold(true)
-          .align("center")
-          .newline()
-          .text(title)
-          .newline()
-          .bold(false);
+      ? encodedAndCanvasArray.push(businessNameCanvas)
+      : encodedAndCanvasArray.push(
+          encoder
+            .newline()
+            .bold(true)
+            .align("center")
+            .newline()
+            .text(title)
+            .newline()
+            .bold(false),
+        );
 
     if (invoiceSettings?.showAddressOnInvoice && business?.address) {
       const address = business.address;
       const addressCanvas = renderTextToCanvas(address, printPageSize);
       devanagariRegex.test(address)
-        ? encoder
-            .align("center")
-            .image(addressCanvas, addressCanvas.width, addressCanvas.height)
-        : encoder.line(address).newline();
+        ? encodedAndCanvasArray.push(addressCanvas)
+        : encodedAndCanvasArray.push(encoder.line(address).newline());
     }
 
     const phoneNumber = invoiceSettings?.showPhoneNumberOnInvoice
@@ -195,14 +778,10 @@ export default function ThermalPrinterButton({
       );
 
       devanagariRegex.test(phoneNumberOrEmail)
-        ? encoder
-            .align("center")
-            .image(
-              phoneNumberOrEmailCanvas,
-              phoneNumberOrEmailCanvas.width,
-              phoneNumberOrEmailCanvas.height,
-            )
-        : encoder.line(phoneNumberOrEmail).newline();
+        ? encodedAndCanvasArray.push(phoneNumberOrEmailCanvas)
+        : encodedAndCanvasArray.push(
+            encoder.line(phoneNumberOrEmail).newline(),
+          );
     }
 
     const regNo = invoiceSettings?.showPanNumberOnInvoice
@@ -212,10 +791,8 @@ export default function ThermalPrinterButton({
     if (regNo) {
       const regNoCanvas = renderTextToCanvas(regNo, printPageSize);
       devanagariRegex.test(regNo)
-        ? encoder
-            .align("center")
-            .image(regNoCanvas, regNoCanvas.width, regNoCanvas.height)
-        : encoder.line(regNo).newline();
+        ? encodedAndCanvasArray.push(regNoCanvas)
+        : encodedAndCanvasArray.push(encoder.line(regNo).newline());
     }
 
     encoder
@@ -237,17 +814,14 @@ export default function ThermalPrinterButton({
     );
 
     devanagariRegex.test(invoiceNumber)
-      ? encoder.image(
-          invoiceNumberCanvas,
-          invoiceNumberCanvas.width,
-          invoiceNumberCanvas.height,
-          "atkinson",
-        )
-      : encoder.line(
-          formatTwoColumn(
-            INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type],
-            invoiceNumber,
-            printPageSize,
+      ? encodedAndCanvasArray.push(invoiceNumberCanvas)
+      : encodedAndCanvasArray.push(
+          encoder.line(
+            formatTwoColumn(
+              INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type],
+              invoiceNumber,
+              printPageSize,
+            ),
           ),
         );
     encoder
@@ -283,327 +857,325 @@ export default function ThermalPrinterButton({
       printPageSize,
     );
     devanagariRegex.test(partyname)
-      ? encoder.image(
-          partynameCanvas,
-          partynameCanvas.width,
-          partynameCanvas.height,
-          "atkinson",
-        )
-      : encoder.line(
-          formatTwoColumn(
-            PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type],
-            partyname,
-            printPageSize,
+      ? encodedAndCanvasArray.push(partynameCanvas)
+      : encodedAndCanvasArray.push(
+          encoder.line(
+            formatTwoColumn(
+              PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type],
+              partyname,
+              printPageSize,
+            ),
           ),
         );
-    const partyAddress = invoiceDetails?.party_details?.address || "";
-    if (partyAddress) {
-      const partyAddressCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        "Address:",
-        partyAddress,
-        printPageSize,
-      );
-      devanagariRegex.test(partyAddress)
-        ? encoder.image(
-            partyAddressCanvas,
-            partyAddressCanvas.width,
-            partyAddressCanvas.height,
-            "atkinson",
-          )
-        : encoder.line(
-            formatTwoColumn("Address:", partyAddress, printPageSize),
-          );
-    }
+    // const partyAddress = invoiceDetails?.party_details?.address || "";
+    // if (partyAddress) {
+    //   const partyAddressCanvas = renderTwoColumnSeparateCanvasRightWrap(
+    //     "Address:",
+    //     partyAddress,
+    //     printPageSize
+    //   );
+    //   devanagariRegex.test(partyAddress)
+    //     ? encoder.image(
+    //         partyAddressCanvas,
+    //         partyAddressCanvas.width,
+    //         partyAddressCanvas.height,
+    //         "atkinson"
+    //       )
+    //     : encoder.line(
+    //         formatTwoColumn("Address:", partyAddress, printPageSize)
+    //       );
+    // }
 
-    const partyPhoneNumber = `${invoiceDetails?.party_details?.phone_number || ""}`;
-    if (partyPhoneNumber) {
-      const partyPhoneNumberCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        "Phone No:",
-        partyPhoneNumber,
-        printPageSize,
-      );
-      devanagariRegex.test(partyPhoneNumber)
-        ? encoder.image(
-            partyPhoneNumberCanvas,
-            partyPhoneNumberCanvas.width,
-            partyPhoneNumberCanvas.height,
-            "atkinson",
-          )
-        : encoder.line(
-            formatTwoColumn("Phone No:", partyPhoneNumber, printPageSize),
-          );
-    }
+    // const partyPhoneNumber = `${invoiceDetails?.party_details?.phone_number || ""}`;
+    // if (partyPhoneNumber) {
+    //   const partyPhoneNumberCanvas = renderTwoColumnSeparateCanvasRightWrap(
+    //     "Phone No:",
+    //     partyPhoneNumber,
+    //     printPageSize
+    //   );
+    //   devanagariRegex.test(partyPhoneNumber)
+    //     ? encoder.image(
+    //         partyPhoneNumberCanvas,
+    //         partyPhoneNumberCanvas.width,
+    //         partyPhoneNumberCanvas.height,
+    //         "atkinson"
+    //       )
+    //     : encoder.line(
+    //         formatTwoColumn("Phone No:", partyPhoneNumber, printPageSize)
+    //       );
+    // }
 
-    const panNumber = `${invoiceDetails?.party_details?.pan_number || ""}`;
-    if (panNumber) {
-      const panNumberCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        "PAN No:",
-        panNumber,
-        printPageSize,
-      );
-      devanagariRegex.test(panNumber)
-        ? encoder.image(
-            panNumberCanvas,
-            panNumberCanvas.width,
-            panNumberCanvas.height,
-            "atkinson",
-          )
-        : encoder.line(formatTwoColumn("PAN No:", panNumber, printPageSize));
-    }
-    const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
-    const balanceLabel = BALANCE_LABEL_MAPPINGS_THERMAL[partyStatus] + ":";
-    const partyBalance = showPartyBalanceOnInvoice
-      ? currencyPositionFormatter(
-          Math.abs(invoiceDetails?.party_details?.balance),
-        )
-      : "";
+    // const panNumber = `${invoiceDetails?.party_details?.pan_number || ""}`;
+    // if (panNumber) {
+    //   const panNumberCanvas = renderTwoColumnSeparateCanvasRightWrap(
+    //     "PAN No:",
+    //     panNumber,
+    //     printPageSize
+    //   );
+    //   devanagariRegex.test(panNumber)
+    //     ? encoder.image(
+    //         panNumberCanvas,
+    //         panNumberCanvas.width,
+    //         panNumberCanvas.height,
+    //         "atkinson"
+    //       )
+    //     : encoder.line(formatTwoColumn("PAN No:", panNumber, printPageSize));
+    // }
+    // const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
+    // const balanceLabel = BALANCE_LABEL_MAPPINGS_THERMAL[partyStatus] + ":";
+    // const partyBalance = showPartyBalanceOnInvoice
+    //   ? currencyPositionFormatter(
+    //       Math.abs(invoiceDetails?.party_details?.balance)
+    //     )
+    //   : "";
 
-    if (partyBalance) {
-      const partyBalanceCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        balanceLabel,
-        panNumber,
-        printPageSize,
-      );
-      devanagariRegex.test(partyBalance)
-        ? encoder.image(
-            partyBalanceCanvas,
-            partyBalanceCanvas.width,
-            partyBalanceCanvas.height,
-            "atkinson",
-          )
-        : encoder.line(
-            formatTwoColumn(balanceLabel, partyBalance, printPageSize),
-          );
-    }
+    // if (partyBalance) {
+    //   const partyBalanceCanvas = renderTwoColumnSeparateCanvasRightWrap(
+    //     balanceLabel,
+    //     panNumber,
+    //     printPageSize
+    //   );
+    //   devanagariRegex.test(partyBalance)
+    //     ? encoder.image(
+    //         partyBalanceCanvas,
+    //         partyBalanceCanvas.width,
+    //         partyBalanceCanvas.height,
+    //         "atkinson"
+    //       )
+    //     : encoder.line(
+    //         formatTwoColumn(balanceLabel, partyBalance, printPageSize)
+    //       );
+    // }
 
-    const tableHeader =
-      printPageSize === "inch2"
-        ? [
-            { width: 14, align: "left" },
-            { width: 6, align: "center" },
-            { width: 6, align: "center" },
-            { width: 6, align: "right" },
-          ]
-        : [
-            { width: 20, align: "left" },
-            { width: 8, align: "center" },
-            { width: 10, align: "center" },
-            { width: 10, align: "right" },
-          ];
+    // const tableHeader =
+    //   printPageSize === "inch2"
+    //     ? [
+    //         { width: 14, align: "left" },
+    //         { width: 6, align: "center" },
+    //         { width: 6, align: "center" },
+    //         { width: 6, align: "right" },
+    //       ]
+    //     : [
+    //         { width: 20, align: "left" },
+    //         { width: 8, align: "center" },
+    //         { width: 10, align: "center" },
+    //         { width: 10, align: "right" },
+    //       ];
 
-    if (
-      invoiceDetails?.items.length > 0 &&
-      invoiceDetails?.type !== "payment-in" &&
-      invoiceDetails?.type !== "payment-out"
-    ) {
-      encoder
-        .text("-".repeat(dottedLineValue))
-        .bold(true)
-        .table(tableHeader, [["Item", "Qty", "Rate", "Amount"]])
-        .bold(false)
-        .text("-".repeat(dottedLineValue));
+    // if (
+    //   invoiceDetails?.items.length > 0 &&
+    //   invoiceDetails?.type !== "payment-in" &&
+    //   invoiceDetails?.type !== "payment-out"
+    // ) {
+    //   encoder
+    //     .text("-".repeat(dottedLineValue))
+    //     .bold(true)
+    //     .table(tableHeader, [["Item", "Qty", "Rate", "Amount"]])
+    //     .bold(false)
+    //     .text("-".repeat(dottedLineValue));
 
-      const billingItems = invoiceDetails?.items;
+    //   const billingItems = invoiceDetails?.items;
 
-      billingItems.map((item) => {
-        const normalAmount = Number(item.quantity) * Number(item.rate);
-        const discountAmount = Number(item.discount_amount);
-        const discountPercent = discountAmount
-          ? (discountAmount / normalAmount) * 100
-          : 0;
-        const discountedAmount = normalAmount - discountAmount;
-        const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
-        const itemTotal = normalAmount - discountAmount + taxAmount;
+    //   billingItems.map((item) => {
+    //     const normalAmount = Number(item.quantity) * Number(item.rate);
+    //     const discountAmount = Number(item.discount_amount);
+    //     const discountPercent = discountAmount
+    //       ? (discountAmount / normalAmount) * 100
+    //       : 0;
+    //     const discountedAmount = normalAmount - discountAmount;
+    //     const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
+    //     const itemTotal = normalAmount - discountAmount + taxAmount;
 
-        const quantity = `${Number(item.quantity)} ${invoiceSettings?.showItemUnitOnInvoice && item?.secondary_unit ? item?.secondary_unit_title : invoiceSettings?.showItemUnitOnInvoice ? item.primary_unit_title : ""}`;
-        const discountDisplay =
-          discountAmount > 0 ? `${discountAmount}(${discountPercent}%)` : "";
+    //     const quantity = `${Number(item.quantity)} ${invoiceSettings?.showItemUnitOnInvoice && item?.secondary_unit ? item?.secondary_unit_title : invoiceSettings?.showItemUnitOnInvoice ? item.primary_unit_title : ""}`;
+    //     const discountDisplay =
+    //       discountAmount > 0 ? `${discountAmount}(${discountPercent}%)` : "";
 
-        const modifiedItem = {
-          name: item.item_name,
-          qty: quantity,
-          rate: `${Number(item.rate)}`,
-          amount: `${Number(itemTotal.toFixed(2))}`,
-          hsCode: item.hs_code,
-          discount: discountDisplay,
-        };
+    //     const modifiedItem = {
+    //       name: item.item_name,
+    //       qty: quantity,
+    //       rate: `${Number(item.rate)}`,
+    //       amount: `${Number(itemTotal.toFixed(2))}`,
+    //       hsCode: item.hs_code,
+    //       discount: discountDisplay,
+    //     };
 
-        const receiptCanvas = createSingleRowWithWrappingCanvas(
-          modifiedItem,
-          printPageSize,
-        );
+    //     const receiptCanvas = createSingleRowWithWrappingCanvas(
+    //       modifiedItem,
+    //       printPageSize
+    //     );
 
-        if (
-          devanagariRegex.test(item.item_name) ||
-          devanagariRegex.test(item.quantity) ||
-          devanagariRegex.test(item.hs_code)
-        ) {
-          encoder
-            .image(
-              receiptCanvas,
-              receiptCanvas.width,
-              receiptCanvas.height,
-              "threshold",
-            )
-            .text("-".repeat(dottedLineValue));
-        } else {
-          const lines = renderItemLine(modifiedItem, printPageSize);
-          for (const line of lines) {
-            encoder.line(line); // use encoder.line for each
-          }
-          encoder.font("9x17");
+    //     if (
+    //       devanagariRegex.test(item.item_name) ||
+    //       devanagariRegex.test(item.quantity) ||
+    //       devanagariRegex.test(item.hs_code)
+    //     ) {
+    //       encoder
+    //         .image(
+    //           receiptCanvas,
+    //           receiptCanvas.width,
+    //           receiptCanvas.height,
+    //           "threshold"
+    //         )
+    //         .text("-".repeat(dottedLineValue));
+    //     } else {
+    //       const lines = renderItemLine(modifiedItem, printPageSize);
+    //       for (const line of lines) {
+    //         encoder.line(line); // use encoder.line for each
+    //       }
+    //       encoder.font("9x17");
 
-          const printTypePadding = printPageSize === "inch2" ? 42 : 63;
+    //       const printTypePadding = printPageSize === "inch2" ? 42 : 63;
 
-          discountedAmount > 0 &&
-            encoder.line(
-              pad(`Discount: ${discountDisplay}`, printTypePadding, "left"),
-            );
+    //       discountedAmount > 0 &&
+    //         encoder.line(
+    //           pad(`Discount: ${discountDisplay}`, printTypePadding, "left")
+    //         );
 
-          item.hs_code &&
-            encoder.line(
-              pad(`HS Code: ${item.hs_code}`, printTypePadding, "left"),
-            );
+    //       item.hs_code &&
+    //         encoder.line(
+    //           pad(`HS Code: ${item.hs_code}`, printTypePadding, "left")
+    //         );
 
-          encoder.font("12x24").text("-".repeat(dottedLineValue));
-        }
-      });
-    }
+    //       encoder.font("12x24").text("-".repeat(dottedLineValue));
+    //     }
+    //   });
+    // }
 
-    const printTypeWidthLeft = printPageSize === "inch2" ? 17 : 25;
-    const printTypeWidthRight = printPageSize === "inch2" ? 13 : 21;
+    // const printTypeWidthLeft = printPageSize === "inch2" ? 17 : 25;
+    // const printTypeWidthRight = printPageSize === "inch2" ? 13 : 21;
 
-    if (
-      invoiceDetails?.type === "payment-in" ||
-      invoiceDetails?.type === "payment-out"
-    ) {
-      encoder.table(
-        [
-          { width: printTypeWidthLeft, marginRight: 2, align: "left" },
-          { width: printTypeWidthRight, align: "right" },
-        ],
-        [
-          [
-            (encoder) =>
-              encoder
-                .bold()
-                .text(TOTAL_AMOUNT_LABEL_MAPPINGS[invoiceDetails?.type]),
-            (encoder) =>
-              encoder
-                .bold()
-                .text(
-                  currencyPositionFormatter(invoiceDetails?.total_amount ?? 0),
-                ),
-          ],
-        ],
-      );
-    } else {
-      const isQuotation = invoiceDetails?.type === "estimate";
-      const additionalCharges =
-        invoiceDetails?.details.meta.additional_charges || [];
+    // if (
+    //   invoiceDetails?.type === "payment-in" ||
+    //   invoiceDetails?.type === "payment-out"
+    // ) {
+    //   encoder.table(
+    //     [
+    //       { width: printTypeWidthLeft, marginRight: 2, align: "left" },
+    //       { width: printTypeWidthRight, align: "right" },
+    //     ],
+    //     [
+    //       [
+    //         (encoder) =>
+    //           encoder
+    //             .bold()
+    //             .text(TOTAL_AMOUNT_LABEL_MAPPINGS[invoiceDetails?.type]),
+    //         (encoder) =>
+    //           encoder
+    //             .bold()
+    //             .text(
+    //               currencyPositionFormatter(invoiceDetails?.total_amount ?? 0)
+    //             ),
+    //       ],
+    //     ]
+    //   );
+    // } else {
+    //   const isQuotation = invoiceDetails?.type === "estimate";
+    //   const additionalCharges =
+    //     invoiceDetails?.details.meta.additional_charges || [];
 
-      const roundOff = Number(invoiceDetails?.details.round_off);
-      const receivedAmount = Number(invoiceDetails?.used_amount);
-      const subtotal = Number(invoiceDetails?.billing_total);
-      const discountAmount = Number(invoiceDetails?.details.discount_amount);
-      const discountedAmount = subtotal - discountAmount;
-      const discountPercent = discountAmount
-        ? (discountAmount / subtotal) * 100
-        : 0;
-      const taxAmount =
-        discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
-      const totalAmount = Number(invoiceDetails?.total_amount);
-      const amountDue = totalAmount - receivedAmount;
-      encoder.table(
-        [
-          { width: printTypeWidthLeft, marginRight: 2, align: "left" },
-          { width: printTypeWidthRight, align: "right" },
-        ],
-        [
-          invoiceDetails?.billing_total > 0
-            ? ["Subtotal:", currencyPositionFormatter(subtotal)]
-            : [],
-          Number(invoiceDetails?.details.discount_amount) > 0
-            ? [
-                `Discount (${Number(discountPercent.toFixed(2))}%):`,
-                currencyPositionFormatter(
-                  invoiceDetails?.details.discount_amount,
-                ),
-              ]
-            : [],
-          invoiceDetails?.details.tax_percent !== null
-            ? [
-                `Tax (${Number(invoiceDetails?.details.tax_percent)}%):`,
-                currencyPositionFormatter(taxAmount),
-              ]
-            : [],
-          additionalCharges?.map((charge, i) => [
-            `${charge.title}:`,
-            currencyPositionFormatter(charge.charge),
-          ]),
-          Math.abs(roundOff) > 0
-            ? [
-                `Round Off ${Number(roundOff) > 0 ? "(+)" : "(-)"}:`,
-                currencyPositionFormatter(Math.abs(roundOff)),
-              ]
-            : [],
-          [
-            "Total Amount:",
-            currencyPositionFormatter(
-              totalAmount > 0
-                ? totalAmount
-                : Number(invoiceDetails?.total_amount),
-            ),
-          ],
-          !isQuotation
-            ? [
-                `${INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:`,
-                currencyPositionFormatter(receivedAmount),
-              ]
-            : [],
-          amountDue > 0 && !isQuotation
-            ? [
-                (encoder) => encoder.bold().text("Amount Due"),
-                (encoder) =>
-                  encoder.bold().text(currencyPositionFormatter(amountDue)),
-              ]
-            : [],
-        ],
-      );
-    }
+    //   const roundOff = Number(invoiceDetails?.details.round_off);
+    //   const receivedAmount = Number(invoiceDetails?.used_amount);
+    //   const subtotal = Number(invoiceDetails?.billing_total);
+    //   const discountAmount = Number(invoiceDetails?.details.discount_amount);
+    //   const discountedAmount = subtotal - discountAmount;
+    //   const discountPercent = discountAmount
+    //     ? (discountAmount / subtotal) * 100
+    //     : 0;
+    //   const taxAmount =
+    //     discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
+    //   const totalAmount = Number(invoiceDetails?.total_amount);
+    //   const amountDue = totalAmount - receivedAmount;
+    //   encoder.table(
+    //     [
+    //       { width: printTypeWidthLeft, marginRight: 2, align: "left" },
+    //       { width: printTypeWidthRight, align: "right" },
+    //     ],
+    //     [
+    //       invoiceDetails?.billing_total > 0
+    //         ? ["Subtotal:", currencyPositionFormatter(subtotal)]
+    //         : [],
+    //       Number(invoiceDetails?.details.discount_amount) > 0
+    //         ? [
+    //             `Discount (${Number(discountPercent.toFixed(2))}%):`,
+    //             currencyPositionFormatter(
+    //               invoiceDetails?.details.discount_amount
+    //             ),
+    //           ]
+    //         : [],
+    //       invoiceDetails?.details.tax_percent !== null
+    //         ? [
+    //             `Tax (${Number(invoiceDetails?.details.tax_percent)}%):`,
+    //             currencyPositionFormatter(taxAmount),
+    //           ]
+    //         : [],
+    //       additionalCharges?.map((charge, i) => [
+    //         `${charge.title}:`,
+    //         currencyPositionFormatter(charge.charge),
+    //       ]),
+    //       Math.abs(roundOff) > 0
+    //         ? [
+    //             `Round Off ${Number(roundOff) > 0 ? "(+)" : "(-)"}:`,
+    //             currencyPositionFormatter(Math.abs(roundOff)),
+    //           ]
+    //         : [],
+    //       [
+    //         "Total Amount:",
+    //         currencyPositionFormatter(
+    //           totalAmount > 0
+    //             ? totalAmount
+    //             : Number(invoiceDetails?.total_amount)
+    //         ),
+    //       ],
+    //       !isQuotation
+    //         ? [
+    //             `${INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:`,
+    //             currencyPositionFormatter(receivedAmount),
+    //           ]
+    //         : [],
+    //       amountDue > 0 && !isQuotation
+    //         ? [
+    //             (encoder) => encoder.bold().text("Amount Due"),
+    //             (encoder) =>
+    //               encoder.bold().text(currencyPositionFormatter(amountDue)),
+    //           ]
+    //         : [],
+    //     ]
+    //   );
+    // }
 
-    encoder
-      .text("-".repeat(dottedLineValue))
-      .newline()
-      .bold(true)
-      .align("left")
-      .text("Amount in Words:")
-      .bold(false)
-      .newline()
-      .text(numberToWordFormatter(invoiceDetails?.total_amount ?? 0))
-      .text("-".repeat(dottedLineValue));
+    // encoder
+    //   .text("-".repeat(dottedLineValue))
+    //   .newline()
+    //   .bold(true)
+    //   .align("left")
+    //   .text("Amount in Words:")
+    //   .bold(false)
+    //   .newline()
+    //   .text(numberToWordFormatter(invoiceDetails?.total_amount ?? 0))
+    //   .text("-".repeat(dottedLineValue));
 
-    if (
-      invoiceSettings?.termsAndConditions &&
-      invoiceSettings?.showTermsAndConditionOnInvoice
-    ) {
-      encoder
-        .text(invoiceSettings.termsAndConditions)
-        .text("-".repeat(dottedLineValue));
-    }
+    // if (
+    //   invoiceSettings?.termsAndConditions &&
+    //   invoiceSettings?.showTermsAndConditionOnInvoice
+    // ) {
+    //   encoder
+    //     .text(invoiceSettings.termsAndConditions)
+    //     .text("-".repeat(dottedLineValue));
+    // }
 
-    if (invoiceSettings?.showSignatureOnInvoice && business.signature) {
-      encoder
-        .newline()
-        .newline()
-        .align("right")
-        .image(sigcanvas, sigcanvas.width, sigcanvas.height, "atkinson")
-        .align("right")
-        .text("Authorized Signature");
-    }
+    // if (invoiceSettings?.showSignatureOnInvoice && business.signature) {
+    //   encoder
+    //     .newline()
+    //     .newline()
+    //     .align("right")
+    //     .image(sigcanvas, sigcanvas.width, sigcanvas.height, "atkinson")
+    //     .align("right")
+    //     .text("Authorized Signature");
+    // }
 
-    encoder.newline().newline().newline().cut("full");
-    return encoder.encode();
+    // encoder.newline().newline().newline();
+
+    return [encoder.encode(), encodedAndCanvasArray];
   }, [invoiceDetails, business, invoiceSettings]);
 
   const printReceipt = async () => {
@@ -646,21 +1218,76 @@ export default function ThermalPrinterButton({
     JSPM.auto_reconnect = true;
     JSPM.start();
   }, []);
+
   const printUsb = async () => {
-    // console.log(JSPM.websocket_status,JSPM.WS.s)
-    // await JSPM.WSWait(); // wait for connection
-    const data = generateInvoice();
-    const cpj = new ClientPrintJob();
-    cpj.clientPrinter = new InstalledPrinter("WP-80C"); // use default printer
-    // ESC/POS commands
-    const rawCommands = uint8ArrayToString(data);
-    console.log("rawCommands", rawCommands);
-    // cpj.printerCommands = rawCommands;
-    // try {
-    //   await cpj.sendToClient();
-    // } catch (err) {
-    //   console.error("Print failed", err);
-    // }
+    if (JSPM.websocket_status === WSStatus.Open) {
+      const [cpj1] = generateInvoice();
+
+      // const cpj = new ClientPrintJob();
+      // const cpj2 = new ClientPrintJob();
+      // cpj.clientPrinter = new InstalledPrinter("WP-80C");
+      // cpj2.clientPrinter = new InstalledPrinter("WP-80C");
+
+      // for (const [index, item] of data.entries()) {
+      //   // If it's a canvas
+      //   if (item instanceof HTMLCanvasElement) {
+      //     const imageBlob = await canvasToBlob(item);
+      //     const imageFile = new PrintFile(
+      //       imageBlob,
+      //       FileSourceType.BLOB,
+      //       "partyname.png",
+      //       1
+      //     );
+      //     imageFile.printAsImage = true;
+      //     cpj2.files.push(imageFile);
+      //     console.log("canvas");
+      //   } else {
+      //     console.log("encode", item);
+      //     // rawCommands = uint8ArrayToString(item.encode());
+      //     // console.log("rawCommands", rawCommands);
+      //     // console.log("rawCommands", rawCommands);
+      //     // cpj.printerCommands = rawCommands;
+      //   }
+      // }
+      // const rawCommands = uint8ArrayToString(data);
+
+      // cpj.printerCommands = uint8ArrayToString(encoder);
+
+      // console.log("rawCommands", rawCommands);
+
+      // const partynameCanvas = renderTwoColumnSeparateCanvasRightWrap(
+      //   PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type],
+      //   "लरजबछ भसरगफ",
+      //   printPageSize
+      // );
+
+      // const imageBlob = await canvasToBlob(partynameCanvas);
+
+      // const imageFile = new PrintFile(
+      //   imageBlob,
+      //   FileSourceType.BLOB,
+      //   "partyname.png",
+      //   1
+      // );
+      // imageFile.printAsImage = true;
+      // cpj2.files.push(imageFile);
+
+      // const cpjg = new ClientPrintJobGroup();
+      // data.forEach((item) => {
+      //   console.log("item", item);
+      //   cpjg.jobs.push(item);
+      // });
+
+      // cpjg.jobs.push(cpj);
+      // cpjg.jobs.push(cpj2);
+
+      try {
+        console.log("print", cpj1);
+        await cpj1.sendToClient();
+      } catch (err) {
+        console.error("Print failed", err);
+      }
+    }
   };
 
   return (
@@ -1111,6 +1738,35 @@ export default function ThermalPrinterButton({
   }
 
   function uint8ArrayToString(uint8Array) {
-    return String.fromCharCode(...uint8Array);
+    return Array.from(uint8Array)
+      .map((byte) => String.fromCharCode(byte))
+      .join("");
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        resolve(blob);
+      }, "image/png");
+    });
+  }
+
+  function renderNepaliTextToCanvas(text, fontSize = 22) {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const font = `${fontSize}px 'Noto Sans Devanagari', sans-serif`;
+    ctx.font = font;
+
+    const padding = 20;
+    const textWidth = ctx.measureText(text).width;
+    canvas.width = Math.ceil(textWidth + padding);
+    canvas.height = Math.ceil(fontSize + 20);
+
+    ctx.font = font;
+    ctx.fillStyle = "black";
+    ctx.fillText(text, 10, fontSize);
+
+    return canvas;
   }
 }
