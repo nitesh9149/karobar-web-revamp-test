@@ -4,12 +4,13 @@ import {
   PDFRemarksTableCell,
   PDFTable,
   PDFTableCell,
+  PDFTableCellItem,
   PDFTableHead,
   PDFTableHeaderRow,
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, View } from "@react-pdf/renderer";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React, { Fragment } from "react";
 import {
   ReportPDFInfoSection,
@@ -24,9 +25,11 @@ import {
 } from "@/features/parties/utils";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
-  const { pdfStyle, pageSize } = usePDFStyle();
+  const { pdfStyle, pageSize, scale } = usePDFStyle();
   const { currencyPositionFormatter, dateFormatter, business } =
     useBridgeContext();
+
+  const showItemsInPdf = pdfProps.showItemsInPdf;
 
   return (
     <Document>
@@ -96,36 +99,28 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Due</PDFTableHead>
               <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
-            {reports?.map((report) => {
-              const itemNames = report?.items?.map((item) => item.item_name);
-              const totals = report?.items?.map((item) =>
-                currencyPositionFormatter(item.total),
-              );
-              const quantities = report?.items?.map(
-                (item) => `${Number(item.quantity)} ${item.unit}`,
-              );
-
-              const rates = report?.items?.map((item) =>
-                currencyPositionFormatter(item.rate),
-              );
-              const discounts = report?.items?.map((item) =>
-                Number(item.discount_amount) > 0
-                  ? `${currencyPositionFormatter(item.discount_amount)} (${item.discount_percent}%)`
-                  : "--",
-              );
+            {reports?.map((report, id) => {
+              const items = report?.items?.map((item) => {
+                return {
+                  itemName: item.item_name,
+                  total: currencyPositionFormatter(item.total),
+                  quantity: `${Number(item.quantity)} ${item.unit}`,
+                  rate: currencyPositionFormatter(item.rate),
+                  discount:
+                    Number(item.discount_amount) > 0
+                      ? `${currencyPositionFormatter(item.discount_amount)} (${item.discount_percent}%)`
+                      : "--",
+                };
+              });
               return (
                 <>
-                  <PDFTableRow key={report.idx}>
+                  <PDFTableRow key={id}>
                     <PDFTableCell>
                       {report?.date
                         ? dateFormatter(report.date)
                         : PDF_FALLBACK_TEXT}
                     </PDFTableCell>
-                    <PDFTableCell
-                      flexBasis="12%"
-                      title="Items"
-                      subcells={itemNames}
-                    >
+                    <PDFTableCell flexBasis="12%">
                       {isPartyAdjustmentType(report.type) ? (
                         getPartyAdjustmentTitle(report.type)
                       ) : (
@@ -140,14 +135,14 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                         </Fragment>
                       )}
                     </PDFTableCell>
-                    <PDFTableCell title="Total" subcells={totals}>
+                    <PDFTableCell>
                       {report?.total_amount
                         ? currencyPositionFormatter(
                             Math.abs(report.total_amount),
                           )
                         : PDF_FALLBACK_TEXT}
                     </PDFTableCell>
-                    <PDFTableCell title="Quantity" subcells={quantities}>
+                    <PDFTableCell>
                       {report?.type === "opening-balance" ||
                       report?.type === "party-opening-balance" ||
                       isPartyAdjustmentType(report?.type)
@@ -158,7 +153,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                             ? currencyPositionFormatter(report.credit ?? 0)
                             : PDF_FALLBACK_TEXT}
                     </PDFTableCell>
-                    <PDFTableCell title="Rate" subcells={rates}>
+                    <PDFTableCell>
                       {isPartyAdjustmentType(report?.type) ||
                       report?.type === "payment-in" ||
                       report?.type === "payment-out"
@@ -170,10 +165,17 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                             )
                           : PDF_FALLBACK_TEXT}
                     </PDFTableCell>
-                    <PDFTableCell title="Discount" subcells={discounts}>
+                    <PDFTableCell>
                       {currencyPositionFormatter(report?.running_total ?? 0)}
                     </PDFTableCell>
                   </PDFTableRow>
+                  {showItemsInPdf && (
+                    <BillingItemsRow
+                      items={items}
+                      pdfStyle={pdfStyle}
+                      scale={scale}
+                    />
+                  )}
                   {report?.note && (
                     <PDFTableRow>
                       <PDFTableCell borderTopWidth={0}></PDFTableCell>
@@ -189,5 +191,93 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
         </View>
       </Page>
     </Document>
+  );
+};
+const BillingItemsRow = ({ items, pdfStyle, scale }) => {
+  if (!items || items.length == 0) return null;
+  const fontWeight = 500;
+  return (
+    <>
+      <PDFTableRow>
+        <PDFTableCellItem></PDFTableCellItem>
+        <PDFTableCellItem flexBasis="12%">
+          <Text
+            style={{
+              ...pdfStyle.bodySm,
+              fontSize: 6.4 * scale,
+              color: "#817F8B",
+              fontWeight,
+              paddingTop: 8,
+            }}
+          >
+            Items
+          </Text>
+        </PDFTableCellItem>
+        <PDFTableCellItem>
+          <Text
+            style={{
+              ...pdfStyle.bodySm,
+              fontSize: 6.4 * scale,
+              color: "#817F8B",
+              fontWeight,
+              paddingTop: 8,
+            }}
+          >
+            Total
+          </Text>
+        </PDFTableCellItem>
+        <PDFTableCellItem>
+          <Text
+            style={{
+              ...pdfStyle.bodySm,
+              fontSize: 6.4 * scale,
+              color: "#817F8B",
+              fontWeight,
+              paddingTop: 8,
+            }}
+          >
+            Quantity
+          </Text>
+        </PDFTableCellItem>
+        <PDFTableCellItem>
+          <Text
+            style={{
+              ...pdfStyle.bodySm,
+              fontSize: 6.4 * scale,
+              color: "#817F8B",
+              fontWeight,
+              paddingTop: 8,
+            }}
+          >
+            Rate
+          </Text>
+        </PDFTableCellItem>
+        <PDFTableCellItem>
+          <Text
+            style={{
+              ...pdfStyle.bodySm,
+              fontSize: 6.4 * scale,
+              color: "#817F8B",
+              fontWeight,
+              paddingTop: 8,
+            }}
+          >
+            Discount
+          </Text>
+        </PDFTableCellItem>
+      </PDFTableRow>
+      {items?.map((item, id) => (
+        <PDFTableRow key={id}>
+          <PDFTableCellItem></PDFTableCellItem>
+          <PDFTableCellItem flexBasis="12%" title="Items">
+            {item?.itemName}
+          </PDFTableCellItem>
+          <PDFTableCellItem title="Total">{item?.total}</PDFTableCellItem>
+          <PDFTableCellItem title="Quantity">{item?.quantity}</PDFTableCellItem>
+          <PDFTableCellItem title="Rate">{item?.rate}</PDFTableCellItem>
+          <PDFTableCellItem title="Discount">{item?.discount}</PDFTableCellItem>
+        </PDFTableRow>
+      ))}
+    </>
   );
 };

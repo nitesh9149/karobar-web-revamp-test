@@ -39,6 +39,8 @@ import {
   isPartyAdjustmentType,
 } from "@/features/parties/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -98,6 +100,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
 ];
 
 const PartyStatementReportSection = () => {
+  const [showItemsInPdf, setShowItemsInPdf] = useState(false);
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
@@ -186,13 +189,14 @@ const PartyStatementReportSection = () => {
               moneyIn: overview?.total_money_in,
               moneyOut: overview?.total_money_out,
               balance: overview?.balance,
+              showItemsInPdf: showItemsInPdf ?? false,
             }}
             columnMap={PARTY_STATEMENT_COLUMN_MAP}
             fetchFn={getReportsPdfPartyStatement}
             querykeyFn={partyReportsKeys.partyStatementInfiniteList}
             pdfComponent={PartyStatementPdf}
           />
-          <div className="flex items-start justify-start flex-wrap gap-3">
+          <div className="flex items-center justify-start flex-wrap gap-3">
             <ReportsPartyCombobox
               value={party}
               onChange={setParty}
@@ -202,6 +206,13 @@ const PartyStatementReportSection = () => {
               selected={selectedDate}
               onSelect={setSelectedDate}
             />
+            <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
+              <Checkbox
+                checked={showItemsInPdf}
+                onCheckedChange={setShowItemsInPdf}
+              />
+              PDF With Item
+            </Label>
           </div>
           {party?.idx && (
             <ReportCardWrapper count={partiesCount}>
