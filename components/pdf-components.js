@@ -949,7 +949,13 @@ const PDFRemarksTableCell = ({
         }),
       }}
     >
-      <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
+      <View
+        style={{
+          ...pdfStyle.flexRow,
+          gap: 4,
+          alignItems: "flex-start",
+        }}
+      >
         <Text
           style={{
             ...pdfStyle.bodySm,
@@ -965,6 +971,8 @@ const PDFRemarksTableCell = ({
           style={{
             ...pdfStyle.bodySm,
             fontSize: 6.4 * scale,
+            flexShrink: 0,
+            paddingRight: 30 * scale,
             color: "#211F26",
             fontWeight,
             fontFamily,
