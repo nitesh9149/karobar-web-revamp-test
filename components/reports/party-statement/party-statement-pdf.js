@@ -100,18 +100,6 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report, id) => {
-              const items = report?.items?.map((item) => {
-                return {
-                  itemName: item.item_name,
-                  total: currencyPositionFormatter(item.total),
-                  quantity: `${Number(item.quantity)} ${item.unit}`,
-                  rate: currencyPositionFormatter(item.rate),
-                  discount:
-                    Number(item.discount_amount) > 0
-                      ? `${currencyPositionFormatter(item.discount_amount)} (${item.discount_percent}%)`
-                      : "--",
-                };
-              });
               return (
                 <>
                   <PDFTableRow key={id}>
@@ -171,7 +159,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                   </PDFTableRow>
                   {showItemsInPdf && (
                     <BillingItemsRow
-                      items={items}
+                      items={report?.items}
                       pdfStyle={pdfStyle}
                       scale={scale}
                     />
@@ -193,8 +181,25 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
     </Document>
   );
 };
+
 const BillingItemsRow = ({ items, pdfStyle, scale }) => {
+  const { currencyPositionFormatter } = useBridgeContext();
+
   if (!items || items.length == 0) return null;
+
+  const itemsList = items?.map((item) => {
+    return {
+      itemName: item.item_name,
+      total: currencyPositionFormatter(item.total),
+      quantity: `${Number(item.quantity)} ${item.unit}`,
+      rate: currencyPositionFormatter(item.rate),
+      discount:
+        Number(item.discount_amount) > 0
+          ? `${currencyPositionFormatter(item.discount_amount)} (${item.discount_percent}%)`
+          : "--",
+    };
+  });
+
   const fontWeight = 500;
   return (
     <>
@@ -266,7 +271,7 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
           </Text>
         </PDFTableCellItem>
       </PDFTableRow>
-      {items?.map((item, id) => (
+      {itemsList?.map((item, id) => (
         <PDFTableRow key={id}>
           <PDFTableCellItem></PDFTableCellItem>
           <PDFTableCellItem flexBasis="12%" title="Items">
