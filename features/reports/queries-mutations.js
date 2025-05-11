@@ -29,6 +29,7 @@ import {
   getIncomeExpenseCategoriesOverview,
   getReportsProfitAndLoss,
   getReportsStockDetail,
+  getReportsPdfPartyStatement,
 } from "./services";
 
 export const reportKeys = {
@@ -352,7 +353,7 @@ function useReportsPartyStatements(params, options) {
           }
         : undefined;
     },
-    queryFn: getReportsPartyStatement(params),
+    queryFn: getReportsPdfPartyStatement(params),
     ...options,
   });
 }
