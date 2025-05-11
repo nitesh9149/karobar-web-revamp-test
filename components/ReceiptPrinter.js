@@ -78,9 +78,12 @@ export default function ThermalPrinterButton({
       setDevice(btDevice);
       setServices(serviceData);
     } catch (err) {
+      console.log("error", err, err.message);
       toast({
         intent: "destructiveOutline",
-        title: `Failed to connect: ${err.message || err}`,
+        title: `Failed to connect to the printer`,
+        description:
+          "Please ensure the printer is powered on, bluetooth is turned on, and not in use by another application.",
       });
     } finally {
       setIsConnecting(false);
@@ -122,7 +125,6 @@ export default function ThermalPrinterButton({
     const encoder = new ReceiptPrinterEncoder({
       printerModel: printPageSize === "inch2" ? "pos-5890" : "pos-8360",
       language: "esc-pos",
-      imageMode: "raster",
     });
 
     const devanagariRegex = /[\u0900-\u097F]/;
@@ -141,14 +143,7 @@ export default function ThermalPrinterButton({
             businessNameCanvas.width,
             businessNameCanvas.height,
           )
-      : encoder
-          .newline()
-          .bold(true)
-          .align("center")
-          .newline()
-          .text(title)
-          .newline()
-          .bold(false);
+      : encoder.bold(true).newline().align("center").line(title).bold(false);
 
     if (invoiceSettings?.showAddressOnInvoice && business?.address) {
       const address = business.address;
@@ -230,21 +225,27 @@ export default function ThermalPrinterButton({
             printPageSize,
           ),
         );
-    encoder
-      .line(
-        formatTwoColumn(
-          INVOICE_TYPE_DATE[invoiceDetails?.type],
-          dateFormatter(new Date(invoiceDetails.date)).trim(),
-          printPageSize,
-        ),
-      )
-      .line(
+    encoder.line(
+      formatTwoColumn(
+        INVOICE_TYPE_DATE[invoiceDetails?.type],
+        dateFormatter(new Date(invoiceDetails.date)).trim(),
+        printPageSize,
+      ),
+    );
+    if (
+      invoiceDetails?.type !== "payment-in" &&
+      invoiceDetails?.type !== "payment-out"
+    ) {
+      encoder.line(
         formatTwoColumn(
           isQuotation ? "Valid Upto:" : "Due Date:",
           dateFormatter(new Date(invoiceDetails.due_date)).trim(),
           printPageSize,
         ),
-      )
+      );
+    }
+
+    encoder
       .line(
         formatTwoColumn(
           "Payment Mode:",
@@ -355,6 +356,12 @@ export default function ThermalPrinterButton({
             formatTwoColumn(balanceLabel, partyBalance, printPageSize),
           );
     }
+    if (
+      invoiceDetails?.type === "payment-in" ||
+      invoiceDetails?.type === "payment-out"
+    ) {
+      encoder.text("-".repeat(dottedLineValue));
+    }
 
     const tableHeader =
       printPageSize === "inch2"
@@ -423,7 +430,7 @@ export default function ThermalPrinterButton({
               receiptCanvas,
               receiptCanvas.width,
               receiptCanvas.height,
-              "threshold",
+              "atkinson",
             )
             .text("-".repeat(dottedLineValue));
         } else {
@@ -494,6 +501,10 @@ export default function ThermalPrinterButton({
         discountedAmount * (Number(invoiceDetails?.details.tax_percent) / 100);
       const totalAmount = Number(invoiceDetails?.total_amount);
       const amountDue = totalAmount - receivedAmount;
+      const chargesList = additionalCharges?.map((charge, i) => [
+        `${charge.title}:`,
+        currencyPositionFormatter(charge.charge),
+      ]);
       encoder.table(
         [
           { width: printTypeWidthLeft, marginRight: 2, align: "left" },
@@ -517,10 +528,31 @@ export default function ThermalPrinterButton({
                 currencyPositionFormatter(taxAmount),
               ]
             : [],
-          additionalCharges?.map((charge, i) => [
-            `${charge.title}:`,
-            currencyPositionFormatter(charge.charge),
-          ]),
+        ],
+      );
+      chargesList.forEach((charge) => {
+        if (devanagariRegex.test(charge[0])) {
+          const chargeCanvas = renderTwoColumnSeparateCanvasRightWrap(
+            charge[0],
+            charge[1],
+            printPageSize,
+          );
+          encoder.image(
+            chargeCanvas,
+            chargeCanvas.width,
+            chargeCanvas.height,
+            "atkinson",
+          );
+        } else {
+          encoder.line(formatTwoColumn(charge[0], charge[1], printPageSize));
+        }
+      });
+      encoder.table(
+        [
+          { width: printTypeWidthLeft, marginRight: 2, align: "left" },
+          { width: printTypeWidthRight, align: "right" },
+        ],
+        [
           Math.abs(roundOff) > 0
             ? [
                 `Round Off ${Number(roundOff) > 0 ? "(+)" : "(-)"}:`,
@@ -588,6 +620,7 @@ export default function ThermalPrinterButton({
 
   const printReceipt = async () => {
     const data = generateInvoice();
+
     try {
       if (!device?.gatt?.connected || services.length === 0) {
         toast({
@@ -616,7 +649,9 @@ export default function ThermalPrinterButton({
     } catch (err) {
       toast({
         intent: "destructiveOutline",
-        title: err.message,
+        title: "Unable to print",
+        description:
+          "Please check the printer status, ensure paper is loaded, and try again.",
       });
     }
   };
@@ -701,28 +736,28 @@ export default function ThermalPrinterButton({
     rightText,
     printPageSize,
   ) {
-    var totalWidth = printPageSize === "inch2" ? 384 : 576;
-    var font = 'normal 22px "Noto Sans Devanagari", sans-serif';
-    var lineHeight = 25;
-    var padding = 0;
-    var leftRatio = 0.4; // 🛠️ smaller left column
+    let totalWidth = printPageSize === "inch2" ? 384 : 576;
+    let font = 'normal 23px "Noto Sans Devanagari", sans-serif';
+    let lineHeight = 29;
+    let padding = 6;
+    let leftRatio = 0.4; // 🛠️ smaller left column
 
-    var leftWidth = Math.floor(totalWidth * leftRatio);
-    var rightWidth = totalWidth - leftWidth;
+    let leftWidth = Math.floor(totalWidth * leftRatio);
+    let rightWidth = totalWidth - leftWidth;
 
     // Create left canvas
-    var leftCanvas = document.createElement("canvas");
-    var leftCtx = leftCanvas.getContext("2d");
+    let leftCanvas = document.createElement("canvas");
+    let leftCtx = leftCanvas.getContext("2d");
     leftCanvas.width = leftWidth;
-    leftCanvas.height = lineHeight + padding * 2;
+    leftCanvas.height = lineHeight;
     leftCtx.font = font;
     leftCtx.fillStyle = "black";
     leftCtx.textAlign = "left";
     leftCtx.textBaseline = "top";
 
     // Truncate leftText if too wide
-    var maxLeftWidth = leftWidth - padding * 2;
-    var leftDisplayText = leftText;
+    let maxLeftWidth = leftWidth - padding * 2;
+    let leftDisplayText = leftText;
     while (leftCtx.measureText(leftDisplayText).width > maxLeftWidth) {
       leftDisplayText = leftDisplayText.slice(0, -1);
     }
@@ -730,29 +765,29 @@ export default function ThermalPrinterButton({
       leftDisplayText = leftDisplayText.trim() + "…"; // Add ellipsis
     }
 
-    leftCtx.fillText(leftDisplayText, padding, padding);
+    leftCtx.fillText(leftDisplayText, 0, padding);
 
     // Create right canvas and wrap text
-    var rightCanvas = document.createElement("canvas");
-    var rightCtx = rightCanvas.getContext("2d");
+    let rightCanvas = document.createElement("canvas");
+    let rightCtx = rightCanvas.getContext("2d");
     rightCtx.font = font;
     rightCtx.fillStyle = "black";
     rightCtx.textAlign = "right";
     rightCtx.textBaseline = "top";
 
-    var words = rightText.split(" ");
-    var lines = [];
-    var currentLine = "";
+    let words = rightText.split(" ");
+    let lines = [];
+    let currentLine = "";
 
     words.forEach(function (word) {
-      var testWordWidth = rightCtx.measureText(word).width;
+      let testWordWidth = rightCtx.measureText(word).width;
 
       if (testWordWidth > rightWidth - padding * 2) {
         // 🛠 Word too big, split manually with hyphen
-        var subWord = "";
-        for (var charIndex = 0; charIndex < word.length; charIndex++) {
-          var testSub = subWord + word[charIndex];
-          var testSubWidth = rightCtx.measureText(testSub + "-").width; // Check with hyphen
+        let subWord = "";
+        for (let charIndex = 0; charIndex < word.length; charIndex++) {
+          let testSub = subWord + word[charIndex];
+          let testSubWidth = rightCtx.measureText(testSub + "-").width; // Check with hyphen
 
           if (testSubWidth <= rightWidth - padding * 2) {
             subWord = testSub;
@@ -768,8 +803,8 @@ export default function ThermalPrinterButton({
         if (subWord) lines.push(subWord); // Last part no hyphen
         currentLine = "";
       } else {
-        var testLine = currentLine ? currentLine + " " + word : word;
-        var width = rightCtx.measureText(testLine).width;
+        let testLine = currentLine ? currentLine + " " + word : word;
+        let width = rightCtx.measureText(testLine).width;
         if (width <= rightWidth - padding * 2) {
           currentLine = testLine;
         } else {
@@ -780,11 +815,11 @@ export default function ThermalPrinterButton({
     });
     if (currentLine) lines.push(currentLine);
 
-    var naturalHeight = Math.max(
+    let naturalHeight = Math.max(
       lines.length * lineHeight + padding * 2,
       leftCanvas.height,
     );
-    var adjustedHeight = Math.ceil(naturalHeight / 8) * 8; // 🔥 multiple of 8
+    let adjustedHeight = Math.ceil(naturalHeight / 8) * 8; // 🔥 multiple of 8
 
     rightCanvas.width = rightWidth;
     rightCanvas.height = adjustedHeight;
@@ -794,22 +829,27 @@ export default function ThermalPrinterButton({
     rightCtx.textBaseline = "top";
 
     lines.forEach(function (line, i) {
-      rightCtx.fillText(line, rightWidth - padding, padding + i * lineHeight);
+      rightCtx.fillText(line, rightWidth, padding + i * lineHeight);
     });
 
     // Final merged canvas
-    var finalCanvas = document.createElement("canvas");
+    let finalCanvas = document.createElement("canvas");
     finalCanvas.width = Math.ceil(totalWidth / 8) * 8;
     finalCanvas.height = adjustedHeight;
-    var finalCtx = finalCanvas.getContext("2d");
+    let finalCtx = finalCanvas.getContext("2d");
 
     finalCtx.fillStyle = "white";
     finalCtx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
 
     finalCtx.drawImage(leftCanvas, 0, 0);
     finalCtx.drawImage(rightCanvas, leftWidth, 0);
-
-    return finalCanvas;
+    const imageData = finalCtx.getImageData(
+      0,
+      0,
+      totalWidth,
+      finalCanvas.height - 16,
+    );
+    return imageData;
   }
 
   function padTo8(width) {
@@ -879,8 +919,8 @@ export default function ThermalPrinterButton({
     const canvasWidth = printPageSize === "inch2" ? 384 : 576;
     const normalFontSize = 22;
     const smallFontSize = 18;
-    const lineHeight = 26;
-    const smallLineHeight = 22;
+    const lineHeight = printPageSize === "inch2" ? 32 : 29;
+    const smallLineHeight = 28;
 
     const columnSettings =
       printPageSize === "inch2"
@@ -955,10 +995,12 @@ export default function ThermalPrinterButton({
     canvas.height = estimatedHeight;
 
     const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = "black";
     ctx.textBaseline = "top";
 
-    let y = 0;
+    let y = 8;
 
     // 6️⃣ Drawing loop
     for (let lineIndex = 0; lineIndex < totalLines; lineIndex++) {
@@ -1002,14 +1044,15 @@ export default function ThermalPrinterButton({
       }
     }
 
-    return canvas;
+    const imageData = ctx.getImageData(0, 0, canvasWidth, canvas.height - 8);
+
+    return imageData;
   }
 
   function renderTextToCanvas(text, printPageSize, bold = "") {
     const MAX_WIDTH = printPageSize === "inch2" ? 384 : 576;
-    const fontSize = 22;
-    const lineHeight = fontSize + 6;
-    const padding = 10;
+    const fontSize = 23;
+    const lineHeight = fontSize + 7;
 
     const charWidth = printPageSize === "inch2" ? 32 : 48;
 
@@ -1044,8 +1087,9 @@ export default function ThermalPrinterButton({
       const y = (i + 1) * lineHeight - 6;
       newCtx.fillText(line, x, y);
     });
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height - 8);
 
-    return canvas;
+    return imageData;
   }
 
   function formatTwoColumn(left, right, printPageSize) {
