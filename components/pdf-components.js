@@ -848,9 +848,7 @@ const PDFTableCell = ({
   children,
   flexValue = 1,
   flexBasis,
-  title,
   borderTopWidth = 0.5,
-  subcells,
   textPaddingLeft = 0,
   fontWeight = 400,
 }) => {
@@ -884,39 +882,46 @@ const PDFTableCell = ({
       >
         {children}
       </Text>
-
-      {subcells?.length > 0 && title && (
-        <Text
-          style={{
-            ...pdfStyle.bodySm,
-            fontSize: 6.4 * scale,
-            color: "#817F8B",
-            fontWeight,
-
-            paddingTop: 8,
-          }}
-        >
-          {title}
-        </Text>
-      )}
-      {subcells?.map((name, index) => {
-        const fontFamilyItems = getFontFamily(name);
-        return (
-          <Text
-            key={index}
-            style={{
-              ...pdfStyle.bodySm,
-              fontSize: 6.4 * scale,
-              color: "#211F26",
-              fontWeight,
-              fontFamily: fontFamilyItems,
-              paddingTop: 4,
-            }}
-          >
-            {name}
-          </Text>
-        );
-      })}
+    </View>
+  );
+};
+const PDFTableCellItem = ({
+  children,
+  flexValue = 1,
+  flexBasis,
+  textPaddingLeft = 0,
+  fontWeight = 400,
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        paddingHorizontal: 8,
+        paddingVertical: 1,
+        borderColor: "#E6E3E9",
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderTopWidth: 0,
+        ...(flexBasis && {
+          flexBasis: flexBasis,
+        }),
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodySm,
+          fontSize: 6.4 * scale,
+          color: "#211F26",
+          fontWeight,
+          fontFamily,
+          paddingTop: 2,
+        }}
+      >
+        {children}
+      </Text>
     </View>
   );
 };
@@ -944,13 +949,19 @@ const PDFRemarksTableCell = ({
         }),
       }}
     >
-      <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
+      <View
+        style={{
+          ...pdfStyle.flexRow,
+          gap: 4,
+          alignItems: "flex-start",
+        }}
+      >
         <Text
           style={{
             ...pdfStyle.bodySm,
             fontSize: 6.4 * scale,
             color: "#817F8B",
-            fontWeight,
+            fontWeight: 500,
             fontFamily,
           }}
         >
@@ -960,6 +971,8 @@ const PDFRemarksTableCell = ({
           style={{
             ...pdfStyle.bodySm,
             fontSize: 6.4 * scale,
+            flexShrink: 0,
+            paddingRight: 30 * scale,
             color: "#211F26",
             fontWeight,
             fontFamily,
@@ -1176,4 +1189,5 @@ export {
   PDFHeadingLgThermal,
   PDFInvoiceTableSubcellThermal,
   PDFRemarksTableCell,
+  PDFTableCellItem,
 };

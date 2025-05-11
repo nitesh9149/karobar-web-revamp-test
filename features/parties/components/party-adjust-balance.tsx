@@ -64,35 +64,6 @@ function calculatePartyAdjustedBalance({
   }
 }
 
-// function PartyAdjustBalanceDialogContentUpdated({
-//   partyAdjustBalanceFormProps,
-// }: {
-//   partyAdjustBalanceFormProps: Omit<
-//     PartyAdjustBalanceFormProps,
-//     "disableFields"
-//   >;
-// }) {
-//   const editMode = partyAdjustBalanceFormProps.editMode;
-//   const [isEditingEnabled, setIsEditingEnabled] = useState(false);
-
-//   let disableFields = false;
-//   let dialogTitle = "Adjust Balance";
-
-//   if (editMode) {
-//     disableFields = isEditingEnabled;
-//   }
-
-//   return (
-//     <DialogContentBordered title="Adjust Balance">
-//       <PartyAdjustBalanceForm
-//         {...partyAdjustBalanceFormProps}
-//         disableFields={disableFields}
-//         enableEditing={() => setIsEditingEnabled(true)}
-//       />
-//     </DialogContentBordered>
-//   );
-// }
-
 function PartyAdjustBalanceDialogContent({
   hidden,
   children,
