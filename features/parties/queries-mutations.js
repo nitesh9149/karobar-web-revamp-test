@@ -53,7 +53,6 @@ export const partyKeys = {
     filters,
   ],
   categoryList: (filters) => [...partyKeys.categoryLists(), filters],
-
   details: () => [...partyKeys.all, "detail"],
   detail: (id) => [...partyKeys.details(), id],
 };
@@ -299,22 +298,29 @@ function useDeletePartyOpeningBalance({ onSuccess, ...options } = {}) {
   });
 }
 
+function useInvalidatePartyAdjustmentRelatedQueries() {
+  const queryClient = useQueryClient();
+  return ({ partyId }) => {
+    queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
+    queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
+    if (partyId) {
+      queryClient.invalidateQueries({ queryKey: partyKeys.detail(partyId) });
+    }
+  };
+}
+
 function useCreatePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const invalidateAllQueriesRelatedtoTransaction =
-    useInvalidateAllQueriesRelatedToTransaction();
+  const invalidateQueriesRelatedtoPartyAdjustment =
+    useInvalidatePartyAdjustmentRelatedQueries();
 
   return useMutation({
     mutationFn: createPartyAdjustments,
     onSuccess: (data) => {
       const partyId = data.party;
 
-      if (partyId) {
-        queryClient.invalidateQueries({ query: partyKeys.detail(partyId) });
-      }
+      invalidateQueriesRelatedtoPartyAdjustment({ partyId });
 
-      invalidateAllQueriesRelatedtoTransaction();
       onSuccess(data);
 
       let toastOptions = {
@@ -338,19 +344,16 @@ function useCreatePartyAdjustments({ onSuccess, ...rest }) {
 function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const invalidateAllQueriesRelatedtoTransaction =
-    useInvalidateAllQueriesRelatedToTransaction();
+  const invalidateQueriesRelatedtoPartyAdjustment =
+    useInvalidatePartyAdjustmentRelatedQueries();
 
   return useMutation({
     mutationFn: updatePartyAdjustments,
     onSuccess: (data) => {
       const partyId = data.party;
 
-      if (partyId) {
-        queryClient.invalidateQueries({ query: partyKeys.detail(partyId) });
-      }
+      invalidateQueriesRelatedtoPartyAdjustment({ partyId });
 
-      invalidateAllQueriesRelatedtoTransaction();
       onSuccess(data);
 
       let toastIntent = "successOutline";
@@ -370,20 +373,13 @@ function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
 
 function useDeletePartyAdustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const invalidateAllQueriesRelatedtoTransaction =
-    useInvalidateAllQueriesRelatedToTransaction();
+  const invalidateQueriesRelatedtoPartyAdjustment =
+    useInvalidatePartyAdjustmentRelatedQueries();
 
   return useMutation({
     mutationFn: deletePartyAdjustments,
     onSuccess: (data) => {
-      const partyId = data.party;
-
-      if (partyId) {
-        queryClient.invalidateQueries({ query: partyKeys.detail(partyId) });
-      }
-
-      invalidateAllQueriesRelatedtoTransaction();
+      invalidateQueriesRelatedtoPartyAdjustment({ partyId: data.party });
       onSuccess(data);
       toast({ title: "Party balance deleted successfully" });
     },
