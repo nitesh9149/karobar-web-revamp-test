@@ -34,7 +34,6 @@ import { inventoryKeys } from "@/query-mutations/inventory";
 // queries
 const transactionKeys = {
   all: ["business", "transaction"],
-
   lists: () => [...transactionKeys.all, "list"],
   infiniteLists: () => [...transactionKeys.lists(), "infinite"],
   overView: () => [...transactionKeys.all, "reports", "overview"],
