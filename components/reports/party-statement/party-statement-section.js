@@ -160,6 +160,7 @@ const PartyStatementReportSection = () => {
     });
 
   const showRemarksColumn = partiesData?.some((item) => item.note);
+  console.log({ partiesData });
 
   return (
     <>
