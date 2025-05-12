@@ -1050,7 +1050,7 @@ export default function ThermalPrinterButton({
   }
 
   function renderTextToCanvas(text, printPageSize, bold = "") {
-    const MAX_WIDTH = printPageSize === "inch2" ? 384 : 576;
+    const canvasWidth = printPageSize === "inch2" ? 384 : 576;
     const fontSize = 23;
     const lineHeight = fontSize + 7;
 
@@ -1071,7 +1071,7 @@ export default function ThermalPrinterButton({
     const lines = wrapText(text, charWidth);
 
     // Set canvas size (width already known)
-    canvas.width = padTo8(MAX_WIDTH);
+    canvas.width = padTo8(canvasWidth);
     canvas.height = padTo8(lines.length * lineHeight);
 
     const newCtx = canvas.getContext("2d");
