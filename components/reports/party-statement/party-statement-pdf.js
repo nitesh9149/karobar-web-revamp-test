@@ -31,6 +31,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 
   const showItemsInPdf = pdfProps.showItemsInPdf;
 
+  console.log({ showItemsInPdf, reports });
+
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -99,10 +101,10 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Due</PDFTableHead>
               <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
-            {reports?.map((report, id) => {
+            {reports?.map((report) => {
               return (
-                <>
-                  <PDFTableRow key={id}>
+                <Fragment key={report.idx}>
+                  <PDFTableRow>
                     <PDFTableCell>
                       {report?.date
                         ? dateFormatter(report.date)
@@ -157,22 +159,24 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                       {currencyPositionFormatter(report?.running_total ?? 0)}
                     </PDFTableCell>
                   </PDFTableRow>
+
                   {showItemsInPdf && (
                     <BillingItemsRow
-                      items={report?.items}
-                      pdfStyle={pdfStyle}
                       scale={scale}
+                      pdfStyle={pdfStyle}
+                      items={report?.items}
                     />
                   )}
-                  {report?.note && (
+
+                  {report?.note ? (
                     <PDFTableRow>
                       <PDFTableCell borderTopWidth={0}></PDFTableCell>
                       <PDFRemarksTableCell flexBasis="73%">
                         {report?.note}
                       </PDFRemarksTableCell>
                     </PDFTableRow>
-                  )}
-                </>
+                  ) : null}
+                </Fragment>
               );
             })}
           </PDFTable>
@@ -185,7 +189,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 const BillingItemsRow = ({ items, pdfStyle, scale }) => {
   const { currencyPositionFormatter } = useBridgeContext();
 
-  if (!items || items.length == 0) return null;
+  if (!items || items.length === 0) return null;
 
   const itemsList = items?.map((item) => {
     return {
@@ -201,6 +205,7 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
   });
 
   const fontWeight = 500;
+
   return (
     <>
       <PDFTableRow>
@@ -271,8 +276,8 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
           </Text>
         </PDFTableCellItem>
       </PDFTableRow>
-      {itemsList?.map((item, id) => (
-        <PDFTableRow key={id}>
+      {itemsList?.map((item, idx) => (
+        <PDFTableRow key={idx}>
           <PDFTableCellItem></PDFTableCellItem>
           <PDFTableCellItem flexBasis="12%" title="Items">
             {item?.itemName}
