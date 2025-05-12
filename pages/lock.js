@@ -42,7 +42,7 @@ function LockScreenPage() {
   } = useUnlockAppLock({
     onSuccess: async (data) => {
       toast({ title: data.detail });
-      encryptDataMutation.mutate({ unlocked: true });
+      encryptDataMutation.mutate({ pin, identifier: data.identifier });
     },
 
     onError: (error) => {
