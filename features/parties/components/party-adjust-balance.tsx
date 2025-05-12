@@ -46,26 +46,23 @@ import { coerceToDate } from "@/utils";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
-function calculateAdjustedBalance({
-  balance,
-  adjustmentAmount,
+function calculatePartyAdjustedBalance({
+  partyBalance,
   adjustmentType,
+  oldAdjustmentAmount,
+  currentAdjustmentAmount,
 }: {
-  balance: number;
-  adjustmentAmount: number;
+  partyBalance: number;
+  currentAdjustmentAmount: number;
+  oldAdjustmentAmount: number;
   adjustmentType: PartyAdjustmentType;
 }) {
   if (adjustmentType === addBalance) {
-    return balance + adjustmentAmount;
+    return partyBalance - oldAdjustmentAmount + currentAdjustmentAmount;
   } else if (adjustmentType === reduceBalance) {
-    return balance - adjustmentAmount;
+    return partyBalance + oldAdjustmentAmount - currentAdjustmentAmount;
   }
 }
-
-const PARTY_ADJUSTMENT_TYPES = [
-  { label: "Add Balance", value: addBalance },
-  { label: "Reduce Balance", value: reduceBalance },
-];
 
 function PartyAdjustBalanceDialogContent({
   hidden,
@@ -97,24 +94,14 @@ const partyAdjustBalanceSchema = z.object({
   remarks: z.string().optional(),
 });
 
-function PartyAdjustBalanceForm({
-  editMode = false,
-  partyId,
-  balance,
-  className,
-  afterSuccess,
-  idx,
-  partyName,
-  initialValues,
-  deleteConfirmationDialogOpen,
-  setDeleteConfirmationDialogOpen,
-}: {
+interface PartyAdjustBalanceFormProps {
   editMode?: boolean;
   partyId: string;
   partyName?: string;
-  balance: number;
+  partyBalance: number;
   className?: string;
   idx?: string;
+  // disableFields: boolean;
   initialValues?: {
     remarks: string;
     adjustmentAmount: string;
@@ -126,8 +113,23 @@ function PartyAdjustBalanceForm({
     React.SetStateAction<boolean>
   >;
   afterSuccess: () => void;
-}) {
-  const [disableForm, setDisableForm] = useState(editMode);
+  // enableEditing: () => void;
+}
+
+function PartyAdjustBalanceForm({
+  editMode = false,
+  partyId,
+  partyBalance,
+  className,
+  afterSuccess,
+  idx,
+  partyName,
+  initialValues,
+  deleteConfirmationDialogOpen,
+  setDeleteConfirmationDialogOpen,
+}: PartyAdjustBalanceFormProps) {
+  // isEditingEnabled will initially always be false for edit mode
+  const [isEditingEnabled, setIsEditingEnabled] = useState(!editMode);
   const currencyFormatter = useCurrencyPositionFormatter();
   const decimalPlaceFormatter = useDecimalPlaceFormatter();
 
@@ -173,30 +175,19 @@ function PartyAdjustBalanceForm({
   };
 
   const adjustmentType = form.watch("adjustmentType");
-  const adjustmentAmount = decimalPlaceFormatter(
+  const currentAdjustmentAmount = decimalPlaceFormatter(
     form.watch("adjustmentAmount"),
   );
 
-  const isAdjustmentAmtSameAsInitiallyProvided =
-    adjustmentAmount === decimalPlaceFormatter(initialValues?.adjustmentAmount);
+  const oldAdjustmentAmount = decimalPlaceFormatter(
+    initialValues?.adjustmentAmount ?? 0,
+  );
 
-  /*
-    If initially provided Adjustment Amount is same as Adjustment Amount in form 
-    then we need to calculate Adjusted Balance differently. These values will only
-    be same in edit mode where user hasn't edited Adjustment Amount
-    
-    When both of these values are same then we should use 0 as an adjustment and In other
-    case we should use the user supplied adjustmentAmount as it is.
-
-  */
-  const adjustmentAmountToBeUsedForCalc = isAdjustmentAmtSameAsInitiallyProvided
-    ? 0
-    : adjustmentAmount;
-
-  const adjustedBalance = calculateAdjustedBalance({
-    balance,
+  const adjustedBalance = calculatePartyAdjustedBalance({
+    partyBalance,
     adjustmentType,
-    adjustmentAmount: adjustmentAmountToBeUsedForCalc,
+    oldAdjustmentAmount,
+    currentAdjustmentAmount,
   });
 
   return (
@@ -204,37 +195,46 @@ function PartyAdjustBalanceForm({
       <form onSubmit={form.handleSubmit(onSubmit)} className={className}>
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
-            <FormField
-              name="adjustmentType"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <Label>Adjustment Type</Label>
-                  <ButtonRadioGroup
-                    value={field.value}
-                    onValueChange={(adjustmentType: PartyAdjustmentType) => {
-                      form.setValue("adjustmentType", adjustmentType);
-                    }}
-                  >
-                    {PARTY_ADJUSTMENT_TYPES.map(({ label, value }) => (
+            {editMode ? null : (
+              <FormField
+                name="adjustmentType"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem>
+                    <Label>Adjustment Type</Label>
+                    <ButtonRadioGroup
+                      value={field.value}
+                      onValueChange={(adjustmentType: PartyAdjustmentType) => {
+                        form.setValue("adjustmentType", adjustmentType);
+                      }}
+                    >
                       <ButtonRadioItem
                         size="2"
-                        key={value}
-                        value={value}
-                        disabled={field.value === value ? false : disableForm}
+                        value={addBalance}
                         intent={
-                          field.value === value
+                          field.value === addBalance
                             ? "primaryAccentBordered"
                             : "neutralAccent"
                         }
                       >
-                        {label}
+                        Add Balance
                       </ButtonRadioItem>
-                    ))}
-                  </ButtonRadioGroup>
-                </FormItem>
-              )}
-            />
+                      <ButtonRadioItem
+                        size="2"
+                        value={reduceBalance}
+                        intent={
+                          reduceBalance === field.value
+                            ? "secondaryAccentBordered"
+                            : "neutralAccent"
+                        }
+                      >
+                        Reduce Balance
+                      </ButtonRadioItem>
+                    </ButtonRadioGroup>
+                  </FormItem>
+                )}
+              />
+            )}
 
             <div className="grid grid-cols-2 gap-6">
               <FormField
@@ -246,7 +246,7 @@ function PartyAdjustBalanceForm({
                     <FormControl>
                       <InputWithCurrencyPrefix
                         intent="transparent"
-                        disabled={disableForm}
+                        disabled={!isEditingEnabled}
                         {...field}
                       />
                     </FormControl>
@@ -262,7 +262,7 @@ function PartyAdjustBalanceForm({
                     <FormLabel>As of Date</FormLabel>
                     <DatePicker
                       date={field.value}
-                      disabled={disableForm}
+                      disabled={!isEditingEnabled}
                       setDate={field.onChange}
                     />
                   </FormItem>
@@ -278,7 +278,7 @@ function PartyAdjustBalanceForm({
                   <FormControl>
                     <Input
                       {...field}
-                      disabled={disableForm}
+                      disabled={!isEditingEnabled}
                       intent="transparent"
                       maxLength="500"
                       placeholder="Enter remarks here..."
@@ -289,14 +289,14 @@ function PartyAdjustBalanceForm({
               )}
             />
 
-            {!disableForm && (
+            {!!isEditingEnabled && (
               <div className="flex flex-col gap-y-3 p-6 bg-tertiary rounded-4">
                 <div className="flex items-center justify-between">
                   <BodySm className="text-default-secondary">
                     Current Balance
                   </BodySm>
                   <BodySm className="font-medium text-default">
-                    {currencyFormatter(balance)}
+                    {currencyFormatter(partyBalance)}
                   </BodySm>
                 </div>
                 <div className="flex items-center justify-between">
@@ -312,9 +312,9 @@ function PartyAdjustBalanceForm({
           </div>
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered
-          className={editMode && disableForm && "justify-between"}
+          className={editMode && !isEditingEnabled && "justify-between"}
         >
-          {editMode && disableForm ? null : (
+          {editMode && !isEditingEnabled ? null : (
             <DialogClose asChild>
               <Button size="2" intent="outline">
                 Cancel
@@ -322,22 +322,27 @@ function PartyAdjustBalanceForm({
             </DialogClose>
           )}
 
-          {disableForm && editMode ? (
-            <Button size="2" onClick={() => setDisableForm(false)}>
+          {!isEditingEnabled ? (
+            <Button size="2" onClick={() => setIsEditingEnabled(true)}>
               Edit Details
             </Button>
           ) : (
             <ButtonWithLoader
               size="2"
               type="submit"
-              disabled={disableForm}
+              intent={
+                adjustmentType === TRANSACTION_TYPE.addBalance
+                  ? "primary"
+                  : "secondary"
+              }
+              disabled={!isEditingEnabled}
               disabledAndLoading={mutation.isPending}
             >
               {editMode ? "Update" : "Confirm"} Adjustment
             </ButtonWithLoader>
           )}
 
-          {editMode && disableForm ? (
+          {!isEditingEnabled ? (
             <DeletePartyAdjustBalanceAlertDialog
               idx={idx}
               partyName={partyName}

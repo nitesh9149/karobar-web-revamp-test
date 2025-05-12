@@ -26,7 +26,7 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "./reports-party-combobox";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { PartyStatementPdf } from "./party-statement-pdf";
-import { getReportsPartyStatement } from "@/features/reports/services";
+import { getReportsPdfPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -38,6 +38,9 @@ import {
   getPartyAdjustmentTitle,
   isPartyAdjustmentType,
 } from "@/features/parties/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
@@ -97,6 +100,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
 ];
 
 const PartyStatementReportSection = () => {
+  const [showItemsInPdf, setShowItemsInPdf] = useState(false);
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
@@ -159,6 +163,7 @@ const PartyStatementReportSection = () => {
     });
 
   const showRemarksColumn = partiesData?.some((item) => item.note);
+  console.log({ partiesData });
 
   return (
     <>
@@ -185,13 +190,14 @@ const PartyStatementReportSection = () => {
               moneyIn: overview?.total_money_in,
               moneyOut: overview?.total_money_out,
               balance: overview?.balance,
+              showItemsInPdf: showItemsInPdf ?? false,
             }}
             columnMap={PARTY_STATEMENT_COLUMN_MAP}
-            fetchFn={getReportsPartyStatement}
+            fetchFn={getReportsPdfPartyStatement}
             querykeyFn={partyReportsKeys.partyStatementInfiniteList}
             pdfComponent={PartyStatementPdf}
           />
-          <div className="flex items-start justify-start flex-wrap gap-3">
+          <div className="flex items-center justify-start flex-wrap gap-3">
             <ReportsPartyCombobox
               value={party}
               onChange={setParty}
@@ -201,6 +207,13 @@ const PartyStatementReportSection = () => {
               selected={selectedDate}
               onSelect={setSelectedDate}
             />
+            <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
+              <Checkbox
+                checked={showItemsInPdf}
+                onCheckedChange={setShowItemsInPdf}
+              />
+              PDF With Item
+            </Label>
           </div>
           {party?.idx && (
             <ReportCardWrapper count={partiesCount}>
@@ -288,6 +301,10 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
     <TransactionRowWrapper
       transaction={transaction}
       paymentMethods={paymentMethods}
+      disableDialogTransactionTypes={[
+        TRANSACTION_TYPE.addBalance,
+        TRANSACTION_TYPE.reduceBalance,
+      ]}
       getPartyName={(transaction) => transaction.party_name}
       getPartyBalance={(transaction) => transaction.running_total}
     >

@@ -848,6 +848,7 @@ const PDFTableCell = ({
   children,
   flexValue = 1,
   flexBasis,
+  borderTopWidth = 0.5,
   textPaddingLeft = 0,
   fontWeight = 400,
 }) => {
@@ -863,7 +864,7 @@ const PDFTableCell = ({
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
-        borderTopWidth: 0.5,
+        borderTopWidth: borderTopWidth,
         ...(flexBasis && {
           flexBasis: flexBasis,
         }),
@@ -881,6 +882,105 @@ const PDFTableCell = ({
       >
         {children}
       </Text>
+    </View>
+  );
+};
+const PDFTableCellItem = ({
+  children,
+  flexValue = 1,
+  flexBasis,
+  textPaddingLeft = 0,
+  fontWeight = 400,
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        paddingHorizontal: 8,
+        paddingVertical: 1,
+        borderColor: "#E6E3E9",
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderTopWidth: 0,
+        ...(flexBasis && {
+          flexBasis: flexBasis,
+        }),
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodySm,
+          fontSize: 6.4 * scale,
+          color: "#211F26",
+          fontWeight,
+          fontFamily,
+          paddingTop: 2,
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+};
+const PDFRemarksTableCell = ({
+  children,
+  flexValue = 1,
+  flexBasis,
+  fontWeight = 400,
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderColor: "#E6E3E9",
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderTopWidth: 0,
+        ...(flexBasis && {
+          flexBasis: flexBasis,
+        }),
+      }}
+    >
+      <View
+        style={{
+          ...pdfStyle.flexRow,
+          gap: 4,
+          alignItems: "flex-start",
+        }}
+      >
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            fontSize: 6.4 * scale,
+            color: "#817F8B",
+            fontWeight: 500,
+            fontFamily,
+          }}
+        >
+          Remarks:{" "}
+        </Text>
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            fontSize: 6.4 * scale,
+            flexShrink: 0,
+            paddingRight: 30 * scale,
+            color: "#211F26",
+            fontWeight,
+            fontFamily,
+          }}
+        >
+          {children}
+        </Text>
+      </View>
     </View>
   );
 };
@@ -1088,4 +1188,6 @@ export {
   PDFInvoiceTableCellThermal,
   PDFHeadingLgThermal,
   PDFInvoiceTableSubcellThermal,
+  PDFRemarksTableCell,
+  PDFTableCellItem,
 };

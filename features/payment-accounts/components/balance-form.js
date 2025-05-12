@@ -27,7 +27,7 @@ import {
   MinusIcon,
   PlusIcon,
 } from "@/components/icons";
-import { cn } from "@/utils";
+import { cn, extractImageFiles } from "@/utils";
 import {
   Select,
   SelectContent,
@@ -38,7 +38,7 @@ import {
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
 import { toast } from "@/hooks/use-toast";
-import { Fragment, useState } from "react";
+import { forwardRef, Fragment, useEffect, useState } from "react";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -56,11 +56,40 @@ import {
   usePaymentAccounts,
   paymentAccountKeys,
 } from "@/features/payment-accounts/queries-mutations";
+import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
+import { Label } from "@/components/ui/label";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { Slot } from "@radix-ui/react-slot";
 
-const BalanceDialogContent = ({ title, children, ...props }) => {
+const BalanceDialogContent = ({ title, children, hidden, ...props }) => {
+  const [hideDialogOnImagePreview, setHideDialogOnImagePreview] =
+    useState(false);
+
   return (
-    <DialogContentBordered className="max-w-[500px]" title={title} {...props}>
-      {children}
+    <DialogContentBordered
+      title={title}
+      className="max-w-[500px]"
+      hidden={hidden || hideDialogOnImagePreview}
+      onEscapeKeyDown={(event) => {
+        /*
+          If ESC key is pressed while Image preview is opened, We make an assumption
+          of user want to close only the Image preview popup not the Dialog
+
+          In order to achieve that, we need to manually prevent the default behavior of
+          closing Dialog when Image Preview is open.The following code achieves that by using
+          hideDialogOnImagePreview as a source of truth for ImagePreview state and prevent the default 
+          behavior in the state of hideDialogOnImagePreview being true.
+
+        */
+        if (hideDialogOnImagePreview) {
+          event.preventDefault();
+        }
+      }}
+      {...props}
+    >
+      <Slot setHideDialogOnImagePreview={setHideDialogOnImagePreview}>
+        {children}
+      </Slot>
     </DialogContentBordered>
   );
 };
@@ -73,6 +102,10 @@ const transferBalanceSchema = z.object({
     .gt(0, { message: "Total amount must be greater than 0" }),
   date: z.coerce.date().optional(),
   remarks: z.string().optional(),
+  imageData: z.object({
+    images: z.array(z.any()).optional(),
+    deletedImagesId: z.array(z.any()).optional(),
+  }),
 });
 
 function TransferBalanceForm({
@@ -82,12 +115,13 @@ function TransferBalanceForm({
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
   transactionIdx,
+  setHideDialogOnImagePreview,
   ...props
 }) {
   const router = useRouter();
   const accountId = router.query.id;
-  const [disableField, setDisableField] = useState(editMode);
   const queryClient = useQueryClient();
+  const [disableField, setDisableField] = useState(editMode);
 
   const deleteTransactionMutation = useDeleteTransaction({
     onSuccess: () => {
@@ -113,6 +147,7 @@ function TransferBalanceForm({
       afterSuccess();
       toast({ title: "Transaction detail updated successfully" });
     },
+
     onError: (error) => {
       const errorObj = error?.response?.data?.detail;
       const backEndFrontendMap = {
@@ -124,7 +159,7 @@ function TransferBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -158,7 +193,7 @@ function TransferBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -177,30 +212,47 @@ function TransferBalanceForm({
   const form = useForm({
     resolver: zodResolver(transferBalanceSchema),
     defaultValues: {
-      transferFrom: accountId,
-      transferTo: "",
-      totalAmount: "",
-      date: new Date(),
-      remarks: "",
-      ...defaultValues,
+      transferFrom: defaultValues?.transferFrom ?? accountId,
+      transferTo: defaultValues?.transferTo ?? "",
+      totalAmount: defaultValues?.totalAmount ?? "",
+      date: defaultValues?.date ?? new Date(),
+      remarks: defaultValues?.remarks ?? "",
+      imageData: {
+        images: defaultValues?.images ?? [],
+        deletedImagesId: [],
+      },
     },
   });
 
   function onSubmit(values) {
     if (disableField) return;
 
-    let payload = {
-      to_account: values.transferTo,
-      from_account: values.transferFrom,
-      total_amount: values.totalAmount,
-      date: values.date ? formatISO(new Date(values.date)) : null,
-      note: values.remarks,
-    };
+    const formData = new FormData();
+    const imgFiles = extractImageFiles(values.imageData.images);
+
+    for (const imgFile of imgFiles) {
+      formData.append("images", imgFile);
+    }
+
+    for (const deletedImageId in values.imageData.deletedImagesId) {
+      formData.append("deleted_images", deletedImageId);
+    }
+
+    formData.append("to_account", values.transferTo);
+    formData.append("from_account", values.transferFrom);
+    formData.append("total_amount", values.totalAmount);
+    formData.append(
+      "date",
+      values.date ? formatISO(new Date(values.date)) : null,
+    );
+
+    formData.append("note", values.remarks);
 
     if (editMode) {
-      updateTransactionMutation.mutate({ ...payload, idx: transactionIdx });
+      updateTransactionMutation.mutate({ formData, idx: transactionIdx });
     } else {
-      adjustBalanceMutation.mutate({ type: "transfer-balance", ...payload });
+      formData.append("type", TRANSACTION_TYPE.transferBalance);
+      adjustBalanceMutation.mutate(formData);
     }
   }
 
@@ -208,7 +260,11 @@ function TransferBalanceForm({
     deleteTransactionMutation.mutate(transactionIdx);
   }
 
-  const [transferFrom, transferTo] = form.watch(["transferFrom", "transferTo"]);
+  const [transferFrom, transferTo, images] = form.watch([
+    "transferFrom",
+    "transferTo",
+    "imageData.images",
+  ]);
 
   return (
     <>
@@ -304,6 +360,26 @@ function TransferBalanceForm({
                   </FormItem>
                 )}
               />
+
+              {disableField && images.length === 0 ? null : (
+                <FormField
+                  control={form.control}
+                  name="imageData"
+                  render={({ field: { value, onChange } }) => (
+                    <FormItem>
+                      <Label>Attach Image</Label>
+                      <MultiImageUploadWithDeletedImagesId
+                        disabled={disableField}
+                        imageCount={3}
+                        value={value}
+                        onChange={onChange}
+                        onOpen={() => setHideDialogOnImagePreview(true)}
+                        onClose={() => setHideDialogOnImagePreview(false)}
+                      />
+                    </FormItem>
+                  )}
+                />
+              )}
             </div>
           </DialogContentBorderedScrollableArea>
 
@@ -383,6 +459,10 @@ const addReduceBalanceSchema = z.object({
     .gt(0, { message: "Total amount must be greater than 0" }),
   date: z.coerce.date().optional(),
   remarks: z.string().optional(),
+  imageData: z.object({
+    images: z.array(z.any()).optional(),
+    deletedImagesId: z.array(z.any()).optional(),
+  }),
 });
 
 function AddOrReduceBalanceForm({
@@ -393,12 +473,13 @@ function AddOrReduceBalanceForm({
   defaultValues,
   deleteConfirmationDialogOpen = false,
   setDeleteConfirmationDialogOpen = () => {},
+  setHideDialogOnImagePreview,
   ...props
 }) {
   const router = useRouter();
   const accountId = router.query.id;
-  const [disableField, setDisableField] = useState(editMode);
   const queryClient = useQueryClient();
+  const [disableField, setDisableField] = useState(editMode);
 
   const deleteTransactionMutation = useDeleteTransaction({
     onSuccess: () => {
@@ -434,7 +515,7 @@ function AddOrReduceBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -465,7 +546,7 @@ function AddOrReduceBalanceForm({
       };
 
       const errorAssociatedToField = Object.keys(errorObj).includes(
-        Object.keys(backEndFrontendMap)
+        Object.keys(backEndFrontendMap),
       );
 
       if (errorAssociatedToField) {
@@ -484,34 +565,44 @@ function AddOrReduceBalanceForm({
   const form = useForm({
     resolver: zodResolver(addReduceBalanceSchema),
     defaultValues: {
-      adjustBalanceType: adjustBalanceType,
-      account: accountId,
-      transferTo: "",
-      totalAmount: "",
-      date: new Date(),
-      remarks: "",
-      ...defaultValues,
+      adjustBalanceType,
+      account: defaultValues?.from_account ?? accountId,
+      totalAmount: defaultValues?.totalAmount ?? "",
+      date: defaultValues?.date ?? new Date(),
+      remarks: defaultValues?.remarks ?? "",
+      imageData: {
+        images: defaultValues?.images ?? [],
+        deletedImagesId: [],
+      },
     },
   });
 
   function onSubmit(values) {
-    let payload = {
-      from_account: values.account,
-      total_amount: values.totalAmount,
-      date: values.date ? formatISO(new Date(values.date)) : null,
-      note: values.remarks,
-    };
+    const formData = new FormData();
+
+    const imgFiles = extractImageFiles(values.imageData.images);
+
+    for (const imgFile of imgFiles) {
+      formData.append("images", imgFile);
+    }
+
+    for (const deletedImageId in values.imageData.deletedImagesId) {
+      formData.append("deleted_images", deletedImageId);
+    }
+
+    formData.append("from_account", values.account);
+    formData.append("total_amount", values.totalAmount);
+    formData.append(
+      "date",
+      values.date ? formatISO(new Date(values.date)) : null,
+    );
+    formData.append("note", values.remarks);
 
     if (editMode && !disableField) {
-      updateTransactionMutation.mutate({
-        idx: transactionIdx,
-        ...payload,
-      });
+      updateTransactionMutation.mutate({ idx: transactionIdx, formData });
     } else {
-      adjustBalanceMutation.mutate({
-        type: values.adjustBalanceType,
-        ...payload,
-      });
+      formData.append("type", values.adjustBalanceType);
+      adjustBalanceMutation.mutate(formData);
     }
   }
 
@@ -519,7 +610,10 @@ function AddOrReduceBalanceForm({
     deleteTransactionMutation.mutate(transactionIdx);
   }
 
-  const watchSelectType = form.watch("adjustBalanceType");
+  const [watchedAdjustBalanceType, watchedImages] = form.watch([
+    "adjustBalanceType",
+    "imageData.images",
+  ]);
 
   return (
     <>
@@ -625,6 +719,7 @@ function AddOrReduceBalanceForm({
                   )}
                 />
               </div>
+
               <FormField
                 control={form.control}
                 name="remarks"
@@ -638,6 +733,29 @@ function AddOrReduceBalanceForm({
                   </FormItem>
                 )}
               />
+
+              {/* If the form is currently in disable mode and there are no images available then It doesn't make sense to
+                  show ImageUploadField. Once user enters into editable mode, then user should be able to add or remove images. In order
+                  to achieve that, we conditionally render ImageUploadField using disableField and Images count */}
+              {disableField && watchedImages.length === 0 ? null : (
+                <FormField
+                  control={form.control}
+                  name="imageData"
+                  render={({ field: { value, onChange } }) => (
+                    <FormItem>
+                      <Label>Attach Image</Label>
+                      <MultiImageUploadWithDeletedImagesId
+                        disabled={disableField}
+                        imageCount={3}
+                        value={value}
+                        onChange={onChange}
+                        onOpen={() => setHideDialogOnImagePreview(true)}
+                        onClose={() => setHideDialogOnImagePreview(false)}
+                      />
+                    </FormItem>
+                  )}
+                />
+              )}
             </div>
           </DialogContentBorderedScrollableArea>
 
@@ -702,14 +820,16 @@ function AddOrReduceBalanceForm({
                     updateTransactionMutation.isPending
                   }
                   intent={
-                    watchSelectType === "add-money" ? "primary" : "secondary"
+                    watchedAdjustBalanceType === "add-money"
+                      ? "primary"
+                      : "secondary"
                   }
                 >
                   {editMode
                     ? "Update Details"
-                    : watchSelectType === "add-money"
-                    ? "Add Money"
-                    : "Reduce Money"}{" "}
+                    : watchedAdjustBalanceType === "add-money"
+                      ? "Add Money"
+                      : "Reduce Money"}{" "}
                 </ButtonWithLoader>
               </Fragment>
             )}
@@ -742,15 +862,18 @@ function AccountSelect({ disabled, value, onChange, excludedAccountId = [] }) {
   );
 }
 
-function BalanceRemarksInput(props) {
+const BalanceRemarksInput = forwardRef((props, ref) => {
   return (
     <Input
+      ref={ref}
       maxLength="500"
       intent="transparent"
       placeholder="Enter remarks here..."
       {...props}
     />
   );
-}
+});
+
+BalanceRemarksInput.displayName = "BalanceRemarksInput";
 
 export { BalanceDialogContent, AddOrReduceBalanceForm, TransferBalanceForm };

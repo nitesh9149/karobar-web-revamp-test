@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -80,23 +79,40 @@ const STOCK_RATE_COLUMN_MAP = (columns) =>
     },
   ].filter(Boolean);
 
-const ITEM_RATE_COLUMN_OPTIONS = [
-  "Sales Price",
-  "Purchase Price",
-  "MRP",
-  "Wholesale Price",
-  "Quantity",
-];
+const useItemRateColumnOptions = () => {
+  const hasHidePurchasePrice = useStaffPermissionCheck("hide_purchase_price");
+  const purchasePriceColumnLabel = "Purchase Price";
+
+  console.log({ hasHidePurchasePrice });
+
+  const itemRateColumnOptions = [
+    "Sales Price",
+    purchasePriceColumnLabel,
+    "MRP",
+    "Wholesale Price",
+    "Quantity",
+  ];
+
+  const filteredItemRateColumnOptions = itemRateColumnOptions.filter(
+    (itemRateColumn) => {
+      if (!hasHidePurchasePrice) return true;
+      return itemRateColumn !== purchasePriceColumnLabel;
+    },
+  );
+
+  return filteredItemRateColumnOptions;
+};
 
 const StockRateListReportSection = ({ type }) => {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [columns, setColumns] = useState(ITEM_RATE_COLUMN_OPTIONS);
   const debouncedSearch = useDebounce(search);
   const { data: categories } = useAllInventoryCategories();
   const quantityFormatter = useQuantityFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const itemRateColumnOptions = useItemRateColumnOptions();
+  const [columns, setColumns] = useState(itemRateColumnOptions);
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const filterObj = {
@@ -188,7 +204,7 @@ const StockRateListReportSection = ({ type }) => {
               setColumns(newColumns);
               mixpanel.trackViewReportFilters({ rateList: newColumns });
             }}
-            options={ITEM_RATE_COLUMN_OPTIONS}
+            options={itemRateColumnOptions}
             canUncheck={columns?.length > 1}
           />
         </div>

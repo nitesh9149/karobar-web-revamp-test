@@ -277,6 +277,9 @@ function PartyTransactionRow({
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+  const hasManagePartyAdjustmentPerm = useStaffPermissionCheck(
+    "manage_party_adjustment",
+  );
 
   const {
     party_net_balance,
@@ -292,6 +295,7 @@ function PartyTransactionRow({
     images,
     party,
     party_details,
+    current_party_balance,
   } = transaction;
 
   const status = getTransactionStatus(total_amount, used_amount);
@@ -491,30 +495,33 @@ function PartyTransactionRow({
 
       {[TRANSACTION_TYPE.reduceBalance, TRANSACTION_TYPE.addBalance].includes(
         type,
-      ) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <PartyAdjustBalanceDialogContent
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <PartyAdjustBalanceForm
-              editMode
-              idx={transaction.idx}
-              partyId={party}
-              partyName={party_details?.name}
-              balance={party_net_balance}
-              initialValues={{
-                remarks: note,
-                adjustmentType: type,
-                asOfDate: date,
-                adjustmentAmount: total_amount,
-              }}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setOpen(false)}
-            />
-          </PartyAdjustBalanceDialogContent>
-        </Dialog>
-      )}
+      ) &&
+        hasManagePartyAdjustmentPerm && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <PartyAdjustBalanceDialogContent
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <PartyAdjustBalanceForm
+                editMode
+                idx={transaction.idx}
+                partyId={party}
+                partyName={party_details?.name}
+                partyBalance={current_party_balance}
+                initialValues={{
+                  remarks: note,
+                  asOfDate: date,
+                  adjustmentType: type,
+                  adjustmentAmount: total_amount,
+                }}
+                afterSuccess={() => setOpen(false)}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+              />
+            </PartyAdjustBalanceDialogContent>
+          </Dialog>
+        )}
     </Fragment>
   );
 }

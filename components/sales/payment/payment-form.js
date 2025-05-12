@@ -97,9 +97,11 @@ const PaymentDialogContent = ({
   ...props
 }) => {
   const [hide, setHide] = useState(false);
+
   function onImagePreview(value) {
     setHide(value);
   }
+
   return (
     <DialogContentBordered
       className="max-w-[600px]"
