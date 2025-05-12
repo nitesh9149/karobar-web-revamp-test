@@ -234,7 +234,7 @@ function TransferBalanceForm({
       formData.append("images", imgFile);
     }
 
-    for (const deletedImageId in values.imageData.deletedImagesId) {
+    for (const deletedImageId of values.imageData.deletedImagesId) {
       formData.append("deleted_images", deletedImageId);
     }
 
@@ -586,7 +586,7 @@ function AddOrReduceBalanceForm({
       formData.append("images", imgFile);
     }
 
-    for (const deletedImageId in values.imageData.deletedImagesId) {
+    for (const deletedImageId of values.imageData.deletedImagesId) {
       formData.append("deleted_images", deletedImageId);
     }
 
