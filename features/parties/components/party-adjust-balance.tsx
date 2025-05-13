@@ -34,8 +34,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   useCreatePartyAdjustments,
-  useDeletePartyAdustments,
   useUpdatePartyAdjustments,
+  useDeletePartyAdjustments,
 } from "../queries-mutations";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { TrashIcon } from "@/components/icons";
@@ -370,7 +370,7 @@ function DeletePartyAdjustBalanceAlertDialog({
   afterDeleteSuccess?: () => void;
   onOpenChange: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-  const deletePartyAdjustmentsMutation = useDeletePartyAdustments({
+  const deletePartyAdjustmentsMutation = useDeletePartyAdjustments({
     onSuccess: () => {
       onOpenChange(false);
       afterDeleteSuccess?.();
