@@ -23,6 +23,7 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 export const CashInHandPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  console.log({ reports });
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -55,6 +56,7 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Money Out</PDFTableHead>
               <PDFTableHead>Balance</PDFTableHead>
             </PDFTableHeaderRow>
+
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
                 <PDFTableCell>
@@ -65,8 +67,8 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell>
                   {report?.type === TRANSACTION_TYPE.transferBalance ? (
                     getTransferBalanceMssg(
-                      report.from_account_balance,
-                      report.to_account_balance,
+                      report.from_account_name,
+                      report.to_account_name,
                     )
                   ) : (
                     <Fragment>
