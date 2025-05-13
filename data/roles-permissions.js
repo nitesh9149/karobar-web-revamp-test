@@ -140,6 +140,7 @@ const rolePermissions = {
     "view_income_expense_reports",
     "view_business_status_reports",
     "view_party_reports",
+    "manage_party_adjustment",
   ],
   entry_person: [
     "create_sale",

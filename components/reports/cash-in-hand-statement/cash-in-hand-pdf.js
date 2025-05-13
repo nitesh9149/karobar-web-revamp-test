@@ -23,7 +23,6 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 export const CashInHandPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
-  console.log({ reports });
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>

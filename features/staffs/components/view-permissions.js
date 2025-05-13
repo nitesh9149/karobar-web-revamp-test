@@ -17,6 +17,7 @@ import {
   EditPermissionsForm,
 } from "./edit-permissions-form";
 import mixpanel from "@/lib/mixpanel";
+import PermissionCardForThreeColLayout from "./permission-card";
 
 const ViewPermissionsDialogContent = ({
   title,
@@ -52,10 +53,14 @@ const ViewPermissions = ({
   return (
     <div {...props}>
       <DialogContentBorderedScrollableArea>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1px] bg-surface-disabled overflow-hidden">
-          {permissionsList?.map(({ idx, title, permissions }) => (
-            <div key={idx} className="bg-secondary py-6 px-8">
-              <HeadingSm className="py-">{title}</HeadingSm>
+        <div className="border-collapse grid grid-cols-3 bg-secondary overflow-hidden">
+          {permissionsList?.map(({ idx, title, permissions }, index) => (
+            <PermissionCardForThreeColLayout
+              key={idx}
+              index={index}
+              count={permissionsList.length}
+            >
+              <HeadingSm>{title}</HeadingSm>
               <ul>
                 {permissions.map(({ idx, title, code }) => (
                   <li
@@ -139,7 +144,7 @@ const ViewPermissions = ({
                   </li>
                 ))}
               </ul>
-            </div>
+            </PermissionCardForThreeColLayout>
           ))}
         </div>
       </DialogContentBorderedScrollableArea>

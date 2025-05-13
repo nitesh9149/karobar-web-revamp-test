@@ -50,8 +50,6 @@ import { UnfoldIcon } from "@/components/icons";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { formatDateToISOWithTime } from "@/utils";
-import { getTransferBalanceMssg } from "@/features/reports/utils";
-import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -74,8 +72,6 @@ export function getNameFromTransactionType({
     (category_title || category_name)
   ) {
     return category_title || category_name;
-  } else if (type === TRANSACTION_TYPE.transferBalance) {
-    return getTransferBalanceMssg(from_account_name, to_account_name);
   } else if (
     (type === "add-money" || type === "reduce-money") &&
     from_account_name
