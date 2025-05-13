@@ -430,7 +430,7 @@ const PDFThermalHeaderSection = () => {
 };
 
 function getFontFamily(value) {
-  const character = Array.isArray(value) ? value[0] : value;
+  const character = Array.isArray(value) ? value.join("") : value;
 
   // Devanagari Unicode range
   const devanagariRegex = /[\u0900-\u097F]/;
@@ -851,9 +851,16 @@ const PDFTableCell = ({
   borderTopWidth = 0.5,
   textPaddingLeft = 0,
   fontWeight = 400,
+  charWidth = 18,
 }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  const character = Array.isArray(children) ? children.join("") : children;
+  const devanagariRegex = /[\u0900-\u097F]/;
+
+  const text = devanagariRegex.test(character)
+    ? insertSpacesEvery(character, charWidth)
+    : character.split("");
   return (
     <View
       style={{
@@ -880,11 +887,17 @@ const PDFTableCell = ({
           paddingLeft: textPaddingLeft,
         }}
       >
-        {children}
+        {text}
       </Text>
     </View>
   );
 };
+
+// insert space in character every interval given, for solving overflow  issue
+function insertSpacesEvery(character, interval = 15) {
+  return character?.match(new RegExp(`.{1,${interval}}`, "g")).join("-\n");
+}
+
 const PDFTableCellItem = ({
   children,
   flexValue = 1,

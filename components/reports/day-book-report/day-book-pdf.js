@@ -77,7 +77,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
             {reports?.length > 0 &&
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
-                  <PDFTableCell flexBasis="15%">
+                  <PDFTableCell flexBasis="15%" charWidth={50}>
                     {report?.type_title
                       ? `${report.type_title} ${
                           report?.number

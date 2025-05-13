@@ -90,7 +90,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                     {report?.type_name ? report?.type_name : ""}{" "}
                     {report?.number || report.manual_number ? "#" : ""}
                     {report?.manual_number
-                      ? report?.manual_number.split("")
+                      ? report?.manual_number
                       : report?.number
                         ? report?.number
                         : ""}
