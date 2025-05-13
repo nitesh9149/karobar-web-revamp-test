@@ -299,8 +299,10 @@ function useDeletePartyOpeningBalance({ onSuccess, ...options } = {}) {
 }
 
 function useInvalidatePartyAdjustmentRelatedQueries() {
+  const router = useRouter();
+  const partyId = router.query.id;
   const queryClient = useQueryClient();
-  return ({ partyId }) => {
+  return () => {
     queryClient.invalidateQueries({ queryKey: partyKeys.lists() });
     queryClient.invalidateQueries({ queryKey: transactionKeys.lists() });
     if (partyId) {
@@ -317,9 +319,7 @@ function useCreatePartyAdjustments({ onSuccess, ...rest }) {
   return useMutation({
     mutationFn: createPartyAdjustments,
     onSuccess: (data) => {
-      const partyId = data.party;
-
-      invalidateQueriesRelatedtoPartyAdjustment({ partyId });
+      invalidateQueriesRelatedtoPartyAdjustment();
 
       onSuccess(data);
 
@@ -343,16 +343,13 @@ function useCreatePartyAdjustments({ onSuccess, ...rest }) {
 
 function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   const invalidateQueriesRelatedtoPartyAdjustment =
     useInvalidatePartyAdjustmentRelatedQueries();
 
   return useMutation({
     mutationFn: updatePartyAdjustments,
     onSuccess: (data) => {
-      const partyId = data.party;
-
-      invalidateQueriesRelatedtoPartyAdjustment({ partyId });
+      invalidateQueriesRelatedtoPartyAdjustment();
 
       onSuccess(data);
 
@@ -371,7 +368,7 @@ function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
   });
 }
 
-function useDeletePartyAdustments({ onSuccess, ...rest }) {
+function useDeletePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
   const invalidateQueriesRelatedtoPartyAdjustment =
     useInvalidatePartyAdjustmentRelatedQueries();
@@ -379,7 +376,7 @@ function useDeletePartyAdustments({ onSuccess, ...rest }) {
   return useMutation({
     mutationFn: deletePartyAdjustments,
     onSuccess: (data) => {
-      invalidateQueriesRelatedtoPartyAdjustment({ partyId: data.party });
+      invalidateQueriesRelatedtoPartyAdjustment();
       onSuccess(data);
       toast({ title: "Party balance deleted successfully" });
     },
@@ -406,5 +403,5 @@ export {
   useDeletePartyOpeningBalance,
   useCreatePartyAdjustments,
   useUpdatePartyAdjustments,
-  useDeletePartyAdustments,
+  useDeletePartyAdjustments,
 };
