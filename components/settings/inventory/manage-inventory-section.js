@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { CaretRight, InfoIcon, MinusIcon, PlusIcon } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -12,7 +12,7 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Dialog,
-  DialogContent,
+  DialogContentBase,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -54,7 +54,7 @@ export const ManageInventorySections = () => {
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
       updateInventorySettings: state.updateInventorySettings,
-    }))
+    })),
   );
 
   const isPermissionViewItemCategory =
@@ -130,7 +130,7 @@ export const ManageInventorySections = () => {
                   />
                 </div>
               );
-            }
+            },
           )}
 
           <DefaultUnitSection
@@ -292,7 +292,7 @@ export const TrackingSection = () => {
                       Serial Number
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="p-0 max-w-md">
+                  <DialogContentBase className="p-0 max-w-md">
                     <DialogHeader className="border-b-2 border-soft px-6 pt-6 pb-4">
                       <DialogTitle>Rename Serial Number As</DialogTitle>
                     </DialogHeader>
@@ -300,7 +300,7 @@ export const TrackingSection = () => {
                       number={serialNumber}
                       onChange={(value) => setSerialNumber(value)}
                     />
-                  </DialogContent>
+                  </DialogContentBase>
                 </Dialog>
               </CardBodyWrapper>
             </>
@@ -406,7 +406,7 @@ const DefaultUnitSection = ({
 }) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isDefaultUnitSelected, setIsDefaultUnitSelected] = useState(
-    !!inventorySettings?.defaultUnit?.isSelected
+    !!inventorySettings?.defaultUnit?.isSelected,
   );
 
   // we call this if user doesnot set default units when dialog is open

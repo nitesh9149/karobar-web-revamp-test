@@ -29,14 +29,23 @@ import {
   monthDaysMappings,
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
 import { TRANSACTION_STATUS } from "./features/transaction/constants";
+import { type DebouncedFunc, type DebounceSettings } from "lodash";
 
-function debounce(fn, wait = 300, options) {
+function debounce<T extends (...args: any[]) => any>(
+  fn: T,
+  wait: number = 300,
+  options?: DebounceSettings,
+): DebouncedFunc<T> {
   return _debounce(fn, wait, options);
 }
 
 // It is generally used in event handlers for minimizing
 // amount of event being emitted to mixpanel
-function debounceMixpanelTracking(fn, wait = 2000, options) {
+function debounceMixpanelTracking<T extends (...args: any[]) => any>(
+  fn: T,
+  wait: number = 2000,
+  options?: DebounceSettings,
+): DebouncedFunc<T> {
   return _debounce(fn, wait, options);
 }
 
@@ -65,18 +74,7 @@ function parseBoolean(value: string) {
   return value === "true" ? true : value === "false" ? false : null;
 }
 
-// will be removed
-const getImageWithPreviews = (...args) => {
-  return args.map((image, i) => {
-    if (image) {
-      return { id: `image_${i}`, preview: image };
-    } else {
-      return null;
-    }
-  });
-};
-
-async function writeToClipboard(text: string) {
+async function writeTextToClipboard(text: string) {
   navigator.clipboard.writeText(text);
 }
 
@@ -91,10 +89,6 @@ function capitalize(word: string) {
   return word[0].toUpperCase() + word.substring(1);
 }
 
-function findLabelByValue(options, value) {
-  return options.find((option) => option.value === value)?.label;
-}
-
 const convertToFloat = (num, size = 2) => {
   if (!num) return 0.0;
   return parseFloat(num).toFixed(size);
@@ -102,7 +96,11 @@ const convertToFloat = (num, size = 2) => {
 
 const isBrowser = typeof window !== "undefined";
 
-function scrollTo(position, scrollRef, scrollAmount) {
+function scrollTo(
+  position: "left" | "right",
+  scrollRef: React.MutableRefObject<any>,
+  scrollAmount: number,
+) {
   const element = scrollRef.current;
   const scrollLeft = element?.scrollLeft;
   const direction = position == "left" ? -1 : 1;
@@ -121,8 +119,6 @@ function getFirstLetterOfEveryWord(inputString: string) {
   if (!inputString || inputString.length === 0) {
     return "";
   }
-
-  // Split the input string into an array of words
   const words = inputString.split(" ");
 
   // Extract the first letter of each word
@@ -137,12 +133,6 @@ function getFirstLetterOfEveryWord(inputString: string) {
 
   // Join the first letters back into a single string
   return firstLetters.join("");
-}
-
-function copyText(text: string) {
-  if (text) {
-    navigator.clipboard.writeText(`${text}`);
-  }
 }
 
 // copied from chatgpt
@@ -164,7 +154,6 @@ function snakeToCamelCase(obj) {
       camelCaseObj[camelCaseKey] = snakeToCamelCase(obj[key]);
     }
   }
-
   return camelCaseObj;
 }
 
@@ -270,7 +259,7 @@ function extractPrefixOptions(data, includeEmptyPrefix = true) {
   });
 }
 
-function getFirstCharUpperCase(inputStr, count = 1) {
+function getFirstCharUpperCase(inputStr: string, count: number = 1) {
   if (!inputStr) return "";
   return capitalize(inputStr.slice(0, count));
 }
@@ -621,7 +610,7 @@ function areDatesEqual(date1, date2) {
   return isEqual(d1, d2);
 }
 
-const convertMsToDays = (ms) => {
+const convertMsToDays = (ms: number) => {
   const msInOneSecond = 1000;
   const secondsInOneMinute = 60;
   const minutesInOneHour = 60;
@@ -634,7 +623,7 @@ const convertMsToDays = (ms) => {
   return Math.ceil(ms / msInOneDay);
 };
 
-const getDaysBetweenDates = (dateOne, dateTwo) => {
+const getDaysBetweenDates = (dateOne: Date, dateTwo: Date) => {
   let differenceInMs = dateTwo.getTime() - dateOne.getTime();
 
   if (differenceInMs < 0) {
@@ -655,7 +644,11 @@ function generateTransactionUUID() {
   return formattedTime;
 }
 
-function generateSignature(totalAmount, transactionUUID, productCode) {
+function generateSignature(
+  totalAmount: string | number,
+  transactionUUID: ReturnType<typeof generateTransactionUUID>,
+  productCode: string,
+) {
   const secretKey = process.env.NEXT_PUBLIC_ESEWA_SECRET_KEY;
   const hash = CryptoJS.HmacSHA256(
     `total_amount=${totalAmount},transaction_uuid=${transactionUUID},product_code=${productCode}`,
@@ -665,7 +658,7 @@ function generateSignature(totalAmount, transactionUUID, productCode) {
   return hashInBase64;
 }
 
-function setBusinessCookieAndReload(idx) {
+function setBusinessCookieAndReload(idx: string) {
   Cookies.set(BUSINESS_IDX, idx, { expires: 30 });
   window.location.href = "/";
 }
@@ -683,7 +676,7 @@ function getHiddenInvoiceNumber() {
   return `${businessIdx}-${secondsSinceEpoch}${randomFourDigits}`;
 }
 
-function formatDateToISOWithTime(value: Date, start = true) {
+function formatDateToISOWithTime(value: Date, start: boolean = true) {
   if (!value) return null;
 
   let date: Date;
@@ -742,17 +735,14 @@ export {
   debounce,
   debounceMixpanelTracking,
   parseBoolean,
-  writeToClipboard,
+  writeTextToClipboard,
   getYoutubeIdFromEmbedLink,
   capitalize,
-  findLabelByValue,
   isBrowser,
   scrollTo,
   getFirstLetter,
   getFirstLetterOfEveryWord,
-  copyText,
   snakeToCamelCase,
-  getImageWithPreviews,
   convertToFloat,
   getDueDuration,
   getTransactionStatus,

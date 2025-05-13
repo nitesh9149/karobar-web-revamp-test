@@ -3,7 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
-import { IconButton } from "./icon-button";
+import { IconButton, IconButtonProps } from "./icon-button";
 import { ArrowLeftIcon } from "../icons";
 
 const Dialog = DialogPrimitive.Root;
@@ -11,7 +11,10 @@ const DialogPortal = DialogPrimitive.Portal;
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogClose = DialogPrimitive.Close;
 
-const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => {
+const DialogOverlay = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Overlay>,
+  React.ComponentProps<typeof DialogPrimitive.Overlay>
+>(({ className, ...props }, ref) => {
   return (
     <DialogPrimitive.Overlay
       className={cn("overlay", className)}
@@ -20,6 +23,7 @@ const DialogOverlay = React.forwardRef(({ className, ...props }, ref) => {
     />
   );
 });
+
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogHeader = ({ className, ...props }) => (
@@ -28,16 +32,23 @@ const DialogHeader = ({ className, ...props }) => (
 
 DialogHeader.displayName = "DialogHeader";
 
-const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
+const DialogTitle = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Title>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
+>(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
     className={cn("font-semibold text-20 text-default", className)}
     {...props}
   />
 ));
+
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 
-const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
+const DialogDescription = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Description>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
+>(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
     className={cn("text-default-secondary text-16 font-normal", className)}
@@ -47,28 +58,33 @@ const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
 
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 
-const DialogContent = () => null;
-
-const DialogContentBase = React.forwardRef(
-  ({ hidden, className, ...props }, ref) => (
-    <DialogPortal>
-      <DialogOverlay hidden={hidden} />
-      <DialogPrimitive.Content
-        ref={ref}
-        hidden={hidden}
-        className={cn(
-          "fixed left-1/2 rounded-4 top-1/2 z-50  w-[90vw] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-border bg-secondary shadow-5 p-6  duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
-          className,
-        )}
-        {...props}
-      />
-    </DialogPortal>
-  ),
-);
+const DialogContentBase = React.forwardRef<
+  React.ElementRef<typeof DialogPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    hidden?: boolean;
+  }
+>(({ hidden, className, ...props }, ref) => (
+  <DialogPortal>
+    <DialogOverlay hidden={hidden} />
+    <DialogPrimitive.Content
+      ref={ref}
+      hidden={hidden}
+      className={cn(
+        "fixed left-1/2 rounded-4 top-1/2 z-50  w-[90vw] max-w-lg -translate-x-1/2 -translate-y-1/2 border border-border bg-secondary shadow-5 p-6  duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
+        className,
+      )}
+      {...props}
+    />
+  </DialogPortal>
+));
 
 DialogContentBase.displayName = "DialogContentBase";
 
-const DialogFooter = ({ stretch = false, className, ...props }) => (
+const DialogFooter = ({
+  stretch = false,
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & { stretch?: boolean }) => (
   <div
     className={cn(
       "flex pt-4 flex-row justify-end gap-2",
@@ -107,7 +123,11 @@ function DialogContentBasic({
   );
 }
 
-function DialogBack({ label = "Go Back", intent = "ghost", ...props }) {
+function DialogBack({
+  label = "Go Back",
+  intent = "ghost",
+  ...props
+}: IconButtonProps) {
   return (
     <IconButton label={label} intent={intent} {...props}>
       <ArrowLeftIcon />
@@ -123,7 +143,11 @@ function DialogContentBordered({
   headerClassName,
   title,
   ...props
-}) {
+}: {
+  leadingNode?: React.ReactNode;
+  trailingNode?: React.ReactNode;
+  headerClassName?: string;
+} & React.ComponentPropsWithoutRef<typeof DialogContentBase>) {
   return (
     <DialogContentBase className={cn("px-6 pt-0 pb-4", className)} {...props}>
       {title && (
@@ -144,7 +168,10 @@ function DialogContentBordered({
   );
 }
 
-function DialogFooterBordered({ className, ...props }) {
+function DialogFooterBordered({
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DialogFooter>) {
   return (
     <DialogFooter
       className={cn("mt-4 -mx-6 px-6 border-t border-soft", className)}
@@ -191,7 +218,10 @@ function DialogCross() {
   );
 }
 
-function DialogContentBorderedScrollableArea({ className, ...props }) {
+function DialogContentBorderedScrollableArea({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
@@ -219,6 +249,5 @@ export {
   DialogFooterBordered,
   DialogCross,
   DialogBack,
-  DialogContent,
   DialogContentBorderedScrollableArea,
 };

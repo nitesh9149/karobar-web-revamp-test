@@ -1,10 +1,11 @@
 import * as jose from "jose";
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
 import { isAndroid, isIOS } from "./hooks/use-os";
 
-const isPage = (req, url) => req.nextUrl.pathname.startsWith(url);
+const isPage = (req: NextRequest, url: string) =>
+  req.nextUrl.pathname.startsWith(url);
 
 async function generateHmacSha256(secret, message) {
   const encoder = new TextEncoder();
@@ -25,14 +26,14 @@ async function generateHmacSha256(secret, message) {
     .join("");
 }
 
-async function getUserDetail(token) {
+async function getUserDetail(token: string) {
   const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/user/", {
     headers: { Authorization: `Token ${token}` },
   });
   return await response.json();
 }
 
-export async function middleware(req) {
+export async function middleware(req: NextRequest) {
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_KEY)?.value;
   const userAgent = req.headers.get("user-agent");

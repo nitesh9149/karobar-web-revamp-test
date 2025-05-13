@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { writeToClipboard } from "@/utils";
+import { writeTextToClipboard } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
 import { BodySm, HeadingMd } from "@/components/ui/typography";
 import { DialogClose, DialogContentBasic } from "@/components/ui/dialog";
@@ -19,7 +19,7 @@ const InviteLink = ({ name, invitationCode }) => {
   const { toast } = useToast();
 
   async function handleCopy(text) {
-    await writeToClipboard(text);
+    await writeTextToClipboard(text);
     mixpanel.trackStaffInviteLinkCopy();
     toast({ title: "Link copied to clipboard!" });
   }

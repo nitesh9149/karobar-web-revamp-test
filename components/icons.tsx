@@ -1,7 +1,7 @@
 import { cn } from "@/utils";
 import React from "react";
 
-function MenuIcon({ className }) {
+function MenuIcon({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -694,7 +694,7 @@ export function CycleIcon() {
   );
 }
 
-function ChevronDown({ className }) {
+function ChevronDown({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -755,7 +755,7 @@ export function FilterIcon() {
   );
 }
 
-export function SearchIcon({ className }) {
+export function SearchIcon({ className }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

@@ -3,18 +3,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Avatar from "@/components/avatar";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { ManagePartyDropdownMenu } from "./manage-party-dropdown";
-import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { IconButton } from "@/components/ui/icon-button";
 import { PdfIcon } from "@/components/icons";
 import { Fragment } from "react";
 import { NextSeo } from "next-seo";
 import { getInitialsOfFirstTwoWords } from "@/utils";
-import { usePartyDetail } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { SendReminderDropdown } from "./send-reminder-dropdown";
 import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
@@ -22,6 +19,7 @@ import { getPartyStatus } from "../utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { IconButtonLink } from "@/components/ui/icon-button";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "Payable",
@@ -128,7 +126,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
             {!isLoading && isPermissionViewPartyReports && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <IconButton
+                  <IconButtonLink
                     intent="neutralOutline"
                     href={`/reports/party-statement?${urlParams}`}
                     onClick={() =>
@@ -136,7 +134,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                     }
                   >
                     <PdfIcon />
-                  </IconButton>
+                  </IconButtonLink>
                 </TooltipTrigger>
                 <TooltipContent title="Party Report" />
               </Tooltip>
