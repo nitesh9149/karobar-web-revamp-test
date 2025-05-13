@@ -62,9 +62,9 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
             {reports?.length > 0 &&
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
-                  <PDFTableCell>
+                  <PDFTableCell charWidth={22}>
                     {report?.manual_number
-                      ? report?.manual_number.split("")
+                      ? report?.manual_number
                       : report?.number || PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell>

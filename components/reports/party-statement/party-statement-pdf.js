@@ -31,8 +31,6 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 
   const showItemsInPdf = pdfProps.showItemsInPdf;
 
-  console.log({ showItemsInPdf, reports });
-
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -110,20 +108,10 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                         ? dateFormatter(report.date)
                         : PDF_FALLBACK_TEXT}
                     </PDFTableCell>
-                    <PDFTableCell flexBasis="12%">
-                      {isPartyAdjustmentType(report.type) ? (
-                        getPartyAdjustmentTitle(report.type)
-                      ) : (
-                        <Fragment>
-                          {report?.type_title ? report?.type_title : ""}{" "}
-                          {report?.number || report.manual_number ? "#" : ""}
-                          {report?.manual_number
-                            ? report?.manual_number.split("")
-                            : report?.number
-                              ? report?.number
-                              : ""}
-                        </Fragment>
-                      )}
+                    <PDFTableCell flexBasis="12%" charWidth={33}>
+                      {isPartyAdjustmentType(report.type)
+                        ? getPartyAdjustmentTitle(report.type)
+                        : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}
                     </PDFTableCell>
                     <PDFTableCell>
                       {report?.total_amount
