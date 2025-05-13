@@ -1,10 +1,3 @@
-import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import React, { Fragment, useState } from "react";
 import {
   Table,
@@ -28,27 +21,37 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "./reports-party-combobox";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { PartyStatementPdf } from "./party-statement-pdf";
-import { getReportsPartyStatement } from "@/features/reports/services";
+import { getReportsPdfPartyStatement } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
-import { TextHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
 import { formatDateToISOWithTime } from "@/utils";
+import {
+  getPartyAdjustmentTitle,
+  isPartyAdjustmentType,
+} from "@/features/parties/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Transaction",
-    accessor: (value) => `${value?.type_title}`,
+    accessor: (value) => {
+      if (isPartyAdjustmentType(value.type)) {
+        return getPartyAdjustmentTitle(value.type);
+      }
+      return `${value?.type_title}`;
+    },
   },
   {
     column: "Remarks",
@@ -71,6 +74,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   {
     column: "Rec/Paid",
     accessor: (value) =>
+      isPartyAdjustmentType(value?.type) ||
       value?.type === "party-opening-balance"
         ? 0
         : value?.debit > 0
@@ -81,7 +85,9 @@ const PARTY_STATEMENT_COLUMN_MAP = [
   {
     column: "Due",
     accessor: (value) =>
-      value?.type === "payment-in" || value?.type === "payment-out"
+      isPartyAdjustmentType(value?.type) ||
+      value?.type === "payment-in" ||
+      value?.type === "payment-out"
         ? 0
         : Math.abs(value?.balance_amount ?? 0),
     type: "amount",
@@ -94,6 +100,7 @@ const PARTY_STATEMENT_COLUMN_MAP = [
 ];
 
 const PartyStatementReportSection = () => {
+  const [showItemsInPdf, setShowItemsInPdf] = useState(false);
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
@@ -182,13 +189,14 @@ const PartyStatementReportSection = () => {
               moneyIn: overview?.total_money_in,
               moneyOut: overview?.total_money_out,
               balance: overview?.balance,
+              showItemsInPdf: showItemsInPdf ?? false,
             }}
             columnMap={PARTY_STATEMENT_COLUMN_MAP}
-            fetchFn={getReportsPartyStatement}
+            fetchFn={getReportsPdfPartyStatement}
             querykeyFn={partyReportsKeys.partyStatementInfiniteList}
             pdfComponent={PartyStatementPdf}
           />
-          <div className="flex items-start justify-start flex-wrap gap-3">
+          <div className="flex items-center justify-start flex-wrap gap-3">
             <ReportsPartyCombobox
               value={party}
               onChange={setParty}
@@ -198,6 +206,13 @@ const PartyStatementReportSection = () => {
               selected={selectedDate}
               onSelect={setSelectedDate}
             />
+            <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
+              <Checkbox
+                checked={showItemsInPdf}
+                onCheckedChange={setShowItemsInPdf}
+              />
+              PDF With Item
+            </Label>
           </div>
           {party?.idx && (
             <ReportCardWrapper count={partiesCount}>
@@ -285,6 +300,12 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
     <TransactionRowWrapper
       transaction={transaction}
       paymentMethods={paymentMethods}
+      disableDialogTransactionTypes={[
+        TRANSACTION_TYPE.addBalance,
+        TRANSACTION_TYPE.reduceBalance,
+      ]}
+      getPartyName={(transaction) => transaction.party_name}
+      getPartyBalance={(transaction) => transaction.running_total}
     >
       <TableCell>
         {transaction?.date ? (
@@ -294,17 +315,23 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
         )}
       </TableCell>
       <TableCell className="max-w-44">
-        {transaction?.type_title
-          ? `${transaction.type_title} ${
-              transaction?.number
-                ? `#${
-                    transaction.manual_number
-                      ? transaction.manual_number
-                      : transaction.number
-                  }`
-                : ""
-            }`
-          : TABLE_FALLBACK_TEXT}
+        {isPartyAdjustmentType(transaction.type) ? (
+          getPartyAdjustmentTitle(transaction.type)
+        ) : (
+          <Fragment>
+            {transaction?.type_title
+              ? `${transaction.type_title} ${
+                  transaction?.number
+                    ? `#${
+                        transaction.manual_number
+                          ? transaction.manual_number
+                          : transaction.number
+                      }`
+                    : ""
+                }`
+              : TABLE_FALLBACK_TEXT}
+          </Fragment>
+        )}
       </TableCell>
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>
@@ -315,8 +342,8 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
           : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.type === "opening-balance" ||
-        transaction?.type === "party-opening-balance"
+        {isPartyAdjustmentType(transaction.type) ||
+        ["opening-balance", "party-opening-balance"].includes(transaction?.type)
           ? TABLE_FALLBACK_TEXT
           : transaction?.debit > 0
             ? currencyPositionFormatter(transaction.debit ?? 0)
@@ -326,7 +353,8 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
       </TableCell>
       <TableCell>
         {transaction?.type === "payment-in" ||
-        transaction?.type === "payment-out"
+        transaction?.type === "payment-out" ||
+        isPartyAdjustmentType(transaction?.type)
           ? TABLE_FALLBACK_TEXT
           : transaction?.balance_amount
             ? currencyPositionFormatter(
@@ -348,36 +376,5 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
     </TransactionRowWrapper>
   );
 };
-
-const itemActivityFilterOptions = [
-  {
-    label: "All Transactions",
-    value: "all",
-  },
-  {
-    label: "Sales",
-    value: "sale",
-  },
-  {
-    label: "Purchase",
-    value: "purchase",
-  },
-  {
-    label: "Payment In",
-    value: "payment-in",
-  },
-  {
-    label: "Payment Out",
-    value: "payment-out",
-  },
-  {
-    label: "Sales Return",
-    value: "sale-return",
-  },
-  {
-    label: "Purchase Return",
-    value: "purchase-return",
-  },
-];
 
 export { PartyStatementReportSection };

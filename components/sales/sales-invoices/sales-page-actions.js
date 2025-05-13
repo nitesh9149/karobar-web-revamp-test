@@ -1,4 +1,3 @@
-"use client";
 import { PlusIcon, SettingsIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
 import { IconButtonLink } from "@/components/ui/icon-button";
@@ -8,7 +7,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { TRANSACTION_TYPE } from "@/data/constants";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 

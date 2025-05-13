@@ -105,6 +105,18 @@ function getReportsPartyStatement(params) {
     return response.data;
   };
 }
+function getReportsPdfPartyStatement(params) {
+  return async (props) => {
+    const response = await authAxios.get("/reports/party-statement-pdf-list/", {
+      params: {
+        page: props?.pageParam?.page,
+        previous_total: props?.pageParam?.previous_total,
+        ...params,
+      },
+    });
+    return response.data;
+  };
+}
 function getReportsAllParty(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/reports/all-party-report/", {
@@ -250,6 +262,7 @@ export {
   getReportsDiscount,
   getReportsDayBook,
   getReportsPartyStatement,
+  getReportsPdfPartyStatement,
   getReportsAllParty,
   getReportsProfitAndLoss,
   getPartyStatementOverview,

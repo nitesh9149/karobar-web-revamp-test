@@ -24,11 +24,7 @@ import { ExpandableSearch } from "@/components/expandable-search";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard } from "@/components/hover-cards";
 import { useRouter } from "next/router";
-import {
-  TABLE_FALLBACK_TEXT,
-  TRANSACTION_STATUS,
-  TRANSACTION_TYPE,
-} from "@/data/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   Empty,
@@ -61,6 +57,15 @@ import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-tabl
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import {
+  PartyAdjustBalanceDialogContent,
+  PartyAdjustBalanceForm,
+} from "./party-adjust-balance";
+import { getPartyAdjustmentTitle, isPartyAdjustmentType } from "../utils";
+import {
+  TRANSACTION_TYPE,
+  TRANSACTION_STATUS,
+} from "@/features/transaction/constants";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -272,6 +277,9 @@ function PartyTransactionRow({
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+  const hasManagePartyAdjustmentPerm = useStaffPermissionCheck(
+    "manage_party_adjustment",
+  );
 
   const {
     party_net_balance,
@@ -285,9 +293,11 @@ function PartyTransactionRow({
     type_name,
     balance_amount,
     images,
+    party,
+    party_details,
+    current_party_balance,
   } = transaction;
 
-  const balance = party_net_balance;
   const status = getTransactionStatus(total_amount, used_amount);
 
   const viewPermissionKey =
@@ -319,15 +329,23 @@ function PartyTransactionRow({
         <TableCell>
           <div className="flex flex-col gap-1">
             <BodySm>
-              {type_name}{" "}
-              {[
-                "party-opening-balance",
-                "add-money",
-                "reduce-money",
-                "transfer-balance",
-              ].includes(type)
-                ? null
-                : `#${manual_number ? manual_number : number}`}
+              {isPartyAdjustmentType(type) ? (
+                getPartyAdjustmentTitle(type)
+              ) : (
+                <Fragment>
+                  {type_name}{" "}
+                  {[
+                    "party-opening-balance",
+                    "add-money",
+                    "reduce-money",
+                    "transfer-balance",
+                    "add-balance",
+                    "reduce-balance",
+                  ].includes(type)
+                    ? null
+                    : `#${manual_number ? manual_number : number}`}
+                </Fragment>
+              )}
             </BodySm>
             <ImageGridWithPreviews
               images={images.map((image) => image.image)}
@@ -337,14 +355,16 @@ function PartyTransactionRow({
         <TableCell>
           <DateTooltip date={new Date(date)} />
         </TableCell>
-
         <TableCell>{currencyFormatter(Math.abs(total_amount))}</TableCell>
-
         <TableCell>
-          {type === TRANSACTION_TYPE.partyOpeningBalance ||
-          type === TRANSACTION_TYPE.paymentIn ||
-          type === TRANSACTION_TYPE.paymentOut ||
-          type === TRANSACTION_TYPE.quotation ? (
+          {[
+            TRANSACTION_TYPE.addBalance,
+            TRANSACTION_TYPE.reduceBalance,
+            TRANSACTION_TYPE.partyOpeningBalance,
+            TRANSACTION_TYPE.paymentIn,
+            TRANSACTION_TYPE.paymentOut,
+            TRANSACTION_TYPE.quotation,
+          ].includes(type) ? (
             TABLE_FALLBACK_TEXT
           ) : (
             <div className="space-y-1.5">
@@ -374,18 +394,18 @@ function PartyTransactionRow({
               ? cn(
                   TRANSACTION_TYPE.saleReturn === transaction.type ||
                     TRANSACTION_TYPE.purchase === transaction.type ||
-                    balance < 0
+                    party_net_balance < 0
                     ? "text-error-hover"
                     : "",
                   "text-error-hover",
-                  balance === 0 && "text-default",
-                  balance > 0 && "text-primary-hover",
+                  party_net_balance === 0 && "text-default",
+                  party_net_balance > 0 && "text-primary-hover",
                 )
               : ""
           }
         >
           {showBalance
-            ? currencyFormatter(Math.abs(balance))
+            ? currencyFormatter(Math.abs(party_net_balance))
             : TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
@@ -472,6 +492,36 @@ function PartyTransactionRow({
             </DialogContentBordered>
           </Dialog>
         )}
+
+      {[TRANSACTION_TYPE.reduceBalance, TRANSACTION_TYPE.addBalance].includes(
+        type,
+      ) &&
+        hasManagePartyAdjustmentPerm && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <PartyAdjustBalanceDialogContent
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <PartyAdjustBalanceForm
+                editMode
+                idx={transaction.idx}
+                partyId={party}
+                partyName={party_details?.name}
+                partyBalance={current_party_balance}
+                initialValues={{
+                  remarks: note,
+                  asOfDate: date,
+                  adjustmentType: type,
+                  adjustmentAmount: total_amount,
+                }}
+                afterSuccess={() => setOpen(false)}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+              />
+            </PartyAdjustBalanceDialogContent>
+          </Dialog>
+        )}
     </Fragment>
   );
 }
@@ -507,6 +557,8 @@ const filterByOptions = [
   { label: "Sales Return", value: "sale-return" },
   { label: "Purchase Return", value: "purchase-return" },
   { label: "Quotation", value: "estimate" },
+  { label: "Add Balance", value: TRANSACTION_TYPE.addBalance },
+  { label: "Reduce Balance", value: TRANSACTION_TYPE.reduceBalance },
 ];
 
 const PaymentInIcon = () => (

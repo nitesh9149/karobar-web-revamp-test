@@ -33,7 +33,7 @@ import { BodySm, HeadingSm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useRouter } from "next/router";
 import React, { Fragment, useState } from "react";
-import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDebounce } from "@/hooks/use-debounce";
 import {
   AddOrReduceBalanceForm,
@@ -67,6 +67,7 @@ import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transaction
 import { usePaymentAccounts } from "../queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -265,9 +266,9 @@ function Transactions() {
         <div className="flex flex-wrap gap-3">
           <div className="w-full sm:max-w-[220px]">
             <SearchInputWithTransactionTracking
+              size="slim"
               value={search}
               onValueChange={setSearch}
-              size="slim"
               placeholder="Search transaction..."
             />
           </div>
@@ -481,7 +482,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         </TableCell>
       </TableRow>
 
-      {transaction.type === "transfer-balance" &&
+      {transaction.type === TRANSACTION_TYPE.transferBalance &&
         isPermissionEditDeleteTransactionAdjustment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
@@ -502,14 +503,16 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
                   totalAmount: Number(transaction.total_amount),
                   date: new Date(transaction.date),
                   remarks: transaction.note,
+                  images: transaction.images,
                 }}
               />
             </BalanceDialogContent>
           </Dialog>
         )}
 
-      {(transaction.type === "add-money" ||
-        transaction.type === "reduce-money") &&
+      {[TRANSACTION_TYPE.addMoney, TRANSACTION_TYPE.reduceMoney].includes(
+        transaction.type,
+      ) &&
         isPermissionEditDeleteTransactionAdjustment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
@@ -532,14 +535,16 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
                   totalAmount: Math.abs(transaction.total_amount),
                   date: new Date(transaction.date),
                   remarks: transaction.note,
+                  images: transaction.images,
                 }}
               />
             </BalanceDialogContent>
           </Dialog>
         )}
 
-      {(transaction.type === PAYMENT_TYPE.paymentIn ||
-        transaction.type === PAYMENT_TYPE.paymentOut) &&
+      {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(
+        transaction.type,
+      ) &&
         isPermissionViewPayment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <PaymentDialogContent
@@ -560,7 +565,9 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           </Dialog>
         )}
 
-      {["income", "expense"].includes(transaction.type) &&
+      {[TRANSACTION_TYPE.income, TRANSACTION_TYPE.expense].includes(
+        transaction.type,
+      ) &&
         isPermissionViewIncomeExpense && (
           <Dialog open={open} onOpenChange={setOpen}>
             <IncomeExpenseDialogContent

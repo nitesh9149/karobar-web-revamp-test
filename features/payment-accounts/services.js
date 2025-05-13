@@ -38,11 +38,16 @@ async function deletePaymentAccount(accountId) {
 }
 
 async function adjustBalance(payload) {
-  const response = await authAxios.post(
-    "/business-accounts/adjust-balance/",
-    payload,
-  );
-  return response.data;
+  try {
+    const response = await authAxios.post(
+      "/business-accounts/adjust-balance/",
+      payload,
+    );
+    console.log({ response });
+    return response.data;
+  } catch (error) {
+    console.log({ error });
+  }
 }
 
 async function transferBalance(payload) {

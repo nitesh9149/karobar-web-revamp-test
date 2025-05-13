@@ -3,32 +3,23 @@ import {
   Combobox as C,
   ComboboxButton,
   ComboboxOption,
+  ComboboxOptionProps,
   ComboboxOptions,
-  ComboboxProps,
   ComboboxInput as ComboInput,
   Transition,
 } from "@headlessui/react";
 import { cn } from "@/utils";
 import { inputVariants } from "./input";
 
-const Combobox =
-  React.forwardRef <
-  React.ElementRef <
-  typeof C >>
-    (({ className, ...props }, ref) => {
-      return (
-        <C
-          as="div"
-          className={cn("relative", className)}
-          ref={ref}
-          {...props}
-        />
-      );
-    });
+const Combobox = React.forwardRef<any, any>(({ className, ...props }, ref) => {
+  return (
+    <C as="div" className={cn("relative", className)} ref={ref} {...props} />
+  );
+});
 
 Combobox.displayName = "Combobox";
 
-const ComboboxInput = React.forwardRef(
+const ComboboxInput = React.forwardRef<any, any>(
   (
     {
       size,
@@ -116,7 +107,7 @@ const ComboboxInput = React.forwardRef(
 
 ComboboxInput.displayName = "ComboboxInput";
 
-const ComboboxContent = React.forwardRef(
+const ComboboxContent = React.forwardRef<any, any>(
   (
     {
       sameAsInputWidth,
@@ -130,11 +121,11 @@ const ComboboxContent = React.forwardRef(
     ref,
   ) => (
     <Transition
-      leave="transition ease-in duration-100"
+      as={React.Fragment}
+      afterLeave={afterLeave}
       leaveFrom="opacity-100"
       leaveTo="opacity-0"
-      afterLeave={afterLeave}
-      as={React.Fragment}
+      leave="transition ease-in duration-100"
     >
       <ComboboxOptions
         ref={ref}
@@ -156,7 +147,7 @@ const ComboboxContent = React.forwardRef(
 
 ComboboxContent.displayName = "ComboboxContent";
 
-const ComboboxItem = ({ className, ...props }) => (
+const ComboboxItem = ({ className, ...props }: ComboboxOptionProps) => (
   <ComboboxOption
     className={cn(
       "relative text-14 flex w-full rounded-3 select-none items-center px-1.5 py-2 text-default outline-none data-[selected]:font-medium data-[focus]:bg-tertiary  ",
@@ -166,7 +157,13 @@ const ComboboxItem = ({ className, ...props }) => (
   />
 );
 
-const ComboboxEmpty = ({ className, text = "No Results Found" }) => (
+const ComboboxEmpty = ({
+  className,
+  text = "No Results Found",
+}: {
+  className?: string;
+  text?: string;
+}) => (
   <div
     className={cn(
       "grid place-content-center text-14 py-4 px-1.5 text-default",
@@ -177,7 +174,7 @@ const ComboboxEmpty = ({ className, text = "No Results Found" }) => (
   </div>
 );
 
-const ComboboxLoader = ({ className }) => (
+const ComboboxLoader = ({ className }: { className?: string }) => (
   <div className={cn("grid place-content-center py-4", className)}>
     <span className="animate-spin">
       <svg

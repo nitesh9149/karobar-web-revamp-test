@@ -83,7 +83,9 @@ export const ReportPDFInfoSection = ({
           />
         )}
       </View>
-      <View style={pdfStyle.reportsLabelValueWrapper}>{children}</View>
+      <View style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "55%" }}>
+        {children}
+      </View>
     </View>
   );
 };

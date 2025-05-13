@@ -7,6 +7,25 @@ import { isAndroid, isIOS } from "./hooks/use-os";
 const isPage = (req: NextRequest, url: string) =>
   req.nextUrl.pathname.startsWith(url);
 
+async function generateHmacSha256(secret, message) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(message),
+  );
+  return [...new Uint8Array(signature)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 async function getUserDetail(token: string) {
   const response = await fetch(process.env.NEXT_PUBLIC_API_URL + "/user/", {
     headers: { Authorization: `Token ${token}` },
@@ -143,13 +162,29 @@ export async function middleware(req: NextRequest) {
   const isAppLockPage = isPage(req, "/lock");
   const appLockEnabled = user.meta.user_settings.app_lock_enabled;
   const encryptedAppLockStatus = cookieStore.get(APPLOCK_STATUS)?.value;
+
+  let unlock = false;
+
   const decryptedAppLockStatus = encryptedAppLockStatus
     ? jose.decodeJwt(encryptedAppLockStatus)
     : null;
 
+  if (decryptedAppLockStatus?.unlocked === true) {
+    unlock = true;
+  } else if (
+    decryptedAppLockStatus?.pin &&
+    decryptedAppLockStatus?.identifier
+  ) {
+    const hash = await generateHmacSha256(token, decryptedAppLockStatus.pin);
+
+    if (hash === decryptedAppLockStatus.identifier) {
+      unlock = true;
+    }
+  }
+
   if (isAppLockPage) {
     if (appLockEnabled) {
-      if (decryptedAppLockStatus?.unlocked) {
+      if (unlock) {
         return NextResponse.redirect(new URL("/", req.url));
       } else {
         return null;
@@ -159,7 +194,7 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  if (appLockEnabled && !decryptedAppLockStatus?.unlocked) {
+  if (appLockEnabled && !unlock) {
     return NextResponse.redirect(new URL("/lock", req.url));
   }
 

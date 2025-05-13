@@ -152,6 +152,7 @@ function useAdjustBalance({ onSuccess, onError }) {
       onSuccess?.(data);
     },
     onError: (error) => {
+      console.log("error", error);
       onError?.(error);
     },
   });

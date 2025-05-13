@@ -12,6 +12,7 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
+import { BluetoothProvider } from "./bluetooth-context";
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
@@ -74,15 +75,17 @@ export function GlobalProviders({ children }) {
         enableSystem={true}
         themes={["light", "dark", "classic"]}
       >
-        <TooltipProvider delayDuration={200}>
-          <ToastProvider>
-            <GoogleOAuthProvider
-              clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
-            >
-              {children}
-            </GoogleOAuthProvider>
-          </ToastProvider>
-        </TooltipProvider>
+        <BluetoothProvider>
+          <TooltipProvider delayDuration={200}>
+            <ToastProvider>
+              <GoogleOAuthProvider
+                clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}
+              >
+                {children}
+              </GoogleOAuthProvider>
+            </ToastProvider>
+          </TooltipProvider>
+        </BluetoothProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

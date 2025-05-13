@@ -29,12 +29,7 @@ import {
 } from "../ui/dropdown-menu";
 import { Dialog } from "../ui/dialog";
 import {
-  PaymentDialogContent,
-  PaymentForm,
-} from "../sales/payment/payment-form";
-import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContentBasic,
   AlertDialogFooter,
