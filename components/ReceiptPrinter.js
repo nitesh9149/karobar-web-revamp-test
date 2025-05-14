@@ -200,6 +200,17 @@ export default function ThermalPrinterButton({
       .newline()
       .text("-".repeat(dottedLineValue));
 
+    const tableHeaderTwoColumn =
+      printPageSize === "inch2"
+        ? [
+            { width: 15, align: "left" },
+            { width: 17, align: "right" },
+          ]
+        : [
+            { width: 18, align: "left" },
+            { width: 30, align: "right" },
+          ];
+
     const invoiceNumber = `#${
       invoiceDetails?.manual_number
         ? invoiceDetails?.manual_number
@@ -218,8 +229,9 @@ export default function ThermalPrinterButton({
           invoiceNumberCanvas.height,
           "atkinson",
         )
-      : encoder.line(
-          formatTwoColumn(
+      : encoder.table(
+          tableHeaderTwoColumn,
+          renderTwoColumnWrappedTable(
             INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type],
             invoiceNumber,
             printPageSize,
@@ -245,15 +257,27 @@ export default function ThermalPrinterButton({
       );
     }
 
-    encoder
-      .line(
-        formatTwoColumn(
-          "Payment Mode:",
-          isPaymentCredit ? "Credit" : invoiceDetails?.from_account_name,
-          printPageSize,
-        ),
-      )
-      .text("-".repeat(dottedLineValue));
+    const paymentModeCanvas = renderTwoColumnSeparateCanvasRightWrap(
+      "Payment Mode:",
+      invoiceDetails?.from_account_name,
+      printPageSize,
+    );
+    devanagariRegex.test(invoiceDetails?.from_account_name)
+      ? encoder.image(
+          paymentModeCanvas,
+          paymentModeCanvas.width,
+          paymentModeCanvas.height,
+          "atkinson",
+        )
+      : encoder.table(
+          tableHeaderTwoColumn,
+          renderTwoColumnWrappedTable(
+            "Payment Mode:",
+            isPaymentCredit ? "Credit" : invoiceDetails?.from_account_name,
+            printPageSize,
+          ),
+        );
+    encoder.text("-".repeat(dottedLineValue));
 
     const partyname =
       capitalize(invoiceDetails?.party_details.name) ||
@@ -270,8 +294,9 @@ export default function ThermalPrinterButton({
           partynameCanvas.height,
           "atkinson",
         )
-      : encoder.line(
-          formatTwoColumn(
+      : encoder.table(
+          tableHeaderTwoColumn,
+          renderTwoColumnWrappedTable(
             PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type],
             partyname,
             printPageSize,
@@ -291,8 +316,13 @@ export default function ThermalPrinterButton({
             partyAddressCanvas.height,
             "atkinson",
           )
-        : encoder.line(
-            formatTwoColumn("Address:", partyAddress, printPageSize),
+        : encoder.table(
+            tableHeaderTwoColumn,
+            renderTwoColumnWrappedTable(
+              "Address:",
+              partyAddress,
+              printPageSize,
+            ),
           );
     }
 
@@ -599,9 +629,23 @@ export default function ThermalPrinterButton({
       invoiceSettings?.termsAndConditions &&
       invoiceSettings?.showTermsAndConditionOnInvoice
     ) {
-      encoder
-        .text(invoiceSettings.termsAndConditions)
-        .text("-".repeat(dottedLineValue));
+      const termsAndConditionsCanvas = renderTextToCanvas(
+        invoiceSettings.termsAndConditions,
+        printPageSize,
+        "",
+        "left",
+      );
+      devanagariRegex.test(invoiceSettings.termsAndConditions)
+        ? encoder
+            .image(
+              termsAndConditionsCanvas,
+              termsAndConditionsCanvas.width,
+              termsAndConditionsCanvas.height,
+            )
+            .text("-".repeat(dottedLineValue))
+        : encoder
+            .text(invoiceSettings.termsAndConditions)
+            .text("-".repeat(dottedLineValue));
     }
 
     if (invoiceSettings?.showSignatureOnInvoice && business.signature) {
@@ -740,7 +784,7 @@ export default function ThermalPrinterButton({
     let font = 'normal 23px "Noto Sans Devanagari", sans-serif';
     let lineHeight = 29;
     let padding = 6;
-    let leftRatio = 0.4; // 🛠️ smaller left column
+    let leftRatio = printPageSize === "inch2" ? 0.5 : 0.4;
 
     let leftWidth = Math.floor(totalWidth * leftRatio);
     let rightWidth = totalWidth - leftWidth;
@@ -1049,11 +1093,15 @@ export default function ThermalPrinterButton({
     return imageData;
   }
 
-  function renderTextToCanvas(text, printPageSize, bold = "") {
+  function renderTextToCanvas(
+    text,
+    printPageSize,
+    bold = "",
+    align = "center",
+  ) {
     const canvasWidth = printPageSize === "inch2" ? 384 : 576;
     const fontSize = 23;
     const lineHeight = fontSize + 7;
-
     const charWidth = printPageSize === "inch2" ? 32 : 48;
 
     const canvas = document.createElement("canvas");
@@ -1070,7 +1118,7 @@ export default function ThermalPrinterButton({
     // Wrap the text using wrapText function
     const lines = wrapText(text, charWidth);
 
-    // Set canvas size (width already known)
+    // Set canvas size
     canvas.width = padTo8(canvasWidth);
     canvas.height = padTo8(lines.length * lineHeight);
 
@@ -1080,15 +1128,29 @@ export default function ThermalPrinterButton({
     newCtx.font = fontStyle;
     newCtx.fillStyle = "black";
 
-    // Center-align each line
     lines.forEach((line, i) => {
-      const textWidth = newCtx.measureText(line).width;
-      const x = (canvas.width - textWidth) / 2;
+      let x = 0;
+
+      if (align === "center") {
+        const textWidth = newCtx.measureText(line).width;
+        x = (canvas.width - textWidth) / 2;
+      } else if (align === "right") {
+        const textWidth = newCtx.measureText(line).width;
+        x = canvas.width - textWidth - 10;
+      } else {
+        x = 10; // left align
+      }
+
       const y = (i + 1) * lineHeight - 6;
       newCtx.fillText(line, x, y);
     });
-    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height - 8);
 
+    const imageData = newCtx.getImageData(
+      0,
+      0,
+      canvas.width,
+      canvas.height - 8,
+    );
     return imageData;
   }
 
@@ -1109,5 +1171,20 @@ export default function ThermalPrinterButton({
       result.push(leftPart + rightPart);
     }
     return result.join("\n");
+  }
+  function renderTwoColumnWrappedTable(left, right, printPageSize) {
+    const leftWidth = printPageSize === "inch2" ? 15 : 18;
+    const rightWidth = printPageSize === "inch2" ? 17 : 30;
+    const leftLines = wrapText(String(left ?? ""), leftWidth);
+    const rightLines = wrapText(String(right ?? ""), rightWidth);
+    const maxLines = Math.max(leftLines.length, rightLines.length);
+
+    const rows = [];
+
+    for (let i = 0; i < maxLines; i++) {
+      rows.push([leftLines[i] || "", rightLines[i] || ""]);
+    }
+
+    return rows;
   }
 }
