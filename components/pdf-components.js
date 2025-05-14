@@ -860,7 +860,7 @@ const PDFTableCell = ({
 
   const text = devanagariRegex.test(character)
     ? insertSpacesEvery(character, charWidth)
-    : character.split("");
+    : character?.split("");
   return (
     <View
       style={{
