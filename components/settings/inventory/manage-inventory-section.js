@@ -12,7 +12,7 @@ import {
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Dialog,
-  DialogContent,
+  DialogContentBase,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -296,7 +296,7 @@ export const TrackingSection = () => {
                       {t("serialNumber")}
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="p-0 max-w-md">
+                  <DialogContentBase className="p-0 max-w-md">
                     <DialogHeader className="border-b-2 border-soft px-6 pt-6 pb-4">
                       <DialogTitle>{t("renamerSerialNumberAs")}</DialogTitle>
                     </DialogHeader>
@@ -304,7 +304,7 @@ export const TrackingSection = () => {
                       number={serialNumber}
                       onChange={(value) => setSerialNumber(value)}
                     />
-                  </DialogContent>
+                  </DialogContentBase>
                 </Dialog>
               </CardBodyWrapper>
             </>

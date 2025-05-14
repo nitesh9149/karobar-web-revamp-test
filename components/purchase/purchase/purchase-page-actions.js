@@ -1,13 +1,13 @@
 import { PlusIcon, SettingsIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { TRANSACTION_TYPE } from "@/data/constants";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
@@ -24,12 +24,12 @@ function PurchasePageAction() {
         {isPermissionEditTransactionSettings && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton
+              <IconButtonLink
                 href="/settings/feature-settings/transactions"
                 intent="neutralOutline"
               >
                 <SettingsIcon />
-              </IconButton>
+              </IconButtonLink>
             </TooltipTrigger>
             <TooltipContent title={t("transactionSettings")} />
           </Tooltip>

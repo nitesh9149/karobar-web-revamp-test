@@ -14,9 +14,9 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { TRANSACTION_TYPE } from "@/data/constants";
 import { useTranslation } from "next-i18next";
 import { useDateRangeFilter } from "@/components/date-range-filter";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export default function SalesListPage() {
   const { t } = useTranslation();

@@ -9,7 +9,7 @@ import {
   CardSeparator,
   CardWrapper,
 } from "@/components/ui/card";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdatePartySettings } from "../queries-mutations";
 import { debounce } from "@/utils";
@@ -93,13 +93,13 @@ const ManagePartiesSections = () => {
                 >
                   {t("managePartyCategories")}
                 </ButtonLink>
-                <IconButton
+                <IconButtonLink
                   size="3"
                   intent="ghost"
                   href="/settings/feature-settings/parties/categories"
                 >
                   <CaretRight />
-                </IconButton>
+                </IconButtonLink>
               </div>
             </>
           )}

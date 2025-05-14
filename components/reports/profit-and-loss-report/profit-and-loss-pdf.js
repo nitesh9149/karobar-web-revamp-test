@@ -28,15 +28,15 @@ export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
             title={t("profitAndLossReport")}
             fromDate={fromDate}
             toDate={toDate}
-          ></ReportPDFInfoSection>
+          />
           <ReportPDFSeparator />
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>{t("particulars")}</PDFTableHead>
               <PDFTableHead>{t("amount")}</PDFTableHead>
             </PDFTableHeaderRow>
-            {PROFIT_LOSS_DATA_MAP.map(({ column, accessor, symbol, level }) => (
-              <PDFTableRow key={column}>
+            {PROFIT_LOSS_DATA_MAP.map(({ profitLoss }) => (
+              <PDFTableRow key={profitLoss.column}>
                 <PDFTableCell
                   textPaddingLeft={level === 2 ? 24 : 0}
                   fontWeight={
@@ -45,21 +45,21 @@ export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
                       "netLoss",
                       "netSale",
                       "netPurchase",
-                    ].includes(column)
+                    ].includes(profitLoss.column)
                       ? "600"
                       : "400"
                   }
                 >
-                  {column === "grossProfit"
-                    ? reports?.[accessor] < 0
+                  {profitLoss.column === "grossProfit"
+                    ? reports?.[profitLoss.accessor] < 0
                       ? t("grossLoss")
                       : t("grossProfit")
                     : profitLoss.column === "netLoss"
-                      ? reports?.[accessor] < 0
+                      ? reports?.[profitLoss.accessor] < 0
                         ? t("netLoss")
                         : t("netProfit")
-                      : column}{" "}
-                  {symbol ? `(${symbol})` : null}
+                      : profitLoss.column}{" "}
+                  {profitLoss.symbol ? `(${profitLoss.symbol})` : null}
                 </PDFTableCell>
                 <PDFTableCell
                   fontWeight={
@@ -73,7 +73,9 @@ export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
                       : "400"
                   }
                 >
-                  {currencyPositionFormatter(reports?.[accessor] ?? 0)}
+                  {currencyPositionFormatter(
+                    reports?.[profitLoss.accessor] ?? 0,
+                  )}
                 </PDFTableCell>
               </PDFTableRow>
             ))}

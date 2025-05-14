@@ -1,7 +1,7 @@
 import { SettingsIcon } from "@/components/icons";
 import { AddItemForm } from "@/components/inventory/add-item/add-item-form";
 import { GoBackButton } from "@/components/ui/go-back-button";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
@@ -80,14 +80,13 @@ const AddInventoryItemPage = () => {
           {isPermissionEditItemSettings && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton
-                  size="2"
+                <IconButtonLink
                   intent="neutralOutline"
                   label={t("goToInventorySettings")}
                   href="/settings/feature-settings/inventory"
                 >
                   <SettingsIcon />
-                </IconButton>
+                </IconButtonLink>
               </TooltipTrigger>
               <TooltipContent title={t("inventorySettings")} />
             </Tooltip>

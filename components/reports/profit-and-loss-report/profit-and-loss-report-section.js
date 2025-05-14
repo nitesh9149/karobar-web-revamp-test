@@ -32,7 +32,6 @@ import {
   useDateRangeFilter,
 } from "@/components/date-range-filter";
 import { DATE_FILTERS } from "@/data/constants";
-import { format } from "date-fns";
 import { usePDF } from "@react-pdf/renderer";
 import { BridgeContextProvider } from "@/context/bridge-context";
 import { ProfitAndLossPdf } from "./profit-and-loss-pdf";
@@ -79,8 +78,21 @@ export const PROFIT_LOSS_DATA_MAP = [
   { accessor: "opening_stock", column: "openingStock", symbol: "-" },
   { accessor: "closing_stock", column: "closingStock", symbol: "+" },
   { accessor: "gross_profit_loss", column: "grossProfit" },
-  { accessor: "income", column: "otherIncome", symbol: "+" },
-  { accessor: "expense", column: "expense", symbol: "-" },
+  { accessor: "net_income", column: "otherNetIncome", symbol: "+" },
+  { accessor: "income", column: "otherIncome", level: 2 },
+  {
+    accessor: "positive_party_adjustment",
+    column: "partyAdjustments",
+    level: 2,
+  },
+
+  { accessor: "net_expense", column: "nextExpenses", symbol: "-" },
+  { accessor: "expense", column: "expenses", level: 2 },
+  {
+    accessor: "negative_party_adjustment",
+    column: "partyAdjustments",
+    level: 2,
+  },
   { accessor: "net_profit_loss", column: "netLoss" },
 ];
 
@@ -91,17 +103,16 @@ const ProfitAndLossReportSection = ({ type }) => {
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
-
-  const { data, isLoading } = useReportsProfitAndLoss({
-    start_date: formatDateToISOWithTime(selectedDate.from),
-    end_date: formatDateToISOWithTime(selectedDate.to, false),
-  });
-
   const preferences = useUserStore((state) => state.preferences);
   const { business, invoiceSettings } = useBusinessStore((state) => ({
     business: state.business,
     invoiceSettings: state.settings.invoiceSettings,
   }));
+
+  const { data, isLoading } = useReportsProfitAndLoss({
+    start_date: formatDateToISOWithTime(selectedDate.from),
+    end_date: formatDateToISOWithTime(selectedDate.to, false),
+  });
 
   const [instance, updateInstance] = usePDF({
     document: (
@@ -323,18 +334,16 @@ const ProfitAndLossReportSection = ({ type }) => {
                     )}
                   </TableCell>
                 </TableRow>
-                <TableRow>
-                  <TableCell>{t("otherIncome")} (+)</TableCell>
-                  <TableCell className="text-right pr-10">
-                    {currencyPositionFormatter(data?.income ?? 0)}
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>{t("expense")} (-)</TableCell>
-                  <TableCell className="text-right pr-10">
-                    {currencyPositionFormatter(data?.expense ?? 0)}
-                  </TableCell>
-                </TableRow>
+                <IncomeRowSection
+                  income={data.income}
+                  netIncome={data.net_income}
+                  partyAdjustmentAmount={data.positive_party_adjustment}
+                />
+                <ExpenseRowSection
+                  expense={data.expense}
+                  netExpense={data.net_expense}
+                  partyAdjustmentAmount={data.negative_party_adjustment}
+                />
                 <TableRow
                   className={
                     data?.net_profit_loss < 0
@@ -446,6 +455,74 @@ const PurchaseRowSection = ({ data }) => {
             </TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase_tax)}
+            </TableCell>
+          </TableRow>
+        </>
+      )}
+    </>
+  );
+};
+
+const IncomeRowSection = ({ netIncome, income, partyAdjustmentAmount }) => {
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
+        <TableCell>Other Net Income (+)</TableCell>
+        <TableCell className="flex gap-3 justify-end">
+          <span>{currencyPositionFormatter(netIncome ?? 0)}</span>
+          <IconButton className="w-5 h-5" intent="transparent">
+            {isOpen ? <ChevronDown /> : <ChevronRight />}
+          </IconButton>
+        </TableCell>
+      </TableRow>
+      {isOpen && (
+        <>
+          <TableRow>
+            <TableCell className="pl-[22px]">Other Income</TableCell>
+            <TableCell className="text-right pr-10">
+              {currencyPositionFormatter(income ?? 0)}
+            </TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell className="pl-[22px]">Party Adjustments</TableCell>
+            <TableCell className="text-right pr-10">
+              {currencyPositionFormatter(partyAdjustmentAmount ?? 0)}
+            </TableCell>
+          </TableRow>
+        </>
+      )}
+    </>
+  );
+};
+
+const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
+        <TableCell>Net Expenses (-)</TableCell>
+        <TableCell className="flex gap-3 justify-end">
+          <span>{currencyPositionFormatter(netExpense ?? 0)}</span>
+          <IconButton className="w-5 h-5" intent="transparent">
+            {isOpen ? <ChevronDown /> : <ChevronRight />}
+          </IconButton>
+        </TableCell>
+      </TableRow>
+      {isOpen && (
+        <>
+          <TableRow>
+            <TableCell className="pl-[22px]">Expenses</TableCell>
+            <TableCell className="text-right pr-10">
+              {currencyPositionFormatter(expense ?? 0)}
+            </TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell className="pl-[22px]">Party Adjustments</TableCell>
+            <TableCell className="text-right pr-10">
+              {currencyPositionFormatter(partyAdjustmentAmount ?? 0)}
             </TableCell>
           </TableRow>
         </>

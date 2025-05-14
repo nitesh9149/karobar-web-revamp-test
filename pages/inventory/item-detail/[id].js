@@ -16,6 +16,7 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import mixpanel from "@/lib/mixpanel";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 import { useTranslation } from "next-i18next";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -25,6 +26,9 @@ function ItemDetailPage() {
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
+  const hasHidePurchasePricePerm = useStaffPermissionCheck(
+    "hide_purchase_price",
+  );
 
   return (
     <Page>
@@ -65,7 +69,7 @@ function ItemDetailPage() {
                 label={t("salesPrice")}
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
-              {privacyMode ? null : (
+              {privacyMode || hasHidePurchasePricePerm ? null : (
                 <ItemInfo
                   label={t("purchasePrice")}
                   value={currencyFormatter(itemDetail?.purchase_price ?? 0)}

@@ -35,6 +35,8 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
+import { getTransferBalanceMssg } from "@/features/reports/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
@@ -195,6 +197,10 @@ const CashInHandReportSection = () => {
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  if (transaction.type === "transfer-balance") {
+    console.log({ transaction });
+  }
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -208,17 +214,22 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         )}
       </TableCell>
       <TableCell className="max-w-44">
-        {transaction?.type_title
-          ? `${transaction.type_title} ${
-              transaction?.number
-                ? `#${
-                    transaction.manual_number
-                      ? transaction.manual_number
-                      : transaction.number
-                  }`
-                : ""
-            }`
-          : TABLE_FALLBACK_TEXT}
+        {transaction.type === TRANSACTION_TYPE.transferBalance
+          ? getTransferBalanceMssg(
+              transaction.from_account_name,
+              transaction.to_account_name,
+            )
+          : transaction?.type_title
+            ? `${transaction.type_title} ${
+                transaction?.number
+                  ? `#${
+                      transaction.manual_number
+                        ? transaction.manual_number
+                        : transaction.number
+                    }`
+                  : ""
+              }`
+            : TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.note ? (

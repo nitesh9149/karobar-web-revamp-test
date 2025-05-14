@@ -8,7 +8,7 @@ import {
 } from "@/components/sales/sales-return/filter";
 import { SalesReturnPageAction } from "@/components/sales/sales-return/sales-return-page-actions";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
-import { TRANSACTION_TYPE } from "@/data/constants";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";

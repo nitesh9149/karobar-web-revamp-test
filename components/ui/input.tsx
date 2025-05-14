@@ -7,7 +7,7 @@ import { FormControl } from "./form";
 import { ButtonAsInput } from "./button";
 import { isBefore } from "date-fns";
 import VisuallyHidden from "./visually-hidden";
-import { cva } from "class-variance-authority";
+import { cva, VariantProps } from "class-variance-authority";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
 
@@ -38,7 +38,11 @@ const inputVariants = cva(
   },
 );
 
-const Input = React.forwardRef(
+type InputVariantsOptions = VariantProps<typeof inputVariants>;
+type InputProps = InputVariantsOptions &
+  React.InputHTMLAttributes<HTMLInputElement>;
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
     {
       intent,
@@ -53,6 +57,7 @@ const Input = React.forwardRef(
   ) => {
     return (
       <input
+        ref={ref}
         type={type}
         disabled={disabled}
         className={cn(
@@ -64,7 +69,6 @@ const Input = React.forwardRef(
             className,
           }),
         )}
-        ref={ref}
         {...props}
       />
     );
@@ -73,12 +77,18 @@ const Input = React.forwardRef(
 
 Input.displayName = "Input";
 
-const SearchInput = React.forwardRef(
+type SearchInputProps = Omit<InputProps, "onChange" | "value"> & {
+  value: string;
+  onValueChange: (val: string) => void;
+};
+
+const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
   (
     { value, onValueChange, className, placeholder = "Search", ...props },
     ref,
   ) => {
-    const handleInputChange = (event) => onValueChange(event.target.value);
+    const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) =>
+      onValueChange(event.target.value);
 
     return (
       <div className="relative flex-grow flex items-stretch">
@@ -144,91 +154,108 @@ const debouncedTrackSearchTransaction = debounceMixpanelTracking(
   },
 );
 
-const SearchInputWithTransactionTracking = React.forwardRef(
-  ({ onValueChange, ...props }, ref) => {
-    return (
-      <SearchInput
-        ref={ref}
-        onValueChange={(value) => {
-          onValueChange(value);
-          debouncedTrackSearchTransaction({ value });
-        }}
-        {...props}
-      />
-    );
-  },
-);
+const SearchInputWithTransactionTracking = React.forwardRef<
+  HTMLInputElement,
+  SearchInputProps
+>(({ onValueChange, ...props }, ref) => {
+  return (
+    <SearchInput
+      ref={ref}
+      onValueChange={(value) => {
+        onValueChange(value);
+        debouncedTrackSearchTransaction({ value });
+      }}
+      {...props}
+    />
+  );
+});
 
 SearchInputWithTransactionTracking.displayName =
   "SearchInputWithTransactionTracking";
 
-const PositiveDecimalInput = React.forwardRef(
-  ({ onChange, decimalPlace = 2, ...props }, ref) => {
-    const handleChange = (e) => {
-      let text = e.target.value;
-      // Remove any non-digit or non-decimal characters, except the first decimal point
-      text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+const PositiveDecimalInput = React.forwardRef<
+  HTMLInputElement,
+  Omit<InputWithIconsProps, "onChange"> & {
+    onChange: (v: string) => void;
+    decimalPlace?: number;
+  }
+>(({ onChange, decimalPlace = 2, ...props }, ref) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let text = e.target.value;
+    // Remove any non-digit or non-decimal characters, except the first decimal point
+    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
 
-      // Extract the part before and after the decimal point
-      const parts = text.split(".");
+    // Extract the part before and after the decimal point
+    const parts = text.split(".");
 
-      if (parts.length > 2) {
-        // If there's more than one dot, keep only the first part and the first dot
-        text = parts[0] + "." + parts[1];
-      }
+    if (parts.length > 2) {
+      // If there's more than one dot, keep only the first part and the first dot
+      text = parts[0] + "." + parts[1];
+    }
 
-      // Ensure at most 8 digits before the decimal point
-      if (parts[0].length > 8) {
-        parts[0] = parts[0].substring(0, 8);
-      }
+    // Ensure at most 8 digits before the decimal point
+    if (parts[0].length > 8) {
+      parts[0] = parts[0].substring(0, 8);
+    }
 
-      // Ensure exact decimalPlace after the decimal point
-      if (parts.length > 1 && parts[1].length > decimalPlace) {
-        parts[1] = parts[1].substring(0, decimalPlace);
-      }
-      text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-      Number.isNaN(Number(text)) ? "" : onChange(text);
-    };
+    // Ensure exact decimalPlace after the decimal point
+    if (parts.length > 1 && parts[1].length > decimalPlace) {
+      parts[1] = parts[1].substring(0, decimalPlace);
+    }
+    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
+    Number.isNaN(Number(text)) ? "" : onChange(text);
+  };
 
-    return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
-  },
-);
+  return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
+});
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
-const PhoneNumberInput = React.forwardRef(
-  ({ onChange, maxLength = 17, ...props }, ref) => {
-    const handleChange = (e) => {
-      let text = e.target.value;
-      // only accepts plus, dash and numbers and removes any other characters
-      text = text.replace(/[^\d+\-\s]/g, "");
-      onChange(text);
-    };
+const PhoneNumberInput = React.forwardRef<
+  HTMLInputElement,
+  Omit<InputWithIconsProps, "onChange"> & { onChange: (v: string) => void }
+>(({ onChange, maxLength = 17, ...props }, ref) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let text = e.target.value;
+    // only accepts plus, dash and numbers and removes any other characters
+    text = text.replace(/[^\d+\-\s]/g, "");
+    onChange(text);
+  };
 
-    return (
-      <InputwithIcons
-        ref={ref}
-        {...props}
-        onChange={handleChange}
-        maxLength={maxLength}
-      />
-    );
-  },
-);
+  return (
+    <InputwithIcons
+      ref={ref}
+      {...props}
+      onChange={handleChange}
+      maxLength={maxLength}
+    />
+  );
+});
 
 PhoneNumberInput.displayName = "PhoneNumberInput";
 
-const InputwithIcons = React.forwardRef(
+type InputWithIconsProps = InputVariantsOptions &
+  React.InputHTMLAttributes<HTMLInputElement> & {
+    startIcon?: React.ReactNode;
+    endIcon?: React.ReactNode;
+    startIconClassName?: string;
+    endIconClassName?: string;
+    containerClassName?: string;
+    error?: boolean;
+  };
+
+const InputwithIcons = React.forwardRef<HTMLInputElement, InputWithIconsProps>(
   (
     {
       className,
       startIcon,
       endIcon,
+      size,
       startIconClassName,
       endIconClassName,
       intent,
       placeholder = "",
       containerClassName = "",
-      error,
+      error = false,
       ...props
     },
     ref,
@@ -250,6 +277,7 @@ const InputwithIcons = React.forwardRef(
         )}
         <Input
           ref={ref}
+          size={size}
           intent={intent}
           className={cn(
             "w-full",
@@ -280,7 +308,18 @@ const InputwithIcons = React.forwardRef(
 
 InputwithIcons.displayName = "InputwithIcons";
 
-const DatePicker = React.forwardRef(
+type DatePickerProps = {
+  placeholder?: string;
+  date?: Date;
+  disabled?: boolean;
+  setDate?: (date: Date) => void;
+  prevDateDisabled?: boolean;
+};
+
+const DatePicker = React.forwardRef<
+  React.ElementRef<typeof ButtonAsInput>,
+  DatePickerProps
+>(
   (
     {
       placeholder = "Pick a date",
@@ -313,7 +352,7 @@ const DatePicker = React.forwardRef(
           </PopoverTrigger>
         </FormControl>
 
-        <PopoverContent className="w-auto p-0" sideOffset="1">
+        <PopoverContent className="w-auto p-0" sideOffset={1}>
           <Calendar
             initialFocus
             defaultMonth={date}
@@ -355,10 +394,14 @@ const DatePicker = React.forwardRef(
 
 DatePicker.displayName = "DatePicker";
 
-const TimePicker = React.forwardRef(
+type TimePickerProps = InputVariantsOptions &
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, "type">;
+
+const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
   ({ intent, className, size, error = false, ...props }, ref) => {
     return (
       <input
+        ref={ref}
         type="time"
         className={cn(
           inputVariants({
@@ -368,7 +411,6 @@ const TimePicker = React.forwardRef(
             className,
           }),
         )}
-        ref={ref}
         {...props}
       />
     );
@@ -377,6 +419,7 @@ const TimePicker = React.forwardRef(
 
 TimePicker.displayName = "TimePicker";
 
+export type { InputVariantsOptions };
 export {
   Input,
   SearchInput,

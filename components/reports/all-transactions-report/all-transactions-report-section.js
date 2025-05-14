@@ -52,6 +52,8 @@ import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { t } from "i18next";
 import { formatDateToISOWithTime } from "@/utils";
+import { getTransferBalanceMssg } from "@/features/reports/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -62,25 +64,26 @@ export const TRANSACTION_TYPES = [
 
 export function getNameFromTransactionType({
   type,
-  from_account_name,
   category_title,
   category_name,
   party_name,
   party_details,
+  from_account_name,
+  to_account_name,
 }) {
   if (
     (type === "income" || type === "expense") &&
     (category_title || category_name)
   ) {
     return category_title || category_name;
+  } else if (type === TRANSACTION_TYPE.transferBalance) {
+    return getTransferBalanceMssg(from_account_name, to_account_name);
   } else if (
-    (type === "add-money" ||
-      type === "reduce-money" ||
-      type === "transfer-balance") &&
+    (type === "add-money" || type === "reduce-money") &&
     from_account_name
   ) {
     return from_account_name;
-  } else if (TRANSACTION_TYPES?.includes(type)) {
+  } else if (TRANSACTION_TYPES.includes(type)) {
     if (party_name || party_details?.name) {
       return party_name || party_details.name;
     } else {

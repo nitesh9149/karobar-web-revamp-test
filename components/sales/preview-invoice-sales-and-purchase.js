@@ -27,6 +27,7 @@ import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
 import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import ThermalPrinterButton from "../ReceiptPrinter";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -43,6 +44,7 @@ const PreviewInvoice = () => {
   if (invoiceDetails?.type && invoiceDetails?.type !== type) {
     throw { response: { status: 404 } };
   }
+  const isQuotation = invoiceDetails?.type === "estimate";
 
   const { preferences, user } = useUserStore();
   const dateFormatter = useDateFormatter();
@@ -73,10 +75,28 @@ const PreviewInvoice = () => {
     }
   };
 
+  const contextValues = {
+    t,
+    isQuotation,
+    permissions,
+    preferences,
+    business,
+    invoiceSettings,
+    dateFormatter,
+    currencyPositionFormatter,
+    numberToWordFormatter,
+  };
+
+  const printText =
+    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
+      ? "Print Receipt"
+      : "Print PDF";
+
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
+  const printPageSize = isQuotation ? "a4" : invoiceSettings?.printPageSize;
 
   const previewInvoiceStyle =
-    invoiceSettings?.defaultPrintType === "thermal" ? (
+    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
       <ThermalPreviewInvoicePdf
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
@@ -101,17 +121,6 @@ const PreviewInvoice = () => {
         isLoading={isLoading}
       />
     );
-
-  const contextValues = {
-    t,
-    permissions,
-    preferences,
-    business,
-    invoiceSettings,
-    dateFormatter,
-    currencyPositionFormatter,
-    numberToWordFormatter,
-  };
 
   const translatedInvoiceTypeTitle = t(
     INVOICE_TYPE_TITLE[invoiceDetails?.type],
@@ -166,35 +175,44 @@ const PreviewInvoice = () => {
             </PDFDownloadLink>
           )}
 
-          <BlobProvider
-            document={
-              <BridgeContextProvider value={contextValues}>
-                {previewInvoiceStyle}
-              </BridgeContextProvider>
-            }
-          >
-            {({ url, loading, error }) => (
-              <button
-                className={cn(
-                  buttonVariants({
-                    size: 2,
-                    intent: "outline",
-                    disabled: isLoading || !!loading || !!error,
-                    className: "cursor-pointer",
-                  }),
-                )}
-                onClick={() => {
-                  handlePrint(url);
-                  mixpanel.trackViewInvoiceAction({ print: true });
-                }}
-              >
-                <span>
-                  <PrintIcon />
-                </span>
-                {t("printPDF")}
-              </button>
-            )}
-          </BlobProvider>
+          {invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
+            <ThermalPrinterButton
+              isLoading={isLoading}
+              business={business}
+              invoiceSettings={invoiceSettings}
+              invoiceDetails={invoiceDetails}
+            />
+          ) : (
+            <BlobProvider
+              document={
+                <BridgeContextProvider value={contextValues}>
+                  {previewInvoiceStyle}
+                </BridgeContextProvider>
+              }
+            >
+              {({ url, loading, error }) => (
+                <button
+                  className={cn(
+                    buttonVariants({
+                      size: 2,
+                      intent: "outline",
+                      disabled: isLoading || !!loading || !!error,
+                      className: "cursor-pointer",
+                    }),
+                  )}
+                  onClick={() => {
+                    handlePrint(url);
+                    mixpanel.trackViewInvoiceAction({ print: true });
+                  }}
+                >
+                  <span>
+                    <PrintIcon />
+                  </span>
+                  {printText}
+                </button>
+              )}
+            </BlobProvider>
+          )}
 
           <InvoicePdfActions
             type={invoiceDetails?.type}
@@ -218,35 +236,29 @@ const PreviewInvoice = () => {
               <div
                 className={cn(
                   "w-[595px] h-[842px] mx-auto bg-surface animate-pulse rounded-3",
-                  invoiceSettings?.printPageSize === "a5" &&
-                    "w-[420px] h-[595px]",
-                  invoiceSettings?.printPageSize === "inch3" &&
-                    "w-[350px] min-h-[400px]",
-                  invoiceSettings?.printPageSize === "inch2" &&
-                    "w-[300px] min-h-[400px]",
+                  printPageSize === "a5" && "w-[420px] h-[595px]",
+                  printPageSize === "inch3" && "w-[350px] min-h-[400px]",
+                  printPageSize === "inch2" && "w-[300px] min-h-[400px]",
                 )}
               />
             ) : (
               <div
                 className={cn(
                   "w-[595px] min-h-[842px] mx-auto rounded-3 bg-surface",
-                  invoiceSettings?.printPageSize === "a5" &&
-                    "w-[420px] min-h-[595px]",
-                  invoiceSettings?.printPageSize === "inch3" &&
-                    "w-[350px] min-h-[400px]",
-                  invoiceSettings?.printPageSize === "inch2" &&
-                    "w-[300px] min-h-[400px]",
+                  printPageSize === "a5" && "w-[420px] min-h-[595px]",
+                  printPageSize === "inch3" && "w-[350px] min-h-[400px]",
+                  printPageSize === "inch2" && "w-[300px] min-h-[400px]",
                 )}
               >
                 <DynamicPdfViewer
                   url={url}
                   pageLoading={false}
                   pageWidth={
-                    invoiceSettings?.printPageSize === "a5"
+                    printPageSize === "a5"
                       ? 420
-                      : invoiceSettings?.printPageSize === "inch3"
+                      : printPageSize === "inch3"
                         ? 350
-                        : invoiceSettings?.printPageSize === "inch2"
+                        : printPageSize === "inch2"
                           ? 300
                           : 595
                   }

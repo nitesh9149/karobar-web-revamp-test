@@ -1,10 +1,9 @@
-import clsx from "clsx";
+import clsx, { ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import { formatDistance, isEqual } from "date-fns";
 import {
   DATE_FILTERS,
   LAST_USED_PREFIX_KEY,
-  TRANSACTION_STATUS,
   BUSINESS_IDX,
 } from "./data/constants";
 import {
@@ -29,14 +28,24 @@ import {
   getYearIndex,
   monthDaysMappings,
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
+import { TRANSACTION_STATUS } from "./features/transaction/constants";
+import { type DebouncedFunc, type DebounceSettings } from "lodash";
 
-function debounce(fn, wait = 300, options) {
+function debounce<T extends (...args: any[]) => any>(
+  fn: T,
+  wait: number = 300,
+  options?: DebounceSettings,
+): DebouncedFunc<T> {
   return _debounce(fn, wait, options);
 }
 
 // It is generally used in event handlers for minimizing
 // amount of event being emitted to mixpanel
-function debounceMixpanelTracking(fn, wait = 2000, options) {
+function debounceMixpanelTracking<T extends (...args: any[]) => any>(
+  fn: T,
+  wait: number = 2000,
+  options?: DebounceSettings,
+): DebouncedFunc<T> {
   return _debounce(fn, wait, options);
 }
 
@@ -57,42 +66,27 @@ const customTwMerge = extendTailwindMerge({
   },
 });
 
-function cn(...input) {
+function cn(...input: ClassValue[]) {
   return customTwMerge(clsx(input));
 }
 
-function parseBoolean(string) {
-  return string === "true" ? true : string === "false" ? false : null;
+function parseBoolean(value: string) {
+  return value === "true" ? true : value === "false" ? false : null;
 }
 
-// will be removed
-const getImageWithPreviews = (...args) => {
-  return args.map((image, i) => {
-    if (image) {
-      return { id: `image_${i}`, preview: image };
-    } else {
-      return null;
-    }
-  });
-};
-
-async function writeToClipboard(text) {
+async function writeTextToClipboard(text: string) {
   navigator.clipboard.writeText(text);
 }
 
-function getYoutubeIdFromEmbedLink(url) {
+function getYoutubeIdFromEmbedLink(url: string) {
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
   const match = url?.match(regExp);
   return match && match[2].length === 11 ? match[2] : null;
 }
 
-function capitalize(word) {
+function capitalize(word: string) {
   if (!word) return "";
   return word[0].toUpperCase() + word.substring(1);
-}
-
-function findLabelByValue(options, value) {
-  return options.find((option) => option.value === value)?.label;
 }
 
 const convertToFloat = (num, size = 2) => {
@@ -102,7 +96,11 @@ const convertToFloat = (num, size = 2) => {
 
 const isBrowser = typeof window !== "undefined";
 
-function scrollTo(position, scrollRef, scrollAmount) {
+function scrollTo(
+  position: "left" | "right",
+  scrollRef: React.MutableRefObject<any>,
+  scrollAmount: number,
+) {
   const element = scrollRef.current;
   const scrollLeft = element?.scrollLeft;
   const direction = position == "left" ? -1 : 1;
@@ -113,16 +111,14 @@ function scrollTo(position, scrollRef, scrollAmount) {
   });
 }
 
-function getFirstLetter(input) {
+function getFirstLetter(input: string) {
   return input.slice(0, 1);
 }
 
-function getFirstLetterOfEveryWord(inputString) {
+function getFirstLetterOfEveryWord(inputString: string) {
   if (!inputString || inputString.length === 0) {
     return "";
   }
-
-  // Split the input string into an array of words
   const words = inputString.split(" ");
 
   // Extract the first letter of each word
@@ -137,12 +133,6 @@ function getFirstLetterOfEveryWord(inputString) {
 
   // Join the first letters back into a single string
   return firstLetters.join("");
-}
-
-function copyText(text) {
-  if (text) {
-    navigator.clipboard.writeText(`${text}`);
-  }
 }
 
 // copied from chatgpt
@@ -164,7 +154,6 @@ function snakeToCamelCase(obj) {
       camelCaseObj[camelCaseKey] = snakeToCamelCase(obj[key]);
     }
   }
-
   return camelCaseObj;
 }
 
@@ -270,7 +259,7 @@ function extractPrefixOptions(data, includeEmptyPrefix = true) {
   });
 }
 
-function getFirstCharUpperCase(inputStr, count = 1) {
+function getFirstCharUpperCase(inputStr: string, count: number = 1) {
   if (!inputStr) return "";
   return capitalize(inputStr.slice(0, count));
 }
@@ -283,7 +272,7 @@ function updatePrefixInLocalStorage(newPrefixObj) {
   localStorage.setItem(LAST_USED_PREFIX_KEY, JSON.stringify(lastUsedPrefixObj));
 }
 
-function getInitialsOfFirstTwoWords(str) {
+function getInitialsOfFirstTwoWords(str: string) {
   if (!str?.trim()) return "";
   const words = str.trim().split(" ");
 
@@ -621,7 +610,7 @@ function areDatesEqual(date1, date2) {
   return isEqual(d1, d2);
 }
 
-const convertMsToDays = (ms) => {
+const convertMsToDays = (ms: number) => {
   const msInOneSecond = 1000;
   const secondsInOneMinute = 60;
   const minutesInOneHour = 60;
@@ -634,7 +623,7 @@ const convertMsToDays = (ms) => {
   return Math.ceil(ms / msInOneDay);
 };
 
-const getDaysBetweenDates = (dateOne, dateTwo) => {
+const getDaysBetweenDates = (dateOne: Date, dateTwo: Date) => {
   let differenceInMs = dateTwo.getTime() - dateOne.getTime();
 
   if (differenceInMs < 0) {
@@ -655,7 +644,11 @@ function generateTransactionUUID() {
   return formattedTime;
 }
 
-function generateSignature(totalAmount, transactionUUID, productCode) {
+function generateSignature(
+  totalAmount: string | number,
+  transactionUUID: ReturnType<typeof generateTransactionUUID>,
+  productCode: string,
+) {
   const secretKey = process.env.NEXT_PUBLIC_ESEWA_SECRET_KEY;
   const hash = CryptoJS.HmacSHA256(
     `total_amount=${totalAmount},transaction_uuid=${transactionUUID},product_code=${productCode}`,
@@ -665,7 +658,7 @@ function generateSignature(totalAmount, transactionUUID, productCode) {
   return hashInBase64;
 }
 
-function setBusinessCookieAndReload(idx) {
+function setBusinessCookieAndReload(idx: string) {
   Cookies.set(BUSINESS_IDX, idx, { expires: 30 });
   window.location.href = "/";
 }
@@ -683,10 +676,10 @@ function getHiddenInvoiceNumber() {
   return `${businessIdx}-${secondsSinceEpoch}${randomFourDigits}`;
 }
 
-function formatDateToISOWithTime(value, start = true) {
+function formatDateToISOWithTime(value: Date, start: boolean = true) {
   if (!value) return null;
 
-  let date;
+  let date: Date;
 
   if (start) {
     date = new Date(
@@ -713,6 +706,21 @@ function formatDateToISOWithTime(value, start = true) {
   return date.toISOString();
 }
 
+function coerceToDate(
+  value: string | Date,
+  options: { fallback?: boolean } = { fallback: false },
+) {
+  if (value instanceof Date) return value;
+
+  const date = new Date(value);
+
+  if (date.toString() === "Invalid Date") {
+    return options.fallback ? new Date() : null;
+  }
+
+  return date;
+}
+
 function getIsHiddenInvoiceNumber(number) {
   const serialnum = extractSerialNumber(number);
   const firstFourLettersOfBusinessIdx = useBusinessStore
@@ -731,17 +739,14 @@ export {
   debounce,
   debounceMixpanelTracking,
   parseBoolean,
-  writeToClipboard,
+  writeTextToClipboard,
   getYoutubeIdFromEmbedLink,
   capitalize,
-  findLabelByValue,
   isBrowser,
   scrollTo,
   getFirstLetter,
   getFirstLetterOfEveryWord,
-  copyText,
   snakeToCamelCase,
-  getImageWithPreviews,
   convertToFloat,
   getDueDuration,
   getTransactionStatusTransKey,
@@ -767,4 +772,5 @@ export {
   getIsHiddenInvoiceNumber,
   constructLocaleFromLang,
   formatDateToISOWithTime,
+  coerceToDate,
 };

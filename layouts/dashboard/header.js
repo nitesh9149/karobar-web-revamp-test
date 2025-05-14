@@ -26,15 +26,16 @@ import {
 } from "@/components/ui/table";
 import Avatar from "@/components/avatar";
 import { BodyMd, BodySm, BodyXs } from "@/components/ui/typography";
-import {
-  useInfiniteGlobalSearchTransactions,
-  useInfiniteTransactions,
-} from "@/features/transaction/queries-mutations";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { TABLE_FALLBACK_TEXT, TRANSACTION_TYPE } from "@/data/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
 import { cn, getInitialsOfFirstTwoWords } from "@/utils";
-import { getPartyStatus } from "@/features/parties/utils";
+import {
+  getPartyAdjustmentTitle,
+  getPartyStatus,
+  isPartyAdjustmentType,
+} from "@/features/parties/utils";
 import { BALANCE_CLASSNAME_MAPPINGS } from "@/features/parties/constants";
 import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
 import { useInfiniteInventoryList } from "@/query-mutations/inventory";
@@ -68,6 +69,7 @@ import { INVOICE_TYPE_TITLE_CASH } from "@/components/sales/create-edit-invoice-
 import { DateTooltip } from "@/components/date-tooltip";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useShallow } from "zustand/react/shallow";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -141,6 +143,7 @@ function GlobalSearch({ shortCuts }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [hideDialog, setHideDialog] = useState(false);
+
   // keep track of state changes of inner dialog for parent dialog use
   const [innerDialogOpen, setInnerDialogOpen] = useState(false);
 
@@ -451,9 +454,8 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
-
   const { data, isFetching, isLoading, fetchNextPage, isFetchingNextPage } =
-    useInfiniteGlobalSearchTransactions({ search });
+    useInfiniteTransactions({ search });
 
   const transactions = data?.pages?.flatMap((page) => page.results) ?? [];
 
@@ -487,18 +489,28 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
               transaction={transaction}
               paymentMethods={paymentMethods}
               setInnerDialogOpen={setInnerDialogOpen}
+              disableDialogTransactionTypes={[
+                TRANSACTION_TYPE.addBalance,
+                TRANSACTION_TYPE.reduceBalance,
+              ]}
             >
               <TableCell>
                 <BodySm>
-                  {transaction.type_name}{" "}
-                  {[
-                    TRANSACTION_TYPE.partyOpeningBalance,
-                    TRANSACTION_TYPE.addMoney,
-                    TRANSACTION_TYPE.reduceMoney,
-                    TRANSACTION_TYPE.transferBalance,
-                  ].includes(transaction.type)
-                    ? null
-                    : `#${transaction.manual_number || transaction.number}`}
+                  {isPartyAdjustmentType(transaction.type) ? (
+                    getPartyAdjustmentTitle(transaction.type)
+                  ) : (
+                    <Fragment>
+                      {transaction.type_name}{" "}
+                      {[
+                        TRANSACTION_TYPE.partyOpeningBalance,
+                        TRANSACTION_TYPE.addMoney,
+                        TRANSACTION_TYPE.reduceMoney,
+                        TRANSACTION_TYPE.transferBalance,
+                      ].includes(transaction.type)
+                        ? null
+                        : `#${transaction.manual_number || transaction.number}`}
+                    </Fragment>
+                  )}
                 </BodySm>
               </TableCell>
               <TableCell>

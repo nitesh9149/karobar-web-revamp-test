@@ -106,13 +106,14 @@ const PaymentDialogContent = ({
 }) => {
   const { t } = useTranslation();
   const [hide, setHide] = useState(false);
-  const onImagePreview = (value) => setHide(value);
 
   const titleTransKey = `${isEditMode ? "edit" : "add"}Type`;
 
   const translatedTitle = t(titleTransKey, {
     type: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
   });
+
+  const onImagePreview = (value) => setHide(value);
 
   return (
     <DialogContentBordered

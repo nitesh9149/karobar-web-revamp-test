@@ -1,20 +1,18 @@
 import * as React from "react";
 import { cn } from "@/utils";
-import { Button } from "@/components/ui/button";
 import { useTranslation } from "next-i18next";
+import { Button, type ButtonProps } from "@/components/ui/button";
 
-const Pagination = ({ className, ...props }) => (
-  <nav
-    role="navigation"
-    aria-label="pagination"
-    className={className}
-    {...props}
-  />
+const Pagination = (props: React.ComponentPropsWithoutRef<"nav">) => (
+  <nav role="navigation" aria-label="pagination" {...props} />
 );
 
 Pagination.displayName = "Pagination";
 
-const PaginationContent = React.forwardRef(({ className, ...props }, ref) => (
+const PaginationContent = React.forwardRef<
+  HTMLUListElement,
+  React.ComponentProps<"ul">
+>(({ className, ...props }, ref) => (
   <ul
     ref={ref}
     className={cn("flex flex-row items-center gap-1", className)}
@@ -24,13 +22,21 @@ const PaginationContent = React.forwardRef(({ className, ...props }, ref) => (
 
 PaginationContent.displayName = "PaginationContent";
 
-const PaginationItem = React.forwardRef(({ className, ...props }, ref) => (
+const PaginationItem = React.forwardRef<
+  HTMLLIElement,
+  React.ComponentProps<"li">
+>(({ className, ...props }, ref) => (
   <li ref={ref} className={className} {...props} />
 ));
 
 PaginationItem.displayName = "PaginationItem";
 
-const PaginationLink = ({ className, isActive, size = "2", ...props }) => (
+const PaginationLink = ({
+  className,
+  isActive,
+  size = "2",
+  ...props
+}: ButtonProps & { isActive: boolean }) => (
   <Button
     aria-current={isActive ? "page" : undefined}
     {...props}
@@ -46,7 +52,11 @@ const PaginationLink = ({ className, isActive, size = "2", ...props }) => (
 
 PaginationLink.displayName = "PaginationLink";
 
-const PaginationPrevious = ({ className, disabled = false, ...props }) => {
+const PaginationPrevious = ({
+  className,
+  disabled = false,
+  ...props
+}: React.ComponentProps<typeof PaginationLink>) => {
   const { t } = useTranslation();
   return (
     <PaginationLink
@@ -73,7 +83,11 @@ const PaginationPrevious = ({ className, disabled = false, ...props }) => {
 
 PaginationPrevious.displayName = "PaginationPrevious";
 
-const PaginationNext = ({ className, disabled = false, ...props }) => {
+const PaginationNext = ({
+  className,
+  disabled = false,
+  ...props
+}: React.ComponentProps<typeof PaginationLink>) => {
   const { t } = useTranslation();
   return (
     <PaginationLink

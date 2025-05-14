@@ -8,7 +8,7 @@ import VisuallyHidden from "@/components/ui/visually-hidden";
 import { useToast } from "@/hooks/use-toast";
 import mixpanel from "@/lib/mixpanel";
 import { useBusinessStore } from "@/stores/business";
-import { writeToClipboard } from "@/utils";
+import { writeTextToClipboard } from "@/utils";
 import { useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "next-i18next";
@@ -105,7 +105,7 @@ function GreetingForm({
               intent="ghost"
               className="absolute p-0 top-2 right-2 text-icon-icon cursor-pointer hover:bg-transparent"
               onClick={() => {
-                writeToClipboard(formValues?.message);
+                writeTextToClipboard(formValues?.message);
                 toast({
                   title: t("messageCopied"),
                 });

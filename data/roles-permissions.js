@@ -53,6 +53,8 @@ const rolePermissions = {
     "view_party_reports",
     "view_income_expense_reports",
     "view_business_status_reports",
+    "manage_party_adjustment",
+    "hide_purchase_price",
   ],
   sales_person: [
     "create_sale",
@@ -67,6 +69,7 @@ const rolePermissions = {
     "edit_customer",
     "view_customer",
     "use_greeting_cards",
+    "hide_purchase_price",
   ],
   inventory_manager: [
     "create_purchase",
@@ -194,6 +197,7 @@ const rolePermissions = {
     "view_party_reports",
     "view_income_expense_reports",
     "view_business_status_reports",
+    "manage_party_adjustment",
   ],
 };
 

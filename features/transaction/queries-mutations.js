@@ -13,7 +13,6 @@ import {
   getAllTransactionReportsOverview,
   getDaybookReportsOverview,
   getDeletedTransactionList,
-  getGlobalSearchTransactions,
   getSerialNumbers,
   getTransactionDetail,
   getTransactionReportsOverview,
@@ -35,7 +34,6 @@ import { inventoryKeys } from "@/query-mutations/inventory";
 // queries
 const transactionKeys = {
   all: ["business", "transaction"],
-
   lists: () => [...transactionKeys.all, "list"],
   infiniteLists: () => [...transactionKeys.lists(), "infinite"],
   overView: () => [...transactionKeys.all, "reports", "overview"],
@@ -71,20 +69,6 @@ function useInfiniteTransactions({ isDefaultParams, ...params } = {}, options) {
       return list;
     },
 
-    placeholderData: keepPreviousData,
-    ...options,
-  });
-}
-
-function useInfiniteGlobalSearchTransactions(params, options) {
-  return useInfiniteQuery({
-    initialPageParam: 1,
-    // globalSearch field make this queryKey unique among other queryKey
-    queryKey: transactionKeys.infiniteList({ globalSearch: true, ...params }),
-    getNextPageParam: (lastPage, allPages) =>
-      lastPage.next ? allPages.length + 1 : undefined,
-    queryFn: ({ pageParam }) =>
-      getGlobalSearchTransactions({ page: pageParam, ...params }),
     placeholderData: keepPreviousData,
     ...options,
   });
@@ -271,7 +255,6 @@ function useInvalidateAllQueriesRelatedToTransaction({
 export {
   transactionKeys,
   useInfiniteTransactions,
-  useInfiniteGlobalSearchTransactions,
   useUpdateTransaction,
   useDeletedTransactions,
   useTransactionDetail,

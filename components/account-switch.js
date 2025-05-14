@@ -179,7 +179,7 @@ function AccountSwitch() {
                         </BodySm>
                       </TooltipTrigger>
 
-                      {name.length > 50 && (
+                      {name.length > 30 && (
                         <TooltipContent
                           side="right"
                           sideOffset={10}

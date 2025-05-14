@@ -80,49 +80,51 @@ const STOCK_RATE_COLUMN_MAP = (columns) =>
     },
   ].filter(Boolean);
 
-const itemRateListOptions = [
-  {
-    label: "salesPrice",
-    value: "Sales Price",
-  },
-  {
-    label: "purchasePrice",
-    value: "Purchase Price",
-  },
-  {
-    label: "mrp",
-    value: "MRP",
-  },
-  {
-    label: "wholesalePrice",
-    value: "Wholesale Price",
-  },
-  { label: "quantity", value: "Quantity" },
-];
+const useItemRateColumnOptions = () => {
+  const hasHidePurchasePrice = useStaffPermissionCheck("hide_purchase_price");
+  const purchasePriceColumnLabel = "Purchase Price";
+
+  console.log({ hasHidePurchasePrice });
+
+  const itemRateColumnOptions = [
+    "Sales Price",
+    purchasePriceColumnLabel,
+    "MRP",
+    "Wholesale Price",
+    "Quantity",
+  ];
+
+  const filteredItemRateColumnOptions = itemRateColumnOptions.filter(
+    (itemRateColumn) => {
+      if (!hasHidePurchasePrice) return true;
+      return itemRateColumn !== purchasePriceColumnLabel;
+    },
+  );
+
+  return filteredItemRateColumnOptions;
+};
 
 const StockRateListReportSection = ({ type }) => {
   const router = useRouter();
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("all");
   const debouncedSearch = useDebounce(search);
 
-  const [category, setCategory] = useState("all");
   const { data: categories } = useAllInventoryCategories();
+
   const quantityFormatter = useQuantityFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const isPermissionViewItem = useStaffPermissionCheck("view_item");
-  const [selectedItemRateList, setSelectedItemList] =
-    useState(itemRateListOptions);
 
-  const selectedItemRateListValues = selectedItemRateList.map(
-    (itemRate) => itemRate.value,
-  );
+  const itemRateColumnOptions = useItemRateColumnOptions();
+  const [columns, setColumns] = useState(itemRateColumnOptions);
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const filterObj = {
     page_size: 10,
     ordering: "name",
     search: debouncedSearch,
-    columns: selectedItemRateListValues,
+    columns,
     category: category === "all" ? null : category,
   };
 
@@ -202,13 +204,13 @@ const StockRateListReportSection = ({ type }) => {
             </SelectContent>
           </Select>
           <ItemRateListCombobox
-            options={itemRateListOptions}
             value={selectedItemRateList}
-            onChange={(rateList) => {
-              setSelectedItemList(rateList);
-              mixpanel.trackViewReportFilters({ rateList: rateList });
+            onChange={(newColumns) => {
+              setColumns(newColumns);
+              mixpanel.trackViewReportFilters({ rateList: newColumns });
             }}
-            canUncheck={selectedItemRateListValues?.length > 1}
+            options={itemRateColumnOptions}
+            canUncheck={columns?.length > 1}
           />
         </div>
         {!isLoading && stockCount < 1 ? (

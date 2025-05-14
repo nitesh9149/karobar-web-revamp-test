@@ -270,7 +270,9 @@ const IncomeExpenseForm = ({
     const {
       imageData: { images, deletedImagesId },
     } = data;
-    let formData = new FormData();
+
+    const formData = new FormData();
+
     formData.append(
       "number",
       isManualNumber ? getHiddenInvoiceNumber() : concatenatedSerialNumber,

@@ -29,7 +29,6 @@ import { useUpdateInvoiceSettings } from "@/query-mutations/invoice-settings";
 import { debounce } from "lodash";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
-import { ThermalPrintComingSoonDialog } from "./coming-soon-dialog";
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
@@ -177,7 +176,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <PrinterIcon />
             {t("regular")}
           </Button>
-          {/* <Button
+
+          <Button
             onClick={() => {
               handlePrintType("thermal");
             }}
@@ -189,7 +189,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           >
             <ThermalIcon />
             {t("thermal")}
-          </Button>*/}
+          </Button>
         </div>
       </SettingsCardWrapper>
       {/* invoices section */}
@@ -239,7 +239,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Dialog>
         )}
 
-        {/* {printType !== "thermal" && (
+        {printType !== "thermal" && (
           <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
             <DialogTrigger asChild>
               <SettingsCardWrapper
@@ -261,7 +261,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               />
             </DialogContentBordered>
           </Dialog>
-        )} */}
+        )}
 
         <Dialog>
           <DialogTrigger asChild>
@@ -341,7 +341,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
       {/* customization section */}
       <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
-        {/* {printType !== "thermal" && (
+        {printType !== "thermal" && (
           <div className="w-full px-4 py-5 flex justify-between items-center">
             <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
             <SwitchAsync
@@ -354,7 +354,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               }}
             />
           </div>
-        )} */}
+        )}
 
         {getCustomizationOptions(country).map(
           ({ title, value, mutateValue, trackingName }) => (

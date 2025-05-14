@@ -31,13 +31,6 @@ function getTransactions(params = {}) {
   };
 }
 
-async function getGlobalSearchTransactions(params) {
-  const response = await authAxios.get("/transactions/global-search/", {
-    params,
-  });
-  return response.data;
-}
-
 function getTransactionReportsOverview({ type, ...params }) {
   return async () => {
     const response = await authAxios.get(`/reports/${type}/`, {
@@ -107,6 +100,7 @@ function deleteTransactionPermanently() {
 
 async function getSerialNumbers() {
   const response = await authAxios.get("/transactions/last-serial-numbers/");
+  console.log("getSerialNumbers invokeeed");
   return response.data.meta;
 }
 
@@ -130,10 +124,10 @@ async function deletePrefix(params) {
   return response.data;
 }
 
-async function updateTransaction({ idx, ...payload }) {
+async function updateTransaction({ idx, formData }) {
   const response = await authAxios.patch(
     `/business-accounts/transactions/${idx}/`,
-    payload,
+    formData,
   );
   return response.data;
 }
@@ -146,7 +140,6 @@ async function deleteTransaction(idx) {
 }
 
 export {
-  getGlobalSearchTransactions,
   getTransactions,
   getSerialNumbers,
   addPrefix,

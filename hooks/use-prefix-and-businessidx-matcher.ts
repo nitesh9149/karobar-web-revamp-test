@@ -9,7 +9,7 @@ export function usePrefixAndBusinessIdxMatcher() {
     })),
   );
 
-  return (number) => {
+  return (number: number) => {
     const serialnum = extractSerialNumber(number);
     if (serialnum && serialnum.prefix === business.idx.slice(0, 4)) {
       return serialnum.serialNumber;

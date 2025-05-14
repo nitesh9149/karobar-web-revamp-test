@@ -1201,19 +1201,19 @@ function useSidebarOptions() {
                   href: "/business-tools/reminders",
                 },
 
-                // (permissions.isPermissionViewSale ||
-                //   permissions.isPermissionViewPurchase ||
-                //   permissions.isPermissionViewIncomeExpense) && {
-                //   title: "Bill Gallery",
-                //   href: "/business-tools/bill-gallery",
-                // },
+                (permissions.isPermissionViewSale ||
+                  permissions.isPermissionViewPurchase ||
+                  permissions.isPermissionViewIncomeExpense) && {
+                  title: "Bill Gallery",
+                  href: "/business-tools/bill-gallery",
+                },
 
-                // !permissions.isPermissionViewNotebook
-                //   ? null
-                //   : {
-                //       title: "Notebook",
-                //       href: "/business-tools/notebook",
-                //     },
+                !permissions.isPermissionViewNotebook
+                  ? null
+                  : {
+                      title: "Notebook",
+                      href: "/business-tools/notebook",
+                    },
               ],
             },
             // {

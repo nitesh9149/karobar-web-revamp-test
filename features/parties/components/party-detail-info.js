@@ -8,7 +8,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { IconButton } from "@/components/ui/icon-button";
 import { PdfIcon } from "@/components/icons";
 import { Fragment } from "react";
 import { NextSeo } from "next-seo";
@@ -21,6 +20,7 @@ import { ImagePreview } from "@/components/image-preview";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { IconButtonLink } from "@/components/ui/icon-button";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "payable",
@@ -127,7 +127,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
             {!isLoading && isPermissionViewPartyReports && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <IconButton
+                  <IconButtonLink
                     intent="neutralOutline"
                     href={`/reports/party-statement?${urlParams}`}
                     onClick={() =>
@@ -135,7 +135,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                     }
                   >
                     <PdfIcon />
-                  </IconButton>
+                  </IconButtonLink>
                 </TooltipTrigger>
                 <TooltipContent title={t("partyReport")} />
               </Tooltip>

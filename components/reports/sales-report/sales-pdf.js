@@ -22,6 +22,7 @@ import {
   getTransactionTypeInvoiceHeaderTransKey,
 } from "./sales-report-section";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const SalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -74,12 +75,25 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>
                 {t(getTransactionTypeInvoiceHeaderTransKey(pdfProps?.type))}
               </PDFTableHead>
+
               <PDFTableHead flexBasis="12%">{t("partyName")}</PDFTableHead>
-              <PDFTableHead flexBasis="7%">{t("date")}</PDFTableHead>
+              <PDFTableHead flexBasis="7%">
+                {t(
+                  [TRANSACTION_TYPE.sale, TRANSACTION_TYPE.purchase].includes(
+                    pdfProps.type,
+                  )
+                    ? "date"
+                    : "returnDate",
+                )}
+              </PDFTableHead>
               <PDFTableHead>{t("totalAmount")}</PDFTableHead>
+
               <PDFTableHead>
                 {t(
-                  ["sale", "purchase-return"].includes(pdfProps?.type)
+                  [
+                    TRANSACTION_TYPE.sale,
+                    TRANSACTION_TYPE.purchaseReturn,
+                  ].includes(pdfProps?.type)
                     ? "received"
                     : "paid",
                 )}

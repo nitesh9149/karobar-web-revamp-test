@@ -21,7 +21,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { writeToClipboard } from "@/utils";
+import { writeTextToClipboard } from "@/utils";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -38,8 +38,6 @@ import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
-
-const WHATS_APP_LINE_BREAK = "%0A";
 
 function SendReminderDropdown({
   shareCode,
@@ -254,7 +252,7 @@ function ShareTransactionLinkDialog({
   });
 
   async function handleCopy(text) {
-    await writeToClipboard(text);
+    await writeTextToClipboard(text);
     setCopied(true);
     toast({ title: t("transactionLinkCopied") });
     setTimeout(() => {

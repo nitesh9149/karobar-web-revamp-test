@@ -22,12 +22,7 @@ import {
 } from "@/components/date-range-filter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { NotFoundSection } from "../not-found-section";
-import {
-  DATE_FILTERS,
-  TABLE_FALLBACK_TEXT,
-  TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
-} from "@/data/constants";
-import { format } from "date-fns";
+import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -56,6 +51,10 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import {
+  TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
+  TRANSACTION_TYPE,
+} from "@/features/transaction/constants";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "sales",
@@ -290,12 +289,25 @@ const SalesReportSection = ({ type = "sale" }) => {
                       {t(getTransactionTypeInvoiceHeaderTransKey(type))}
                     </TableHead>
                     <TableHead>{t("partyName")}</TableHead>
-                    <TableHead>{t("date")}</TableHead>
-                    <TableHead>{t("status")}</TableHead>
-                    <TableHead>{t("totalAmount")}</TableHead>
                     <TableHead>
                       {t(
-                        ["sale", "purchase-return"].includes(type)
+                        [
+                          TRANSACTION_TYPE.sale,
+                          TRANSACTION_TYPE.purchase,
+                        ].includes(type)
+                          ? "date"
+                          : "returnDate",
+                      )}
+                    </TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+
+                    <TableHead>
+                      {t(
+                        [
+                          TRANSACTION_TYPE.sale,
+                          TRANSACTION_TYPE.purchaseReturn,
+                        ].includes(type)
                           ? "receivedAmount"
                           : "paidAmount",
                       )}

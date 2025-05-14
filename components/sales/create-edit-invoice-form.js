@@ -2065,6 +2065,18 @@ const INVOICE_TYPE_NUMBER = {
   estimate: "quotationNo",
   purchase: "billNo",
   "purchase-return": "returnNo",
+  "payment-in": "voucherNo",
+  "payment-out": "voucherNo",
+};
+
+const INVOICE_TYPE_DATE = {
+  sale: "Invoice Date:",
+  "sale-return": "Return Date",
+  estimate: "Voucher Date:",
+  purchase: "Bill Date:",
+  "purchase-return": "Return Date:",
+  "payment-in": "Voucher Date:",
+  "payment-out": "Voucher Date:",
 };
 
 const INVOICE_TYPE_AMOUNT = {
@@ -2082,4 +2094,5 @@ export {
   INVOICE_TYPE_NUMBER,
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_TITLE_CASH,
+  INVOICE_TYPE_DATE,
 };

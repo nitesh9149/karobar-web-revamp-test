@@ -93,6 +93,7 @@ const ReportSectionHeaders = ({
     isLoading: isReportsLoading,
     hasNextPage: hasReportNextPage,
     fetchNextPage: fetchReportNextPage,
+    isFetching: isFetchingReports,
     isFetchingNextPage: isFetchingNextReportPage,
   } = useInfiniteQuery({
     initialPageParam: 1,
@@ -116,19 +117,24 @@ const ReportSectionHeaders = ({
       page_size: REPORTS_PDF_PAGE_SIZE,
     }),
     enabled: downloadMode !== "",
-    staleTime: Infinity,
     gcTime: 0,
   });
 
   const memoizedReports = useMemo(() => {
-    return !hasReportNextPage && !isReportsLoading
+    return !hasReportNextPage && !isReportsLoading && !isFetchingReports
       ? (reportsData?.pages.flatMap((page) => page.results) ?? [])
       : [];
-  }, [reportsData?.pages, hasReportNextPage, isReportsLoading]);
+  }, [
+    hasReportNextPage,
+    isReportsLoading,
+    isFetchingReports,
+    reportsData?.pages,
+  ]);
 
   const memoizedFilterObj = useMemo(() => filterObj, [filterObj]);
   const memoizedPDFProps = useMemo(() => pdfProps, [pdfProps]);
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);
+  console.log({ pdfProps, memoizedPDFProps });
 
   const [instance, updateInstance] = usePDF({
     document: (
@@ -215,6 +221,16 @@ const ReportSectionHeaders = ({
     isFetchingNextReportPage,
     hasReportNextPage,
     updateInstance,
+    preferences,
+    business,
+    invoiceSettings,
+    numberToWordFormatter,
+    currencyPositionFormatter,
+    dateFormatter,
+    quantityFormatter,
+    memoizedFilterObj,
+    memoizedPDFProps,
+    partyCategory,
   ]);
 
   // Handle download and print modes
@@ -224,6 +240,7 @@ const ReportSectionHeaders = ({
         downloadMode === "excel") &&
       !isFetchingNextReportPage &&
       !hasReportNextPage &&
+      !isFetchingReports &&
       memoizedReports?.length > 0
     ) {
       if (downloadMode === "download" && instance.url) {
@@ -309,12 +326,16 @@ const ReportSectionHeaders = ({
     memoizedFilterObj,
     isFetchingNextReportPage,
     hasReportNextPage,
+    fileName,
+    preferences?.calendarType,
+    isFetchingReports,
   ]);
 
   return (
     <>
       {(isReportsLoading ||
         isFetchingNextReportPage ||
+        isFetchingReports ||
         downloadMode !== "") && (
         <RedirectLoader className="max-w-sm">
           {t(

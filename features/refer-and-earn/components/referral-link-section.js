@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { copyText } from "@/utils";
+import { writeTextToClipboard } from "@/utils";
 
 function ReferralLinkSection({
   code,
@@ -17,7 +17,7 @@ function ReferralLinkSection({
   function handleCopy() {
     let text = inputRef.current.value;
     if (text) {
-      copyText(text);
+      writeTextToClipboard(text);
       toast({
         intent: "successOutline",
         title: "Link Copied!",

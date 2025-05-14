@@ -8,7 +8,7 @@ import {
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton, IconButtonLink } from "@/components/ui/icon-button";
 import {
   Table,
   TableBody,
@@ -21,14 +21,10 @@ import {
 import {
   BodyMd,
   BodyXs,
-  HeadingLg,
   HeadingMd,
   HeadingSm,
 } from "@/components/ui/typography";
-import {
-  TABLE_FALLBACK_TEXT,
-  TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
-} from "@/data/constants";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import {
   Tooltip,
   TooltipContent,
@@ -78,6 +74,7 @@ import {
   INVOICE_TYPE_LINK,
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_TITLE_CASH,
+  INVOICE_TYPE_DATE,
 } from "../create-edit-invoice-form";
 import {
   AlertDialog,
@@ -99,6 +96,8 @@ import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import ThermalPrinterButton from "@/components/ReceiptPrinter";
+import { TRANSACTION_STATUS_BADGE_INTENT_MAPPING } from "@/features/transaction/constants";
 
 function SalesTable({
   type,
@@ -284,7 +283,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
             {isPermissionViewSaleOrPurchase && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <IconButton
+                  <IconButtonLink
                     label="Preview Invoice"
                     intent="ghost"
                     href={`/preview-invoice/${type}?invoiceId=${idx}`}
@@ -296,7 +295,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                     }}
                   >
                     <PdfIcon />
-                  </IconButton>
+                  </IconButtonLink>
                 </TooltipTrigger>
                 <TooltipContent
                   title={t("previewTextFill", { text: translatedInvoiceTitle })}
@@ -443,11 +442,17 @@ const SalesDialogContent = ({
     numberToWordFormatter,
   };
 
+  const printText =
+    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
+      ? "Print Receipt"
+      : "Print PDF";
+
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
 
   const previewInvoiceStyle =
-    invoiceSettings?.defaultPrintType === "thermal" ? (
+    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
       <ThermalPreviewInvoicePdf
+        user={user}
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
         accountDetail={accountDetail}
@@ -576,7 +581,7 @@ const SalesDialogContent = ({
                     </li>
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
-                        {t("invoiceDate")}:
+                        {INVOICE_TYPE_DATE[invoiceDetails?.type]}
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {dateFormatter(new Date(invoiceDetails.date))}
@@ -871,38 +876,49 @@ const SalesDialogContent = ({
                 </Tooltip>
               )}
 
-              <BlobProvider
-                document={
-                  <BridgeContextProvider value={contextValues}>
-                    {previewInvoiceStyle}
-                  </BridgeContextProvider>
-                }
-              >
-                {({ url, loading, error }) => (
-                  <button
-                    className={cn(
-                      buttonVariants({
-                        size: 2,
-                        intent: "outline",
-                        disabled: isLoading || !!loading || !!error,
-                        className: "cursor-pointer",
-                      }),
-                    )}
-                    onClick={() => {
-                      handlePrint(url);
-                      mixpanel.trackViewTransactionAction({
-                        type,
-                        print: true,
-                      });
-                    }}
-                  >
-                    <span>
-                      <PrintIcon />
-                    </span>
-                    {t("printPDF")}
-                  </button>
-                )}
-              </BlobProvider>
+              {invoiceSettings?.defaultPrintType === "thermal" &&
+              !isQuotation ? (
+                <ThermalPrinterButton
+                  isLoading={isLoading}
+                  business={business}
+                  invoiceSettings={invoiceSettings}
+                  invoiceDetails={invoiceDetails}
+                />
+              ) : (
+                <BlobProvider
+                  document={
+                    <BridgeContextProvider value={contextValues}>
+                      {previewInvoiceStyle}
+                    </BridgeContextProvider>
+                  }
+                >
+                  {({ url, loading, error }) => (
+                    <button
+                      className={cn(
+                        buttonVariants({
+                          size: 2,
+                          intent: "outline",
+                          disabled: isLoading || !!loading || !!error,
+                          className: "cursor-pointer",
+                        }),
+                      )}
+                      onClick={() => {
+                        handlePrint(url);
+                        mixpanel.trackViewTransactionAction({
+                          type,
+                          print: true,
+                        });
+                      }}
+                    >
+                      <span>
+                        <PrintIcon />
+                      </span>
+                      {printText}
+                    </button>
+                  )}
+                </BlobProvider>
+              )}
+
               {invoiceSettings?.defaultPrintType !== "thermal" && (
                 <PDFDownloadLink
                   document={
