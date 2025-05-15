@@ -19,6 +19,7 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useState } from "react";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { isOneOf } from "@/utils";
 
 const GalleryBillDialogContent = ({
   idx,
@@ -64,13 +65,18 @@ const GalleryBillDialogContent = ({
     });
   }
 
-  const salesTransactionLink = `/preview-invoice/${transaction?.type}?invoiceId=${transaction?.idx}`;
-  const paymentTransactionLink = `/preview-invoice/${transaction?.type}?invoiceId=${transaction?.idx}`;
+  const invoiceNo = getInvoiceNo(
+    transaction?.manual_number,
+    transaction?.number,
+  );
 
-  const fullTransactionLink =
-    transaction?.type === "payment-in" || transaction?.type === "payment-out"
-      ? paymentTransactionLink
-      : salesTransactionLink;
+  // Return's null for transasction type which doesn't have any link to redirect to
+  const transactionLink = getTransactionLink({
+    idx: transaction?.idx,
+    type: transaction?.type,
+  });
+
+  console.log({ transactionLink });
 
   return (
     <>
@@ -124,15 +130,14 @@ const GalleryBillDialogContent = ({
                   {transaction?.type_name}
                 </BodyXs>
               </li>
-              <li className="flex gap-4">
-                <BodyXs className="w-[80px]">Invoice ID:</BodyXs>
-                <BodyXs className="text-default">
-                  #
-                  {transaction?.manual_number
-                    ? transaction?.manual_number
-                    : transaction?.number}
-                </BodyXs>
-              </li>
+
+              {invoiceNo ? (
+                <li className="flex gap-4">
+                  <BodyXs className="w-[80px]">Invoice ID:</BodyXs>
+                  <BodyXs className="text-default"># {invoiceNo}</BodyXs>
+                </li>
+              ) : null}
+
               {isPermissionViewPartyCustomer &&
                 isPermissionViewPartySupplier &&
                 transaction?.party_details?.name && (
@@ -143,6 +148,7 @@ const GalleryBillDialogContent = ({
                     </BodyXs>
                   </li>
                 )}
+
               {transaction?.date && (
                 <li className="flex gap-4">
                   <BodyXs className="w-[80px]">Invoice Date:</BodyXs>
@@ -192,14 +198,30 @@ const GalleryBillDialogContent = ({
               />
             </IncomeExpenseDialogContent>
           </Dialog>
-        ) : (
-          <ButtonLink href={fullTransactionLink} iconStart={EyeIcon} size="2">
+        ) : transactionLink ? (
+          <ButtonLink href={transactionLink} iconStart={EyeIcon} size="2">
             View Full Transaction
           </ButtonLink>
-        )}
+        ) : null}
       </DialogFooterBordered>
     </>
   );
 };
+
+function getTransactionLink({ type, idx }) {
+  const isTypeWithoutLink = isOneOf(type, [
+    "add-money",
+    "reduce-money",
+    "transfer-balance",
+  ]);
+
+  if (isTypeWithoutLink) return null;
+
+  return `/preview-invoice/${type}?invoiceId=${idx}`;
+}
+
+function getInvoiceNo(manualNumber, number) {
+  return manualNumber ?? number;
+}
 
 export { GalleryBillDialogContent };
