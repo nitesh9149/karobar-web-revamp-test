@@ -9,9 +9,6 @@
     "lint": "next lint",
     "prepare": "husky"
   },
-  "lint-staged": {
-    "*": "prettier --write --ignore-unknown"
-  },
   "dependencies": {
     "@headlessui/react": "^2.0.4",
     "@hookform/resolvers": "^3.3.4",
