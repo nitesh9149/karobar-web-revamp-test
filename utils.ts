@@ -730,6 +730,10 @@ function getIsHiddenInvoiceNumber(number) {
   return serialnum.prefix.toLowerCase() === firstFourLettersOfBusinessIdx;
 }
 
+function isOneOf<T>(value: T, list: T[]) {
+  return list.includes(value);
+}
+
 export {
   cn,
   debounce,
@@ -768,4 +772,5 @@ export {
   getIsHiddenInvoiceNumber,
   formatDateToISOWithTime,
   coerceToDate,
+  isOneOf,
 };
