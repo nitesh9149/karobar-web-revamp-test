@@ -20,39 +20,35 @@ function isAppLockRoute(req) {
 }
 
 async function EncryptHandler(req, res) {
-  try {
-    if (req.method === "POST") {
-      const body = req.body;
-      const appLockRoute = isAppLockRoute(req);
+  if (req.method === "POST") {
+    const body = req.body;
+    const appLockRoute = isAppLockRoute(req);
 
-      let token;
+    let token;
 
-      if (appLockRoute) {
-        const { pin, identifier } = body;
+    if (appLockRoute) {
+      const { pin, identifier } = body;
 
-        if (!pin || !identifier) {
-          return res.status(400).json({ message: "Missing Required Fields" });
-        }
-
-        token = await generateToken({ pin, identifier });
-      } else {
-        const { unlocked } = req.body;
-
-        // handles empty values i.e. null and undefined
-        if (unlocked == null) {
-          return res.status(400).json({ message: "Missing Required Fields" });
-        }
-
-        token = await generateToken({ unlocked });
+      if (!pin || !identifier) {
+        return res.status(400).json({ message: "Missing Required Fields" });
       }
 
-      return res.status(200).json({ encrypted: token });
+      token = await generateToken({ pin, identifier });
+    } else {
+      const { unlocked } = req.body;
+
+      // handles empty values i.e. null and undefined
+      if (unlocked == null) {
+        return res.status(400).json({ message: "Missing Required Fields" });
+      }
+
+      token = await generateToken({ unlocked });
     }
 
-    return res.status(405);
-  } catch (error) {
-    console.log({ error });
+    return res.status(200).json({ encrypted: token });
   }
+
+  return res.status(405);
 }
 
 export default EncryptHandler;
