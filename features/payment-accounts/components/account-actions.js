@@ -259,7 +259,6 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
     {
       onSuccess() {
         // Check if the deleted account is the default account and if it is, reset the default account
-
         if (invoiceSettings?.defaultAccount === accountId) {
           const mutateData = {
             default_account: "",
