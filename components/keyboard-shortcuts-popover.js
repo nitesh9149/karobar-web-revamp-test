@@ -20,6 +20,7 @@ import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/com
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useHotKeys } from "@/hooks/use-hot-keys";
+import { useTranslation } from "next-i18next";
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();

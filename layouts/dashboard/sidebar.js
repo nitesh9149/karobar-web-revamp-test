@@ -338,6 +338,8 @@ function useSidebarOptions() {
     "view_income_expense",
   );
 
+  const isPermissionViewNotebook = useStaffPermissionCheck("view_notebook");
+
   const isPermissionViewAccount = useStaffPermissionCheck("view_account");
 
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
@@ -1201,14 +1203,14 @@ function useSidebarOptions() {
                   href: "/business-tools/reminders",
                 },
 
-                (permissions.isPermissionViewSale ||
-                  permissions.isPermissionViewPurchase ||
-                  permissions.isPermissionViewIncomeExpense) && {
+                (isPermissionViewSale ||
+                  isPermissionViewPurchase ||
+                  isPermissionViewIncomeExpense) && {
                   title: "Bill Gallery",
                   href: "/business-tools/bill-gallery",
                 },
 
-                !permissions.isPermissionViewNotebook
+                !isPermissionViewNotebook
                   ? null
                   : {
                       title: "Notebook",

@@ -70,6 +70,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useShallow } from "zustand/react/shallow";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { LanguageSelect } from "@/components/language-select";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -125,6 +126,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
         )}
 
         <div className="flex gap-x-3 ml-auto items-center">
+          <LanguageSelect />
           <KeyboardShortCutsPopover
             shortCuts={keyboardShortcuts}
             handleToggleSidebar={handleToggleSidebar}

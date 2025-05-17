@@ -3,15 +3,15 @@ import { GlobalProviders } from "@/context/global";
 import { GeistSans } from "geist/font/sans";
 import { Fragment, useEffect } from "react";
 import { NextSeo } from "next-seo";
-import nextI18nextConfig from "../nextI18NextConfig";
+import nextI18nextConfig from "../next-i18next.config";
 import { appWithTranslation } from "next-i18next";
 
-import "../styles/globals.css";
-import "../styles/icons.css";
 import mixpanel from "@/lib/mixpanel";
 import { useRouter } from "next/router";
 import { capitalize } from "lodash";
-import { formatDateToISOWithTime } from "@/utils";
+
+import "../styles/globals.css";
+import "../styles/icons.css";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -62,8 +62,6 @@ function MyApp({ Component, pageProps }) {
       mixpanel.trackPageView(eventName);
     }
   }, [router.route, router.isReady, type]);
-
-  const currentDate = new Date();
 
   const getLayout = Component.getLayout ?? ((page) => page);
   return (

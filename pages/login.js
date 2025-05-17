@@ -18,8 +18,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { OnboardingFlow } from "@/features/authentication/components/onboarding-flow";
 import { useTranslation } from "next-i18next";
 
-const isRenderingOnServer = typeof window == "undefined";
-
 export default function LoginPage() {
   const { ready, t } = useTranslation();
   const queryClient = useQueryClient();
@@ -50,7 +48,7 @@ export default function LoginPage() {
     queryClient.clear();
   }, [queryClient, reset]);
 
-  if (isRenderingOnServer || !ready) {
+  if (!ready) {
     return <div>loading translations...</div>;
   }
 
