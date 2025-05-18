@@ -43,7 +43,7 @@ function BillGalleryPage() {
   const [party, setParty] = useState("");
   const [billType, setBillType] = useState(ALL_TRANSACTIONS);
   const [range, setRange] = useDateRangeFilter();
-  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [isIncomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
   const transactionTypes = useTransactionTypes();
 
   const isPermissionViewPartyCustomer =
@@ -147,14 +147,14 @@ function BillGalleryPage() {
                         </DialogTrigger>
 
                         <DialogContentBordered
-                          hidden={isIcomeExpenseOpen}
+                          hidden={isIncomeExpenseOpen}
                           title="Bill Preview"
                           className="max-w-[700px]"
                         >
                           <GalleryBillDialogContent
                             idx={idx}
                             image={image}
-                            isIcomeExpenseOpen={isIcomeExpenseOpen}
+                            isIncomeExpenseOpen={isIncomeExpenseOpen}
                             setIncomeExpenseOpen={setIncomeExpenseOpen}
                           />
                         </DialogContentBordered>

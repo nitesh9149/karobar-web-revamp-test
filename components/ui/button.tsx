@@ -70,8 +70,8 @@ const iconsClasses = {
 type ButtonVariantProps = VariantProps<typeof buttonVariants>;
 
 type ButtonBaseProps = {
-  iconStart?: () => React.ReactNode;
-  iconEnd?: () => React.ReactNode;
+  iconStart?: ({ className }: { className?: string }) => React.ReactNode;
+  iconEnd?: ({ className }: { className?: string }) => React.ReactNode;
   iconEndClassName?: string;
   iconStartClassName?: string;
 };
