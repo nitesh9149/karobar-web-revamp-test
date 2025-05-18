@@ -19,7 +19,15 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
-  { value, onChange, className, addNewRow, isInvoiceInput = false, ...props },
+  {
+    value,
+    onChange,
+    className,
+    addNewRow,
+    isInvoiceInput = false,
+    isPurchase,
+    ...props
+  },
   ref,
 ) {
   const [query, setQuery] = useState("");
@@ -50,6 +58,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
 
   const isSaleOrPurchasePermmission =
     !isPermissionCreatePurchase || !isPermissionCreateSale;
+
   return (
     <Combobox immediate value={value} onChange={onChange}>
       <FormControl>
@@ -99,7 +108,8 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                     Sales Price
                   </BodyXs>
                 )}
-                {isPermissionCreatePurchase && !hasHidePurchasePrice && (
+                {(isPurchase ||
+                  (isPermissionCreatePurchase && !hasHidePurchasePrice)) && (
                   <BodyXs className="font-medium text-default-secondary">
                     Purchase Price
                   </BodyXs>
@@ -141,7 +151,8 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                       <BodySm>{currencyFormatter(item.sales_price)}</BodySm>
                     </div>
                   )}
-                  {!hasHidePurchasePrice && isPermissionCreatePurchase && (
+                  {(isPurchase ||
+                    (!hasHidePurchasePrice && isPermissionCreatePurchase)) && (
                     <div>
                       <BodySm>{currencyFormatter(item.purchase_price)}</BodySm>
                     </div>
