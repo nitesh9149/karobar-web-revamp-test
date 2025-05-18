@@ -58,6 +58,7 @@ const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   const isPermissionCreateTransactionAdjustment = useStaffPermissionCheck(
     "create_transaction_adjustment",
   );
+
   return (
     <div className="flex gap-2">
       {type !== AccountType.enum.cash && (

@@ -1924,7 +1924,7 @@ export function ManageCategoryIcon() {
   );
 }
 
-export function EyeIcon({ className = "" }) {
+export function EyeIcon({ className = "" }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
