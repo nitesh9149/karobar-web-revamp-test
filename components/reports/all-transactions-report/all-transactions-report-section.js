@@ -113,8 +113,7 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Total Amount",
-    accessor: (value) =>
-      TRANSACTION_TYPES?.includes(value?.type) && value?.total_amount,
+    accessor: (value) => value?.total_amount,
     type: "amount",
   },
   {
@@ -124,7 +123,8 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Balance Amount",
-    accessor: (value) => value?.balance_amount,
+    accessor: (value) =>
+      TRANSACTION_TYPES?.includes(value?.type) && value?.balance_amount,
     type: "amount",
   },
 ];
