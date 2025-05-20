@@ -242,7 +242,7 @@ const PaymentForm = ({
       }
     })
     .superRefine((val, ctx) => {
-      if (!val.manualReceiptNumber && isManualReceiptNumber) {
+      if (!val.manualReceiptNumber?.trim() && isManualReceiptNumber) {
         ctx.addIssue({
           path: ["manualReceiptNumber"],
           code: z.ZodIssueCode.custom,
