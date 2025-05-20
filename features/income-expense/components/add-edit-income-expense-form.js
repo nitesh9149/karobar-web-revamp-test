@@ -186,7 +186,7 @@ const IncomeExpenseForm = ({
       }
     })
     .superRefine((val, ctx) => {
-      if (!val.manualNumber && isManualNumber) {
+      if (!val.manualNumber?.trim() && isManualNumber) {
         ctx.addIssue({
           path: ["manualNumber"],
           code: z.ZodIssueCode.custom,
