@@ -137,6 +137,29 @@ const GalleryBillDialogContent = ({
                     </li>
                   ) : null}
 
+                  {transaction?.from_account_name ? (
+                    <li className="flex gap-4">
+                      <BodyXs className="w-[80px]">
+                        {transaction?.type === "transfer-balance"
+                          ? "From"
+                          : "Account"}
+                        :
+                      </BodyXs>
+                      <BodyXs className="text-default">
+                        {transaction?.from_account_name}
+                      </BodyXs>
+                    </li>
+                  ) : null}
+
+                  {transaction?.to_account_name ? (
+                    <li className="flex gap-4">
+                      <BodyXs className="w-[80px]">To:</BodyXs>
+                      <BodyXs className="text-default">
+                        {transaction?.to_account_name}
+                      </BodyXs>
+                    </li>
+                  ) : null}
+
                   {isPermissionViewPartyCustomer &&
                     isPermissionViewPartySupplier &&
                     transaction?.party_details?.name && (
