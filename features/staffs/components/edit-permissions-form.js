@@ -193,7 +193,7 @@ const EditPermissionsForm = ({
 
     if (!updatedRolePermissions.includes("view_account")) {
       if (
-        updatedRolePermissions.includes("	edit_account") ||
+        updatedRolePermissions.includes("edit_account") ||
         updatedRolePermissions.includes("delete_account") ||
         updatedRolePermissions.includes("edit_delete_transaction_adjustment") ||
         updatedRolePermissions.includes("add_account") ||
