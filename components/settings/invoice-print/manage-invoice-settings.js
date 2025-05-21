@@ -363,7 +363,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         {printType === "thermal" && (
           <SettingsCardWrapper
             title="Print Mode"
-            description="Choose a print mode from which you want to print"
+            description="Choose a print mode for your thermal printer"
             printMode={invoiceSettings?.printMode || printModeOptions[0].value}
           >
             <Select
