@@ -55,20 +55,27 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const [pageSizes, setPageSizes] = useState(pageSizesRegular);
 
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
-  const { setDevice, setServices } = useThermalPrint();
+  const { device, setDevice, setServices } = useThermalPrint();
 
   useEffect(() => {
     setPageSizes(printType === "thermal" ? pageSizesThermal : pageSizesRegular);
   }, [printType]);
 
   useEffect(() => {
-    if (invoiceSettings?.printMode !== "usb" && JSPM.WS) {
+    if (invoiceSettings?.printMode === "bluetooth" && JSPM.WS) {
       JSPM.WS.autoReconnect = false;
       JSPM.stop();
+      setDevice(null);
+      setServices([]);
+    } else if (
+      device?.gatt?.connected &&
+      invoiceSettings?.printMode === "usb"
+    ) {
+      device?.gatt?.disconnect();
+      setDevice(null);
+      setServices([]);
     }
-    setDevice(null);
-    setServices([]);
-  }, [invoiceSettings?.printMode]);
+  }, [invoiceSettings?.printMode, device, setDevice, setServices]);
 
   function handlePrintType(type) {
     setPrintType(type);
