@@ -1,8 +1,8 @@
-import { cva } from "class-variance-authority";
+import { cva, VariantProps } from "class-variance-authority";
 import React from "react";
 import VisuallyHidden from "./visually-hidden";
 import { cn } from "@/utils";
-import Link from "next/link";
+import Link, { LinkProps } from "next/link";
 
 const iconButtonVariants = cva(
   "inline-flex group rounded-4 relative  outline-none gap-x-2 focus:ring-2  focus:ring-offset-2 focus:ring-focus  focus:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
@@ -22,10 +22,10 @@ const iconButtonVariants = cva(
         soft: "bg-secondary text-icon-icon hover:text-icon-icon",
       },
       size: {
-        1: "rounded-2 w-6 h-6 p-1",
-        2: "p-2.5 w-9 h-9",
-        3: "p-2.5 w-10 h-10",
-        4: "px-3 w-12 h-12",
+        "1": "rounded-2 w-6 h-6 p-1",
+        "2": "p-2.5 w-9 h-9",
+        "3": "p-2.5 w-10 h-10",
+        "4": "px-3 w-12 h-12",
       },
       disabled: {
         true: "text-disabled active:text-disabled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",
@@ -38,26 +38,34 @@ const iconButtonVariants = cva(
   },
 );
 
-const IconButton = React.forwardRef(
+type IconButtonVariantsOptions = VariantProps<typeof iconButtonVariants>;
+type IconButtonProps = IconButtonVariantsOptions &
+  React.ButtonHTMLAttributes<HTMLButtonElement> & { label?: string };
+
+const IconButton = React.forwardRef<
+  HTMLButtonElement,
+  IconButtonProps & { href?: string }
+>(
   (
     {
       label,
       children,
       type = "button",
       intent,
-      href,
       size,
       className,
       disabled,
+      href,
       ...props
     },
     ref,
   ) => {
-    const Comp = href ? Link : "button";
+    if (href && process.env.NODE_ENV === "development") {
+      throw new Error("href prop is not used anymore. Use ButtonLink");
+    }
     return (
-      <Comp
+      <button
         ref={ref}
-        href={href}
         type={type}
         disabled={disabled}
         className={cn(
@@ -67,11 +75,35 @@ const IconButton = React.forwardRef(
       >
         <VisuallyHidden>{label}</VisuallyHidden>
         <span aria-hidden>{children}</span>
-      </Comp>
+      </button>
     );
   },
 );
 
 IconButton.displayName = "IconButton";
 
-export { IconButton, iconButtonVariants };
+type IconButtonLinkProps = IconButtonVariantsOptions &
+  LinkProps &
+  React.AnchorHTMLAttributes<HTMLAnchorElement> & { label?: string };
+
+const IconButtonLink = React.forwardRef<HTMLAnchorElement, IconButtonLinkProps>(
+  ({ label, children, intent, size, className, disabled, ...props }, ref) => {
+    return (
+      <Link
+        ref={ref}
+        className={cn(
+          iconButtonVariants({ intent, className, size, disabled }),
+        )}
+        {...props}
+      >
+        <VisuallyHidden>{label}</VisuallyHidden>
+        <span aria-hidden>{children}</span>
+      </Link>
+    );
+  },
+);
+
+IconButtonLink.displayName = "IconButtonLink";
+
+export type { IconButtonProps };
+export { IconButton, IconButtonLink, iconButtonVariants };

@@ -1209,12 +1209,15 @@ const getSidebarOptions = (business, settings, permissions) => {
                   href: "/business-tools/reminders",
                 },
 
-                (permissions.isPermissionViewSale ||
-                  permissions.isPermissionViewPurchase ||
-                  permissions.isPermissionViewIncomeExpense) && {
-                  title: "Bill Gallery",
-                  href: "/business-tools/bill-gallery",
-                },
+                permissions.isPermissionViewSale ||
+                permissions.isPermissionViewPurchase ||
+                permissions.isPermissionViewIncomeExpense ||
+                permissions.isPermissionViewAccount
+                  ? {
+                      title: "Bill Gallery",
+                      href: "/business-tools/bill-gallery",
+                    }
+                  : null,
 
                 !permissions.isPermissionViewNotebook
                   ? null

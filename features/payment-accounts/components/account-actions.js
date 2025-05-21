@@ -58,6 +58,7 @@ const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   const isPermissionCreateTransactionAdjustment = useStaffPermissionCheck(
     "create_transaction_adjustment",
   );
+
   return (
     <div className="flex gap-2">
       {type !== AccountType.enum.cash && (
@@ -259,7 +260,6 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
     {
       onSuccess() {
         // Check if the deleted account is the default account and if it is, reset the default account
-
         if (invoiceSettings?.defaultAccount === accountId) {
           const mutateData = {
             default_account: "",

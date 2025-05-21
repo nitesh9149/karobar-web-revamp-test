@@ -41,7 +41,10 @@ const CASH_STATEMENT_COLUMN_MAP = [
   { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
     column: "Particular",
-    accessor: (value) => `${value?.type_title}`,
+    accessor: ({ type, type_title, from_account_name, to_account_name }) =>
+      type === TRANSACTION_TYPE.transferBalance
+        ? getTransferBalanceMssg(from_account_name, to_account_name)
+        : type_title,
   },
   {
     column: "Bill No",

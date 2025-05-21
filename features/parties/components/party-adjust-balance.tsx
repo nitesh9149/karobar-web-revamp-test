@@ -34,8 +34,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   useCreatePartyAdjustments,
-  useDeletePartyAdustments,
   useUpdatePartyAdjustments,
+  useDeletePartyAdjustments,
 } from "../queries-mutations";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { TrashIcon } from "@/components/icons";
@@ -152,7 +152,7 @@ function PartyAdjustBalanceForm({
       asOfDate: coerceToDate(initialValues?.asOfDate, { fallback: true }),
       remarks: initialValues?.remarks ?? "",
       adjustmentAmount: initialValues?.adjustmentAmount
-        ? String(decimalPlaceFormatter(initialValues.adjustmentAmount))
+        ? String(decimalPlaceFormatter(+initialValues.adjustmentAmount))
         : "",
       adjustmentType: initialValues?.adjustmentType ?? addBalance,
     },
@@ -171,16 +171,18 @@ function PartyAdjustBalanceForm({
       // edit mode requires idx to update an entry So attach idx to payload
       payload.idx = idx;
     }
+
     mutation.mutate(payload);
   };
 
   const adjustmentType = form.watch("adjustmentType");
+
   const currentAdjustmentAmount = decimalPlaceFormatter(
-    form.watch("adjustmentAmount"),
+    Number(form.watch("adjustmentAmount") ?? 0),
   );
 
   const oldAdjustmentAmount = decimalPlaceFormatter(
-    initialValues?.adjustmentAmount ?? 0,
+    Number(initialValues?.adjustmentAmount ?? 0),
   );
 
   const adjustedBalance = calculatePartyAdjustedBalance({
@@ -278,9 +280,9 @@ function PartyAdjustBalanceForm({
                   <FormControl>
                     <Input
                       {...field}
+                      maxLength={500}
                       disabled={!isEditingEnabled}
                       intent="transparent"
-                      maxLength="500"
                       placeholder="Enter remarks here..."
                     />
                   </FormControl>
@@ -370,7 +372,7 @@ function DeletePartyAdjustBalanceAlertDialog({
   afterDeleteSuccess?: () => void;
   onOpenChange: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
-  const deletePartyAdjustmentsMutation = useDeletePartyAdustments({
+  const deletePartyAdjustmentsMutation = useDeletePartyAdjustments({
     onSuccess: () => {
       onOpenChange(false);
       afterDeleteSuccess?.();

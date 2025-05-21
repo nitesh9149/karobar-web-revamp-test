@@ -99,29 +99,19 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Due</PDFTableHead>
               <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
-            {reports?.map((report, id) => {
+            {reports?.map((report) => {
               return (
-                <>
-                  <PDFTableRow key={id}>
+                <Fragment key={report.idx}>
+                  <PDFTableRow>
                     <PDFTableCell>
                       {report?.date
                         ? dateFormatter(report.date)
                         : PDF_FALLBACK_TEXT}
                     </PDFTableCell>
-                    <PDFTableCell flexBasis="12%">
-                      {isPartyAdjustmentType(report.type) ? (
-                        getPartyAdjustmentTitle(report.type)
-                      ) : (
-                        <Fragment>
-                          {report?.type_title ? report?.type_title : ""}{" "}
-                          {report?.number || report.manual_number ? "#" : ""}
-                          {report?.manual_number
-                            ? report?.manual_number.split("")
-                            : report?.number
-                              ? report?.number
-                              : ""}
-                        </Fragment>
-                      )}
+                    <PDFTableCell flexBasis="12%" charWidth={33}>
+                      {isPartyAdjustmentType(report.type)
+                        ? getPartyAdjustmentTitle(report.type)
+                        : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}
                     </PDFTableCell>
                     <PDFTableCell>
                       {report?.total_amount
@@ -157,22 +147,24 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                       {currencyPositionFormatter(report?.running_total ?? 0)}
                     </PDFTableCell>
                   </PDFTableRow>
+
                   {showItemsInPdf && (
                     <BillingItemsRow
-                      items={report?.items}
-                      pdfStyle={pdfStyle}
                       scale={scale}
+                      pdfStyle={pdfStyle}
+                      items={report?.items}
                     />
                   )}
-                  {report?.note && (
+
+                  {report?.note ? (
                     <PDFTableRow>
                       <PDFTableCell borderTopWidth={0}></PDFTableCell>
                       <PDFRemarksTableCell flexBasis="73%">
                         {report?.note}
                       </PDFRemarksTableCell>
                     </PDFTableRow>
-                  )}
-                </>
+                  ) : null}
+                </Fragment>
               );
             })}
           </PDFTable>
@@ -185,7 +177,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 const BillingItemsRow = ({ items, pdfStyle, scale }) => {
   const { currencyPositionFormatter } = useBridgeContext();
 
-  if (!items || items.length == 0) return null;
+  if (!items || items.length === 0) return null;
 
   const itemsList = items?.map((item) => {
     return {
@@ -201,6 +193,7 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
   });
 
   const fontWeight = 500;
+
   return (
     <>
       <PDFTableRow>
@@ -271,8 +264,8 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
           </Text>
         </PDFTableCellItem>
       </PDFTableRow>
-      {itemsList?.map((item, id) => (
-        <PDFTableRow key={id}>
+      {itemsList?.map((item, idx) => (
+        <PDFTableRow key={idx}>
           <PDFTableCellItem></PDFTableCellItem>
           <PDFTableCellItem flexBasis="12%" title="Items">
             {item?.itemName}

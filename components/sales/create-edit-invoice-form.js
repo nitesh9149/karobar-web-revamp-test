@@ -283,7 +283,7 @@ function CreateEditInvoiceForm({
           message: "Invoice no. is required",
         });
       }
-      if (!val.manualInvoiceNumber && isManualInvoiceNumber) {
+      if (!val.manualInvoiceNumber?.trim() && isManualInvoiceNumber) {
         ctx.addIssue({
           path: ["manualInvoiceNumber"],
           code: z.ZodIssueCode.custom,

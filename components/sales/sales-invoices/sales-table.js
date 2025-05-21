@@ -8,7 +8,7 @@ import {
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton, IconButtonLink } from "@/components/ui/icon-button";
 import {
   Table,
   TableBody,
@@ -283,7 +283,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
             {isPermissionViewSaleOrPurchase && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <IconButton
+                  <IconButtonLink
                     label="Preview Invoice"
                     intent="ghost"
                     href={`/preview-invoice/${type}?invoiceId=${idx}`}
@@ -295,7 +295,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                     }}
                   >
                     <PdfIcon />
-                  </IconButton>
+                  </IconButtonLink>
                 </TooltipTrigger>
                 <TooltipContent title={"Preview " + INVOICE_TYPE_TITLE[type]} />
               </Tooltip>

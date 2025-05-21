@@ -1,9 +1,9 @@
 import React, { Children } from "react";
-import { cva } from "class-variance-authority";
+import { cva, VariantProps } from "class-variance-authority";
 import { cn } from "@/utils";
 import Link from "next/link";
 import { Slot } from "@radix-ui/react-slot";
-import { inputVariants } from "./input";
+import { inputVariants, InputVariantsOptions } from "./input";
 
 const buttonVariants = cva(
   "inline-flex group relative rounded-4 outline-none gap-x-2 focus:ring-2 focus:ring-offset-2 focus:ring-focus  focus:ring-offset-soft  items-center justify-center disabled:cursor-not-allowed",
@@ -35,10 +35,10 @@ const buttonVariants = cva(
         none: "",
       },
       size: {
-        1: "text-12 font-medium px-2 py-1",
-        2: "text-14 h-9 font-medium px-3 py-2",
-        3: "font-medium text-16 px-5 py-2.5",
-        4: "rounded-5 font-medium text-16 px-12 py-3.5",
+        "1": "text-12 font-medium px-2 py-1",
+        "2": "text-14 h-9 font-medium px-3 py-2",
+        "3": "font-medium text-16 px-5 py-2.5",
+        "4": "rounded-5 font-medium text-16 px-12 py-3.5",
       },
       disabled: {
         true: "text-disabled active:text-disabled hover:text-disabled bg-surface-disabled hover:bg-surface-disabled active:bg-surface-disabled",
@@ -46,7 +46,7 @@ const buttonVariants = cva(
     },
     defaultVariants: {
       intent: "primary",
-      size: 3,
+      size: "3",
     },
   },
 );
@@ -67,10 +67,21 @@ const iconsClasses = {
   none: "",
 };
 
-const Button = React.forwardRef(
+type ButtonVariantProps = VariantProps<typeof buttonVariants>;
+
+type ButtonBaseProps = {
+  iconStart?: ({ className }: { className?: string }) => React.ReactNode;
+  iconEnd?: ({ className }: { className?: string }) => React.ReactNode;
+  iconEndClassName?: string;
+  iconStartClassName?: string;
+};
+type ButtonProps = ButtonBaseProps &
+  ButtonVariantProps &
+  React.ButtonHTMLAttributes<HTMLButtonElement>;
+
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
-      as: Comp = "button",
       iconStart: IconStart,
       iconEnd: IconEnd,
       type = "button",
@@ -87,7 +98,7 @@ const Button = React.forwardRef(
   ) => {
     const iconClassName = iconsClasses[intent];
     return (
-      <Comp
+      <button
         ref={ref}
         type={type}
         disabled={disabled}
@@ -112,14 +123,17 @@ const Button = React.forwardRef(
             <IconEnd />
           </span>
         )}
-      </Comp>
+      </button>
     );
   },
 );
 
 Button.displayName = "Button";
 
-const ButtonWithLoader = React.forwardRef(
+const ButtonWithLoader = React.forwardRef<
+  HTMLButtonElement,
+  ButtonProps & { disabledAndLoading?: boolean }
+>(
   (
     {
       disabled,
@@ -188,13 +202,64 @@ const ButtonWithLoader = React.forwardRef(
 
 ButtonWithLoader.displayName = "ButtonWithLoader";
 
-const ButtonLink = React.forwardRef(({ href, ...props }, ref) => {
-  return <Button ref={ref} as={Link} href={href} {...props} />;
-});
+type ButtonLinkProps = ButtonBaseProps &
+  ButtonVariantProps &
+  React.AnchorHTMLAttributes<HTMLAnchorElement>;
+
+const ButtonLink = React.forwardRef<HTMLAnchorElement, ButtonLinkProps>(
+  (
+    {
+      href,
+      iconStart: IconStart,
+      iconEnd: IconEnd,
+      iconStartClassName,
+      iconEndClassName,
+      children,
+      className,
+      size,
+      disabled,
+      intent,
+      ...props
+    },
+    ref,
+  ) => {
+    const iconClassName = iconsClasses[intent];
+    return (
+      <Link
+        ref={ref}
+        href={href}
+        aria-disabled={disabled}
+        className={cn(buttonVariants({ intent, size, disabled, className }))}
+        {...props}
+      >
+        {IconStart && (
+          <span className={cn(iconClassName, iconStartClassName)} aria-hidden>
+            <IconStart />
+          </span>
+        )}
+        {children}
+
+        {IconEnd && (
+          <span aria-hidden className={cn(iconClassName, iconEndClassName)}>
+            <IconEnd />
+          </span>
+        )}
+      </Link>
+    );
+  },
+);
 
 ButtonLink.displayName = "ButtonLink";
 
-const ButtonAsInput = React.forwardRef(
+type ButtonAsInputProps = InputVariantsOptions & {
+  displayValue?: any;
+  error?: boolean;
+  startIcon?: React.ReactNode;
+  iconEnd?: React.ReactNode;
+  containerClassname?: string;
+} & React.ButtonHTMLAttributes<HTMLButtonElement>;
+
+const ButtonAsInput = React.forwardRef<HTMLButtonElement, ButtonAsInputProps>(
   (
     {
       displayValue,
@@ -278,4 +343,5 @@ const ButtonAsInput = React.forwardRef(
 
 ButtonAsInput.displayName = "ButtonAsInput";
 
+export type { ButtonProps };
 export { Button, ButtonLink, buttonVariants, ButtonWithLoader, ButtonAsInput };

@@ -9,9 +9,6 @@
     "lint": "next lint",
     "prepare": "husky"
   },
-  "lint-staged": {
-    "*": "prettier --write --ignore-unknown"
-  },
   "dependencies": {
     "@headlessui/react": "^2.0.4",
     "@hookform/resolvers": "^3.3.4",
@@ -89,6 +86,7 @@
   },
   "devDependencies": {
     "@types/js-cookie": "^3.0.6",
+    "@types/lodash": "^4.17.16",
     "@types/node": "22.13.1",
     "@types/qs": "^6.9.18",
     "@types/react": "18.3.18",

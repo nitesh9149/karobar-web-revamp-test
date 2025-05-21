@@ -64,23 +64,13 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
-                  {report.type === TRANSACTION_TYPE.transferBalance ? (
-                    getTransferBalanceMssg(
-                      report.from_account_name,
-                      report.to_account_name,
-                    )
-                  ) : (
-                    <Fragment>
-                      {report?.type_title ? report?.type_title : ""}{" "}
-                      {report?.number || report.manual_number ? "#" : ""}
-                      {report?.manual_number
-                        ? report?.manual_number.split("")
-                        : report?.number
-                          ? report?.number
-                          : ""}
-                    </Fragment>
-                  )}
+                <PDFTableCell charWidth={15}>
+                  {report.type === TRANSACTION_TYPE.transferBalance
+                    ? getTransferBalanceMssg(
+                        report.from_account_name,
+                        report.to_account_name,
+                      )
+                    : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>

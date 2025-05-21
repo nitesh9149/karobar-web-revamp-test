@@ -91,9 +91,12 @@ export default function ThermalPrinterButton({
       setDevice(btDevice);
       setServices(serviceData);
     } catch (err) {
+      console.log("error", err, err.message);
       toast({
         intent: "destructiveOutline",
-        title: `Failed to connect: ${err.message || err}`,
+        title: `Failed to connect to the printer`,
+        description:
+          "Please ensure the printer is powered on, bluetooth is turned on, and not in use by another application.",
       });
     } finally {
       setIsConnecting(false);
@@ -674,6 +677,7 @@ export default function ThermalPrinterButton({
 
   const printReceiptBluetooth = async () => {
     const data = generateInvoice();
+
     try {
       if (!device?.gatt?.connected || services.length === 0) {
         toast({
@@ -702,7 +706,9 @@ export default function ThermalPrinterButton({
     } catch (err) {
       toast({
         intent: "destructiveOutline",
-        title: err.message,
+        title: "Unable to print",
+        description:
+          "Please check the printer status, ensure paper is loaded, and try again.",
       });
     }
   };
@@ -1355,5 +1361,20 @@ export default function ThermalPrinterButton({
       ...body,
       // No feed/cut command at the end to prevent extra gap
     ]);
+  }
+  function renderTwoColumnWrappedTable(left, right, printPageSize) {
+    const leftWidth = printPageSize === "inch2" ? 15 : 18;
+    const rightWidth = printPageSize === "inch2" ? 17 : 30;
+    const leftLines = wrapText(String(left ?? ""), leftWidth);
+    const rightLines = wrapText(String(right ?? ""), rightWidth);
+    const maxLines = Math.max(leftLines.length, rightLines.length);
+
+    const rows = [];
+
+    for (let i = 0; i < maxLines; i++) {
+      rows.push([leftLines[i] || "", rightLines[i] || ""]);
+    }
+
+    return rows;
   }
 }

@@ -1,6 +1,6 @@
 import { SettingsIcon } from "@/components/icons";
 import { CreateEditInvoiceForm } from "@/components/sales/create-edit-invoice-form";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -68,12 +68,12 @@ export default function EditSalesPage() {
             {isPermissionEditTransactionSettings && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <IconButton
+                  <IconButtonLink
                     href="/settings/feature-settings/transactions"
                     intent="neutralOutline"
                   >
                     <SettingsIcon />
-                  </IconButton>
+                  </IconButtonLink>
                 </TooltipTrigger>
                 <TooltipContent title="Transaction Settings" />
               </Tooltip>

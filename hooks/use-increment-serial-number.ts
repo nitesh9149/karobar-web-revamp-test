@@ -1,5 +1,6 @@
 import { LAST_USED_PREFIX_KEY } from "@/data/constants";
 import { useBusinessStore } from "@/stores/business";
+import { extractSerialNumber } from "@/utils";
 import { useEffect, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
@@ -7,12 +8,12 @@ export const useIncrementSerialNumber = ({
   data,
   type,
   isEditMode = false,
-}) => {
+}: any) => {
   const { enableTransactionPrefixes } = useBusinessStore(
     useShallow((state) => ({
       enableTransactionPrefixes:
         state.settings.transactionSettings.enableTransactionPrefixes,
-    }))
+    })),
   );
 
   const [latestPrefix, setLatestPrefix] = useState(null);
@@ -21,7 +22,7 @@ export const useIncrementSerialNumber = ({
     //if prefixes not enabled, no need to check
     if (enableTransactionPrefixes && !isEditMode) {
       const latestLocalPrefix = JSON.parse(
-        localStorage.getItem(LAST_USED_PREFIX_KEY)
+        localStorage.getItem(LAST_USED_PREFIX_KEY),
       );
       setLatestPrefix(latestLocalPrefix);
     }

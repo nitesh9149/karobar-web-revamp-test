@@ -7,7 +7,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
@@ -84,12 +84,6 @@ const AddStaffForm = ({
   const [rolePermissionValues, setRolePermissionValues] = useState(
     staffDetails?.staffPermissions || rolePermissions[roleTypes[0].value],
   );
-
-  console.log({
-    roleTypes,
-    rolePermissionValues,
-    selectedPermissions: rolePermissionValues[roleTypes[0].value],
-  });
 
   const form = useForm({
     resolver: zodResolver(AddStaffSchema),

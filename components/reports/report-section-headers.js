@@ -131,6 +131,7 @@ const ReportSectionHeaders = ({
   const memoizedFilterObj = useMemo(() => filterObj, [filterObj]);
   const memoizedPDFProps = useMemo(() => pdfProps, [pdfProps]);
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);
+  console.log({ pdfProps, memoizedPDFProps });
 
   const [instance, updateInstance] = usePDF({
     document: (
