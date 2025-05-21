@@ -740,7 +740,7 @@ export default function ThermalPrinterButton({
   useEffect(() => {
     // Wait for JSPrintManager to be ready
     if (!device && invoiceSettings?.printMode === "usb") {
-      JSPM.auto_reconnect = false;
+      JSPM.auto_reconnect = true;
       JSPM.start();
 
       JSPM.WS.onStatusChanged = () => {

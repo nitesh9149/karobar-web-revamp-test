@@ -35,7 +35,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
 import { useThermalPrint } from "@/context/thermal-print-context";
-import { JSPrintManager as JSPM, WSStatus } from "jsprintmanager";
+import { JSPrintManager as JSPM } from "jsprintmanager";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { mutate } = useUpdateInvoiceSettings();
@@ -62,23 +62,12 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   }, [printType]);
 
   useEffect(() => {
-    console.log(
-      "print mode",
-      invoiceSettings?.printMode,
-      JSPM.websocket_status,
-      WSStatus.Open,
-    );
-    if (invoiceSettings?.printMode !== "usb") {
-      console.log("stop connecting");
-      // JSPM.auto_reconnect = false;
-      // JSPM.stop;
-      JSPM.WS;
+    if (invoiceSettings?.printMode !== "usb" && JSPM.WS) {
+      JSPM.WS.autoReconnect = false;
+      JSPM.stop();
     }
     setDevice(null);
     setServices([]);
-    // if (JSPM.websocket_status === WSStatus.Open) {
-    //   JSPM.stop();
-    // }
   }, [invoiceSettings?.printMode]);
 
   function handlePrintType(type) {
