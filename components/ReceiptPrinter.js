@@ -22,7 +22,20 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { getPartyStatus } from "@/features/parties/utils";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
-import { useBluetooth } from "@/context/bluetooth-context";
+import {
+  ClientPrintJob,
+  InstalledPrinter,
+  JSPrintManager as JSPM,
+  WSStatus,
+} from "jsprintmanager";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
+import { useThermalPrint } from "@/context/thermal-print-context";
 
 export default function ThermalPrinterButton({
   isLoading,
@@ -30,7 +43,7 @@ export default function ThermalPrinterButton({
   invoiceSettings,
   invoiceDetails,
 }) {
-  const { device, setDevice, services, setServices } = useBluetooth();
+  const { device, setDevice, services, setServices } = useThermalPrint();
   const [isConnecting, setIsConnecting] = useState(false);
 
   const { toast } = useToast();
@@ -662,7 +675,7 @@ export default function ThermalPrinterButton({
     return encoder.encode();
   }, [invoiceDetails, business, invoiceSettings]);
 
-  const printReceipt = async () => {
+  const printReceiptBluetooth = async () => {
     const data = generateInvoice();
 
     try {
@@ -700,6 +713,55 @@ export default function ThermalPrinterButton({
     }
   };
 
+  const printReceiptUsb = async () => {
+    if (JSPM.websocket_status === WSStatus.Open) {
+      const data = generateInvoice();
+      if (!device) {
+        toast({
+          intent: "destructiveOutline",
+          title: "Please select a printer before printing",
+        });
+        return;
+      }
+      const cpj = new ClientPrintJob();
+      cpj.clientPrinter = new InstalledPrinter(device);
+      cpj.binaryPrinterCommands = data;
+
+      try {
+        await cpj.sendToClient();
+      } catch (err) {
+        toast({
+          intent: "destructiveOutline",
+          title: `Print failed: ${err}`,
+        });
+      }
+    } else {
+      toast({
+        intent: "destructiveOutline",
+        title:
+          "JSPrintManager Client App is not running.\nPlease start it to enable printing.",
+      });
+    }
+  };
+  useEffect(() => {
+    // Wait for JSPrintManager to be ready
+    if (!device && invoiceSettings?.printMode === "usb") {
+      JSPM.auto_reconnect = true;
+      JSPM.start();
+
+      JSPM.WS.onStatusChanged = () => {
+        if (JSPM.websocket_status === WSStatus.Open) {
+          toast({
+            title: "Connected to JSPrintManager.",
+          });
+          JSPM.getPrinters().then((printers) => {
+            setServices(printers);
+          });
+        }
+      };
+    }
+  }, [device, setServices, invoiceSettings?.printMode]);
+
   return (
     <>
       <div className="flex gap-2">
@@ -713,25 +775,47 @@ export default function ThermalPrinterButton({
           )}
           disabled={isConnecting}
           onClick={() => {
-            if (device) {
-              printReceipt();
+            if (invoiceSettings?.printMode === "usb") {
+              printReceiptUsb();
+            } else if (device) {
+              printReceiptBluetooth();
             } else {
               connectToDevice();
             }
-
             mixpanel.trackViewInvoiceAction({ print: true });
           }}
         >
           <span>
             <PrintIcon />
           </span>
-          {device
+          {invoiceSettings?.printMode === "usb"
             ? "Print Receipt"
-            : isConnecting || isLoading
-              ? "Connecting..."
-              : "Connect to Printer"}
+            : device
+              ? "Print Receipt"
+              : isConnecting || isLoading
+                ? "Connecting..."
+                : "Connect to Printer"}
         </button>
-        {device && (
+
+        {services?.length > 0 && invoiceSettings?.printMode === "usb" && (
+          <Select value={device} onValueChange={setDevice}>
+            <SelectTrigger intent="outline" className="flex-shrink-0">
+              <SelectValue placeholder="Select Printer">
+                {services.find((option) => option === device) ||
+                  "Select a Printer"}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {services.map((printer) => (
+                <SelectItem key={printer} value={printer}>
+                  {printer}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+
+        {device && invoiceSettings?.printMode !== "usb" && (
           <button
             className={cn(
               buttonVariants({
@@ -1171,6 +1255,112 @@ export default function ThermalPrinterButton({
       result.push(leftPart + rightPart);
     }
     return result.join("\n");
+  }
+
+  function renderTwoColumnWrappedTable(left, right, printPageSize) {
+    const leftWidth = printPageSize === "inch2" ? 15 : 18;
+    const rightWidth = printPageSize === "inch2" ? 17 : 30;
+    const leftLines = wrapText(String(left ?? ""), leftWidth);
+    const rightLines = wrapText(String(right ?? ""), rightWidth);
+    const maxLines = Math.max(leftLines.length, rightLines.length);
+
+    const rows = [];
+
+    for (let i = 0; i < maxLines; i++) {
+      rows.push([leftLines[i] || "", rightLines[i] || ""]);
+    }
+
+    return rows;
+  }
+
+  function uint8ArrayToString(uint8Array) {
+    return Array.from(uint8Array)
+      .map((byte) => String.fromCharCode(byte))
+      .join("");
+  }
+
+  function imageDataToBlob(imageData) {
+    return new Promise((resolve) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = imageData.width;
+      canvas.height = imageData.height;
+      const ctx = canvas.getContext("2d");
+      ctx.putImageData(imageData, 0, 0);
+      canvas.toBlob((blob) => {
+        resolve(blob);
+      }, "image/png");
+    });
+  }
+
+  function cropImageDataBottom(imageData) {
+    const { width, height, data } = imageData;
+    let lastUsedY = 0;
+
+    for (let y = height - 1; y >= 0; y--) {
+      for (let x = 0; x < width; x++) {
+        const offset = (y * width + x) * 4;
+        const r = data[offset],
+          g = data[offset + 1],
+          b = data[offset + 2],
+          a = data[offset + 3];
+        if (a > 0 && (r < 250 || g < 250 || b < 250)) {
+          lastUsedY = y;
+          break;
+        }
+      }
+      if (lastUsedY > 0) break;
+    }
+
+    const newHeight = lastUsedY + 1;
+    const cropped = new ImageData(width, newHeight);
+    cropped.data.set(data.slice(0, width * newHeight * 4));
+    return cropped;
+  }
+
+  function imageDataToEscPosCommands(imageData) {
+    const { width, height, data } = imageData;
+
+    const GS = 0x1d;
+    const header = [GS, 0x76, 0x30, 0x00]; // GS v 0
+
+    const bytesPerRow = Math.ceil(width / 8);
+    const widthL = bytesPerRow & 0xff;
+    const widthH = (bytesPerRow >> 8) & 0xff;
+    const heightL = height & 0xff;
+    const heightH = (height >> 8) & 0xff;
+
+    const body = [];
+
+    for (let y = 0; y < height; y++) {
+      for (let xByte = 0; xByte < bytesPerRow; xByte++) {
+        let byte = 0;
+        for (let bit = 0; bit < 8; bit++) {
+          const x = xByte * 8 + bit;
+          if (x >= width) continue;
+
+          const i = (y * width + x) * 4;
+          const r = data[i],
+            g = data[i + 1],
+            b = data[i + 2];
+          const grayscale = 0.299 * r + 0.587 * g + 0.114 * b;
+
+          if (grayscale < 128) {
+            byte |= 1 << (7 - bit);
+          }
+        }
+        body.push(byte);
+      }
+    }
+
+    return new Uint8Array([
+      ...header,
+      widthL,
+      widthH,
+      heightL,
+      heightH,
+      ...body,
+      // No feed/cut command at the end to prevent extra gap
+    ]);
   }
   function renderTwoColumnWrappedTable(left, right, printPageSize) {
     const leftWidth = printPageSize === "inch2" ? 15 : 18;

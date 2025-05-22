@@ -12,7 +12,7 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
-import { BluetoothProvider } from "./bluetooth-context";
+import { ThermalPrintProvider } from "./thermal-print-context";
 
 const queryClient = new QueryClient({
   queryCache: new QueryCache({
@@ -75,7 +75,7 @@ export function GlobalProviders({ children }) {
         enableSystem={true}
         themes={["light", "dark", "classic"]}
       >
-        <BluetoothProvider>
+        <ThermalPrintProvider>
           <TooltipProvider delayDuration={200}>
             <ToastProvider>
               <GoogleOAuthProvider
@@ -85,7 +85,7 @@ export function GlobalProviders({ children }) {
               </GoogleOAuthProvider>
             </ToastProvider>
           </TooltipProvider>
-        </BluetoothProvider>
+        </ThermalPrintProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

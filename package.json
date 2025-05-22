@@ -49,6 +49,7 @@
     "input-otp": "^1.2.4",
     "jose": "^5.5.0",
     "js-cookie": "^3.0.5",
+    "jsprintmanager": "^7.0.2",
     "lodash": "^4.17.21",
     "lottie-react": "^2.4.0",
     "mixpanel-browser": "^2.56.0",
