@@ -5,7 +5,7 @@ import { Empty, EmptyTitle } from "../ui/empty-state";
 
 const NotFoundSection = ({ title, type = "" }) => {
   const { t } = useTranslation();
-  const translatedTitle = title ?? t("noTransactionsFound");
+  const translatedTitle = t(title || "noTransactionsFound");
   return (
     <Empty className="w-full pt-[40px] flex flex-col items-center justify-center gap-6">
       <figure className="relative size-[226px] overflow-hidden">

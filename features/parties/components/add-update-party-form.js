@@ -54,7 +54,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
@@ -332,7 +332,7 @@ const AddEditPartyForm = ({
                             autoFocus
                             maxLength="100"
                             intent="transparent"
-                            placeholder={t("enterNameOfParty")}
+                            placeholder="enterNameOfParty"
                             {...field}
                           />
                         </FormControl>
@@ -354,7 +354,7 @@ const AddEditPartyForm = ({
                           minLength={7}
                           maxLength={20}
                           intent="transparent"
-                          placeholder={t("enterPartyPhoneNumber")}
+                          placeholder="enterPartyPhoneNumber"
                           {...field}
                         />
                       </FormControl>
@@ -529,7 +529,7 @@ const AddEditPartyForm = ({
                           <Input
                             maxLength="100"
                             intent="transparent"
-                            placheolder={t("enterPartyAddress")}
+                            placheolder="enterPartyAddress"
                             {...field}
                           />
                         </FormControl>
@@ -547,7 +547,7 @@ const AddEditPartyForm = ({
                           <Input
                             maxLength="254"
                             intent="transparent"
-                            placeholder={t("enterPartyEmail")}
+                            placeholder="enterPartyEmail"
                             {...field}
                           />
                         </FormControl>
@@ -568,7 +568,7 @@ const AddEditPartyForm = ({
                               min="0"
                               type="number"
                               intent="transparent"
-                              placeholder={t("enterPanNo")}
+                              placeholder="enterPanNo"
                               {...field}
                               onChange={(e) =>
                                 field.onChange(e.target.value.slice(0, 9))
@@ -667,9 +667,7 @@ const AddEditPartyForm = ({
             <Fragment>
               <ButtonWithLoader
                 type="submit"
-                onClick={() => {
-                  setSaveAndAddNewMode(false);
-                }}
+                onClick={() => setSaveAndAddNewMode(false)}
                 disabledAndLoading={
                   !saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
@@ -681,9 +679,7 @@ const AddEditPartyForm = ({
                   type="submit"
                   intent="outline"
                   className="-order-1"
-                  onClick={() => {
-                    setSaveAndAddNewMode(true);
-                  }}
+                  onClick={() => setSaveAndAddNewMode(true)}
                   disabledAndLoading={
                     saveAndAddNewMode && createOrUpdateMutation.isPending
                   }

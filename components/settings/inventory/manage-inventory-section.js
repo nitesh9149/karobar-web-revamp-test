@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { Fragment, useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { CaretRight, InfoIcon, MinusIcon, PlusIcon } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -46,7 +46,8 @@ import { debounce, snakeToCamelCase } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+
+import { useTranslation } from "@/lib/next-i18next";
 
 export const ManageInventorySections = () => {
   const { t } = useTranslation();
@@ -118,8 +119,8 @@ export const ManageInventorySections = () => {
               return (
                 <div key={value} className="py-5">
                   <InventorySettingsCard
-                    title={t(title)}
-                    info={t(info)}
+                    info={info}
+                    title={title}
                     checked={inventorySettings?.[value] || false}
                     onChange={(checked) => {
                       mixpanel.trackInventorySettings({
@@ -152,7 +153,7 @@ export const ManageInventorySections = () => {
                 </TooltipTrigger>
                 <TooltipContent
                   className="max-w-40"
-                  title={t("setNoOfDigitsToShowAfterDecimalForItemQty")}
+                  title="setNoOfDigitsToShowAfterDecimalForItemQty"
                 />
               </Tooltip>
             </div>
@@ -269,16 +270,17 @@ export const TrackingSection = () => {
         </CardWrapper>
         <CardWrapper>
           <InventorySettingsCard
-            title={t("serialNumberTracking")}
-            info={t("trackItemByUniqueNumber")}
-            description={t("manageInventoryWithSerialIMEITracking")}
+            title="serialNumberTracking"
+            info="trackItemByUniqueNumber"
+            description="manageInventoryWithSerialIMEITracking"
             checked={isSerialNumberTrackingOpen}
             onChange={() =>
               setSerialNumberTrackingOpen(!isSerialNumberTrackingOpen)
             }
           />
+
           {isSerialNumberTrackingOpen && (
-            <>
+            <Fragment>
               <CardSeparator />
               <CardBodyWrapper className="w-full justify-between">
                 <BodySm id="serialNumDesc" className="font-medium text-default">
@@ -287,9 +289,9 @@ export const TrackingSection = () => {
                 <Dialog>
                   <DialogTrigger asChild>
                     <Button
-                      iconEnd={CaretRight}
-                      intent="outline"
                       size="2"
+                      intent="outline"
+                      iconEnd={CaretRight}
                       className="font-normal border-none"
                       aria-describedby="serialNumDesc"
                     >
@@ -307,7 +309,7 @@ export const TrackingSection = () => {
                   </DialogContentBase>
                 </Dialog>
               </CardBodyWrapper>
-            </>
+            </Fragment>
           )}
         </CardWrapper>
       </div>
@@ -324,11 +326,12 @@ const InventorySettingsCard = ({
   controlled = false,
   ...props
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="w-full flex justify-between items-center">
       <div className="flex flex-col gap-1 justify-center">
         <div className="flex items-center gap-2">
-          <BodyMd className="font-normal">{title}</BodyMd>
+          <BodyMd className="font-normal">{t(title)}</BodyMd>
           {info && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -340,11 +343,11 @@ const InventorySettingsCard = ({
             </Tooltip>
           )}
         </div>
-        {description && <BodySm>{description}</BodySm>}
+        {description && <BodySm>{t(description)}</BodySm>}
       </div>
       <Switch
-        aria-label={title}
-        aria-description={description || ""}
+        aria-label={t(title)}
+        aria-description={t(description) || ""}
         {...(controlled ? { checked } : { defaultChecked: checked })}
         onCheckedChange={debounce(onChange)}
         {...props}
@@ -456,8 +459,8 @@ const DefaultUnitSection = ({
       <div className="space-y-3 py-5">
         <InventorySettingsCard
           controlled
-          title={t("defaultUnit")}
-          info={t("itemsHaveMajorlySameUnit")}
+          title="defaultUnit"
+          info="itemsHaveMajorlySameUnit"
           checked={isDefaultUnitSelected}
           onChange={(checked) => {
             mixpanel.trackInventorySettings({ defaultUnit: checked });
@@ -479,7 +482,8 @@ const DefaultUnitSection = ({
             </Button>
           )}
         </DialogTrigger>
-        <DefaultUnitDialogContent title={t("setDefaultUnit")}>
+
+        <DefaultUnitDialogContent title="setDefaultUnit">
           <DefaultUnitForm
             initialvalues={{
               primaryUnit: inventorySettings?.defaultUnit?.primaryUnit,

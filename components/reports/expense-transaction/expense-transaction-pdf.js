@@ -33,13 +33,13 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
             title={`${t("expense")} ${t("report")}`}
           >
             <ReportPDFLabelValueDisplay
-              label={t("category")}
+              label="category"
               value={pdfProps?.category}
             />
             <ReportPDFLabelValueDisplay
               color="dark"
               weight="500"
-              label={t("totalAmount")}
+              label="totalAmount"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>

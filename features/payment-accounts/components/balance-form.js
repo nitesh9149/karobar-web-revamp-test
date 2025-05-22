@@ -56,19 +56,20 @@ import {
   usePaymentAccounts,
   paymentAccountKeys,
 } from "@/features/payment-accounts/queries-mutations";
-import { useTranslation } from "next-i18next";
 import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import { Label } from "@/components/ui/label";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { Slot } from "@radix-ui/react-slot";
+import { useTranslation } from "@/lib/next-i18next";
 
 const BalanceDialogContent = ({ title, children, hidden, ...props }) => {
+  const { t } = useTranslation();
   const [hideDialogOnImagePreview, setHideDialogOnImagePreview] =
     useState(false);
 
   return (
     <DialogContentBordered
-      title={title}
+      title={t(title)}
       className="max-w-[500px]"
       hidden={hidden || hideDialogOnImagePreview}
       onEscapeKeyDown={(event) => {

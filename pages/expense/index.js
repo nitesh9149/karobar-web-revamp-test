@@ -7,7 +7,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -32,8 +31,10 @@ import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "@/features/income-expense
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function ExpensesPage() {
   const { t } = useTranslation();
@@ -85,7 +86,7 @@ export default function ExpensesPage() {
   );
   return (
     <>
-      <NextSeo title={t("expense")} />
+      <NextSeo title="expense" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader

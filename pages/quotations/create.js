@@ -9,14 +9,14 @@ import {
 } from "@/components/ui/tooltip";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
 
 export default function CreateQuotationPage() {
   const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
@@ -57,9 +57,9 @@ export default function CreateQuotationPage() {
 
   return (
     <>
-      <NextSeo title={t("createQuotation")} />
+      <NextSeo title="createQuotation" />
       <Page className="bg-secondary">
-        <PageHeader back title={t("createQuotation")}>
+        <PageHeader back title="createQuotation">
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>
@@ -72,7 +72,7 @@ export default function CreateQuotationPage() {
                     <SettingsIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title={t("transactionSettings")} />
+                <TooltipContent title="transactionSettings" />
               </Tooltip>
             )}
           </PageActions>

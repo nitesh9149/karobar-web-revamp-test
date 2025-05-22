@@ -97,7 +97,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
           className="pr-8"
           disabled={disabled}
           intent="transparent"
-          placeholder={placeholder || t("searchForCategory")}
+          placeholder={t(placeholder ?? "searchForCategory")}
           displayValue={(val) => val?.name}
           onChange={(event) => {
             const value = event.target.value;

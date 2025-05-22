@@ -33,7 +33,7 @@ import { getReportsLowStock } from "@/features/reports/services";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const LOW_STOCK_COLUMN_MAP = [
   { column: "itemName", accessor: (value) => value?.name },
@@ -103,7 +103,7 @@ const LowStockReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title={t("lowStockReport")}
+          title="lowStockReport"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
@@ -149,7 +149,7 @@ const LowStockReportSection = ({ type }) => {
           </Select>
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title={t("noItemsFound")} />
+          <NotFoundSection type="items" title="noItemsFound" />
         ) : (
           <Table
             ref={tableContainerRef}

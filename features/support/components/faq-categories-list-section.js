@@ -27,7 +27,7 @@ import {
 } from "@/features/support/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function FaqCategoriesListSection() {
   const { t } = useTranslation();
@@ -56,7 +56,7 @@ function FaqCategoriesListSection() {
             size="slim"
             value={searchValue}
             onValueChange={setSearchValue}
-            placeholder={t("searchHelpTopic")}
+            placeholder="searchHelpTopic"
           />
         </div>
       </header>
@@ -82,9 +82,9 @@ function FaqCategoriesListSection() {
                       {video_link && (
                         <WatchVideoDialog
                           className="mt-2"
-                          videoLabel={t("watchVideo")}
-                          linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
                           title={question}
+                          videoLabel="watchVideo"
+                          linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
                         />
                       )}
                     </AccordionContent>
@@ -106,8 +106,8 @@ function FaqCategoriesListSection() {
           ) : (
             <EmptyResultState
               imageSrc="/img/no-result.png"
-              title={t("noResultsFound")}
-              description={t("trySearchingForOtherKeywords")}
+              title="noResultsFound"
+              description="trySearchingForOtherKeywords"
             />
           )}
         </div>

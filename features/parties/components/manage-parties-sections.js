@@ -15,7 +15,7 @@ import { useUpdatePartySettings } from "../queries-mutations";
 import { debounce } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ManagePartiesSections = () => {
   const { t } = useTranslation();

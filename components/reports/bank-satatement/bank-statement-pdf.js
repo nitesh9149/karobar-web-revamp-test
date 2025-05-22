@@ -38,13 +38,13 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
               width="65"
               color="dark"
               weight="500"
-              label={t("closingBalance")}
+              label="closingBalance"
               value={currencyPositionFormatter(pdfProps?.totalAmount)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalEntries")}
+            infoTitle="totalEntries"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

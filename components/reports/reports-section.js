@@ -8,10 +8,11 @@ import { PageNotSelectedState } from "./page-not-selected-state";
 import { Button } from "../ui/button";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const ReportsSection = () => {
   const { t } = useTranslation();
+
   const isPermissionViewBusinessStatusReports = useStaffPermissionCheck(
     "view_business_status_reports",
   );
@@ -79,7 +80,7 @@ export const ReportsSection = () => {
   return (
     <>
       <section className="flex flex-col sm:flex-row gap-y-2 items-start sm:items-center pb-6">
-        <PageHeader title={t("browseVariousReports")} />
+        <PageHeader title="browseVariousReports" />
         <PageActions>
           <SearchInput
             value={searchValue}
@@ -136,8 +137,8 @@ export const ReportsSection = () => {
           })
         ) : (
           <PageNotSelectedState
-            title={t("noReportFound")}
-            description={t("trySearchDiffReportName")}
+            title="noReportFound"
+            description="trySearchDiffReportName"
           />
         )}
       </section>

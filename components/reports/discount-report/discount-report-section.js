@@ -31,8 +31,8 @@ import { DiscountPdf } from "./discount-pdf";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const DISCOUNT_REPORT_COLUMN_MAP = [
   { column: "partyName", accessor: (value) => value?.name },
@@ -95,7 +95,7 @@ const DiscountReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={salesCount}
-          title={t("discountReport")}
+          title="discountReport"
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -129,11 +129,11 @@ const DiscountReportSection = ({ type }) => {
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
-            description={t("totalSalesDiscount")}
+            description="totalSalesDiscount"
             amount={overview?.total_sales_discount ?? 0}
           />
           <ReportCard
-            description={t("totalPurchaseDiscount")}
+            description="totalPurchaseDiscount"
             amount={overview?.total_purchase_discount ?? 0}
           />
         </ReportCardWrapper>

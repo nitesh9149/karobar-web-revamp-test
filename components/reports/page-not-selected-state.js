@@ -6,8 +6,10 @@ import {
   EmptyTitle,
 } from "../ui/empty-state";
 import Image from "next/image";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const PageNotSelectedState = ({ title, description }) => {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -20,8 +22,8 @@ export const PageNotSelectedState = ({ title, description }) => {
           />
         </figure>
         <EmptyHeader>
-          <EmptyTitle>{title}</EmptyTitle>
-          <EmptyDescription>{description} </EmptyDescription>
+          <EmptyTitle>{t(title)}</EmptyTitle>
+          <EmptyDescription>{t(description)} </EmptyDescription>
         </EmptyHeader>
       </Empty>
     </div>

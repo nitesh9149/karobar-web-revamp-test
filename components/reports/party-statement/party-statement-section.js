@@ -31,9 +31,7 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
 import {
   getPartyAdjustmentTitle,
@@ -42,6 +40,9 @@ import {
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const PARTY_STATEMENT_COLUMN_MAP = [
   {
@@ -182,7 +183,7 @@ const PartyStatementReportSection = () => {
         <div className="space-y-4">
           <ReportSectionHeaders
             count={partiesCount}
-            title={t("partyStatement")}
+            title="partyStatement"
             fileName={`${party?.name}_Statement`}
             filterObj={filterObj}
             disabled={isLoading || partiesCount < 1}
@@ -220,7 +221,7 @@ const PartyStatementReportSection = () => {
                 checked={showItemsInPdf}
                 onCheckedChange={setShowItemsInPdf}
               />
-              PDF With Item
+              {t("PDFWithItem")}
             </Label>
           </div>
           {party?.idx && (
@@ -241,28 +242,28 @@ const PartyStatementReportSection = () => {
                 <Fragment>
                   <ReportCard
                     amount={overview?.total_sales ?? 0}
-                    description={t("totalSales")}
+                    description="totalSales"
                     info={`${t("sales")} - ${t("salesReturn")}`}
                   />
                   <ReportCard
                     amount={overview?.total_purchases ?? 0}
-                    description={t("totalPurchases")}
+                    description="totalPurchases"
                     info={`${t("purchase")} - ${t("purchaseReturn")}`}
                   />
                 </Fragment>
               )}
               <ReportCard
-                description={t("moneyIn")}
+                description="moneyIn"
                 amount={overview?.total_money_in ?? 0}
               />
               <ReportCard
-                description={t("moneyOut")}
+                description="moneyOut"
                 amount={overview?.total_money_out ?? 0}
               />
             </ReportCardWrapper>
           )}
           {!party?.idx ? (
-            <NotFoundSection title={t("selectPartyToViewReport")} />
+            <NotFoundSection title="selectPartyToViewReport" />
           ) : !isLoading && partiesCount < 1 ? (
             <NotFoundSection />
           ) : (

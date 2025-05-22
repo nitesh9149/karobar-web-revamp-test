@@ -12,7 +12,7 @@ import {
 } from "./add-update-account-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function BrowseAccounts() {
   const { t } = useTranslation();

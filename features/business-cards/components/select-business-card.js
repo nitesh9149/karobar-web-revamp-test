@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import mixpanel from "@/lib/mixpanel";
 import { BusinessCardClassic } from "./business-card-classic";
 import { BusinessCardDynamic } from "./business-card-dynamic";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
   const scrollRef = useRef(null);

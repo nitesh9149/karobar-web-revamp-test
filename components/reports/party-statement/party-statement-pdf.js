@@ -62,12 +62,12 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             )}
             <ReportPDFLabelValueDisplay
               width="140"
-              label={t("moneyIn")}
+              label="moneyIn"
               value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label={t("moneyOut")}
+              label="moneyOut"
               value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
@@ -84,7 +84,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalTransactions")}
+            infoTitle="totalTransactions"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
@@ -182,7 +182,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 };
 
 const BillingItemsRow = ({ items, pdfStyle, scale }) => {
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { currencyPositionFormatter, t } = useBridgeContext();
 
   if (!items || items.length === 0) return null;
 
@@ -215,7 +215,7 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
               paddingTop: 8,
             }}
           >
-            Items
+            {t("items")}
           </Text>
         </PDFTableCellItem>
         <PDFTableCellItem>
@@ -228,7 +228,7 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
               paddingTop: 8,
             }}
           >
-            Total
+            {t("total")}
           </Text>
         </PDFTableCellItem>
         <PDFTableCellItem>
@@ -241,7 +241,7 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
               paddingTop: 8,
             }}
           >
-            Quantity
+            {t("quantity")}
           </Text>
         </PDFTableCellItem>
         <PDFTableCellItem>
@@ -254,7 +254,7 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
               paddingTop: 8,
             }}
           >
-            Rate
+            {t("rate")}
           </Text>
         </PDFTableCellItem>
         <PDFTableCellItem>
@@ -267,7 +267,7 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
               paddingTop: 8,
             }}
           >
-            Discount
+            {t("discount")}
           </Text>
         </PDFTableCellItem>
       </PDFTableRow>
@@ -277,10 +277,10 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
           <PDFTableCellItem flexBasis="12%" title="Items">
             {item?.itemName}
           </PDFTableCellItem>
-          <PDFTableCellItem title="Total">{item?.total}</PDFTableCellItem>
-          <PDFTableCellItem title="Quantity">{item?.quantity}</PDFTableCellItem>
-          <PDFTableCellItem title="Rate">{item?.rate}</PDFTableCellItem>
-          <PDFTableCellItem title="Discount">{item?.discount}</PDFTableCellItem>
+          <PDFTableCellItem>{item?.total}</PDFTableCellItem>
+          <PDFTableCellItem>{item?.quantity}</PDFTableCellItem>
+          <PDFTableCellItem>{item?.rate}</PDFTableCellItem>
+          <PDFTableCellItem>{item?.discount}</PDFTableCellItem>
         </PDFTableRow>
       ))}
     </>

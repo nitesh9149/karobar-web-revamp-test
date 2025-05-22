@@ -61,7 +61,6 @@ import { AddEditPartyWithCustomField } from "@/features/parties/components/add-e
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import Link from "next/link";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useTranslation } from "next-i18next";
 import { useRouter } from "next/router";
 import TransactionRowWrapper from "@/components/transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -70,7 +69,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useShallow } from "zustand/react/shallow";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
-import { LanguageSelect } from "@/components/language-select";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -126,7 +125,6 @@ export function Header({ handleToggleSidebar, isOpen }) {
         )}
 
         <div className="flex gap-x-3 ml-auto items-center">
-          <LanguageSelect />
           <KeyboardShortCutsPopover
             shortCuts={keyboardShortcuts}
             handleToggleSidebar={handleToggleSidebar}
@@ -143,6 +141,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
 function GlobalSearch({ shortCuts }) {
   const os = useOs();
   const router = useRouter();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [hideDialog, setHideDialog] = useState(false);
 
@@ -179,7 +178,7 @@ function GlobalSearch({ shortCuts }) {
             clipRule="evenodd"
           ></path>
         </svg>
-        <span>Search or create anything...</span>
+        <span>{t("searchOrCreateAnything")}...</span>
         <span className="ml-auto font-medium text-default-secondary">
           {os === "undetermined"
             ? ""
@@ -292,13 +291,13 @@ function GlobalSearchDialogContent({
         >
           <TabsList>
             {isPermissionViewTransactionReports && (
-              <TabsTrigger value="transaction">Transactions</TabsTrigger>
+              <TabsTrigger value="transaction">{t("transactions")}</TabsTrigger>
             )}
             {isPartyPermissionsApplied && (
-              <TabsTrigger value="party">Parties</TabsTrigger>
+              <TabsTrigger value="party">{t("parties")}</TabsTrigger>
             )}
             {!isPersonalFinance && isPermissionViewItem && (
-              <TabsTrigger value="inventory">Inventory</TabsTrigger>
+              <TabsTrigger value="inventory">{t("inventory")}</TabsTrigger>
             )}
           </TabsList>
 
@@ -424,21 +423,24 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   );
 }
 
-const noResult = (
-  <Empty className="h-full flex flex-col items-center justify-center">
-    <figure className="w-[160px] aspect-square mx-auto relative">
-      <Image
-        fill
-        className="object-cover"
-        src="/img/empty-list.webp"
-        alt="Image for Empty List"
-      />
-    </figure>
-    <EmptyHeader>
-      <EmptyTitle className="text-18">No Result Found</EmptyTitle>
-    </EmptyHeader>
-  </Empty>
-);
+const NoResult = () => {
+  const { t } = useTranslation();
+  return (
+    <Empty className="h-full flex flex-col items-center justify-center">
+      <figure className="w-[160px] aspect-square mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle className="text-18">{t("noResultFound")}</EmptyTitle>
+      </EmptyHeader>
+    </Empty>
+  );
+};
 
 function CustomTabContent({ className, ...props }) {
   return (
@@ -469,7 +471,7 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
   });
 
   return !isLoading && transactions.length === 0 ? (
-    noResult
+    <NoResult />
   ) : (
     <Table ref={tableRef} onTableContainerScroll={fetchMoreOnBottomReached}>
       <TableHeader>
@@ -574,7 +576,7 @@ function PartyTabContent({ search, partyTypeParam }) {
       isLoading={isLoading}
       virtualizer={virtualizer}
       loader={<PartiesCardSkeleton />}
-      empty={noResult}
+      empty={<NoResult />}
       className="h-full -mx-4 px-4 overflow-y-auto scrollbar-thin"
     >
       {items.map((virtualRow) => {
@@ -670,7 +672,7 @@ function InventoryTabContent({ search }) {
   });
 
   return !isLoading && inventories.length === 0 ? (
-    noResult
+    <NoResult />
   ) : (
     <Table ref={tableRef} onTableContainerScroll={fetchMoreOnBottomReached}>
       <TableHeader>
@@ -1065,8 +1067,6 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       { label: "keyboardShortcuts", key: "Shift + K" },
       { label: "toggleSidebar", key: "Shift + M" },
       { label: "closeDialog", key: "Esc" },
-      // { label: "Open Global Search", key: isAppleOs ? "(⌘) + K" : "Ctrl + K" },
-      // filter null
     ].filter(Boolean),
   };
 }

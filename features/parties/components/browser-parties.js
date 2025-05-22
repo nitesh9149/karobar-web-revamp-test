@@ -42,7 +42,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ALL_PARTY_TYPE = "allParty";
 const ALL_PARTY_CATEGORY = "allPartyCategory";
@@ -195,7 +195,7 @@ function BrowseParties() {
 
             <Select value={paymentType} onValueChange={handlePaymentTypeChange}>
               <SelectTrigger className="text-default-secondary">
-                <SelectValue placeholder="Payment" />
+                <SelectValue placeholder={t("payment")} />
               </SelectTrigger>
               <SelectContent>
                 {partyPaymentTypes.map(({ label, value }) => (
@@ -268,7 +268,7 @@ function PartyTypeFilter({ value, onValueChange }) {
   return partyCategory ? (
     <Select value={value} onValueChange={onValueChange}>
       <SelectTrigger className="text-default-secondary">
-        <SelectValue placeholder="Type" />
+        <SelectValue placeholder={t("type")} />
       </SelectTrigger>
       <SelectContent>
         <SelectItemWithItemText value={ALL_PARTY_TYPE}>
@@ -393,7 +393,7 @@ const partyPaymentTypes = [
     value: ALL_PAYMENT,
   },
   {
-    label: "toRecieve",
+    label: "toReceive",
     value: "receivable",
   },
   {

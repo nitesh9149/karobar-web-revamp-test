@@ -2,22 +2,20 @@ import { Page, PageHeader } from "@/components/ui/page";
 import { BillingHistoryTable } from "@/features/subscription/components/billing-history-table";
 import { SubscriptionCards } from "@/features/subscription/components/subscription-cards";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
+import { NextSeo } from "@/lib/next-seo";
 import { useUserStore } from "@/stores/user";
-import { NextSeo } from "next-seo";
 import Script from "next/script";
 import { Fragment } from "react";
-import { useTranslation } from "next-i18next";
 
 export default function Subscriptionpage() {
-  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
   const isTrialuser = user?.trialUser && user?.subscription === "free";
 
   return (
     <Fragment>
-      <NextSeo title={t("manageSubscription")} />
+      <NextSeo title="manageSubscription" />
       <Page className="space-y-6">
-        <PageHeader title={t("manageSubscription")} />
+        <PageHeader title="manageSubscription" />
         <div className="md:max-w-[916px] flex flex-col gap-8">
           <SubscriptionCards />
           {/* <div className="flex justify-between bg-gradient-to-b from-[#26A579] to-[#129165] p-4 rounded-4">

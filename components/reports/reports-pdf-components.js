@@ -21,7 +21,7 @@ export const ReportPDFInfoSection = ({
   children,
 }) => {
   const { pdfStyle } = usePDFStyle();
-  const { dateFormatter } = useBridgeContext();
+  const { t, dateFormatter } = useBridgeContext();
   const showSingleDate = areDatesEqual(fromDate, toDate);
   return (
     <View
@@ -39,7 +39,7 @@ export const ReportPDFInfoSection = ({
             flexWrap: "wrap",
           }}
         >
-          <PDFBodyMd>{title}</PDFBodyMd>
+          <PDFBodyMd>{t(title)}</PDFBodyMd>
         </View>
 
         {partyName && (
@@ -97,6 +97,7 @@ export const ReportPDFLabelValueDisplay = ({
   const { pdfStyle, scale } = usePDFStyle();
   const labelFontFamily = getFontFamily(label);
   const valueFontFamily = getFontFamily(value);
+  const { t } = useBridgeContext();
 
   if (value === null || value === undefined || value === "") return null;
   return (
@@ -111,7 +112,7 @@ export const ReportPDFLabelValueDisplay = ({
             fontFamily: labelFontFamily,
           }}
         >
-          {label}:
+          {t(label)}:
         </Text>
       </View>
       <Text
@@ -147,14 +148,14 @@ export const ReportPDFSeparator = () => {
 
 export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const { dateFormatter, preferences } = useBridgeContext();
+  const { dateFormatter, preferences, t } = useBridgeContext();
   return (
     <View style={{ ...pdfStyle.justifyBetween, marginBottom: 8 }}>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
         <Text
           style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
         >
-          {infoTitle}:
+          {t(infoTitle)}:
         </Text>
         <PDFBodySm>{infoValue}</PDFBodySm>
       </View>
@@ -162,7 +163,7 @@ export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
         <Text
           style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
         >
-          Report Generated on
+          {t("reportGeneratedOn")}
         </Text>
         <>
           <PDFBodySm>{dateFormatter(new Date())}</PDFBodySm>

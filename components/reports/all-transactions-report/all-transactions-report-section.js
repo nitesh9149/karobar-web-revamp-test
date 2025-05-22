@@ -47,13 +47,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
-import { useTranslation } from "next-i18next";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { t } from "i18next";
 import { formatDateToISOWithTime } from "@/utils";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -214,7 +214,7 @@ const AllTransactionsReportSection = ({ type }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            title={t("allTransactionsReport")}
+            title="allTransactionsReport"
             count={transactionCount}
             filterObj={filterObj}
             pdfProps={{
@@ -321,16 +321,16 @@ const AllTransactionsReportSection = ({ type }) => {
             />
             <ReportCard
               amount={overview?.total_purchases ?? 0}
-              description={t("totalPurchases")}
+              description="totalPurchases"
               info={`${t("purchase")} - ${t("purchaseReturn")}`}
             />
             <ReportCard
               amount={overview?.payment_in ?? 0}
-              description={t("totalPaymentsIn")}
+              description="totalPaymentsIn"
             />
             <ReportCard
               amount={overview?.payment_out ?? 0}
-              description={t("totalPaymentsOut")}
+              description="totalPaymentsOut"
             />
           </ReportCardWrapper>
 

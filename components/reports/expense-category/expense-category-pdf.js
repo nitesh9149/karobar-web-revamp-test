@@ -30,18 +30,18 @@ export const ExpenseCategoryPdf = ({ reports, pdfProps }) => {
           <ReportPDFInfoSection
             toDate={pdfProps?.toDate}
             fromDate={pdfProps?.fromDate}
-            title={t("expenseCategories")}
+            title="expenseCategories"
           >
             <ReportPDFLabelValueDisplay
               color="dark"
               weight="500"
-              label={t("totalAmount")}
+              label="totalAmount"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalCategory")}
+            infoTitle="totalCategory"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

@@ -5,7 +5,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { AddEditPartyForm } from "./add-update-party-form";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function AddEditPartyWithCustomField({
   editMode = false,
@@ -18,8 +18,6 @@ function AddEditPartyWithCustomField({
   const isControlledRef = useRef(
     typeof open === "boolean" && typeof onOpenChange === "function",
   );
-
-  const { t } = useTranslation();
   const [addEditPartyDialogOpen, setAddEditPartyDialogOpen] = useState(false);
   const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false);
   return (
@@ -35,7 +33,7 @@ function AddEditPartyWithCustomField({
       {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContentBordered
         className="max-w-[850px]"
-        title={t(editMode ? "updateParty" : "addNewParty")}
+        title={editMode ? "updateParty" : "addNewParty"}
         hidden={customFieldDialogOpen}
       >
         <AddEditPartyForm

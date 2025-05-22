@@ -61,9 +61,9 @@ import { useShallow } from "zustand/react/shallow";
 import mixpanel from "@/lib/mixpanel";
 import { useUpdateUser } from "../queries-mutations";
 import { format } from "date-fns";
-import { useTranslation } from "next-i18next";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useLanguage } from "@/hooks/use-language";
+import { useTranslation } from "@/lib/next-i18next";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const debouncedHandler = debounce((fn) => fn(), 5000);
@@ -108,7 +108,6 @@ const GeneralSettingsSection = () => {
       </CardWrapper>
 
       {/* Language Card */}
-
       <Card>
         <CardBody>
           <BodyMd className="font-semibold">{t("language")}</BodyMd>
@@ -172,10 +171,7 @@ const GeneralSettingsSection = () => {
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[310px] p-0">
               <Command>
-                <CommandInput
-                  autoComplete="off"
-                  placeholder={t("searchCurrency")}
-                />
+                <CommandInput autoComplete="off" placeholder="searchCurrency" />
                 <CommandEmpty>{t("currencyNotFound")}</CommandEmpty>
                 <CommandList>
                   {region.currencies.map((curr) => (

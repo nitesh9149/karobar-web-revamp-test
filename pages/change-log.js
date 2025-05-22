@@ -1,22 +1,24 @@
 import { BodyMd, HeadingXl } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Button } from "@/components/ui/button";
-import { NextSeo } from "next-seo";
 import { SendFeedbackDialog } from "@/features/support/components/send-feedback-dialog";
 import { ChangeLogList } from "@/features/support/components/change-log-list";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+import { Fragment } from "react";
 
 export default function ChangeLog() {
   const { t } = useTranslation();
   return (
-    <>
-      <NextSeo title={t("whatsNew")} />
+    <Fragment>
+      <NextSeo title="whatsNew" />
       <section className="px-6 pt-8">
         <div className="max-w-[690px] mx-auto">
           <header>
             <HeadingXl className="pb-3">{t("checkoutWhatsNew")}</HeadingXl>
             <BodyMd className="text-default-secondary">
-              {`${t("wantToSuggestNewFeature")}?`}{" "}
+              {`${t("wantToSuggestNewFeature")}?`}
               <SendFeedbackDialog>
                 <Button className="p-0 font-normal" intent="link">
                   {t("submitRequest")}
@@ -29,7 +31,7 @@ export default function ChangeLog() {
           </div>
         </div>
       </section>
-    </>
+    </Fragment>
   );
 }
 

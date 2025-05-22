@@ -5,8 +5,10 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "./ui/empty-state";
+import { useTranslation } from "@/lib/next-i18next";
 
 function NoInvoiceEmptyView() {
+  const { t } = useTranslation();
   return (
     <Empty className="max-w-[356px]">
       <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
@@ -18,9 +20,9 @@ function NoInvoiceEmptyView() {
         />
       </figure>
       <EmptyHeader>
-        <EmptyTitle>No Invoice Data Found</EmptyTitle>
+        <EmptyTitle>{t("noInvoiceDataFound")}</EmptyTitle>
         <EmptyDescription>
-          Please search with different keywords or create new invoice.
+          {t("searchWithDiffKeywordsOrCreateNewInvoice")}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>

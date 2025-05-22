@@ -213,7 +213,7 @@ const AddUpdateAccountForm = ({
                         <Input
                           intent="transparent"
                           maxLength="300"
-                          placeholder={t("enterAccountHolderName")}
+                          placeholder="enterAccountHolderName"
                           {...field}
                         />
                       </FormControl>
@@ -235,11 +235,11 @@ const AddUpdateAccountForm = ({
                       <Input
                         intent="transparent"
                         maxLength="300"
-                        placeholder={t(
+                        placeholder={
                           isAccountTypeWallet
                             ? "enterWalletID"
-                            : "enterAccountNuber",
-                        )}
+                            : "enterAccountNuber"
+                        }
                         {...field}
                       />
                     </FormControl>
@@ -254,11 +254,9 @@ const AddUpdateAccountForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {t(
-                          isAccountTypeWallet
-                            ? "currentWalletBalance"
-                            : "currentAccountBalance",
-                        )}
+                        {isAccountTypeWallet
+                          ? "currentWalletBalance"
+                          : "currentAccountBalance"}
                       </FormLabel>
                       <FormControl>
                         <PositiveDecimalInput

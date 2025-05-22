@@ -66,38 +66,47 @@ import {
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useTranslation } from "next-i18next";
+
 import mixpanel from "@/lib/mixpanel";
-import { t } from "i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function StockDialogContent({ title, children, ...props }) {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered className="max-w-[34rem]" title={title} {...props}>
+    <DialogContentBordered
+      className="max-w-[34rem]"
+      title={t(title)}
+      {...props}
+    >
       {children}
     </DialogContentBordered>
   );
 }
 
 function SerialStockDialogContent({ title, children }) {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered className="max-w-[32rem]" title={title}>
+    <DialogContentBordered className="max-w-[32rem]" title={t(title)}>
       {children}
     </DialogContentBordered>
   );
 }
 
-const stockSchema = z
-  .object({
-    quantity: z.any(),
-    rate: z.coerce.number().optional(),
-    date: z.date(),
-    note: z.string().optional(),
-  })
+function useStockSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      quantity: z.any(),
+      rate: z.coerce.number().optional(),
+      date: z.date(),
+      note: z.string().optional(),
+    })
 
-  .refine((val) => val.quantity?.stock > 0, {
-    message: "Stock Quantity is required",
-    path: ["quantity"],
-  });
+    .refine((val) => val.quantity?.stock > 0, {
+      message: t("stockQuantityIsRequired"),
+      path: ["quantity"],
+    });
+}
 
 function StockForm({
   type,
@@ -121,6 +130,7 @@ function StockForm({
   );
 
   const { toast } = useToast();
+  const stockSchema = useStockSchema();
   const [disableField, setDisableField] = useState(isEditMode);
 
   const form = useForm({
@@ -441,9 +451,11 @@ function StockForm({
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContentBasic
-                    title={`Delete ${
-                      type === "add" ? "Added" : "Reduced"
-                    } Stock?`}
+                    title={`${t(
+                      type === "add"
+                        ? "deleteAddedStock"
+                        : "deleteReducedStock",
+                    )}?`}
                     description={t(
                       type === "add"
                         ? "deleteAddedStockConfirm"

@@ -7,10 +7,11 @@ import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { HeadingLg } from "@/components/ui/typography";
 import { CancelEditDialog } from "@/components/import-data/cancel-edit-dialog";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const balanceTypes = ["receivable", "payable"];
 export const partyTypes = ["customer", "supplier"];
@@ -183,7 +184,7 @@ export default function ImportPartiesPage() {
 
   return (
     <>
-      <NextSeo title={t("importParties")} />
+      <NextSeo title="importParties" />
       <Page>
         {!!data.length ? (
           <Fragment>
@@ -239,7 +240,7 @@ export default function ImportPartiesPage() {
           </Fragment>
         ) : (
           <Fragment>
-            <PageHeader title={t("importPartiesIn3Steps")} />
+            <PageHeader title="importPartiesIn3Steps" />
             <div className="mt-6 grid md:grid-cols-2 gap-8">
               <ImportPartiesSteps />
               <CsvDropzone type={PARTIES} populate={populate} />

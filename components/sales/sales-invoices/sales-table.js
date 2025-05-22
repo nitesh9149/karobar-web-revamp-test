@@ -95,9 +95,9 @@ import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-ca
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import ThermalPrinterButton from "@/components/ReceiptPrinter";
 import { TRANSACTION_STATUS_BADGE_INTENT_MAPPING } from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 
 function SalesTable({
   type,
@@ -442,10 +442,11 @@ const SalesDialogContent = ({
     numberToWordFormatter,
   };
 
-  const printText =
+  const printText = t(
     invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
-      ? "Print Receipt"
-      : "Print PDF";
+      ? "printReceipt"
+      : "printPDF",
+  );
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
 
@@ -594,7 +595,7 @@ const SalesDialogContent = ({
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {isPaymentCredit
-                            ? "Credit"
+                            ? t("credit")
                             : invoiceDetails.from_account_name}
                         </BodyMd>
                       </li>
@@ -872,7 +873,7 @@ const SalesDialogContent = ({
                       <EditIcon />
                     </IconButton>
                   </TooltipTrigger>
-                  <TooltipContent title={t("editInvoice")} />
+                  <TooltipContent title="editInvoice" />
                 </Tooltip>
               )}
 
@@ -1036,19 +1037,19 @@ const AlertDialogDeleteInvoice = ({
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title={t("deleteInvoice")} />
+        <TooltipContent title="deleteInvoice" />
       </Tooltip>
       <AlertDialogContentBasic
         className="max-w-[432px]"
         title={`${t("delete")} ${t(INVOICE_TYPE_TITLE[type])}?`}
-        description={t("deleteTransactionConfirm")}
+        description="deleteTransactionConfirm"
       >
         <AlertDialogFooter>
           <ButtonWithLoader
-            disabledAndLoading={isPending}
-            onClick={deleteInvoice}
             size="2"
             intent="outline"
+            onClick={deleteInvoice}
+            disabledAndLoading={isPending}
           >
             {t("yesDelete")}
           </ButtonWithLoader>

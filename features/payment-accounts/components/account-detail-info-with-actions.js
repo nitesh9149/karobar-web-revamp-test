@@ -9,10 +9,11 @@ import { PdfIcon } from "@/components/icons";
 import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
 import { ButtonLink } from "@/components/ui/button";
 import { AccountType } from "./add-update-account-form";
-import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 function AccountDetailInfoWithActions() {
   const { t } = useTranslation();

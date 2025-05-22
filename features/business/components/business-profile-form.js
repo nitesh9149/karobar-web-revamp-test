@@ -35,6 +35,9 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DangerZoneSection } from "../danger-zone-section";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { region } from "@/config/region";
 
 function useBusinessProfileSchema() {
   const { t } = useTranslation();
@@ -178,7 +181,7 @@ const BusinessProfileForm = () => {
           onSubmit={form.handleSubmit(onSubmit)}
           className="border border-soft px-6 bg-background rounded-4"
         >
-          <SectionTitle title={t("basicInformation")} />
+          <SectionTitle title="basicInformation" />
           <div className="border-t border-soft -mx-6 p-6 space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_110px] gap-8">
               <div className="lg:order-last">
@@ -193,7 +196,6 @@ const BusinessProfileForm = () => {
                           value={value}
                           accept="image/*"
                           onChange={onChange}
-                          placeholder={t("uploadLogo")}
                           placeholderSource="/img/logo-placeholder.png"
                         />
                       </FormControl>
@@ -210,8 +212,8 @@ const BusinessProfileForm = () => {
                       <FormLabel>{t("businessName")}</FormLabel>
                       <FormControl>
                         <Input
-                          maxLength="100"
-                          placeholder={t("enterYourBusinessName")}
+                          maxLength={100}
+                          placeholder="enterYourBusinessName"
                           {...field}
                         />
                       </FormControl>
@@ -227,7 +229,7 @@ const BusinessProfileForm = () => {
                       <FormLabel>{t("businessContactNumber")}</FormLabel>
                       <FormControl>
                         <PhoneNumberInput
-                          placeholder={t("enterYourBusinessContactNumber")}
+                          placeholder="enterYourBusinessContactNumber"
                           {...field}
                         />
                       </FormControl>
@@ -244,10 +246,7 @@ const BusinessProfileForm = () => {
                 <FormItem>
                   <FormLabel>{t("businessEmail")}</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder={t("enterYourBusinessEmail")}
-                      {...field}
-                    />
+                    <Input placeholder="enterYourBusinessEmail" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -294,7 +293,7 @@ const BusinessProfileForm = () => {
 
           {region.enableBusinessLocation && (
             <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
-              <SectionTitle title={t("addressInformation")} />
+              <SectionTitle title="addressInformation" />
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
@@ -352,7 +351,7 @@ const BusinessProfileForm = () => {
                     <FormItem>
                       <FormLabel>{t("streetAddress")}</FormLabel>
                       <FormControl>
-                        <Input placeholder={t("enterStreetName")} {...field} />
+                        <Input placeholder="enterStreetName" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -363,7 +362,7 @@ const BusinessProfileForm = () => {
           )}
 
           <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
-            <SectionTitle title={t("financialInformation")} />
+            <SectionTitle title="financialInformation" />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
@@ -372,10 +371,7 @@ const BusinessProfileForm = () => {
                   <FormItem>
                     <FormLabel>{t("registrationNumber")}</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder={t("enterRegistrationNumber")}
-                        {...field}
-                      />
+                      <Input placeholder="enterRegistrationNumber" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -432,9 +428,10 @@ function TotalPaymentAccounts() {
 }
 
 const SectionTitle = ({ title }) => {
+  const { t } = useTranslation();
   return (
     <div className="py-4">
-      <BodyMd className="font-semibold">{title}</BodyMd>
+      <BodyMd className="font-semibold">{t(title)}</BodyMd>
     </div>
   );
 };

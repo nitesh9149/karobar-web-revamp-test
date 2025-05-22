@@ -3,7 +3,6 @@ import { IconButton } from "../ui/icon-button";
 import { Button } from "../ui/button";
 import { cn, scrollTo } from "@/utils";
 import { useRef } from "react";
-import { useTranslation } from "next-i18next";
 
 export const ReportNavigationSection = ({
   buttonsList,

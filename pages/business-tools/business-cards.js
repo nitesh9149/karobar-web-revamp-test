@@ -3,11 +3,12 @@ import { Page, PageHeader } from "@/components/ui/page";
 import { SelectBusinessCard } from "@/features/business-cards/components/select-business-card";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useUserStore } from "@/stores/user";
-import { NextSeo } from "next-seo";
 import { useState } from "react";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 function BusinessCardsPage() {
   const { t } = useTranslation();
@@ -39,9 +40,9 @@ function BusinessCardsPage() {
 
   return (
     <Page className="2xl:w-fit 2xl:mx-auto">
-      <NextSeo title={t("generateYourBusinessCard")} />
+      <NextSeo title="generateYourBusinessCard" />
       <header className="pb-12">
-        <PageHeader title={t("generateYourBusinessCard")} />
+        <PageHeader title="generateYourBusinessCard" />
       </header>
       <div className="flex justify-between flex-wrap gap-8">
         <div className="flex-grow 2xl:flex-grow-0">

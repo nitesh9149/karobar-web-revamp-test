@@ -9,9 +9,10 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatDateToISOWithTime } from "@/utils";
-import { NextSeo } from "next-seo";
 import { useState } from "react";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function QuotationListPage() {
   const { t } = useTranslation();
@@ -48,7 +49,7 @@ export default function QuotationListPage() {
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   return (
     <>
-      <NextSeo title={t("quotations")} />
+      <NextSeo title="quotations" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
@@ -79,9 +80,9 @@ export default function QuotationListPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.quotation}
-          title={t("createFirstQuotation")}
-          description={t("clickToCreateQuotation")}
-          linkTitle={t("createNewQuotation")}
+          title="createFirstQuotation"
+          description="clickToCreateQuotation"
+          linkTitle="createNewQuotation"
           link={isPermissionCreateSale ? "/quotations/create" : ""}
         />
       )}

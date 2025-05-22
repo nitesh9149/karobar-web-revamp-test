@@ -25,7 +25,7 @@ import { Input } from "@/components/ui/input";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdateUser } from "../queries-mutations";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const MyAccountForm = () => {
   const { toast } = useToast();
@@ -155,7 +155,7 @@ const MyAccountForm = () => {
     <Fragment>
       <Dialog open={isOtpDialogOpen} onOpenChange={setIsOtpDialogOpen}>
         <DialogContentBasic
-          title={t("verifyOTP")}
+          title="verifyOTP"
           description={t("enterVerificationCode", {
             code: country.dialCode,
             phone: phoneNumber,
@@ -199,7 +199,6 @@ const MyAccountForm = () => {
                         type="file"
                         accept="image/*"
                         value={value}
-                        placeholder={t("uploadPhoto")}
                         onChange={(file) => {
                           onChange(file);
                         }}
@@ -217,7 +216,7 @@ const MyAccountForm = () => {
                   <FormItem>
                     <FormLabel>{t("yourName")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("enterYourName")} {...field} />
+                      <Input placeholder="enterYourName" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -233,7 +232,7 @@ const MyAccountForm = () => {
                     <FormControl>
                       <PhoneNumberWithDialCode
                         readOnly={!allowPhoneNumberChange}
-                        placeholder={t("enterYourPhoneNumber")}
+                        placeholder="enterYourPhoneNumber"
                         maxLength={country.phoneNumberLength}
                         {...field}
                       />
@@ -250,7 +249,7 @@ const MyAccountForm = () => {
                   <FormItem>
                     <FormLabel>{t("yourEmail")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("enterYourEmail")} {...field} />
+                      <Input placeholder="enterYourEmail" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -262,9 +261,9 @@ const MyAccountForm = () => {
           <div className="w-full flex items-center justify-between py-4 border-t border-soft px-6">
             <LogoutAlertDialog>
               <Button
-                iconStart={LogoutIcon}
-                intent="plainError"
                 className="px-0"
+                intent="plainError"
+                iconStart={LogoutIcon}
               >
                 {t("logOut")}
               </Button>

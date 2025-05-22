@@ -1,14 +1,12 @@
 import { Page } from "@/components/ui/page";
 import { GreetingCardLists } from "@/features/greeting-cards/components/greetings-card-lists";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
-import { useTranslation } from "next-i18next";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function GreetingCardsPage() {
-  const { t } = useTranslation();
   return (
     <Page>
-      <NextSeo title={t("browseGreetingCards")} />
+      <NextSeo title="browseGreetingCards" />
       <GreetingCardLists />
     </Page>
   );

@@ -19,7 +19,7 @@ import {
 } from "@/features/user/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
-import { NextSeo } from "next-seo";
+import { NextSeo } from "@/lib/next-seo";
 import { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 
@@ -73,7 +73,7 @@ function LockScreenPage() {
   return (
     <Fragment>
       {isSuccess && <RedirectLoader />}
-      <NextSeo title="App Lock" />
+      <NextSeo title="appLock" />
       <div className="p-4 bg-secondary h-full flex items-center justify-center scrollbar-thin overflow-y-auto">
         <div className="flex-grow max-w-md space-y-12">
           <div className="flex items-center justify-center">

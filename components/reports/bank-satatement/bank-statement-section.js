@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -44,13 +44,14 @@ import { BankStatementPdf } from "./bank-statement-pdf";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
@@ -151,7 +152,7 @@ const BankStatementReportSection = ({ type }) => {
   }, [debouncedSearch, type]);
 
   return (
-    <>
+    <Fragment>
       <NextSeo
         title={t(bankName ? "bankStatement" : "bankStatementFill", {
           bankName,
@@ -161,7 +162,7 @@ const BankStatementReportSection = ({ type }) => {
         <div className="space-y-4">
           <ReportSectionHeaders
             count={transactionCount}
-            title={t("bankStatement")}
+            title="bankStatement"
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
@@ -240,7 +241,7 @@ const BankStatementReportSection = ({ type }) => {
               <ReportCardSkeleton />
             ) : (
               <ReportCard
-                description={t("closingBalance")}
+                description="closingBalance"
                 amount={overview?.total_amount ?? 0}
               />
             )}
@@ -282,7 +283,7 @@ const BankStatementReportSection = ({ type }) => {
           )}
         </div>
       </div>
-    </>
+    </Fragment>
   );
 };
 

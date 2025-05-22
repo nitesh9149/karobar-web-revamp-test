@@ -19,6 +19,7 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useState } from "react";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "@/lib/next-i18next";
 
 const GalleryBillDialogContent = ({
   idx,
@@ -26,6 +27,7 @@ const GalleryBillDialogContent = ({
   isIcomeExpenseOpen,
   setIncomeExpenseOpen,
 }) => {
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
 
   const isPermissionViewPartyCustomer =
@@ -96,7 +98,7 @@ const GalleryBillDialogContent = ({
           size="2"
           intent="ghost"
         >
-          Download Bill
+          {t("downloadBill")}
         </Button>
         <Popover>
           <PopoverTrigger asChild>
@@ -107,7 +109,7 @@ const GalleryBillDialogContent = ({
               intent="outline"
               className="ml-auto"
             >
-              Bill Info
+              {t("billInfo")}
             </Button>
           </PopoverTrigger>
 
@@ -119,13 +121,13 @@ const GalleryBillDialogContent = ({
           >
             <ul className="space-y-2">
               <li className="flex gap-4">
-                <BodyXs className="w-[80px]">Transaction:</BodyXs>
+                <BodyXs className="w-[80px]">{t("transaction")}:</BodyXs>
                 <BodyXs className="text-default">
                   {transaction?.type_name}
                 </BodyXs>
               </li>
               <li className="flex gap-4">
-                <BodyXs className="w-[80px]">Invoice ID:</BodyXs>
+                <BodyXs className="w-[80px]">{t("invoiceID")}:</BodyXs>
                 <BodyXs className="text-default">
                   #
                   {transaction?.manual_number
@@ -137,7 +139,7 @@ const GalleryBillDialogContent = ({
                 isPermissionViewPartySupplier &&
                 transaction?.party_details?.name && (
                   <li className="flex gap-4">
-                    <BodyXs className="w-[80px]">Party:</BodyXs>
+                    <BodyXs className="w-[80px]">{t("party")}:</BodyXs>
                     <BodyXs className="text-default">
                       {transaction?.party_details?.name}
                     </BodyXs>
@@ -145,7 +147,7 @@ const GalleryBillDialogContent = ({
                 )}
               {transaction?.date && (
                 <li className="flex gap-4">
-                  <BodyXs className="w-[80px]">Invoice Date:</BodyXs>
+                  <BodyXs className="w-[80px]">{t("invoiceDate")}:</BodyXs>
                   <BodyXs className="text-default">
                     {dateFormatter(transaction?.date)}
                   </BodyXs>
@@ -162,7 +164,7 @@ const GalleryBillDialogContent = ({
           >
             <DialogTrigger asChild>
               <Button iconStart={EyeIcon} size="2">
-                View Full Transaction
+                {t("viewFullTransaction")}
               </Button>
             </DialogTrigger>
             <IncomeExpenseDialogContent
@@ -194,7 +196,7 @@ const GalleryBillDialogContent = ({
           </Dialog>
         ) : (
           <ButtonLink href={fullTransactionLink} iconStart={EyeIcon} size="2">
-            View Full Transaction
+            {t("viewFullTransaction")}
           </ButtonLink>
         )}
       </DialogFooterBordered>

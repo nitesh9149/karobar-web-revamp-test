@@ -41,8 +41,9 @@ import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transaction
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();

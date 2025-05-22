@@ -32,18 +32,18 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
           <ReportPDFInfoSection
             toDate={pdfProps.toDate}
             fromDate={pdfProps?.fromDate}
-            title={t("cashInHandStatement")}
+            title="cashInHandStatement"
           >
             <ReportPDFLabelValueDisplay
               color="dark"
               weight="500"
-              label={t("closingBalance")}
+              label="closingBalance"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalEntries")}
+            infoTitle="totalEntries"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

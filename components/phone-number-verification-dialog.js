@@ -34,9 +34,9 @@ export function PhoneNumberVerificationDialog({
       <Dialog open={isPhoneDialogOpen} onOpenChange={setPhoneDialogOpen}>
         <DialogContentBasic
           className="max-w-[500px]"
-          title={t("addPhoneNumber")}
+          title="addPhoneNumber"
           onCloseAutoFocus={manageFocusOnClose}
-          description={t("verifyPhoneNumberToConnect")}
+          description="verifyPhoneNumberToConnect"
         >
           <AddPhoneNumberForm
             updatePhoneNumber={setPhoneNumber}
@@ -47,7 +47,7 @@ export function PhoneNumberVerificationDialog({
 
       <Dialog open={isOtpDialogOpen} onOpenChange={setOtpDialogOpen}>
         <DialogContentBasic
-          title={t("verifyOTP")}
+          title="verifyOTP"
           description={t("enterVerificationCode", {
             code: country.dialCode,
             phone: phoneNumber,

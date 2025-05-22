@@ -1,7 +1,7 @@
 import { PrefixTable } from "@/components/settings/transactions/prefix-table";
 import { Page } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
-import { NextSeo } from "next-seo";
+import { NextSeo } from "@/lib/next-seo";
 import { useRouter } from "next/router";
 import React from "react";
 

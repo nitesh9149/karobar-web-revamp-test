@@ -13,9 +13,10 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatDateToISOWithTime } from "@/utils";
-import { NextSeo } from "next-seo";
 import { useState } from "react";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function PurchaseReturnListPage() {
   const { t } = useTranslation();
@@ -55,7 +56,7 @@ export default function PurchaseReturnListPage() {
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
   return (
     <>
-      <NextSeo title="Purchase Return" />
+      <NextSeo title="purchaseReturn" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader

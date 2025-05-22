@@ -21,7 +21,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { ImportEmptySection } from "../import-empty-section";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ImportDataHoverCard } from "../parties/parties-table";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const itemColumns = [
   "Item Name",
@@ -158,7 +158,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title={t("editItem")} />
+            <TooltipContent title="editItem" />
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -174,7 +174,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                 <TrashIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title={t("deleteItem")} />
+            <TooltipContent title="deleteItem" />
           </Tooltip>
         </TableCell>
       </TableRow>

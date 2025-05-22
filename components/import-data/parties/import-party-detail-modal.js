@@ -197,7 +197,7 @@ function ImportPartyDetailForm({
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder={t("enterNameOfParty")}
+                      placeholder="enterNameOfParty"
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("name");
@@ -218,7 +218,7 @@ function ImportPartyDetailForm({
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder={t("enterPartyPhoneNumber")}
+                      placeholder="enterPartyPhoneNumber"
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("phoneNumber");
@@ -272,7 +272,7 @@ function ImportPartyDetailForm({
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder={t("enterPartyAddress")}
+                      placeholder="enterPartyAddress"
                       {...field}
                     />
                   </FormControl>
@@ -289,7 +289,7 @@ function ImportPartyDetailForm({
                   <FormControl>
                     <InputWithCurrencyPrefix
                       intent="transparent"
-                      placeholder={t("enterOpeningBalance")}
+                      placeholder="enterOpeningBalance"
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("openingBalance");

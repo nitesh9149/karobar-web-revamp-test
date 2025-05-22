@@ -10,7 +10,7 @@ import {
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function PurchasePageAction() {
   const { t } = useTranslation();
@@ -31,7 +31,7 @@ function PurchasePageAction() {
                 <SettingsIcon />
               </IconButtonLink>
             </TooltipTrigger>
-            <TooltipContent title={t("transactionSettings")} />
+            <TooltipContent title="transactionSettings" />
           </Tooltip>
         )}
         {isPermissionCreatePurchase && (

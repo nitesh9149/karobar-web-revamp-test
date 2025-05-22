@@ -40,8 +40,8 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { getReportsIncomeExpenseTransactions } from "@/features/reports/services";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
@@ -127,11 +127,11 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
             count={transactionCount}
-            title={t(
+            title={
               type === "income"
                 ? "incomeTransactionReport"
-                : "expenseTransactoinReport",
-            )}
+                : "expenseTransactoinReport"
+            }
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
@@ -192,7 +192,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
           <ReportCardWrapper count={transactionCount}>
             <ReportCard
               amount={overview?.total ?? 0}
-              description={t("totalAmount")}
+              description="totalAmount"
             />
           </ReportCardWrapper>
           <div>

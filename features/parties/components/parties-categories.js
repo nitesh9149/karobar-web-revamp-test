@@ -240,7 +240,6 @@ const AddCategoryDialog = () => {
 };
 
 const EditCategoryDialog = ({ name, idx }) => {
-  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -249,7 +248,7 @@ const EditCategoryDialog = ({ name, idx }) => {
           <EditIcon />
         </IconButton>
       </DialogTrigger>
-      <CategoryDialogContent title={t("editPartyCategory")}>
+      <CategoryDialogContent title="editPartyCategory">
         <AddCategoryForm
           editMode
           idx={idx}

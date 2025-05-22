@@ -1,4 +1,3 @@
-import { NextSeo } from "next-seo";
 import React, { useState } from "react";
 import { InsightsAnalytics } from "@/features/dashboard/components/insights-analytics";
 import {
@@ -10,17 +9,16 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-breakdown-card";
 import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-customer-or-supplier-card";
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
-import { useTranslation } from "next-i18next";
 import { InsightLink } from "@/features/dashboard/components/insight-item";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function SalesInsightsPage() {
-  const { t } = useTranslation();
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
 
   return (
     <Page>
-      <NextSeo title="Sales Insights" />
-      <PageHeader back title={t("salesInsights")}>
+      <NextSeo title="salesInsights" />
+      <PageHeader back title="salesInsights">
         <InsightsPageActions
           activeIntent="primary"
           value={duration}
@@ -35,16 +33,16 @@ export default function SalesInsightsPage() {
             <AccountsBreakDownCard
               type="sale"
               duration={duration}
-              title={t("salesBreakdown")}
+              title="salesBreakdown"
             />
             <TopSellingOrPurchasedItemCard
               type="sale"
               duration={duration}
-              title={t("topSellingItems")}
+              title="topSellingItems"
             >
               <InsightLink
+                label="viewAllItems"
                 href={`/sale/top/selling-items?duration=${duration}`}
-                label="View all Items"
               />
             </TopSellingOrPurchasedItemCard>
           </div>
@@ -52,11 +50,11 @@ export default function SalesInsightsPage() {
             <TopCustomerOrSupplierCard
               type="sale"
               duration={duration}
-              title={t("topCustomers")}
+              title="topCustomers"
             >
               <InsightLink
+                label="viewAllCustomers"
                 href={`/sale/top/customers?duration=${duration}`}
-                label="View all Customers"
               />
             </TopCustomerOrSupplierCard>
           </div>

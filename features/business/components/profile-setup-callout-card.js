@@ -37,8 +37,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useUpdateBusinessInfo } from "../queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useTranslation } from "@/lib/next-i18next";
 
 function BusinessProfileCompleteCicularProgressBar() {
   let progress = 0;
@@ -311,7 +311,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                         <FormControl>
                           <Input
                             intent="transparent"
-                            placeholder={t("enterStreetAddress")}
+                            placeholder="enterStreetAddress"
                             {...field}
                           />
                         </FormControl>

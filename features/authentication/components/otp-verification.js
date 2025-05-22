@@ -8,7 +8,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
-import { NextSeo } from "next-seo";
 import { Label } from "@/components/ui/label";
 import {
   InputOTP,
@@ -22,8 +21,10 @@ import { useUserStore } from "@/stores/user";
 import { useOtpLogin } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import RegionImage from "@/components/region-image";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const maxOtpLength = 6;
 
@@ -126,7 +127,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
 
   return (
     <>
-      <NextSeo title="Otp Verification" />
+      <NextSeo title="otpVerification" />
       {isSuccess && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">

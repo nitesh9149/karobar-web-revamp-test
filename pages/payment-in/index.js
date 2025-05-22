@@ -1,16 +1,14 @@
 import React from "react";
-import { NextSeo } from "next-seo";
 import { Page } from "@/components/ui/page";
-import { useTranslation } from "next-i18next";
 import { PaymentSection } from "@/components/sales/payment/payment-section";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { PAYMENT_TYPE } from "@/components/sales/payment/payment-form";
+import { NextSeo } from "@/lib/next-seo";
 
 const PaymentInPage = () => {
-  const { t } = useTranslation();
   return (
     <>
-      <NextSeo title={t("paymentIn")} />
+      <NextSeo title="paymentIn" />
       <Page>
         <PaymentSection type={PAYMENT_TYPE.paymentIn} />
       </Page>

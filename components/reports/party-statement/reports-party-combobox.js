@@ -68,7 +68,7 @@ const ReportsPartyCombobox = React.forwardRef(function (
         size="slim"
         className="w-[300px] pr-8"
         autoFocus={autoFocus}
-        placeholder={placeholder ?? t("searchForParty")}
+        placeholder={t(placeholder || "searchForParty")}
         disabled={disabled}
         displayValue={(val) => val?.name}
         onChange={(event) => setQuery(event.target.value)}

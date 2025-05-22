@@ -426,7 +426,7 @@ const IncomeExpenseForm = ({
                         type={type}
                         disabled={disableField}
                         autoFocus={!editMode}
-                        placeholder={t("searchForCategory")}
+                        placeholder="searchForCategory"
                       />
                       <FormMessage />
                     </FormItem>

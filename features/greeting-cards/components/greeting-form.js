@@ -46,7 +46,7 @@ function GreetingForm({
             id="businessName"
             name="businessName"
             startIcon={<StoreIcon />}
-            placeholder={t("enterYourBusinessName")}
+            placeholder="enterYourBusinessName"
             value={formValues?.businessName}
             onChange={(e) => {
               handleValueChange(e);
@@ -60,7 +60,7 @@ function GreetingForm({
             id="businessAddress"
             name="businessAddress"
             startIcon={<LocationIcon />}
-            placeholder={t("enterBusinessAddress")}
+            placeholder="enterBusinessAddress"
             value={formValues?.businessAddress}
             onChange={handleValueChange}
           />
@@ -71,7 +71,7 @@ function GreetingForm({
             id="contactNumber"
             name="contactNumber"
             startIcon={<CallIcon />}
-            placeholder={t("enterContactNumber")}
+            placeholder="enterContactNumber"
             value={formValues?.contactNumber}
             onChange={handleValueChange}
             maxLength="17"
@@ -95,7 +95,7 @@ function GreetingForm({
             <Textarea
               id="message"
               name="message"
-              placeholder={t("enterMessage")}
+              placeholder="enterMessage"
               value={formValues?.message}
               onChange={handleValueChange}
               rows="4"
@@ -106,9 +106,7 @@ function GreetingForm({
               className="absolute p-0 top-2 right-2 text-icon-icon cursor-pointer hover:bg-transparent"
               onClick={() => {
                 writeTextToClipboard(formValues?.message);
-                toast({
-                  title: t("messageCopied"),
-                });
+                toast({ title: t("messageCopied") });
               }}
             >
               <span className="material-symbols-outlined ">content_copy</span>

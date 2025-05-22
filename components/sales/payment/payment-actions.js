@@ -83,7 +83,7 @@ const PaymentActions = ({
                 </IconButton>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent title={t("moreActions")} />
+            <TooltipContent title="moreActions" />
           </Tooltip>
         )}
         <DropdownMenuContent align="end" hidden={dialogOpen}>

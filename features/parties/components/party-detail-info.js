@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/tooltip";
 import { PdfIcon } from "@/components/icons";
 import { Fragment } from "react";
-import { NextSeo } from "next-seo";
 import { getInitialsOfFirstTwoWords } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { SendReminderDropdown } from "./send-reminder-dropdown";
@@ -19,8 +18,10 @@ import { getPartyStatus } from "../utils";
 import { ImagePreview } from "@/components/image-preview";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { IconButtonLink } from "@/components/ui/icon-button";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "payable",
@@ -137,7 +138,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                     <PdfIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title={t("partyReport")} />
+                <TooltipContent title="partyReport" />
               </Tooltip>
             )}
 

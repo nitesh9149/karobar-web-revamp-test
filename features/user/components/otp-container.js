@@ -12,7 +12,7 @@ import { ResendOtp } from "@/components/resend-otp";
 import { capitalize } from "@/utils";
 import { useUserStore } from "@/stores/user";
 import { otpLogin } from "@/features/authentication/services";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const maxOtpLength = 6;
 

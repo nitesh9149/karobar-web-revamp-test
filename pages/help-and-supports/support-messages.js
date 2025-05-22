@@ -17,9 +17,9 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationSection } from "@/components/pagination-section";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
-import { NextSeo } from "next-seo";
 import { useTickets } from "@/features/support/queries-mutations";
-import { useTranslation } from "next-i18next";
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function SupportMessages() {
   const { t } = useTranslation();
@@ -33,6 +33,7 @@ export default function SupportMessages() {
     page_size: 10,
   });
   const searchResult = data?.results;
+
   searchResult?.forEach((element) => {
     element.images = [];
     if (element.image_1) {
@@ -48,7 +49,7 @@ export default function SupportMessages() {
 
   return (
     <>
-      <NextSeo title={t("supportMessages")} />
+      <NextSeo title="supportMessages" />
       <section className="px-6 pb-6">
         <div className="max-w-[900px] mx-auto">
           <header className="flex gap-4 py-8 items-center justify-between flex-wrap">
@@ -135,8 +136,8 @@ export default function SupportMessages() {
             <div className="py-10">
               <EmptyResultState
                 imageSrc="/img/no-result.png"
-                title={t("noSupportMessagesFound")}
-                description={t("noMessageInSupport")}
+                title="noSupportMessagesFound"
+                description="noMessageInSupport"
               />
             </div>
           )}

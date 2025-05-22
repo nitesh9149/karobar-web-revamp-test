@@ -13,7 +13,7 @@ import { useBusinessStore } from "@/stores/business";
 import Link from "next/link";
 import { useShallow } from "zustand/react/shallow";
 import { useHandleStaffLeave } from "../staffs/queries-mutations";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function DangerZoneSection() {
   const { t } = useTranslation();
@@ -25,16 +25,12 @@ function DangerZoneSection() {
     })),
   );
 
-  console.log("isPersonalFinance", isPersonalFinance);
-  console.log("role", role);
-
   return (
     <section className="mt-8 border border-soft bg-background rounded-4">
       <button
         onClick={toggleExpanded}
         className="p-4 w-full flex items-center justify-between"
       >
-        Danger Zone
         {t("dangerZone")}
         <ChevronDown className={expanded ? "" : "-rotate-90"} />
       </button>
@@ -64,14 +60,18 @@ function DangerZoneSection() {
 
               <div className="flex flex-col gap-y-1">
                 <HeadingSm>
-                  {isPersonalFinance
-                    ? "Delete Your Profile"
-                    : "Delete Business Profile"}
+                  {t(
+                    isPersonalFinance
+                      ? "deleteYourProfile"
+                      : "deleteBusinessProfile",
+                  )}
                 </HeadingSm>
                 <BodySm>
-                  {isPersonalFinance
-                    ? "This profile will be deleted & you will no longer be able to access it."
-                    : "Your business profile will be deleted permanently."}
+                  {t(
+                    isPersonalFinance
+                      ? "deleteProfilePermanently"
+                      : "deleteBusinessProfilePermanently",
+                  )}
                 </BodySm>
               </div>
             </Link>
@@ -86,6 +86,7 @@ function DangerZoneSection() {
 }
 
 function LeaveBusinessAlertDialog() {
+  const { t } = useTranslation();
   const { role, name } = useBusinessStore(
     useShallow((state) => ({
       role: state.role,
@@ -121,22 +122,19 @@ function LeaveBusinessAlertDialog() {
             </svg>
           </div>
           <div className="flex flex-col gap-y-1">
-            <HeadingSm>Leave this Business</HeadingSm>
-            <BodySm>
-              If you proceed with this, you will no longer be able to access
-              this business.
-            </BodySm>
+            <HeadingSm>{t("leaveThisBusiness")}</HeadingSm>
+            <BodySm>{t("noLongerAccessThisBusiness")}</BodySm>
           </div>
         </button>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title="Leave Business?"
-        description={`Are you sure you want to leave ${name} from ${role} role? `}
+        title={`${t("leaveBusiness")}?`}
+        description={t("leaveBusinessConfirm", { name, role })}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              No, Keep
+              {t("noKeep")}
             </Button>
           </AlertDialogCancel>
 
@@ -147,7 +145,7 @@ function LeaveBusinessAlertDialog() {
             onClick={() => mutate()}
             disabledAndLoading={isPending}
           >
-            Yes, Leave
+            {t("yesLeave")}
           </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>

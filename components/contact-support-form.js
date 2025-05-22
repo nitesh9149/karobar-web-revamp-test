@@ -184,7 +184,7 @@ export const ContactSupportForm = ({ onImagePreview }) => {
             <div>
               <EmptyResultState
                 imageSrc="/img/submission.png"
-                title={t("thankUForContacting")}
+                title="thankUForContacting"
                 description={t("yourSupoortTicketId", {
                   ticketId: mutation?.data.number,
                 })}

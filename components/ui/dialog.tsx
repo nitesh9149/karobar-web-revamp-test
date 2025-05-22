@@ -5,6 +5,7 @@ import { cn } from "@/utils";
 import { Slot } from "@radix-ui/react-slot";
 import { IconButton, IconButtonProps } from "./icon-button";
 import { ArrowLeftIcon } from "../icons";
+import { useTranslation } from "@/lib/next-i18next";
 
 const Dialog = DialogPrimitive.Root;
 const DialogPortal = DialogPrimitive.Portal;
@@ -106,16 +107,17 @@ function DialogContentBasic({
   hideCross = false,
   ...props
 }) {
+  const { t } = useTranslation();
   return (
     <DialogContentBase {...props}>
       {title && (
         <div className={cn("flex gap-x-3")}>
           {leadingNode}
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle>{t(title)}</DialogTitle>
         </div>
       )}
       {description && (
-        <DialogDescription className="mt-2">{description}</DialogDescription>
+        <DialogDescription className="mt-2">{t(description)}</DialogDescription>
       )}
       {children}
       {hideCross ? null : !leadingNode && <DialogCross />}
@@ -148,6 +150,7 @@ function DialogContentBordered({
   trailingNode?: React.ReactNode;
   headerClassName?: string;
 } & React.ComponentPropsWithoutRef<typeof DialogContentBase>) {
+  const { t } = useTranslation();
   return (
     <DialogContentBase className={cn("px-6 pt-0 pb-4", className)} {...props}>
       {title && (
@@ -158,7 +161,7 @@ function DialogContentBordered({
           )}
         >
           {leadingNode}
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle>{t(title)}</DialogTitle>
           {trailingNode}
         </div>
       )}

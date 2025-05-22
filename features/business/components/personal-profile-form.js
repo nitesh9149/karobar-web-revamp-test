@@ -14,14 +14,16 @@ import {
 import { BodyMd } from "@/components/ui/typography";
 import { ButtonWithLoader } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "@/lib/next-i18next";
 
 function PersonalProfileForm() {
+  const { t } = useTranslation();
   const business = useBusinessStore((state) => state.business);
 
   const form = useForm({
     resolver: zodResolver(
       z.object({
-        name: z.string().min(1, { message: "Profile name is required" }),
+        name: z.string().min(1, { message: t("profileNameIsRequired") }),
       }),
     ),
     defaultValues: {
@@ -63,7 +65,7 @@ function PersonalProfileForm() {
         className="border border-soft px-6 bg-background rounded-4"
       >
         <div className="py-4">
-          <BodyMd className="font-semibold">Basic Information</BodyMd>
+          <BodyMd className="font-semibold">{t("basicInformation")}</BodyMd>
         </div>
 
         <div className="-mx-6 border-t border-soft p-6">
@@ -72,11 +74,11 @@ function PersonalProfileForm() {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Profile Name</FormLabel>
+                <FormLabel>{t("profileName")}</FormLabel>
                 <FormControl>
                   <Input
-                    maxLength="100"
-                    placeholder="Enter your profile name"
+                    maxLength={100}
+                    placeholder="enterYourProfileName"
                     {...field}
                   />
                 </FormControl>
@@ -87,7 +89,7 @@ function PersonalProfileForm() {
         </div>
         <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
           <ButtonWithLoader type="submit" disabledAndLoading={isPending}>
-            Save Details
+            {t("saveDetails")}
           </ButtonWithLoader>
         </div>
       </form>

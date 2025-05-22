@@ -3,7 +3,7 @@ import { Button, ButtonLink } from "./ui/button";
 import { BodyMd, HeadingLg } from "./ui/typography";
 import { ChevronRight } from "./icons";
 import Image from "next/image";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function NeedAssistanceSection() {
   const { t } = useTranslation();

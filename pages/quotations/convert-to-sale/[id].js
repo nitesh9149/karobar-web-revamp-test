@@ -15,8 +15,8 @@ import {
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
+import { NextSeo } from "@/lib/next-seo";
 import { InvoiceLoadingSkeleton } from "@/pages/sales-invoices/[id]";
-import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import { useErrorBoundary } from "react-error-boundary";
 
@@ -59,9 +59,9 @@ export default function ConvertToSalePage() {
 
   return (
     <>
-      <NextSeo title="Convert To Sale" />
+      <NextSeo title="convertToSale" />
       <Page className="bg-secondary">
-        <PageHeader back title="Convert To Sale">
+        <PageHeader back title="convertToSale">
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>
@@ -73,7 +73,7 @@ export default function ConvertToSalePage() {
                     <SettingsIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title="Transaction Settings" />
+                <TooltipContent title="transactionSettings" />
               </Tooltip>
             )}
           </PageActions>

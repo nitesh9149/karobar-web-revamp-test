@@ -56,6 +56,7 @@ function RemindersTable({
       totalFetchedCount: remindersList?.length,
       totalDbRowCount: remindersCount,
     });
+
   return (
     <Table
       ref={tableContainerRef}
@@ -173,7 +174,7 @@ function DeleteReminderModal({ idx }) {
       <AlertDialogContentBasic
         className="max-w-[432px]"
         title={`${t("deleteFill", { text: t("reminder") })}...`}
-        description={t("deleteReminderConfirm")}
+        description="deleteReminderConfirm"
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>

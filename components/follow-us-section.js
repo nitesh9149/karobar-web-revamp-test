@@ -24,9 +24,7 @@ function FollowUsSection({ about }) {
                     : `https://${type}.com/${value}`
                 }
                 iconStart={socialIcons[type]}
-                onClick={() => {
-                  mixpanel.trackContactDetailsAction({ type });
-                }}
+                onClick={() => mixpanel.trackContactDetailsAction({ type })}
               >
                 {value}
               </ButtonLink>

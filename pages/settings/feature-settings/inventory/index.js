@@ -3,16 +3,17 @@ import { ManageInventorySections } from "@/components/settings/inventory/manage-
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { Skeleton } from "@/components/ui/skeleton";
-import { NextSeo } from "next-seo";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const InventoryFeaturesPage = () => {
   const { t } = useTranslation();
   return (
     <>
-      <NextSeo title={t("inventorySettings")} />
+      <NextSeo title="inventorySettings" />
       <Page className="bg-secondary px-8 max-w-[620px] space-y-6">
-        <PageHeader title={t("inventorySettings")} />
+        <PageHeader title="inventorySettings" />
         <div className="space-y-8">
           <ManageInventorySections />
         </div>

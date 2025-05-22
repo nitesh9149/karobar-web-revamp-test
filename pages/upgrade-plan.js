@@ -4,17 +4,15 @@ import { UpgradePlanSection } from "@/features/subscription/components/upgrade-p
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
-import { NextSeo } from "next-seo";
 import { Fragment } from "react";
-import { useTranslation } from "next-i18next";
+import { NextSeo } from "@/lib/next-seo";
 
 function UpgradePlanPage() {
-  const { t } = useTranslation();
   const role = useBusinessStore((state) => state.role);
   const isAdmin = role === "Admin";
   return (
     <Fragment>
-      <NextSeo title={t("upgradePlan")} />
+      <NextSeo title="upgradePlan" />
       <div
         className={cn(
           "place-items-center relative bg-background md:bg-secondary p-10 px-6 scrollbar-thin h-full overflow-y-auto",

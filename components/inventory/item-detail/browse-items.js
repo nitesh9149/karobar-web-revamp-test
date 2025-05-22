@@ -115,9 +115,9 @@ export function BrowseItems() {
           <div className="flex items-center gap-2 mt-6">
             <SearchInput
               size="slim"
-              placeholder="Search items..."
               value={searchTerm}
               onValueChange={setSearchTerm}
+              placeholder={`${t("searchItems")}...`}
             />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -137,9 +137,9 @@ export function BrowseItems() {
           <FiltersWrapper>
             <CategorySelect
               value={category}
+              placeholder="allCategories"
               onChange={(value) => setCategory(value)}
               className="bg-surface hover:bg-surface-hover border-0"
-              placeholder={t("allCategories")}
             />
             <StockSelect value={stock} onChange={(value) => setStock(value)} />
             <TypeFilter value={type} onChange={(value) => setType(value)} />

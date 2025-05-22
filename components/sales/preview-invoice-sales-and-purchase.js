@@ -24,10 +24,11 @@ import {
 } from "./preview-invoice-sales-purchase-pdf";
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
-import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import ThermalPrinterButton from "../ReceiptPrinter";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -87,10 +88,11 @@ const PreviewInvoice = () => {
     numberToWordFormatter,
   };
 
-  const printText =
+  const printText = t(
     invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
-      ? "Print Receipt"
-      : "Print PDF";
+      ? "printReceipt"
+      : "printPDF",
+  );
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
   const printPageSize = isQuotation ? "a4" : invoiceSettings?.printPageSize;

@@ -6,6 +6,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import Link from "next/link";
 import React from "react";
+import { useTranslation } from "next-i18next";
 
 function InsightList({ style, isPlaceholderData, ...props }) {
   return (
@@ -92,6 +93,7 @@ function InsightItemSkeleton({ rows = 10 }) {
 }
 
 function InsightLink({ href, label }) {
+  const { t } = useTranslation();
   return (
     <Link
       href={href}
@@ -100,7 +102,7 @@ function InsightLink({ href, label }) {
         className: "!px-0",
       })}
     >
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <span>
         <ChevronRight />
       </span>

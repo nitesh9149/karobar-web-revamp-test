@@ -5,7 +5,7 @@ import {
   PersonalCallOutCardCtaButton,
   SliderItem,
 } from "../../dashboard/components/personal-call-out-card-slider";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function AddUserPhoneNumberCalloutCard() {
   const triggerRef = useRef();

@@ -1,6 +1,5 @@
 import { Fragment, useEffect } from "react";
 import Cookies from "js-cookie";
-import { NextSeo } from "next-seo";
 import {
   AMOUNT_VISIBILITY_KEY,
   APPLOCK_STATUS,
@@ -16,10 +15,16 @@ import mixpanel from "@/lib/mixpanel";
 import { useUserStore } from "@/stores/user";
 import { useQueryClient } from "@tanstack/react-query";
 import { OnboardingFlow } from "@/features/authentication/components/onboarding-flow";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { GetServerSideProps } from "next";
+import { constructLocaleFromLang } from "@/utils";
+import { region } from "@/config/region";
+
+import nextI18NextConfig from "@/next-i18next.config";
+import { serverSideTranslations } from "next-i18next/serverSideTranslations";
 
 export default function LoginPage() {
-  const { ready, t } = useTranslation();
   const queryClient = useQueryClient();
   const reset = useUserStore((state) => state.reset);
 
@@ -48,16 +53,32 @@ export default function LoginPage() {
     queryClient.clear();
   }, [queryClient, reset]);
 
-  if (!ready) {
-    return <div>loading translations...</div>;
-  }
-
   return (
     <Fragment>
-      <NextSeo title={t("login")} />
+      <NextSeo title="login" />
       <div className="2xl:grid place-items-center relative bg-background md:bg-secondary p-10 px-6 scrollbar-thin h-full overflow-y-auto">
         <OnboardingFlow />
       </div>
     </Fragment>
   );
 }
+
+export const getServerSideProps: GetServerSideProps = async (ctx) => {
+  const locale =
+    ctx.req.cookies["i18next"] ??
+    constructLocaleFromLang(region.defaultLanguage);
+
+  return {
+    props: {
+      ...(await serverSideTranslations(locale, "translation", {
+        ...nextI18NextConfig,
+        i18n: {
+          ...nextI18NextConfig.i18n,
+          // we need to override the default locale, Otherwise translation for defaultLocale and currently requested
+          // locale both will be inserted. Doing so can lead to large HTML size.
+          defaultLocale: locale,
+        },
+      })),
+    },
+  };
+};

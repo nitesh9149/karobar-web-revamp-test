@@ -13,9 +13,9 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { NextSeo } from "next-seo";
 import { useFaqCategoryDetail } from "@/features/support/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function HelpAndSupportsDetailPage() {
   const router = useRouter();

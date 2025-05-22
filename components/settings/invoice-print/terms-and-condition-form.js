@@ -16,14 +16,19 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/text-area";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useTranslation } from "next-i18next";
 
 const TermsAndConditionsDialogContent = ({ title, children, ...props }) => {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered className="max-w-[600px]" title={title} {...props}>
+    <DialogContentBordered
+      className="max-w-[600px]"
+      title={t(title)}
+      {...props}
+    >
       {children}
     </DialogContentBordered>
   );

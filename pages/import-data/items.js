@@ -7,9 +7,10 @@ import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { HeadingLg } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { Fragment, useCallback, useState } from "react";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const tabOptions = [
   {
@@ -154,7 +155,7 @@ export default function ImportItemsPage() {
 
   return (
     <>
-      <NextSeo title="Import Items" />
+      <NextSeo title="importItems" />
       <Page>
         {!!data.length ? (
           <Fragment>
@@ -210,7 +211,7 @@ export default function ImportItemsPage() {
           </Fragment>
         ) : (
           <Fragment>
-            <PageHeader title={t("importItemsIn3Steps")} />
+            <PageHeader title="importItemsIn3Steps" />
             <div className="mt-6 grid md:grid-cols-2 gap-8">
               <ImportItemsSteps />
               <CsvDropzone populate={populate} />

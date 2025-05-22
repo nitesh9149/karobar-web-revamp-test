@@ -19,12 +19,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 
 const EditPermissionsDialogContent = ({ title, leadingNode, children }) => {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
+      title={t(title)}
       className="max-w-[1080px]"
-      title={title}
       leadingNode={leadingNode}
     >
       {children}
@@ -41,9 +43,11 @@ const EditPermissionsForm = ({
   ...props
 }) => {
   const { toast } = useToast();
-  const permissionsCategory = permissionsList.map((element) => {
-    return element.permissions;
-  });
+  const { t } = useTranslation();
+
+  const permissionsCategory = permissionsList.map(
+    (element) => element.permissions,
+  );
 
   let defaultPermissionCategory = [];
 
@@ -224,7 +228,7 @@ const EditPermissionsForm = ({
     setRolePermissionValues(updatedRolePermissions);
     savePermission();
     mixpanel.trackStaffEditPermissions();
-    toast({ title: "Permissions updated successfully!" });
+    toast({ title: t("permissionsUpdatedSuccessfully") });
   };
 
   return (
@@ -330,21 +334,13 @@ const EditPermissionsForm = ({
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
-          <Button type="submit">Save Permission</Button>
+          <Button type="submit">{t("savePermission")}</Button>
         </DialogFooterBordered>
       </form>
     </Form>
   );
 };
-
-const EditPermissionsSchema = z.object({
-  permissionsCategory: z
-    .array(z.string())
-    .refine((value) => value.some((item) => item), {
-      message: "You have to select at least one permission.",
-    }),
-});
 
 export { EditPermissionsDialogContent, EditPermissionsForm };

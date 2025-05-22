@@ -1,4 +1,3 @@
-import { useTranslation } from "next-i18next";
 import { UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { SearchInputWithTransactionTracking } from "@/components/ui/input";
@@ -19,6 +18,7 @@ import {
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import mixpanel from "@/lib/mixpanel";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 
 const statusOptions = [
   {

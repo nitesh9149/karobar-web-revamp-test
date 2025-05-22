@@ -38,12 +38,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const AddStaffDialogContent = ({ title, leadingNode, children, ...props }) => {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
-      title={title}
+      title={t(title)}
       className="max-w-[600px]"
       leadingNode={leadingNode}
       {...props}
@@ -285,7 +286,9 @@ const AddStaffForm = ({
                       </Button>
                     </DialogTrigger>
                     <ViewPermissionsDialogContent
-                      title={`${t(selectedRole.label)}'s Permissions`}
+                      title={t("rolePermissions", {
+                        role: t(selectedRole.label),
+                      })}
                       hidden={showEditPermissionsDialog}
                       leadingNode={
                         <DialogBack

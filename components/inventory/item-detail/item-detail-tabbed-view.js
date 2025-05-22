@@ -7,14 +7,15 @@ import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 
 function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const quantityFormatter = useQuantityFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   if (!value) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
       <BodyMd className="flex-shrink-0 basis-[200px] text-default-secondary">
-        <span>{label}</span>
+        <span>{t(label)}</span>
         <span>:</span>
       </BodyMd>
       <BodyMd>
@@ -56,11 +57,11 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
     <>
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
         <ItemDetailSection
-          label={t("itemType")}
+          label="itemType"
           value={itemDetail?.item_type_title}
         />
         <ItemDetailSection
-          label={t("wholesalePrice")}
+          label="wholesalePrice"
           value={
             Number(itemDetail?.wholesale_price)
               ? `${currencyFormatter(
@@ -72,18 +73,18 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           }
         />
         <ItemDetailSection
-          label={t("lowStock")}
+          label="lowStock"
           type="quantity"
           value={Number(itemDetail?.low_stock)}
           primaryUnit={itemDetail?.primary_unit_title}
         />
         <ItemDetailSection
           type="currency"
-          label={t("mrp")}
+          label="mrp"
           value={Number(itemDetail?.market_price)}
         />
         <ItemDetailSection
-          label={t("secondaryPrice")}
+          label="secondaryPrice"
           value={
             Number(itemDetail?.secondary_unit_sales_price)
               ? `${currencyFormatter(
@@ -93,15 +94,15 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           }
         />
         <ItemDetailSection
-          label={t("primaryUnit")}
+          label="primaryUnit"
           value={itemDetail?.primary_unit_title}
         />
         <ItemDetailSection
-          label={t("secondaryUnit")}
+          label="secondaryUnit"
           value={itemDetail?.secondary_unit_title}
         />
         <ItemDetailSection
-          label={t("conversionRate")}
+          label="conversionRate"
           value={
             itemDetail?.conversion_rate &&
             itemDetail?.primary_unit_title &&
@@ -109,13 +110,13 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
             `1 ${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
           }
         />
-        <ItemDetailSection label={t("itemCode")} value={itemDetail?.code} />
+        <ItemDetailSection label="itemCode" value={itemDetail?.code} />
         {country.showHSCode && (
-          <ItemDetailSection label={t("hsCode")} value={itemDetail?.hs_code} />
+          <ItemDetailSection label="hsCode" value={itemDetail?.hs_code} />
         )}
-        <ItemDetailSection label={t("location")} value={itemDetail?.location} />
+        <ItemDetailSection label="location" value={itemDetail?.location} />
         <ItemDetailSection
-          label={t("description")}
+          label="description"
           value={itemDetail?.description}
         />
       </div>

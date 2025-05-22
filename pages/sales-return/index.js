@@ -14,9 +14,10 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatDateToISOWithTime } from "@/utils";
-import { NextSeo } from "next-seo";
 import { useState } from "react";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function SalesReturnPage() {
   const { t } = useTranslation();
@@ -53,7 +54,7 @@ export default function SalesReturnPage() {
 
   return (
     <>
-      <NextSeo title="Sales Return" />
+      <NextSeo title="salesReturn" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
@@ -86,9 +87,9 @@ export default function SalesReturnPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.saleReturn}
-          title={t("createFirstSalesReturn")}
-          description={t("clickToCreateSalesReturn")}
-          linkTitle={t("createSalesReturn")}
+          title="createFirstSalesReturn"
+          description="clickToCreateSalesReturn"
+          linkTitle="createSalesReturn"
           link={isPermissionCreateSale ? "/sales-return/create" : ""}
         />
       )}

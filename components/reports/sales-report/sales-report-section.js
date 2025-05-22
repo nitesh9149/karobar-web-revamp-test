@@ -50,11 +50,11 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import {
   TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
   TRANSACTION_TYPE,
 } from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 
 const SALES_TYPE_TITLE_MAP = {
   sale: "sales",
@@ -262,17 +262,17 @@ const SalesReportSection = ({ type = "sale" }) => {
             {["sale", "purchase-return"].includes(type) ? (
               <ReportCard
                 amount={overview?.received_amount ?? 0}
-                description={t("receivedAmount")}
+                description="receivedAmount"
               />
             ) : (
               <ReportCard
                 amount={overview?.paid_amount ?? 0}
-                description={t("paidAmount")}
+                description="paidAmount"
               />
             )}
             <ReportCard
               amount={overview?.unpaid_amount ?? 0}
-              description={t("unpaidAmount")}
+              description="unpaidAmount"
             />
           </ReportCardWrapper>
           <div>

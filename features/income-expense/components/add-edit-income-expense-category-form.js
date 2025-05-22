@@ -21,12 +21,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useTranslation } from "@/lib/next-i18next";
 
 const CategoryDialogContent = ({ title, leadingNode, children }) => {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
       className="max-w-[500px]"
-      title={title}
+      title={t(title)}
       leadingNode={leadingNode}
     >
       {children}
@@ -62,7 +64,7 @@ const AddEditCategoryForm = ({
             message: error?.response?.data?.detail?.name?.[0],
             type: "custom",
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       },
     });

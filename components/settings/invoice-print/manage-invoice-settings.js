@@ -31,10 +31,10 @@ import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useTranslation } from "next-i18next";
 import mixpanel from "@/lib/mixpanel";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { t } = useTranslation();
@@ -158,8 +158,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     <div className="space-y-4 w-full">
       <SettingsCardWrapper
         className="!rounded-4"
-        title={t("selectDefaultPrintType")}
-        description={t("selectPrintTypeAsYourPreference")}
+        title="selectDefaultPrintType"
+        description="selectPrintTypeAsYourPreference"
       >
         <div className="flex gap-2">
           <Button
@@ -195,13 +195,13 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       {/* invoices section */}
       <InvoiceSettingsSectionWrapper
         className="space-y-2"
-        sectionTitle={t("invoices")}
+        sectionTitle="invoices"
       >
         {printType === "thermal" && (
           <Link href="/settings/feature-settings/invoice-print/default-styles">
             <SettingsCardWrapper
-              title={t("defaultInvoiceStyle")}
-              description={t("manageCustomFieldForParty")}
+              title="defaultInvoiceStyle"
+              description="manageCustomFieldForParty"
             >
               <IconButton label="Manage Invoice Styles" intent="ghost">
                 <CaretRight />
@@ -218,15 +218,15 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <DialogTrigger asChild>
               <SettingsCardWrapper
                 className="cursor-pointer"
-                title={t("signature")}
-                description={t("addOrCreateSignatureForInvoices")}
+                title="signature"
+                description="addOrCreateSignatureForInvoices"
               >
                 <IconButton label="Manage signature" intent="ghost">
                   <CaretRight />
                 </IconButton>
               </SettingsCardWrapper>
             </DialogTrigger>
-            <UploadSignatureDialogContent title={t("addSignatureForInvoices")}>
+            <UploadSignatureDialogContent title="addSignatureForInvoices">
               <UploadSignatureForm
                 initialvalues={{
                   showOnInvoice: invoiceSettings.showSignatureOnInvoice,
@@ -243,8 +243,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
             <DialogTrigger asChild>
               <SettingsCardWrapper
-                title="Upload Bank QR"
-                description="Add your QR"
+                title="uploadBankQR"
+                description="addYourQR"
                 className="cursor-pointer"
               >
                 <IconButton intent="ghost">
@@ -253,11 +253,9 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               </SettingsCardWrapper>
             </DialogTrigger>
 
-            <DialogContentBordered title="Upload Bank QR">
+            <DialogContentBordered title="uploadBankQR">
               <UploadBankQRDialogForm
-                afterSuccess={() => {
-                  setShowUploadQr(false);
-                }}
+                afterSuccess={() => setShowUploadQr(false)}
               />
             </DialogContentBordered>
           </Dialog>
@@ -267,7 +265,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           <DialogTrigger asChild>
             <SettingsCardWrapper
               className="cursor-pointer"
-              title={t("termsAndConditions")}
+              title="termsAndConditions"
               description={`${t("thankUForDoingBusiness")}.`}
             >
               <IconButton label="Manage Terms and Conditions" intent="ghost">
@@ -275,7 +273,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               </IconButton>
             </SettingsCardWrapper>
           </DialogTrigger>
-          <TermsAndConditionsDialogContent title={t("termsAndConditions")}>
+          <TermsAndConditionsDialogContent title="termsAndConditions">
             <TermsAndConditionsForm
               mutate={mutate}
               updateInvoiceSetting={(value) => updateInvoiceSettings(value)}
@@ -313,8 +311,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Select>
         </SettingsCardWrapper> */}
         <SettingsCardWrapper
-          title={t("pageSize")}
-          description={t("adjustPageSizeFromOptions")}
+          title="pageSize"
+          description="adjustPageSizeFromOptions"
         >
           <Select
             key={invoiceSettings?.printPageSize}
@@ -340,10 +338,10 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       </InvoiceSettingsSectionWrapper>
 
       {/* customization section */}
-      <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
+      <InvoiceSettingsSectionWrapper sectionTitle={t("invoiceCustomization")}>
         {printType !== "thermal" && (
           <div className="w-full px-4 py-5 flex justify-between items-center">
-            <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
+            <BodyMd className="font-normal">{t("showBankQROnInvoice")}</BodyMd>
             <SwitchAsync
               checked={invoiceSettings.showBankQrOnInvoice}
               debouncedFn={(checked) => {
@@ -431,10 +429,11 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 };
 
 const InvoiceSettingsSectionWrapper = ({ sectionTitle, children }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-2">
       <BodyMd className="font-medium text-default-tertiary">
-        {sectionTitle}
+        {t(sectionTitle)}
       </BodyMd>
       <div className="bg-background overflow-hidden rounded-4 border border-soft divide-y divide-soft">
         {children}
@@ -450,6 +449,7 @@ const SettingsCardWrapper = ({
   children,
   ...props
 }) => {
+  const { t } = useTranslation();
   return (
     <div
       {...props}
@@ -459,8 +459,8 @@ const SettingsCardWrapper = ({
       )}
     >
       <div className="space-y-1">
-        <HeadingSm>{title}</HeadingSm>
-        <BodySm>{description}</BodySm>
+        <HeadingSm>{t(title)}</HeadingSm>
+        <BodySm>{t(description)}</BodySm>
       </div>
       {children}
     </div>

@@ -26,7 +26,7 @@ import {
   useUnlockAppLock,
 } from "../queries-mutations";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const maxOtpLength = 4;
 

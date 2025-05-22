@@ -26,11 +26,11 @@ import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import {
   PartyAdjustBalanceDialogContent,
   PartyAdjustBalanceForm,
 } from "@/features/parties/components/party-adjust-balance";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function AddTransactionDropdownMenu({
   children,

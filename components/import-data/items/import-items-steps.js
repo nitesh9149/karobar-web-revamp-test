@@ -1,8 +1,7 @@
 import Image from "next/image";
 import { ImportStep } from "../import-step";
 import { DownloadSampleButton } from "../download-sample-button";
-import { WatchVideoDialog } from "@/components/watch-video-dialog";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function ImportItemsSteps() {
   const { t } = useTranslation();
@@ -10,16 +9,11 @@ function ImportItemsSteps() {
     <div className="border border-soft rounded-4">
       <ol className="p-6 space-y-6">
         <ImportStep
-          title={t("downloadFileAndImportData")}
-          description={t("downloadSampleExcelAndEnterYourData")}
+          title="downloadFileAndImportData"
+          description="downloadSampleExcelAndEnterYourData"
         >
           <figure className="relative aspect-[6.4]">
-            <Image
-              alt="Import Sample"
-              fill
-              // className="object-cover"
-              src={"/img/items-sample.png"}
-            />
+            <Image alt="Import Sample" fill src={"/img/items-sample.png"} />
           </figure>
           <div className="flex md:flex-row flex-col gap-3 mt-4">
             <DownloadSampleButton sample="item">
@@ -35,13 +29,13 @@ function ImportItemsSteps() {
         </ImportStep>
         <ImportStep
           className="max-w-[340px]"
-          title={t("reviewAndAdjustData")}
-          description={t("reviewTheDataToBeImported")}
+          title="reviewAndAdjustData"
+          description="reviewTheDataToBeImported"
         />
         <ImportStep
           className="max-w-[340px]"
-          title={t("confirmAndImport")}
-          description={t("importProcess")}
+          title="confirmAndImport"
+          description="importProcess"
         />
       </ol>
     </div>

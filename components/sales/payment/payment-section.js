@@ -61,7 +61,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useDateRangeFilter } from "../../date-range-filter";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const PaymentSection = ({ type }) => {
   const { t } = useTranslation();
@@ -242,7 +242,6 @@ const PaymentSection = ({ type }) => {
 };
 
 const PaymentRow = ({ payment, type }) => {
-  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
 
@@ -315,7 +314,7 @@ const PaymentRow = ({ payment, type }) => {
                   <PdfIcon />
                 </IconButtonLink>
               </TooltipTrigger>
-              <TooltipContent title={t("previewReceipt")} />
+              <TooltipContent title="previewReceipt" />
             </Tooltip>
           )}
           <PaymentActions type={type} paymentDetails={payment} />

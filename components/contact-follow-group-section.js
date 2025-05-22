@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { FollowUsSection } from "./follow-us-section";
-import { ContactInformationSection } from "./contact-information-section";
 import { useContactInfo } from "@/features/support/queries-mutations";
+import { ContactInformationSection } from "./contact-information-section";
 
 function ContactFollowGroupSection() {
   const { data } = useContactInfo();

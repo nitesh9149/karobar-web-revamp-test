@@ -3,7 +3,7 @@ import { Card, CardBody } from "@/components/ui/card";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { RequestCallbackDialog } from "./request-callback-dialog";
 import { SendFeedbackDialog } from "./send-feedback-dialog";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function FeedbackCard() {
   const { t } = useTranslation();

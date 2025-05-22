@@ -37,14 +37,14 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
                 color="dark"
-                label={t("category")}
+                label="category"
                 value={pdfProps?.category}
               />
             </View>
           </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalItems")}
+            infoTitle="totalItems"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
@@ -63,7 +63,7 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
                 <PDFTableHead>{t("wholesalePrice")}</PDFTableHead>
               )}
               {pdfProps.columns.includes("Quantity") && (
-                <PDFTableHead>Quantity</PDFTableHead>
+                <PDFTableHead>{t("quantity")}</PDFTableHead>
               )}
             </PDFTableHeaderRow>
             {reports?.map((report) => (

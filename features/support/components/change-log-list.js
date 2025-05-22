@@ -40,7 +40,7 @@ function ChangeLogList() {
                   </ul>
                   {list?.video_link && (
                     <WatchVideoDialog
-                      videoLabel={t("watchVideo")}
+                      videoLabel="watchVideo"
                       linkEmbed={getYoutubeIdFromEmbedLink(list?.video_link)}
                       title={list?.title}
                     />

@@ -19,8 +19,9 @@ import {
 import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { currencies } from "@/config/region";
-import { useTranslation } from "next-i18next";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
+
+import { useTranslation } from "@/lib/next-i18next";
 
 export const AddEditIncomeExpenseItem = ({
   disabled,
@@ -92,7 +93,7 @@ export const AddEditIncomeExpenseItem = ({
                       value={field.value}
                       onChange={field.onChange}
                       autoFocus={autoFocusItems}
-                      placeholder={t("enterItemName")}
+                      placeholder="enterItemName"
                     />
                   )}
                 />
@@ -160,6 +161,7 @@ const IncomeExpenseInputCell = ({
   onDeleteClick,
   decimalPlace = 2,
   onChange,
+  placeholder = "",
   ...props
 }) => {
   const { t } = useTranslation();
@@ -218,6 +220,7 @@ const IncomeExpenseInputCell = ({
           disabled &&
             "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
         )}
+        placeholder={t(placeholder)}
         {...props}
       />
       {disabled

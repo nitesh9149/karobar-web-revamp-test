@@ -1,8 +1,6 @@
 import Avatar from "@/components/avatar";
 import React, { useMemo, useRef } from "react";
 import { useInView } from "react-intersection-observer";
-import { NextSeo } from "next-seo";
-import { useRouter } from "next/router";
 import { Page, PageHeader } from "@/components/ui/page";
 import {
   DashboardCard,
@@ -21,6 +19,7 @@ import {
   INSIGHT_DURATIONS,
 } from "@/features/dashboard/components/insights-page-actions";
 import useValidateParams from "@/hooks/use-validate-params";
+import { NextSeo } from "@/lib/next-seo";
 
 function TopCustomers() {
   const duration = useValidateParams({

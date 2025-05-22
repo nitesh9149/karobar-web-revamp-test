@@ -23,7 +23,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const partyColumnMap = {
   "Party Name": "name",
@@ -89,6 +89,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
 
   const rowId = row.local_id.toString();
   const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
+
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
@@ -156,7 +157,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title={t("editParty")} />
+            <TooltipContent title="editParty" />
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -172,7 +173,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                 <TrashIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title={t("deleteParty")} />
+            <TooltipContent title="deleteParty" />
           </Tooltip>
         </TableCell>
       </TableRow>

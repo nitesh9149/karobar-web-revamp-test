@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { BodySm, HeadingMd } from "@/components/ui/typography";
 import { DialogClose, DialogContentBasic } from "@/components/ui/dialog";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const InviteLinkDialogContent = ({ children }) => {
   return (
@@ -26,7 +26,7 @@ const InviteLink = ({ name, invitationCode }) => {
     toast({ title: t("linkCopiedToClipboard") });
   }
 
-  const invitationLink = `https://join.karobar.link/${invitationCode}`;
+  const invitationLink = `${process.env.NEXT_PUBLIC_KAROBAR_INVITATION_URL}/${invitationCode}`;
 
   return (
     <div className="space-y-6">

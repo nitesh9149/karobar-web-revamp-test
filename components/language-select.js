@@ -13,11 +13,14 @@ import { useLanguage } from "@/hooks/use-language";
 
 function LanguageSelect() {
   const [selectedLanguage, setSelectedLanguage] = useLanguage();
+  console.log({ selectedLanguage });
 
   return (
     <Select
       value={selectedLanguage}
-      onValueChange={(language) => setSelectedLanguage(language)}
+      onValueChange={(language) => {
+        setSelectedLanguage(language);
+      }}
     >
       <Tooltip>
         <TooltipTrigger asChild>

@@ -10,7 +10,7 @@ import { toPng } from "html-to-image";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { Skeleton } from "@/components/ui/skeleton";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const SelectGreetingCard = React.forwardRef(
   ({ formValues, cardData, isLoading }, ref) => {
@@ -110,7 +110,9 @@ const SelectGreetingCard = React.forwardRef(
                   {t("businessName")}
                 </p>
                 <div className="flex items-center gap-x-[1px]">
-                  <p className="text-white text-[3px] opacity-90">Address</p>
+                  <p className="text-white text-[3px] opacity-90">
+                    {t("address")}
+                  </p>
                   <span className="text-[3px] -mt-0.5">.</span>
                   <p className="text-white text-[3px] opacity-90">
                     {t("phoneNumber")}

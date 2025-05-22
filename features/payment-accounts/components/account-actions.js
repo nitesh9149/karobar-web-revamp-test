@@ -48,10 +48,10 @@ import {
   AddUpdateAccountDialogContent,
 } from "./add-update-account-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useTranslation } from "next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { snakeToCamelCase } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   const { t } = useTranslation();
@@ -134,7 +134,7 @@ function AdjustBalanceDropdownMenu({ children }) {
             </DropdownMenuItem>
           </DialogTrigger>
 
-          <BalanceDialogContent title={t("adjustBalance")}>
+          <BalanceDialogContent title="adjustBalance">
             <AddOrReduceBalanceForm
               adjustBalanceType="add-money"
               afterSuccess={() => {
@@ -164,7 +164,7 @@ function AdjustBalanceDropdownMenu({ children }) {
               {t("reduceMoney")}
             </DropdownMenuItem>
           </DialogTrigger>
-          <BalanceDialogContent title={t("adjustBalance")}>
+          <BalanceDialogContent title="adjustBalance">
             <AddOrReduceBalanceForm
               adjustBalanceType="reduce-money"
               afterSuccess={() => {
@@ -207,7 +207,7 @@ function AdjustBalanceDropdownMenu({ children }) {
               {t("transferMoney")}
             </DropdownMenuItem>
           </DialogTrigger>
-          <BalanceDialogContent title={t("transferBalance")}>
+          <BalanceDialogContent title="transferBalance">
             <TransferBalanceForm
               afterSuccess={() => {
                 setDropdownOpen(false);
@@ -223,7 +223,6 @@ function AdjustBalanceDropdownMenu({ children }) {
 }
 
 function EditPaymentAccountDialog({ children }) {
-  const { t } = useTranslation();
   const [isAccountDialogOpen, setIsAccountDialogOpen] = useState(false);
   const paymentAccountDetailQuery = usePaymentAccountDetail();
 
@@ -233,7 +232,7 @@ function EditPaymentAccountDialog({ children }) {
         <TooltipTrigger asChild>
           <DialogTrigger asChild>{children}</DialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title={t("editAccount")} />
+        <TooltipContent title="editAccount" />
       </Tooltip>
       <AddUpdateAccountDialogContent editMode>
         <AddUpdateAccountForm
@@ -289,16 +288,14 @@ function DeletePaymentAccountAlertDialog({ canDelete, children }) {
         <TooltipTrigger asChild>
           <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title={t("deleteAccount")} />
+        <TooltipContent title="deleteAccount" />
       </Tooltip>
       <AlertDialogContentBasic
-        title={
-          canDelete ? t("deletePaymentAccount") : t("unableToDeleteAccount")
-        }
+        title={canDelete ? "deletePaymentAccount" : "unableToDeleteAccount"}
         description={
           canDelete
-            ? t("deletePaymentAccountConfirm")
-            : t("accountCannotBeDeletedDesc")
+            ? "deletePaymentAccountConfirm"
+            : "accountCannotBeDeletedDesc"
         }
       >
         <AlertDialogFooter>

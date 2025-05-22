@@ -34,7 +34,7 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
-                label={t("category")}
+                label="category"
                 color="dark"
                 value={pdfProps?.category}
               />
@@ -42,7 +42,7 @@ export const LowStockPdf = ({ reports, pdfProps }) => {
           </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalItems")}
+            infoTitle="totalItems"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

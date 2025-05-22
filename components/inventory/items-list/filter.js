@@ -26,10 +26,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { cn } from "@/utils";
 import { useState } from "react";
-import { useTranslation } from "next-i18next";
 
 const SortByOptions = ({ value, onChange }) => {
   const { t } = useTranslation();
@@ -65,13 +65,15 @@ const CategorySelect = ({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <ButtonAsInput
+          size="slim"
           intent={intent}
           displayValue={displayValue || value === "all"}
-          size="slim"
           containerClassname="truncate"
           className={cn("max-w-[150px] hover:bg-transparent", className)}
         >
-          {value === "all" ? t("allCategories") : displayValue || placeholder}
+          {value === "all"
+            ? t("allCategories")
+            : displayValue || t(placeholder)}
         </ButtonAsInput>
       </PopoverTrigger>
       <PopoverContent
@@ -134,7 +136,7 @@ const StockSelect = ({ value, onChange, intent = "fill" }) => {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger intent={intent} className="flex-shrink-0">
-        <SelectValue placeholder="Stock">
+        <SelectValue placeholder={t("stock")}>
           {t(stockOptions.find((option) => option.value === value)?.label)}
         </SelectValue>
       </SelectTrigger>
@@ -154,7 +156,7 @@ const TypeFilter = ({ value, onChange, intent = "fill" }) => {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger intent={intent} className="flex-shrink-0">
-        <SelectValue placeholder="Type" />
+        <SelectValue placeholder={t("type")} />
       </SelectTrigger>
       <SelectContent>
         {typeOptions.map(({ label, value }) => (

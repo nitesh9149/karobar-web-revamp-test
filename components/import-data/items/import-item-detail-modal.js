@@ -27,14 +27,13 @@ import { useShallow } from "zustand/react/shallow";
 import { useMemo } from "react";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function ImportItemDetailModal({ children, ...props }) {
-  const { t } = useTranslation();
   return (
     <DialogContentBordered
       className="max-w-2xl"
-      title={t("editItemDetails")}
+      title="editItemDetails"
       {...props}
     >
       {children}
@@ -199,7 +198,7 @@ function ImportItemDetailForm({
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder={t("enterItemName")}
+                      placeholder="enterItemName"
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("name");
@@ -220,7 +219,7 @@ function ImportItemDetailForm({
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder={t("enterItemCategory")}
+                      placeholder="enterItemCategory"
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("itemCategory");
@@ -241,7 +240,7 @@ function ImportItemDetailForm({
                   <FormControl>
                     <InputWithCurrencyPrefix
                       intent="transparent"
-                      placeholder={t("enterSalesPrice")}
+                      placeholder="enterSalesPrice"
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("salesPrice");
@@ -262,7 +261,7 @@ function ImportItemDetailForm({
                   <FormControl>
                     <InputWithCurrencyPrefix
                       intent="transparent"
-                      placeholder={t("enterPurchasePrice")}
+                      placeholder="enterPurchasePrice"
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("purchasePrice");
@@ -285,7 +284,7 @@ function ImportItemDetailForm({
                     <PositiveDecimalInput
                       decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
-                      placeholder={t("enterOpeningStock")}
+                      placeholder="enterOpeningStock"
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("openingStock");
@@ -308,7 +307,7 @@ function ImportItemDetailForm({
                     <PositiveDecimalInput
                       decimalPlace={inventorySettings.decimalPlaces}
                       intent="transparent"
-                      placeholder={t("enterLowStock")}
+                      placeholder="enterLowStock"
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("lowStock");
@@ -329,7 +328,7 @@ function ImportItemDetailForm({
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder={t("enterItemCode")}
+                      placeholder="enterItemCode"
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("itemCode");
@@ -351,7 +350,7 @@ function ImportItemDetailForm({
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder="Enter description"
+                      placeholder="enterDescription"
                       {...field}
                     />
                   </FormControl>

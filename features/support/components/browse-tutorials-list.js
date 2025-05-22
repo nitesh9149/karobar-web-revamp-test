@@ -18,7 +18,7 @@ import { LoadingIndicator } from "@/components/ui/loading-indicator";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useTutorials } from "@/features/support/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function BrowseTutorialsList() {
   const { t } = useTranslation();
@@ -48,7 +48,7 @@ function BrowseTutorialsList() {
             size="slim"
             value={searchValue}
             onValueChange={setSearchValue}
-            placeholder={t("searchVideos")}
+            placeholder="searchVideos"
           />
         </div>
       </header>
@@ -71,8 +71,8 @@ function BrowseTutorialsList() {
         <div className="mb-10 py-8 text-center">
           <EmptyResultState
             imageSrc="/img/no-result-videos.png"
-            title={t("noResultsFound")}
-            description={t("trySearchingForOtherKeywords")}
+            title="noResultsFound"
+            description="trySearchingForOtherKeywords"
           />
         </div>
       ) : (
@@ -93,7 +93,7 @@ function BrowseTutorialsList() {
                 )}
               >
                 {filteredTutorials?.map(({ idx, title, video_link }) => {
-                  let link =
+                  const link =
                     "https://www.youtube.com/embed/" +
                     getYoutubeIdFromEmbedLink(video_link);
                   return (
@@ -138,8 +138,8 @@ function BrowseTutorialsList() {
                   <div className="mb-10 py-8 text-center">
                     <EmptyResultState
                       imageSrc="/img/no-result-videos.png"
-                      title={t("noResultsFound")}
-                      description={t("trySearchingForOtherKeywords")}
+                      title="noResultsFound"
+                      description="trySearchingForOtherKeywords"
                     />
                   </div>
                 )}

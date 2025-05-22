@@ -35,6 +35,7 @@ import { useInView } from "react-intersection-observer";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -44,6 +45,7 @@ function BillGalleryPage() {
   const [billType, setBillType] = useState(ALL_TRANSACTIONS);
   const [range, setRange] = useDateRangeFilter();
   const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const { t } = useTranslation();
   const transactionTypes = useTransactionTypes();
 
   const isPermissionViewPartyCustomer =
@@ -86,13 +88,13 @@ function BillGalleryPage() {
   return (
     <Page>
       <PageHeader
-        title={`Bill Gallery ${galleryCount ? "(" + galleryCount + ")" : ""}`}
+        title={`${t("billGallery")} ${galleryCount ? "(" + galleryCount + ")" : ""}`}
       />
 
       <div className="flex items-center gap-x-3 my-6">
         <Select value={billType} onValueChange={setBillType}>
           <SelectTrigger intent="outline">
-            <SelectValue placeholder="Bill Types" />
+            <SelectValue placeholder={t("billTypes")} />
           </SelectTrigger>
           <SelectContent className="p-1">
             {transactionTypes.map(({ label, value }) => (
@@ -141,14 +143,14 @@ function BillGalleryPage() {
                               <span>
                                 <EyeIcon />
                               </span>
-                              <span>Preview</span>
+                              <span>{t("preview")}</span>
                             </BodySm>
                           </div>
                         </DialogTrigger>
 
                         <DialogContentBordered
                           hidden={isIcomeExpenseOpen}
-                          title="Bill Preview"
+                          title="billPreview"
                           className="max-w-[700px]"
                         >
                           <GalleryBillDialogContent
@@ -235,6 +237,7 @@ function GallerySkeleton() {
 }
 
 function InitialEmptyGalleryState() {
+  const { t } = useTranslation();
   return (
     <section className="h-full grid place-content-center pt-20">
       <Empty className="max-w-[450px]">
@@ -248,10 +251,9 @@ function InitialEmptyGalleryState() {
           />
         </div>
         <EmptyHeader>
-          <EmptyTitle className="font-semibold">No Bills Yet!</EmptyTitle>
+          <EmptyTitle className="font-semibold">{t("noBillsYet")}</EmptyTitle>
           <EmptyDescription>
-            Start organizing your transactions by uploading bills and invoices.
-            You can add a bill while creating transaction.
+            {t("organizeTransactionsByUploadingBills")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -260,6 +262,7 @@ function InitialEmptyGalleryState() {
 }
 
 function EmptyGalleryState() {
+  const { t } = useTranslation();
   return (
     <section className="h-full grid place-content-center pt-20">
       <Empty className="max-w-[450px]">
@@ -273,7 +276,7 @@ function EmptyGalleryState() {
           />
         </div>
         <EmptyHeader>
-          <EmptyTitle className="font-semibold">No Bills Found</EmptyTitle>
+          <EmptyTitle className="font-semibold">{t("noBillsFound")}</EmptyTitle>
         </EmptyHeader>
       </Empty>
     </section>

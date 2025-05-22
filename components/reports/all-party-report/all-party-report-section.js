@@ -40,7 +40,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ALL_PARTY_COLUMN_MAP = [
   { column: "partyName", accessor: (value) => value?.name },
@@ -110,7 +110,7 @@ const ALlPartyReportSection = () => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={partiesCount}
-          title={t("allPartyReport")}
+          title="allPartyReport"
           filterObj={filterObj}
           disabled={isLoading || partiesCount < 1}
           pdfProps={{
@@ -189,7 +189,7 @@ const ALlPartyReportSection = () => {
               </SelectTrigger>
               <SelectContent className="max-w-[200px]">
                 <SelectItemWithItemText value="all">
-                  All Categories
+                  {t("allCategories")}
                 </SelectItemWithItemText>
                 {partyCategories?.map(({ idx, name }) => (
                   <SelectItemWithItemText key={idx} value={idx}>
@@ -203,15 +203,15 @@ const ALlPartyReportSection = () => {
         <ReportCardWrapper count={partiesCount}>
           <ReportCard
             amount={overview?.to_receive ?? 0}
-            description={t("totalReceivables")}
+            description="totalReceivables"
           />
           <ReportCard
-            description={t("totalPayables")}
+            description="totalPayables"
             amount={Math.abs(overview?.to_give ?? 0)}
           />
         </ReportCardWrapper>
         {!isLoading && partiesCount < 1 ? (
-          <NotFoundSection type="parties" title={t("noPartiesDataFound")} />
+          <NotFoundSection type="parties" title="noPartiesDataFound" />
         ) : (
           <Table
             ref={tableContainerRef}

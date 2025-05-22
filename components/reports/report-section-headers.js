@@ -25,9 +25,8 @@ import { format } from "date-fns";
 import { areDatesEqual } from "@/utils";
 import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { useToast } from "@/hooks/use-toast";
-import { useUserCountry } from "@/hooks/use-user-country";
+import { useTranslation } from "@/lib/next-i18next";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -134,7 +133,6 @@ const ReportSectionHeaders = ({
   const memoizedFilterObj = useMemo(() => filterObj, [filterObj]);
   const memoizedPDFProps = useMemo(() => pdfProps, [pdfProps]);
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);
-  console.log({ pdfProps, memoizedPDFProps });
 
   const [instance, updateInstance] = usePDF({
     document: (
@@ -195,6 +193,7 @@ const ReportSectionHeaders = ({
       updateInstance(
         <BridgeContextProvider
           value={{
+            t,
             preferences,
             business,
             invoiceSettings,

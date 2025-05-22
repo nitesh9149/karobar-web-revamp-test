@@ -10,7 +10,6 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
-import { NextSeo } from "next-seo";
 import Image from "next/image";
 import Avatar from "@/components/avatar";
 import { useRouter } from "next/router";
@@ -31,7 +30,9 @@ import {
 import { RedirectLoader } from "@/components/redirect-loader";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import RegionImage from "@/components/region-image";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function JoinPage() {
   const router = useRouter();
@@ -67,7 +68,7 @@ export default function JoinPage() {
 
   return (
     <Fragment>
-      <NextSeo title="Join Business" />
+      <NextSeo title="joinBusiness" />
 
       {isSuccess && (
         <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>

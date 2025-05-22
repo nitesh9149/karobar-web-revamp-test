@@ -6,7 +6,7 @@ import { UnfoldIcon } from "@/components/icons";
 import { cn } from "@/utils";
 import { PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS } from "@/data/constants";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function TotalBalanceSection() {
   const { t } = useTranslation();
@@ -23,8 +23,8 @@ function TotalBalanceSection() {
   return (
     <Accordion.Root className="space-y-6" type="multiple">
       <Accordion.Item
-        className="p-4 rounded-5 border border-border bg-background"
         value="item-1"
+        className="p-4 rounded-5 border border-border bg-background"
       >
         <Accordion.Trigger className="w-full flex items-center justify-between">
           <div className="flex text-left flex-col gap-1">

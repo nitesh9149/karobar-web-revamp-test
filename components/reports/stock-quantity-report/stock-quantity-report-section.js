@@ -37,8 +37,8 @@ import {
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
   { column: "itemName", accessor: (value) => value?.name },
@@ -123,7 +123,7 @@ const StockQuantityReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title={t("stockQuantityReport")}
+          title="stockQuantityReport"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
@@ -178,7 +178,7 @@ const StockQuantityReportSection = ({ type }) => {
           />
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title={t("noItemsFound")} />
+          <NotFoundSection type="items" title="noItemsFound" />
         ) : (
           <Table
             ref={tableContainerRef}

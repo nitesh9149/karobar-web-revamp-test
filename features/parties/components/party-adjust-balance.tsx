@@ -43,6 +43,7 @@ import { PartyAdjustmentType } from "../types";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { DatePicker, Input } from "@/components/ui/input";
 import { coerceToDate } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
@@ -72,7 +73,7 @@ function PartyAdjustBalanceDialogContent({
   children?: React.ReactNode;
 }) {
   return (
-    <DialogContentBordered title="Adjust Balance" hidden={hidden}>
+    <DialogContentBordered title="adjustBalance" hidden={hidden}>
       {children}
     </DialogContentBordered>
   );
@@ -85,14 +86,17 @@ type PartyAdjustBalanceFormValues = {
   remarks: string;
 };
 
-const partyAdjustBalanceSchema = z.object({
-  asOfDate: z.date(),
-  adjustmentType: z.union([z.literal(addBalance), z.literal(reduceBalance)]),
-  adjustmentAmount: z.coerce
-    .number()
-    .gt(0, { message: "Please enter adjustment amount greater than zero" }),
-  remarks: z.string().optional(),
-});
+function usePartyAdjustBalanceSchema() {
+  const { t } = useTranslation();
+  return z.object({
+    asOfDate: z.date(),
+    adjustmentType: z.union([z.literal(addBalance), z.literal(reduceBalance)]),
+    adjustmentAmount: z.coerce
+      .number()
+      .gt(0, { message: t("pleaseEnterAdjustmentAmtGtrThanZero") }),
+    remarks: z.string().optional(),
+  });
+}
 
 interface PartyAdjustBalanceFormProps {
   editMode?: boolean;
@@ -128,6 +132,7 @@ function PartyAdjustBalanceForm({
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
 }: PartyAdjustBalanceFormProps) {
+  const { t } = useTranslation();
   // isEditingEnabled will initially always be false for edit mode
   const [isEditingEnabled, setIsEditingEnabled] = useState(!editMode);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -145,6 +150,8 @@ function PartyAdjustBalanceForm({
   const mutation = editMode
     ? updatePartyAdustmentMutation
     : createPartyAdjustmentsMutation;
+
+  const partyAdjustBalanceSchema = usePartyAdjustBalanceSchema();
 
   const form = useForm<PartyAdjustBalanceFormValues>({
     resolver: zodResolver(partyAdjustBalanceSchema),
@@ -201,7 +208,7 @@ function PartyAdjustBalanceForm({
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <Label>Adjustment Type</Label>
+                    <Label>{t("adjustmentType")}</Label>
                     <ButtonRadioGroup
                       value={field.value}
                       onValueChange={(adjustmentType: PartyAdjustmentType) => {
@@ -217,7 +224,7 @@ function PartyAdjustBalanceForm({
                             : "neutralAccent"
                         }
                       >
-                        Add Balance
+                        {t("addBalance")}
                       </ButtonRadioItem>
                       <ButtonRadioItem
                         size="2"
@@ -228,7 +235,7 @@ function PartyAdjustBalanceForm({
                             : "neutralAccent"
                         }
                       >
-                        Reduce Balance
+                        {t("reduceBalance")}
                       </ButtonRadioItem>
                     </ButtonRadioGroup>
                   </FormItem>
@@ -242,7 +249,7 @@ function PartyAdjustBalanceForm({
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Adjustment Amount</FormLabel>
+                    <FormLabel>{t("adjustmentAmount")}</FormLabel>
                     <FormControl>
                       <InputWithCurrencyPrefix
                         intent="transparent"
@@ -259,7 +266,7 @@ function PartyAdjustBalanceForm({
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>As of Date</FormLabel>
+                    <FormLabel>{t("asOfDate")}</FormLabel>
                     <DatePicker
                       date={field.value}
                       disabled={!isEditingEnabled}
@@ -274,14 +281,14 @@ function PartyAdjustBalanceForm({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Remarks</FormLabel>
+                  <FormLabel>{t("remarks")}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
+                      maxLength={500}
                       disabled={!isEditingEnabled}
                       intent="transparent"
-                      maxLength="500"
-                      placeholder="Enter remarks here..."
+                      placeholder={`${t("enterRemarks")}...`}
                     />
                   </FormControl>
                   <FormMessage />
@@ -293,7 +300,7 @@ function PartyAdjustBalanceForm({
               <div className="flex flex-col gap-y-3 p-6 bg-tertiary rounded-4">
                 <div className="flex items-center justify-between">
                   <BodySm className="text-default-secondary">
-                    Current Balance
+                    {t("currentBalance")}
                   </BodySm>
                   <BodySm className="font-medium text-default">
                     {currencyFormatter(partyBalance)}
@@ -301,7 +308,7 @@ function PartyAdjustBalanceForm({
                 </div>
                 <div className="flex items-center justify-between">
                   <BodyMd className="font-normal text-default-secondary">
-                    Adjusted Balance
+                    {t("adjustedBalance")}
                   </BodyMd>
                   <BodyMd className="font-medium">
                     {currencyFormatter(adjustedBalance)}
@@ -317,14 +324,14 @@ function PartyAdjustBalanceForm({
           {editMode && !isEditingEnabled ? null : (
             <DialogClose asChild>
               <Button size="2" intent="outline">
-                Cancel
+                {t("cancel")}
               </Button>
             </DialogClose>
           )}
 
           {!isEditingEnabled ? (
             <Button size="2" onClick={() => setIsEditingEnabled(true)}>
-              Edit Details
+              {t("editDetails")}
             </Button>
           ) : (
             <ButtonWithLoader
@@ -338,7 +345,7 @@ function PartyAdjustBalanceForm({
               disabled={!isEditingEnabled}
               disabledAndLoading={mutation.isPending}
             >
-              {editMode ? "Update" : "Confirm"} Adjustment
+              {t(editMode ? "updateAdjustment" : "confirmAdjustment")}
             </ButtonWithLoader>
           )}
 
@@ -370,6 +377,7 @@ function DeletePartyAdjustBalanceAlertDialog({
   afterDeleteSuccess?: () => void;
   onOpenChange: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const { t } = useTranslation();
   const deletePartyAdjustmentsMutation = useDeletePartyAdjustments({
     onSuccess: () => {
       onOpenChange(false);
@@ -390,17 +398,17 @@ function DeletePartyAdjustBalanceAlertDialog({
           intent="secondaryAccentBordered"
           className="order-first"
         >
-          Delete
+          {t("delete")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title="Delete Adjusted Balance?"
-        description={`Are you sure you want to delete the Adjusted Balance for ${partyName}?`}
+        title={`${t("deleteAdjustedBalance")}?`}
+        description={`${t("deleteAdjustedBalanceConfirm")}?`}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              No, Keep
+              {t("noKeep")}
             </Button>
           </AlertDialogCancel>
 
@@ -410,7 +418,7 @@ function DeletePartyAdjustBalanceAlertDialog({
             onClick={initiateDelete}
             disabledAndLoading={deletePartyAdjustmentsMutation.isPending}
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
         </AlertDialogFooter>
       </AlertDialogContentBasic>

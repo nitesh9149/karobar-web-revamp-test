@@ -58,12 +58,12 @@ export const ManageStaffsDialogs = ({
                 )}
               </DialogTrigger>
             </TooltipTrigger>
-            <TooltipContent title={t("editStaff")} />
+            <TooltipContent title="editStaff" />
           </Tooltip>
         )}
         <AddStaffDialogContent
           hidden={showViewPermissionsDialog}
-          title={t(!isEditMode ? "addNewStaff" : "editStaffDetails")}
+          title={!isEditMode ? "addNewStaff" : "editStaffDetails"}
         >
           <AddStaffForm
             staffDetails={staffDetails}

@@ -43,8 +43,8 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useTranslation } from "@/lib/next-i18next";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
@@ -83,8 +83,6 @@ const STOCK_RATE_COLUMN_MAP = (columns) =>
 const useItemRateColumnOptions = () => {
   const hasHidePurchasePrice = useStaffPermissionCheck("hide_purchase_price");
   const purchasePriceColumnLabel = "Purchase Price";
-
-  console.log({ hasHidePurchasePrice });
 
   const itemRateColumnOptions = [
     "Sales Price",
@@ -158,7 +156,7 @@ const StockRateListReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title={t("itemRateListReport")}
+          title="itemRateListReport"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
@@ -214,7 +212,7 @@ const StockRateListReportSection = ({ type }) => {
           />
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title={t("noItemsFound")} />
+          <NotFoundSection type="items" title="noItemsFound" />
         ) : (
           <Table
             ref={tableContainerRef}

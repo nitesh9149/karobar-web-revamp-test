@@ -6,7 +6,7 @@ import { IconButton } from "../ui/icon-button";
 import { InfoIcon } from "../icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Skeleton } from "../ui/skeleton";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ReportCard = ({
   amount,
@@ -28,7 +28,7 @@ const ReportCard = ({
             : `${amount} ${t("entries")}`}
       </HeadingSm>
       <div className="flex items-center gap-1.5">
-        <BodySm>{description}</BodySm>
+        <BodySm>{t(description)}</BodySm>
         {info && (
           <Tooltip>
             <TooltipTrigger asChild>

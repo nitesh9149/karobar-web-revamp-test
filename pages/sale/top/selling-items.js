@@ -1,6 +1,5 @@
 import React, { useMemo, useRef } from "react";
 import { useInView } from "react-intersection-observer";
-import { NextSeo } from "next-seo";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Page, PageHeader } from "@/components/ui/page";
 import {
@@ -20,6 +19,7 @@ import {
   INSIGHT_DURATIONS,
 } from "@/features/dashboard/components/insights-page-actions";
 import useValidateParams from "@/hooks/use-validate-params";
+import { NextSeo } from "@/lib/next-seo";
 
 function TopSellingItems() {
   const duration = useValidateParams({

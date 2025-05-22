@@ -168,7 +168,7 @@ function SendReminderDropdown({
 
             <DialogContentBordered
               className="max-w-[600px]"
-              title={t("addNewReminder")}
+              title="addNewReminder"
             >
               <div>
                 <AddEditReminderForm
@@ -278,8 +278,8 @@ function ShareTransactionLinkDialog({
   return (
     <DialogContentBasic
       className="max-w-xl"
-      title={t("shareTransactionLink")}
-      description={t("createTransactionLinkForParty")}
+      title="shareTransactionLink"
+      description="createTransactionLinkForParty"
     >
       {isLinkSharingEnabled && (
         <div className="flex gap-1.5 mt-4 mb-6">

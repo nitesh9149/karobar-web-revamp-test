@@ -15,9 +15,10 @@ import {
 import { useInfiniteIncomeCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
 import useValidateParams from "@/hooks/use-validate-params";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import React, { useMemo, useRef } from "react";
 import { useInView } from "react-intersection-observer";
+
+import { NextSeo } from "@/lib/next-seo";
 
 function IncomeCategoriesBreakdownPage() {
   const duration = useValidateParams({

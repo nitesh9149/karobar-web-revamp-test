@@ -29,7 +29,7 @@ import {
   DashboardContent,
   DashboardHeader,
 } from "./dashboard-card";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const REMINDERS_TYPE_ICON_MAPPINGS = {
   task: (
@@ -116,7 +116,7 @@ function UpcomingReminders() {
                   </IconButton>
                 </TooltipTrigger>
               </DialogTrigger>
-              <TooltipContent title={t("addNewReminder")} />
+              <TooltipContent title="addNewReminder" />
             </Tooltip>
           </AddReminderDialog>
         ) : null}
@@ -165,15 +165,11 @@ function UpcomingReminders() {
 }
 
 function AddReminderDialog({ children }) {
-  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {children}
-      <DialogContentBordered
-        title={t("addNewReminder")}
-        className="max-w-[600px]"
-      >
+      <DialogContentBordered title="addNewReminder" className="max-w-[600px]">
         <AddEditReminderForm onSaveReminder={() => setOpen(false)} />
       </DialogContentBordered>
     </Dialog>

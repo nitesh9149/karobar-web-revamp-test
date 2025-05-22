@@ -60,9 +60,11 @@ function CashFlowSection() {
           <HeadingMd>{t("cashflow")}</HeadingMd>
 
           <BodyMd className="text-default-secondary">
-            {duration === DURATION.monthly && !isPlaceholderData
-              ? `(${t("last12Months")})`
-              : `(${t("last7Days")})`}
+            {`(${t(
+              duration === DURATION.monthly && !isPlaceholderData
+                ? "last12Months"
+                : "last7days",
+            )})`}
           </BodyMd>
         </div>
 
@@ -155,7 +157,7 @@ const CustomCashFlowTooltip = ({ payload, active, label }) => {
       <div className="bg-background rounded-4 shadow-3">
         <div className="px-4 border-b border-soft pt-4 pb-3">{label}</div>
         <div className="space-y-3 pt-3 px-4 pb-4">
-          {payload.map(({ name, dataKey, color, payload }) => (
+          {payload.map(({ dataKey, color, payload }) => (
             <div key={dataKey} className="flex items-center gap-x-1">
               <div className="flex items-center gap-x-2">
                 <span
@@ -175,6 +177,7 @@ const CustomCashFlowTooltip = ({ payload, active, label }) => {
       </div>
     );
   }
+
   return null;
 };
 

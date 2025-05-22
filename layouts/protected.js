@@ -6,6 +6,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useInvitationDetail } from "@/features/staffs/queries-mutations";
+import { useTranslation } from "@/lib/next-i18next";
 
 const routePermissionMapping = {
   "/sale-insights": "view_homepage_stats",
@@ -181,6 +182,7 @@ const personalFinanceRestrictedRoutes = [
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
+  const { ready } = useTranslation();
   const asPathWithoutQuery = router.asPath?.split("?")[0];
 
   const user = useUserStore((state) => state.user);
@@ -271,7 +273,8 @@ function ProtectedLayout({ children }) {
     !user ||
     isInvitationDetailLoading ||
     (!isPageWithoutBusinessRequired && !business) ||
-    isRestrictedToViewPage
+    isRestrictedToViewPage ||
+    !ready
   ) {
     return <RedirectLoader portal={false}>Getting things Ready</RedirectLoader>;
   }

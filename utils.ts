@@ -94,8 +94,6 @@ const convertToFloat = (num, size = 2) => {
   return parseFloat(num).toFixed(size);
 };
 
-const isBrowser = typeof window !== "undefined";
-
 function scrollTo(
   position: "left" | "right",
   scrollRef: React.MutableRefObject<any>,
@@ -742,7 +740,6 @@ export {
   writeTextToClipboard,
   getYoutubeIdFromEmbedLink,
   capitalize,
-  isBrowser,
   scrollTo,
   getFirstLetter,
   getFirstLetterOfEveryWord,

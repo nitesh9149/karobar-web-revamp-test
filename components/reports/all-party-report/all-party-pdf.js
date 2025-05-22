@@ -32,16 +32,16 @@ export const AllPartyPdf = ({ reports, pdfProps, partyCategory }) => {
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>{t("allPartyReport")}</Text>
               <ReportPDFLabelValueDisplay
-                label={t("partyType")}
+                label="partyType"
                 value={pdfProps?.partyType}
               />
               <ReportPDFLabelValueDisplay
-                label={t("dueType")}
+                label="dueType"
                 value={pdfProps?.dueType}
               />
               {partyCategory && (
                 <ReportPDFLabelValueDisplay
-                  label="Party Category"
+                  label="partyCategory"
                   value={pdfProps?.partyCategoryName}
                 />
               )}

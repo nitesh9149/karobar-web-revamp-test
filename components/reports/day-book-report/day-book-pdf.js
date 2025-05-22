@@ -29,36 +29,36 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={t("dayBookReport")}
+            title="dayBookReport"
             fromDate={pdfProps?.currentDate}
           >
             <ReportPDFLabelValueDisplay
               width={140}
-              label="Money In"
+              label="moneyIn"
               value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width={140}
-              label="Money Out"
+              label="moneyOut"
               value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Total Sales (Sales - Sales Return)"
               width={140}
+              label={`${t("totalSales")} (${t("sales")} - ${t("salesReturn")})`}
               value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
             />
 
             <ReportPDFLabelValueDisplay
-              label="Total Purchases (Purchase - Purchase Return)"
               width={140}
+              label={`${t("totalPurchaes")} (${t("purchase")} - ${t("purchaseReturn")})`}
               value={currencyPositionFormatter(pdfProps?.totalPurchases ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Net Amount (Money In - Money Out)"
               width={140}
               color="black"
               weight="600"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
+              label={`${t("netAmount")} (${t("moneyIn")} - ${t("moneyOut")})`}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />

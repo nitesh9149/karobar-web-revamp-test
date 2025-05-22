@@ -12,11 +12,11 @@ import { formatDateToISOWithTime } from "@/utils";
 import React, { useState } from "react";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
-import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function SalesListPage() {
   const { t } = useTranslation();
@@ -54,7 +54,7 @@ export default function SalesListPage() {
 
   return (
     <>
-      <NextSeo title="Sales Invoices" />
+      <NextSeo title="salesInvoices" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
@@ -87,9 +87,9 @@ export default function SalesListPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.sale}
-          title={t("createFirstSalesInvoice")}
-          description={t("clickToCreateSalesInvoice")}
-          linkTitle={t("createSalesInvoice")}
+          title="createFirstSalesInvoice"
+          description="clickToCreateSalesInvoice"
+          linkTitle="createSalesInvoice"
           link={isPermissionCreateSale ? "/sales-invoices/create" : ""}
         />
       )}

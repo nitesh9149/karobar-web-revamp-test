@@ -17,7 +17,7 @@ import {
   EditPermissionsForm,
 } from "./edit-permissions-form";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ViewPermissionsDialogContent = ({
   title,
@@ -25,10 +25,11 @@ const ViewPermissionsDialogContent = ({
   children,
   ...props
 }) => {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
       className="max-w-[1080px]"
-      title={title}
+      title={t(title)}
       leadingNode={leadingNode}
       {...props}
     >
@@ -156,7 +157,9 @@ const ViewPermissions = ({
             </Button>
           </DialogTrigger>
           <EditPermissionsDialogContent
-            title={`${t(selectedRole.label)}'s Permissions`}
+            title={t("rolePermissions", {
+              role: t(selectedRole.label),
+            })}
             leadingNode={
               <DialogBack
                 onClick={() => {

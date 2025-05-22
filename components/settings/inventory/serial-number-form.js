@@ -1,4 +1,3 @@
-"use client";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import {
@@ -15,11 +14,19 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const customFieldSchema = z.object({
-  serialNumber: z.string().min(1, { message: "Serial Number is required" }),
-});
+import { useTranslation } from "@/lib/next-i18next";
+
+function useCustomFieldSchema() {
+  const { t } = useTranslation();
+  return z.object({
+    serialNumber: z.string().min(1, { message: t("serialNumberIsRequired") }),
+  });
+}
 
 export const SerialNumberForm = ({ number, onChange }) => {
+  const { t } = useTranslation();
+  const customFieldSchema = useCustomFieldSchema();
+
   const form = useForm({
     resolver: zodResolver(customFieldSchema),
     defaultValues: {
@@ -40,9 +47,9 @@ export const SerialNumberForm = ({ number, onChange }) => {
             name="serialNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Serial Number</FormLabel>
+                <FormLabel>{t("serialNumber")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter Serial Number" {...field} />
+                  <Input placeholder="enterSerialNumber" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -51,9 +58,9 @@ export const SerialNumberForm = ({ number, onChange }) => {
         </div>
         <DialogFooter className="border-t-2 border-t-soft gap-4 py-4 px-6">
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
-          <Button type="submit">Save</Button>
+          <Button type="submit">{t("save")}</Button>
         </DialogFooter>
       </form>
     </Form>

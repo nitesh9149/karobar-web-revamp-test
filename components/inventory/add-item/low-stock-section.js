@@ -15,7 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodyMd } from "@/components/ui/typography";
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import { PositiveDecimalInput } from "@/components/ui/input";
 import {
   Select,
@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const LowStockSection = ({
   form,
@@ -84,7 +84,7 @@ const LowStockSection = ({
                 <FormControl>
                   <PositiveDecimalInput
                     decimalPlace={decimalPlaces}
-                    placeholder={t("enterStockQuantity")}
+                    placeholder="enterStockQuantity"
                     value={value}
                     className={selectedPrimaryUnit && "pr-16"}
                     onChange={onChange}

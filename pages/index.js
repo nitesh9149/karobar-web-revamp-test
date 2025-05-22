@@ -8,7 +8,6 @@ import { RecentTransactions } from "@/features/dashboard/components/recent-trans
 import { CashFlowSection } from "@/features/dashboard/components/cash-flow-section";
 import { TotalBalanceSection } from "@/features/dashboard/components/total-balance-section";
 import { PersonalCallOutCardSlider } from "@/features/dashboard/components/personal-call-out-card-slider";
-import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
 import { useEffect } from "react";
@@ -16,7 +15,8 @@ import { useRouter } from "next/router";
 import { TogglePrivacyMode } from "@/features/dashboard/components/toggle-privacy-mode";
 import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/stores/user";
-import { useTranslation } from "next-i18next";
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 function DashboardPage() {
   const router = useRouter();
@@ -49,14 +49,13 @@ function DashboardPage() {
 
   return (
     <Page>
-      <NextSeo title={t("dashboard")} />
+      <NextSeo title="dashboard" />
       <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
         <HeadingXl>{t("greeting", { name: userFullname })}</HeadingXl>
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
           {isPermissionViewHomepageStats && privacyMode && (
             <TogglePrivacyMode />
           )}
-
           <DashboardQuickActions />
         </PageActions>
       </div>

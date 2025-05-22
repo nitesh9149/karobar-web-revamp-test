@@ -20,6 +20,7 @@ import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "@/lib/next-i18next";
 
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();
@@ -47,6 +48,7 @@ function PartiesLayout({ children }) {
 }
 
 function PartiesEmptyView() {
+  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );

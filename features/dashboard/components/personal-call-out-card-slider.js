@@ -24,6 +24,8 @@ function PersonalCallOutCardSlider() {
     "address",
   ].every((key) => business[key]);
 
+  const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
+
   useEffect(() => {
     const sliderItemNodes = containerRef.current?.childNodes;
     sliderItemNodes?.forEach((sliderItemNode) => {
@@ -34,8 +36,6 @@ function PersonalCallOutCardSlider() {
       });
     });
   }, [activeIndex]);
-
-  const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
 
   if (!isPermissionEditBusiness && userPhoneNumber) return null;
 

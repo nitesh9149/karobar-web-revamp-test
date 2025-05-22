@@ -30,8 +30,8 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsIncomeExpenseCategories } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = [
   { column: "category", accessor: (value) => value?.name },
@@ -99,11 +99,11 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
           <ReportSectionHeaders
             count={categoriesCount}
             type={type}
-            title={t(
+            title={
               type === "income"
                 ? "incomeCategoryReport"
-                : "expenseCategoryReport",
-            )}
+                : "expenseCategoryReport"
+            }
             filterObj={filterObj}
             pdfProps={{
               totalAmount: overview?.total,
@@ -139,7 +139,7 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
           <ReportCardWrapper count={categoriesCount}>
             <ReportCard
               amount={overview?.total ?? 0}
-              description={t("totalAmount")}
+              description="totalAmount"
             />
           </ReportCardWrapper>
           <div>

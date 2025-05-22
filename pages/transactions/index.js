@@ -47,13 +47,15 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useTranslation } from "@/lib/next-i18next";
+import { NextSeo } from "@/lib/next-seo";
 import { formatDateToISOWithTime } from "@/utils";
-import { NextSeo } from "next-seo";
 import React, { useState } from "react";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
 export default function TransactionsPage() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
   const [selectedDate, setSelectedDate] = useDateRangeFilter();
@@ -85,8 +87,11 @@ export default function TransactionsPage() {
 
   return (
     <Page>
-      <NextSeo title="All Transactions" />
-      <PageHeader back title={`All Transactions (${totalTransactionDBCount})`}>
+      <NextSeo title="allTransactions" />
+      <PageHeader
+        back
+        title={`${t("allTransactions")} (${totalTransactionDBCount})`}
+      >
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
           <DashboardQuickActions />
         </PageActions>
@@ -97,8 +102,8 @@ export default function TransactionsPage() {
             <SearchInput
               size="slim"
               value={query}
-              placeholder="Search transactions..."
               onValueChange={setQuery}
+              placeholder={`${t("searchTransaction")}...`}
             />
           </div>
 
@@ -109,7 +114,7 @@ export default function TransactionsPage() {
             <SelectContent>
               {filterByOptions.map(({ label, value }) => (
                 <SelectItemWithItemText key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
@@ -123,7 +128,7 @@ export default function TransactionsPage() {
                 iconStart={UnfoldIcon}
                 intent="outline"
               >
-                Sort By
+                {t("sortyBy")}
               </Button>
             </DropdownMenuTrigger>
 
@@ -131,7 +136,7 @@ export default function TransactionsPage() {
               <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
                 {sortByOptions.map(({ label, value }) => (
                   <DropdownMenuRadioItem key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
@@ -144,9 +149,9 @@ export default function TransactionsPage() {
             <figure className="mb-2.5 mt-5">
               <NoResultsIcon />
             </figure>
-            <EmptyTitle>No Transactions Found</EmptyTitle>
+            <EmptyTitle>{t("noTransactionsFound")}</EmptyTitle>
             <EmptyDescription>
-              Try searching for other keywords
+              {t("trySearchingForOtherKeywords")}
             </EmptyDescription>
           </Empty>
         ) : (
@@ -156,11 +161,11 @@ export default function TransactionsPage() {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Transaction Type</TableHead>
-                <TableHead>Party Name</TableHead>
-                <TableHead>Total Amount</TableHead>
-                <TableHead>Remarks</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("transactionType")}</TableHead>
+                <TableHead>{t("partyName")}</TableHead>
+                <TableHead>{t("totalAmount")}</TableHead>
+                <TableHead>{t("remarks")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -240,32 +245,32 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
 DashboardLayoutWrapper(TransactionsPage);
 
 const filterByOptions = [
-  { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Sales", value: "sale" },
-  { label: "Purchase", value: "purchase" },
-  { label: "Payment In", value: "payment-in" },
-  { label: "Payment Out", value: "payment-out" },
-  { label: "Sales Return", value: "sale-return" },
-  { label: "Purchase Return", value: "purchase-return" },
-  { label: "Quotation", value: "estimate" },
+  { label: "allTransactions", value: ALL_TRANSACTIONS },
+  { label: "sales", value: "sale" },
+  { label: "purchase", value: "purchase" },
+  { label: "paymentIn", value: "payment-in" },
+  { label: "paymentOut", value: "payment-out" },
+  { label: "salesReturn", value: "sale-return" },
+  { label: "purchaseReturn", value: "purchase-return" },
+  { label: "quotation", value: "estimate" },
 ];
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-created_on",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "created_on",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
 
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];

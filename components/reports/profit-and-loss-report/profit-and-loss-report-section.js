@@ -41,7 +41,7 @@ import { useBusinessStore } from "@/stores/business";
 import { cn, formatDateToISOWithTime } from "@/utils";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -219,7 +219,7 @@ const ProfitAndLossReportSection = ({ type }) => {
   return (
     <div className="h-full pb-6 max-w-[850px]">
       <div className="flex flex-col md:flex-row justify-start md:items-center gap-2 pb-6">
-        <PageHeader back title={t("profitAndLossReport")} />
+        <PageHeader back title="profitAndLossReport" />
         <PageActions>
           <DateRangeFilter
             selected={selectedDate}
@@ -464,12 +464,13 @@ const PurchaseRowSection = ({ data }) => {
 };
 
 const IncomeRowSection = ({ netIncome, income, partyAdjustmentAmount }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>Other Net Income (+)</TableCell>
+        <TableCell>{t("otherIncome")} (+)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(netIncome ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">
@@ -480,13 +481,13 @@ const IncomeRowSection = ({ netIncome, income, partyAdjustmentAmount }) => {
       {isOpen && (
         <>
           <TableRow>
-            <TableCell className="pl-[22px]">Other Income</TableCell>
+            <TableCell className="pl-[22px]">{t("otherIncome")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(income ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Party Adjustments</TableCell>
+            <TableCell className="pl-[22px]">{t("partyAdjustments")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(partyAdjustmentAmount ?? 0)}
             </TableCell>
@@ -498,12 +499,13 @@ const IncomeRowSection = ({ netIncome, income, partyAdjustmentAmount }) => {
 };
 
 const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>Net Expenses (-)</TableCell>
+        <TableCell>{t("netExpenses")} (-)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(netExpense ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">
@@ -514,13 +516,13 @@ const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
       {isOpen && (
         <>
           <TableRow>
-            <TableCell className="pl-[22px]">Expenses</TableCell>
+            <TableCell className="pl-[22px]">{t("expenses")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(expense ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Party Adjustments</TableCell>
+            <TableCell className="pl-[22px]">{t("partyAdjustments")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(partyAdjustmentAmount ?? 0)}
             </TableCell>

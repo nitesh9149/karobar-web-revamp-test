@@ -1,5 +1,6 @@
-import { isBrowser } from "@/utils";
 import { useEffect, useState } from "react";
+
+const isBrowser = typeof window !== "undefined";
 
 const getInitialState = (query: string, defaultState?: boolean) => {
   // Prevent a React hydration mismatch when a default value is provided by not defaulting to window.matchMedia(query).matches.

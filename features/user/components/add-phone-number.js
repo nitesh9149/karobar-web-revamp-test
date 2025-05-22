@@ -48,7 +48,7 @@ export const AddPhoneNumberForm = ({
     resolver: zodResolver(
       z.object({
         phoneNumber: z.string().regex(country.phoneNumberValidationRegex, {
-          message: t("pleaseenterValidPhone"),
+          message: t("pleaseEnterValidPhone"),
         }),
       }),
     ),
@@ -90,8 +90,8 @@ export const AddPhoneNumberForm = ({
                 <FormControl>
                   <PhoneNumberWithDialCode
                     intent="transparent"
+                    placeholder="enterYourPhoneNumber"
                     maxLength={country.phoneNumberLength}
-                    placeholder={t("enterYourPhoneNumber")}
                     {...field}
                   />
                 </FormControl>

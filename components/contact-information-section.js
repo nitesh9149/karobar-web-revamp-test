@@ -1,5 +1,5 @@
 import { HeadingSm } from "./ui/typography";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function ContactInformationSection({ contacts }) {
   const { t } = useTranslation();
@@ -27,4 +27,5 @@ function ContactInformationSection({ contacts }) {
     </div>
   );
 }
+
 export { ContactInformationSection };

@@ -3,6 +3,7 @@ import { Command as CommandPrimitive } from "cmdk";
 
 import { cn } from "@/utils";
 import { CheckIcon, SearchIcon } from "../icons";
+import { useTranslation } from "@/lib/next-i18next";
 
 const Command = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive>,
@@ -23,21 +24,25 @@ Command.displayName = CommandPrimitive.displayName;
 const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
->(({ className, ...props }, ref) => (
-  <div className="w-full relative" cmdk-input-wrapper="">
-    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-icon-icon hover:text-icon-hover">
-      <SearchIcon />
-    </span>
-    <CommandPrimitive.Input
-      ref={ref}
-      className={cn(
-        "h-9 w-full rounded-4 bg-background border pl-10 border-soft text-14 outline-none placeholder:text-default-tertiary disabled:cursor-not-allowed disabled:text-disabled focus-visible:ring-2 focus-visible:ring-focus ring-offset-2 ring-offset-soft",
-        className,
-      )}
-      {...props}
-    />
-  </div>
-));
+>(({ className, placeholder, ...props }, ref) => {
+  const { t } = useTranslation();
+  return (
+    <div className="w-full relative" cmdk-input-wrapper="">
+      <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-icon-icon hover:text-icon-hover">
+        <SearchIcon />
+      </span>
+      <CommandPrimitive.Input
+        ref={ref}
+        className={cn(
+          "h-9 w-full rounded-4 bg-background border pl-10 border-soft text-14 outline-none placeholder:text-default-tertiary disabled:cursor-not-allowed disabled:text-disabled focus-visible:ring-2 focus-visible:ring-focus ring-offset-2 ring-offset-soft",
+          className,
+        )}
+        placeholder={placeholder ? t(placeholder) : undefined}
+        {...props}
+      />
+    </div>
+  );
+});
 
 CommandInput.displayName = CommandPrimitive.Input.displayName;
 

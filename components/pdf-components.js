@@ -892,6 +892,7 @@ const PDFTableCellItem = ({
   textPaddingLeft = 0,
   fontWeight = 400,
 }) => {
+  const { t } = useBridgeContext();
   const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (

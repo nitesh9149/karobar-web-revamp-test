@@ -38,8 +38,8 @@ import { Button } from "@/components/ui/button";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -118,7 +118,7 @@ const DayBookReportSection = ({ type }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
-            title={t("dayBookReport")}
+            title="dayBookReport"
             count={transactionCount}
             filterObj={filterObj}
             pdfProps={{
@@ -157,32 +157,32 @@ const DayBookReportSection = ({ type }) => {
             <ReportCard
               type="entries"
               amount={overview?.count ?? 0}
-              description={t("totalEntries")}
+              description="totalEntries"
             />
             <ReportCard
               amount={overview?.money_in ?? 0}
-              description={t("moneyIn")}
+              description="moneyIn"
             />
             <ReportCard
               amount={overview?.money_out ?? 0}
-              description={t("moneyOut")}
+              description="moneyOut"
             />
             <ReportCard
               amount={overview?.total_amount ?? 0}
-              description={t("netAmount")}
-              info="Money In - Money Out"
+              description="netAmount"
+              info={`${t("moneyIn")} - ${t("moneyOut")}`}
             />
 
             <ReportCard
               amount={overview?.total_sales ?? 0}
-              description="Total Sales"
-              info="Sales - Sales Return"
+              description="totalSales"
+              info={`${t("sales")} -  ${t("salesReturn")}`}
             />
 
             <ReportCard
               amount={overview?.total_purchases ?? 0}
-              description="Total Purchases"
-              info="Purchase - Purchase Return"
+              description="totalPurchases"
+              infor={`${t("purchase")} - ${t("purchaseReturn")}`}
             />
           </ReportCardWrapper>
           <div>

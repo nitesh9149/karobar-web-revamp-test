@@ -26,11 +26,12 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { ItemDetailPdf } from "./item-detail-pdf";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import { NextSeo } from "next-seo";
 import { getReportsStockDetail } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   {
@@ -119,7 +120,7 @@ const StockDetailReportSection = ({ type }) => {
         <div className="space-y-4">
           <ReportSectionHeaders
             count={stockCount}
-            title={t("itemDetailReport")}
+            title="itemDetailReport"
             fileName={`${item?.name}_Detail`}
             filterObj={filterObj}
             disabled={isLoading || stockCount < 1}
@@ -156,9 +157,9 @@ const StockDetailReportSection = ({ type }) => {
             />
           </div>
           {!item?.idx ? (
-            <NotFoundSection title={t("selectItemToViewReport")} type="items" />
+            <NotFoundSection title="selectItemToViewReport" type="items" />
           ) : !isLoading && stockCount < 1 ? (
-            <NotFoundSection title={t("noTransactionsFound")} />
+            <NotFoundSection title="noTransactionsFound" />
           ) : (
             <Table
               ref={tableContainerRef}

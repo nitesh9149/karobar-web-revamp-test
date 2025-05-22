@@ -19,12 +19,13 @@ import { buttonVariants } from "../ui/button";
 import { cn } from "@/utils";
 import dynamic from "next/dynamic";
 import { BridgeContextProvider } from "@/context/bridge-context";
-import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "react-i18next";
 import { ThermalPreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import ThermalPrinterButton from "../ReceiptPrinter";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -91,10 +92,11 @@ const PreviewInvoice = () => {
     currencyPositionFormatter,
     numberToWordFormatter,
   };
-  const printText =
+  const printText = t(
     invoiceSettings?.defaultPrintType === "thermal"
-      ? "Print Receipt"
-      : "Print PDF";
+      ? "printReceipt"
+      : "printPDF",
+  );
 
   const translatedPaymentTitle = t(
     PAYMENT_TYPE_TRANS_KEY_MAPPING[paymentDetails?.type],

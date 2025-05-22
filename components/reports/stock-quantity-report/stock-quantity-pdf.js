@@ -28,19 +28,19 @@ export const StockQuantityPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={t("stockQuantityReport")}
+            title="stockQuantityReport"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
-              label={t("category")}
+              label="category"
               color="dark"
               value={pdfProps?.category}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalItems")}
+            infoTitle="totalItems"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

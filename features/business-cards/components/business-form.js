@@ -10,7 +10,7 @@ import mixpanel from "@/lib/mixpanel";
 import { debounce } from "@/utils";
 import { InputwithIcons } from "@/components/ui/input";
 import { BusinessPhotoUpload } from "@/components/business-photo-upload";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const debouncedTrackHandler = debounce((properties) => {
   mixpanel.trackEditBusinessCardAction(properties);
@@ -27,7 +27,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             id="yourName"
             name="yourName"
             startIcon={<PersonIcon />}
-            placeholder={t("enterYourName")}
+            placeholder="enterYourName"
             value={formValues?.yourName}
             onChange={(e) => {
               handleValueChange(e);
@@ -41,7 +41,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             id="businessName"
             name="businessName"
             startIcon={<StoreIcon />}
-            placeholder={t("enterYourBusinessName")}
+            placeholder="enterYourBusinessName"
             value={formValues?.businessName}
             onChange={(e) => {
               handleValueChange(e);
@@ -56,7 +56,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             name="businessAddress"
             value={formValues?.businessAddress}
             startIcon={<LocationIcon />}
-            placeholder={t("enterBusinessAddress")}
+            placeholder="enterBusinessAddress"
             onChange={(e) => {
               handleValueChange(e);
               debouncedTrackHandler({
@@ -73,7 +73,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             name="contactNumber"
             startIcon={<CallIcon />}
             value={formValues?.contactNumber}
-            placeholder={t("enterContactNumber")}
+            placeholder="enterContactNumber"
             onChange={(e) => {
               handleValueChange(e);
               debouncedTrackHandler({ phoneNumber: Boolean(e.target.value) });
@@ -87,7 +87,7 @@ function BusinessForm({ handleValueChange, formValues, removeFile }) {
             name="businessEmail"
             startIcon={<MailIcon />}
             value={formValues?.businessEmail}
-            placeholder={t("enterYourBusinessEmail")}
+            placeholder="enterYourBusinessEmail"
             onChange={(e) => {
               handleValueChange(e);
               debouncedTrackHandler({ email: Boolean(e.target.value) });

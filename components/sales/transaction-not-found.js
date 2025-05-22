@@ -2,10 +2,11 @@ import React from "react";
 import { useTranslation } from "next-i18next";
 import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
 
-const TransactionNotFoundSection = ({ title, description }) => {
+const TransactionNotFoundSection = ({
+  title = "noTransactionsFound",
+  description = "trySearchingForOtherKeywords",
+}) => {
   const { t } = useTranslation();
-  const defaultTitle = t("noTransactionsFound");
-  const defaultDescription = t("trySearchingForOtherKeywords");
 
   return (
     <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-4">
@@ -325,10 +326,8 @@ const TransactionNotFoundSection = ({ title, description }) => {
         </svg>
       </span>
       <div className="max-w-96 space-y-2">
-        <EmptyTitle className="text-20 font-semibold">
-          {title ?? defaultTitle}
-        </EmptyTitle>
-        <EmptyDescription>{description ?? defaultDescription}</EmptyDescription>
+        <EmptyTitle className="text-20 font-semibold">{title}</EmptyTitle>
+        <EmptyDescription>{description}</EmptyDescription>
       </div>
     </Empty>
   );

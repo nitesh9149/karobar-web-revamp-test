@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
 import { AddEditReminderForm } from "./add-edit-reminder-form";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function AddEditReminderDialog({
   editMode = false,

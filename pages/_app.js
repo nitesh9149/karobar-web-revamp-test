@@ -2,9 +2,10 @@ import { Toaster } from "@/components/toaster";
 import { GlobalProviders } from "@/context/global";
 import { GeistSans } from "geist/font/sans";
 import { Fragment, useEffect } from "react";
-import { NextSeo } from "next-seo";
 import nextI18nextConfig from "../next-i18next.config";
 import { appWithTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
 
 import mixpanel from "@/lib/mixpanel";
 import { useRouter } from "next/router";

@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/utils";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useTranslation } from "next-i18next";
 
 export function ItemQuantityTableCell({
   itemType,
@@ -17,7 +16,6 @@ export function ItemQuantityTableCell({
   primaryUnitTitle,
   children,
 }) {
-  const { t } = useTranslation();
   const quantityFormatter = useQuantityFormatter();
 
   return (
@@ -43,7 +41,7 @@ export function ItemQuantityTableCell({
             </TooltipTrigger>
             <TooltipContent
               intent={netQuantity > 0 ? "warning" : "error"}
-              title={t(toolTipMessage[netQuantity > 0 ? "low" : "out"])}
+              title={toolTipMessage[netQuantity > 0 ? "low" : "out"]}
             />
           </Tooltip>
         )}

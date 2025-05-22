@@ -376,7 +376,7 @@ function Transactions() {
 
 function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   const { t } = useTranslation();
-  const { data } = useSerialNumbers();
+  // const { data } = useSerialNumbers();
   const [open, setOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
@@ -489,7 +489,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         isPermissionEditDeleteTransactionAdjustment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
-              title={t("transferBalance")}
+              title="transferBalance"
               hidden={deleteConfirmationDialogOpen}
             >
               <TransferBalanceForm
@@ -520,11 +520,11 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
               hidden={deleteConfirmationDialogOpen}
-              title={t(
+              title={
                 transaction.type === "add-money"
                   ? "addedMoneyDetail"
-                  : "reducedMoneyDetail",
-              )}
+                  : "reducedMoneyDetail"
+              }
             >
               <AddOrReduceBalanceForm
                 editMode

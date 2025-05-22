@@ -23,7 +23,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useCreateOrEditReminder } from "../queries-mutations";
 import { getLocaleTime, getUTCDateTime } from "../utils";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function AddEditReminderForm({
   editMode = false,
@@ -138,7 +138,7 @@ function AddEditReminderForm({
                       type="time"
                       className="block"
                       intent="transparent"
-                      placeholder={t("selectTime")}
+                      placeholder="selectTime"
                       {...field}
                     />
                     <FormMessage />
@@ -237,10 +237,10 @@ const reminderTypes = [
   { label: "taskReminder", value: "task" },
 ];
 
-const reminderPeriods = [
-  { label: "One Time", value: "once" },
-  // { label: "Daily", value: "daily" },
-  // { label: "Weekly", value: "weekly" },
-];
+// const reminderPeriods = [
+// { label: "One Time", value: "once" },
+// { label: "Daily", value: "daily" },
+// { label: "Weekly", value: "weekly" },
+// ];
 
 export { AddEditReminderForm };

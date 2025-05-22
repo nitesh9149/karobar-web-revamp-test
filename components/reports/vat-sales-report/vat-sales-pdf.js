@@ -35,21 +35,21 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
-              label={t("taxableAmount")}
+              label="taxableAmount"
               value={currencyPositionFormatter(pdfProps?.taxableAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label={t("taxAmount")}
+              label="taxAmount"
               value={currencyPositionFormatter(pdfProps?.vatAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label={t("totalAmount")}
+              label="totalAmount"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalTransactions")}
+            infoTitle="totalTransactions"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

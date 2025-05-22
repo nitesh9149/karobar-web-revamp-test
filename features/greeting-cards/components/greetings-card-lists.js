@@ -13,7 +13,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useGreetingCards } from "../queries-mutations";
 import { debounceMixpanelTracking } from "@/utils";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const debouncedTrackSearchGreetingsCard = debounceMixpanelTracking(
   ({ value }) => {
@@ -24,7 +24,6 @@ const debouncedTrackSearchGreetingsCard = debounceMixpanelTracking(
 );
 
 function GreetingCardLists() {
-  const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearchValue = useDebounce(searchValue, 200);
 
@@ -44,12 +43,12 @@ function GreetingCardLists() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeader title={t("browseGreetingCards")} />
+        <PageHeader title="browseGreetingCards" />
         <div className="w-full sm:w-fit">
           <SearchInput
             size="slim"
             value={searchValue}
-            placeholder={t("searchGreetingCards")}
+            placeholder="searchGreetingCards"
             onValueChange={(value) => {
               setSearchValue(value);
               debouncedTrackSearchGreetingsCard({ value });

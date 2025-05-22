@@ -33,10 +33,10 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
@@ -119,7 +119,7 @@ const CashInHandReportSection = () => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={salesCount}
-          title={t("cashInHandStatement")}
+          title="cashInHandStatement"
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -153,7 +153,7 @@ const CashInHandReportSection = () => {
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
-            description={t("closingBalance")}
+            description="closingBalance"
             amount={overview?.total_amount ?? 0}
           />
         </ReportCardWrapper>
@@ -197,9 +197,6 @@ const CashInHandReportSection = () => {
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  if (transaction.type === "transfer-balance") {
-    console.log({ transaction });
-  }
 
   return (
     <TransactionRowWrapper

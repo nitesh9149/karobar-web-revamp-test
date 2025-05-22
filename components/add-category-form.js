@@ -20,9 +20,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useTranslation } from "next-i18next";
+
+import { useTranslation } from "@/lib/next-i18next";
 
 const CategoryDialogContent = ({ title, children }) => {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered className="max-w-[400px]" title={title}>
       {children}

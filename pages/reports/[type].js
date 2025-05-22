@@ -17,7 +17,7 @@ import { StockSummaryReportSection } from "@/components/reports/stock-summary-re
 import { VATSalesReportSection } from "@/components/reports/vat-sales-report/vat-sales-report-section";
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
+import { NextSeo } from "@/lib/next-seo";
 import { useRouter } from "next/router";
 import { useErrorBoundary } from "react-error-boundary";
 

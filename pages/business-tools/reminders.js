@@ -15,10 +15,11 @@ import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatDateToISOWithTime } from "@/utils";
-import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useState } from "react";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function RemindersPage() {
   const { t } = useTranslation();
@@ -77,10 +78,10 @@ export default function RemindersPage() {
 
   return (
     <>
-      <NextSeo title={t("reminders")} />
+      <NextSeo title="reminders" />
       <Page>
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <PageHeader back title={t("reminders")} />
+          <PageHeader back title="reminders" />
           <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
             <AddEditReminderDialog />
           </PageActions>
@@ -133,7 +134,7 @@ export default function RemindersPage() {
                   <div className="flex items-center justify-center text-center h-[70vh]">
                     <EmptyResultState
                       imageSrc="/img/reminder.png"
-                      title="No any Completed Reminders"
+                      title="noAnyCompletedReminders"
                     />
                   </div>
                 )}
@@ -175,7 +176,7 @@ export default function RemindersPage() {
                   <div className="flex items-center justify-center text-center h-[70vh]">
                     <EmptyResultState
                       imageSrc="/img/reminder.png"
-                      title="No any Completed Reminders"
+                      title="noAnyCompletedReminders"
                     />
                   </div>
                 )}

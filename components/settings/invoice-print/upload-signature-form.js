@@ -24,8 +24,13 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 
 const UploadSignatureDialogContent = ({ title, children, ...props }) => {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered className="max-w-[600px]" title={title} {...props}>
+    <DialogContentBordered
+      className="max-w-[600px]"
+      title={t(title)}
+      {...props}
+    >
       {children}
     </DialogContentBordered>
   );
@@ -49,8 +54,8 @@ const UploadSignatureForm = ({
   const form = useForm({
     resolver: zodResolver(uploadSignatureSchema),
     defaultValues: {
-      signature: business?.signature ? { preview: business.signature } : "",
       showOnInvoice: initialvalues?.showOnInvoice || false,
+      signature: business?.signature ? { preview: business.signature } : "",
     },
   });
 

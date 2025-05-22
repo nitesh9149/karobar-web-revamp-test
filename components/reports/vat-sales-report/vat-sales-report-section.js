@@ -33,8 +33,8 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { DateTooltip } from "@/components/date-tooltip";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const VAT_REPORT_COLUMN_MAP = (type) => [
   { column: "date", accessor: (value) => value?.date, type: "date" },
@@ -160,15 +160,15 @@ const VATSalesReportSection = ({ type = "sale" }) => {
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
-            description={t("totalAmount")}
+            description="totalAmount"
             amount={overview?.total_amount ?? 0}
           />
           <ReportCard
-            description={t("taxableAmount")}
+            description="taxableAmount"
             amount={overview?.taxable_amount ?? 0}
           />
           <ReportCard
-            description={t("taxAmount")}
+            description="taxAmount"
             amount={overview?.vat_amount ?? 0}
           />
         </ReportCardWrapper>

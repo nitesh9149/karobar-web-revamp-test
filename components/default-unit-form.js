@@ -32,11 +32,13 @@ import {
   CommandItemIndicator,
   CommandList,
 } from "./ui/command";
-import { useTranslation } from "next-i18next";
+
+import { useTranslation } from "@/lib/next-i18next";
 
 const DefaultUnitDialogContent = ({ title, children }) => {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered className="max-w-[500px]" title={title}>
+    <DialogContentBordered className="max-w-[500px]" title={t(title)}>
       {children}
     </DialogContentBordered>
   );

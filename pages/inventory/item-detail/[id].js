@@ -15,7 +15,7 @@ import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import mixpanel from "@/lib/mixpanel";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 function ItemDetailPage() {
@@ -59,25 +59,25 @@ function ItemDetailPage() {
             <ul className="flex flex-wrap gap-x-14 gap-y-4">
               {itemDetail?.item_type === "product" && (
                 <ItemInfo
-                  label={t("stockQuantity")}
+                  label="stockQuantity"
                   value={`${quantityFormatter(itemDetail?.net_quantity ?? 0)} ${
                     itemDetail?.primary_unit_title
                   }`}
                 />
               )}
               <ItemInfo
-                label={t("salesPrice")}
+                label="salesPrice"
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
               {privacyMode || hasHidePurchasePricePerm ? null : (
                 <ItemInfo
-                  label={t("purchasePrice")}
+                  label="purchasePrice"
                   value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
                 />
               )}
               {itemDetail?.item_type === "product" && (
                 <ItemInfo
-                  label={t("stockValue")}
+                  label="stockValue"
                   value={currencyFormatter(itemDetail?.stock_value ?? 0)}
                 />
               )}
@@ -153,9 +153,10 @@ function ItemDetailSkeletons() {
 }
 
 function ItemInfo({ label, value }) {
+  const { t } = useTranslation();
   return (
     <li className="space-y-1">
-      <BodySm>{label}</BodySm>
+      <BodySm>{t(label)}</BodySm>
       <BodyMd className="font-medium">{value}</BodyMd>
     </li>
   );

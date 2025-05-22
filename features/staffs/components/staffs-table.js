@@ -36,7 +36,7 @@ import { rolePermissions } from "@/data/roles-permissions";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const StaffsTable = ({
   staffsList,
@@ -56,6 +56,7 @@ export const StaffsTable = ({
     });
 
   const isPermissionDeleteStaff = useStaffPermissionCheck("delete_staff");
+
   return (
     <>
       <Table
@@ -224,7 +225,7 @@ const RemoveStaffDialog = ({ idx, user, name, roleTitle }) => {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title={t("removeStaff")} />
+        <TooltipContent title="removeStaff" />
       </Tooltip>
       <AlertDialogContentBasic
         className="lg:max-w-md"

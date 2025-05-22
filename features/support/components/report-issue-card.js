@@ -3,7 +3,7 @@ import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { Card, CardBody } from "@/components/ui/card";
 import { ChevronRight } from "@/components/icons";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function ReportIssueCard() {
   const { t } = useTranslation();

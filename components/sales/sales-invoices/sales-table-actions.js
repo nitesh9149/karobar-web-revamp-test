@@ -75,7 +75,7 @@ function SalesTableActions({ children, idx, type }) {
             <DropdownMenuTrigger asChild>
               <TooltipTrigger asChild>{children}</TooltipTrigger>
             </DropdownMenuTrigger>
-            <TooltipContent title={t("moreActions")} />
+            <TooltipContent title="moreActions" />
           </Tooltip>
         )}
 

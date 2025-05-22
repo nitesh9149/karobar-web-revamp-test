@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { LogoutIcon } from "@/components/icons";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { Fragment, useState } from "react";
-import { NextSeo } from "next-seo";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
@@ -25,6 +24,7 @@ import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import RegionImage from "@/components/region-image";
+import { NextSeo } from "@/lib/next-seo";
 
 function ChooseAccountPage() {
   const router = useRouter();
@@ -38,7 +38,7 @@ function ChooseAccountPage() {
 
   return (
     <Fragment>
-      <NextSeo title="Choose Account" />
+      <NextSeo title="chooseAccount" />
       {account && <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>}
       <div
         className={cn(
@@ -83,7 +83,7 @@ function ChooseAccountPage() {
                     setAccount(business);
                     mixpanel.trackSwitchProfile();
                     switchBusiness(business.business.idx, () => {
-                      // Next.js caches the response so that we don't make further request
+                      // Next.js caches the response so that we can't make further request
                       // for the same source but we want our middleware logic to run for further
                       // request to the same resource. In order to do that we will request for
                       // new resource everytime by providing a params which will change every time
@@ -94,10 +94,10 @@ function ChooseAccountPage() {
                   }}
                 >
                   <Avatar
-                    src={business.business.photo}
                     size="2"
-                    fallback={getFirstLetter(business.business.name)}
                     className="rounded-full"
+                    src={business.business.photo}
+                    fallback={getFirstLetter(business.business.name)}
                   />
                   <div className="flex text-left flex-col gap-y-1">
                     <HeadingSm>{business.business.name}</HeadingSm>

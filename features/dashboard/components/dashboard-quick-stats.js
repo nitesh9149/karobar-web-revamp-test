@@ -11,7 +11,7 @@ import Link from "next/link";
 import mixpanel from "@/lib/mixpanel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function DashboardQuickStatCard({
   href,
@@ -22,6 +22,7 @@ function DashboardQuickStatCard({
   additionalInfo,
   isLoading,
 }) {
+  const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
 
   const currencyPositionFormatter = useCurrencyPositionFormatter({
@@ -50,7 +51,7 @@ function DashboardQuickStatCard({
             {icon}
             <div className="pt-7 flex flex-col gap-1">
               <h2 className="text-12 font-normal text-default-secondary">
-                {label}
+                {t(label)}
               </h2>
 
               <p className="text-18 font-semibold text-default">
@@ -60,7 +61,7 @@ function DashboardQuickStatCard({
           </Link>
         )}
       </TooltipTrigger>
-      <TooltipContent side="bottom" title={additionalInfo} />
+      <TooltipContent side="bottom" title={t(additionalInfo)} />
     </Tooltip>
   );
 }
@@ -143,10 +144,10 @@ function DashboardQuickStats() {
       {isPersonalFinance && expenseStatCard}
 
       <DashboardQuickStatCard
-        label={t("toRecieve")}
+        label="toRecieve"
         isLoading={isLoading}
         value={data?.to_receive}
-        additionalInfo={t("viewRecievableParties")}
+        additionalInfo="viewRecievableParties"
         className="bg-[#00D0681B]"
         href="/parties?party-payment-type=receivable"
         icon={
@@ -181,7 +182,7 @@ function DashboardQuickStats() {
       <DashboardQuickStatCard
         isLoading={isLoading}
         value={Math.abs(data?.to_give ?? 0)}
-        label={t("toGive")}
+        label="toGive"
         className="bg-[#F0004010]"
         href="/parties?party-payment-type=payable"
         additionalInfo={t("viewPayableParties")}
@@ -221,7 +222,7 @@ function DashboardQuickStats() {
           label={t("salesMonth", { month: data?.month })}
           className="bg-[#00D0681B]"
           href="/sale-insights/"
-          additionalInfo={t("viewSalesInsight")}
+          additionalInfo="viewSalesInsight"
           icon={
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -259,7 +260,7 @@ function DashboardQuickStats() {
           value={data?.total_purchases}
           href="/purchase-insights"
           className="bg-[#0280FF12]"
-          additionalInfo={t("viewPurchaseInsight")}
+          additionalInfo="viewPurchaseInsight"
           icon={
             <svg
               xmlns="http://www.w3.org/2000/svg"

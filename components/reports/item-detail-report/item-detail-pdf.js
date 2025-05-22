@@ -37,7 +37,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
           />
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalActivity")}
+            infoTitle="totalActivity"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

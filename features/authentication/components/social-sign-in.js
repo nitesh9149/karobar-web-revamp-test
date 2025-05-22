@@ -68,7 +68,7 @@ function LoginViaGoogle() {
           error?.response?.data?.detail?.email?.[0] ??
           error?.response?.data?.detail ??
           error.message ??
-          "Something went wrong!!",
+          t("somethingWentWrong"),
       });
     },
   });
@@ -143,7 +143,7 @@ function LoginViaApple() {
           error?.response?.data?.detail?.email?.[0] ??
           error?.response?.data?.detail ??
           error.message ??
-          "Something went wrong!!",
+          t("somethingWentWrong"),
       });
     },
   });

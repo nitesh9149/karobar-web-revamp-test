@@ -53,8 +53,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function ItemOperationDropdown({ item, type = "detailAction" }) {
   const {
@@ -134,14 +135,10 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                   </IconButton>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
-              <TooltipContent title={t("moreActions")} />
+              <TooltipContent title="moreActions" />
             </Tooltip>
           ) : isPermissionCreateStock ? (
-            <Button
-              size="2"
-              iconEnd={ChevronDown}
-              // className="flex-shrink-0"
-            >
+            <Button size="2" iconEnd={ChevronDown}>
               {t("adjustStock")}
             </Button>
           ) : null}
@@ -169,7 +166,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                     {t("addStock")}
                   </DropdownMenuItem>
                 </DialogTrigger>
-                <StockDialogContent title={t("addStock")}>
+                <StockDialogContent title="addStock">
                   <StockForm
                     type="add"
                     item={item}
@@ -199,7 +196,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                   </DropdownMenuItem>
                 </DialogTrigger>
 
-                <StockDialogContent title={t("reduceStock")}>
+                <StockDialogContent title="reduceStock">
                   <StockForm
                     type="reduce"
                     item={item}
@@ -382,7 +379,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
 
                       <AlertDialogContentBasic
                         title={`${t("deleteItem")}?`}
-                        description={t("itemDeleteConfirm")}
+                        description="itemDeleteConfirm"
                         className="max-w-[432px]"
                       >
                         <AlertDialogFooter>

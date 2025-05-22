@@ -41,19 +41,19 @@ export const SalesPdf = ({ reports, pdfProps }) => {
             {["sale", "purchase-return"].includes(pdfProps?.type) ? (
               <ReportPDFLabelValueDisplay
                 width="80"
-                label={t("received")}
+                label="received"
                 value={currencyPositionFormatter(pdfProps?.received ?? 0)}
               />
             ) : (
               <ReportPDFLabelValueDisplay
                 width="80"
-                label={t("paid")}
+                label="paid"
                 value={currencyPositionFormatter(pdfProps?.paid ?? 0)}
               />
             )}
             <ReportPDFLabelValueDisplay
               width="80"
-              label={t("unpaid")}
+              label="unpaid"
               value={currencyPositionFormatter(pdfProps?.unpaid ?? 0)}
             />
             <ReportPDFLabelValueDisplay

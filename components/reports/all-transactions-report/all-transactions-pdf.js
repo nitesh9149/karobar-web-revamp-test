@@ -32,13 +32,13 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={t("allTransactionsReport")}
+            title="allTransactionsReport"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
             partyName={pdfProps?.partyName}
           >
             <ReportPDFLabelValueDisplay
-              label={t("type")}
+              label="type"
               width="140"
               weight="500"
               value={pdfProps?.transactionType}
@@ -55,12 +55,12 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label={t("totalPaymentsIn")}
+              label="totalPaymentsIn"
               value={currencyPositionFormatter(pdfProps?.totalPaymentsIn)}
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label={t("totalPaymentsOut")}
+              label="totalPaymentsOut"
               value={currencyPositionFormatter(pdfProps?.totalPaymentsOut)}
             />
           </ReportPDFInfoSection>

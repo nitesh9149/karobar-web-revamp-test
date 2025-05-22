@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { PageActions, PageHeader } from "@/components/ui/page";
 import { useRouter } from "next/router";
 import Error from "next/error";
-import { NextSeo } from "next-seo";
 import { SelectGreetingCard } from "@/features/greeting-cards/components/select-greeting-card";
 import { HeadingMd } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useGreetingCardsDetail } from "@/features/greeting-cards/queries-mutations";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function GreetingCardDetailpage() {
   const router = useRouter();

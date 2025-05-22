@@ -5,13 +5,14 @@ import { ManageIncomeExpenseCategoriesSection } from "@/components/settings/tran
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { NextSeo } from "next-seo";
 import {
   AddEditCategoryForm,
   CategoryDialogContent,
 } from "@/features/income-expense/components/add-edit-income-expense-category-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useTranslation } from "next-i18next";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ManageIncomeCategories = () => {
   const { t } = useTranslation();
@@ -21,10 +22,10 @@ const ManageIncomeCategories = () => {
   );
   return (
     <>
-      <NextSeo title={t("manageIncomeCategories")} />
+      <NextSeo title="manageIncomeCategories" />
       <Page className="bg-secondary px-8">
         <section className="max-w-[640px] space-y-4">
-          <ResponsivePageHeader back title={t("manageIncomeCategories")}>
+          <ResponsivePageHeader back title="manageIncomeCategories">
             {isPermissionCreateIncomeExpense && (
               <Dialog
                 open={showCategoryDialog}
@@ -35,7 +36,7 @@ const ManageIncomeCategories = () => {
                     {t("addNewCategory")}
                   </Button>
                 </DialogTrigger>
-                <CategoryDialogContent title={t("addNewCategory")}>
+                <CategoryDialogContent title="addNewCategory">
                   <AddEditCategoryForm
                     onCategoryCreate={() => {
                       setShowCategoryDialog(false);

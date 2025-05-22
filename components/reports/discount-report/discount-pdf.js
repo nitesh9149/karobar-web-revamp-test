@@ -28,20 +28,20 @@ export const DiscountPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={t("discountReport")}
+            title="discountReport"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
               width="85"
-              label={t("totalSalesDiscount")}
+              label="totalSalesDiscount"
               value={currencyPositionFormatter(
                 pdfProps?.totalSalesDiscount ?? 0,
               )}
             />
             <ReportPDFLabelValueDisplay
               width="85"
-              label={t("totalPurchaseDiscount")}
+              label="totalPurchaseDiscount"
               value={currencyPositionFormatter(
                 pdfProps?.totalPurchaseDiscount ?? 0,
               )}
@@ -49,7 +49,7 @@ export const DiscountPdf = ({ reports, pdfProps }) => {
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle={t("totalEntries")}
+            infoTitle="totalEntries"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>

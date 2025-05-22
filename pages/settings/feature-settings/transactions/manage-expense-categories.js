@@ -5,25 +5,25 @@ import { ManageIncomeExpenseCategoriesSection } from "@/components/settings/tran
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
-import { NextSeo } from "next-seo";
 import {
   AddEditCategoryForm,
   CategoryDialogContent,
 } from "@/features/income-expense/components/add-edit-income-expense-category-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { NextSeo } from "@/lib/next-seo";
 
 const ManageExpenseCategories = () => {
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
-    "create_income_expense"
+    "create_income_expense",
   );
 
   return (
     <>
-      <NextSeo title="Manage Expense Categories" />
+      <NextSeo title="manageExpenseCategories" />
       <Page className="bg-secondary px-8">
         <section className="max-w-[620px] space-y-4">
-          <ResponsivePageHeader back title="Manage Expense Categories">
+          <ResponsivePageHeader back title="manageExpenseCategories">
             {isPermissionCreateIncomeExpense && (
               <Dialog
                 open={showCategoryDialog}
@@ -31,16 +31,14 @@ const ManageExpenseCategories = () => {
               >
                 <DialogTrigger asChild>
                   <Button size="2" iconStart={PlusIcon}>
-                    Add New Category
+                    {t("addNewCategory")}
                   </Button>
                 </DialogTrigger>
-                <CategoryDialogContent title="Add New Category">
+                <CategoryDialogContent title="addNewCategory">
                   <AddEditCategoryForm
-                    onCategoryCreate={() => {
-                      setShowCategoryDialog(false);
-                    }}
                     mode="add"
                     category={{ type: "expense" }}
+                    onCategoryCreate={() => setShowCategoryDialog(false)}
                   />
                 </CategoryDialogContent>
               </Dialog>

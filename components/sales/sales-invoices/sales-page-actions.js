@@ -9,8 +9,9 @@ import {
 } from "@/components/ui/tooltip";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function SalesInvoicesPageAction() {
   const { t } = useTranslation();
@@ -31,7 +32,7 @@ function SalesInvoicesPageAction() {
                 <SettingsIcon />
               </IconButtonLink>
             </TooltipTrigger>
-            <TooltipContent title={t("transactionSettings")} />
+            <TooltipContent title="transactionSettings" />
           </Tooltip>
         )}
         {isPermissionCreateSale && (
