@@ -50,7 +50,7 @@ import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING = {
   income: "income",

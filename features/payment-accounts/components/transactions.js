@@ -51,7 +51,10 @@ import {
   PaymentDialogContent,
   PaymentForm,
 } from "@/components/sales/payment/payment-form";
-import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
+import {
+  DateRangeFilterWithTransactionTracking,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard } from "@/components/hover-cards";
@@ -83,10 +86,7 @@ function Transactions() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [selectedRange, setSelectedRange] = useState({
-    from: undefined,
-    to: undefined,
-  });
+  const [selectedRange, setSelectedRange] = useDateRangeFilter();
 
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const { data: paymentAccounts } = usePaymentAccounts();

@@ -8,7 +8,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -90,7 +90,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                     {report?.type_name ? report?.type_name : ""}{" "}
                     {report?.number || report.manual_number ? "#" : ""}
                     {report?.manual_number
-                      ? report?.manual_number.split("")
+                      ? report?.manual_number
                       : report?.number
                         ? report?.number
                         : ""}

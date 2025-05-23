@@ -67,6 +67,7 @@ const routePermissionMapping = {
     "view_sale",
     "view_purchase",
     "view_income_expense",
+    "view_account",
   ],
 
   "/manage-account": "view_account",

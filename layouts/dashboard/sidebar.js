@@ -1203,12 +1203,15 @@ function useSidebarOptions() {
                   href: "/business-tools/reminders",
                 },
 
-                (isPermissionViewSale ||
-                  isPermissionViewPurchase ||
-                  isPermissionViewIncomeExpense) && {
-                  title: "Bill Gallery",
-                  href: "/business-tools/bill-gallery",
-                },
+                isPermissionViewSale ||
+                isPermissionViewPurchase ||
+                isPermissionViewIncomeExpense ||
+                isPermissionViewAccount
+                  ? {
+                      title: "Bill Gallery",
+                      href: "/business-tools/bill-gallery",
+                    }
+                  : null,
 
                 !isPermissionViewNotebook
                   ? null

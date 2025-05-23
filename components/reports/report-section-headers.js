@@ -214,6 +214,7 @@ const ReportSectionHeaders = ({
       setPdfReady(true); // Mark PDF as ready after updating instance
     }
   }, [
+    t,
     memoizedReports,
     downloadMode,
     isReportsLoading,

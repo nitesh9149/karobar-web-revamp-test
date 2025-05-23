@@ -732,6 +732,10 @@ function constructLocaleFromLang({ languageCode, countryCode }) {
   return `${languageCode}-${countryCode}`;
 }
 
+function isOneOf<T>(value: T, list: T[]) {
+  return list.includes(value);
+}
+
 export {
   cn,
   debounce,
@@ -770,4 +774,5 @@ export {
   constructLocaleFromLang,
   formatDateToISOWithTime,
   coerceToDate,
+  isOneOf,
 };

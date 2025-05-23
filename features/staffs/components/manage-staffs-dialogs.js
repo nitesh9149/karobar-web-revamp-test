@@ -30,6 +30,8 @@ export const ManageStaffsDialogs = ({
   const isPermissionEditStaff = useStaffPermissionCheck("edit_staff");
   const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
 
+  console.log({ isPermissionCreateStaff, isPermissionCreateStaff });
+
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>

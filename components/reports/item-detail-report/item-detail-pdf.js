@@ -55,11 +55,11 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date, "MMM dd, yyyy")
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell charWidth={25}>
                   {report?.type_title ? report?.type_title : ""}{" "}
                   {report?.number || report.manual_number ? "#" : ""}
                   {report?.manual_number
-                    ? report?.manual_number.split("")
+                    ? report?.manual_number
                     : report?.number
                       ? report?.number
                       : ""}

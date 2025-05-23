@@ -216,13 +216,15 @@ const PartyStatementReportSection = () => {
               selected={selectedDate}
               onSelect={setSelectedDate}
             />
-            <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
-              <Checkbox
-                checked={showItemsInPdf}
-                onCheckedChange={setShowItemsInPdf}
-              />
-              {t("PDFWithItem")}
-            </Label>
+            {!isPersonalFinance && (
+              <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
+                <Checkbox
+                  checked={showItemsInPdf}
+                  onCheckedChange={setShowItemsInPdf}
+                />
+                {t("PDFWithItem")}
+              </Label>
+            )}
           </div>
           {party?.idx && (
             <ReportCardWrapper count={partiesCount}>

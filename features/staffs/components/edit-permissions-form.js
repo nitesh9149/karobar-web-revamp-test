@@ -20,6 +20,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import PermissionCardForThreeColLayout from "./permission-card";
 
 const EditPermissionsDialogContent = ({ title, leadingNode, children }) => {
   const { t } = useTranslation();
@@ -196,7 +197,7 @@ const EditPermissionsForm = ({
 
     if (!updatedRolePermissions.includes("view_account")) {
       if (
-        updatedRolePermissions.includes("	edit_account") ||
+        updatedRolePermissions.includes("edit_account") ||
         updatedRolePermissions.includes("delete_account") ||
         updatedRolePermissions.includes("edit_delete_transaction_adjustment") ||
         updatedRolePermissions.includes("add_account") ||
@@ -241,9 +242,13 @@ const EditPermissionsForm = ({
         {...props}
       >
         <DialogContentBorderedScrollableArea>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[1px] bg-surface-disabled overflow-hidden">
+          <div className="grid grid-cols-3 bg-secondary overflow-hidden">
             {permissionsList.map(({ idx, title, permissions }, index) => (
-              <div key={idx} className="bg-secondary py-6 px-8">
+              <PermissionCardForThreeColLayout
+                key={idx}
+                index={index}
+                count={permissionsList.length}
+              >
                 <FormField
                   control={form.control}
                   name="permissionsCategory"
@@ -328,7 +333,7 @@ const EditPermissionsForm = ({
                     </FormItem>
                   )}
                 />
-              </div>
+              </PermissionCardForThreeColLayout>
             ))}
           </div>
         </DialogContentBorderedScrollableArea>

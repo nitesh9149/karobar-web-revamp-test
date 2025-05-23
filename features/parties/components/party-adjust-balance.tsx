@@ -159,7 +159,7 @@ function PartyAdjustBalanceForm({
       asOfDate: coerceToDate(initialValues?.asOfDate, { fallback: true }),
       remarks: initialValues?.remarks ?? "",
       adjustmentAmount: initialValues?.adjustmentAmount
-        ? String(decimalPlaceFormatter(initialValues.adjustmentAmount))
+        ? String(decimalPlaceFormatter(+initialValues.adjustmentAmount))
         : "",
       adjustmentType: initialValues?.adjustmentType ?? addBalance,
     },
@@ -178,16 +178,18 @@ function PartyAdjustBalanceForm({
       // edit mode requires idx to update an entry So attach idx to payload
       payload.idx = idx;
     }
+
     mutation.mutate(payload);
   };
 
   const adjustmentType = form.watch("adjustmentType");
+
   const currentAdjustmentAmount = decimalPlaceFormatter(
-    form.watch("adjustmentAmount"),
+    Number(form.watch("adjustmentAmount") ?? 0),
   );
 
   const oldAdjustmentAmount = decimalPlaceFormatter(
-    initialValues?.adjustmentAmount ?? 0,
+    Number(initialValues?.adjustmentAmount ?? 0),
   );
 
   const adjustedBalance = calculatePartyAdjustedBalance({

@@ -35,6 +35,8 @@ import mixpanel from "@/lib/mixpanel";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
 import { useTranslation } from "@/lib/next-i18next";
+import { useThermalPrint } from "@/context/thermal-print-context";
+import { JSPrintManager as JSPM } from "jsprintmanager";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { t } = useTranslation();
@@ -55,21 +57,40 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const [pageSizes, setPageSizes] = useState(pageSizesRegular);
 
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
+  const { device, setDevice, setServices } = useThermalPrint();
 
   useEffect(() => {
     setPageSizes(printType === "thermal" ? pageSizesThermal : pageSizesRegular);
   }, [printType]);
+
+  useEffect(() => {
+    if (invoiceSettings?.printMode === "bluetooth" && JSPM.WS) {
+      JSPM.WS.autoReconnect = false;
+      JSPM.stop();
+      setDevice(null);
+      setServices([]);
+    } else if (
+      device?.gatt?.connected &&
+      invoiceSettings?.printMode === "usb"
+    ) {
+      device?.gatt?.disconnect();
+      setDevice(null);
+      setServices([]);
+    }
+  }, [invoiceSettings?.printMode, device, setDevice, setServices]);
 
   function handlePrintType(type) {
     setPrintType(type);
     updateInvoiceSettings({
       defaultPrintType: type,
       printPageSize: type === "thermal" ? "inch3" : "a4",
+      printMode: "bluetooth",
     });
     mutate({
       meta: {
         default_print_type: type,
         print_page_size: type === "thermal" ? "inch3" : "a4",
+        print_mode: "bluetooth",
       },
     });
   }
@@ -335,6 +356,35 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             </SelectContent>
           </Select>
         </SettingsCardWrapper>
+
+        {printType === "thermal" && (
+          <SettingsCardWrapper
+            title="Print Mode"
+            description="Choose a print mode for your thermal printer"
+            printMode={invoiceSettings?.printMode || printModeOptions[0].value}
+          >
+            <Select
+              defaultValue={
+                invoiceSettings?.printMode || printModeOptions[0].value
+              }
+              onValueChange={(value) => {
+                updateInvoiceSettings({ printMode: value });
+                mutate({ meta: { print_mode: value } });
+              }}
+            >
+              <SelectTrigger intent="ghost">
+                <SelectValue placeholder="Page Size" />
+              </SelectTrigger>
+              <SelectContent>
+                {printModeOptions.map(({ label, value }) => (
+                  <SelectItemWithItemText key={value} value={value}>
+                    {label}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingsCardWrapper>
+        )}
       </InvoiceSettingsSectionWrapper>
 
       {/* customization section */}
@@ -446,6 +496,7 @@ const SettingsCardWrapper = ({
   className,
   title,
   description,
+  printMode,
   children,
   ...props
 }) => {
@@ -454,13 +505,55 @@ const SettingsCardWrapper = ({
     <div
       {...props}
       className={cn(
-        "p-4 bg-background flex justify-between items-center",
+        "p-4 bg-background flex justify-between items-center gap-8",
         className,
       )}
     >
       <div className="space-y-1">
         <HeadingSm>{t(title)}</HeadingSm>
         <BodySm>{t(description)}</BodySm>
+        {printMode === "usb" && (
+          <div className="p-2 bg-surface-info flex gap-3 rounded-4">
+            <span aria-hidden className="text-icon-active">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <mask
+                  id="mask0_6339_22486"
+                  style={{ maskType: "alpha" }}
+                  width="24"
+                  height="24"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
+                >
+                  <path fill="currentColor" d="M0 0H24V24H0z"></path>
+                </mask>
+                <g mask="url(#mask0_6339_22486)">
+                  <path
+                    fill="#3E63DD"
+                    d="M12 17c.283 0 .52-.096.713-.288A.968.968 0 0013 16v-4a.968.968 0 00-.287-.713A.968.968 0 0012 11a.968.968 0 00-.713.287A.968.968 0 0011 12v4c0 .283.096.52.287.712.192.192.43.288.713.288zm0-8c.283 0 .52-.096.713-.287A.967.967 0 0013 8a.967.967 0 00-.287-.713A.968.968 0 0012 7a.968.968 0 00-.713.287A.967.967 0 0011 8c0 .283.096.52.287.713.192.191.43.287.713.287zm0 13a9.738 9.738 0 01-3.9-.788 10.099 10.099 0 01-3.175-2.137c-.9-.9-1.612-1.958-2.137-3.175A9.738 9.738 0 012 12c0-1.383.263-2.683.788-3.9a10.099 10.099 0 012.137-3.175c.9-.9 1.958-1.612 3.175-2.137A9.738 9.738 0 0112 2c1.383 0 2.683.263 3.9.788a10.098 10.098 0 013.175 2.137c.9.9 1.613 1.958 2.137 3.175A9.738 9.738 0 0122 12a9.738 9.738 0 01-.788 3.9 10.098 10.098 0 01-2.137 3.175c-.9.9-1.958 1.613-3.175 2.137A9.738 9.738 0 0112 22z"
+                  ></path>
+                </g>
+              </svg>
+            </span>
+            <BodySm>
+              To use USB mode, download and run{" "}
+              <a
+                className="text-primary"
+                href="https://www.neodynamic.com/downloads/jspm/"
+                target="_blank"
+              >
+                JSPrintManager
+              </a>{" "}
+              before printing.
+            </BodySm>
+          </div>
+        )}
       </div>
       {children}
     </div>
@@ -744,6 +837,11 @@ const textSizes = [
 const pageSizesRegular = [
   { label: "A4 (210 x 297 mm)", value: "a4" },
   { label: "A5 (148 x 210 mm)", value: "a5" },
+];
+
+const printModeOptions = [
+  { label: "Bluetooth", value: "bluetooth" },
+  { label: "USB", value: "usb" },
 ];
 
 const pageSizesThermal = [

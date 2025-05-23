@@ -57,7 +57,10 @@ const BANK_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
   {
     column: "particular",
-    accessor: (value) => `${value?.type_title}`,
+    accessor: ({ type, type_title, from_account_name, to_account_name }) =>
+      TRANSACTION_TYPE.transferBalance === type
+        ? getTransferBalanceMssg(from_account_name, to_account_name)
+        : type_title,
   },
   {
     column: "billNo",

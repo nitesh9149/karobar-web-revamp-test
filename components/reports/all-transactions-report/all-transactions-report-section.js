@@ -76,8 +76,6 @@ export function getNameFromTransactionType({
     (category_title || category_name)
   ) {
     return category_title || category_name;
-  } else if (type === TRANSACTION_TYPE.transferBalance) {
-    return getTransferBalanceMssg(from_account_name, to_account_name);
   } else if (
     (type === "add-money" || type === "reduce-money") &&
     from_account_name
@@ -126,8 +124,7 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
     type: "amount",
     column: "totalAmount",
-    accessor: (value) =>
-      TRANSACTION_TYPES?.includes(value?.type) && value?.total_amount,
+    accessor: (value) => value?.total_amount,
   },
   {
     type: "amount",
@@ -137,7 +134,8 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   {
     type: "amount",
     column: "balanceAmount",
-    accessor: (value) => value?.balance_amount,
+    accessor: (value) =>
+      TRANSACTION_TYPES?.includes(value?.type) && value?.balance_amount,
   },
 ];
 
