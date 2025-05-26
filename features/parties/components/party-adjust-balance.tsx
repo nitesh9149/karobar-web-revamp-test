@@ -42,7 +42,7 @@ import { TrashIcon } from "@/components/icons";
 import { PartyAdjustmentType } from "../types";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { DatePicker, Input } from "@/components/ui/input";
-import { coerceToDate } from "@/utils";
+import { cn, coerceToDate } from "@/utils";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
@@ -192,6 +192,11 @@ function PartyAdjustBalanceForm({
     currentAdjustmentAmount,
   });
 
+  const balanceClassName = (amount: number) => {
+    if (amount === 0) return "text-default";
+    return amount < 0 ? "text-error-hover" : "text-primary-hover";
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className={className}>
@@ -244,7 +249,7 @@ function PartyAdjustBalanceForm({
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Adjustment Amount</FormLabel>
+                    <FormLabel>Amount</FormLabel>
                     <FormControl>
                       <InputWithCurrencyPrefix
                         intent="transparent"
@@ -297,7 +302,12 @@ function PartyAdjustBalanceForm({
                   <BodySm className="text-default-secondary">
                     Current Balance
                   </BodySm>
-                  <BodySm className="font-medium text-default">
+                  <BodySm
+                    className={cn(
+                      "font-medium",
+                      balanceClassName(partyBalance),
+                    )}
+                  >
                     {currencyFormatter(partyBalance)}
                   </BodySm>
                 </div>
@@ -305,7 +315,12 @@ function PartyAdjustBalanceForm({
                   <BodyMd className="font-normal text-default-secondary">
                     Adjusted Balance
                   </BodyMd>
-                  <BodyMd className="font-medium">
+                  <BodyMd
+                    className={cn(
+                      "font-medium",
+                      balanceClassName(adjustedBalance),
+                    )}
+                  >
                     {currencyFormatter(adjustedBalance)}
                   </BodyMd>
                 </div>
