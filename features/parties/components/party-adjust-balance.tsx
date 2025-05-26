@@ -249,7 +249,7 @@ function PartyAdjustBalanceForm({
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Adjustment Amount</FormLabel>
+                    <FormLabel>Amount</FormLabel>
                     <FormControl>
                       <InputWithCurrencyPrefix
                         intent="transparent"
