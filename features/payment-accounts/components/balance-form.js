@@ -361,7 +361,7 @@ function TransferBalanceForm({
                 )}
               />
 
-              {disableField && images.length === 0 ? null : (
+              {/* {disableField && images.length === 0 ? null : (
                 <FormField
                   control={form.control}
                   name="imageData"
@@ -379,7 +379,7 @@ function TransferBalanceForm({
                     </FormItem>
                   )}
                 />
-              )}
+              )} */}
             </div>
           </DialogContentBorderedScrollableArea>
 
@@ -737,7 +737,8 @@ function AddOrReduceBalanceForm({
               {/* If the form is currently in disable mode and there are no images available then It doesn't make sense to
                   show ImageUploadField. Once user enters into editable mode, then user should be able to add or remove images. In order
                   to achieve that, we conditionally render ImageUploadField using disableField and Images count */}
-              {disableField && watchedImages.length === 0 ? null : (
+
+              {/* {disableField && watchedImages.length === 0 ? null : (
                 <FormField
                   control={form.control}
                   name="imageData"
@@ -755,7 +756,7 @@ function AddOrReduceBalanceForm({
                     </FormItem>
                   )}
                 />
-              )}
+              )} */}
             </div>
           </DialogContentBorderedScrollableArea>
 

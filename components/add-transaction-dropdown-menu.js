@@ -328,7 +328,7 @@ export function AddTransactionDropdownMenu({
           />
         )}
 
-        {party && hasManagePartyAdjustmentPerm && (
+        {/* {party && hasManagePartyAdjustmentPerm && (
           <AdjustBalanceDropdownMenuItem
             party={partyDetails?.idx}
             balance={partyDetails?.balance}
@@ -336,7 +336,7 @@ export function AddTransactionDropdownMenu({
             onOpenChange={setAdjustBalanceDialogOpen}
             closeDropdownMenu={closeDropdownMenu}
           />
-        )}
+        )} */}
       </DropdownMenuContent>
     </DropdownMenu>
   );
