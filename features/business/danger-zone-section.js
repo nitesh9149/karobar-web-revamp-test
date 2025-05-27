@@ -65,7 +65,7 @@ function DangerZoneSection() {
           {role === "Admin" && (
             <div className="border-t border-soft">
               <Link
-                href="/settings/business/delete"
+                href="/settings/business/close-fiscal-year"
                 className="w-full text-left p-4 flex items-center gap-x-3"
               >
                 <div className="flex flex-shrink-0 text-icon-error items-center justify-center size-12 rounded-3 bg-surface">
