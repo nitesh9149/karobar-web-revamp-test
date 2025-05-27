@@ -186,7 +186,7 @@ const IncomeExpenseForm = ({
       }
     })
     .superRefine((val, ctx) => {
-      if (!val.manualNumber && isManualNumber) {
+      if (!val.manualNumber?.trim() && isManualNumber) {
         ctx.addIssue({
           path: ["manualNumber"],
           code: z.ZodIssueCode.custom,
@@ -312,7 +312,9 @@ const IncomeExpenseForm = ({
     const {
       imageData: { images, deletedImagesId },
     } = data;
-    let formData = new FormData();
+
+    const formData = new FormData();
+
     formData.append(
       "number",
       isManualNumber ? getHiddenInvoiceNumber() : concatenatedSerialNumber,

@@ -1,12 +1,26 @@
 import { useCallback } from "react";
 import { useToast } from "./use-toast";
-import { ErrorCode, useDropzone } from "react-dropzone";
+import {
+  DropEvent,
+  DropzoneOptions,
+  ErrorCode,
+  FileRejection,
+  useDropzone,
+} from "react-dropzone";
 
-function useImageDropzone({ onDrop, maxSize = 2097152, ...options }) {
+function useImageDropzone({
+  onDrop,
+  maxSize = 2097152,
+  ...options
+}: DropzoneOptions) {
   const { toast } = useToast();
 
   const onImageDrop = useCallback(
-    (acceptedFiles, fileRejections, ...args) => {
+    (
+      acceptedFiles: File[],
+      fileRejections: FileRejection[],
+      event: DropEvent,
+    ) => {
       fileRejections.forEach((rejection) => {
         if (
           rejection.errors.some((e) => e.code === ErrorCode.FileInvalidType)
@@ -29,7 +43,7 @@ function useImageDropzone({ onDrop, maxSize = 2097152, ...options }) {
 
       // Check if any file has a name longer than 200 characters
       const hasLongNameFile = acceptedFiles.some(
-        (file) => file.name.length > 100
+        (file) => file.name.length > 100,
       );
 
       if (hasLongNameFile) {
@@ -38,12 +52,12 @@ function useImageDropzone({ onDrop, maxSize = 2097152, ...options }) {
           title:
             "One or more files have names that are too long. Please use names with 100 characters or fewer.",
         });
-        return; // Skip all files
+        return;
       }
 
-      onDrop(acceptedFiles, fileRejections, ...args);
+      onDrop(acceptedFiles, fileRejections, event);
     },
-    [onDrop, toast, maxSize]
+    [onDrop, toast, maxSize],
   );
 
   return useDropzone({

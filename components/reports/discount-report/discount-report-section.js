@@ -14,7 +14,6 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { ReportSectionHeaders } from "../report-section-headers";
-import { TextHoverCard } from "@/components/hover-cards";
 import {
   cashRelatedReportKeys,
   useReportsDiscount,

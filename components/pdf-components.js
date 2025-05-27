@@ -139,8 +139,8 @@ const usePDFStyle = () => {
       objectFit: "contain",
     },
     thermalSignature: {
-      width: 70 * scale,
-      height: 40 * scale,
+      width: 50 * scale,
+      height: 30 * scale,
       objectFit: "contain",
     },
     justifyBetween: {
@@ -430,7 +430,7 @@ const PDFThermalHeaderSection = () => {
 };
 
 function getFontFamily(value) {
-  const character = Array.isArray(value) ? value[0] : value;
+  const character = Array.isArray(value) ? value.join("") : value;
 
   // Devanagari Unicode range
   const devanagariRegex = /[\u0900-\u097F]/;
@@ -848,11 +848,19 @@ const PDFTableCell = ({
   children,
   flexValue = 1,
   flexBasis,
+  borderTopWidth = 0.5,
   textPaddingLeft = 0,
   fontWeight = 400,
+  charWidth = 18,
 }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
+  const fontFamily = getFontFamily(children);
+  const character = Array.isArray(children) ? children.join("") : children;
+  const devanagariRegex = /[\u0900-\u097F]/;
+
+  const text = devanagariRegex.test(character)
+    ? insertSpacesEvery(character, charWidth)
+    : character?.split("");
   return (
     <View
       style={{
@@ -863,7 +871,7 @@ const PDFTableCell = ({
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
-        borderTopWidth: 0.5,
+        borderTopWidth: borderTopWidth,
         ...(flexBasis && {
           flexBasis: flexBasis,
         }),
@@ -879,8 +887,113 @@ const PDFTableCell = ({
           paddingLeft: textPaddingLeft,
         }}
       >
+        {text}
+      </Text>
+    </View>
+  );
+};
+
+// insert space in character every interval given, for solving overflow  issue
+function insertSpacesEvery(character, interval = 15) {
+  return character?.match(new RegExp(`.{1,${interval}}`, "g")).join("-\n");
+}
+
+const PDFTableCellItem = ({
+  children,
+  flexValue = 1,
+  flexBasis,
+  textPaddingLeft = 0,
+  fontWeight = 400,
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        paddingHorizontal: 8,
+        paddingVertical: 1,
+        borderColor: "#E6E3E9",
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderTopWidth: 0,
+        ...(flexBasis && {
+          flexBasis: flexBasis,
+        }),
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.bodySm,
+          fontSize: 6.4 * scale,
+          color: "#211F26",
+          fontWeight,
+          fontFamily,
+          paddingTop: 2,
+        }}
+      >
         {children}
       </Text>
+    </View>
+  );
+};
+const PDFRemarksTableCell = ({
+  children,
+  flexValue = 1,
+  flexBasis,
+  fontWeight = 400,
+}) => {
+  const fontFamily = getFontFamily(children);
+  const { pdfStyle, scale } = usePDFStyle();
+  return (
+    <View
+      style={{
+        flex: flexValue,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderColor: "#E6E3E9",
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderBottomWidth: 0,
+        borderTopWidth: 0,
+        ...(flexBasis && {
+          flexBasis: flexBasis,
+        }),
+      }}
+    >
+      <View
+        style={{
+          ...pdfStyle.flexRow,
+          gap: 4,
+          alignItems: "flex-start",
+        }}
+      >
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            fontSize: 6.4 * scale,
+            color: "#817F8B",
+            fontWeight: 500,
+            fontFamily,
+          }}
+        >
+          Remarks:{" "}
+        </Text>
+        <Text
+          style={{
+            ...pdfStyle.bodySm,
+            fontSize: 6.4 * scale,
+            flexShrink: 0,
+            paddingRight: 30 * scale,
+            color: "#211F26",
+            fontWeight,
+            fontFamily,
+          }}
+        >
+          {children}
+        </Text>
+      </View>
     </View>
   );
 };
@@ -1088,4 +1201,6 @@ export {
   PDFInvoiceTableCellThermal,
   PDFHeadingLgThermal,
   PDFInvoiceTableSubcellThermal,
+  PDFRemarksTableCell,
+  PDFTableCellItem,
 };

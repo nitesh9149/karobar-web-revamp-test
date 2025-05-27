@@ -43,7 +43,7 @@ function BillGalleryPage() {
   const [party, setParty] = useState("");
   const [billType, setBillType] = useState(ALL_TRANSACTIONS);
   const [range, setRange] = useDateRangeFilter();
-  const [isIcomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [isIncomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
   const transactionTypes = useTransactionTypes();
 
   const isPermissionViewPartyCustomer =
@@ -147,14 +147,14 @@ function BillGalleryPage() {
                         </DialogTrigger>
 
                         <DialogContentBordered
-                          hidden={isIcomeExpenseOpen}
+                          hidden={isIncomeExpenseOpen}
                           title="Bill Preview"
                           className="max-w-[700px]"
                         >
                           <GalleryBillDialogContent
                             idx={idx}
                             image={image}
-                            isIcomeExpenseOpen={isIcomeExpenseOpen}
+                            isIncomeExpenseOpen={isIncomeExpenseOpen}
                             setIncomeExpenseOpen={setIncomeExpenseOpen}
                           />
                         </DialogContentBordered>
@@ -190,6 +190,7 @@ DashboardLayoutWrapper(BillGalleryPage);
 
 function useTransactionTypes() {
   const hasViewSalePerm = useStaffPermissionCheck("view_sale");
+  const hasViewAccountPerm = useStaffPermissionCheck("view_account");
   const hasViewPurchasePerm = useStaffPermissionCheck("view_purchase");
   const hasViewIncomeExpensePerm = useStaffPermissionCheck(
     "view_income_expense",
@@ -223,6 +224,13 @@ function useTransactionTypes() {
       : null,
     hasViewIncomeExpensePerm ? { label: "Expense", value: "expense" } : null,
     hasViewIncomeExpensePerm ? { label: "Income", value: "income" } : null,
+    hasViewAccountPerm ? { label: "Add Money", value: "add-money" } : null,
+    hasViewAccountPerm
+      ? { label: "Reduce Money", value: "reduce-money" }
+      : null,
+    hasViewAccountPerm
+      ? { label: "Transfer Balance", value: "transfer-balance" }
+      : null,
   ].filter(Boolean);
 }
 

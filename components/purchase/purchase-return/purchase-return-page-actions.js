@@ -1,6 +1,6 @@
 import { PlusIcon, SettingsIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
 import {
   Tooltip,
@@ -22,12 +22,12 @@ function PurchaseReturnPageAction() {
         {isPermissionEditTransactionSettings && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton
+              <IconButtonLink
                 href="/settings/feature-settings/transactions"
                 intent="neutralOutline"
               >
                 <SettingsIcon />
-              </IconButton>
+              </IconButtonLink>
             </TooltipTrigger>
             <TooltipContent title="Transaction Settings" />
           </Tooltip>

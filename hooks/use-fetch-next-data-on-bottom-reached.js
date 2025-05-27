@@ -30,10 +30,6 @@ function useFetchNextDataOnBottomReached({
     [fetchNextPage, isFetching, totalDbRowCount, totalFetchedCount],
   );
 
-  // useEffect(() => {
-  //   fetchMoreOnBottomReached(scrollableContainerRef.current);
-  // }, [fetchMoreOnBottomReached]);
-
   return [scrollableContainerRef, fetchMoreOnBottomReached];
 }
 

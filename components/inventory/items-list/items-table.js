@@ -69,6 +69,9 @@ export function ItemsTable() {
   const debouncedSearch = useDebounce(searchTerm);
   const privacyMode = usePrivacyMode();
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
+  const hasHidePurchasePricePerm = useStaffPermissionCheck(
+    "hide_purchase_price",
+  );
 
   const {
     data: items,
@@ -106,6 +109,8 @@ export function ItemsTable() {
   if (isInitialFetch && !isFetching && itemsCount === 0) {
     return <ItemsEmptySection />;
   }
+
+  const tableSkeletonCol = hasHidePurchasePricePerm ? 6 : 7;
 
   return (
     <>
@@ -206,13 +211,15 @@ export function ItemsTable() {
                 <TableHead>Category</TableHead>
                 <TableHead>Item Code</TableHead>
                 <TableHead>Sales Price</TableHead>
-                <TableHead>Purchase Price</TableHead>
+                {hasHidePurchasePricePerm ? null : (
+                  <TableHead>Purchase Price</TableHead>
+                )}
                 <TableHead>Quantity</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton col={7} />
+                <TableSkeleton col={tableSkeletonCol} />
               ) : (
                 allItems?.length > 0 &&
                 allItems.map((item) => (
@@ -261,14 +268,16 @@ export function ItemsTable() {
 
                     <TableCell>{currencyFormatter(item.sales_price)}</TableCell>
 
-                    <TableCell>
-                      <p className="text-nowrap">
-                        {currencyFormatter(item.purchase_price, {
-                          privacyMode,
-                          formattedStr: TABLE_FALLBACK_TEXT,
-                        })}
-                      </p>
-                    </TableCell>
+                    {hasHidePurchasePricePerm ? null : (
+                      <TableCell>
+                        <p className="text-nowrap">
+                          {currencyFormatter(item.purchase_price, {
+                            privacyMode,
+                            formattedStr: TABLE_FALLBACK_TEXT,
+                          })}
+                        </p>
+                      </TableCell>
+                    )}
 
                     <ItemQuantityTableCell
                       lowStock={item?.low_stock}
@@ -283,7 +292,9 @@ export function ItemsTable() {
                   </TableRow>
                 ))
               )}
-              {isFetchingNextPage && <TableSkeleton row={10} col={7} />}
+              {isFetchingNextPage && (
+                <TableSkeleton row={10} col={tableSkeletonCol} />
+              )}
             </TableBody>
           </Table>
         ) : (

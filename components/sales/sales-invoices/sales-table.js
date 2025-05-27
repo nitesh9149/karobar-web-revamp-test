@@ -8,7 +8,7 @@ import {
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton, IconButtonLink } from "@/components/ui/icon-button";
 import {
   Table,
   TableBody,
@@ -21,7 +21,6 @@ import {
 import {
   BodyMd,
   BodyXs,
-  HeadingLg,
   HeadingMd,
   HeadingSm,
 } from "@/components/ui/typography";
@@ -97,6 +96,7 @@ import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-ca
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import ThermalPrinterButton from "@/components/ReceiptPrinter";
 
 function SalesTable({
   type,
@@ -283,7 +283,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
             {isPermissionViewSaleOrPurchase && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <IconButton
+                  <IconButtonLink
                     label="Preview Invoice"
                     intent="ghost"
                     href={`/preview-invoice/${type}?invoiceId=${idx}`}
@@ -295,7 +295,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                     }}
                   >
                     <PdfIcon />
-                  </IconButton>
+                  </IconButtonLink>
                 </TooltipTrigger>
                 <TooltipContent title={"Preview " + INVOICE_TYPE_TITLE[type]} />
               </Tooltip>
@@ -866,38 +866,49 @@ const SalesDialogContent = ({
                 </Tooltip>
               )}
 
-              <BlobProvider
-                document={
-                  <BridgeContextProvider value={contextValues}>
-                    {previewInvoiceStyle}
-                  </BridgeContextProvider>
-                }
-              >
-                {({ url, loading, error }) => (
-                  <button
-                    className={cn(
-                      buttonVariants({
-                        size: 2,
-                        intent: "outline",
-                        disabled: isLoading || !!loading || !!error,
-                        className: "cursor-pointer",
-                      }),
-                    )}
-                    onClick={() => {
-                      handlePrint(url);
-                      mixpanel.trackViewTransactionAction({
-                        type,
-                        print: true,
-                      });
-                    }}
-                  >
-                    <span>
-                      <PrintIcon />
-                    </span>
-                    {printText}
-                  </button>
-                )}
-              </BlobProvider>
+              {invoiceSettings?.defaultPrintType === "thermal" &&
+              !isQuotation ? (
+                <ThermalPrinterButton
+                  isLoading={isLoading}
+                  business={business}
+                  invoiceSettings={invoiceSettings}
+                  invoiceDetails={invoiceDetails}
+                />
+              ) : (
+                <BlobProvider
+                  document={
+                    <BridgeContextProvider value={contextValues}>
+                      {previewInvoiceStyle}
+                    </BridgeContextProvider>
+                  }
+                >
+                  {({ url, loading, error }) => (
+                    <button
+                      className={cn(
+                        buttonVariants({
+                          size: 2,
+                          intent: "outline",
+                          disabled: isLoading || !!loading || !!error,
+                          className: "cursor-pointer",
+                        }),
+                      )}
+                      onClick={() => {
+                        handlePrint(url);
+                        mixpanel.trackViewTransactionAction({
+                          type,
+                          print: true,
+                        });
+                      }}
+                    >
+                      <span>
+                        <PrintIcon />
+                      </span>
+                      {printText}
+                    </button>
+                  )}
+                </BlobProvider>
+              )}
+
               {invoiceSettings?.defaultPrintType !== "thermal" && (
                 <PDFDownloadLink
                   document={

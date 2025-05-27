@@ -52,7 +52,10 @@ import {
   PaymentDialogContent,
   PaymentForm,
 } from "@/components/sales/payment/payment-form";
-import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
+import {
+  DateRangeFilterWithTransactionTracking,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
 import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
@@ -81,10 +84,7 @@ function Transactions() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
-  const [selectedRange, setSelectedRange] = useState({
-    from: undefined,
-    to: undefined,
-  });
+  const [selectedRange, setSelectedRange] = useDateRangeFilter();
 
   const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const { data: paymentAccounts } = usePaymentAccounts();
@@ -266,9 +266,9 @@ function Transactions() {
         <div className="flex flex-wrap gap-3">
           <div className="w-full sm:max-w-[220px]">
             <SearchInputWithTransactionTracking
+              size="slim"
               value={search}
               onValueChange={setSearch}
-              size="slim"
               placeholder="Search transaction..."
             />
           </div>
@@ -373,7 +373,7 @@ function Transactions() {
 }
 
 function TransactionRow({ transaction, showBalance, paymentAccounts }) {
-  const { data } = useSerialNumbers();
+  // const { data } = useSerialNumbers();
   const [open, setOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
@@ -482,7 +482,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         </TableCell>
       </TableRow>
 
-      {transaction.type === "transfer-balance" &&
+      {transaction.type === TRANSACTION_TYPE.transferBalance &&
         isPermissionEditDeleteTransactionAdjustment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
@@ -503,14 +503,16 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
                   totalAmount: Number(transaction.total_amount),
                   date: new Date(transaction.date),
                   remarks: transaction.note,
+                  images: transaction.images,
                 }}
               />
             </BalanceDialogContent>
           </Dialog>
         )}
 
-      {(transaction.type === "add-money" ||
-        transaction.type === "reduce-money") &&
+      {[TRANSACTION_TYPE.addMoney, TRANSACTION_TYPE.reduceMoney].includes(
+        transaction.type,
+      ) &&
         isPermissionEditDeleteTransactionAdjustment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
@@ -533,14 +535,16 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
                   totalAmount: Math.abs(transaction.total_amount),
                   date: new Date(transaction.date),
                   remarks: transaction.note,
+                  images: transaction.images,
                 }}
               />
             </BalanceDialogContent>
           </Dialog>
         )}
 
-      {(transaction.type === PAYMENT_TYPE.paymentIn ||
-        transaction.type === PAYMENT_TYPE.paymentOut) &&
+      {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(
+        transaction.type,
+      ) &&
         isPermissionViewPayment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <PaymentDialogContent
@@ -561,7 +565,9 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           </Dialog>
         )}
 
-      {["income", "expense"].includes(transaction.type) &&
+      {[TRANSACTION_TYPE.income, TRANSACTION_TYPE.expense].includes(
+        transaction.type,
+      ) &&
         isPermissionViewIncomeExpense && (
           <Dialog open={open} onOpenChange={setOpen}>
             <IncomeExpenseDialogContent

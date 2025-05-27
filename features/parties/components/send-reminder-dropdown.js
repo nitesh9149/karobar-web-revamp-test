@@ -21,7 +21,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { writeToClipboard } from "@/utils";
+import { writeTextToClipboard } from "@/utils";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -55,7 +55,7 @@ function SendReminderDropdown({
     useShallow((state) => ({
       name: state.business.name,
       address: state.business.address,
-    }))
+    })),
   );
 
   const dateFormatter = useDateFormatter();
@@ -76,18 +76,18 @@ function SendReminderDropdown({
 
   if (balanceType === PARTY_STATUS.settled) {
     composedMessage = `Dear ${encodeURIComponent(
-      partyName
+      partyName,
     )}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
     reminderTitle = "";
   } else if (balanceType === PARTY_STATUS.receive) {
     reminderTitle = `Collect ${formattedBalance} from ${partyName}`;
     composedMessage = `Dear ${encodeURIComponent(
-      partyName
+      partyName,
     )}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
   } else if (balanceType === PARTY_STATUS.give) {
     reminderTitle = `Pay ${formattedBalance} to ${partyName}`;
     composedMessage = `Dear ${encodeURIComponent(
-      partyName
+      partyName,
     )}, I have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
   }
 
@@ -120,7 +120,7 @@ function SendReminderDropdown({
               // open in new tab
               window.open(
                 `https://web.whatsapp.com/send/?phone=${partyPhoneNumber}&text=${composedMessage}`,
-                "_blank"
+                "_blank",
               );
             }}
           >
@@ -242,7 +242,7 @@ function ShareTransactionLinkDialog({
   });
 
   async function handleCopy(text) {
-    await writeToClipboard(text);
+    await writeTextToClipboard(text);
     setCopied(true);
     toast({
       title: "Transaction link Copied Successfully",

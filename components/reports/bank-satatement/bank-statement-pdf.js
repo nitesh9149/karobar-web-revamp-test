@@ -8,8 +8,8 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
-import React from "react";
+import { Document, Page, View } from "@react-pdf/renderer";
+import React, { Fragment } from "react";
 import {
   ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
@@ -17,6 +17,8 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
+import { getTransferBalanceMssg } from "@/features/reports/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const BankStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -62,14 +64,13 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date)
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
-                  {report?.type_title ? report?.type_title : ""}{" "}
-                  {report?.number || report.manual_number ? "#" : ""}
-                  {report?.manual_number
-                    ? report?.manual_number.split("")
-                    : report?.number
-                      ? report?.number
-                      : ""}
+                <PDFTableCell charWidth={15}>
+                  {report.type === TRANSACTION_TYPE.transferBalance
+                    ? getTransferBalanceMssg(
+                        report.from_account_name,
+                        report.to_account_name,
+                      )
+                    : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>

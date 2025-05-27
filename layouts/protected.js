@@ -66,6 +66,7 @@ const routePermissionMapping = {
     "view_sale",
     "view_purchase",
     "view_income_expense",
+    "view_account",
   ],
 
   "/manage-account": "view_account",
@@ -167,8 +168,8 @@ const personalFinanceRestrictedRoutes = [
   "/reports/stock-quantity",
   "/reports/discount",
   "/reports/tax-sales",
-  "reports/tax-purchase",
-
+  "/reports/tax-purchase",
+  "/reports/day-book",
   "/import-data/parties",
   "/import-data/items",
 

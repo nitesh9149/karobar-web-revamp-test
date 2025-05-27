@@ -7,7 +7,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
@@ -82,7 +82,7 @@ const AddStaffForm = ({
     useState(false);
 
   const [rolePermissionValues, setRolePermissionValues] = useState(
-    staffDetails?.staffPermissions || rolePermissions[roleTypes[0].value]
+    staffDetails?.staffPermissions || rolePermissions[roleTypes[0].value],
   );
 
   const form = useForm({
@@ -94,7 +94,7 @@ const AddStaffForm = ({
   });
 
   let selectedRole = roleTypes.find(
-    (element) => element.value == form.watch().role
+    (element) => element.value == form.watch().role,
   );
 
   rolePermissions[selectedRole?.value] = isEditMode
@@ -119,7 +119,7 @@ const AddStaffForm = ({
 
         const changedPermissions = getChangedPermissions(
           previousPermissions,
-          updatedPermissions
+          updatedPermissions,
         );
 
         mixpanel.trackStaffDetailEdit({
@@ -135,7 +135,7 @@ const AddStaffForm = ({
 
         const changedPermissions = getChangedPermissions(
           defaultPermissions,
-          actualPermissions
+          actualPermissions,
         );
 
         mixpanel.trackStaffDetailEdit({
@@ -151,7 +151,7 @@ const AddStaffForm = ({
               invitationCode: data.invitation_code,
               name: data.name,
             }
-          : null
+          : null,
       );
     },
     onError: (error) => {
@@ -224,7 +224,7 @@ const AddStaffForm = ({
                           <span
                             className={cn(
                               "size-4 rounded-full border-2 border-hover outline-none",
-                              field.value === value && "border-primary"
+                              field.value === value && "border-primary",
                             )}
                           >
                             <ButtonRadioIndicator />

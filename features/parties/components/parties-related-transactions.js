@@ -61,7 +61,7 @@ import {
   PartyAdjustBalanceDialogContent,
   PartyAdjustBalanceForm,
 } from "./party-adjust-balance";
-import { getPartyAdjustmentTitle } from "../utils";
+import { getPartyAdjustmentTitle, isPartyAdjustmentType } from "../utils";
 import {
   TRANSACTION_TYPE,
   TRANSACTION_STATUS,
@@ -277,6 +277,9 @@ function PartyTransactionRow({
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+  const hasManagePartyAdjustmentPerm = useStaffPermissionCheck(
+    "manage_party_adjustment",
+  );
 
   const {
     party_net_balance,
@@ -291,9 +294,10 @@ function PartyTransactionRow({
     balance_amount,
     images,
     party,
+    party_details,
+    current_party_balance,
   } = transaction;
 
-  const balance = party_net_balance;
   const status = getTransactionStatus(total_amount, used_amount);
 
   const viewPermissionKey =
@@ -325,10 +329,7 @@ function PartyTransactionRow({
         <TableCell>
           <div className="flex flex-col gap-1">
             <BodySm>
-              {[
-                TRANSACTION_TYPE.addBalance,
-                TRANSACTION_TYPE.reduceBalance,
-              ].includes(type) ? (
+              {isPartyAdjustmentType(type) ? (
                 getPartyAdjustmentTitle(type)
               ) : (
                 <Fragment>
@@ -354,9 +355,7 @@ function PartyTransactionRow({
         <TableCell>
           <DateTooltip date={new Date(date)} />
         </TableCell>
-
         <TableCell>{currencyFormatter(Math.abs(total_amount))}</TableCell>
-
         <TableCell>
           {[
             TRANSACTION_TYPE.addBalance,
@@ -395,18 +394,18 @@ function PartyTransactionRow({
               ? cn(
                   TRANSACTION_TYPE.saleReturn === transaction.type ||
                     TRANSACTION_TYPE.purchase === transaction.type ||
-                    balance < 0
+                    party_net_balance < 0
                     ? "text-error-hover"
                     : "",
                   "text-error-hover",
-                  balance === 0 && "text-default",
-                  balance > 0 && "text-primary-hover",
+                  party_net_balance === 0 && "text-default",
+                  party_net_balance > 0 && "text-primary-hover",
                 )
               : ""
           }
         >
           {showBalance
-            ? currencyFormatter(Math.abs(balance))
+            ? currencyFormatter(Math.abs(party_net_balance))
             : TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
@@ -494,30 +493,35 @@ function PartyTransactionRow({
           </Dialog>
         )}
 
-      {/* {[TRANSACTION_TYPE.reduceBalance, TRANSACTION_TYPE.addBalance].includes(
-        type
-      ) && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <PartyAdjustBalanceDialogContent
-            hidden={deleteConfirmationDialogOpen}
-          >
-            <PartyAdjustBalanceForm
-              editMode
-              idx={transaction.idx}
-              partyId={party}
-              balance={+balance_amount}
-              initialValues={{
-                adustmentAmount: total_amount,
-                remarks: note,
-                balanceType: type,
-              }}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              afterSuccess={() => setOpen(false)}
-            />
-          </PartyAdjustBalanceDialogContent>
-        </Dialog>
-      )} */}
+      {[TRANSACTION_TYPE.reduceBalance, TRANSACTION_TYPE.addBalance].includes(
+        type,
+      ) &&
+        hasManagePartyAdjustmentPerm && (
+          <Dialog open={open} onOpenChange={setOpen}>
+            <PartyAdjustBalanceDialogContent
+              hidden={deleteConfirmationDialogOpen}
+            >
+              <PartyAdjustBalanceForm
+                editMode
+                idx={transaction.idx}
+                partyId={party}
+                partyName={party_details?.name}
+                partyBalance={current_party_balance}
+                initialValues={{
+                  remarks: note,
+                  asOfDate: date,
+                  adjustmentType: type,
+                  adjustmentAmount: total_amount,
+                }}
+                afterSuccess={() => setOpen(false)}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+              />
+            </PartyAdjustBalanceDialogContent>
+          </Dialog>
+        )}
     </Fragment>
   );
 }
@@ -553,6 +557,8 @@ const filterByOptions = [
   { label: "Sales Return", value: "sale-return" },
   { label: "Purchase Return", value: "purchase-return" },
   { label: "Quotation", value: "estimate" },
+  // { label: "Add Balance", value: TRANSACTION_TYPE.addBalance },
+  // { label: "Reduce Balance", value: TRANSACTION_TYPE.reduceBalance },
 ];
 
 const PaymentInIcon = () => (

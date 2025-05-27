@@ -69,9 +69,9 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date, "MMM dd, yyyy")
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
+                <PDFTableCell charWidth={15}>
                   {report?.manual_number
-                    ? report?.manual_number.split("")
+                    ? report?.manual_number
                     : report?.number || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="15%">

@@ -23,6 +23,8 @@ import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
 import { ThermalPreviewInvoicePdf } from "./preview-invoice-sales-purchase-pdf";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import ThermalPrinterButton from "../ReceiptPrinter";
+
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
 });
@@ -140,35 +142,46 @@ const PreviewInvoice = () => {
               )}
             </PDFDownloadLink>
           )}
-          <BlobProvider
-            document={
-              <BridgeContextProvider value={contextValues}>
-                {previewInvoiceStyle}
-              </BridgeContextProvider>
-            }
-          >
-            {({ url, loading, error }) => (
-              <button
-                className={cn(
-                  buttonVariants({
-                    size: 2,
-                    intent: "outline",
-                    disabled: isLoading || !!loading || !!error,
-                    className: "cursor-pointer",
-                  }),
-                )}
-                onClick={() => {
-                  handlePrint(url);
-                  mixpanel.trackViewInvoiceAction({ print: true });
-                }}
-              >
-                <span>
-                  <PrintIcon />
-                </span>
-                {printText}
-              </button>
-            )}
-          </BlobProvider>
+
+          {invoiceSettings?.defaultPrintType === "thermal" ? (
+            <ThermalPrinterButton
+              isLoading={isLoading}
+              business={business}
+              invoiceSettings={invoiceSettings}
+              invoiceDetails={paymentDetails}
+            />
+          ) : (
+            <BlobProvider
+              document={
+                <BridgeContextProvider value={contextValues}>
+                  {previewInvoiceStyle}
+                </BridgeContextProvider>
+              }
+            >
+              {({ url, loading, error }) => (
+                <button
+                  className={cn(
+                    buttonVariants({
+                      size: 2,
+                      intent: "outline",
+                      disabled: isLoading || !!loading || !!error,
+                      className: "cursor-pointer",
+                    }),
+                  )}
+                  onClick={() => {
+                    handlePrint(url);
+                    mixpanel.trackViewInvoiceAction({ print: true });
+                  }}
+                >
+                  <span>
+                    <PrintIcon />
+                  </span>
+                  {printText}
+                </button>
+              )}
+            </BlobProvider>
+          )}
+
           <PaymentActions
             type={paymentDetails?.type}
             disabled={isLoading || isPaymentMethodsLoading}

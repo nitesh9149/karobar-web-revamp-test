@@ -1,7 +1,3 @@
-import {
-  IncomeExpenseDialogContent,
-  IncomeExpenseForm,
-} from "@/features/income-expense/components/add-edit-income-expense-form";
 import React, { useState } from "react";
 import { Dialog, DialogContentBordered } from "./ui/dialog";
 import {
@@ -18,6 +14,10 @@ import {
   PartyAdjustBalanceForm,
 } from "@/features/parties/components/party-adjust-balance";
 import { isPartyAdjustmentType } from "@/features/parties/utils";
+import {
+  IncomeExpenseDialogContent,
+  IncomeExpenseForm,
+} from "@/features/income-expense/components/add-edit-income-expense-form";
 
 const TRANSACTION_TYPE_WITH_CURSOR_POINTER = [
   "payment-in",
@@ -38,6 +38,9 @@ const TransactionRowWrapper = ({
   transaction,
   paymentMethods,
   setInnerDialogOpen,
+  getPartyName = (transaction) => transaction.party_details?.name,
+  getPartyBalance = (transaction) => transaction.current_party_balance,
+  disableDialogTransactionTypes = [],
 }) => {
   const [isSalesOpen, _setSalesOpen] = useState(false);
   const [isPaymentOpen, _setPaymentOpen] = useState(false);
@@ -47,6 +50,9 @@ const TransactionRowWrapper = ({
     useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
+  const hasManagePartyAdjustmentPerm = useStaffPermissionCheck(
+    "manage_party_adjustment",
+  );
 
   const setSalesOpen = (open) => {
     _setSalesOpen(open);
@@ -89,12 +95,20 @@ const TransactionRowWrapper = ({
     viewPermissionKeyPayment,
   );
 
+  const cursorPointerTransactionTypeAfterDisableTypeFilter =
+    TRANSACTION_TYPE_WITH_CURSOR_POINTER.filter((type) => {
+      const includedInDisableTypes =
+        disableDialogTransactionTypes.includes(type);
+      return !includedInDisableTypes;
+    });
+
   return (
     <>
       <TableRow
         className={
-          TRANSACTION_TYPE_WITH_CURSOR_POINTER.includes(transaction?.type) &&
-          "cursor-pointer"
+          cursorPointerTransactionTypeAfterDisableTypeFilter.includes(
+            transaction?.type,
+          ) && "cursor-pointer"
         }
         onClick={() => {
           mixpanel.trackViewTransactionDetail(transaction.type);
@@ -116,7 +130,11 @@ const TransactionRowWrapper = ({
             transaction?.type === "estimate"
           ) {
             setSalesOpen(true);
-          } else if (isPartyAdjustmentType(transaction.type)) {
+          } else if (
+            isPartyAdjustmentType(transaction.type) &&
+            hasManagePartyAdjustmentPerm &&
+            !disableDialogTransactionTypes.includes(transaction.type)
+          ) {
             setPartyAdjustBalanceDialogOpen(true);
           }
         }}
@@ -206,27 +224,33 @@ const TransactionRowWrapper = ({
         </Dialog>
       )}
 
-      {/* <Dialog
-        open={partyAdjustBalanceDialogOpen}
-        onOpenChange={setPartyAdjustBalanceDialogOpen}
-      >
-        <PartyAdjustBalanceDialogContent hidden={deleteConfirmationDialogOpen}>
-          <PartyAdjustBalanceForm
-            editMode
-            idx={transaction.idx}
-            partyId={transaction.party}
-            balance={transaction.balance_amount}
-            initialValues={{
-              remarks: transaction.note,
-              balanceType: transaction.type,
-              adustmentAmount: transaction.total_amount,
-            }}
-            deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-            setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-            afterSuccess={() => setPartyAdjustBalanceDialogOpen(false)}
-          />
-        </PartyAdjustBalanceDialogContent>
-      </Dialog> */}
+      {hasManagePartyAdjustmentPerm && (
+        <Dialog
+          open={partyAdjustBalanceDialogOpen}
+          onOpenChange={setPartyAdjustBalanceDialogOpen}
+        >
+          <PartyAdjustBalanceDialogContent
+            hidden={deleteConfirmationDialogOpen}
+          >
+            <PartyAdjustBalanceForm
+              editMode
+              idx={transaction.idx}
+              partyId={transaction.party}
+              partyName={getPartyName(transaction)}
+              partyBalance={getPartyBalance(transaction)}
+              initialValues={{
+                remarks: transaction.note,
+                asOfDate: transaction.date,
+                adjustmentType: transaction.type,
+                adjustmentAmount: transaction.total_amount,
+              }}
+              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
+              afterSuccess={() => setPartyAdjustBalanceDialogOpen(false)}
+            />
+          </PartyAdjustBalanceDialogContent>
+        </Dialog>
+      )}
     </>
   );
 };

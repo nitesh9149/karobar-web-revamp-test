@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -23,7 +23,6 @@ import {
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { format } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -51,6 +50,7 @@ import { UnfoldIcon } from "@/components/icons";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { formatDateToISOWithTime } from "@/utils";
+import { useBusinessStore } from "@/stores/business";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -61,11 +61,12 @@ export const TRANSACTION_TYPES = [
 
 export function getNameFromTransactionType({
   type,
-  from_account_name,
   category_title,
   category_name,
   party_name,
   party_details,
+  from_account_name,
+  to_account_name,
 }) {
   if (
     (type === "income" || type === "expense") &&
@@ -73,13 +74,11 @@ export function getNameFromTransactionType({
   ) {
     return category_title || category_name;
   } else if (
-    (type === "add-money" ||
-      type === "reduce-money" ||
-      type === "transfer-balance") &&
+    (type === "add-money" || type === "reduce-money") &&
     from_account_name
   ) {
     return from_account_name;
-  } else if (TRANSACTION_TYPES?.includes(type)) {
+  } else if (TRANSACTION_TYPES.includes(type)) {
     if (party_name || party_details?.name) {
       return party_name || party_details.name;
     } else {
@@ -115,8 +114,7 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Total Amount",
-    accessor: (value) =>
-      TRANSACTION_TYPES?.includes(value?.type) && value?.total_amount,
+    accessor: (value) => value?.total_amount,
     type: "amount",
   },
   {
@@ -126,7 +124,8 @@ const ALL_TRANSACTIONS_COLUMN_MAP = [
   },
   {
     column: "Balance Amount",
-    accessor: (value) => value?.balance_amount,
+    accessor: (value) =>
+      TRANSACTION_TYPES?.includes(value?.type) && value?.balance_amount,
     type: "amount",
   },
 ];
@@ -150,6 +149,9 @@ const AllTransactionsReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortOptions[0].value);
   const [party, setParty] = useState(null);
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance,
+  );
 
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
@@ -301,16 +303,20 @@ const AllTransactionsReportSection = ({ type }) => {
           </div>
 
           <ReportCardWrapper count={transactionCount}>
-            <ReportCard
-              amount={overview?.total_sales ?? 0}
-              description="Total Sales"
-              info="Sales - Sales Return"
-            />
-            <ReportCard
-              amount={overview?.total_purchases ?? 0}
-              description="Total Purchases"
-              info="Purchase - Purchase Return"
-            />
+            {isPersonalFinance ? null : (
+              <Fragment>
+                <ReportCard
+                  amount={overview?.total_sales ?? 0}
+                  description="Total Sales"
+                  info="Sales - Sales Return"
+                />
+                <ReportCard
+                  amount={overview?.total_purchases ?? 0}
+                  description="Total Purchases"
+                  info="Purchase - Purchase Return"
+                />
+              </Fragment>
+            )}
             <ReportCard
               amount={overview?.payment_in ?? 0}
               description="Total Payments In"

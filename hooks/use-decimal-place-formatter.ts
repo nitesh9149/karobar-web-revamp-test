@@ -1,5 +1,9 @@
+import { useCallback } from "react";
+
 export function useDecimalPlaceFormatter() {
-  return (number: number) => {
+  const formatter = useCallback((number: number) => {
     return Number(number.toFixed(2));
-  };
+  }, []);
+
+  return formatter;
 }

@@ -97,9 +97,11 @@ const PaymentDialogContent = ({
   ...props
 }) => {
   const [hide, setHide] = useState(false);
+
   function onImagePreview(value) {
     setHide(value);
   }
+
   return (
     <DialogContentBordered
       className="max-w-[600px]"
@@ -240,7 +242,7 @@ const PaymentForm = ({
       }
     })
     .superRefine((val, ctx) => {
-      if (!val.manualReceiptNumber && isManualReceiptNumber) {
+      if (!val.manualReceiptNumber?.trim() && isManualReceiptNumber) {
         ctx.addIssue({
           path: ["manualReceiptNumber"],
           code: z.ZodIssueCode.custom,

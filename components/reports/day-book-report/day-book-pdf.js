@@ -8,7 +8,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -17,10 +17,7 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import {
-  getNameFromTransactionType,
-  TRANSACTION_PARTY_NAME_MAP,
-} from "../all-transactions-report/all-transactions-report-section";
+import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -80,7 +77,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
             {reports?.length > 0 &&
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
-                  <PDFTableCell flexBasis="15%">
+                  <PDFTableCell flexBasis="15%" charWidth={50}>
                     {report?.type_title
                       ? `${report.type_title} ${
                           report?.number

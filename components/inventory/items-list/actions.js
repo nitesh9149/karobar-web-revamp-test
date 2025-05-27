@@ -2,7 +2,7 @@
 
 import { ImportIcon, PlusIcon, SettingsIcon } from "@/components/icons";
 import { ButtonLink } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButtonLink } from "@/components/ui/icon-button";
 import { PageActions } from "@/components/ui/page";
 import {
   Tooltip,
@@ -23,14 +23,14 @@ export function ItemListPageAction() {
         {isPermissionEditItemSettings && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <IconButton
+              <IconButtonLink
                 intent="neutralOutline"
                 href="/settings/feature-settings/inventory"
                 label="Go to Inventory Settings"
                 size="2"
               >
                 <SettingsIcon />
-              </IconButton>
+              </IconButtonLink>
             </TooltipTrigger>
             <TooltipContent title="Inventory Settings" />
           </Tooltip>

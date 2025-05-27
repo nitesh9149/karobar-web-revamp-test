@@ -35,6 +35,7 @@ function InvoiceTable({
     name: "invoiceItems",
     control: form.control,
   });
+
   const invoiceItems = form.watch("invoiceItems");
   const roundOffValue = form.watch("roundOff");
 

@@ -8,8 +8,8 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
-import React from "react";
+import { Document, Page, View } from "@react-pdf/renderer";
+import React, { Fragment } from "react";
 import {
   ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
@@ -24,7 +24,8 @@ import {
 
 export const AllTransactionsPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { currencyPositionFormatter, dateFormatter, business } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -43,16 +44,20 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               weight="500"
               value={pdfProps?.transactionType}
             />
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="Total Sales (Sales - Sales Return)"
-              value={currencyPositionFormatter(pdfProps?.totalSales)}
-            />
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="Total Purchases (Purchase - Purchase Return)"
-              value={currencyPositionFormatter(pdfProps?.totalPurchases)}
-            />
+            {business.isPersonalFinance ? null : (
+              <Fragment>
+                <ReportPDFLabelValueDisplay
+                  width="140"
+                  label="Total Sales (Sales - Sales Return)"
+                  value={currencyPositionFormatter(pdfProps?.totalSales)}
+                />
+                <ReportPDFLabelValueDisplay
+                  width="140"
+                  label="Total Purchases (Purchase - Purchase Return)"
+                  value={currencyPositionFormatter(pdfProps?.totalPurchases)}
+                />
+              </Fragment>
+            )}
             <ReportPDFLabelValueDisplay
               width="140"
               label="Total Payments In"
@@ -90,7 +95,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                     {report?.type_name ? report?.type_name : ""}{" "}
                     {report?.number || report.manual_number ? "#" : ""}
                     {report?.manual_number
-                      ? report?.manual_number.split("")
+                      ? report?.manual_number
                       : report?.number
                         ? report?.number
                         : ""}
