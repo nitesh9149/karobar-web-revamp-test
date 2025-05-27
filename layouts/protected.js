@@ -168,8 +168,8 @@ const personalFinanceRestrictedRoutes = [
   "/reports/stock-quantity",
   "/reports/discount",
   "/reports/tax-sales",
-  "reports/tax-purchase",
-
+  "/reports/tax-purchase",
+  "/reports/day-book",
   "/import-data/parties",
   "/import-data/items",
 
