@@ -493,6 +493,7 @@ function PartyTransactionRow({
           </Dialog>
         )}
 
+
       {[TRANSACTION_TYPE.reduceBalance, TRANSACTION_TYPE.addBalance].includes(
         type,
       ) &&
