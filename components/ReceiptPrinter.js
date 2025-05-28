@@ -833,23 +833,29 @@ export default function ThermalPrinterButton({
     </>
   );
 
-  function imageUrlToCanvas(url) {
+  function imageUrlToCanvas(url, maxWidth = 300, maxHeight = 300) {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
 
       img.onload = () => {
-        const paddedWidth = padTo8(img.width);
-        const paddedHeight = padTo8(img.height);
+        // Calculate scaled dimensions
+        let scale = Math.min(maxWidth / img.width, maxHeight / img.height, 1);
+        const targetWidth = Math.floor(img.width * scale);
+        const targetHeight = Math.floor(img.height * scale);
+
+        // Pad to 8px boundaries (required for ESC/POS image command)
+        const paddedWidth = padTo8(targetWidth);
+        const paddedHeight = padTo8(targetHeight);
 
         const canvas = document.createElement("canvas");
         canvas.width = paddedWidth;
         canvas.height = paddedHeight;
 
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#FFFFFF"; // Optional: white background
+        ctx.fillStyle = "#FFFFFF"; // Optional white background
         ctx.fillRect(0, 0, paddedWidth, paddedHeight);
-        ctx.drawImage(img, 0, 0, img.width, img.height);
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
         resolve(canvas);
       };
