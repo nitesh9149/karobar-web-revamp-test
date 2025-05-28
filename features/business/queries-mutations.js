@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  closeBook,
   createBusiness,
   deleteBusiness,
   getBusinessCategories,
@@ -125,10 +126,52 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
     ...options,
   });
 }
+function useCloseBook({ onSuccess, onError, ...options } = {}) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
+
+  return useMutation({
+    mutationFn: closeBook,
+    onSuccess(data) {
+      // const businesses = data.businesses;
+      // // The first business will always be newly created one
+      // const newlyCreatedBusiness = businesses[0];
+
+      // // track business creation parameters in mixpanel
+      // mixpanel.trackBusinessAccountCreate({
+      //   category: newlyCreatedBusiness.business.category_title,
+      //   profileType: newlyCreatedBusiness.business.profile_type,
+      // });
+
+      // updateUserInfo({ businesses });
+
+      // if (router.pathname === "/account-setup") {
+      //   switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
+      //     router.push("/");
+      //     queryClient.removeQueries({ queryKey: ["business"] });
+      //   });
+      // } else {
+      //   setBusinessCookieAndReload(newlyCreatedBusiness?.business?.idx);
+      // }
+      onSuccess?.(data);
+    },
+    onError(error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
+      });
+      onError?.(error);
+    },
+    ...options,
+  });
+}
 
 export {
   useCreateBusiness,
   useDeleteBusiness,
   useBusinessCategories,
   useUpdateBusinessInfo,
+  useCloseBook,
 };

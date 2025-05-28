@@ -38,6 +38,15 @@ async function updateBusinessInfo(formData) {
   return response.data;
 }
 
+async function closeBook(payload) {
+  const businessIdx = payload.get("idx");
+  const response = await authAxios.post(
+    `/business/${businessIdx}/close-book`,
+    payload,
+  );
+  return response.data;
+}
+
 export {
   getBusinessCategories,
   getBusinessList,
@@ -46,4 +55,5 @@ export {
   deleteBusiness,
   getBusinessDetail,
   getBusinessDetailWithRolesAndPermissions,
+  closeBook,
 };

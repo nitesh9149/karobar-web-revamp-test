@@ -3,7 +3,9 @@ import {
   AlertDialog,
   AlertDialogContentBase,
 } from "@/components/ui/alert-dialog";
-import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonLink, ButtonWithLoader } from "@/components/ui/button";
+import { Card, CardBody } from "@/components/ui/card";
+import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
@@ -18,21 +20,26 @@ import {
   BodyLg,
   BodyMd,
   BodySm,
+  HeadingLg,
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
+import Lottie from "@/lib/lottie";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
 import { useForm } from "react-hook-form";
+import { Page } from "@/components/ui/page";
+import { set } from "date-fns";
 
 function CloseFiscalYearPage() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
+  const [isSuccessFormOpen, setIsSuccessFormOpen] = useState(false);
 
   const business = useBusinessStore((state) => state.business);
 
@@ -41,6 +48,11 @@ function CloseFiscalYearPage() {
   function handleFormSubmit(values) {
     // const { businessName } = values;
     console.log("Form submitted with values:", values);
+    setIsLoadingDialogOpen(true);
+    setTimeout(() => {
+      setIsLoadingDialogOpen(false);
+      setIsSuccessFormOpen(true);
+    }, 2000);
     // const isSame = businessName === business.name;
     // if (!isSame) return;
     // deleteBusinessMutation.mutate(business.idx);
@@ -68,147 +80,152 @@ function CloseFiscalYearPage() {
     </Button>
   );
   return (
-    <div
-      className={cn(
-        "2xl:grid place-items-center bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto",
-        !isFirstStep && "md:grid",
-      )}
-    >
-      <section className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[600px] w-full">
-        <Button
-          size="2"
-          intent="ghost"
-          className="mb-12 px-0.5"
-          iconStart={ChevronLeft}
-          onClick={handleBack}
+    <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
+      {isSuccessFormOpen ? (
+        <FiscalYearSuccessCard />
+      ) : (
+        <div
+          className={cn(
+            "2xl:grid place-items-center bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto",
+            !isFirstStep && "md:grid",
+          )}
         >
-          Back
-        </Button>
-
-        {isFirstStep ? (
-          <Fragment>
-            <hgroup className="space-y-8">
-              <HeadingXl>
-                Are you sure you want to close fiscal year book for{" "}
-                {business.name}?
-              </HeadingXl>
-              <BodyMd className="font-normal text-default-secondary">
-                If you choose to close book:
-              </BodyMd>
-            </hgroup>
-
-            <ul className="space-y-2 pt-3 list-disc pl-6">
-              {lists.map(({ title }) => (
-                <li key={title} className="items-center gap-x-3 list-item">
-                  <BodyMd>{title}</BodyMd>
-                </li>
-              ))}
-            </ul>
-
-            <BodySm className="pt-8">
-              If you understand & agree, then please confirm:
-            </BodySm>
-
-            <p
-              className={cn(
-                "border border-soft flex items-center gap-x-4 p-4 rounded-5 mt-3",
-                accepted && "bg-surface-primary border-primary",
-              )}
+          <section className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[600px] w-full">
+            <Button
+              size="2"
+              intent="ghost"
+              className="mb-12 px-0.5"
+              iconStart={ChevronLeft}
+              onClick={handleBack}
             >
-              <Checkbox
-                id="termsAndCondition"
-                checked={accepted}
-                onCheckedChange={setAccepted}
-              />
-              <Label className="font-normal" htmlFor="termsAndCondition">
-                I understand that closing book will archive current business &
-                new profile will be created for this fiscal year.
-              </Label>
-            </p>
+              Back
+            </Button>
 
-            <div className="pt-12 justify-end flex items-center gap-x-3">
-              {cancelButton}
-              <Button
-                size="2"
-                intent="primary"
-                disabled={!accepted}
-                onClick={() => setStep(2)}
-              >
-                Next
-              </Button>
-            </div>
-          </Fragment>
-        ) : (
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleFormSubmit)}>
-              <HeadingXl>Create New Book</HeadingXl>
-              <FormField
-                name="businessName"
-                control={form.control}
-                render={({ field }) => (
-                  <FormItem className="pt-8">
-                    <FormLabel>New Profile Name</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="Enter your new profile name"
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="date"
-                render={({ field }) => (
-                  <FormItem className="pt-6 pb-6">
-                    <FormLabel>Book Closing Date</FormLabel>
-                    <DatePicker
-                      date={field.value}
-                      setDate={(value) => field.onChange(value)}
-                      {...field}
-                    />
-                  </FormItem>
-                )}
-              />
-              <div className="p-4 rounded-4 bg-secondary">
-                <BodyMd className="flex items-center gap-[6px] pb-2">
-                  <InfoIcon />
-                  Note
-                </BodyMd>
-                <BodySm>
-                  Choose a date before which you want to close book. Your ending
-                  balance before that date will be carried forward as opening
-                  balance in new profile & all transactions after that date will
-                  remain as it is.
+            {isFirstStep ? (
+              <Fragment>
+                <hgroup className="space-y-8">
+                  <HeadingXl>
+                    Are you sure you want to close fiscal year book for{" "}
+                    {business.name}?
+                  </HeadingXl>
+                  <BodyMd className="font-normal text-default-secondary">
+                    If you choose to close book:
+                  </BodyMd>
+                </hgroup>
+
+                <ul className="space-y-2 pt-3 list-disc pl-6">
+                  {lists.map(({ title }) => (
+                    <li key={title} className="items-center gap-x-3 list-item">
+                      <BodyMd>{title}</BodyMd>
+                    </li>
+                  ))}
+                </ul>
+
+                <BodySm className="pt-8">
+                  If you understand & agree, then please confirm:
                 </BodySm>
-              </div>
-              <div className="flex items-center justify-end gap-x-3 pt-12">
-                {cancelButton}
 
-                <ButtonWithLoader
-                  size="2"
-                  intent="primary"
-                  type="submit"
-                  onClick={() => setIsLoadingDialogOpen(true)}
-                  //   disabled={disableDeleteAccount}
-                  //   disabledAndLoading={
-                  //     deleteBusinessMutation.isSuccess ||
-                  //     deleteBusinessMutation.isPending
-                  //   }
+                <p
+                  className={cn(
+                    "border border-soft flex items-center gap-x-4 p-4 rounded-5 mt-3",
+                    accepted && "bg-surface-primary border-primary",
+                  )}
                 >
-                  Create New Book
-                </ButtonWithLoader>
-              </div>
-            </form>
-          </Form>
-        )}
-      </section>
-      <LoadingDialog
-        isLoadingDialogOpen={isLoadingDialogOpen}
-        setIsLoadingDialogOpen={setIsLoadingDialogOpen}
-      />
-    </div>
+                  <Checkbox
+                    id="termsAndCondition"
+                    checked={accepted}
+                    onCheckedChange={setAccepted}
+                  />
+                  <Label className="font-normal" htmlFor="termsAndCondition">
+                    I understand that closing book will archive current business
+                    & new profile will be created for this fiscal year.
+                  </Label>
+                </p>
+
+                <div className="pt-12 justify-end flex items-center gap-x-3">
+                  {cancelButton}
+                  <Button
+                    size="2"
+                    intent="primary"
+                    disabled={!accepted}
+                    onClick={() => setStep(2)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </Fragment>
+            ) : (
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(handleFormSubmit)}>
+                  <HeadingXl>Create New Book</HeadingXl>
+                  <FormField
+                    name="businessName"
+                    control={form.control}
+                    render={({ field }) => (
+                      <FormItem className="pt-8">
+                        <FormLabel>New Profile Name</FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            placeholder="Enter your new profile name"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="date"
+                    render={({ field }) => (
+                      <FormItem className="pt-6 pb-6">
+                        <FormLabel>Book Closing Date</FormLabel>
+                        <DatePicker
+                          date={field.value}
+                          setDate={(value) => field.onChange(value)}
+                          {...field}
+                        />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="p-4 rounded-4 bg-secondary">
+                    <BodyMd className="flex items-center gap-[6px] pb-2">
+                      <InfoIcon />
+                      Note
+                    </BodyMd>
+                    <BodySm>
+                      Choose a date before which you want to close book. Your
+                      ending balance before that date will be carried forward as
+                      opening balance in new profile & all transactions after
+                      that date will remain as it is.
+                    </BodySm>
+                  </div>
+                  <div className="flex items-center justify-end gap-x-3 pt-12">
+                    {cancelButton}
+
+                    <ButtonWithLoader
+                      size="2"
+                      intent="primary"
+                      type="submit"
+                      //   disabled={disableDeleteAccount}
+                      //   disabledAndLoading={
+                      //     deleteBusinessMutation.isSuccess ||
+                      //     deleteBusinessMutation.isPending
+                      //   }
+                    >
+                      Create New Book
+                    </ButtonWithLoader>
+                  </div>
+                </form>
+              </Form>
+            )}
+          </section>
+          <LoadingDialog
+            isLoadingDialogOpen={isLoadingDialogOpen}
+            setIsLoadingDialogOpen={setIsLoadingDialogOpen}
+          />
+        </div>
+      )}
+    </Page>
   );
 }
 
@@ -276,6 +293,33 @@ const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
         </div>
       </AlertDialogContentBase>
     </AlertDialog>
+  );
+};
+
+const FiscalYearSuccessCard = () => {
+  return (
+    <Card className="w-[600px] shadow-2 border-none p-8">
+      <CardBody className="items-center text-center p-4">
+        <Lottie
+          loop={false}
+          animationData={paymentSuccessLottie}
+          className="w-[220px] h-[220px] mx-auto -my-4"
+        />
+        <HeadingLg>New Fiscal Year Book Created Successfully 🎉</HeadingLg>
+        <BodyMd className="text-default-secondary">
+          Your new book [name] is now ready to use. All your parties & inventory
+          data are carried forward with your ending balances.
+        </BodyMd>
+        <div className="flex flex-col items-center gap-4 pt-6">
+          <ButtonLink className="w-[346px]" intent="primary" href="/">
+            Go to Home
+          </ButtonLink>
+          <Button className="w-[346px]" intent="outline">
+            View Archived Businesses
+          </Button>
+        </div>
+      </CardBody>
+    </Card>
   );
 };
 
