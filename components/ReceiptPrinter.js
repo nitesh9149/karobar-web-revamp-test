@@ -126,7 +126,7 @@ export default function ThermalPrinterButton({
   const showPartyBalanceOnInvoice =
     invoiceSettings?.showPartyBalanceOnInvoice && isPermissionViewParty;
   let sigcanvas = null;
-  imageUrlToCanvas(business.signature)
+  imageUrlToCanvas(business.signature, printPageSize)
     .then((canvas) => {
       sigcanvas = canvas;
     })
@@ -833,7 +833,9 @@ export default function ThermalPrinterButton({
     </>
   );
 
-  function imageUrlToCanvas(url, maxWidth = 300, maxHeight = 300) {
+  function imageUrlToCanvas(url, printPageSize) {
+    const maxWidth = printPageSize === "inch2" ? 150 : 200;
+    const maxHeight = printPageSize === "inch2" ? 150 : 200;
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
