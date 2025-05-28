@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -50,6 +50,7 @@ import { UnfoldIcon } from "@/components/icons";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { formatDateToISOWithTime } from "@/utils";
+import { useBusinessStore } from "@/stores/business";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -148,6 +149,9 @@ const AllTransactionsReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortOptions[0].value);
   const [party, setParty] = useState(null);
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance,
+  );
 
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
@@ -299,16 +303,20 @@ const AllTransactionsReportSection = ({ type }) => {
           </div>
 
           <ReportCardWrapper count={transactionCount}>
-            <ReportCard
-              amount={overview?.total_sales ?? 0}
-              description="Total Sales"
-              info="Sales - Sales Return"
-            />
-            <ReportCard
-              amount={overview?.total_purchases ?? 0}
-              description="Total Purchases"
-              info="Purchase - Purchase Return"
-            />
+            {isPersonalFinance ? null : (
+              <Fragment>
+                <ReportCard
+                  amount={overview?.total_sales ?? 0}
+                  description="Total Sales"
+                  info="Sales - Sales Return"
+                />
+                <ReportCard
+                  amount={overview?.total_purchases ?? 0}
+                  description="Total Purchases"
+                  info="Purchase - Purchase Return"
+                />
+              </Fragment>
+            )}
             <ReportCard
               amount={overview?.payment_in ?? 0}
               description="Total Payments In"

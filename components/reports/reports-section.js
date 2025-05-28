@@ -233,12 +233,14 @@ const getReportCards = (
         href: "purchase-return",
         description: "View your purchase return data on a given time",
       },
-      {
-        label: "Day Book",
-        value: "dayBook",
-        href: "day-book",
-        description: "View all of your daily transactions",
-      },
+      isPersonalFinance
+        ? null
+        : {
+            label: "Day Book",
+            value: "dayBook",
+            href: "day-book",
+            description: "View all of your daily transactions",
+          },
       {
         label: "All Transactions",
         value: "allTransactions",
