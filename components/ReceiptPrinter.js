@@ -126,7 +126,7 @@ export default function ThermalPrinterButton({
   const showPartyBalanceOnInvoice =
     invoiceSettings?.showPartyBalanceOnInvoice && isPermissionViewParty;
   let sigcanvas = null;
-  imageUrlToCanvas(business.signature)
+  imageUrlToCanvas(business.signature, printPageSize)
     .then((canvas) => {
       sigcanvas = canvas;
     })
@@ -409,10 +409,10 @@ export default function ThermalPrinterButton({
     const tableHeader =
       printPageSize === "inch2"
         ? [
-            { width: 14, align: "left" },
-            { width: 6, align: "center" },
-            { width: 6, align: "center" },
-            { width: 6, align: "right" },
+            { width: 11, align: "left" },
+            { width: 7, align: "center" },
+            { width: 7, align: "center" },
+            { width: 7, align: "right" },
           ]
         : [
             { width: 20, align: "left" },
@@ -434,6 +434,20 @@ export default function ThermalPrinterButton({
         .text("-".repeat(dottedLineValue));
 
       const billingItems = invoiceDetails?.items;
+      const tableHeaderFourColumn =
+        printPageSize === "inch2"
+          ? [
+              { width: 11, align: "left" },
+              { width: 7, align: "center" },
+              { width: 7, align: "right" },
+              { width: 7, align: "right" },
+            ]
+          : [
+              { width: 18, align: "left" },
+              { width: 10, align: "center" },
+              { width: 10, align: "right" },
+              { width: 10, align: "right" },
+            ];
 
       billingItems.map((item) => {
         const normalAmount = Number(item.quantity) * Number(item.rate);
@@ -447,7 +461,9 @@ export default function ThermalPrinterButton({
 
         const quantity = `${Number(item.quantity)} ${invoiceSettings?.showItemUnitOnInvoice && item?.secondary_unit ? item?.secondary_unit_title : invoiceSettings?.showItemUnitOnInvoice ? item.primary_unit_title : ""}`;
         const discountDisplay =
-          discountAmount > 0 ? `${discountAmount}(${discountPercent}%)` : "";
+          discountAmount > 0
+            ? `${discountAmount}(${Number(discountPercent.toFixed(2))}%)`
+            : "";
 
         const modifiedItem = {
           name: item.item_name,
@@ -477,15 +493,26 @@ export default function ThermalPrinterButton({
             )
             .text("-".repeat(dottedLineValue));
         } else {
-          const lines = renderItemLine(modifiedItem, printPageSize);
-          for (const line of lines) {
-            encoder.line(line); // use encoder.line for each
-          }
+          // const lines = renderItemLine(modifiedItem, printPageSize);
+          // for (const line of lines) {
+          //   encoder.line(line); // use encoder.line for each
+          // }
+          const columns = [
+            modifiedItem?.name,
+            " " + modifiedItem?.qty,
+            " " + modifiedItem?.rate,
+            " " + modifiedItem?.amount,
+          ];
+
+          const rows = renderFourColumnWrappedTable(columns, printPageSize);
+          encoder.table(tableHeaderFourColumn, rows);
           encoder.font("9x17");
 
           const printTypePadding = printPageSize === "inch2" ? 42 : 63;
 
-          discountedAmount > 0 &&
+          console.log("discountedAmount", discountAmount);
+
+          discountAmount > 0 &&
             encoder.line(
               pad(`Discount: ${discountDisplay}`, printTypePadding, "left"),
             );
@@ -833,23 +860,31 @@ export default function ThermalPrinterButton({
     </>
   );
 
-  function imageUrlToCanvas(url) {
+  function imageUrlToCanvas(url, printPageSize) {
+    const maxWidth = printPageSize === "inch2" ? 150 : 200;
+    const maxHeight = printPageSize === "inch2" ? 150 : 200;
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
 
       img.onload = () => {
-        const paddedWidth = padTo8(img.width);
-        const paddedHeight = padTo8(img.height);
+        // Calculate scaled dimensions
+        let scale = Math.min(maxWidth / img.width, maxHeight / img.height, 1);
+        const targetWidth = Math.floor(img.width * scale);
+        const targetHeight = Math.floor(img.height * scale);
+
+        // Pad to 8px boundaries (required for ESC/POS image command)
+        const paddedWidth = padTo8(targetWidth);
+        const paddedHeight = padTo8(targetHeight);
 
         const canvas = document.createElement("canvas");
         canvas.width = paddedWidth;
         canvas.height = paddedHeight;
 
         const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#FFFFFF"; // Optional: white background
+        ctx.fillStyle = "#FFFFFF"; // Optional white background
         ctx.fillRect(0, 0, paddedWidth, paddedHeight);
-        ctx.drawImage(img, 0, 0, img.width, img.height);
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
         resolve(canvas);
       };
@@ -1015,7 +1050,7 @@ export default function ThermalPrinterButton({
 
   // Final line renderer with wrapping
   function renderItemLine(item, printPageSize) {
-    const colWidths = printPageSize === "inch2" ? [11, 5, 6, 6] : [18, 8, 9, 9];
+    const colWidths = printPageSize === "inch2" ? [9, 5, 7, 7] : [18, 8, 9, 9];
     const colAligns = ["left", "center", "center", "right"];
 
     const columns = [item.name, item.qty, item.rate, item.amount];
@@ -1272,107 +1307,20 @@ export default function ThermalPrinterButton({
 
     return rows;
   }
+  function renderFourColumnWrappedTable(columns, printPageSize) {
+    const colWidths =
+      printPageSize === "inch2" ? [11, 7, 7, 7] : [20, 8, 10, 10]; // Adjust based on printer width
 
-  function uint8ArrayToString(uint8Array) {
-    return Array.from(uint8Array)
-      .map((byte) => String.fromCharCode(byte))
-      .join("");
-  }
+    const wrappedCols = columns.map((text, i) =>
+      wrapText(String(text ?? ""), colWidths[i]),
+    );
 
-  function imageDataToBlob(imageData) {
-    return new Promise((resolve) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = imageData.width;
-      canvas.height = imageData.height;
-      const ctx = canvas.getContext("2d");
-      ctx.putImageData(imageData, 0, 0);
-      canvas.toBlob((blob) => {
-        resolve(blob);
-      }, "image/png");
-    });
-  }
-
-  function cropImageDataBottom(imageData) {
-    const { width, height, data } = imageData;
-    let lastUsedY = 0;
-
-    for (let y = height - 1; y >= 0; y--) {
-      for (let x = 0; x < width; x++) {
-        const offset = (y * width + x) * 4;
-        const r = data[offset],
-          g = data[offset + 1],
-          b = data[offset + 2],
-          a = data[offset + 3];
-        if (a > 0 && (r < 250 || g < 250 || b < 250)) {
-          lastUsedY = y;
-          break;
-        }
-      }
-      if (lastUsedY > 0) break;
-    }
-
-    const newHeight = lastUsedY + 1;
-    const cropped = new ImageData(width, newHeight);
-    cropped.data.set(data.slice(0, width * newHeight * 4));
-    return cropped;
-  }
-
-  function imageDataToEscPosCommands(imageData) {
-    const { width, height, data } = imageData;
-
-    const GS = 0x1d;
-    const header = [GS, 0x76, 0x30, 0x00]; // GS v 0
-
-    const bytesPerRow = Math.ceil(width / 8);
-    const widthL = bytesPerRow & 0xff;
-    const widthH = (bytesPerRow >> 8) & 0xff;
-    const heightL = height & 0xff;
-    const heightH = (height >> 8) & 0xff;
-
-    const body = [];
-
-    for (let y = 0; y < height; y++) {
-      for (let xByte = 0; xByte < bytesPerRow; xByte++) {
-        let byte = 0;
-        for (let bit = 0; bit < 8; bit++) {
-          const x = xByte * 8 + bit;
-          if (x >= width) continue;
-
-          const i = (y * width + x) * 4;
-          const r = data[i],
-            g = data[i + 1],
-            b = data[i + 2];
-          const grayscale = 0.299 * r + 0.587 * g + 0.114 * b;
-
-          if (grayscale < 128) {
-            byte |= 1 << (7 - bit);
-          }
-        }
-        body.push(byte);
-      }
-    }
-
-    return new Uint8Array([
-      ...header,
-      widthL,
-      widthH,
-      heightL,
-      heightH,
-      ...body,
-      // No feed/cut command at the end to prevent extra gap
-    ]);
-  }
-  function renderTwoColumnWrappedTable(left, right, printPageSize) {
-    const leftWidth = printPageSize === "inch2" ? 15 : 18;
-    const rightWidth = printPageSize === "inch2" ? 17 : 30;
-    const leftLines = wrapText(String(left ?? ""), leftWidth);
-    const rightLines = wrapText(String(right ?? ""), rightWidth);
-    const maxLines = Math.max(leftLines.length, rightLines.length);
-
+    const maxLines = Math.max(...wrappedCols.map((col) => col.length));
     const rows = [];
 
     for (let i = 0; i < maxLines; i++) {
-      rows.push([leftLines[i] || "", rightLines[i] || ""]);
+      const row = wrappedCols.map((col, j) => col[i] || "");
+      rows.push(row);
     }
 
     return rows;
