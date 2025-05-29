@@ -259,7 +259,8 @@ export default function ThermalPrinterButton({
     );
     if (
       invoiceDetails?.type !== "payment-in" &&
-      invoiceDetails?.type !== "payment-out"
+      invoiceDetails?.type !== "payment-out" &&
+      invoiceDetails.due_date
     ) {
       encoder.line(
         formatTwoColumn(
