@@ -855,7 +855,9 @@ const PDFTableCell = ({
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
   const fontFamily = getFontFamily(children);
-  const character = Array.isArray(children) ? children.join("") : children;
+  const character = Array.isArray(children)
+    ? children.join("")
+    : String(children);
   const devanagariRegex = /[\u0900-\u097F]/;
 
   const text = devanagariRegex.test(character)
