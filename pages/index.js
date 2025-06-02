@@ -16,6 +16,7 @@ import { useRouter } from "next/router";
 import { TogglePrivacyMode } from "@/features/dashboard/components/toggle-privacy-mode";
 import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/stores/user";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function DashboardPage() {
   const router = useRouter();
@@ -27,9 +28,10 @@ function DashboardPage() {
     })),
   );
 
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance,
-  );
+  const { isPersonalFinance, business } = useBusinessStore((state) => ({
+    isPersonalFinance: state.business.isPersonalFinance,
+    business: state.business,
+  }));
 
   const isPermissionViewHomepageStats = useStaffPermissionCheck(
     "view_homepage_stats",
@@ -50,13 +52,17 @@ function DashboardPage() {
       <NextSeo title="Dashboard" />
 
       <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
-        <HeadingXl>Welcome {userFullname}</HeadingXl>
+        <HeadingXl>
+          {isCurrentBusinessArchived()
+            ? business?.name
+            : `Welcome ${userFullname}`}
+        </HeadingXl>
 
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
           {isPermissionViewHomepageStats && privacyMode && (
             <TogglePrivacyMode />
           )}
-          <DashboardQuickActions />
+          {!isCurrentBusinessArchived() && <DashboardQuickActions />}
         </PageActions>
       </div>
 

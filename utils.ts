@@ -734,6 +734,11 @@ function isOneOf<T>(value: T, list: T[]) {
   return list.includes(value);
 }
 
+function isCurrentBusinessArchived() {
+  const currentBusiness = useBusinessStore.getState().business;
+  return currentBusiness?.archived;
+}
+
 export {
   cn,
   debounce,
@@ -773,4 +778,5 @@ export {
   formatDateToISOWithTime,
   coerceToDate,
   isOneOf,
+  isCurrentBusinessArchived,
 };

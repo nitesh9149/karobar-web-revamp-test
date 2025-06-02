@@ -3,7 +3,7 @@ import {
   AlertDialog,
   AlertDialogContentBase,
 } from "@/components/ui/alert-dialog";
-import { Button, ButtonLink, ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Card, CardBody } from "@/components/ui/card";
 import paymentSuccessLottie from "@/public/lottie-files/payment-success.json";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,6 +13,7 @@ import {
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { DatePicker, Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,12 +28,22 @@ import {
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import Lottie from "@/lib/lottie";
 import { useBusinessStore } from "@/stores/business";
-import { cn } from "@/utils";
+import { cn, formatDateToISOWithTime } from "@/utils";
 import { useRouter } from "next/router";
-import { Fragment, useState } from "react";
+import { Fragment, use, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Page } from "@/components/ui/page";
-import { set } from "date-fns";
+import {
+  useBookClosureStatus,
+  useCloseBook,
+} from "@/features/business/queries-mutations";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useUserStore } from "@/stores/user";
+import { useShallow } from "zustand/react/shallow";
+import Cookies from "js-cookie";
+import { BUSINESS_IDX } from "@/data/constants";
 
 function CloseFiscalYearPage() {
   const router = useRouter();
@@ -40,23 +51,60 @@ function CloseFiscalYearPage() {
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [isSuccessFormOpen, setIsSuccessFormOpen] = useState(false);
+  const [shouldPoll, setShouldPoll] = useState(false);
 
   const business = useBusinessStore((state) => state.business);
 
-  const form = useForm({ defaultValues: { businessName: "" } });
+  const { data: bookClosureStatus } = useBookClosureStatus({
+    idx: business?.idx,
+    enabled: shouldPoll,
+    refetchInterval: 3000, // poll every 3 seconds
+    refetchIntervalInBackground: false,
+  });
+
+  const {
+    mutate: closeBookMutation,
+    isPending,
+    isSuccess,
+  } = useCloseBook({
+    onSuccess: () => {
+      setShouldPoll(true);
+    },
+    onError: () => {
+      setIsLoadingDialogOpen(false);
+    },
+  });
+
+  const dateFormatter = useDateFormatter();
+  const profileName = `${business.name} FY ${dateFormatter(new Date()).split(" ")[0] - 1}/${dateFormatter(new Date()).split(" ")[0]}`;
+
+  const form = useForm({
+    defaultValues: { profileName: profileName, closingDate: new Date() },
+    resolver: zodResolver(fiscalYearSchema),
+  });
 
   function handleFormSubmit(values) {
-    // const { businessName } = values;
-    console.log("Form submitted with values:", values);
-    setIsLoadingDialogOpen(true);
-    setTimeout(() => {
+    const { profileName, closingDate } = values;
+    closeBookMutation({
+      profile_name: profileName,
+      closing_timestamp: formatDateToISOWithTime(closingDate),
+      idx: business?.idx,
+    });
+  }
+
+  useEffect(() => {
+    if (shouldPoll) {
+      setIsLoadingDialogOpen(true);
+    }
+  }, [shouldPoll]);
+
+  useEffect(() => {
+    if (bookClosureStatus && bookClosureStatus?.is_book_closed) {
+      setShouldPoll(false);
       setIsLoadingDialogOpen(false);
       setIsSuccessFormOpen(true);
-    }, 2000);
-    // const isSame = businessName === business.name;
-    // if (!isSame) return;
-    // deleteBusinessMutation.mutate(business.idx);
-  }
+    }
+  }, [bookClosureStatus]);
 
   const isFirstStep = step === 1;
 
@@ -72,9 +120,7 @@ function CloseFiscalYearPage() {
       size="2"
       intent="outline"
       onClick={() => router.back()}
-      //   disabled={
-      //     deleteBusinessMutation.isPending || deleteBusinessMutation.isSuccess
-      //   }
+      disabled={isPending || isSuccess}
     >
       Cancel
     </Button>
@@ -159,7 +205,7 @@ function CloseFiscalYearPage() {
                 <form onSubmit={form.handleSubmit(handleFormSubmit)}>
                   <HeadingXl>Create New Book</HeadingXl>
                   <FormField
-                    name="businessName"
+                    name="profileName"
                     control={form.control}
                     render={({ field }) => (
                       <FormItem className="pt-8">
@@ -170,12 +216,13 @@ function CloseFiscalYearPage() {
                             placeholder="Enter your new profile name"
                           />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
                   <FormField
                     control={form.control}
-                    name="date"
+                    name="closingDate"
                     render={({ field }) => (
                       <FormItem className="pt-6 pb-6">
                         <FormLabel>Book Closing Date</FormLabel>
@@ -184,6 +231,7 @@ function CloseFiscalYearPage() {
                           setDate={(value) => field.onChange(value)}
                           {...field}
                         />
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -203,14 +251,10 @@ function CloseFiscalYearPage() {
                     {cancelButton}
 
                     <ButtonWithLoader
+                      disabledAndLoading={isPending}
                       size="2"
                       intent="primary"
                       type="submit"
-                      //   disabled={disableDeleteAccount}
-                      //   disabledAndLoading={
-                      //     deleteBusinessMutation.isSuccess ||
-                      //     deleteBusinessMutation.isPending
-                      //   }
                     >
                       Create New Book
                     </ButtonWithLoader>
@@ -311,17 +355,39 @@ const FiscalYearSuccessCard = () => {
           data are carried forward with your ending balances.
         </BodyMd>
         <div className="flex flex-col items-center gap-4 pt-6">
-          <ButtonLink className="w-[346px]" intent="primary" href="/">
+          <Button
+            className="w-[346px]"
+            intent="primary"
+            onClick={() => {
+              Cookies.remove(BUSINESS_IDX);
+              window.location.reload();
+            }}
+          >
             Go to Home
-          </ButtonLink>
-          <Button className="w-[346px]" intent="outline">
-            View Archived Businesses
+          </Button>
+          <Button
+            onClick={() => (window.location.href = "/")}
+            className="w-[346px]"
+            intent="outline"
+          >
+            View Archived Business
           </Button>
         </div>
       </CardBody>
     </Card>
   );
 };
+
+const fiscalYearSchema = z.object({
+  profileName: z
+    .string()
+    .trim()
+    .min(1, { message: "Please enter new profile name" }),
+  closingDate: z.coerce
+    .date()
+    .optional()
+    .default(() => new Date()),
+});
 
 ProtectedLayoutWrapper(CloseFiscalYearPage);
 export default CloseFiscalYearPage;

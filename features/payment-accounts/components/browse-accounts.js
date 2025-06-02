@@ -12,6 +12,7 @@ import {
 } from "./add-update-account-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { isCurrentBusinessArchived } from "@/utils";
 
 export function BrowseAccounts() {
   const privacyMode = usePrivacyMode();
@@ -30,7 +31,9 @@ export function BrowseAccounts() {
     <>
       <div className="flex items-center justify-between p-6">
         <HeadingLg>Manage Accounts ({data?.length ?? 0})</HeadingLg>
-        {isPermissionAddAccount && <AddAccountDialog />}
+        {isPermissionAddAccount && !isCurrentBusinessArchived() && (
+          <AddAccountDialog />
+        )}
       </div>
       <div className="py-4 px-6 flex items-center justify-between border-y border-y-border">
         <BodyMd>Total Balance:</BodyMd>

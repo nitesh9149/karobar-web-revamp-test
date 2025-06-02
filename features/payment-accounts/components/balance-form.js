@@ -27,7 +27,7 @@ import {
   MinusIcon,
   PlusIcon,
 } from "@/components/icons";
-import { cn, extractImageFiles } from "@/utils";
+import { cn, extractImageFiles, isCurrentBusinessArchived } from "@/utils";
 import {
   Select,
   SelectContent,
@@ -383,68 +383,72 @@ function TransferBalanceForm({
             </div>
           </DialogContentBorderedScrollableArea>
 
-          <DialogFooterBordered>
-            {disableField ? (
-              <Fragment>
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
-                <AlertDialog
-                  open={deleteConfirmationDialogOpen}
-                  onOpenChange={setDeleteConfirmationDialogOpen}
-                >
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      className="-order-last"
-                      iconStart={FilledTrashIcon}
-                      intent="outline"
-                    >
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContentBasic
-                    title="Delete Transfer Balance Money?"
-                    description="Are you sure you want to delete the transfer balance money from this Account?"
+          {!isCurrentBusinessArchived() && (
+            <DialogFooterBordered>
+              {disableField ? (
+                <Fragment>
+                  <Button
+                    iconStart={FilledEditIcon}
+                    onClick={() => setDisableField(false)}
                   >
-                    <AlertDialogFooter>
-                      <AlertDialogCancel asChild>
-                        <Button intent="outline" size="2">
-                          No, Keep
-                        </Button>
-                      </AlertDialogCancel>
-                      <ButtonWithLoader
-                        size="2"
-                        intent="danger"
-                        onClick={handleDeleteTransaction}
-                        disabledAndLoading={deleteTransactionMutation.isPending}
+                    Edit Details
+                  </Button>
+                  <AlertDialog
+                    open={deleteConfirmationDialogOpen}
+                    onOpenChange={setDeleteConfirmationDialogOpen}
+                  >
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        className="-order-last"
+                        iconStart={FilledTrashIcon}
+                        intent="outline"
                       >
-                        Yes, Delete
-                      </ButtonWithLoader>
-                    </AlertDialogFooter>
-                  </AlertDialogContentBasic>
-                </AlertDialog>
-              </Fragment>
-            ) : (
-              <Fragment>
-                <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
-                </DialogClose>
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContentBasic
+                      title="Delete Transfer Balance Money?"
+                      description="Are you sure you want to delete the transfer balance money from this Account?"
+                    >
+                      <AlertDialogFooter>
+                        <AlertDialogCancel asChild>
+                          <Button intent="outline" size="2">
+                            No, Keep
+                          </Button>
+                        </AlertDialogCancel>
+                        <ButtonWithLoader
+                          size="2"
+                          intent="danger"
+                          onClick={handleDeleteTransaction}
+                          disabledAndLoading={
+                            deleteTransactionMutation.isPending
+                          }
+                        >
+                          Yes, Delete
+                        </ButtonWithLoader>
+                      </AlertDialogFooter>
+                    </AlertDialogContentBasic>
+                  </AlertDialog>
+                </Fragment>
+              ) : (
+                <Fragment>
+                  <DialogClose asChild>
+                    <Button intent="outline">Cancel</Button>
+                  </DialogClose>
 
-                <ButtonWithLoader
-                  type="submit"
-                  disabledAndLoading={
-                    adjustBalanceMutation.isPending ||
-                    updateTransactionMutation.isPending
-                  }
-                >
-                  Transfer Money
-                </ButtonWithLoader>
-              </Fragment>
-            )}
-          </DialogFooterBordered>
+                  <ButtonWithLoader
+                    type="submit"
+                    disabledAndLoading={
+                      adjustBalanceMutation.isPending ||
+                      updateTransactionMutation.isPending
+                    }
+                  >
+                    Transfer Money
+                  </ButtonWithLoader>
+                </Fragment>
+              )}
+            </DialogFooterBordered>
+          )}
         </form>
       </Form>
     </>
@@ -760,81 +764,89 @@ function AddOrReduceBalanceForm({
             </div>
           </DialogContentBorderedScrollableArea>
 
-          <DialogFooterBordered>
-            {disableField ? (
-              <Fragment>
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
-                >
-                  Edit Details
-                </Button>
-
-                <AlertDialog
-                  open={deleteConfirmationDialogOpen}
-                  onOpenChange={setDeleteConfirmationDialogOpen}
-                >
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      className="-order-last"
-                      iconStart={FilledTrashIcon}
-                      intent="outline"
-                    >
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContentBasic
-                    title={`Delete ${
-                      adjustBalanceType === "reduce-money" ? "Reduced" : "Added"
-                    } Money?`}
-                    description={`Are you sure you want to delete the ${
-                      adjustBalanceType === "reduce-money" ? "reduced" : "added"
-                    } money from this Account?`}
+          {!isCurrentBusinessArchived() && (
+            <DialogFooterBordered>
+              {disableField ? (
+                <Fragment>
+                  <Button
+                    iconStart={FilledEditIcon}
+                    onClick={() => setDisableField(false)}
                   >
-                    <AlertDialogFooter>
-                      <AlertDialogCancel asChild>
-                        <Button intent="outline" size="2">
-                          No, Keep
-                        </Button>
-                      </AlertDialogCancel>
-                      <ButtonWithLoader
-                        size="2"
-                        intent="danger"
-                        onClick={handleDeleteTransaction}
-                        disabledAndLoading={deleteTransactionMutation.isPending}
+                    Edit Details
+                  </Button>
+
+                  <AlertDialog
+                    open={deleteConfirmationDialogOpen}
+                    onOpenChange={setDeleteConfirmationDialogOpen}
+                  >
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        className="-order-last"
+                        iconStart={FilledTrashIcon}
+                        intent="outline"
                       >
-                        Yes, Delete
-                      </ButtonWithLoader>
-                    </AlertDialogFooter>
-                  </AlertDialogContentBasic>
-                </AlertDialog>
-              </Fragment>
-            ) : (
-              <Fragment>
-                <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
-                </DialogClose>
-                <ButtonWithLoader
-                  type="submit"
-                  disabledAndLoading={
-                    adjustBalanceMutation.isPending ||
-                    updateTransactionMutation.isPending
-                  }
-                  intent={
-                    watchedAdjustBalanceType === "add-money"
-                      ? "primary"
-                      : "secondary"
-                  }
-                >
-                  {editMode
-                    ? "Update Details"
-                    : watchedAdjustBalanceType === "add-money"
-                      ? "Add Money"
-                      : "Reduce Money"}{" "}
-                </ButtonWithLoader>
-              </Fragment>
-            )}
-          </DialogFooterBordered>
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContentBasic
+                      title={`Delete ${
+                        adjustBalanceType === "reduce-money"
+                          ? "Reduced"
+                          : "Added"
+                      } Money?`}
+                      description={`Are you sure you want to delete the ${
+                        adjustBalanceType === "reduce-money"
+                          ? "reduced"
+                          : "added"
+                      } money from this Account?`}
+                    >
+                      <AlertDialogFooter>
+                        <AlertDialogCancel asChild>
+                          <Button intent="outline" size="2">
+                            No, Keep
+                          </Button>
+                        </AlertDialogCancel>
+                        <ButtonWithLoader
+                          size="2"
+                          intent="danger"
+                          onClick={handleDeleteTransaction}
+                          disabledAndLoading={
+                            deleteTransactionMutation.isPending
+                          }
+                        >
+                          Yes, Delete
+                        </ButtonWithLoader>
+                      </AlertDialogFooter>
+                    </AlertDialogContentBasic>
+                  </AlertDialog>
+                </Fragment>
+              ) : (
+                <Fragment>
+                  <DialogClose asChild>
+                    <Button intent="outline">Cancel</Button>
+                  </DialogClose>
+                  <ButtonWithLoader
+                    type="submit"
+                    disabledAndLoading={
+                      adjustBalanceMutation.isPending ||
+                      updateTransactionMutation.isPending
+                    }
+                    intent={
+                      watchedAdjustBalanceType === "add-money"
+                        ? "primary"
+                        : "secondary"
+                    }
+                  >
+                    {editMode
+                      ? "Update Details"
+                      : watchedAdjustBalanceType === "add-money"
+                        ? "Add Money"
+                        : "Reduce Money"}{" "}
+                  </ButtonWithLoader>
+                </Fragment>
+              )}
+            </DialogFooterBordered>
+          )}
         </form>
       </Form>
     </>

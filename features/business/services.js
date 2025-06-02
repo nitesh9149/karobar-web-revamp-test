@@ -39,11 +39,21 @@ async function updateBusinessInfo(formData) {
 }
 
 async function closeBook(payload) {
-  const businessIdx = payload.get("idx");
+  const businessIdx = payload?.idx;
   const response = await authAxios.post(
-    `/business/${businessIdx}/close-book`,
+    `/business/${businessIdx}/close-book/`,
     payload,
   );
+  return response.data;
+}
+
+async function bookClosureStatus(idx) {
+  const response = await authAxios.get(`/business/${idx}/book-closure-status/`);
+  return response.data;
+}
+
+async function archiveBusiness(idx) {
+  const response = await authAxios.post(`/business/${idx}/archive-business/`);
   return response.data;
 }
 
@@ -56,4 +66,6 @@ export {
   getBusinessDetail,
   getBusinessDetailWithRolesAndPermissions,
   closeBook,
+  archiveBusiness,
+  bookClosureStatus,
 };

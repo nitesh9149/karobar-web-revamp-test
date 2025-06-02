@@ -3,7 +3,7 @@ import {
   AlertDialog,
   AlertDialogContentBase,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,45 +13,80 @@ import {
   HeadingXl,
 } from "@/components/ui/typography";
 import { BUSINESS_IDX } from "@/data/constants";
+import {
+  useArchiveBusinesss,
+  useBookClosureStatus,
+} from "@/features/business/queries-mutations";
+import { useToast } from "@/hooks/use-toast";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import Cookies from "js-cookie";
 import { useRouter } from "next/router";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 function CloseFiscalYearPage() {
   const router = useRouter();
-  const [step, setStep] = useState(1);
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
+  const [shouldPoll, setShouldPoll] = useState(false);
 
   const business = useBusinessStore((state) => state.business);
 
-  function handleSubmit() {
-    setIsLoadingDialogOpen(true);
-    setTimeout(() => {
+  const { toast } = useToast();
+
+  const { data: bookClosureStatus } = useBookClosureStatus({
+    idx: business?.idx,
+    enabled: shouldPoll,
+    refetchInterval: 3000, // poll every 3 seconds
+    refetchIntervalInBackground: false,
+  });
+
+  const {
+    mutate: archiveBusinessMutation,
+    isPending,
+    isSuccess,
+  } = useArchiveBusinesss({
+    onSuccess: () => {
+      setShouldPoll(true);
+    },
+    onError: () => {
       setIsLoadingDialogOpen(false);
-      Cookies.remove(BUSINESS_IDX);
-      window.location.reload();
-    }, 2000);
+    },
+  });
+
+  function handleSubmit() {
+    archiveBusinessMutation(business?.idx);
   }
 
   function handleBack() {
-    if (step === 2) {
-      setStep(1);
-    } else {
-      router.back();
-    }
+    router.back();
   }
+
+  useEffect(() => {
+    if (shouldPoll) {
+      setIsLoadingDialogOpen(true);
+    }
+  }, [shouldPoll]);
+
+  useEffect(() => {
+    if (bookClosureStatus && bookClosureStatus?.is_archived) {
+      setShouldPoll(false);
+      setIsLoadingDialogOpen(false);
+      toast({
+        intent: "successOutline",
+        title: "Business archived successfully!",
+      });
+      Cookies.remove(BUSINESS_IDX);
+      window.location.reload();
+    }
+  }, [bookClosureStatus]);
   const cancelButton = (
     <Button
       size="2"
       intent="outline"
       onClick={() => router.back()}
-      //   disabled={
-      //     deleteBusinessMutation.isPending || deleteBusinessMutation.isSuccess
-      //   }
+      disabled={isPending || isSuccess}
     >
       Cancel
     </Button>
@@ -114,14 +149,15 @@ function CloseFiscalYearPage() {
 
           <div className="pt-12 justify-end flex items-center gap-x-3">
             {cancelButton}
-            <Button
+            <ButtonWithLoader
               onClick={handleSubmit}
+              disabledAndLoading={isPending}
               size="2"
               intent="primary"
               disabled={!accepted}
             >
               Archive Business
-            </Button>
+            </ButtonWithLoader>
           </div>
         </Fragment>
       </section>

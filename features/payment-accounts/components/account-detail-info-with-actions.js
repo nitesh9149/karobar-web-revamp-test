@@ -1,7 +1,7 @@
 import React from "react";
 import { AccountActions } from "./account-actions";
 import { ACCOUNT_TYPE_ICON_OBJ } from "./account-card";
-import { cn } from "@/utils";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { usePaymentAccountDetail } from "@/features/payment-accounts/queries-mutations";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -42,13 +42,15 @@ function AccountDetailInfoWithActions() {
               <HeadingLg as="h3">{data?.account_name}</HeadingLg>
             )}
           </div>
-          <div className="flex-shrink-0">
-            <AccountActions
-              type={type}
-              isDetailLoading={isLoading}
-              canDelete={data?.can_delete}
-            />
-          </div>
+          {!isCurrentBusinessArchived() && (
+            <div className="flex-shrink-0">
+              <AccountActions
+                type={type}
+                isDetailLoading={isLoading}
+                canDelete={data?.can_delete}
+              />
+            </div>
+          )}
         </div>
         <div className="w-full flex items-center justify-between">
           <div className="space-y-1.5">
@@ -66,7 +68,9 @@ function AccountDetailInfoWithActions() {
             </HeadingXl>
           </div>
 
-          {isLoading || !isPermissionViewBusinessStatusReports ? null : (
+          {isLoading ||
+          !isPermissionViewBusinessStatusReports ||
+          isCurrentBusinessArchived() ? null : (
             <ButtonLink
               intent="plain"
               className="p-0"

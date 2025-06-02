@@ -62,7 +62,7 @@ function DangerZoneSection() {
 
       {expanded && (
         <>
-          {role === "Admin" && (
+          {role === "Admin" && !isPersonalFinance && (
             <div className="border-t border-soft">
               <Link
                 href="/settings/business/close-fiscal-year"
@@ -97,7 +97,7 @@ function DangerZoneSection() {
               </Link>
             </div>
           )}
-          {role === "Admin" && (
+          {role === "Admin" && !isPersonalFinance && (
             <div className="border-t border-soft">
               <Link
                 href="/settings/business/archive-business"

@@ -6,6 +6,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useInvitationDetail } from "@/features/staffs/queries-mutations";
+import { isCurrentBusinessArchived } from "@/utils";
 
 const routePermissionMapping = {
   "/sale-insights": "view_homepage_stats",
@@ -180,6 +181,50 @@ const personalFinanceRestrictedRoutes = [
   "/settings/feature-settings/invoice-print",
 ];
 
+const archivedBusinessRestrictedRoutes = [
+  "/manage-staffs",
+
+  "/inventory/add",
+  "/inventory/[id]/edit",
+
+  "/purchase/create",
+  "/purchase-return/create",
+  "/purchase/[id]/",
+  "/purchase-return/[id]/",
+  "/sales-invoices/create",
+  "/sales-return/create",
+  "/quotations/create",
+  "/quotations/convert-to-sale/[id]",
+  "/sales-invoices/[id]",
+  "/sales-return/[id]",
+  "/quotations/[id]",
+
+  "/settings/general-settings",
+  "settings/my-account",
+  "/settings/business-profile",
+  "/settings/business/delete",
+  "/settings/business/close-fiscal-year",
+  "/settings/business/archive-business",
+  "/settings/subscription",
+  "/settings/feature-settings/parties",
+  "/settings/feature-settings/parties/categories",
+  "/settings/feature-settings/inventory",
+  "/settings/feature-settings/inventory/categories",
+  "/settings/feature-settings/inventory/units",
+  "/settings/feature-settings/transactions",
+  "/settings/feature-settings/transactions/manage-income-categories",
+  "/settings/feature-settings/transactions/manage-expense-categories",
+  "/settings/feature-settings/invoice-print",
+  "/settings/feature-settings/invoice-print/default-styles",
+
+  "/import-data/parties",
+  "/import-data/items",
+
+  "/business-tools/greeting-cards",
+  "/business-tools/greeting-cards/[slug]",
+  "/business-tools/business-cards",
+];
+
 function ProtectedLayout({ children }) {
   const router = useRouter();
   const asPathWithoutQuery = router.asPath?.split("?")[0];
@@ -196,6 +241,10 @@ function ProtectedLayout({ children }) {
   const isPersonalFinanceRestrictedRoute =
     personalFinanceRestrictedRoutes.includes(router.pathname) ||
     personalFinanceRestrictedRoutes.includes(asPathWithoutQuery);
+
+  const isArchivedBusinessRestrictedRoute =
+    archivedBusinessRestrictedRoutes.includes(router.pathname) ||
+    archivedBusinessRestrictedRoutes.includes(asPathWithoutQuery);
 
   const {
     role,
@@ -237,6 +286,15 @@ function ProtectedLayout({ children }) {
     }
   }, [isPersonalFinance, router, business, isPersonalFinanceRestrictedRoute]);
 
+  // Code inside the useEffect will only be executed current business is archived
+  useEffect(() => {
+    if (isCurrentBusinessArchived() && business) {
+      if (isArchivedBusinessRestrictedRoute) {
+        router.replace("/");
+      }
+    }
+  }, [router, business, isArchivedBusinessRestrictedRoute]);
+
   // This will check for pages which need's admine role and isn't tied to a particular
   // permission key
   const isPagesWithBusinessAdminRoleReq = ["/settings/subscription"].includes(
@@ -266,7 +324,8 @@ function ProtectedLayout({ children }) {
         ? business && isPersonalFinanceRestrictedRoute
         : business && !hasAccess && permissionKey,
     ) ||
-    (role !== "Admin" && isPagesWithBusinessAdminRoleReq);
+    (role !== "Admin" && isPagesWithBusinessAdminRoleReq) ||
+    (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived());
 
   if (
     !user ||

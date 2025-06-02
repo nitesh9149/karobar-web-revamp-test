@@ -32,7 +32,9 @@ function ChooseAccountPage() {
   const [account, setAccount] = useState(null);
 
   const user = useUserStore((state) => state.user);
-  const businesses = user.businesses;
+  const businesses = user.businesses.filter(
+    (business) => !business.business.archived,
+  );
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
 
   return (
@@ -41,7 +43,7 @@ function ChooseAccountPage() {
       {account && <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>}
       <div
         className={cn(
-          "items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto"
+          "items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto",
         )}
       >
         <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">

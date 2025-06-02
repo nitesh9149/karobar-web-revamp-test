@@ -32,7 +32,13 @@ import {
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { SalesTableActions } from "./sales-table-actions";
-import { capitalize, cn, getDueDuration, getTransactionStatus } from "@/utils";
+import {
+  capitalize,
+  cn,
+  getDueDuration,
+  getTransactionStatus,
+  isCurrentBusinessArchived,
+} from "@/utils";
 import { NoInvoiceEmptyView } from "@/components/no-invoice-empty-view";
 import { useInView } from "react-intersection-observer";
 import { DateTooltip } from "@/components/date-tooltip";
@@ -134,7 +140,7 @@ function SalesTable({
               <TableHead>
                 {isQuotation ? "Valid Upto" : "Unpaid Amount"}
               </TableHead>
-              <TableHead>Action</TableHead>
+              {!isCurrentBusinessArchived() && <TableHead>Action</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -261,56 +267,63 @@ const SalesTableRow = ({ sale, isQuotation }) => {
             />
           )}
         </TableCell>
-        <TableCell
-          className={isQuotation ? "w-[250px] pl-0" : ""}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="gap-x-6 flex items-center justify-end w-fit">
-            {isQuotation && isPermissionCreateSale && (
-              <ButtonLink
-                size="2"
-                intent="ghost"
-                className="min-w-[10rem]"
-                iconStart={AutoRenewIcon}
-                href={`/quotations/convert-to-sale/${idx}`}
-                onClick={() => {
-                  mixpanel.trackViewTransactionAction({ type, convert: true });
-                }}
-              >
-                Convert To Sale
-              </ButtonLink>
-            )}
-            {isPermissionViewSaleOrPurchase && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <IconButtonLink
-                    label="Preview Invoice"
-                    intent="ghost"
-                    href={`/preview-invoice/${type}?invoiceId=${idx}`}
-                    onClick={() => {
-                      mixpanel.trackViewTransactionAction({
-                        type,
-                        previewInvoice: true,
-                      });
-                    }}
-                  >
-                    <PdfIcon />
-                  </IconButtonLink>
-                </TooltipTrigger>
-                <TooltipContent title={"Preview " + INVOICE_TYPE_TITLE[type]} />
-              </Tooltip>
-            )}
-            <SalesTableActions idx={idx} type={type}>
-              <IconButton
-                label="More Actions"
-                intent="neutralSoft"
-                className="bg-transparent"
-              >
-                <VerticalDotIcon />
-              </IconButton>
-            </SalesTableActions>
-          </div>
-        </TableCell>
+        {!isCurrentBusinessArchived() && (
+          <TableCell
+            className={isQuotation ? "w-[250px] pl-0" : ""}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="gap-x-6 flex items-center justify-end w-fit">
+              {isQuotation && isPermissionCreateSale && (
+                <ButtonLink
+                  size="2"
+                  intent="ghost"
+                  className="min-w-[10rem]"
+                  iconStart={AutoRenewIcon}
+                  href={`/quotations/convert-to-sale/${idx}`}
+                  onClick={() => {
+                    mixpanel.trackViewTransactionAction({
+                      type,
+                      convert: true,
+                    });
+                  }}
+                >
+                  Convert To Sale
+                </ButtonLink>
+              )}
+              {isPermissionViewSaleOrPurchase && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <IconButtonLink
+                      label="Preview Invoice"
+                      intent="ghost"
+                      href={`/preview-invoice/${type}?invoiceId=${idx}`}
+                      onClick={() => {
+                        mixpanel.trackViewTransactionAction({
+                          type,
+                          previewInvoice: true,
+                        });
+                      }}
+                    >
+                      <PdfIcon />
+                    </IconButtonLink>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    title={"Preview " + INVOICE_TYPE_TITLE[type]}
+                  />
+                </Tooltip>
+              )}
+              <SalesTableActions idx={idx} type={type}>
+                <IconButton
+                  label="More Actions"
+                  intent="neutralSoft"
+                  className="bg-transparent"
+                >
+                  <VerticalDotIcon />
+                </IconButton>
+              </SalesTableActions>
+            </div>
+          </TableCell>
+        )}
       </TableRow>
       {isPermissionViewSaleOrPurchase && (
         <Dialog open={showSalesDialog} onOpenChange={setShowSalesDialog}>
@@ -810,61 +823,69 @@ const SalesDialogContent = ({
           </div>
           <DialogFooterBordered
             className={
-              isQuotation && isPermissionCreateSale
+              isQuotation &&
+              isPermissionCreateSale &&
+              !isCurrentBusinessArchived()
                 ? "justify-between"
                 : "justify-end"
             }
           >
-            {isQuotation && isPermissionCreateSale && (
-              <ButtonLink
-                size="2"
-                intent="ghost"
-                className="min-w-[10rem]"
-                iconStart={AutoRenewIcon}
-                href={`/quotations/convert-to-sale/${idx}`}
-                onClick={() => {
-                  mixpanel.trackViewTransactionAction({
-                    type,
-                    convert: true,
-                  });
-                }}
-              >
-                Convert To Sale
-              </ButtonLink>
-            )}
-            <div className="flex gap-2">
-              {isPermissionDeleteSaleOrPurchase && (
-                <AlertDialogDeleteInvoice
-                  idx={idx}
-                  type={type}
-                  openDeleteModal={openDeleteModal}
-                  setOpenDeleteModal={setOpenDeleteModal}
-                  afterSuccess={() => {
-                    afterSuccess();
+            {isQuotation &&
+              isPermissionCreateSale &&
+              !isCurrentBusinessArchived() && (
+                <ButtonLink
+                  size="2"
+                  intent="ghost"
+                  className="min-w-[10rem]"
+                  iconStart={AutoRenewIcon}
+                  href={`/quotations/convert-to-sale/${idx}`}
+                  onClick={() => {
+                    mixpanel.trackViewTransactionAction({
+                      type,
+                      convert: true,
+                    });
                   }}
-                />
+                >
+                  Convert To Sale
+                </ButtonLink>
               )}
+            <div className="flex gap-2">
+              {isPermissionDeleteSaleOrPurchase &&
+                !isCurrentBusinessArchived() && (
+                  <AlertDialogDeleteInvoice
+                    idx={idx}
+                    type={type}
+                    openDeleteModal={openDeleteModal}
+                    setOpenDeleteModal={setOpenDeleteModal}
+                    afterSuccess={() => {
+                      afterSuccess();
+                    }}
+                  />
+                )}
 
-              {isPermissionEditSaleOrPurchase && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton
-                      autoFocus
-                      label="Edit Invoice"
-                      intent="neutralOutline"
-                      className="bg-transparent"
-                      onClick={() => {
-                        const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
-                        const routeParty = partyId ? `?partyId=${partyId}` : "";
-                        router.push(routeLink + routeParty);
-                      }}
-                    >
-                      <EditIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent title="Edit Invoice" />
-                </Tooltip>
-              )}
+              {isPermissionEditSaleOrPurchase &&
+                !isCurrentBusinessArchived() && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <IconButton
+                        autoFocus
+                        label="Edit Invoice"
+                        intent="neutralOutline"
+                        className="bg-transparent"
+                        onClick={() => {
+                          const routeLink = `${INVOICE_TYPE_LINK[type]}/${idx}`;
+                          const routeParty = partyId
+                            ? `?partyId=${partyId}`
+                            : "";
+                          router.push(routeLink + routeParty);
+                        }}
+                      >
+                        <EditIcon />
+                      </IconButton>
+                    </TooltipTrigger>
+                    <TooltipContent title="Edit Invoice" />
+                  </Tooltip>
+                )}
 
               {invoiceSettings?.defaultPrintType === "thermal" &&
               !isQuotation ? (

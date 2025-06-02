@@ -20,6 +20,7 @@ import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/com
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useHotKeys } from "@/hooks/use-hot-keys";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
@@ -42,28 +43,28 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
 
   useHotKeys("alt+s", () => push("/sales-invoices/create"), {
-    enabled: !isPersonalFinance,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+p", () => push("/purchase/create"), {
-    enabled: !isPersonalFinance,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+c", () => push("/sales-return/create"), {
-    enabled: !isPersonalFinance,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+d", () => push("/purchase-return/create"), {
     preventDefault: true,
-    enabled: !isPersonalFinance,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+q", () => push("/quotations/create"), {
-    enabled: !isPersonalFinance,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+m", () => push("/inventory/add"), {
-    enabled: !isPersonalFinance,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("shift+i", () => push("/inventory"), {
@@ -72,22 +73,24 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
 
   useHotKeys("alt+i", () => setPaymentInDialogOpen(true), {
     checkDialogInDOM: true,
-    enabled: isPermissionCreateSale,
+    enabled: isPermissionCreateSale && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+o", () => setPaymentOutDialogOpen(true), {
     checkDialogInDOM: true,
-    enabled: isPermissionCreatePurchase,
+    enabled: isPermissionCreatePurchase && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+e", () => setExpenseDialogOpen(true), {
     preventDefault: true,
     checkDialogInDOM: true,
-    enabled: isPermissionCreateIncomeExpense,
+    enabled: isPermissionCreateIncomeExpense && !isCurrentBusinessArchived(),
   });
 
   useHotKeys("alt+n", () => setPartyDialogOpen(true), {
-    enabled: isPermissionCreateCustomer || isPermissionCreateSupplier,
+    enabled:
+      (isPermissionCreateCustomer || isPermissionCreateSupplier) &&
+      !isCurrentBusinessArchived(),
   });
 
   useHotKeys("shift+m", () => handleToggleSidebar(), {
@@ -183,18 +186,23 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
             </PopoverClose>
           </div>
           <div>
-            <HeadingMd className="pb-2">For Adding Data</HeadingMd>
-            <ul className="border-b-[1px] border-border pb-4 mb-4">
-              {shortCuts.addingData.map(({ label, key }) => (
-                <li
-                  key={key}
-                  className="flex justify-between gap-x-2 px-2 py-2"
-                >
-                  <BodyMd>{label}</BodyMd>
-                  <BodyMd className="text-default-secondary">{key}</BodyMd>
-                </li>
-              ))}
-            </ul>
+            {shortCuts?.addingData?.length > 0 && (
+              <>
+                <HeadingMd className="pb-2">For Adding Data</HeadingMd>
+                <ul className="border-b-[1px] border-border pb-4 mb-4">
+                  {shortCuts.addingData.map(({ label, key }) => (
+                    <li
+                      key={key}
+                      className="flex justify-between gap-x-2 px-2 py-2"
+                    >
+                      <BodyMd>{label}</BodyMd>
+                      <BodyMd className="text-default-secondary">{key}</BodyMd>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+
             <HeadingMd className="pb-2">For Going to Pages</HeadingMd>
             <ul>
               {shortCuts.toPages.map(({ label, key }) => (

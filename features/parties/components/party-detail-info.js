@@ -11,7 +11,7 @@ import {
 import { PdfIcon } from "@/components/icons";
 import { Fragment } from "react";
 import { NextSeo } from "next-seo";
-import { getInitialsOfFirstTwoWords } from "@/utils";
+import { getInitialsOfFirstTwoWords, isCurrentBusinessArchived } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { SendReminderDropdown } from "./send-reminder-dropdown";
 import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
@@ -103,12 +103,13 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
             </div>
           </div>
 
-          <div className="mt-4 flex gap-2.5">
-            <ManagePartyDropdownMenu
-              canDelete={partyDetail?.can_delete}
-              partyType={partyDetail?.party_type}
-            />
-            {/* <Tooltip>
+          {!isCurrentBusinessArchived() && (
+            <div className="mt-4 flex gap-2.5">
+              <ManagePartyDropdownMenu
+                canDelete={partyDetail?.can_delete}
+                partyType={partyDetail?.party_type}
+              />
+              {/* <Tooltip>
               <TooltipTrigger asChild>
                 <Button iconStart={GiftIcon} intent="outline" size="2">
                   <span className="max-w-[200px] truncate">
@@ -123,31 +124,32 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
               />
             </Tooltip> */}
 
-            {!isLoading && isPermissionViewPartyReports && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <IconButtonLink
-                    intent="neutralOutline"
-                    href={`/reports/party-statement?${urlParams}`}
-                    onClick={() =>
-                      mixpanel.trackViewPartyAction({ viewReport: true })
-                    }
-                  >
-                    <PdfIcon />
-                  </IconButtonLink>
-                </TooltipTrigger>
-                <TooltipContent title="Party Report" />
-              </Tooltip>
-            )}
+              {!isLoading && isPermissionViewPartyReports && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <IconButtonLink
+                      intent="neutralOutline"
+                      href={`/reports/party-statement?${urlParams}`}
+                      onClick={() =>
+                        mixpanel.trackViewPartyAction({ viewReport: true })
+                      }
+                    >
+                      <PdfIcon />
+                    </IconButtonLink>
+                  </TooltipTrigger>
+                  <TooltipContent title="Party Report" />
+                </Tooltip>
+              )}
 
-            <SendReminderDropdown
-              isLinkSharingEnabled={partyDetail.share_link}
-              shareCode={partyDetail.share_code}
-              partyName={partyDetail.name}
-              partyPhoneNumber={partyDetail.phone_number}
-              partyBalance={partyDetail?.balance}
-            />
-          </div>
+              <SendReminderDropdown
+                isLinkSharingEnabled={partyDetail.share_link}
+                shareCode={partyDetail.share_code}
+                partyName={partyDetail.name}
+                partyPhoneNumber={partyDetail.phone_number}
+                partyBalance={partyDetail?.balance}
+              />
+            </div>
+          )}
         </div>
       )}
     </Fragment>
