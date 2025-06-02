@@ -40,8 +40,6 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
-import { useUserStore } from "@/stores/user";
-import { useShallow } from "zustand/react/shallow";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
 
@@ -128,7 +126,7 @@ function CloseFiscalYearPage() {
   return (
     <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
       {isSuccessFormOpen ? (
-        <FiscalYearSuccessCard />
+        <FiscalYearSuccessCard profileName={profileName} />
       ) : (
         <div
           className={cn(
@@ -340,7 +338,7 @@ const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
   );
 };
 
-const FiscalYearSuccessCard = () => {
+const FiscalYearSuccessCard = ({ profileName }) => {
   return (
     <Card className="w-[600px] shadow-2 border-none p-8">
       <CardBody className="items-center text-center p-4">
@@ -351,8 +349,8 @@ const FiscalYearSuccessCard = () => {
         />
         <HeadingLg>New Fiscal Year Book Created Successfully 🎉</HeadingLg>
         <BodyMd className="text-default-secondary">
-          Your new book [name] is now ready to use. All your parties & inventory
-          data are carried forward with your ending balances.
+          Your new book {profileName} is now ready to use. All your parties &
+          inventory data are carried forward with your ending balances.
         </BodyMd>
         <div className="flex flex-col items-center gap-4 pt-6">
           <Button
