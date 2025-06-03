@@ -153,31 +153,32 @@ export default function IncomesPage() {
                 incomes.
               </EmptyDescription>
             </EmptyHeader>
-            {isPermissionCreateIncomeExpense && (
-              <EmptyFooter>
-                <AddEditIncomeExpenseDialog
-                  type="income"
-                  isSerialLoading={isSerialLoading || isSerialFetching}
-                  paymentMethods={paymentMethods}
-                  prevSerialNumber={prevSerialNumber}
-                >
-                  <DialogTrigger asChild>
-                    <Button
-                      iconStart={PlusIcon}
-                      size="2"
-                      onClick={() => {
-                        mixpanel.trackTransactionCTA({
-                          type: TRANSACTION_TYPE.income,
-                          isBtn: true,
-                        });
-                      }}
-                    >
-                      Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["income"]}
-                    </Button>
-                  </DialogTrigger>
-                </AddEditIncomeExpenseDialog>
-              </EmptyFooter>
-            )}
+            {isPermissionCreateIncomeExpense &&
+              !isCurrentBusinessArchived() && (
+                <EmptyFooter>
+                  <AddEditIncomeExpenseDialog
+                    type="income"
+                    isSerialLoading={isSerialLoading || isSerialFetching}
+                    paymentMethods={paymentMethods}
+                    prevSerialNumber={prevSerialNumber}
+                  >
+                    <DialogTrigger asChild>
+                      <Button
+                        iconStart={PlusIcon}
+                        size="2"
+                        onClick={() => {
+                          mixpanel.trackTransactionCTA({
+                            type: TRANSACTION_TYPE.income,
+                            isBtn: true,
+                          });
+                        }}
+                      >
+                        Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["income"]}
+                      </Button>
+                    </DialogTrigger>
+                  </AddEditIncomeExpenseDialog>
+                </EmptyFooter>
+              )}
           </Empty>
         </section>
       )}

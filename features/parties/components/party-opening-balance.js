@@ -45,6 +45,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function PartyOpeningBalanceDialogContent({ title, children, hidden }) {
   return (
@@ -100,7 +101,7 @@ function PartyOpeningBalanceForm({
     },
   });
   const isPermissionDeleteParty = useStaffPermissionCheck(
-    `delete_${partyType}`
+    `delete_${partyType}`,
   );
   const isPermissionEditParty = useStaffPermissionCheck(`edit_${partyType}`);
 
@@ -109,8 +110,8 @@ function PartyOpeningBalanceForm({
       values.balanceType === PARTY_OPENING_BALANCE_TYPE.toGive
         ? "-"
         : values.balanceType === PARTY_OPENING_BALANCE_TYPE.toReceive
-        ? "+"
-        : null;
+          ? "+"
+          : null;
 
     updatePartyOpeningBalanceMutation.mutate({
       partyId,
@@ -194,48 +195,52 @@ function PartyOpeningBalanceForm({
           />
         </div>
 
-        <DialogFooterBordered>
-          {disabledView ? (
-            <Fragment>
-              {isPermissionEditParty && (
-                <Button
-                  className="order-last"
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisabledView(false)}
+        {!isCurrentBusinessArchived() && (
+          <DialogFooterBordered>
+            {disabledView ? (
+              <Fragment>
+                {isPermissionEditParty && (
+                  <Button
+                    className="order-last"
+                    iconStart={FilledEditIcon}
+                    onClick={() => setDisabledView(false)}
+                  >
+                    Edit Details
+                  </Button>
+                )}
+                {isPermissionDeleteParty && (
+                  <AlertDialog
+                    open={deleteConfirmationDialogOpen}
+                    onOpenChange={setDeleteConfirmationDialogOpen}
+                  >
+                    <AlertDialogTrigger asChild>
+                      <Button iconStart={FilledTrashIcon} intent="outline">
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <DeletePartyOpeningBalanceAlertDialogContent
+                      partyName={partyName}
+                    />
+                  </AlertDialog>
+                )}
+              </Fragment>
+            ) : (
+              <Fragment>
+                <DialogClose asChild>
+                  <Button intent="outline">Cancel</Button>
+                </DialogClose>
+                <ButtonWithLoader
+                  type="submit"
+                  disabledAndLoading={
+                    updatePartyOpeningBalanceMutation.isPending
+                  }
                 >
-                  Edit Details
-                </Button>
-              )}
-              {isPermissionDeleteParty && (
-                <AlertDialog
-                  open={deleteConfirmationDialogOpen}
-                  onOpenChange={setDeleteConfirmationDialogOpen}
-                >
-                  <AlertDialogTrigger asChild>
-                    <Button iconStart={FilledTrashIcon} intent="outline">
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <DeletePartyOpeningBalanceAlertDialogContent
-                    partyName={partyName}
-                  />
-                </AlertDialog>
-              )}
-            </Fragment>
-          ) : (
-            <Fragment>
-              <DialogClose asChild>
-                <Button intent="outline">Cancel</Button>
-              </DialogClose>
-              <ButtonWithLoader
-                type="submit"
-                disabledAndLoading={updatePartyOpeningBalanceMutation.isPending}
-              >
-                Update Balance
-              </ButtonWithLoader>
-            </Fragment>
-          )}
-        </DialogFooterBordered>
+                  Update Balance
+                </ButtonWithLoader>
+              </Fragment>
+            )}
+          </DialogFooterBordered>
+        )}
       </form>
     </Form>
   );

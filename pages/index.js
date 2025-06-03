@@ -74,7 +74,9 @@ function DashboardPage() {
         </div>
         <div className="space-y-6">
           {isPermissionViewHomepageStats && <TotalBalanceSection />}
-          {!isPersonalFinance && <PersonalCallOutCardSlider />}
+          {!isPersonalFinance && !isCurrentBusinessArchived() && (
+            <PersonalCallOutCardSlider />
+          )}
           <UpcomingReminders />
         </div>
       </div>

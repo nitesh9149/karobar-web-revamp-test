@@ -29,6 +29,7 @@ import {
   DashboardContent,
   DashboardHeader,
 } from "./dashboard-card";
+import { isCurrentBusinessArchived } from "@/utils";
 
 const REMINDERS_TYPE_ICON_MAPPINGS = {
   task: (
@@ -98,11 +99,13 @@ function UpcomingReminders() {
   const reminders = data?.pages?.flatMap((page) => page.results) ?? [];
   const hasReminders = reminders.length > 0;
 
+  if (isCurrentBusinessArchived() && !hasReminders) return null;
+
   return (
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>Upcoming Reminders ({totalRemindersCount})</HeadingMd>
-        {hasReminders ? (
+        {hasReminders && !isCurrentBusinessArchived() ? (
           <AddReminderDialog>
             <Tooltip>
               <DialogTrigger asChild>

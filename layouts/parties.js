@@ -20,6 +20,7 @@ import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();
@@ -48,7 +49,7 @@ function PartiesLayout({ children }) {
 
 function PartiesEmptyView() {
   const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance
+    (state) => state.business.isPersonalFinance,
   );
   const isPermissionImportBulk = useStaffPermissionCheck("import_bulk");
   return (
@@ -66,24 +67,26 @@ function PartiesEmptyView() {
         Click on the add new party button and manage receivables & payables with
         them.
       </EmptyDescription>
-      <EmptyFooter>
-        <AddEditPartyWithCustomField saveAndAddNew={false}>
-          <Button size="2" iconStart={PlusIcon}>
-            Add New Party
-          </Button>
-        </AddEditPartyWithCustomField>
+      {!isCurrentBusinessArchived() && (
+        <EmptyFooter>
+          <AddEditPartyWithCustomField saveAndAddNew={false}>
+            <Button size="2" iconStart={PlusIcon}>
+              Add New Party
+            </Button>
+          </AddEditPartyWithCustomField>
 
-        {!isPersonalFinance && isPermissionImportBulk && (
-          <ButtonLink
-            size="2"
-            intent="outline"
-            iconStart={ImportIcon}
-            href="/import-data/parties"
-          >
-            Import Parties
-          </ButtonLink>
-        )}
-      </EmptyFooter>
+          {!isPersonalFinance && isPermissionImportBulk && (
+            <ButtonLink
+              size="2"
+              intent="outline"
+              iconStart={ImportIcon}
+              href="/import-data/parties"
+            >
+              Import Parties
+            </ButtonLink>
+          )}
+        </EmptyFooter>
+      )}
     </Empty>
   );
 }

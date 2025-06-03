@@ -477,9 +477,11 @@ const PaymentEmptySection = ({ type }) => {
           Click on the Add {PAYMENT_TYPE_TITLE[type]} button and start managing
           your transactions.
         </EmptyDescription>
-        <EmptyFooter>
-          <AddPaymentDialog type={type} removeSaveAndNew />
-        </EmptyFooter>
+        {!isCurrentBusinessArchived() && (
+          <EmptyFooter>
+            <AddPaymentDialog type={type} removeSaveAndNew />
+          </EmptyFooter>
+        )}
       </div>
     </Empty>
   );
