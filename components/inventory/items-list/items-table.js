@@ -289,9 +289,14 @@ export function ItemsTable() {
                       primaryUnitTitle={item?.primary_unit_title}
                       netQuantity={item?.net_quantity}
                     >
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <ItemOperationDropdown type="tableAction" item={item} />
-                      </div>
+                      {!isCurrentBusinessArchived() && (
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <ItemOperationDropdown
+                            type="tableAction"
+                            item={item}
+                          />
+                        </div>
+                      )}
                     </ItemQuantityTableCell>
                   </TableRow>
                 ))
