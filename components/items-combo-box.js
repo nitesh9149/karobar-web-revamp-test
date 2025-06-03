@@ -164,18 +164,6 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
         ) : (
           <ComboboxItemEmpty debouncedQuery={debouncedQuery} query={query} />
         )}
-        <ComboboxItem
-          className="border-b border-disabled rounded-none w-full absolute"
-          value={{ idx: null, name: debouncedQuery }}
-          as="button"
-        >
-          <Fragment>
-            <span className="mr-2">
-              <PlusIcon />
-            </span>
-            Add new item
-          </Fragment>
-        </ComboboxItem>
         {isFetchingNextPage && <ComboboxLoader />}
       </ComboboxContent>
     </Combobox>
