@@ -25,7 +25,7 @@ import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Table,
@@ -111,7 +111,7 @@ const PaymentSection = ({ type }) => {
             <HeadingLg>
               {PAYMENT_TYPE_TITLE[type]} ({paymentsCount})
             </HeadingLg>
-            <AddPaymentDialog type={type} />
+            {!isCurrentBusinessArchived() && <AddPaymentDialog type={type} />}
           </div>
           <div className="space-y-4">
             <div className="flex flex-wrap gap-3">
@@ -213,7 +213,9 @@ const PaymentSection = ({ type }) => {
                     <TableHead>Payment Mode</TableHead>
                     <TableHead>Amount</TableHead>
                     <TableHead>Remarks</TableHead>
-                    <TableHead>Action</TableHead>
+                    {!isCurrentBusinessArchived() && (
+                      <TableHead>Action</TableHead>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -297,28 +299,33 @@ const PaymentRow = ({ payment, type }) => {
             TABLE_FALLBACK_TEXT
           )}
         </TableCell>
-        <TableCell className="flex gap-2" onClick={(e) => e.stopPropagation()}>
-          {isPermissionViewSaleOrPurchase && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButtonLink
-                  intent="ghost"
-                  href={`/preview-invoice/${type}?invoiceId=${payment.idx}`}
-                  onClick={() => {
-                    mixpanel.trackViewTransactionAction({
-                      type,
-                      previewInvoice: true,
-                    });
-                  }}
-                >
-                  <PdfIcon />
-                </IconButtonLink>
-              </TooltipTrigger>
-              <TooltipContent title="Preview Receipt" />
-            </Tooltip>
-          )}
-          <PaymentActions type={type} paymentDetails={payment} />
-        </TableCell>
+        {!isCurrentBusinessArchived() && (
+          <TableCell
+            className="flex gap-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {isPermissionViewSaleOrPurchase && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButtonLink
+                    intent="ghost"
+                    href={`/preview-invoice/${type}?invoiceId=${payment.idx}`}
+                    onClick={() => {
+                      mixpanel.trackViewTransactionAction({
+                        type,
+                        previewInvoice: true,
+                      });
+                    }}
+                  >
+                    <PdfIcon />
+                  </IconButtonLink>
+                </TooltipTrigger>
+                <TooltipContent title="Preview Receipt" />
+              </Tooltip>
+            )}
+            <PaymentActions type={type} paymentDetails={payment} />
+          </TableCell>
+        )}
       </TableRow>
       <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
         <PaymentDialogContent type={type} isEditMode>
@@ -470,9 +477,11 @@ const PaymentEmptySection = ({ type }) => {
           Click on the Add {PAYMENT_TYPE_TITLE[type]} button and start managing
           your transactions.
         </EmptyDescription>
-        <EmptyFooter>
-          <AddPaymentDialog type={type} removeSaveAndNew />
-        </EmptyFooter>
+        {!isCurrentBusinessArchived() && (
+          <EmptyFooter>
+            <AddPaymentDialog type={type} removeSaveAndNew />
+          </EmptyFooter>
+        )}
       </div>
     </Empty>
   );

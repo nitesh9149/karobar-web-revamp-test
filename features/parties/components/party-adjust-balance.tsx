@@ -42,7 +42,7 @@ import { TrashIcon } from "@/components/icons";
 import { PartyAdjustmentType } from "../types";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { DatePicker, Input } from "@/components/ui/input";
-import { cn, coerceToDate } from "@/utils";
+import { cn, coerceToDate, isCurrentBusinessArchived } from "@/utils";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
@@ -328,47 +328,49 @@ function PartyAdjustBalanceForm({
             )}
           </div>
         </DialogContentBorderedScrollableArea>
-        <DialogFooterBordered
-          className={editMode && !isEditingEnabled && "justify-between"}
-        >
-          {editMode && !isEditingEnabled ? null : (
-            <DialogClose asChild>
-              <Button size="2" intent="outline">
-                Cancel
+        {!isCurrentBusinessArchived() && (
+          <DialogFooterBordered
+            className={editMode && !isEditingEnabled && "justify-between"}
+          >
+            {editMode && !isEditingEnabled ? null : (
+              <DialogClose asChild>
+                <Button size="2" intent="outline">
+                  Cancel
+                </Button>
+              </DialogClose>
+            )}
+
+            {!isEditingEnabled ? (
+              <Button size="2" onClick={() => setIsEditingEnabled(true)}>
+                Edit Details
               </Button>
-            </DialogClose>
-          )}
+            ) : (
+              <ButtonWithLoader
+                size="2"
+                type="submit"
+                intent={
+                  adjustmentType === TRANSACTION_TYPE.addBalance
+                    ? "primary"
+                    : "secondary"
+                }
+                disabled={!isEditingEnabled}
+                disabledAndLoading={mutation.isPending}
+              >
+                {editMode ? "Update" : "Confirm"} Adjustment
+              </ButtonWithLoader>
+            )}
 
-          {!isEditingEnabled ? (
-            <Button size="2" onClick={() => setIsEditingEnabled(true)}>
-              Edit Details
-            </Button>
-          ) : (
-            <ButtonWithLoader
-              size="2"
-              type="submit"
-              intent={
-                adjustmentType === TRANSACTION_TYPE.addBalance
-                  ? "primary"
-                  : "secondary"
-              }
-              disabled={!isEditingEnabled}
-              disabledAndLoading={mutation.isPending}
-            >
-              {editMode ? "Update" : "Confirm"} Adjustment
-            </ButtonWithLoader>
-          )}
-
-          {!isEditingEnabled ? (
-            <DeletePartyAdjustBalanceAlertDialog
-              idx={idx}
-              partyName={partyName}
-              afterDeleteSuccess={afterSuccess}
-              open={deleteConfirmationDialogOpen}
-              onOpenChange={setDeleteConfirmationDialogOpen}
-            />
-          ) : null}
-        </DialogFooterBordered>
+            {!isEditingEnabled ? (
+              <DeletePartyAdjustBalanceAlertDialog
+                idx={idx}
+                partyName={partyName}
+                afterDeleteSuccess={afterSuccess}
+                open={deleteConfirmationDialogOpen}
+                onOpenChange={setDeleteConfirmationDialogOpen}
+              />
+            ) : null}
+          </DialogFooterBordered>
+        )}
       </form>
     </Form>
   );

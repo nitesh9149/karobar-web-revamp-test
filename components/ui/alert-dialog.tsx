@@ -183,6 +183,7 @@ export {
   AlertDialogHeader,
   AlertDialogAction,
   AlertDialogCancel,
+  AlertDialogContentBase,
   AlertDialogContentBasic,
   AlertDialogLoader,
 };

@@ -23,7 +23,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { cn, debounceMixpanelTracking } from "@/utils";
+import {
+  cn,
+  debounceMixpanelTracking,
+  isCurrentBusinessArchived,
+} from "@/utils";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useFetchNextDataOnLastVirtualizedItem } from "@/hooks/use-fetch-next-data-on-last-virtualized-item";
@@ -144,7 +148,7 @@ function BrowseParties() {
       <div className="px-6 pt-7">
         <div className="flex items-center justify-between">
           <HeadingLg>Parties ({partiesCount})</HeadingLg>
-          <AddPartyBtnGroup />
+          {!isCurrentBusinessArchived() && <AddPartyBtnGroup />}
         </div>
 
         <div className="flex flex-col ">

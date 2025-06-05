@@ -20,7 +20,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useInfiniteNotebook } from "@/query-mutations/notebook";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
@@ -71,7 +71,7 @@ export default function NotebookPage() {
       >
         {!isInitialFetch && (
           <PageActions className="ml-auto">
-            {isPermissionCreateNotebook && (
+            {isPermissionCreateNotebook && !isCurrentBusinessArchived() && (
               <ButtonLink
                 size="2"
                 iconStart={PlusIcon}
@@ -207,16 +207,18 @@ function InitialEmptyNotesState() {
             place. Start jotting down your thoughts now.
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyFooter>
-          {isPermissionCreateNotebook && (
-            <ButtonLink
-              iconStart={AddNotesIcon}
-              href="/business-tools/notebook/create"
-            >
-              Create your First Notes
-            </ButtonLink>
-          )}
-        </EmptyFooter>
+        {!isCurrentBusinessArchived() && (
+          <EmptyFooter>
+            {isPermissionCreateNotebook && (
+              <ButtonLink
+                iconStart={AddNotesIcon}
+                href="/business-tools/notebook/create"
+              >
+                Create your First Notes
+              </ButtonLink>
+            )}
+          </EmptyFooter>
+        )}
       </Empty>
     </section>
   );
