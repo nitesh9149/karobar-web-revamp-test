@@ -21,6 +21,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
 
   const [index, setIndex] = useState(0);
   const [isColor, setIsColor] = useState(selectColorButtons[0].color);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(false);
@@ -108,14 +109,21 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
     }
     let fileName = formValues.yourName + " Business Card";
     fileName = fileName.split(" ").join("_");
-    toPng(dynamicRef.current, { cacheBust: true })
+    const isFile = formValues?.businessImage instanceof File;
+    setIsDownloading(true);
+    toPng(dynamicRef.current, { cacheBust: !isFile })
       .then((dataUrl) => {
         const link = document.createElement("a");
         link.download = `${fileName}.png`;
         link.href = dataUrl;
         link.click();
       })
-      .catch((err) => {});
+      .catch((err) => {
+        console.error("Error generating image:", err);
+      })
+      .finally(() => {
+        setIsDownloading(false);
+      });
   };
 
   function restoreToDefault() {
@@ -241,6 +249,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
         </Button>
         <Button
           iconStart={DownloadIcon}
+          disabled={isDownloading}
           className="rounded-5 w-full sm:w-fit"
           onClick={() => {
             htmlToImageConvert(index);
