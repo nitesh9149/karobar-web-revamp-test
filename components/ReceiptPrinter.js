@@ -494,10 +494,6 @@ export default function ThermalPrinterButton({
             )
             .text("-".repeat(dottedLineValue));
         } else {
-          // const lines = renderItemLine(modifiedItem, printPageSize);
-          // for (const line of lines) {
-          //   encoder.line(line); // use encoder.line for each
-          // }
           const columns = [
             modifiedItem?.name,
             " " + modifiedItem?.qty,
@@ -510,8 +506,6 @@ export default function ThermalPrinterButton({
           encoder.font("9x17");
 
           const printTypePadding = printPageSize === "inch2" ? 42 : 63;
-
-          console.log("discountedAmount", discountAmount);
 
           discountAmount > 0 &&
             encoder.line(
@@ -1265,12 +1259,7 @@ export default function ThermalPrinterButton({
       newCtx.fillText(line, x, y);
     });
 
-    const imageData = newCtx.getImageData(
-      0,
-      0,
-      canvas.width,
-      canvas.height - 8,
-    );
+    const imageData = newCtx.getImageData(0, 0, canvas.width, canvas.height);
     return imageData;
   }
 

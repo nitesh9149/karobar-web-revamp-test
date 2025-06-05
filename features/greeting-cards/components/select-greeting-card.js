@@ -12,21 +12,28 @@ import { Skeleton } from "@/components/ui/skeleton";
 import mixpanel from "@/lib/mixpanel";
 
 const SelectGreetingCard = React.forwardRef(
-  ({ formValues, cardData, isLoading }, ref) => {
+  ({ formValues, cardData, isLoading, setIsDownloading }, ref) => {
     const contentEl = useRef([]);
     const [selectedFrame, setSelectedFrame] = useState(2);
     const [toggleKarobarLogoHide, setToggleKarobarLogoHide] = useState(false);
 
     useImperativeHandle(ref, () => ({
       downloadCard: () => {
-        toPng(contentEl.current[index], { cacheBust: true })
+        const isFile = formValues?.businessImage instanceof File;
+        setIsDownloading(true);
+        toPng(contentEl.current[index], { cacheBust: !isFile })
           .then((dataUrl) => {
             const link = document.createElement("a");
             link.download = `${cardData?.category_title?.split(" ").join("_")}`;
             link.href = dataUrl;
             link.click();
           })
-          .catch((err) => {});
+          .catch((err) => {
+            console.error("Error generating image:", err);
+          })
+          .finally(() => {
+            setIsDownloading(false);
+          });
       },
     }));
 

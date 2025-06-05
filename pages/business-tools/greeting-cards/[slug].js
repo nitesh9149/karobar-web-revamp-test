@@ -14,6 +14,7 @@ import { useGreetingCardsDetail } from "@/features/greeting-cards/queries-mutati
 
 export default function GreetingCardDetailpage() {
   const router = useRouter();
+  const [isDownloading, setIsDownloading] = useState(false);
   const slug = router.query.slug;
   const selectGreetingCardRef = useRef();
   const [formValues, setFormValues] = useState({
@@ -58,6 +59,7 @@ export default function GreetingCardDetailpage() {
           <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
             <Button
               iconStart={DownloadIcon}
+              disabled={isDownloading}
               onClick={() => downloadCard()}
               className="rounded-5 w-full sm:w-fit"
             >
@@ -81,6 +83,7 @@ export default function GreetingCardDetailpage() {
             formValues={formValues}
             ref={selectGreetingCardRef}
             cardData={cardDetail}
+            setIsDownloading={setIsDownloading}
           />
         </div>
       </section>
