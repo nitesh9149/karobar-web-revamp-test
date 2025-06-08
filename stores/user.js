@@ -1,5 +1,6 @@
 import { calendarTypes, countries, REGION } from "@/config/region";
 import { PREFERENCES_KEY, TOKEN_KEY } from "@/data/constants";
+import { getArchiveBusinesses } from "@/features/business/services";
 import { getUser } from "@/features/user/services";
 import { snakeToCamelCase } from "@/utils";
 import Cookies from "js-cookie";
@@ -38,7 +39,18 @@ const useUserStore = create(
         const token = Cookies.get(TOKEN_KEY);
 
         if (token) {
-          const user = await getUser();
+          const userPromise = getUser();
+
+          const archivedBusinessesPromise = getArchiveBusinesses();
+
+          const [user, archivedBusinessesData] = await Promise.all([
+            userPromise,
+            archivedBusinessesPromise,
+          ]);
+
+          const archivedBusinesses = archivedBusinessesData.businesses?.map(
+            (business) => business.business,
+          );
 
           const isUserCountryNepal =
             user?.country?.name === countries.nepal.name;
@@ -52,6 +64,7 @@ const useUserStore = create(
               user: {
                 ...state.user,
                 ...snakeToCamelCase(user),
+                archivedBusinesses: snakeToCamelCase(archivedBusinesses),
                 // use empty string as a fallback for migrated user
                 fullName: user.full_name ?? "",
               },

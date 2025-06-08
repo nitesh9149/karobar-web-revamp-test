@@ -32,13 +32,27 @@ async function getUserDetail(token: string) {
   });
   return await response.json();
 }
+async function getArchiveBusinesses(token: string) {
+  const response = await fetch(
+    process.env.NEXT_PUBLIC_API_URL + "/business/archived-businesses/",
+    {
+      headers: { Authorization: `Token ${token}` },
+    },
+  );
+  return await response.json();
+}
 
 export async function middleware(req: NextRequest) {
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_KEY)?.value;
   const userAgent = req.headers.get("user-agent");
 
-  const user = await getUserDetail(token);
+  const userPromise = getUserDetail(token);
+  const archivedBusinessesPromise = getArchiveBusinesses(token);
+  const [user, archivedBusinessesData] = await Promise.all([
+    userPromise,
+    archivedBusinessesPromise,
+  ]);
   const softBlock = user.soft_block === true;
   const authenticated = Boolean(user?.idx) && !softBlock;
   const isLoginPage = isPage(req, "/login");
@@ -76,7 +90,10 @@ export async function middleware(req: NextRequest) {
 
   // only user with business Idx will be handled below:
   const businessIdx = cookieStore.get(BUSINESS_IDX)?.value;
-  const business = user.businesses.find(
+
+  const businesses = [...user.businesses, ...archivedBusinessesData.businesses];
+
+  const business = businesses.find(
     (business) => business.business.idx === businessIdx,
   );
 

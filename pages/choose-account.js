@@ -32,9 +32,7 @@ function ChooseAccountPage() {
   const [account, setAccount] = useState(null);
 
   const user = useUserStore((state) => state.user);
-  const businesses = user.businesses.filter(
-    (business) => !business.business.archived,
-  );
+  const businesses = user.businesses;
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
 
   return (

@@ -36,22 +36,19 @@ import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function AccountSwitch() {
   const business = useBusinessStore((state) => state.business);
-  const businessesList = useUserStore((state) => state.user.businesses);
+  const { businesses, archivedBusinesses } = useUserStore((state) => {
+    return {
+      businesses: state.user?.businesses,
+      archivedBusinesses: state.user?.archivedBusinesses,
+    };
+  });
 
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
-
-  const { businesses, archivedBusinesses } = {
-    businesses: businessesList?.filter(
-      (business) => !business.business.archived,
-    ),
-    archivedBusinesses: businessesList?.filter(
-      (business) => business.business.archived,
-    ),
-  };
 
   useEffect(() => {
     if (accountSwitchOpen) {
@@ -192,7 +189,10 @@ function AccountSwitch() {
                   <div>
                     <Tooltip>
                       <TooltipTrigger>
-                        <BodySm as="h3" className="text-left line-clamp-2">
+                        <BodySm
+                          as="h3"
+                          className="text-left line-clamp-2 text-default"
+                        >
                           {name}
                         </BodySm>
                       </TooltipTrigger>
@@ -522,6 +522,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
 }
 
 function ArchivedBusinessSelect({ archivedBusinesses }) {
+  const dateFormatter = useDateFormatter();
   return (
     <Select
       onValueChange={(idx) => {
@@ -550,57 +551,59 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
         sideOffset={12}
         occupyAvailableHeight
       >
-        {archivedBusinesses?.map(
-          ({ role, business: { idx, name, photo, profileType } }) => (
-            <SelectItem key={idx} hideIcon className="px-2" value={idx}>
-              <div className="flex items-start gap-2">
-                <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
-                  {photo ? (
-                    <figure className="bg-secondary w-full h-full">
-                      <Image
-                        fill
-                        src={photo}
-                        alt={name}
-                        className="object-cover"
-                      />
-                    </figure>
-                  ) : (
-                    <Avatar
-                      fallback={getFirstCharUpperCase(name)}
-                      className="h-full w-full"
+        {archivedBusinesses?.map(({ idx, name, photo, archivedOn }) => (
+          <SelectItem key={idx} hideIcon className="px-2" value={idx}>
+            <div className="flex items-start gap-2">
+              <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
+                {photo ? (
+                  <figure className="bg-secondary w-full h-full">
+                    <Image
+                      fill
+                      src={photo}
+                      alt={name}
+                      className="object-cover"
+                    />
+                  </figure>
+                ) : (
+                  <Avatar
+                    fallback={getFirstCharUpperCase(name)}
+                    className="h-full w-full"
+                  />
+                )}
+              </div>
+              <div>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <BodySm
+                      as="h3"
+                      className="text-left line-clamp-2 text-default"
+                    >
+                      {name}
+                    </BodySm>
+                  </TooltipTrigger>
+
+                  {name.length > 30 && (
+                    <TooltipContent
+                      side="right"
+                      sideOffset={10}
+                      title={name}
+                      className="max-w-[250px]"
                     />
                   )}
-                </div>
-                <div>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <BodySm as="h3" className="text-left line-clamp-2">
-                        {name}
-                      </BodySm>
-                    </TooltipTrigger>
+                </Tooltip>
 
-                    {name.length > 30 && (
-                      <TooltipContent
-                        side="right"
-                        sideOffset={10}
-                        title={name}
-                        className="max-w-[250px]"
-                      />
-                    )}
-                  </Tooltip>
-
-                  <p className="flex items-center gap-x-1">
-                    <BodyXs as="span" className="capitalize">
-                      {profileType}
-                    </BodyXs>
-                    <span className="bg-fill size-1 rounded-full"></span>
-                    <BodyXs as="span">{role}</BodyXs>
-                  </p>
-                </div>
+                <p className="flex items-center gap-x-1">
+                  <BodyXs>
+                    Archived on{" "}
+                    {dateFormatter(new Date(archivedOn), {
+                      formatStr: "MMM dd, yyyy",
+                    })}
+                  </BodyXs>
+                </p>
               </div>
-            </SelectItem>
-          ),
-        )}
+            </div>
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );

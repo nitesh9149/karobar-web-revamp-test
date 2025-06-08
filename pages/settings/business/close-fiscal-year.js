@@ -85,7 +85,7 @@ function CloseFiscalYearPage() {
     const { profileName, closingDate } = values;
     closeBookMutation({
       profile_name: profileName,
-      closing_timestamp: formatDateToISOWithTime(closingDate),
+      closing_timestamp: formatDateToISOWithTime(closingDate, false),
       idx: business?.idx,
     });
   }
