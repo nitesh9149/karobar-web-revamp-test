@@ -200,7 +200,7 @@ const archivedBusinessRestrictedRoutes = [
   "/quotations/[id]",
 
   "/settings/general-settings",
-  "settings/my-account",
+  "/settings/my-account",
   "/settings/business-profile",
   "/settings/business/delete",
   "/settings/business/close-fiscal-year",
