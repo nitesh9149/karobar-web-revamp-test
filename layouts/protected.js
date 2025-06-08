@@ -200,7 +200,7 @@ const archivedBusinessRestrictedRoutes = [
   "/quotations/[id]",
 
   "/settings/general-settings",
-  "settings/my-account",
+  "/settings/my-account",
   "/settings/business-profile",
   "/settings/business/delete",
   "/settings/business/close-fiscal-year",
@@ -214,6 +214,10 @@ const archivedBusinessRestrictedRoutes = [
   "/settings/feature-settings/transactions",
   "/settings/feature-settings/transactions/manage-income-categories",
   "/settings/feature-settings/transactions/manage-expense-categories",
+  "/settings/feature-settings/transactions/prefix/sale",
+  "/settings/feature-settings/transactions/prefix/sale-return",
+  "/settings/feature-settings/transactions/prefix/payment-in",
+  "/settings/feature-settings/transactions/prefix/estimate",
   "/settings/feature-settings/invoice-print",
   "/settings/feature-settings/invoice-print/default-styles",
 

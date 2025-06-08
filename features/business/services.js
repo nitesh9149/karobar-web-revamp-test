@@ -57,6 +57,11 @@ async function archiveBusiness(idx) {
   return response.data;
 }
 
+async function getArchiveBusinesses() {
+  const response = await authAxios.get(`/business/archived-businesses/`);
+  return response.data;
+}
+
 export {
   getBusinessCategories,
   getBusinessList,
@@ -68,4 +73,5 @@ export {
   closeBook,
   archiveBusiness,
   bookClosureStatus,
+  getArchiveBusinesses,
 };
