@@ -94,7 +94,10 @@ const useUserStore = create(
           formattedData?.country?.name === countries.nepal.name;
 
         if (formattedData.token) {
-          Cookies.set(TOKEN_KEY, data.token, { expires: 30 });
+          Cookies.set(TOKEN_KEY, data.token, {
+            expires: 30,
+            domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
+          });
         }
 
         set((state) => {
