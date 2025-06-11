@@ -25,7 +25,7 @@ import Cookies from "js-cookie";
 import { useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
 
-function CloseFiscalYearPage() {
+function ArchiveBusinessPage() {
   const router = useRouter();
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
@@ -216,5 +216,5 @@ const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
   );
 };
 
-ProtectedLayoutWrapper(CloseFiscalYearPage);
-export default CloseFiscalYearPage;
+ProtectedLayoutWrapper(ArchiveBusinessPage);
+export default ArchiveBusinessPage;

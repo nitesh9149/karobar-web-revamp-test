@@ -62,7 +62,7 @@ import { useUpdateUser } from "../queries-mutations";
 import { format } from "date-fns";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 
-const debouncedHandler = debounce((fn) => fn(), 5000);
+const debouncedHandler = debounce((fn) => fn(), 300);
 
 const GeneralSettingsSection = () => {
   const dateFormatter = useDateFormatter();
