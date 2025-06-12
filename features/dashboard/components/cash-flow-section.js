@@ -24,18 +24,25 @@ import {
   YAxis,
 } from "recharts";
 import { CalendarIcon } from "@/components/icons";
-import { formatNumberToMetricPrefix } from "@/utils";
+import { formatNumberToMetricPrefix, isCurrentBusinessArchived } from "@/utils";
 import { useCashFlow } from "../queries-mutations";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
-const DURATION = { monthly: "monthly", daily: "daily" };
+const DURATION = {
+  monthly: "monthly",
+  daily: "daily",
+  yearly: "all",
+};
 
 function CashFlowSection() {
   const [duration, setDuration] = useState(DURATION.daily);
   const { data, isPlaceholderData } = useCashFlow({ duration });
 
   const transformedChartData = data?.labels_list?.map((label, index) => {
-    let displayLabel = `${label.slice(0, 3)} ${label.slice(-2)}`;
+    let displayLabel =
+      duration === DURATION.yearly && !isPlaceholderData
+        ? label
+        : `${String(label).slice(0, 3)} ${String(label).slice(-2)}`;
 
     if (duration === DURATION.monthly && !isPlaceholderData) {
       displayLabel = label.slice(0, 3);
@@ -51,6 +58,14 @@ function CashFlowSection() {
   const totalMoneyIn = data?.total_money_in ?? 0;
   const totalMoneyOut = data?.total_money_out ?? 0;
 
+  const selectOptions = [
+    { label: "Daily", value: DURATION.daily },
+    { label: "Monthly", value: DURATION.monthly },
+    ...(isCurrentBusinessArchived()
+      ? [{ label: "Yearly", value: DURATION.yearly }]
+      : []),
+  ];
+
   return (
     <DashboardCard>
       <DashboardHeader>
@@ -58,9 +73,11 @@ function CashFlowSection() {
           <HeadingMd>Cashflow</HeadingMd>
 
           <BodyMd className="text-default-secondary">
-            {duration === DURATION.monthly && !isPlaceholderData
-              ? "(Last 12 months)"
-              : "(Last 7 days)"}
+            {duration === DURATION.yearly && !isPlaceholderData
+              ? `(Last ${data?.years_list?.length} Years)`
+              : duration === DURATION.monthly && !isPlaceholderData
+                ? "(Last 12 months)"
+                : "(Last 7 days)"}
           </BodyMd>
         </div>
 
@@ -70,10 +87,7 @@ function CashFlowSection() {
           </SelectTrigger>
 
           <SelectContent>
-            {[
-              { label: "Daily", value: DURATION.daily },
-              { label: "Monthly", value: DURATION.monthly },
-            ].map(({ label, value }) => (
+            {selectOptions.map(({ label, value }) => (
               <SelectItemWithItemText key={value} value={value}>
                 {label}
               </SelectItemWithItemText>
