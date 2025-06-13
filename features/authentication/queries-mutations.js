@@ -28,7 +28,9 @@ function useLogout() {
       queryClient.clear();
 
       Cookies.remove(BUSINESS_IDX);
-      Cookies.remove(TOKEN_KEY);
+      Cookies.remove(TOKEN_KEY, {
+        domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
+      });
       Cookies.remove(APPLOCK_STATUS);
 
       localStorage.removeItem(SIDEBAR_KEY);
