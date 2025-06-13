@@ -88,7 +88,7 @@ const useUserStore = create(
         set((state) => ({ preferences: { ...state.preferences, ...data } }));
       },
 
-      updateUserInfo(data) {
+      async updateUserInfo(data) {
         const formattedData = snakeToCamelCase(data);
         const isUserCountryNepal =
           formattedData?.country?.name === countries.nepal.name;
@@ -99,6 +99,11 @@ const useUserStore = create(
             domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
           });
         }
+        const archivedBusinessesData = await getArchiveBusinesses();
+
+        const archivedBusinesses = archivedBusinessesData.businesses?.map(
+          (business) => business.business,
+        );
 
         set((state) => {
           const hasPreferredCalendarType = Boolean(
@@ -106,7 +111,11 @@ const useUserStore = create(
           );
 
           return {
-            user: { ...state.user, ...formattedData },
+            user: {
+              ...state.user,
+              ...formattedData,
+              archivedBusinesses: snakeToCamelCase(archivedBusinesses),
+            },
             ...(hasPreferredCalendarType
               ? {}
               : {

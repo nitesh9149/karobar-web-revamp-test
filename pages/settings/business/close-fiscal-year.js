@@ -124,13 +124,13 @@ function CloseFiscalYearPage() {
     </Button>
   );
   return (
-    <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
+    <Page className="h-screen flex flex-col items-center justify-center bg-secondary overflow-y-auto scrollbar-thin">
       {isSuccessFormOpen ? (
         <FiscalYearSuccessCard profileName={profileName} />
       ) : (
         <div
           className={cn(
-            "2xl:grid place-items-center bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto",
+            "2xl:grid place-items-center bg-background md:bg-secondary p-10 px-6 h-full",
             !isFirstStep && "md:grid",
           )}
         >
