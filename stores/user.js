@@ -3,6 +3,7 @@ import { PREFERENCES_KEY, TOKEN_KEY } from "@/data/constants";
 import { getArchiveBusinesses } from "@/features/business/services";
 import { getUser } from "@/features/user/services";
 import { snakeToCamelCase } from "@/utils";
+import { addMinutes } from "date-fns";
 import Cookies from "js-cookie";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -95,7 +96,7 @@ const useUserStore = create(
 
         if (formattedData.token) {
           Cookies.set(TOKEN_KEY, data.token, {
-            expires: 30,
+            expires: addMinutes(new Date(), 5),
             domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
           });
         }
