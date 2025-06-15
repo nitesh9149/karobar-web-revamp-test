@@ -96,7 +96,7 @@ const useUserStore = create(
 
         if (formattedData.token) {
           Cookies.set(TOKEN_KEY, data.token, {
-            expires: addMinutes(new Date(), 5),
+            expires: "30",
             domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
           });
         }
