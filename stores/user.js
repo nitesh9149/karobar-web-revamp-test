@@ -94,13 +94,16 @@ const useUserStore = create(
         const isUserCountryNepal =
           formattedData?.country?.name === countries.nepal.name;
 
+        let archivedBusinessesData;
+
         if (formattedData.token) {
           Cookies.set(TOKEN_KEY, data.token, {
-            expires: "30",
+            expires: 30,
             domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
           });
+
+          archivedBusinessesData = await getArchiveBusinesses();
         }
-        const archivedBusinessesData = await getArchiveBusinesses();
 
         const archivedBusinesses = archivedBusinessesData.businesses?.map(
           (business) => business.business,

@@ -14,6 +14,8 @@ authAxios.interceptors.request.use(
     const token = Cookies.get(TOKEN_KEY);
     const businessIdx = Cookies.get(BUSINESS_IDX);
 
+    console.log({ token, businessIdx });
+
     if (businessIdx) {
       req.headers["X-Business-Idx"] = businessIdx;
     }
