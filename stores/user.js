@@ -105,7 +105,7 @@ const useUserStore = create(
           archivedBusinessesData = await getArchiveBusinesses();
         }
 
-        const archivedBusinesses = archivedBusinessesData.businesses?.map(
+        const archivedBusinesses = archivedBusinessesData?.businesses?.map(
           (business) => business.business,
         );
 
