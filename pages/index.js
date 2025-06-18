@@ -17,6 +17,7 @@ import { TogglePrivacyMode } from "@/features/dashboard/components/toggle-privac
 import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/stores/user";
 import { isCurrentBusinessArchived } from "@/utils";
+import { QuickPosButton } from "@/components/quick-pos-button";
 
 function DashboardPage() {
   const router = useRouter();
@@ -62,6 +63,7 @@ function DashboardPage() {
           {isPermissionViewHomepageStats && privacyMode && (
             <TogglePrivacyMode />
           )}
+          <QuickPosButton />
           {!isCurrentBusinessArchived() && <DashboardQuickActions />}
         </PageActions>
       </div>
