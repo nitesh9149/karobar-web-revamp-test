@@ -1,9 +1,7 @@
 import { calendarTypes, countries, REGION } from "@/config/region";
 import { PREFERENCES_KEY, TOKEN_KEY } from "@/data/constants";
-import { getArchiveBusinesses } from "@/features/business/services";
 import { getUser } from "@/features/user/services";
 import { snakeToCamelCase } from "@/utils";
-import { addMinutes } from "date-fns";
 import Cookies from "js-cookie";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -40,18 +38,7 @@ const useUserStore = create(
         const token = Cookies.get(TOKEN_KEY);
 
         if (token) {
-          const userPromise = getUser();
-
-          const archivedBusinessesPromise = getArchiveBusinesses();
-
-          const [user, archivedBusinessesData] = await Promise.all([
-            userPromise,
-            archivedBusinessesPromise,
-          ]);
-
-          const archivedBusinesses = archivedBusinessesData.businesses?.map(
-            (business) => business.business,
-          );
+          const user = await getUser();
 
           const isUserCountryNepal =
             user?.country?.name === countries.nepal.name;
@@ -65,7 +52,6 @@ const useUserStore = create(
               user: {
                 ...state.user,
                 ...snakeToCamelCase(user),
-                archivedBusinesses: snakeToCamelCase(archivedBusinesses),
                 // use empty string as a fallback for migrated user
                 fullName: user.full_name ?? "",
               },
@@ -94,20 +80,12 @@ const useUserStore = create(
         const isUserCountryNepal =
           formattedData?.country?.name === countries.nepal.name;
 
-        let archivedBusinessesData;
-
         if (formattedData.token) {
           Cookies.set(TOKEN_KEY, data.token, {
             expires: 30,
             domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
           });
-
-          archivedBusinessesData = await getArchiveBusinesses();
         }
-
-        const archivedBusinesses = archivedBusinessesData?.businesses?.map(
-          (business) => business.business,
-        );
 
         set((state) => {
           const hasPreferredCalendarType = Boolean(
@@ -118,7 +96,6 @@ const useUserStore = create(
             user: {
               ...state.user,
               ...formattedData,
-              archivedBusinesses: snakeToCamelCase(archivedBusinesses),
             },
             ...(hasPreferredCalendarType
               ? {}
