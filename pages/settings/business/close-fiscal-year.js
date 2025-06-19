@@ -30,7 +30,7 @@ import Lottie from "@/lib/lottie";
 import { useBusinessStore } from "@/stores/business";
 import { cn, formatDateToISOWithTime } from "@/utils";
 import { useRouter } from "next/router";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Page } from "@/components/ui/page";
 import {
@@ -42,6 +42,7 @@ import { z } from "zod";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
+import { useToast } from "@/hooks/use-toast";
 
 function CloseFiscalYearPage() {
   const router = useRouter();
@@ -50,10 +51,12 @@ function CloseFiscalYearPage() {
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [isSuccessFormOpen, setIsSuccessFormOpen] = useState(false);
   const [shouldPoll, setShouldPoll] = useState(false);
+  const pollCountRef = useRef(0);
 
   const business = useBusinessStore((state) => state.business);
+  const { toast } = useToast();
 
-  const { data: bookClosureStatus } = useBookClosureStatus({
+  const { data: bookClosureStatus, isRefetching } = useBookClosureStatus({
     idx: business?.idx,
     enabled: shouldPoll,
     refetchInterval: 3000, // poll every 3 seconds
@@ -103,6 +106,20 @@ function CloseFiscalYearPage() {
       setIsSuccessFormOpen(true);
     }
   }, [bookClosureStatus]);
+
+  useEffect(() => {
+    if (pollCountRef.current >= 3 && !bookClosureStatus?.is_book_closed) {
+      setShouldPoll(false);
+      setIsLoadingDialogOpen(false);
+      toast({
+        intent: "destructiveOutline",
+        title: "Creating new fiscal year book failed!",
+      });
+    }
+    if (isRefetching) {
+      pollCountRef.current += 1;
+    }
+  }, [isRefetching, bookClosureStatus?.is_book_closed, toast]);
 
   const isFirstStep = step === 1;
 
@@ -380,7 +397,8 @@ const fiscalYearSchema = z.object({
   profileName: z
     .string()
     .trim()
-    .min(1, { message: "Please enter new profile name" }),
+    .min(1, { message: "Please enter new profile name" })
+    .max(100, { message: "Profile name must be less than 100 characters." }),
   closingDate: z.coerce
     .date()
     .optional()
