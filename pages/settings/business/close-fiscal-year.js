@@ -143,7 +143,7 @@ function CloseFiscalYearPage() {
   return (
     <Page className="h-screen flex flex-col items-center justify-center bg-secondary overflow-y-auto scrollbar-thin">
       {isSuccessFormOpen ? (
-        <FiscalYearSuccessCard profileName={profileName} />
+        <FiscalYearSuccessCard profileName={form.watch("profileName")} />
       ) : (
         <div
           className={cn(

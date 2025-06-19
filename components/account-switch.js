@@ -197,7 +197,7 @@ function AccountSwitch() {
                         </BodySm>
                       </TooltipTrigger>
 
-                      {name.length > 30 && (
+                      {name?.length > 30 && (
                         <TooltipContent
                           side="right"
                           sideOffset={10}
@@ -551,59 +551,61 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
         sideOffset={12}
         occupyAvailableHeight
       >
-        {archivedBusinesses?.map(({ idx, name, photo, archivedOn }) => (
-          <SelectItem key={idx} hideIcon className="px-2" value={idx}>
-            <div className="flex items-start gap-2">
-              <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
-                {photo ? (
-                  <figure className="bg-secondary w-full h-full">
-                    <Image
-                      fill
-                      src={photo}
-                      alt={name}
-                      className="object-cover"
-                    />
-                  </figure>
-                ) : (
-                  <Avatar
-                    fallback={getFirstCharUpperCase(name)}
-                    className="h-full w-full"
-                  />
-                )}
-              </div>
-              <div>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <BodySm
-                      as="h3"
-                      className="text-left line-clamp-2 text-default"
-                    >
-                      {name}
-                    </BodySm>
-                  </TooltipTrigger>
-
-                  {name.length > 30 && (
-                    <TooltipContent
-                      side="right"
-                      sideOffset={10}
-                      title={name}
-                      className="max-w-[250px]"
+        {archivedBusinesses?.map(
+          ({ business: { idx, name, photo, archivedOn } }) => (
+            <SelectItem key={idx} hideIcon className="px-2" value={idx}>
+              <div className="flex items-start gap-2">
+                <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
+                  {photo ? (
+                    <figure className="bg-secondary w-full h-full">
+                      <Image
+                        fill
+                        src={photo}
+                        alt={name}
+                        className="object-cover"
+                      />
+                    </figure>
+                  ) : (
+                    <Avatar
+                      fallback={getFirstCharUpperCase(name)}
+                      className="h-full w-full"
                     />
                   )}
-                </Tooltip>
+                </div>
+                <div>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <BodySm
+                        as="h3"
+                        className="text-left line-clamp-2 text-default"
+                      >
+                        {name}
+                      </BodySm>
+                    </TooltipTrigger>
 
-                <p className="flex items-center gap-x-1">
-                  <BodyXs>
-                    Archived on{" "}
-                    {dateFormatter(new Date(archivedOn), {
-                      formatStr: "MMM dd, yyyy",
-                    })}
-                  </BodyXs>
-                </p>
+                    {name?.length > 30 && (
+                      <TooltipContent
+                        side="right"
+                        sideOffset={10}
+                        title={name}
+                        className="max-w-[250px]"
+                      />
+                    )}
+                  </Tooltip>
+
+                  <p className="flex items-center gap-x-1">
+                    <BodyXs>
+                      Archived on{" "}
+                      {dateFormatter(new Date(archivedOn), {
+                        formatStr: "MMM dd, yyyy",
+                      })}
+                    </BodyXs>
+                  </p>
+                </div>
               </div>
-            </div>
-          </SelectItem>
-        ))}
+            </SelectItem>
+          ),
+        )}
       </SelectContent>
     </Select>
   );
