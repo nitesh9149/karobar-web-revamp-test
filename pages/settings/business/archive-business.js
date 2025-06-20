@@ -5,6 +5,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   BodyMd,
@@ -24,9 +32,11 @@ import { cn } from "@/utils";
 import Cookies from "js-cookie";
 import { useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 
 function ArchiveBusinessPage() {
   const router = useRouter();
+  const [step, setStep] = useState(1);
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [shouldPoll, setShouldPoll] = useState(false);
@@ -54,13 +64,18 @@ function ArchiveBusinessPage() {
       setIsLoadingDialogOpen(false);
     },
   });
+  const form = useForm({ defaultValues: { businessName: "" } });
 
-  function handleSubmit() {
+  function handleFormSubmit() {
     archiveBusinessMutation(business?.idx);
   }
 
   function handleBack() {
-    router.back();
+    if (step === 2) {
+      setStep(1);
+    } else {
+      router.back();
+    }
   }
 
   useEffect(() => {
@@ -81,6 +96,7 @@ function ArchiveBusinessPage() {
       window.location.reload();
     }
   }, [bookClosureStatus]);
+
   const cancelButton = (
     <Button
       size="2"
@@ -91,6 +107,8 @@ function ArchiveBusinessPage() {
       Cancel
     </Button>
   );
+  const isFirstStep = step === 1;
+  const disableArchiveAccount = business.name !== form.watch("businessName");
   return (
     <div
       className={cn(
@@ -108,58 +126,93 @@ function ArchiveBusinessPage() {
           Back
         </Button>
 
-        <Fragment>
-          <hgroup className="space-y-8">
-            <HeadingXl>
-              Are you sure you want to archive business {business.name}?
-            </HeadingXl>
-            <BodyMd className="font-normal text-default-secondary">
-              If you proceed:
-            </BodyMd>
-          </hgroup>
+        {isFirstStep ? (
+          <Fragment>
+            <hgroup className="space-y-8">
+              <HeadingXl>
+                Are you sure you want to archive business {business.name}?
+              </HeadingXl>
+              <BodyMd className="font-normal text-default-secondary">
+                If you proceed:
+              </BodyMd>
+            </hgroup>
 
-          <ul className="space-y-2 pt-3 list-disc pl-6">
-            {lists.map(({ title }) => (
-              <li key={title} className="items-center gap-x-3 list-item">
-                <BodyMd>{title}</BodyMd>
-              </li>
-            ))}
-          </ul>
+            <ul className="space-y-2 pt-3 list-disc pl-6">
+              {lists.map(({ title }) => (
+                <li key={title} className="items-center gap-x-3 list-item">
+                  <BodyMd>{title}</BodyMd>
+                </li>
+              ))}
+            </ul>
 
-          <BodySm className="pt-8">
-            If you understand & agree, then please confirm:
-          </BodySm>
+            <BodySm className="pt-8">
+              If you understand & agree, then please confirm:
+            </BodySm>
 
-          <p
-            className={cn(
-              "border border-soft flex items-center gap-x-4 p-4 rounded-5 mt-3",
-              accepted && "bg-surface-primary border-primary",
-            )}
-          >
-            <Checkbox
-              id="termsAndCondition"
-              checked={accepted}
-              onCheckedChange={setAccepted}
-            />
-            <Label className="font-normal" htmlFor="termsAndCondition">
-              I understand that archiving business will convert it into
-              read-only mode.
-            </Label>
-          </p>
-
-          <div className="pt-12 justify-end flex items-center gap-x-3">
-            {cancelButton}
-            <ButtonWithLoader
-              onClick={handleSubmit}
-              disabledAndLoading={isPending}
-              size="2"
-              intent="primary"
-              disabled={!accepted}
+            <p
+              className={cn(
+                "border border-soft flex items-center gap-x-4 p-4 rounded-5 mt-3",
+                accepted && "bg-surface-primary border-primary",
+              )}
             >
-              Archive Business
-            </ButtonWithLoader>
-          </div>
-        </Fragment>
+              <Checkbox
+                id="termsAndCondition"
+                checked={accepted}
+                onCheckedChange={setAccepted}
+              />
+              <Label className="font-normal" htmlFor="termsAndCondition">
+                I understand that archiving business will convert it into
+                read-only mode.
+              </Label>
+            </p>
+
+            <div className="pt-12 justify-end flex items-center gap-x-3">
+              {cancelButton}
+
+              <Button
+                size="2"
+                intent="primary"
+                disabled={!accepted}
+                onClick={() => setStep(2)}
+              >
+                Next
+              </Button>
+            </div>
+          </Fragment>
+        ) : (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleFormSubmit)}>
+              <HeadingXl>Confirm Archive Business</HeadingXl>
+              <FormField
+                name="businessName"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem className="pt-8 pb-12">
+                    <FormLabel>
+                      To confirm, type “{business.name}” in the box below
+                    </FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Enter you business name" />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <div className="flex items-center justify-end gap-x-3">
+                {cancelButton}
+
+                <ButtonWithLoader
+                  type="submit"
+                  disabledAndLoading={isSuccess || isPending}
+                  size="2"
+                  intent="primary"
+                  disabled={disableArchiveAccount}
+                >
+                  Archive Business
+                </ButtonWithLoader>
+              </div>
+            </form>
+          </Form>
+        )}
       </section>
       <LoadingDialog
         isLoadingDialogOpen={isLoadingDialogOpen}
