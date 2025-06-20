@@ -63,8 +63,10 @@ function DashboardPage() {
           {isPermissionViewHomepageStats && privacyMode && (
             <TogglePrivacyMode />
           )}
-          <QuickPosButton />
-          {!isCurrentBusinessArchived() && <DashboardQuickActions />}
+          {!isPersonalFinance && <QuickPosButton />}
+          {!isCurrentBusinessArchived() && (
+            <DashboardQuickActions privacyMode={privacyMode} />
+          )}
         </PageActions>
       </div>
 

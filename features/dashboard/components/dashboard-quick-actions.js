@@ -8,12 +8,13 @@ import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdow
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
-function DashboardQuickActions() {
+function DashboardQuickActions({ privacyMode }) {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+  const addText = !privacyMode && "Add";
   return (
     <Fragment>
       {isPersonalFinance ? (
@@ -60,7 +61,7 @@ function DashboardQuickActions() {
                 mixpanel.trackTransactionCTA({ type: "sale", isBtn: true });
               }}
             >
-              Add Sales
+              {addText} Sales
             </ButtonLink>
           )}
           {isPermissionCreatePurchase && (
@@ -73,7 +74,7 @@ function DashboardQuickActions() {
                 mixpanel.trackTransactionCTA({ type: "purchase", isBtn: true });
               }}
             >
-              Add Purchase
+              {addText} Purchase
             </ButtonLink>
           )}
         </Fragment>
@@ -86,7 +87,7 @@ function DashboardQuickActions() {
         hidePurchase={!isPersonalFinance}
       >
         <Button size="2" intent="outline" iconStart={UnfoldIcon}>
-          Add More
+          {addText} More
         </Button>
       </AddTransactionDropdownMenu>
     </Fragment>

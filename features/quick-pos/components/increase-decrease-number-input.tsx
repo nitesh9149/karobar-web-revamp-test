@@ -5,7 +5,7 @@ import { useState } from "react";
 const IncreaseOrDecreaseNumberInput = () => {
   const [count, setCount] = useState(1);
   return (
-    <div className="flex gap-2 items-center border border-border w-fit p-1 rounded-4">
+    <div className="flex gap-2 items-center border border-border w-fit px-1 rounded-4">
       <IconButton
         onClick={() => {
           setCount((prevCount) => prevCount - 1);

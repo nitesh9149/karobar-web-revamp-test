@@ -33,12 +33,15 @@ const SelectItemCard = ({ item }) => {
       {selectItem ? (
         <div className="flex gap-2 justify-between">
           <IncreaseOrDecreaseNumberInput />
-          <IconButton intent="neutralOutline" className="h-[38px] w-[38px]">
+          <IconButton intent="neutralOutline">
             <EditIcon />
           </IconButton>
           <IconButton
+            onClick={() => {
+              setSelectItem(false);
+            }}
             intent="ghost"
-            className="h-[38px] w-[38px] text-icon-error bg-surface-secondary hover:text-icon-error  hover:bg-surface-secondary-hover active:bg-surface-error-hover"
+            className="text-icon-error bg-surface-secondary hover:text-icon-error  hover:bg-surface-secondary-hover active:bg-surface-error-hover"
           >
             <TrashIcon />
           </IconButton>
