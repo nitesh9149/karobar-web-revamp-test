@@ -1,0 +1,196 @@
+import { PlusIcon, TrashFillIcon, TrashIconRed } from "@/components/icons";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooterBordered,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
+import { IconButton } from "@/components/ui/icon-button";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+
+const AdditionalChargesDialog = ({
+  children,
+  action = ({}) => {},
+  charges,
+}) => {
+  const [open, setOpen] = useState(false);
+  const { toast } = useToast();
+  const formCharges = useForm({
+    defaultValues: {
+      charges: charges || [{ title: "", charge: "" }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    name: "charges",
+    control: formCharges.control,
+  });
+
+  function onSubmit(values) {
+    const filteredCharges =
+      values?.charges?.filter((charge) => charge.title || charge.charge) || [];
+
+    if (
+      filteredCharges?.some((charge) => !Number(charge.charge) || !charge.title)
+    ) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Please enter charges details",
+      });
+      return;
+    }
+
+    action(filteredCharges || []);
+    setOpen(false);
+  }
+  function removeField() {
+    formCharges.reset({
+      charges: [{ title: "", charge: "" }],
+    });
+  }
+
+  useEffect(() => {
+    if (!charges) {
+      formCharges.reset({
+        charges: [{ title: "", charge: "" }],
+      });
+    }
+  }, [charges, formCharges, open]);
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        if (!value) {
+          removeField();
+        }
+      }}
+    >
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContentBordered
+        title="Apply Additional Charges"
+        className="max-w-[480px]"
+      >
+        <div>
+          <Form {...formCharges}>
+            <form
+              onSubmit={(e) => {
+                e.stopPropagation();
+                formCharges.handleSubmit(onSubmit)(e);
+              }}
+            >
+              <DialogContentBorderedScrollableArea className="space-y-4">
+                {fields.length > 0 && (
+                  <ul className="flex flex-col gap-2">
+                    {fields.map((field, index) => (
+                      <li key={field.id}>
+                        <FormField
+                          control={formCharges.control}
+                          name={`charges.${index}`}
+                          render={({ field: { value, onChange } }) => (
+                            <FormItem>
+                              <FormControl>
+                                <div className="flex items-center gap-2">
+                                  <Input
+                                    className="flex-grow"
+                                    intent="transparent"
+                                    value={value.title}
+                                    autoFocus
+                                    maxLength={100}
+                                    onChange={(event) =>
+                                      onChange({
+                                        ...value,
+                                        title: event.target.value,
+                                      })
+                                    }
+                                    placeholder="Enter charge name"
+                                  />
+                                  <div className="w-[130px] flex-shrink-0">
+                                    <InputWithCurrencyPrefix
+                                      value={value.charge}
+                                      intent="transparent"
+                                      onChange={(amountValue) => {
+                                        onChange({
+                                          ...value,
+                                          charge: amountValue,
+                                        });
+                                      }}
+                                    />
+                                  </div>
+                                  <IconButton
+                                    onClick={() => {
+                                      remove(index);
+                                    }}
+                                    size="1"
+                                    intent="ghost"
+                                  >
+                                    <TrashFillIcon />
+                                  </IconButton>
+                                </div>
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!fields.length && (
+                  <Button
+                    onClick={() => {
+                      append({ title: "", charge: "" });
+                    }}
+                    iconStart={PlusIcon}
+                    className="flex-shrink-0 p-0"
+                    intent="plain"
+                  >
+                    Add Charges
+                  </Button>
+                )}
+                {fields.length > 0 && (
+                  <Button
+                    onClick={() => {
+                      append({ title: "", charge: "" });
+                    }}
+                    className="flex-shrink-0 p-0"
+                    iconStart={PlusIcon}
+                    intent="plain"
+                  >
+                    Add More Charges
+                  </Button>
+                )}
+                <DialogFooterBordered className="justify-between">
+                  <Button
+                    onClick={removeField}
+                    iconStart={TrashIconRed}
+                    intent="ghost"
+                    className="text-error"
+                  >
+                    Remove
+                  </Button>
+                  <div className="flex items-center gap-3">
+                    <DialogClose asChild>
+                      <Button intent="outline">Cancel</Button>
+                    </DialogClose>
+
+                    <Button type="submit">Apply Charges</Button>
+                  </div>
+                </DialogFooterBordered>
+              </DialogContentBorderedScrollableArea>
+            </form>
+          </Form>
+        </div>
+      </DialogContentBordered>
+    </Dialog>
+  );
+};
+export { AdditionalChargesDialog };

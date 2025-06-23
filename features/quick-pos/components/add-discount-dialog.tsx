@@ -1,0 +1,163 @@
+import { TrashIconRed } from "@/components/icons";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContentBordered,
+  DialogFooterBordered,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
+import { PositiveDecimalInput } from "@/components/ui/input";
+import { BodyMd } from "@/components/ui/typography";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+
+const AddDiscountDialog = ({ children, action = ({}) => {}, discount }) => {
+  const [open, setOpen] = useState(false);
+  const subtotal = 2000; // This should be passed as a prop or derived from context/store
+
+  const form = useForm({
+    defaultValues: {
+      discount: {
+        discountPercent: discount?.discountPercent || "",
+        discountAmount: discount?.discountAmount || "",
+      },
+    },
+  });
+  function removeField() {
+    form.reset({
+      discount: {
+        discountPercent: "",
+        discountAmount: "",
+      },
+    });
+  }
+  function onSubmit(values: { discount: {} }) {
+    action(values?.discount || {});
+    setOpen(false);
+  }
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        if (!value) {
+          form.reset({
+            discount: {
+              discountPercent: discount?.discountPercent || "",
+              discountAmount: discount?.discountAmount || "",
+            },
+          });
+        }
+      }}
+    >
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContentBordered title="Apply Discount" className="max-w-[480px]">
+        <div>
+          <Form {...form}>
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.stopPropagation();
+                form.handleSubmit(onSubmit)(e);
+              }}
+            >
+              <div className="flex justify-between items-center bg-tertiary p-3 rounded-4">
+                <BodyMd>Total Amount</BodyMd>
+                <BodyMd className="font-medium">Rs. 2,000</BodyMd>
+              </div>
+              <FormField
+                control={form.control}
+                name="discount"
+                render={({ field: { value, onChange } }) => (
+                  <FormItem>
+                    <FormLabel className="font-normal text-16 flex-shrink-0">
+                      Discount
+                    </FormLabel>
+
+                    <div className="flex items-center gap-2">
+                      <FormControl>
+                        <PositiveDecimalInput
+                          endIcon="%"
+                          intent="transparent"
+                          containerClassName="w-[60%]"
+                          value={value.discountPercent}
+                          onChange={(value) => {
+                            const discountValue =
+                              Number(value) <= 100 ? value : 100;
+
+                            onChange({
+                              discountAmount:
+                                Number(
+                                  (
+                                    subtotal *
+                                    (Number(discountValue) / 100)
+                                  ).toFixed(2),
+                                ) || "",
+                              discountPercent: discountValue,
+                            });
+                          }}
+                        />
+                      </FormControl>
+
+                      <span className="material-symbols-outlined text-icon-primary !text-18">
+                        link
+                      </span>
+                      <FormControl>
+                        <InputWithCurrencyPrefix
+                          intent="transparent"
+                          value={value.discountAmount}
+                          onChange={(value) => {
+                            if (subtotal) {
+                              let discountPercentValue = value
+                                ? Number(((value / subtotal) * 100).toFixed(2))
+                                : "";
+                              if (Number(discountPercentValue) >= 100) {
+                                discountPercentValue = 100;
+                                value = subtotal;
+                              }
+                              onChange({
+                                discountPercent: discountPercentValue,
+                                discountAmount: value,
+                              });
+                            }
+                          }}
+                        />
+                      </FormControl>
+                    </div>
+                  </FormItem>
+                )}
+              />
+              <DialogFooterBordered className="justify-between">
+                <Button
+                  onClick={removeField}
+                  iconStart={TrashIconRed}
+                  intent="ghost"
+                  className="text-error"
+                >
+                  Remove
+                </Button>
+                <div className="flex items-center gap-3">
+                  <DialogClose asChild>
+                    <Button intent="outline">Cancel</Button>
+                  </DialogClose>
+
+                  <Button type="submit">Apply Discount</Button>
+                </div>
+              </DialogFooterBordered>
+            </form>
+          </Form>
+        </div>
+      </DialogContentBordered>
+    </Dialog>
+  );
+};
+export { AddDiscountDialog };

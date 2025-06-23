@@ -1,11 +1,13 @@
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
-import { useState } from "react";
+import { useEffect } from "react";
 
-const IncreaseOrDecreaseNumberInput = () => {
-  const [count, setCount] = useState(1);
+const IncreaseOrDecreaseNumberInput = ({ count, setCount }) => {
+  useEffect(() => {
+    setCount(count);
+  }, [count]);
   return (
-    <div className="flex gap-2 items-center border border-border w-fit px-1 rounded-4">
+    <div className="flex gap-2 items-center border border-border w-fit px-1 rounded-4 h-9">
       <IconButton
         onClick={() => {
           setCount((prevCount) => prevCount - 1);
