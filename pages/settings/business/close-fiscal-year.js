@@ -374,8 +374,9 @@ const FiscalYearSuccessCard = ({ profileName }) => {
         />
         <HeadingLg>New Fiscal Year Book Created Successfully 🎉</HeadingLg>
         <BodyMd className="text-default-secondary">
-          Your new book {profileName} is now ready to use. All your parties &
-          inventory data are carried forward with your ending balances.
+          Your new book &quot;{profileName}&quot; is now ready to use. All your
+          parties & inventory data are carried forward with your ending
+          balances.
         </BodyMd>
         <div className="flex flex-col items-center gap-4 pt-6">
           <Button
