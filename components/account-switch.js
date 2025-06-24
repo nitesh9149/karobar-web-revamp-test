@@ -595,10 +595,7 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
 
                   <p className="flex items-center gap-x-1">
                     <BodyXs>
-                      Archived on{" "}
-                      {dateFormatter(new Date(archivedOn), {
-                        formatStr: "MMM dd, yyyy",
-                      })}
+                      Archived on {dateFormatter(new Date(archivedOn))}
                     </BodyXs>
                   </p>
                 </div>
