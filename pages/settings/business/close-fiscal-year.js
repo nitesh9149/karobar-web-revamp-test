@@ -59,7 +59,7 @@ function CloseFiscalYearPage() {
   const { data: bookClosureStatus, isRefetching } = useBookClosureStatus({
     idx: business?.idx,
     enabled: shouldPoll,
-    refetchInterval: 3000, // poll every 3 seconds
+    refetchInterval: 7000, // poll every 7 seconds
     refetchIntervalInBackground: false,
   });
 
@@ -116,7 +116,7 @@ function CloseFiscalYearPage() {
   }, [bookClosureStatus]);
 
   useEffect(() => {
-    if (pollCountRef.current >= 3 && !bookClosureStatus?.is_book_closed) {
+    if (pollCountRef.current >= 5 && !bookClosureStatus?.is_book_closed) {
       setShouldPoll(false);
       setIsLoadingDialogOpen(false);
       toast({
@@ -374,8 +374,9 @@ const FiscalYearSuccessCard = ({ profileName }) => {
         />
         <HeadingLg>New Fiscal Year Book Created Successfully 🎉</HeadingLg>
         <BodyMd className="text-default-secondary">
-          Your new book {profileName} is now ready to use. All your parties &
-          inventory data are carried forward with your ending balances.
+          Your new book &quot;{profileName}&quot; is now ready to use. All your
+          parties & inventory data are carried forward with your ending
+          balances.
         </BodyMd>
         <div className="flex flex-col items-center gap-4 pt-6">
           <Button

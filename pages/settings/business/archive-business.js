@@ -31,7 +31,7 @@ import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import Cookies from "js-cookie";
 import { useRouter } from "next/router";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 function ArchiveBusinessPage() {
@@ -40,15 +40,16 @@ function ArchiveBusinessPage() {
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [shouldPoll, setShouldPoll] = useState(false);
+  const pollCountRef = useRef(0);
 
   const business = useBusinessStore((state) => state.business);
 
   const { toast } = useToast();
 
-  const { data: bookClosureStatus } = useBookClosureStatus({
+  const { data: bookClosureStatus, isRefetching } = useBookClosureStatus({
     idx: business?.idx,
     enabled: shouldPoll,
-    refetchInterval: 3000, // poll every 3 seconds
+    refetchInterval: 5000, // poll every 3 seconds
     refetchIntervalInBackground: false,
   });
 
@@ -96,6 +97,20 @@ function ArchiveBusinessPage() {
       window.location.reload();
     }
   }, [bookClosureStatus]);
+
+  useEffect(() => {
+    if (pollCountRef.current >= 5 && !bookClosureStatus?.is_book_closed) {
+      setShouldPoll(false);
+      setIsLoadingDialogOpen(false);
+      toast({
+        intent: "destructiveOutline",
+        title: "Business archive failed!",
+      });
+    }
+    if (isRefetching) {
+      pollCountRef.current += 1;
+    }
+  }, [isRefetching, bookClosureStatus?.is_book_closed, toast]);
 
   const cancelButton = (
     <Button
