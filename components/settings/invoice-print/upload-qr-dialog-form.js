@@ -2,6 +2,7 @@ import React, { useCallback, useState } from "react";
 import { AutoRenewIcon, TrashIcon } from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
+  DialogClose,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
@@ -43,7 +44,7 @@ function UploadBankQRDialogForm({ className, afterSuccess }) {
       updateBusinessInfo: state.updateBusinessInfo,
       updateInvoiceSettings: state.updateInvoiceSettings,
       invoiceSettings: state.settings.invoiceSettings,
-    }))
+    })),
   );
 
   const [values, setValues] = useState({
@@ -54,7 +55,7 @@ function UploadBankQRDialogForm({ className, afterSuccess }) {
   const { mutate, isPending } = useUpdateBusinessInfoMutation({
     onSuccess: (data) => {
       const convertedInvoiceSettings = snakeToCamelCase(
-        data?.meta?.invoice_settings
+        data?.meta?.invoice_settings,
       );
       updateBusinessInfo({ bankQr: data.bank_qr });
       updateInvoiceSettings(convertedInvoiceSettings);
@@ -80,7 +81,7 @@ function UploadBankQRDialogForm({ className, afterSuccess }) {
 
     formData.append(
       "meta",
-      JSON.stringify({ invoice_settings: convertedInvoiceSettings })
+      JSON.stringify({ invoice_settings: convertedInvoiceSettings }),
     );
 
     mutate(formData);
@@ -109,7 +110,10 @@ function UploadBankQRDialogForm({ className, afterSuccess }) {
         </div>
       </DialogContentBorderedScrollableArea>
       <DialogFooterBordered>
-        <Button intent="outline">Cancel</Button>
+        <DialogClose asChild>
+          <Button intent="outline">Cancel</Button>
+        </DialogClose>
+
         <ButtonWithLoader type="submit" disabledAndLoading={isPending}>
           Save
         </ButtonWithLoader>
@@ -128,7 +132,7 @@ function UploadBankQRDropzone({ value, onChange }) {
       });
       onChange(uploadedFile);
     },
-    [onChange]
+    [onChange],
   );
 
   const { getRootProps, getInputProps } = useImageDropzone({
