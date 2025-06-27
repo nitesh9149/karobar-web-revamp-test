@@ -229,6 +229,8 @@ const archivedBusinessRestrictedRoutes = [
   "/business-tools/greeting-cards/[slug]",
   "/business-tools/business-cards",
   "/business-tools/notebook/create",
+  "/business-tools/bill-gallery",
+  "/business-tools/notebook",
 ];
 
 function ProtectedLayout({ children }) {
