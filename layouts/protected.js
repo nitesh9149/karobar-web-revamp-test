@@ -198,6 +198,7 @@ const archivedBusinessRestrictedRoutes = [
   "/sales-invoices/[id]",
   "/sales-return/[id]",
   "/quotations/[id]",
+  "/preview-invoice/[type]",
 
   "/settings/general-settings",
   "/settings/my-account",

@@ -706,23 +706,6 @@ const SalesDialogContent = ({
                       {invoiceDetails?.images.length > 0 && (
                         <HeadingSm className="mb-1">Images</HeadingSm>
                       )}
-                      {/* <div className="flex gap-1">
-                        {invoiceDetails?.images?.map(({ uuid, image }) => (
-                          <figure
-                            key={uuid}
-                            className="relative w-16 h-16 rounded-1 overflow-hidden"
-                          >
-                            <a href={image} target="_blank">
-                              <Image
-                                alt={`image_${uuid + 1}`}
-                                fill
-                                className="object-cover"
-                                src={image}
-                              />
-                            </a>
-                          </figure>
-                        ))}
-                      </div> */}
                       <ImageGridWithPreviews
                         imageClassName="w-16 h-16"
                         onOpen={() => {
@@ -821,18 +804,15 @@ const SalesDialogContent = ({
               </section>
             </DialogContentBorderedScrollableArea>
           </div>
-          <DialogFooterBordered
-            className={
-              isQuotation &&
-              isPermissionCreateSale &&
-              !isCurrentBusinessArchived()
-                ? "justify-between"
-                : "justify-end"
-            }
-          >
-            {isQuotation &&
-              isPermissionCreateSale &&
-              !isCurrentBusinessArchived() && (
+          {!isCurrentBusinessArchived() && (
+            <DialogFooterBordered
+              className={
+                isQuotation && isPermissionCreateSale
+                  ? "justify-between"
+                  : "justify-end"
+              }
+            >
+              {isQuotation && isPermissionCreateSale && (
                 <ButtonLink
                   size="2"
                   intent="ghost"
@@ -849,9 +829,8 @@ const SalesDialogContent = ({
                   Convert To Sale
                 </ButtonLink>
               )}
-            <div className="flex gap-2">
-              {isPermissionDeleteSaleOrPurchase &&
-                !isCurrentBusinessArchived() && (
+              <div className="flex gap-2">
+                {isPermissionDeleteSaleOrPurchase && (
                   <AlertDialogDeleteInvoice
                     idx={idx}
                     type={type}
@@ -863,8 +842,7 @@ const SalesDialogContent = ({
                   />
                 )}
 
-              {isPermissionEditSaleOrPurchase &&
-                !isCurrentBusinessArchived() && (
+                {isPermissionEditSaleOrPurchase && (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <IconButton
@@ -887,86 +865,87 @@ const SalesDialogContent = ({
                   </Tooltip>
                 )}
 
-              {invoiceSettings?.defaultPrintType === "thermal" &&
-              !isQuotation ? (
-                <ThermalPrinterButton
-                  isLoading={isLoading}
-                  business={business}
-                  invoiceSettings={invoiceSettings}
-                  invoiceDetails={invoiceDetails}
-                />
-              ) : (
-                <BlobProvider
-                  document={
-                    <BridgeContextProvider value={contextValues}>
-                      {previewInvoiceStyle}
-                    </BridgeContextProvider>
-                  }
-                >
-                  {({ url, loading, error }) => (
-                    <button
-                      className={cn(
-                        buttonVariants({
-                          size: 2,
-                          intent: "outline",
-                          disabled: isLoading || !!loading || !!error,
-                          className: "cursor-pointer",
-                        }),
-                      )}
-                      onClick={() => {
-                        handlePrint(url);
-                        mixpanel.trackViewTransactionAction({
-                          type,
-                          print: true,
-                        });
-                      }}
-                    >
-                      <span>
-                        <PrintIcon />
-                      </span>
-                      {printText}
-                    </button>
-                  )}
-                </BlobProvider>
-              )}
+                {invoiceSettings?.defaultPrintType === "thermal" &&
+                !isQuotation ? (
+                  <ThermalPrinterButton
+                    isLoading={isLoading}
+                    business={business}
+                    invoiceSettings={invoiceSettings}
+                    invoiceDetails={invoiceDetails}
+                  />
+                ) : (
+                  <BlobProvider
+                    document={
+                      <BridgeContextProvider value={contextValues}>
+                        {previewInvoiceStyle}
+                      </BridgeContextProvider>
+                    }
+                  >
+                    {({ url, loading, error }) => (
+                      <button
+                        className={cn(
+                          buttonVariants({
+                            size: 2,
+                            intent: "outline",
+                            disabled: isLoading || !!loading || !!error,
+                            className: "cursor-pointer",
+                          }),
+                        )}
+                        onClick={() => {
+                          handlePrint(url);
+                          mixpanel.trackViewTransactionAction({
+                            type,
+                            print: true,
+                          });
+                        }}
+                      >
+                        <span>
+                          <PrintIcon />
+                        </span>
+                        {printText}
+                      </button>
+                    )}
+                  </BlobProvider>
+                )}
 
-              {invoiceSettings?.defaultPrintType !== "thermal" && (
-                <PDFDownloadLink
-                  document={
-                    <BridgeContextProvider value={contextValues}>
-                      {previewInvoiceStyle}
-                    </BridgeContextProvider>
-                  }
-                  fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-                    INVOICE_TYPE_TITLE[invoiceDetails?.type]
-                  }.pdf`}
-                >
-                  {({ loading, error }) => (
-                    <button
-                      onClick={() => {
-                        mixpanel.trackViewTransactionAction({
-                          type,
-                          download: true,
-                        });
-                      }}
-                      className={cn(
-                        buttonVariants({
-                          size: 2,
-                          disabled: isLoading || !!loading || !!error,
-                        }),
-                      )}
-                    >
-                      <span>
-                        <DownloadIcon />
-                      </span>
-                      Download PDF
-                    </button>
-                  )}
-                </PDFDownloadLink>
-              )}
-              <iframe ref={targetRef} className="hidden" />
-            </div>
-          </DialogFooterBordered>
+                {invoiceSettings?.defaultPrintType !== "thermal" && (
+                  <PDFDownloadLink
+                    document={
+                      <BridgeContextProvider value={contextValues}>
+                        {previewInvoiceStyle}
+                      </BridgeContextProvider>
+                    }
+                    fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
+                      INVOICE_TYPE_TITLE[invoiceDetails?.type]
+                    }.pdf`}
+                  >
+                    {({ loading, error }) => (
+                      <button
+                        onClick={() => {
+                          mixpanel.trackViewTransactionAction({
+                            type,
+                            download: true,
+                          });
+                        }}
+                        className={cn(
+                          buttonVariants({
+                            size: 2,
+                            disabled: isLoading || !!loading || !!error,
+                          }),
+                        )}
+                      >
+                        <span>
+                          <DownloadIcon />
+                        </span>
+                        Download PDF
+                      </button>
+                    )}
+                  </PDFDownloadLink>
+                )}
+                <iframe ref={targetRef} className="hidden" />
+              </div>
+            </DialogFooterBordered>
+          )}
         </>
       )}
     </>

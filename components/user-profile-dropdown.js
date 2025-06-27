@@ -14,6 +14,7 @@ import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { LogoutAlertDialog } from "./logout-alert-dialog";
 import { useRouter } from "next/router";
 import { useUserStore } from "@/stores/user";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function UserProfileDropdown() {
   const router = useRouter();
@@ -40,13 +41,20 @@ function UserProfileDropdown() {
         <ChevronDown className="text-icon-icon group-hover:text-icon-hover" />
       </DropdownMenuTrigger>
       <DropdownMenuContent hidden={dialogOpen}>
-        <DropdownMenuItem onSelect={() => router.push("/settings/my-account")}>
-          <DropdownMenuIcon>
-            <PersonIcon />
-          </DropdownMenuIcon>
-          My Profile
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
+        {!isCurrentBusinessArchived() && (
+          <>
+            <DropdownMenuItem
+              onSelect={() => router.push("/settings/my-account")}
+            >
+              <DropdownMenuIcon>
+                <PersonIcon />
+              </DropdownMenuIcon>
+              My Profile
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
+
         <LogoutAlertDialog onOpenChange={handleDialogItemOpenChange}>
           <DropdownMenuItem onSelect={(e) => e.preventDefault()} intent="error">
             <DropdownMenuIcon>
