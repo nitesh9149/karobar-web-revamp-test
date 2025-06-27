@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { ItemDetailDialog } from "./item-detail-dialog";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const [count, setCount] = useState(1);
@@ -20,12 +21,16 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const currentIndex = fields?.findIndex((field) => field.idx === item?.idx);
   const isItemSelected = currentItem?.idx === item?.idx;
 
+  // console.log("select item card", item);
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+
   useEffect(() => {
     update(currentIndex, { ...currentItem, quantity: count });
   }, [count, currentIndex]);
 
   return (
-    <div className="border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative">
+    <div className="border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px]">
       <div className="flex flex-col gap-3">
         {item?.image ? (
           <figure className="w-16 h-16 relative">
@@ -33,21 +38,25 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
               className="rounded-3 object-cover"
               alt="item"
               fill
-              src={item?.image}
+              src={item?.item_image}
             />
           </figure>
         ) : (
           <div className="w-16 h-16 bg-surface-primary rounded-3 text-primary grid place-items-center font-medium">
-            {getInitialsOfFirstTwoWords(item?.title)}
+            {getInitialsOfFirstTwoWords(item?.name)}
           </div>
         )}
 
-        <BodyMd className="font-medium line-clamp-2">{item?.title}</BodyMd>
-        <BodyMd className="text-default-secondary">Rs. 400/pcs</BodyMd>
+        <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
+        <BodyMd className="text-default-secondary">
+          {currencyFormatter(item?.sales_price)}
+          {""}
+          {`${item?.primary_unit_title ? "/" + item?.primary_unit_title : ""}`}
+        </BodyMd>
       </div>
       <Tooltip>
         <TooltipTrigger className="absolute top-2 right-2">
-          <ItemDetailDialog>
+          <ItemDetailDialog item={item}>
             <IconButton size="1" intent="ghost">
               <InfoIcon />
             </IconButton>
@@ -84,9 +93,17 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           onClick={() => {
             append({
               idx: item?.idx,
-              title: item?.title,
-              rate: item?.rate,
-              quantity: item?.quantity,
+              title: item?.name,
+              salesPrice: item?.sales_price,
+              rate: item?.sales_price,
+              quantity: 1,
+              discountPercent: null,
+              discountAmount: null,
+              primaryUnit: item?.primary_unit_title,
+              secondaryUnit: item?.secondary_unit_title,
+              conversionRate: item?.conversion_rate,
+              secondaryUnitSalesPrice: item?.secondary_unit_sales_price,
+              totalAmount: 0,
             });
           }}
           size="2"

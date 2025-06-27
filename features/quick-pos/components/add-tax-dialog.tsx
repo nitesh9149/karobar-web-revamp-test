@@ -28,7 +28,12 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useShallow } from "zustand/react/shallow";
 
-const AddTaxDialog = ({ children, action = ({}) => {}, form }) => {
+const AddTaxDialog = ({
+  children,
+  action = ({}) => {},
+  subtotal = 0,
+  discountAmount = 0,
+}) => {
   const [open, setOpen] = useState(false);
   const { taxRate } = useBusinessStore(
     useShallow((state) => {
@@ -38,17 +43,14 @@ const AddTaxDialog = ({ children, action = ({}) => {}, form }) => {
     }),
   );
 
-  const subtotal = 2000; // This should be replaced with the actual subtotal value from your form or state
   const formTax = useForm({
     defaultValues: {
       tax: {
         taxPercent: Object.keys(taxRate[0])[0] || "",
-        taxAmount: null,
+        taxAmount: 0,
       },
     },
   });
-
-  const discountAmount = form.getValues("discount").discountAmount || 0;
   const taxPercent = formTax.watch("tax").taxPercent;
 
   const { setValue } = formTax;
@@ -70,7 +72,7 @@ const AddTaxDialog = ({ children, action = ({}) => {}, form }) => {
     formTax.reset({
       tax: {
         taxPercent: "",
-        taxAmount: "",
+        taxAmount: 0,
       },
     });
   }

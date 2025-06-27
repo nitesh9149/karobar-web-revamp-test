@@ -17,12 +17,18 @@ import {
 } from "@/components/ui/form";
 import { PositiveDecimalInput } from "@/components/ui/input";
 import { BodyMd } from "@/components/ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
-const AddDiscountDialog = ({ children, action = ({}) => {}, discount }) => {
+const AddDiscountDialog = ({
+  children,
+  subtotal,
+  action = ({}) => {},
+  discount,
+}) => {
   const [open, setOpen] = useState(false);
-  const subtotal = 2000; // This should be passed as a prop or derived from context/store
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   const form = useForm({
     defaultValues: {
@@ -72,7 +78,9 @@ const AddDiscountDialog = ({ children, action = ({}) => {}, discount }) => {
             >
               <div className="flex justify-between items-center bg-tertiary p-3 rounded-4">
                 <BodyMd>Total Amount</BodyMd>
-                <BodyMd className="font-medium">Rs. 2,000</BodyMd>
+                <BodyMd className="font-medium">
+                  {currencyFormatter(subtotal)}
+                </BodyMd>
               </div>
               <FormField
                 control={form.control}

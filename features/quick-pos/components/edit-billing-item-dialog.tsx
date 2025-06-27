@@ -20,43 +20,99 @@ import {
 } from "@/components/ui/form";
 import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { BodyMd } from "@/components/ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
-const EditBillingItemDialog = ({ children }) => {
+const EditBillingItemDialog = ({ children, item, update, index }) => {
+  const [open, setOpen] = useState(false);
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered title="Edit Billing Item Details">
         <div>
-          <EditBillingItemForm />
+          <EditBillingItemForm
+            item={item}
+            update={update}
+            index={index}
+            onSuccess={() => {
+              setOpen(false);
+            }}
+          />
         </div>
       </DialogContentBordered>
     </Dialog>
   );
 };
 
-const EditBillingItemForm = () => {
+const EditBillingItemForm = ({ item, update, index, onSuccess }) => {
+  console.log("edit bill", item);
   const form = useForm({
     defaultValues: {
-      name: "",
+      name: item?.title || "",
       quantity: {
-        stock: "",
+        stock: Number(item?.quantity) || null,
         type: "primary",
       },
       rate: {
-        price: "",
+        price: Number(item?.rate) || null,
       },
       discount: {
-        discountPercent: "",
-        discountAmount: "",
+        discountPercent: item?.discountPercent || "",
+        discountAmount: item?.discountAmount || "",
       },
+      subtotal: 0,
     },
   });
-  const primaryUnit = false;
-  const secondaryUnit = true;
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const { setValue } = form;
+
+  const quantity = form.watch("quantity").stock;
+  const rate = form.watch("rate").price;
+
+  const totalAMmount = quantity * rate;
+
+  const discountAmount = form.watch("discount").discountAmount;
+
+  const subtotal = form.watch("subtotal");
+
+  console.log("total", quantity, rate, totalAMmount);
+
+  useEffect(() => {
+    const subTotal = totalAMmount - Number(discountAmount);
+    setValue("subtotal", subTotal);
+  }, [totalAMmount, discountAmount, setValue]);
+
+  function onSubmit(data) {
+    const biillingData = {
+      ...item,
+      quantity: data.quantity.stock,
+      rate: data.rate.price,
+      discountPercent: data.discount.discountPercent,
+      discountAmount: data.discount.discountAmount,
+    };
+    console.log("data", data, biillingData);
+    update(index, biillingData);
+    onSuccess();
+  }
+  const salesPrice = item?.salesPrice;
+  const primaryUnit = item?.primaryUnit;
+  const secondaryUnit = item?.secondaryUnit;
+  const conversionRate = item?.conversionRate;
+  const secondaryUnitSalesPrice = item?.secondaryUnitSalesPrice;
+
+  const unitType = form.watch("quantity").type;
+
+  console.log("unitType", unitType);
   return (
     <Form {...form}>
-      <form>
+      <form
+        onSubmit={(e) => {
+          form.handleSubmit(onSubmit)(e);
+        }}
+      >
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <FormField
@@ -89,49 +145,45 @@ const EditBillingItemForm = () => {
                         intent="transparent"
                         value={value}
                         onChange={onChange}
-                        // onInputChange={(val) =>
-                        //   onChange({ ...value, stock: val })
-                        // }
-                        // onSelectChange={(val) => {
-                        //   onChange({ ...value, type: val });
-                        //   if (val === "secondary") {
-                        //     //if the type is secondary use secondary_unit_Sales_price else sales or purchase_price divided by conversion_rate
-                        //     const updateRate =
-                        //       type === "add"
-                        //         ? Number(item?.purchase_price) > 0
-                        //           ? Number(item.purchase_price) /
-                        //             Number(item?.conversion_rate || 1)
-                        //           : 0
-                        //         : Number(item?.secondary_unit_sales_price) > 0
-                        //           ? Number(item.secondary_unit_sales_price)
-                        //           : Number(item?.sales_price) > 0
-                        //             ? Number(item.sales_price) /
-                        //               Number(item?.conversion_rate || 1)
-                        //             : 0;
-                        //     form.setValue(
-                        //       "rate",
-                        //       parseFloat(updateRate.toFixed(2))
-                        //     );
-                        //   } else {
-                        //     form.setValue(
-                        //       "rate",
-                        //       type === "add"
-                        //         ? Number(item?.purchase_price ?? 0)
-                        //         : Number(item?.sales_price ?? 0)
-                        //     );
-                        //   }
-                        // }}
-                        // conversionRate={item?.conversion_rate || 1}
-                        // options={[
-                        //   {
-                        //     value: "primary",
-                        //     label: item?.primary_unit_title,
-                        //   },
-                        //   {
-                        //     value: "secondary",
-                        //     label: item?.secondary_unit_title,
-                        //   },
-                        // ]}
+                        onInputChange={(val) =>
+                          onChange({ ...value, stock: val })
+                        }
+                        onSelectChange={(val) => {
+                          onChange({ ...value, type: val });
+                          if (val === "secondary") {
+                            //if the type is secondary use secondary_unit_Sales_price else sales or purchase_price divided by conversion_rate
+                            const updateRate =
+                              Number(secondaryUnitSalesPrice) > 0
+                                ? Number(secondaryUnitSalesPrice)
+                                : Number(salesPrice) > 0
+                                  ? Number(salesPrice) /
+                                    Number(conversionRate || 1)
+                                  : 0;
+                            console.log(
+                              "updaterate",
+                              updateRate,
+                              conversionRate,
+                            );
+                            form.setValue("rate", {
+                              price: parseFloat(updateRate.toFixed(2)),
+                            });
+                          } else {
+                            form.setValue("rate", {
+                              price: Number(salesPrice ?? 0),
+                            });
+                          }
+                        }}
+                        conversionRate={conversionRate || 1}
+                        options={[
+                          {
+                            value: "primary",
+                            label: primaryUnit,
+                          },
+                          {
+                            value: "secondary",
+                            label: secondaryUnit,
+                          },
+                        ]}
                         {...rest}
                       />
                     ) : (
@@ -140,6 +192,8 @@ const EditBillingItemForm = () => {
                           intent="transparent"
                           value={value.stock}
                           onChange={(val) => onChange({ ...value, stock: val })}
+                          className={primaryUnit && "pr-16"}
+                          endIcon={primaryUnit}
                           {...rest}
                         />
                       </FormControl>
@@ -160,7 +214,13 @@ const EditBillingItemForm = () => {
                         intent="transparent"
                         onChange={(val) => onChange({ ...value, price: val })}
                         startIcon="Rs. "
-                        // endIcon={primaryShort && `/${primaryShort}`}
+                        endIcon={
+                          unitType === "primary" && primaryUnit
+                            ? `/${primaryUnit}`
+                            : unitType === "secondary" && secondaryUnit
+                              ? `/${secondaryUnit}`
+                              : ""
+                        }
                         {...rest}
                       />
                     </FormControl>
@@ -193,7 +253,7 @@ const EditBillingItemForm = () => {
                             discountAmount:
                               Number(
                                 (
-                                  subtotal *
+                                  totalAMmount *
                                   (Number(discountValue) / 100)
                                 ).toFixed(2),
                               ) || "",
@@ -209,22 +269,24 @@ const EditBillingItemForm = () => {
                     <FormControl>
                       <InputWithCurrencyPrefix
                         intent="transparent"
-                        // value={value.discountAmount}
-                        // onChange={(value) => {
-                        //   if (subtotal) {
-                        //     let discountPercentValue = value
-                        //       ? Number(((value / subtotal) * 100).toFixed(2))
-                        //       : "";
-                        //     if (Number(discountPercentValue) >= 100) {
-                        //       discountPercentValue = 100;
-                        //       value = subtotal;
-                        //     }
-                        //     onChange({
-                        //       discountPercent: discountPercentValue,
-                        //       discountAmount: value,
-                        //     });
-                        //   }
-                        // }}
+                        value={value.discountAmount}
+                        onChange={(value) => {
+                          if (totalAMmount) {
+                            let discountPercentValue = value
+                              ? Number(
+                                  ((value / totalAMmount) * 100).toFixed(2),
+                                )
+                              : "";
+                            if (Number(discountPercentValue) >= 100) {
+                              discountPercentValue = 100;
+                              value = totalAMmount;
+                            }
+                            onChange({
+                              discountPercent: discountPercentValue,
+                              discountAmount: value,
+                            });
+                          }
+                        }}
                       />
                     </FormControl>
                   </div>
@@ -233,7 +295,9 @@ const EditBillingItemForm = () => {
             />
             <div className="bg-surface-disabled p-3 rounded-4 flex justify-between">
               <BodyMd>Total Amount:</BodyMd>
-              <BodyMd className="font-medium">Rs. 300</BodyMd>
+              <BodyMd className="font-medium">
+                {currencyFormatter(subtotal)}
+              </BodyMd>
             </div>
             <DialogFooterBordered className="justify-between">
               <Button

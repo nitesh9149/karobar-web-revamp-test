@@ -1,21 +1,29 @@
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { cn, scrollTo } from "@/utils";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 
-const CategoryFilterSection = () => {
+const CategoryFilterSection = ({ activeButton, setActiveButton }) => {
   const scrollRef = useRef(null);
 
-  const [activeButton, setActiveButton] = useState("all");
+  const { data: categories } = useAllInventoryCategories();
+
+  const categoryList = categories
+    ? [{ name: "All Categories", idx: "all" }, ...categories]
+    : [];
 
   const { scrollXProgress, scrollX } = useScroll({ container: scrollRef });
+
   const prevBtnDisplay = useTransform(scrollX, (value) =>
     value ? "inline-flex" : "none",
   );
+
   const nextBtnDisplay = useTransform(scrollXProgress, (value) =>
     value > 0.98 ? "none" : "inline-flex",
   );
+
   return (
     <div className={cn("flex relative max-w-[calc(100dvw-50px)]")}>
       <motion.div
@@ -71,21 +79,21 @@ const CategoryFilterSection = () => {
         ref={scrollRef}
         className="flex gap-3 overflow-x-auto scrollbar-none p-1"
       >
-        {categoryList?.map((list) => {
-          if (!list) return;
+        {categoryList?.map((category) => {
+          if (!category) return;
           return (
             <Button
               className="flex-shrink-0"
               onClick={() => {
-                setActiveButton(list?.value);
+                setActiveButton(category?.idx);
               }}
-              key={list?.value}
+              key={category?.idx}
               intent={
-                list?.value === activeButton ? "primary" : "neutralAccent"
+                category?.idx === activeButton ? "primary" : "neutralAccent"
               }
               size="2"
             >
-              {list?.label}
+              {category?.name}
             </Button>
           );
         })}
@@ -141,14 +149,5 @@ const CategoryFilterSection = () => {
     </div>
   );
 };
-const categoryList = [
-  { label: "All Categories", value: "all" },
-  { label: "Foods", value: "foods" },
-  { label: "Drinks", value: "drinks" },
-  { label: "Grocery", value: "grocery" },
-  { label: "Clothes", value: "clothes" },
-  { label: "Shoes", value: "shoes" },
-  { label: "Mobile Phone", value: "mobile" },
-];
 
 export { CategoryFilterSection };

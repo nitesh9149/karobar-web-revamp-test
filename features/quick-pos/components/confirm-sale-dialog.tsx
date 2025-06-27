@@ -30,16 +30,39 @@ import { DatePicker, Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd } from "@/components/ui/typography";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 
-const ConfirmSaleDialog = ({ children }) => {
+const ConfirmSaleDialog = ({ children, form, subtotal, totalAmount }) => {
+  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
+    useSerialNumbers();
+
+  const prevSerialNumber = useIncrementSerialNumber({
+    data: serialNumbers,
+    type: "sale",
+  });
+
+  const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
+    usePaymentAccounts();
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered title="Confirm Sale" className="max-w-[600px]">
         <div>
-          <ConfirmSaleForm />
+          <ConfirmSaleForm
+            serialNumbers={serialNumbers}
+            paymentMethods={paymentMethods}
+            prevSerialNumber={prevSerialNumber}
+            invoiceForm={form.watch()}
+            subtotal={subtotal}
+            totalAmount={totalAmount}
+          />
         </div>
       </DialogContentBordered>
     </Dialog>
@@ -47,16 +70,99 @@ const ConfirmSaleDialog = ({ children }) => {
 };
 
 const ConfirmSaleForm = ({
-  disableField = false,
   serialNumbers,
-  paymentMethods = [],
+  paymentMethods,
+  prevSerialNumber,
+  invoiceForm,
+  subtotal,
+  totalAmount,
 }) => {
   const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(false);
   const [receiveChecked, setReceiveChecked] = useState(false);
-  const form = useForm();
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const invoiceSchema = z
+    .object({
+      party: z.any().optional(),
+      invoiceNumber: z
+        .object({
+          prefix: z.string().optional(),
+          serialNumber: z.coerce.number().optional(),
+        })
+        .optional(),
+      manualInvoiceNumber: z.string().optional(),
+      date: z.coerce.date(),
+      receivedAmount: z.coerce.number().optional(),
+      remarks: z.string().optional(),
+      paymentMethod: z.string().min(1, { message: `Payment mode is required` }),
+    })
+    .superRefine((val, ctx) => {
+      if (!val.party) {
+        ctx.addIssue({
+          path: ["party"],
+          code: z.ZodIssueCode.custom,
+          message: "Party name is required",
+        });
+      }
+      if (!val.invoiceNumber.serialNumber && !isManualInvoiceNumber) {
+        ctx.addIssue({
+          path: ["invoiceNumber"],
+          code: z.ZodIssueCode.custom,
+          message: "Invoice no. is required",
+        });
+      }
+      if (!val.manualInvoiceNumber?.trim() && isManualInvoiceNumber) {
+        ctx.addIssue({
+          path: ["manualInvoiceNumber"],
+          code: z.ZodIssueCode.custom,
+          message: "Invoice no. is required",
+        });
+      }
+    });
+
+  const defaultValues = {
+    party: "",
+    invoiceNumber: prevSerialNumber,
+    manualInvoiceNumber: "",
+    date: new Date(),
+    remarks: "",
+    receivedAmount: "",
+    paymentMethod: paymentMethods[0]?.idx,
+  };
+
+  const form = useForm({
+    resolver: zodResolver(invoiceSchema),
+    defaultValues: defaultValues,
+  });
+
+  const isOnCash = form.watch("party")?.idx === "cash";
+
+  const watchreceivedAmount = Number(form.watch("receivedAmount"));
+
+  const totalAmountSum = totalAmount - Number(form.watch("receivedAmount"));
+
+  console.log("billing items", invoiceForm?.billingItems);
+
+  function onSubmit(data) {
+    const billingItems = invoiceForm?.billingItems?.map((billingItem) => {
+      const { idx, rate, quantity, discountAmount, secondaryUnit } =
+        billingItem;
+      return {
+        item: idx,
+        rate: rate,
+        quantity: quantity,
+        discount_amount: discountAmount || 0,
+        secondary_unit: false,
+      };
+    });
+    console.log("form data", data, billingItems);
+  }
+
+  console.log("watchreceivedAmount", watchreceivedAmount);
   return (
     <Form {...form}>
-      <form>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -121,19 +227,7 @@ const ConfirmSaleForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Invoice Date</FormLabel>
-                    <DatePicker
-                      date={field.value}
-                      //   setDate={(value) => {
-                      //     field.onChange(value);
-                      //     if (!Number.isNaN(Number(dueDays))) {
-                      //       const dueDate = addDays(
-                      //         new Date(value),
-                      //         Number(dueDays)
-                      //       );
-                      //       setValue("dueDate", dueDate);
-                      //     }
-                      //   }}
-                    />
+                    <DatePicker date={field.value} setDate={field.onChange} />
                   </FormItem>
                 )}
               />
@@ -153,6 +247,7 @@ const ConfirmSaleForm = ({
                   <PartiesCombobox
                     {...field}
                     autoFocus={true}
+                    viewOnCashItem={true}
                     type="sale"
                     placeholder="Search for party"
                   />
@@ -163,40 +258,44 @@ const ConfirmSaleForm = ({
             <FormSeparator className="border-dashed border-t-border" />
             <BodyMd className="text-default-secondary">
               Total Amount:{" "}
-              <span className="text-default font-semibold">Rs. 2,000</span>
+              <span className="text-default font-semibold">
+                {currencyFormatter(totalAmount)}
+              </span>
             </BodyMd>
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <FormField
-                  control={form.control}
-                  name="receivedAmount"
-                  render={({ field }) => (
-                    <FormItem className="flex-col gap-1">
-                      <Label className="flex-shrink-0 flex items-center gap-x-2">
-                        <Checkbox
-                          checked={receiveChecked}
-                          onCheckedChange={(checked) => {
-                            setReceiveChecked(checked);
-                            //   if (checked) {
-                            //     field.onChange(watchTotalAmount);
-                            //   }
-                          }}
-                        />
-                        Received Amount
-                      </Label>
-                      <FormControl>
-                        <FormItem>
-                          <InputWithCurrencyPrefix
-                            disabled={receiveChecked}
-                            intent="transparent"
-                            autoComplete="off"
-                            {...field}
+                {totalAmount > 0 && !isOnCash && (
+                  <FormField
+                    control={form.control}
+                    name="receivedAmount"
+                    render={({ field }) => (
+                      <FormItem className="flex-col gap-1">
+                        <Label className="flex-shrink-0 flex items-center gap-x-2">
+                          <Checkbox
+                            checked={receiveChecked}
+                            onCheckedChange={(checked) => {
+                              setReceiveChecked(checked);
+                              if (checked) {
+                                field.onChange(totalAmount);
+                              }
+                            }}
                           />
-                        </FormItem>
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
+                          Received Amount
+                        </Label>
+                        <FormControl>
+                          <FormItem>
+                            <InputWithCurrencyPrefix
+                              disabled={receiveChecked}
+                              intent="transparent"
+                              autoComplete="off"
+                              {...field}
+                            />
+                          </FormItem>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                )}
                 <FormField
                   control={form.control}
                   name="paymentMethod"
@@ -213,43 +312,59 @@ const ConfirmSaleForm = ({
                   )}
                 />
               </div>
-              <BodyMd className="flex items-center gap-2 text-error">
-                <span className="text-icon-error">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
-                    fill="none"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fill="#E5484D"
-                      d="M10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zM11 13a1 1 0 11-2 0 1 1 0 012 0z"
-                    ></path>
-                    <path
-                      fill="currentcolor"
-                      fillRule="evenodd"
-                      d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
-                      clipRule="evenodd"
-                    ></path>
-                  </svg>
-                </span>
-                <span className="text-error">
-                  Received amount can&apos;t be greater than total amount
-                </span>
-              </BodyMd>
-              <div className="bg-surface-primary p-3 rounded-4 flex justify-between">
-                <BodyMd className="text-primary-hover">Change Amount:</BodyMd>
-                <BodyMd className="font-medium text-primary-hover">
-                  Rs. 300
-                </BodyMd>
-              </div>
-              <div className="bg-surface-secondary p-3 rounded-4 flex justify-between">
-                <BodyMd className="text-secondary-hover">Balance Due:</BodyMd>
-                <BodyMd className="font-medium text-secondary-hover">
-                  Rs. 400
-                </BodyMd>
-              </div>
+              {watchreceivedAmount > 0 && !isOnCash && !receiveChecked && (
+                <>
+                  {totalAmountSum < 0 && (
+                    <>
+                      <BodyMd className="flex items-center gap-2 text-error">
+                        <span className="text-icon-error">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            fill="none"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fill="#E5484D"
+                              d="M10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zM11 13a1 1 0 11-2 0 1 1 0 012 0z"
+                            ></path>
+                            <path
+                              fill="currentcolor"
+                              fillRule="evenodd"
+                              d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
+                              clipRule="evenodd"
+                            ></path>
+                          </svg>
+                        </span>
+                        <span className="text-error">
+                          Received amount can&apos;t be greater than total
+                          amount
+                        </span>
+                      </BodyMd>
+                      <div className="bg-surface-primary p-3 rounded-4 flex justify-between">
+                        <BodyMd className="text-primary-hover">
+                          Change Amount:
+                        </BodyMd>
+                        <BodyMd className="font-medium text-primary-hover">
+                          Rs. 300
+                        </BodyMd>
+                      </div>
+                    </>
+                  )}
+
+                  {totalAmountSum > 0 && (
+                    <div className="bg-surface-secondary p-3 rounded-4 flex justify-between">
+                      <BodyMd className="text-secondary-hover">
+                        Balance Due:
+                      </BodyMd>
+                      <BodyMd className="font-medium text-secondary-hover">
+                        Rs. 400
+                      </BodyMd>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
             <FormSeparator className="border-dashed border-t-border" />
@@ -275,7 +390,7 @@ const ConfirmSaleForm = ({
               <DialogClose>
                 <Button intent="ghost">Cancel </Button>
               </DialogClose>
-              <Button iconStart={SaveIcon} intent="outline">
+              <Button type="submit" iconStart={SaveIcon} intent="outline">
                 Save Only
               </Button>
               <Button iconStart={PrintIcon}>Save & Print</Button>

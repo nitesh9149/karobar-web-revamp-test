@@ -5,20 +5,32 @@ import { BodyMd, BodySm } from "@/components/ui/typography";
 import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input";
 import { EditBillingItemDialog } from "./edit-billing-item-dialog";
 import { useEffect, useState } from "react";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const BillingItemCard = ({ item, remove, update, index }) => {
   const [count, setCount] = useState(item?.quantity);
 
+  const currencyFormatter = useCurrencyPositionFormatter();
+
   useEffect(() => {
     update(index, { ...item, quantity: count });
   }, [count, index]);
+
+  const totalAmount =
+    item?.quantity * Number(item?.rate) - Number(item?.discountAmount);
+
+  useEffect(() => {
+    update(index, { ...item, totalAmount: totalAmount });
+  }, [totalAmount, index]);
+
+  // console.log("billing item card", item);
 
   return (
     <Card className="md:flex-col md:items-start">
       <div className="flex justify-between items-center gap-2 w-full">
         <BodyMd className="font-medium">{item?.title}</BodyMd>
         <div className="flex gap-1">
-          <EditBillingItemDialog>
+          <EditBillingItemDialog item={item} update={update} index={index}>
             <IconButton size="1" intent="ghost">
               <EditIcon />
             </IconButton>
@@ -36,14 +48,22 @@ const BillingItemCard = ({ item, remove, update, index }) => {
         </div>
       </div>
       <BodySm>
-        {item?.quantity} Pcs X Rs. {item?.rate}
+        {item?.quantity} {item?.primaryUnit} X {currencyFormatter(item?.rate)}
       </BodySm>
+      {item?.discountAmount && (
+        <BodySm>
+          {item?.discountPercent}% Discount ={" "}
+          {currencyFormatter(item?.discountAmount)}
+        </BodySm>
+      )}
       <div className="flex justify-between items-center gap-2 w-full">
         <IncreaseOrDecreaseNumberInput
           count={item?.quantity}
           setCount={setCount}
         />
-        <BodyMd className="text-primary font-medium">Rs. 400</BodyMd>
+        <BodyMd className="text-primary font-medium">
+          {currencyFormatter(totalAmount)}
+        </BodyMd>
       </div>
     </Card>
   );
