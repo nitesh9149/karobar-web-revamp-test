@@ -361,7 +361,7 @@ function TransferBalanceForm({
                 )}
               />
 
-              {/* {disableField && images.length === 0 ? null : (
+              {disableField && images.length === 0 ? null : (
                 <FormField
                   control={form.control}
                   name="imageData"
@@ -379,7 +379,7 @@ function TransferBalanceForm({
                     </FormItem>
                   )}
                 />
-              )} */}
+              )}
             </div>
           </DialogContentBorderedScrollableArea>
 
