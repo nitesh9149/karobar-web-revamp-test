@@ -557,8 +557,8 @@ const filterByOptions = [
   { label: "Sales Return", value: "sale-return" },
   { label: "Purchase Return", value: "purchase-return" },
   { label: "Quotation", value: "estimate" },
-  // { label: "Add Balance", value: TRANSACTION_TYPE.addBalance },
-  // { label: "Reduce Balance", value: TRANSACTION_TYPE.reduceBalance },
+  { label: "Add Balance", value: TRANSACTION_TYPE.addBalance },
+  { label: "Reduce Balance", value: TRANSACTION_TYPE.reduceBalance },
 ];
 
 const PaymentInIcon = () => (
