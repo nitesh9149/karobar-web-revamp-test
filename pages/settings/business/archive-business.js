@@ -40,7 +40,6 @@ function ArchiveBusinessPage() {
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [shouldPoll, setShouldPoll] = useState(false);
-  const pollCountRef = useRef(0);
 
   const business = useBusinessStore((state) => state.business);
 
@@ -97,20 +96,6 @@ function ArchiveBusinessPage() {
       window.location.reload();
     }
   }, [bookClosureStatus]);
-
-  useEffect(() => {
-    if (pollCountRef.current >= 5 && !bookClosureStatus?.is_book_closed) {
-      setShouldPoll(false);
-      setIsLoadingDialogOpen(false);
-      toast({
-        intent: "destructiveOutline",
-        title: "Business archive failed!",
-      });
-    }
-    if (isRefetching) {
-      pollCountRef.current += 1;
-    }
-  }, [isRefetching, bookClosureStatus?.is_book_closed, toast]);
 
   const cancelButton = (
     <Button
