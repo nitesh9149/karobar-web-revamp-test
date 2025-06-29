@@ -51,12 +51,10 @@ function CloseFiscalYearPage() {
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [isSuccessFormOpen, setIsSuccessFormOpen] = useState(false);
   const [shouldPoll, setShouldPoll] = useState(false);
-  const pollCountRef = useRef(0);
 
   const business = useBusinessStore((state) => state.business);
-  const { toast } = useToast();
 
-  const { data: bookClosureStatus, isRefetching } = useBookClosureStatus({
+  const { data: bookClosureStatus } = useBookClosureStatus({
     idx: business?.idx,
     enabled: shouldPoll,
     refetchInterval: 7000, // poll every 7 seconds
@@ -114,20 +112,6 @@ function CloseFiscalYearPage() {
       setIsSuccessFormOpen(true);
     }
   }, [bookClosureStatus]);
-
-  useEffect(() => {
-    if (pollCountRef.current >= 5 && !bookClosureStatus?.is_book_closed) {
-      setShouldPoll(false);
-      setIsLoadingDialogOpen(false);
-      toast({
-        intent: "destructiveOutline",
-        title: "Creating new fiscal year book failed!",
-      });
-    }
-    if (isRefetching) {
-      pollCountRef.current += 1;
-    }
-  }, [isRefetching, bookClosureStatus?.is_book_closed, toast]);
 
   const isFirstStep = step === 1;
 
