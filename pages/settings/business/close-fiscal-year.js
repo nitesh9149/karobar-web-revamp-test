@@ -75,15 +75,13 @@ function CloseFiscalYearPage() {
   });
 
   const dateFormatter = useDateFormatter();
-  const profileName = `${business.name} FY ${
+  const currentYear = parseInt(
     dateFormatter(new Date(), {
       formatStr: "yyyy MMM dd",
-    }).split(" ")[0] - 1
-  }/${
-    dateFormatter(new Date(), {
-      formatStr: "yyyy MMM dd",
-    }).split(" ")[0]
-  }`;
+    }).split(" ")[0],
+    10,
+  );
+  const profileName = `${business.name} FY ${currentYear}/${currentYear + 1}`;
 
   const form = useForm({
     defaultValues: { profileName: profileName, closingDate: new Date() },
