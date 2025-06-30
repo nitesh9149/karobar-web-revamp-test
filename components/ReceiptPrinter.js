@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import ReceiptPrinterEncoder from "@point-of-sale/receipt-printer-encoder";
 import { PrintIcon } from "./icons";
 import { capitalize, cn } from "@/utils";
-import { buttonVariants } from "./ui/button";
+import { buttonVariants, ButtonWithLoader } from "./ui/button";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -42,11 +42,17 @@ export default function ThermalPrinterButton({
   business,
   invoiceSettings,
   invoiceDetails,
+  isConfirmSale = false,
+  setIsSaveAndPrint,
+  disabledAndLoading,
+  printerAction,
 }) {
   const { device, setDevice, services, setServices } = useThermalPrint();
   const [isConnecting, setIsConnecting] = useState(false);
 
   const { toast } = useToast();
+
+  console.log("invoiceDetails", invoiceDetails);
 
   const thermalPrinterServices = ["000018f0-0000-1000-8000-00805f9b34fb"];
   const printPageSize = invoiceSettings?.printPageSize || "inch2";
@@ -92,12 +98,16 @@ export default function ThermalPrinterButton({
       setServices(serviceData);
     } catch (err) {
       console.log("error", err, err.message);
-      toast({
-        intent: "destructiveOutline",
-        title: `Failed to connect to the printer`,
-        description:
-          "Please ensure the printer is powered on, bluetooth is turned on, and not in use by another application.",
-      });
+      if (isConfirmSale) {
+        printerAction?.();
+      } else {
+        toast({
+          intent: "destructiveOutline",
+          title: `Failed to connect to the printer`,
+          description:
+            "Please ensure the printer is powered on, bluetooth is turned on, and not in use by another application.",
+        });
+      }
     } finally {
       setIsConnecting(false);
     }
@@ -784,40 +794,68 @@ export default function ThermalPrinterButton({
     }
   }, [device, setServices, invoiceSettings?.printMode]);
 
+  useEffect(() => {
+    if (isConfirmSale && invoiceDetails) {
+      if (invoiceSettings?.printMode === "usb") {
+        printReceiptUsb();
+        printerAction?.();
+      } else if (device) {
+        printReceiptBluetooth();
+        printerAction?.();
+      } else {
+        connectToDevice();
+      }
+      mixpanel.trackViewInvoiceAction({ print: true });
+    }
+  }, [isConfirmSale, invoiceDetails, device]);
+
   return (
     <>
       <div className="flex gap-2">
-        <button
-          className={cn(
-            buttonVariants({
-              size: 2,
-              intent: "outline",
-              className: "cursor-pointer",
-            }),
-          )}
-          disabled={isConnecting}
-          onClick={() => {
-            if (invoiceSettings?.printMode === "usb") {
-              printReceiptUsb();
-            } else if (device) {
-              printReceiptBluetooth();
-            } else {
-              connectToDevice();
-            }
-            mixpanel.trackViewInvoiceAction({ print: true });
-          }}
-        >
-          <span>
-            <PrintIcon />
-          </span>
-          {invoiceSettings?.printMode === "usb"
-            ? "Print Receipt"
-            : device
+        {isConfirmSale ? (
+          <ButtonWithLoader
+            onClick={() => {
+              setIsSaveAndPrint(true);
+            }}
+            disabledAndLoading={disabledAndLoading}
+            type="submit"
+            iconStart={PrintIcon}
+          >
+            Save & Print
+          </ButtonWithLoader>
+        ) : (
+          <button
+            className={cn(
+              buttonVariants({
+                size: 2,
+                intent: "outline",
+                className: "cursor-pointer",
+              }),
+            )}
+            disabled={isConnecting}
+            onClick={() => {
+              if (invoiceSettings?.printMode === "usb") {
+                printReceiptUsb();
+              } else if (device) {
+                printReceiptBluetooth();
+              } else {
+                connectToDevice();
+              }
+              mixpanel.trackViewInvoiceAction({ print: true });
+            }}
+          >
+            <span>
+              <PrintIcon />
+            </span>
+            {invoiceSettings?.printMode === "usb"
               ? "Print Receipt"
-              : isConnecting || isLoading
-                ? "Connecting..."
-                : "Connect to Printer"}
-        </button>
+              : device
+                ? "Print Receipt"
+                : isConnecting || isLoading
+                  ? "Connecting..."
+                  : "Connect to Printer"}
+          </button>
+        )}
 
         {services?.length > 0 && invoiceSettings?.printMode === "usb" && (
           <Select value={device} onValueChange={setDevice}>
@@ -837,7 +875,7 @@ export default function ThermalPrinterButton({
           </Select>
         )}
 
-        {device && invoiceSettings?.printMode !== "usb" && (
+        {device && invoiceSettings?.printMode !== "usb" && !isConfirmSale && (
           <button
             className={cn(
               buttonVariants({

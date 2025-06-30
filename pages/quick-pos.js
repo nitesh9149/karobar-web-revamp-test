@@ -404,6 +404,7 @@ const BillingItemsSection = ({
               form={form}
               subtotal={subtotal}
               totalAmount={totalAmount}
+              remove={remove}
             >
               <Button className="w-full">Continue Billing</Button>
             </ConfirmSaleDialog>

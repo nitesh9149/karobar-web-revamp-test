@@ -1,13 +1,14 @@
-import { PrintIcon } from "@/components/icons";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { PartiesCombobox } from "@/components/parties-combobox";
 import { PaymentSelect } from "@/components/payment-select";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
+import ThermalPrinterButton from "@/components/ReceiptPrinter";
 import {
   AmountIndicator,
+  INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_NUMBER,
 } from "@/components/sales/create-edit-invoice-form";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -34,24 +35,38 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import { useToast } from "@/hooks/use-toast";
+import { useCreateOrUpdateSales } from "@/query-mutations/sales";
+import { useBusinessStore } from "@/stores/business";
+import {
+  getConcatenatedPrefixAndSerial,
+  getHiddenInvoiceNumber,
+} from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { formatISO } from "date-fns";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useShallow } from "zustand/react/shallow";
 
-const ConfirmSaleDialog = ({ children, form, subtotal, totalAmount }) => {
-  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
-    useSerialNumbers();
+const ConfirmSaleDialog = ({
+  children,
+  form,
+  subtotal,
+  totalAmount,
+  remove,
+}) => {
+  const [open, setOpen] = useState(false);
+  const { data: serialNumbers } = useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
     data: serialNumbers,
     type: "sale",
   });
 
-  const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
-    usePaymentAccounts();
+  const { data: paymentMethods } = usePaymentAccounts();
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered title="Confirm Sale" className="max-w-[600px]">
         <div>
@@ -62,6 +77,10 @@ const ConfirmSaleDialog = ({ children, form, subtotal, totalAmount }) => {
             invoiceForm={form.watch()}
             subtotal={subtotal}
             totalAmount={totalAmount}
+            onSuccess={() => {
+              setOpen(false);
+              remove();
+            }}
           />
         </div>
       </DialogContentBordered>
@@ -76,11 +95,24 @@ const ConfirmSaleForm = ({
   invoiceForm,
   subtotal,
   totalAmount,
+  onSuccess,
 }) => {
   const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(false);
   const [receiveChecked, setReceiveChecked] = useState(false);
+  const [transactionDetail, setTransactionDetail] = useState();
+  const [isSaveAndPrint, setIsSaveAndPrint] = useState(false);
+
+  const { business, invoiceSettings, permissions } = useBusinessStore(
+    useShallow((state) => ({
+      business: state.business,
+      invoiceSettings: state.settings.invoiceSettings,
+      permissions: state.permissions,
+    })),
+  );
 
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const { toast } = useToast();
 
   const invoiceSchema = z
     .object({
@@ -141,8 +173,45 @@ const ConfirmSaleForm = ({
   const watchreceivedAmount = Number(form.watch("receivedAmount"));
 
   const totalAmountSum = totalAmount - Number(form.watch("receivedAmount"));
+  const editMode = false;
 
-  console.log("billing items", invoiceForm?.billingItems);
+  const createOrUpdateSalesMutation = useCreateOrUpdateSales({
+    editMode,
+    onSuccess: (data) => {
+      if (isSaveAndPrint) {
+        setTransactionDetail(data);
+      } else {
+        toast({
+          intent: "successOutline",
+          title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+        });
+        form.reset(defaultValues);
+        onSuccess?.();
+      }
+    },
+    onError: ({ response }) => {
+      let errorMessage = "";
+      if (response?.data?.detail?.meta) {
+        errorMessage =
+          response?.data?.detail?.meta?.discount_amount?.[0] ??
+          response?.data?.detail?.meta?.[0].rate?.[0] ??
+          response?.data?.detail?.meta?.[0].discount_amount?.[0];
+      } else {
+        errorMessage = response?.data?.detail?.number?.[0]
+          ? "Invoice with this number already exists"
+          : (null ??
+            response?.data?.detail?.total_amount?.[0] ??
+            response?.data?.detail?.note?.[0]);
+      }
+
+      return toast({
+        intent: "destructiveOutline",
+        title: errorMessage || response?.data?.detail || "Something went wrong",
+      });
+    },
+  });
+
+  console.log("transaction detail", transactionDetail);
 
   function onSubmit(data) {
     const billingItems = invoiceForm?.billingItems?.map((billingItem) => {
@@ -156,10 +225,42 @@ const ConfirmSaleForm = ({
         secondary_unit: false,
       };
     });
-    console.log("form data", data, billingItems);
+
+    const concatenatedSerialNumber = isManualInvoiceNumber
+      ? getHiddenInvoiceNumber()
+      : getConcatenatedPrefixAndSerial(data.invoiceNumber);
+    let formData = new FormData();
+    formData.append("type", "sale");
+    formData.append("from_account", data.paymentMethod);
+    formData.append("used_amount", data.receivedAmount);
+    formData.append("number", concatenatedSerialNumber);
+    formData.append("manual_number", data.manualInvoiceNumber);
+    formData.append("date", formatISO(new Date(data.date)));
+    formData.append("party", data.party.idx === "cash" ? "" : data.party.idx);
+    formData.append("note", data.remarks);
+    formData.append("billing_total", subtotal.toFixed(2));
+    formData.append("total_amount", totalAmount);
+
+    formData.append(
+      "meta",
+      JSON.stringify({
+        details: {
+          ...(invoiceForm.tax.taxPercent !== "None" && {
+            tax_percent: invoiceForm.tax.taxPercent,
+          }),
+          discount_amount: invoiceForm.discount.discountAmount,
+          additional_charges: invoiceForm.charges,
+        },
+        billing_items: billingItems.length ? billingItems : [],
+      }),
+    );
+
+    for (const pair of formData.entries()) {
+      console.log(pair[0], pair[1]);
+    }
+    createOrUpdateSalesMutation.mutate(formData);
   }
 
-  console.log("watchreceivedAmount", watchreceivedAmount);
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -390,10 +491,70 @@ const ConfirmSaleForm = ({
               <DialogClose>
                 <Button intent="ghost">Cancel </Button>
               </DialogClose>
-              <Button type="submit" iconStart={SaveIcon} intent="outline">
+              <ButtonWithLoader
+                disabledAndLoading={
+                  createOrUpdateSalesMutation?.isPending && !isSaveAndPrint
+                }
+                type="submit"
+                iconStart={SaveIcon}
+                intent="outline"
+              >
                 Save Only
-              </Button>
-              <Button iconStart={PrintIcon}>Save & Print</Button>
+              </ButtonWithLoader>
+              {invoiceSettings?.defaultPrintType === "thermal" ? (
+                <ThermalPrinterButton
+                  disabledAndLoading={
+                    isSaveAndPrint && createOrUpdateSalesMutation?.isPending
+                  }
+                  printerAction={() => {
+                    onSuccess?.();
+                    toast({
+                      intent: "successOutline",
+                      title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+                    });
+                  }}
+                  setIsSaveAndPrint={setIsSaveAndPrint}
+                  business={business}
+                  invoiceSettings={invoiceSettings}
+                  isConfirmSale={true}
+                  invoiceDetails={transactionDetail}
+                />
+              ) : (
+                // <BlobProvider
+                //   document={
+                //     <BridgeContextProvider value={contextValues}>
+                //       {previewInvoiceStyle}
+                //     </BridgeContextProvider>
+                //   }
+                // >
+                //   {({ url, loading, error }) => (
+                //     <button
+                //       className={cn(
+                //         buttonVariants({
+                //           size: 2,
+                //           intent: "outline",
+                //           disabled: isLoading || !!loading || !!error,
+                //           className: "cursor-pointer",
+                //         })
+                //       )}
+                //       onClick={() => {
+                //         handlePrint(url);
+                //         mixpanel.trackViewTransactionAction({
+                //           type,
+                //           print: true,
+                //         });
+                //       }}
+                //     >
+                //       <span>
+                //         <PrintIcon />
+                //       </span>
+                //       {printText}
+                //     </button>
+                //   )}
+                // </BlobProvider>
+                ""
+              )}
+              {/* <Button iconStart={PrintIcon}>Save & Print</Button> */}
             </DialogFooterBordered>
           </div>
         </DialogContentBorderedScrollableArea>
