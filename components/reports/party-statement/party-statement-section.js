@@ -295,6 +295,7 @@ const PartyStatementReportSection = () => {
                   partiesData?.map((transaction) => (
                     <TransactionRow
                       key={transaction.idx}
+                      isSwitchActive={isSwitchActive}
                       showRemarksColumn={showRemarksColumn}
                       transaction={transaction}
                       paymentMethods={paymentMethods}
@@ -312,7 +313,12 @@ const PartyStatementReportSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
+const TransactionRow = ({
+  isSwitchActive,
+  transaction,
+  showRemarksColumn,
+  paymentMethods,
+}) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper
@@ -354,11 +360,20 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>
       )}
-      <TableCell>
-        {transaction?.total_amount
-          ? currencyPositionFormatter(Math.abs(transaction.total_amount ?? 0))
-          : TABLE_FALLBACK_TEXT}
-      </TableCell>
+      {isSwitchActive ? (
+        <TableCell>
+          {transaction?.total_amount
+            ? currencyPositionFormatter(Math.abs(transaction.debit ?? 0))
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      ) : (
+        <TableCell>
+          {transaction?.total_amount
+            ? currencyPositionFormatter(Math.abs(transaction.total_amount ?? 0))
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      )}
+
       <TableCell>
         {isPartyAdjustmentType(transaction.type) ||
         ["opening-balance", "party-opening-balance"].includes(transaction?.type)
