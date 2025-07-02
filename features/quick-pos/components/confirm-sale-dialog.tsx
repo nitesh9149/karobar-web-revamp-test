@@ -1,3 +1,4 @@
+import { PrintIcon } from "@/components/icons";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { PartiesCombobox } from "@/components/parties-combobox";
 import { PaymentSelect } from "@/components/payment-select";
@@ -44,7 +45,8 @@ import {
 } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatISO } from "date-fns";
-import { useState } from "react";
+import { useRouter } from "next/router";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useShallow } from "zustand/react/shallow";
@@ -102,7 +104,7 @@ const ConfirmSaleForm = ({
   const [transactionDetail, setTransactionDetail] = useState();
   const [isSaveAndPrint, setIsSaveAndPrint] = useState(false);
 
-  const { business, invoiceSettings, permissions } = useBusinessStore(
+  const { business, invoiceSettings } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
@@ -113,6 +115,8 @@ const ConfirmSaleForm = ({
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const { toast } = useToast();
+
+  const router = useRouter();
 
   const invoiceSchema = z
     .object({
@@ -180,6 +184,14 @@ const ConfirmSaleForm = ({
     onSuccess: (data) => {
       if (isSaveAndPrint) {
         setTransactionDetail(data);
+        if (invoiceSettings?.defaultPrintType === "regular") {
+          onSuccess?.();
+          toast({
+            intent: "successOutline",
+            title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+          });
+          router.push(`/preview-invoice/sale?invoiceId=${data?.idx}`);
+        }
       } else {
         toast({
           intent: "successOutline",
@@ -210,8 +222,6 @@ const ConfirmSaleForm = ({
       });
     },
   });
-
-  console.log("transaction detail", transactionDetail);
 
   function onSubmit(data) {
     const billingItems = invoiceForm?.billingItems?.map((billingItem) => {
@@ -255,311 +265,290 @@ const ConfirmSaleForm = ({
       }),
     );
 
-    for (const pair of formData.entries()) {
-      console.log(pair[0], pair[1]);
-    }
     createOrUpdateSalesMutation.mutate(formData);
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        <DialogContentBorderedScrollableArea>
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="manualInvoiceNumber"
-                render={({ field }) => (
-                  <FormItem className={!isManualInvoiceNumber ? "hidden" : ""}>
-                    <div className="flex items-center justify-between">
-                      <FormLabel>{INVOICE_TYPE_NUMBER["sale"]}</FormLabel>
-                      <Button
-                        onClick={() => {
-                          setIsManualInvoiceNumber(false);
-                        }}
-                        intent="plain"
-                        size="2"
-                        className="p-0 h-auto"
-                      >
-                        Auto-Generate
-                      </Button>
-                    </div>
-                    <FormControl>
-                      <Input intent="transparent" maxLength={25} {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="invoiceNumber"
-                render={({ field }) => (
-                  <FormItem className={isManualInvoiceNumber ? "hidden" : ""}>
-                    <div className="flex items-center justify-between">
-                      <FormLabel>{INVOICE_TYPE_NUMBER["sale"]}</FormLabel>
-                      <Button
-                        onClick={() => {
-                          setIsManualInvoiceNumber(true);
-                        }}
-                        intent="plain"
-                        size="2"
-                        className="p-0 h-auto"
-                      >
-                        Manual
-                      </Button>
-                    </div>
-                    <FormControl>
-                      <PrefixAndSerialInput
-                        type="sale"
-                        serialNumbers={serialNumbers}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Invoice Date</FormLabel>
-                    <DatePicker date={field.value} setDate={field.onChange} />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
-              control={form.control}
-              name="party"
-              render={({ field }) => (
-                <FormItem className="w-full sm:w-auto">
-                  <div className="flex items-center justify-between">
-                    <FormLabel>Bill to </FormLabel>
-                    {typeof field.value?.balance === "number" &&
-                      !isNaN(field.value?.balance) && (
-                        <AmountIndicator value={field.value?.balance} />
-                      )}
-                  </div>
-                  <PartiesCombobox
-                    {...field}
-                    autoFocus={true}
-                    viewOnCashItem={true}
-                    type="sale"
-                    placeholder="Search for party"
-                  />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormSeparator className="border-dashed border-t-border" />
-            <BodyMd className="text-default-secondary">
-              Total Amount:{" "}
-              <span className="text-default font-semibold">
-                {currencyFormatter(totalAmount)}
-              </span>
-            </BodyMd>
-            <div className="space-y-3">
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <DialogContentBorderedScrollableArea>
+            <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {totalAmount > 0 && !isOnCash && (
-                  <FormField
-                    control={form.control}
-                    name="receivedAmount"
-                    render={({ field }) => (
-                      <FormItem className="flex-col gap-1">
-                        <Label className="flex-shrink-0 flex items-center gap-x-2">
-                          <Checkbox
-                            checked={receiveChecked}
-                            onCheckedChange={(checked) => {
-                              setReceiveChecked(checked);
-                              if (checked) {
-                                field.onChange(totalAmount);
-                              }
-                            }}
-                          />
-                          Received Amount
-                        </Label>
-                        <FormControl>
-                          <FormItem>
-                            <InputWithCurrencyPrefix
-                              disabled={receiveChecked}
-                              intent="transparent"
-                              autoComplete="off"
-                              {...field}
-                            />
-                          </FormItem>
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                )}
                 <FormField
                   control={form.control}
-                  name="paymentMethod"
+                  name="manualInvoiceNumber"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Payment Method</FormLabel>
-                      <PaymentSelect
-                        value={field.value}
-                        options={paymentMethods}
-                        onChange={(value) => field.onChange(value)}
-                      />
+                    <FormItem
+                      className={!isManualInvoiceNumber ? "hidden" : ""}
+                    >
+                      <div className="flex items-center justify-between">
+                        <FormLabel>{INVOICE_TYPE_NUMBER["sale"]}</FormLabel>
+                        <Button
+                          onClick={() => {
+                            setIsManualInvoiceNumber(false);
+                          }}
+                          intent="plain"
+                          size="2"
+                          className="p-0 h-auto"
+                        >
+                          Auto-Generate
+                        </Button>
+                      </div>
+                      <FormControl>
+                        <Input intent="transparent" maxLength={25} {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
+                <FormField
+                  control={form.control}
+                  name="invoiceNumber"
+                  render={({ field }) => (
+                    <FormItem className={isManualInvoiceNumber ? "hidden" : ""}>
+                      <div className="flex items-center justify-between">
+                        <FormLabel>{INVOICE_TYPE_NUMBER["sale"]}</FormLabel>
+                        <Button
+                          onClick={() => {
+                            setIsManualInvoiceNumber(true);
+                          }}
+                          intent="plain"
+                          size="2"
+                          className="p-0 h-auto"
+                        >
+                          Manual
+                        </Button>
+                      </div>
+                      <FormControl>
+                        <PrefixAndSerialInput
+                          type="sale"
+                          serialNumbers={serialNumbers}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Invoice Date</FormLabel>
+                      <DatePicker date={field.value} setDate={field.onChange} />
+                    </FormItem>
+                  )}
+                />
               </div>
-              {watchreceivedAmount > 0 && !isOnCash && !receiveChecked && (
-                <>
-                  {totalAmountSum < 0 && (
-                    <>
-                      <BodyMd className="flex items-center gap-2 text-error">
-                        <span className="text-icon-error">
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            fill="none"
-                            viewBox="0 0 20 20"
-                          >
-                            <path
-                              fill="#E5484D"
-                              d="M10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zM11 13a1 1 0 11-2 0 1 1 0 012 0z"
-                            ></path>
-                            <path
-                              fill="currentcolor"
-                              fillRule="evenodd"
-                              d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
-                              clipRule="evenodd"
-                            ></path>
-                          </svg>
-                        </span>
-                        <span className="text-error">
-                          Received amount can&apos;t be greater than total
-                          amount
-                        </span>
-                      </BodyMd>
-                      <div className="bg-surface-primary p-3 rounded-4 flex justify-between">
-                        <BodyMd className="text-primary-hover">
-                          Change Amount:
+              <FormField
+                control={form.control}
+                name="party"
+                render={({ field }) => (
+                  <FormItem className="w-full sm:w-auto">
+                    <div className="flex items-center justify-between">
+                      <FormLabel>Bill to </FormLabel>
+                      {typeof field.value?.balance === "number" &&
+                        !isNaN(field.value?.balance) && (
+                          <AmountIndicator value={field.value?.balance} />
+                        )}
+                    </div>
+                    <PartiesCombobox
+                      {...field}
+                      autoFocus={true}
+                      viewOnCashItem={true}
+                      type="sale"
+                      placeholder="Search for party"
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormSeparator className="border-dashed border-t-border" />
+              <BodyMd className="text-default-secondary">
+                Total Amount:{" "}
+                <span className="text-default font-semibold">
+                  {currencyFormatter(totalAmount)}
+                </span>
+              </BodyMd>
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  {totalAmount > 0 && !isOnCash && (
+                    <FormField
+                      control={form.control}
+                      name="receivedAmount"
+                      render={({ field }) => (
+                        <FormItem className="flex-col gap-1">
+                          <Label className="flex-shrink-0 flex items-center gap-x-2">
+                            <Checkbox
+                              checked={receiveChecked}
+                              onCheckedChange={(checked) => {
+                                setReceiveChecked(checked);
+                                if (checked) {
+                                  field.onChange(totalAmount);
+                                }
+                              }}
+                            />
+                            Received Amount
+                          </Label>
+                          <FormControl>
+                            <FormItem>
+                              <InputWithCurrencyPrefix
+                                disabled={receiveChecked}
+                                intent="transparent"
+                                autoComplete="off"
+                                {...field}
+                              />
+                            </FormItem>
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  )}
+                  <FormField
+                    control={form.control}
+                    name="paymentMethod"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Payment Method</FormLabel>
+                        <PaymentSelect
+                          value={field.value}
+                          options={paymentMethods}
+                          onChange={(value) => field.onChange(value)}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                {watchreceivedAmount > 0 && !isOnCash && !receiveChecked && (
+                  <>
+                    {totalAmountSum < 0 && (
+                      <>
+                        <BodyMd className="flex items-center gap-2 text-error">
+                          <span className="text-icon-error">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              width="20"
+                              height="20"
+                              fill="none"
+                              viewBox="0 0 20 20"
+                            >
+                              <path
+                                fill="#E5484D"
+                                d="M10 6a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 6zM11 13a1 1 0 11-2 0 1 1 0 012 0z"
+                              ></path>
+                              <path
+                                fill="currentcolor"
+                                fillRule="evenodd"
+                                d="M17 10a7 7 0 11-14 0 7 7 0 0114 0zm-1.5 0a5.5 5.5 0 11-11 0 5.5 5.5 0 0111 0z"
+                                clipRule="evenodd"
+                              ></path>
+                            </svg>
+                          </span>
+                          <span className="text-error">
+                            Received amount can&apos;t be greater than total
+                            amount
+                          </span>
                         </BodyMd>
-                        <BodyMd className="font-medium text-primary-hover">
-                          Rs. 300
+                        <div className="bg-surface-primary p-3 rounded-4 flex justify-between">
+                          <BodyMd className="text-primary-hover">
+                            Change Amount:
+                          </BodyMd>
+                          <BodyMd className="font-medium text-primary-hover">
+                            Rs. 300
+                          </BodyMd>
+                        </div>
+                      </>
+                    )}
+
+                    {totalAmountSum > 0 && (
+                      <div className="bg-surface-secondary p-3 rounded-4 flex justify-between">
+                        <BodyMd className="text-secondary-hover">
+                          Balance Due:
+                        </BodyMd>
+                        <BodyMd className="font-medium text-secondary-hover">
+                          Rs. 400
                         </BodyMd>
                       </div>
-                    </>
-                  )}
+                    )}
+                  </>
+                )}
+              </div>
 
-                  {totalAmountSum > 0 && (
-                    <div className="bg-surface-secondary p-3 rounded-4 flex justify-between">
-                      <BodyMd className="text-secondary-hover">
-                        Balance Due:
-                      </BodyMd>
-                      <BodyMd className="font-medium text-secondary-hover">
-                        Rs. 400
-                      </BodyMd>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-
-            <FormSeparator className="border-dashed border-t-border" />
-            <FormField
-              control={form.control}
-              name="remarks"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Notes or Remarks</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      rows={3}
-                      intent="transparent"
-                      placeholder="Enter note or description ..."
-                      maxLength={500}
-                      {...field}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-            <DialogFooterBordered>
-              <DialogClose>
-                <Button intent="ghost">Cancel </Button>
-              </DialogClose>
-              <ButtonWithLoader
-                disabledAndLoading={
-                  createOrUpdateSalesMutation?.isPending && !isSaveAndPrint
-                }
-                type="submit"
-                iconStart={SaveIcon}
-                intent="outline"
-              >
-                Save Only
-              </ButtonWithLoader>
-              {invoiceSettings?.defaultPrintType === "thermal" ? (
-                <ThermalPrinterButton
+              <FormSeparator className="border-dashed border-t-border" />
+              <FormField
+                control={form.control}
+                name="remarks"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Notes or Remarks</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        rows={3}
+                        intent="transparent"
+                        placeholder="Enter note or description ..."
+                        maxLength={500}
+                        {...field}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <DialogFooterBordered>
+                <DialogClose>
+                  <Button intent="ghost">Cancel </Button>
+                </DialogClose>
+                <ButtonWithLoader
                   disabledAndLoading={
-                    isSaveAndPrint && createOrUpdateSalesMutation?.isPending
+                    createOrUpdateSalesMutation?.isPending && !isSaveAndPrint
                   }
-                  printerAction={() => {
-                    onSuccess?.();
-                    toast({
-                      intent: "successOutline",
-                      title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
-                    });
-                  }}
-                  setIsSaveAndPrint={setIsSaveAndPrint}
-                  business={business}
-                  invoiceSettings={invoiceSettings}
-                  isConfirmSale={true}
-                  invoiceDetails={transactionDetail}
-                />
-              ) : (
-                // <BlobProvider
-                //   document={
-                //     <BridgeContextProvider value={contextValues}>
-                //       {previewInvoiceStyle}
-                //     </BridgeContextProvider>
-                //   }
-                // >
-                //   {({ url, loading, error }) => (
-                //     <button
-                //       className={cn(
-                //         buttonVariants({
-                //           size: 2,
-                //           intent: "outline",
-                //           disabled: isLoading || !!loading || !!error,
-                //           className: "cursor-pointer",
-                //         })
-                //       )}
-                //       onClick={() => {
-                //         handlePrint(url);
-                //         mixpanel.trackViewTransactionAction({
-                //           type,
-                //           print: true,
-                //         });
-                //       }}
-                //     >
-                //       <span>
-                //         <PrintIcon />
-                //       </span>
-                //       {printText}
-                //     </button>
-                //   )}
-                // </BlobProvider>
-                ""
-              )}
-              {/* <Button iconStart={PrintIcon}>Save & Print</Button> */}
-            </DialogFooterBordered>
-          </div>
-        </DialogContentBorderedScrollableArea>
-      </form>
-    </Form>
+                  type="submit"
+                  iconStart={SaveIcon}
+                  intent="outline"
+                >
+                  Save Only
+                </ButtonWithLoader>
+                {invoiceSettings?.defaultPrintType === "thermal" ? (
+                  <ThermalPrinterButton
+                    disabledAndLoading={
+                      isSaveAndPrint && createOrUpdateSalesMutation?.isPending
+                    }
+                    printerAction={() => {
+                      onSuccess?.();
+                      toast({
+                        intent: "successOutline",
+                        title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+                      });
+                    }}
+                    setIsSaveAndPrint={setIsSaveAndPrint}
+                    business={business}
+                    invoiceSettings={invoiceSettings}
+                    isConfirmSale={true}
+                    invoiceDetails={transactionDetail}
+                  />
+                ) : (
+                  <ButtonWithLoader
+                    type="submit"
+                    disabledAndLoading={
+                      isSaveAndPrint && createOrUpdateSalesMutation?.isPending
+                    }
+                    onClick={() => {
+                      setIsSaveAndPrint(true);
+                    }}
+                    iconStart={PrintIcon}
+                  >
+                    Save & Print
+                  </ButtonWithLoader>
+                )}
+              </DialogFooterBordered>
+            </div>
+          </DialogContentBorderedScrollableArea>
+        </form>
+      </Form>
+    </>
   );
 };
 const SaveIcon = () => (

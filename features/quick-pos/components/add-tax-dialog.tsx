@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useBusinessStore } from "@/stores/business";
-import { sub } from "date-fns";
+import { cn } from "@/utils";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useShallow } from "zustand/react/shallow";
@@ -31,7 +31,9 @@ import { useShallow } from "zustand/react/shallow";
 const AddTaxDialog = ({
   children,
   action = ({}) => {},
+  isEditMode = false,
   subtotal = 0,
+  removeField = () => {},
   discountAmount = 0,
 }) => {
   const [open, setOpen] = useState(false);
@@ -68,14 +70,6 @@ const AddTaxDialog = ({
     }
   }, [discountAmount, taxPercent, setValue, subtotal, open]);
 
-  function removeField() {
-    formTax.reset({
-      tax: {
-        taxPercent: "",
-        taxAmount: 0,
-      },
-    });
-  }
   return (
     <Dialog
       open={open}
@@ -85,7 +79,7 @@ const AddTaxDialog = ({
           formTax.reset({
             tax: {
               taxPercent: Object.keys(taxRate[0])[0] || "",
-              taxAmount: null,
+              taxAmount: 0,
             },
           });
         }
@@ -174,15 +168,22 @@ const AddTaxDialog = ({
                   </FormItem>
                 )}
               />
-              <DialogFooterBordered className="justify-between">
-                <Button
-                  onClick={removeField}
-                  iconStart={TrashIconRed}
-                  intent="ghost"
-                  className="text-error"
-                >
-                  Remove
-                </Button>
+              <DialogFooterBordered
+                className={cn(isEditMode ? "justify-between" : "justify-end")}
+              >
+                {isEditMode && (
+                  <Button
+                    onClick={() => {
+                      removeField();
+                      setOpen(false);
+                    }}
+                    iconStart={TrashIconRed}
+                    intent="ghost"
+                    className="text-error"
+                  >
+                    Remove
+                  </Button>
+                )}
                 <div className="flex items-center gap-3">
                   <DialogClose asChild>
                     <Button intent="outline">Cancel</Button>

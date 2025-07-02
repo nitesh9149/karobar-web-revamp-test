@@ -15,13 +15,11 @@ import {
 import { ItemDetailDialog } from "./item-detail-dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-const SelectItemCard = ({ item, fields, append, update, remove }) => {
+const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
   const [count, setCount] = useState(1);
   const currentItem = fields?.find((field) => field.idx === item?.idx);
   const currentIndex = fields?.findIndex((field) => field.idx === item?.idx);
   const isItemSelected = currentItem?.idx === item?.idx;
-
-  // console.log("select item card", item);
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -72,7 +70,12 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
             count={currentItem?.quantity}
             setCount={setCount}
           />
-          <EditBillingItemDialog>
+          <EditBillingItemDialog
+            item={currentItem}
+            update={update}
+            index={index}
+            remove={remove}
+          >
             <IconButton intent="neutralOutline">
               <EditIcon />
             </IconButton>

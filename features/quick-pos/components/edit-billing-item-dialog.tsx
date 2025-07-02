@@ -24,7 +24,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
-const EditBillingItemDialog = ({ children, item, update, index }) => {
+const EditBillingItemDialog = ({ children, item, update, index, remove }) => {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -35,6 +35,7 @@ const EditBillingItemDialog = ({ children, item, update, index }) => {
             item={item}
             update={update}
             index={index}
+            remove={remove}
             onSuccess={() => {
               setOpen(false);
             }}
@@ -45,8 +46,7 @@ const EditBillingItemDialog = ({ children, item, update, index }) => {
   );
 };
 
-const EditBillingItemForm = ({ item, update, index, onSuccess }) => {
-  console.log("edit bill", item);
+const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   const form = useForm({
     defaultValues: {
       name: item?.title || "",
@@ -78,8 +78,6 @@ const EditBillingItemForm = ({ item, update, index, onSuccess }) => {
 
   const subtotal = form.watch("subtotal");
 
-  console.log("total", quantity, rate, totalAMmount);
-
   useEffect(() => {
     const subTotal = totalAMmount - Number(discountAmount);
     setValue("subtotal", subTotal);
@@ -93,7 +91,6 @@ const EditBillingItemForm = ({ item, update, index, onSuccess }) => {
       discountPercent: data.discount.discountPercent,
       discountAmount: data.discount.discountAmount,
     };
-    console.log("data", data, biillingData);
     update(index, biillingData);
     onSuccess();
   }
@@ -104,8 +101,6 @@ const EditBillingItemForm = ({ item, update, index, onSuccess }) => {
   const secondaryUnitSalesPrice = item?.secondaryUnitSalesPrice;
 
   const unitType = form.watch("quantity").type;
-
-  console.log("unitType", unitType);
   return (
     <Form {...form}>
       <form
@@ -159,11 +154,6 @@ const EditBillingItemForm = ({ item, update, index, onSuccess }) => {
                                   ? Number(salesPrice) /
                                     Number(conversionRate || 1)
                                   : 0;
-                            console.log(
-                              "updaterate",
-                              updateRate,
-                              conversionRate,
-                            );
                             form.setValue("rate", {
                               price: parseFloat(updateRate.toFixed(2)),
                             });
@@ -302,6 +292,10 @@ const EditBillingItemForm = ({ item, update, index, onSuccess }) => {
             <DialogFooterBordered className="justify-between">
               <Button
                 iconStart={TrashIconRed}
+                onClick={() => {
+                  remove(index);
+                  onSuccess();
+                }}
                 intent="ghost"
                 className="text-error"
               >

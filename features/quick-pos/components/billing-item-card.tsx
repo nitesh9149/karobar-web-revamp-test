@@ -1,4 +1,4 @@
-import { EditIcon, TrashIcon, TrashIconRed } from "@/components/icons";
+import { EditIcon, TrashIconRed } from "@/components/icons";
 import { Card } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, BodySm } from "@/components/ui/typography";
@@ -23,14 +23,17 @@ const BillingItemCard = ({ item, remove, update, index }) => {
     update(index, { ...item, totalAmount: totalAmount });
   }, [totalAmount, index]);
 
-  // console.log("billing item card", item);
-
   return (
     <Card className="md:flex-col md:items-start">
       <div className="flex justify-between items-center gap-2 w-full">
         <BodyMd className="font-medium">{item?.title}</BodyMd>
         <div className="flex gap-1">
-          <EditBillingItemDialog item={item} update={update} index={index}>
+          <EditBillingItemDialog
+            item={item}
+            update={update}
+            index={index}
+            remove={remove}
+          >
             <IconButton size="1" intent="ghost">
               <EditIcon />
             </IconButton>

@@ -34,6 +34,12 @@ import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useInView } from "react-intersection-observer";
 
+const defaultValues = {
+  billingItems: [],
+  discount: {},
+  tax: {},
+  charges: [],
+};
 export default function QuickPosPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeButton, setActiveButton] = useState("all");
@@ -54,14 +60,7 @@ export default function QuickPosPage() {
       ordering: "-created_on",
     });
   const itemsList = data?.pages.flatMap((page) => page.results);
-  const itemsCount = data?.pages?.[0]?.count ?? 0;
 
-  const defaultValues = {
-    billingItems: [],
-    discount: {},
-    tax: {},
-    charges: [],
-  };
   const form = useForm({
     defaultValues: defaultValues,
   });
@@ -224,6 +223,7 @@ const BillingItemsSection = ({
               <Button
                 onClick={() => {
                   remove();
+                  form.reset(defaultValues);
                 }}
                 intent="none"
                 className="p-0 text-error underline"
@@ -262,6 +262,7 @@ const BillingItemsSection = ({
                       <AddDiscountDialog
                         subtotal={subtotal}
                         key={discountAmount}
+                        isEditMode={true}
                         discount={form.watch("discount")}
                         action={(data) => {
                           setValue("discount", data);
@@ -294,6 +295,10 @@ const BillingItemsSection = ({
                       <AddTaxDialog
                         subtotal={subtotal}
                         discountAmount={discountAmount}
+                        isEditMode={true}
+                        removeField={() => {
+                          removeTax();
+                        }}
                         action={(data) => {
                           setValue("tax", data);
                         }}
@@ -318,6 +323,7 @@ const BillingItemsSection = ({
                       </BodyMd>
                       <AdditionalChargesDialog
                         charges={charges}
+                        isEditMode={true}
                         action={(data) => {
                           setValue("charges", data);
                         }}
@@ -345,7 +351,6 @@ const BillingItemsSection = ({
                     <AddDiscountDialog
                       subtotal={subtotal}
                       action={(data) => {
-                        console.log("data", data);
                         setValue("discount", data);
                       }}
                     >

@@ -13,11 +13,13 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/utils";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 
 const AdditionalChargesDialog = ({
   children,
+  isEditMode = false,
   action = ({}) => {},
   charges,
 }) => {
@@ -168,15 +170,20 @@ const AdditionalChargesDialog = ({
                     Add More Charges
                   </Button>
                 )}
-                <DialogFooterBordered className="justify-between">
-                  <Button
-                    onClick={removeField}
-                    iconStart={TrashIconRed}
-                    intent="ghost"
-                    className="text-error"
-                  >
-                    Remove
-                  </Button>
+                <DialogFooterBordered
+                  className={cn(isEditMode ? "justify-between" : "justify-end")}
+                >
+                  {isEditMode && (
+                    <Button
+                      type="submit"
+                      onClick={removeField}
+                      iconStart={TrashIconRed}
+                      intent="ghost"
+                      className="text-error"
+                    >
+                      Remove
+                    </Button>
+                  )}
                   <div className="flex items-center gap-3">
                     <DialogClose asChild>
                       <Button intent="outline">Cancel</Button>

@@ -18,12 +18,14 @@ import {
 import { PositiveDecimalInput } from "@/components/ui/input";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { cn } from "@/utils";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 const AddDiscountDialog = ({
   children,
   subtotal,
+  isEditMode = false,
   action = ({}) => {},
   discount,
 }) => {
@@ -50,6 +52,7 @@ const AddDiscountDialog = ({
     action(values?.discount || {});
     setOpen(false);
   }
+
   return (
     <Dialog
       open={open}
@@ -144,15 +147,20 @@ const AddDiscountDialog = ({
                   </FormItem>
                 )}
               />
-              <DialogFooterBordered className="justify-between">
-                <Button
-                  onClick={removeField}
-                  iconStart={TrashIconRed}
-                  intent="ghost"
-                  className="text-error"
-                >
-                  Remove
-                </Button>
+              <DialogFooterBordered
+                className={cn(isEditMode ? "justify-between" : "justify-end")}
+              >
+                {isEditMode && (
+                  <Button
+                    type="submit"
+                    onClick={removeField}
+                    iconStart={TrashIconRed}
+                    intent="ghost"
+                    className="text-error"
+                  >
+                    Remove
+                  </Button>
+                )}
                 <div className="flex items-center gap-3">
                   <DialogClose asChild>
                     <Button intent="outline">Cancel</Button>
