@@ -68,8 +68,8 @@ Font.registerHyphenationCallback((word) => [word]);
 const usePDFStyle = () => {
   //page size will be checked and scale will be set accordingly.
 
-  const { invoiceSettings, isQuotation } = useBridgeContext();
-  const pageSize = isQuotation ? "a4" : invoiceSettings?.printPageSize || "a4";
+  const { invoiceSettings } = useBridgeContext();
+  const pageSize = invoiceSettings?.printPageSize || "a4";
   const scale = PDF_SCALE_MAP[pageSize];
   const thermalPaddingX = pageSize === "inch2" ? 4 : 7;
   const pdfStyle = StyleSheet.create({

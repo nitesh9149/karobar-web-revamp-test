@@ -451,11 +451,6 @@ const SalesDialogContent = ({
     numberToWordFormatter,
   };
 
-  const printText =
-    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
-      ? "Print Receipt"
-      : "Print PDF";
-
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
 
   const previewInvoiceStyle =
@@ -865,8 +860,7 @@ const SalesDialogContent = ({
                   </Tooltip>
                 )}
 
-                {invoiceSettings?.defaultPrintType === "thermal" &&
-                !isQuotation ? (
+                {invoiceSettings?.defaultPrintType === "thermal" ? (
                   <ThermalPrinterButton
                     isLoading={isLoading}
                     business={business}
@@ -902,7 +896,7 @@ const SalesDialogContent = ({
                         <span>
                           <PrintIcon />
                         </span>
-                        {printText}
+                        Print PDF
                       </button>
                     )}
                   </BlobProvider>
