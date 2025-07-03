@@ -179,6 +179,8 @@ const personalFinanceRestrictedRoutes = [
 
   "/settings/feature-settings/inventory",
   "/settings/feature-settings/invoice-print",
+  "/settings/business/close-fiscal-year",
+  "/settings/business/archive-business",
 ];
 
 const archivedBusinessRestrictedRoutes = [
