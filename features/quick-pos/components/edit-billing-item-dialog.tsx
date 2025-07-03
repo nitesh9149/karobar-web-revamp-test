@@ -84,14 +84,14 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   }, [totalAMmount, discountAmount, setValue]);
 
   function onSubmit(data) {
-    const biillingData = {
+    const billingData = {
       ...item,
-      quantity: data.quantity.stock,
-      rate: data.rate.price,
+      quantity: Number(data.quantity.stock),
+      rate: Number(data.rate.price),
       discountPercent: data.discount.discountPercent,
       discountAmount: data.discount.discountAmount,
     };
-    update(index, biillingData);
+    update(index, billingData);
     onSuccess();
   }
   const salesPrice = item?.salesPrice;
@@ -99,6 +99,8 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   const secondaryUnit = item?.secondaryUnit;
   const conversionRate = item?.conversionRate;
   const secondaryUnitSalesPrice = item?.secondaryUnitSalesPrice;
+  const wholesalePrice = item?.wholesalePrice;
+  const wholesaleQuantity = item?.wholesaleQuantity;
 
   const unitType = form.watch("quantity").type;
   return (
@@ -140,9 +142,25 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         intent="transparent"
                         value={value}
                         onChange={onChange}
-                        onInputChange={(val) =>
-                          onChange({ ...value, stock: val })
-                        }
+                        onInputChange={(val) => {
+                          onChange({ ...value, stock: val });
+                          if (
+                            Number(val) >= Number(wholesaleQuantity) &&
+                            wholesaleQuantity &&
+                            unitType !== "secondary"
+                          ) {
+                            form.setValue("rate", {
+                              price: Number(wholesalePrice ?? 0),
+                            });
+                          } else if (
+                            wholesaleQuantity &&
+                            unitType !== "secondary"
+                          ) {
+                            form.setValue("rate", {
+                              price: Number(salesPrice ?? 0),
+                            });
+                          }
+                        }}
                         onSelectChange={(val) => {
                           onChange({ ...value, type: val });
                           if (val === "secondary") {
@@ -181,7 +199,20 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         <PositiveDecimalInput
                           intent="transparent"
                           value={value.stock}
-                          onChange={(val) => onChange({ ...value, stock: val })}
+                          onChange={(val) => {
+                            onChange({ ...value, stock: val });
+                            if (
+                              Number(val) >= Number(wholesaleQuantity) &&
+                              wholesaleQuantity
+                            ) {
+                              form.setValue(
+                                "rate.price",
+                                Number(wholesalePrice),
+                              );
+                            } else {
+                              form.setValue(`rate.price`, Number(salesPrice));
+                            }
+                          }}
                           className={primaryUnit && "pr-16"}
                           endIcon={primaryUnit}
                           {...rest}

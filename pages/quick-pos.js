@@ -29,10 +29,12 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useInfiniteInventoryList } from "@/query-mutations/inventory";
+import { useBusinessStore } from "@/stores/business";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useInView } from "react-intersection-observer";
+import { useShallow } from "zustand/react/shallow";
 
 const defaultValues = {
   billingItems: [],
@@ -164,6 +166,12 @@ const BillingItemsSection = ({
   const chargesTotal = charges?.reduce(
     (total, curr) => total + Number(curr.charge),
     0,
+  );
+
+  const { transactionSettings } = useBusinessStore(
+    useShallow((state) => ({
+      transactionSettings: state.settings.transactionSettings,
+    })),
   );
 
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -380,21 +388,22 @@ const BillingItemsSection = ({
                       </Button>
                     </AddTaxDialog>
                   )}
-                  {charges?.length == 0 && (
-                    <AdditionalChargesDialog
-                      action={(data) => {
-                        setValue("charges", data);
-                      }}
-                    >
-                      <Button
-                        iconStart={PlusIcon}
-                        className="flex-shrink-0 p-0"
-                        intent="plain"
+                  {charges?.length == 0 &&
+                    transactionSettings.enableAdditionalCharges && (
+                      <AdditionalChargesDialog
+                        action={(data) => {
+                          setValue("charges", data);
+                        }}
                       >
-                        Additional Charges
-                      </Button>
-                    </AdditionalChargesDialog>
-                  )}
+                        <Button
+                          iconStart={PlusIcon}
+                          className="flex-shrink-0 p-0"
+                          intent="plain"
+                        >
+                          Additional Charges
+                        </Button>
+                      </AdditionalChargesDialog>
+                    )}
                 </div>
                 <CardSeparator className="border-dashed" />
                 <div className="flex justify-between w-full">

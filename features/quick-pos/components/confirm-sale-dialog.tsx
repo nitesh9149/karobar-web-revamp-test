@@ -8,6 +8,7 @@ import {
   AmountIndicator,
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_NUMBER,
+  INVOICE_TYPE_TITLE_CASH,
 } from "@/components/sales/create-edit-invoice-form";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -104,11 +105,11 @@ const ConfirmSaleForm = ({
   const [transactionDetail, setTransactionDetail] = useState();
   const [isSaveAndPrint, setIsSaveAndPrint] = useState(false);
 
-  const { business, invoiceSettings } = useBusinessStore(
+  const { business, invoiceSettings, transactionSettings } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
       invoiceSettings: state.settings.invoiceSettings,
-      permissions: state.permissions,
+      transactionSettings: state.settings.transactionSettings,
     })),
   );
 
@@ -158,7 +159,9 @@ const ConfirmSaleForm = ({
     });
 
   const defaultValues = {
-    party: "",
+    party: transactionSettings.setCashSaleByDefault
+      ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH["sale"] }
+      : "",
     invoiceNumber: prevSerialNumber,
     manualInvoiceNumber: "",
     date: new Date(),
@@ -357,7 +360,7 @@ const ConfirmSaleForm = ({
                     </div>
                     <PartiesCombobox
                       {...field}
-                      autoFocus={true}
+                      autoFocus={!transactionSettings.setCashSaleByDefault}
                       viewOnCashItem={true}
                       type="sale"
                       placeholder="Search for party"

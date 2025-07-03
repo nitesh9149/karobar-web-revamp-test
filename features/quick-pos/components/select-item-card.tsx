@@ -106,6 +106,8 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
               secondaryUnit: item?.secondary_unit_title,
               conversionRate: item?.conversion_rate,
               secondaryUnitSalesPrice: item?.secondary_unit_sales_price,
+              wholesalePrice: item?.wholesale_price,
+              wholesaleQuantity: item?.wholesale_quantity,
               totalAmount: 0,
             });
           }}
