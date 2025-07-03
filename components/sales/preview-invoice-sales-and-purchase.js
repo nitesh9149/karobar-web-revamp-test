@@ -85,15 +85,15 @@ const PreviewInvoice = () => {
   };
 
   const printText =
-    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
+    invoiceSettings?.defaultPrintType === "thermal"
       ? "Print Receipt"
       : "Print PDF";
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
-  const printPageSize = isQuotation ? "a4" : invoiceSettings?.printPageSize;
+  const printPageSize = invoiceSettings?.printPageSize;
 
   const previewInvoiceStyle =
-    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
+    invoiceSettings?.defaultPrintType === "thermal" ? (
       <ThermalPreviewInvoicePdf
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
@@ -167,7 +167,7 @@ const PreviewInvoice = () => {
             </PDFDownloadLink>
           )}
 
-          {invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
+          {invoiceSettings?.defaultPrintType === "thermal" ? (
             <ThermalPrinterButton
               isLoading={isLoading}
               business={business}

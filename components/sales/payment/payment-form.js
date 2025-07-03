@@ -344,7 +344,7 @@ const PaymentForm = ({
       }
 
       if (!isSaveAndNewMode) {
-        closeDialog();
+        closeDialog({ isSavePayment: true });
       }
     },
 

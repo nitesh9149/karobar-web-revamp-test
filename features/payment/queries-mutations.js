@@ -9,7 +9,7 @@ import mixpanel from "@/lib/mixpanel";
 
 function useDeletePayment(
   paymentId,
-  { onSuccess, onError, invalidateSerialNumbers = false } = {}
+  { onSuccess, onError, invalidateSerialNumbers = false } = {},
 ) {
   const invalidate = useInvalidateAllQueriesRelatedToTransaction({
     invalidateParties: false,
@@ -60,6 +60,9 @@ function useCreateOrUpdatePayment({
       });
 
       invalidateQueriesRelatedToTransaction();
+      queryClient.invalidateQueries({
+        queryKey: ["bill-gallery", "detail"],
+      });
 
       if (isEditMode) {
         queryClient.invalidateQueries({
