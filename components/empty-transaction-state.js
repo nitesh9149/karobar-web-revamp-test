@@ -10,6 +10,7 @@ import {
 import mixpanel from "@/lib/mixpanel";
 import Image from "next/image";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function EmptyTransactionState({
   // type that will get sent to mixpanel events
@@ -35,7 +36,7 @@ function EmptyTransactionState({
           <EmptyTitle className="font-semibold">{title}</EmptyTitle>
           <EmptyDescription>{description}</EmptyDescription>
         </EmptyHeader>
-        {link && (
+        {link && !isCurrentBusinessArchived() && (
           <EmptyFooter>
             <ButtonLink
               iconStart={PlusIcon}

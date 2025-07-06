@@ -25,6 +25,7 @@ import { format } from "date-fns";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { isCurrentBusinessArchived } from "@/utils";
 
 export function NotebookEditor({
   editMode = false,
@@ -125,57 +126,59 @@ export function NotebookEditor({
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="flex md:pb-6 pb-4 items-center gap-x-3 justify-between">
           <GoBackButton />
-          <div className="flex items-center gap-x-3">
-            {editMode && isPermissionDeleteNotebook && (
-              <Tooltip>
-                <AlertDialog>
-                  <TooltipTrigger asChild>
-                    <AlertDialogTrigger asChild>
-                      <IconButton intent="neutralOutline">
-                        <TrashIconRed />
-                      </IconButton>
-                    </AlertDialogTrigger>
-                  </TooltipTrigger>
-                  <AlertDialogContentBasic
-                    title="Delete Note?"
-                    className="max-w-md"
-                    description="Are you sure you want to delete this note from notebook?"
-                  >
-                    <AlertDialogFooter>
-                      <AlertDialogCancel asChild>
-                        <Button size="2" intent="outline">
-                          No, Keep
-                        </Button>
-                      </AlertDialogCancel>
-                      <ButtonWithLoader
-                        onClick={() => {
-                          deleteNotebook();
-                        }}
-                        disabledAndLoading={deleteNotebookMutation.isPending}
-                        size="2"
-                        intent="danger"
-                      >
-                        Yes, Delete
-                      </ButtonWithLoader>
-                    </AlertDialogFooter>
-                  </AlertDialogContentBasic>
-                </AlertDialog>
-                <TooltipContent title="Delete Note" />
-              </Tooltip>
-            )}
+          {!isCurrentBusinessArchived() && (
+            <div className="flex items-center gap-x-3">
+              {editMode && isPermissionDeleteNotebook && (
+                <Tooltip>
+                  <AlertDialog>
+                    <TooltipTrigger asChild>
+                      <AlertDialogTrigger asChild>
+                        <IconButton intent="neutralOutline">
+                          <TrashIconRed />
+                        </IconButton>
+                      </AlertDialogTrigger>
+                    </TooltipTrigger>
+                    <AlertDialogContentBasic
+                      title="Delete Note?"
+                      className="max-w-md"
+                      description="Are you sure you want to delete this note from notebook?"
+                    >
+                      <AlertDialogFooter>
+                        <AlertDialogCancel asChild>
+                          <Button size="2" intent="outline">
+                            No, Keep
+                          </Button>
+                        </AlertDialogCancel>
+                        <ButtonWithLoader
+                          onClick={() => {
+                            deleteNotebook();
+                          }}
+                          disabledAndLoading={deleteNotebookMutation.isPending}
+                          size="2"
+                          intent="danger"
+                        >
+                          Yes, Delete
+                        </ButtonWithLoader>
+                      </AlertDialogFooter>
+                    </AlertDialogContentBasic>
+                  </AlertDialog>
+                  <TooltipContent title="Delete Note" />
+                </Tooltip>
+              )}
 
-            {isShowSaveButton && (
-              <ButtonWithLoader
-                disabled={!trimmedTitle && !trimmedBody}
-                disabledAndLoading={createOrUpdateNotebookMutation.isPending}
-                type="submit"
-                size="2"
-                iconStart={CheckIcon}
-              >
-                Save Note
-              </ButtonWithLoader>
-            )}
-          </div>
+              {isShowSaveButton && (
+                <ButtonWithLoader
+                  disabled={!trimmedTitle && !trimmedBody}
+                  disabledAndLoading={createOrUpdateNotebookMutation.isPending}
+                  type="submit"
+                  size="2"
+                  iconStart={CheckIcon}
+                >
+                  Save Note
+                </ButtonWithLoader>
+              )}
+            </div>
+          )}
         </div>
 
         <div>

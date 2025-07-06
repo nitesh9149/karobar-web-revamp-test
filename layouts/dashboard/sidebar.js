@@ -10,7 +10,7 @@ import { AccountSwitch } from "@/components/account-switch";
 import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { REGION } from "@/config/region";
 import { useRouter } from "next/router";
-import { cn } from "@/utils";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useBusinessStore } from "@/stores/business";
@@ -1016,7 +1016,7 @@ const getSidebarOptions = (business, settings, permissions) => {
                     );
                   },
                 },
-            !permissions.isPermissionViewStaff
+            !permissions.isPermissionViewStaff || isCurrentBusinessArchived()
               ? null
               : {
                   title: "Manage Staffs",
@@ -1077,7 +1077,7 @@ const getSidebarOptions = (business, settings, permissions) => {
                     );
                   },
                 },
-            !permissions.isPermissionImportBulk
+            !permissions.isPermissionImportBulk || isCurrentBusinessArchived()
               ? null
               : {
                   title: "Import Data",
@@ -1194,15 +1194,17 @@ const getSidebarOptions = (business, settings, permissions) => {
                 );
               },
               categories: [
-                permissions.isPermissionBusinessCards && {
-                  title: "Business Cards",
-                  href: "/business-tools/business-cards",
-                },
+                permissions.isPermissionBusinessCards &&
+                  !isCurrentBusinessArchived() && {
+                    title: "Business Cards",
+                    href: "/business-tools/business-cards",
+                  },
 
-                permissions.isPermissionGreetingsCards && {
-                  title: "Greeting Cards",
-                  href: "/business-tools/greeting-cards",
-                },
+                permissions.isPermissionGreetingsCards &&
+                  !isCurrentBusinessArchived() && {
+                    title: "Greeting Cards",
+                    href: "/business-tools/greeting-cards",
+                  },
 
                 {
                   title: "Reminders",

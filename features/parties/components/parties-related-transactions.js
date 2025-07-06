@@ -32,7 +32,12 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, debounceMixpanelTracking, getTransactionStatus } from "@/utils";
+import {
+  cn,
+  debounceMixpanelTracking,
+  getTransactionStatus,
+  isCurrentBusinessArchived,
+} from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Dialog,
@@ -205,11 +210,13 @@ function PartiesRelatedTransactions({ partyType }) {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <AddTransactionDropdownMenu party>
-                <Button iconStart={PlusIcon} size="2">
-                  Add Transaction
-                </Button>
-              </AddTransactionDropdownMenu>
+              {!isCurrentBusinessArchived() && (
+                <AddTransactionDropdownMenu party>
+                  <Button iconStart={PlusIcon} size="2">
+                    Add Transaction
+                  </Button>
+                </AddTransactionDropdownMenu>
+              )}
             </Fragment>
           )}
         </div>

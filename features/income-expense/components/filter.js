@@ -20,6 +20,7 @@ import {
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import { isCurrentBusinessArchived } from "@/utils";
 
 const sortByOptions = [
   {
@@ -89,19 +90,21 @@ function Filter({
             </SelectTrigger>
             <SelectContent
               fixedContent={
-                <div className="pb-2">
-                  <SelectSeparator />
-                  <div className="flex px-2 items-center justify-center">
-                    <ButtonLink
-                      intent="ghost"
-                      iconStart={CategoryIcon}
-                      className="w-full text-14"
-                      href={`/settings/feature-settings/transactions/manage-${type}-categories`}
-                    >
-                      Manage Categories
-                    </ButtonLink>
+                isCurrentBusinessArchived() ? null : (
+                  <div className="pb-2">
+                    <SelectSeparator />
+                    <div className="flex px-2 items-center justify-center">
+                      <ButtonLink
+                        intent="ghost"
+                        iconStart={CategoryIcon}
+                        className="w-full text-14"
+                        href={`/settings/feature-settings/transactions/manage-${type}-categories`}
+                      >
+                        Manage Categories
+                      </ButtonLink>
+                    </div>
                   </div>
-                </div>
+                )
               }
               className="max-w-[250px]"
             >

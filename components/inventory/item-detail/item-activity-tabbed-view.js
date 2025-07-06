@@ -12,7 +12,7 @@ import {
 import { BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useInfiniteInventoryTransactionList } from "@/query-mutations/inventory";
-import { cn } from "@/utils";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 import { useState } from "react";
 import { TableEmptySection } from "./table-empty";
 import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
@@ -132,7 +132,9 @@ export function ItemActivityTabbedView({ item }) {
                 </DropdownMenu>
               </>
             )}
-            <ItemOperationDropdown item={item} />
+            {!isCurrentBusinessArchived() && (
+              <ItemOperationDropdown item={item} />
+            )}
           </div>
         )}
       </div>
@@ -414,4 +416,5 @@ const itemActivityFilterOptions = [
     label: "Purchase Return",
     value: "purchase-return",
   },
+  { label: "Quotation", value: "estimate" },
 ];

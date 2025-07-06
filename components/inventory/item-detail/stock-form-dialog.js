@@ -47,7 +47,7 @@ import {
   useReduceSerialNumber,
   useUpdateBatch,
 } from "@/query-mutations/inventory";
-import { convertToFloat } from "@/utils";
+import { convertToFloat, isCurrentBusinessArchived } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fragment, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -114,7 +114,7 @@ function StockForm({
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const { toast } = useToast();
@@ -132,8 +132,8 @@ function StockForm({
       rate: isEditMode
         ? Number(initialValues?.rate || 0)
         : type === "add"
-        ? Number(item?.purchase_price) || 0
-        : Number(item?.sales_price) || 0,
+          ? Number(item?.purchase_price) || 0
+          : Number(item?.sales_price) || 0,
       date: initialValues?.date ? new Date(initialValues.date) : new Date(),
       note: initialValues?.note || "",
     },
@@ -220,12 +220,12 @@ function StockForm({
     watchQuantity?.type === "secondary"
       ? Number(watchQuantity.stock) / Number(item?.conversion_rate ?? 1)
       : watchQuantity?.type === "primary"
-      ? Number(watchQuantity.stock)
-      : Number(watchQuantity);
+        ? Number(watchQuantity.stock)
+        : Number(watchQuantity);
 
   const transactionQuantity = initialValues?.secondary_unit
     ? Number(initialValues?.quantity) / Number(item?.conversion_rate)
-    : Number(initialValues?.quantity) ?? 0;
+    : (Number(initialValues?.quantity) ?? 0);
 
   const isPermissionEditStock = useStaffPermissionCheck("edit_adjustments");
   const isPermissionDeleteStock = useStaffPermissionCheck("delete_adjustments");
@@ -270,21 +270,21 @@ function StockForm({
                                     Number(item?.conversion_rate || 1)
                                   : 0
                                 : Number(item?.secondary_unit_sales_price) > 0
-                                ? Number(item.secondary_unit_sales_price)
-                                : Number(item?.sales_price) > 0
-                                ? Number(item.sales_price) /
-                                  Number(item?.conversion_rate || 1)
-                                : 0;
+                                  ? Number(item.secondary_unit_sales_price)
+                                  : Number(item?.sales_price) > 0
+                                    ? Number(item.sales_price) /
+                                      Number(item?.conversion_rate || 1)
+                                    : 0;
                             form.setValue(
                               "rate",
-                              parseFloat(updateRate.toFixed(2))
+                              parseFloat(updateRate.toFixed(2)),
                             );
                           } else {
                             form.setValue(
                               "rate",
                               type === "add"
                                 ? Number(item?.purchase_price ?? 0)
-                                : Number(item?.sales_price ?? 0)
+                                : Number(item?.sales_price ?? 0),
                             );
                           }
                         }}
@@ -340,20 +340,20 @@ function StockForm({
                           ? quantityFormatter(
                               Number(item?.net_quantity ?? 0) -
                                 transactionQuantity +
-                                newStock
+                                newStock,
                             )
                           : quantityFormatter(
-                              Number(item?.net_quantity ?? 0) + newStock
+                              Number(item?.net_quantity ?? 0) + newStock,
                             )
                         : isEditMode
-                        ? quantityFormatter(
-                            Number(item?.net_quantity ?? 0) +
-                              transactionQuantity -
-                              newStock
-                          )
-                        : quantityFormatter(
-                            Number(item?.net_quantity ?? 0) - newStock
-                          )}{" "}
+                          ? quantityFormatter(
+                              Number(item?.net_quantity ?? 0) +
+                                transactionQuantity -
+                                newStock,
+                            )
+                          : quantityFormatter(
+                              Number(item?.net_quantity ?? 0) - newStock,
+                            )}{" "}
                       {item?.primary_unit_title || ""}
                     </BodySm>
                   </p>
@@ -417,76 +417,80 @@ function StockForm({
             />
           </div>
         </DialogContentBorderedScrollableArea>
-        <DialogFooterBordered>
-          {disableField ? (
-            <>
-              {isPermissionDeleteStock && (
-                <AlertDialog
-                  open={deleteConfirmationDialogOpen}
-                  onOpenChange={setDeleteConfirmationDialogOpen}
-                >
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      className="-order-last"
-                      iconStart={FilledTrashIcon}
-                      intent="outline"
-                    >
-                      Delete
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContentBasic
-                    title={`Delete ${
-                      type === "add" ? "Added" : "Reduced"
-                    } Stock?`}
-                    description={`Are you sure you want to delete the ${
-                      type === "add" ? "added" : "reduced"
-                    } stock from this item?`}
+        {!isCurrentBusinessArchived() && (
+          <DialogFooterBordered>
+            {disableField ? (
+              <>
+                {isPermissionDeleteStock && (
+                  <AlertDialog
+                    open={deleteConfirmationDialogOpen}
+                    onOpenChange={setDeleteConfirmationDialogOpen}
                   >
-                    <AlertDialogFooter>
-                      <AlertDialogCancel asChild>
-                        <Button intent="outline" size="2">
-                          No, Keep
-                        </Button>
-                      </AlertDialogCancel>
-                      <ButtonWithLoader
-                        size="2"
-                        intent="danger"
-                        onClick={() =>
-                          deleteTransactionMutation.mutate(initialValues.idx)
-                        }
-                        disabledAndLoading={deleteTransactionMutation.isPending}
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        className="-order-last"
+                        iconStart={FilledTrashIcon}
+                        intent="outline"
                       >
-                        Yes, Delete
-                      </ButtonWithLoader>
-                    </AlertDialogFooter>
-                  </AlertDialogContentBasic>
-                </AlertDialog>
-              )}
-              {isPermissionEditStock && (
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContentBasic
+                      title={`Delete ${
+                        type === "add" ? "Added" : "Reduced"
+                      } Stock?`}
+                      description={`Are you sure you want to delete the ${
+                        type === "add" ? "added" : "reduced"
+                      } stock from this item?`}
+                    >
+                      <AlertDialogFooter>
+                        <AlertDialogCancel asChild>
+                          <Button intent="outline" size="2">
+                            No, Keep
+                          </Button>
+                        </AlertDialogCancel>
+                        <ButtonWithLoader
+                          size="2"
+                          intent="danger"
+                          onClick={() =>
+                            deleteTransactionMutation.mutate(initialValues.idx)
+                          }
+                          disabledAndLoading={
+                            deleteTransactionMutation.isPending
+                          }
+                        >
+                          Yes, Delete
+                        </ButtonWithLoader>
+                      </AlertDialogFooter>
+                    </AlertDialogContentBasic>
+                  </AlertDialog>
+                )}
+                {isPermissionEditStock && (
+                  <Button
+                    iconStart={FilledEditIcon}
+                    onClick={() => setDisableField(false)}
+                  >
+                    Edit Stock
+                  </Button>
+                )}
+              </>
+            ) : (
+              <>
+                <DialogClose asChild>
+                  <Button intent="outline">Cancel</Button>
+                </DialogClose>
+                <ButtonWithLoader
+                  disabledAndLoading={addReduceMutation.isPending}
+                  type="submit"
+                  className="capitalize"
+                  intent={type === "reduce" ? "secondary" : "primary"}
                 >
-                  Edit Stock
-                </Button>
-              )}
-            </>
-          ) : (
-            <>
-              <DialogClose asChild>
-                <Button intent="outline">Cancel</Button>
-              </DialogClose>
-              <ButtonWithLoader
-                disabledAndLoading={addReduceMutation.isPending}
-                type="submit"
-                className="capitalize"
-                intent={type === "reduce" ? "secondary" : "primary"}
-              >
-                {isEditMode ? "Update" : type} Stock
-              </ButtonWithLoader>
-            </>
-          )}
-        </DialogFooterBordered>
+                  {isEditMode ? "Update" : type} Stock
+                </ButtonWithLoader>
+              </>
+            )}
+          </DialogFooterBordered>
+        )}
       </form>
     </Form>
   );
@@ -910,7 +914,7 @@ function SerialReduceStock({ className, item, onClose }) {
                             return checked
                               ? setReduceNums([...reduceNums, idx])
                               : setReduceNums(
-                                  reduceNums.filter((num) => num !== idx)
+                                  reduceNums.filter((num) => num !== idx),
                                 );
                           }}
                         />

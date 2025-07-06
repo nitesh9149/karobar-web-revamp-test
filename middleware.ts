@@ -39,6 +39,7 @@ export async function middleware(req: NextRequest) {
   const userAgent = req.headers.get("user-agent");
 
   const user = await getUserDetail(token);
+
   const softBlock = user.soft_block === true;
   const authenticated = Boolean(user?.idx) && !softBlock;
   const isLoginPage = isPage(req, "/login");
@@ -76,7 +77,10 @@ export async function middleware(req: NextRequest) {
 
   // only user with business Idx will be handled below:
   const businessIdx = cookieStore.get(BUSINESS_IDX)?.value;
-  const business = user.businesses.find(
+
+  const businesses = [...user.businesses, ...user.archived_businesses];
+
+  const business = businesses.find(
     (business) => business.business.idx === businessIdx,
   );
 

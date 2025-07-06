@@ -12,7 +12,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import { NextSeo } from "next-seo";
 import { useState } from "react";
 
@@ -61,7 +61,7 @@ export default function PurchaseListPage() {
               purchaseCount > 0 ? "(" + purchaseCount + ")" : ""
             }`}
           >
-            <PurchasePageAction />
+            {!isCurrentBusinessArchived() && <PurchasePageAction />}
           </ResponsivePageHeader>
           <div className="space-y-4">
             <Filter
