@@ -847,7 +847,7 @@ const PDFInvoiceTableHeadThermal = ({
 };
 
 const PDFTableCell = ({
-  children,
+  children = "",
   flexValue = 1,
   flexBasis,
   borderTopWidth = 0.5,
@@ -935,6 +935,7 @@ const PDFTableCellItem = ({
           fontWeight,
           fontFamily,
           paddingTop: 2,
+          paddingBottom: 2,
         }}
       >
         {children}

@@ -48,63 +48,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-const PARTY_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date, type: "date" },
-  {
-    column: "Transaction",
-    accessor: (value) => {
-      if (isPartyAdjustmentType(value.type)) {
-        return getPartyAdjustmentTitle(value.type);
-      }
-      return `${value?.type_title}`;
-    },
-  },
-  {
-    column: "Remarks",
-    accessor: (value) => `${value?.note ?? ""}`,
-  },
-  {
-    column: "Bill No",
-    accessor: (value) =>
-      value?.manual_number
-        ? `${value.manual_number}`
-        : value?.number
-          ? `${value.number}`
-          : "",
-  },
-  {
-    column: "Total",
-    accessor: (value) => Math.abs(value?.total_amount ?? 0),
-    type: "amount",
-  },
-  {
-    column: "Rec/Paid",
-    accessor: (value) =>
-      isPartyAdjustmentType(value?.type) ||
-      value?.type === "party-opening-balance"
-        ? 0
-        : value?.debit > 0
-          ? value.debit
-          : (value?.credit ?? 0),
-    type: "amount",
-  },
-  {
-    column: "Due",
-    accessor: (value) =>
-      isPartyAdjustmentType(value?.type) ||
-      value?.type === "payment-in" ||
-      value?.type === "payment-out"
-        ? 0
-        : Math.abs(value?.balance_amount ?? 0),
-    type: "amount",
-  },
-  {
-    column: "Running Balance",
-    accessor: (value) => value?.running_total ?? 0,
-    type: "amount",
-  },
-];
-
 const PartyStatementReportSection = () => {
   const [showItemsInPdf, setShowItemsInPdf] = useState(false);
   const [isSwitchActive, setIsSwitchActive] = useState(false);
@@ -131,6 +74,80 @@ const PartyStatementReportSection = () => {
         }
       : "",
   );
+
+  const PARTY_STATEMENT_COLUMN_MAP = [
+    { column: "Date", accessor: (value) => value?.date, type: "date" },
+    {
+      column: "Transaction",
+      accessor: (value) => {
+        if (isPartyAdjustmentType(value.type)) {
+          return getPartyAdjustmentTitle(value.type);
+        }
+        return `${value?.type_title}`;
+      },
+    },
+    {
+      column: "Remarks",
+      accessor: (value) => `${value?.note ?? ""}`,
+    },
+    {
+      column: "Bill No",
+      accessor: (value) =>
+        value?.manual_number
+          ? `${value.manual_number}`
+          : value?.number
+            ? `${value.number}`
+            : "",
+    },
+    isSwitchActive
+      ? {
+          column: "Debit",
+          accessor: (value) => Math.abs(value?.debit ?? 0),
+          type: "amount",
+        }
+      : {
+          column: "Total",
+          accessor: (value) => Math.abs(value?.total_amount ?? 0),
+          type: "amount",
+        },
+
+    isSwitchActive
+      ? {
+          column: "Credit",
+          accessor: (value) => Math.abs(value?.credit ?? 0),
+          type: "amount",
+        }
+      : {
+          column: "Rec/Paid",
+          accessor: (value) =>
+            isPartyAdjustmentType(value?.type) ||
+            value?.type === "party-opening-balance"
+              ? 0
+              : value?.debit > 0
+                ? value.debit
+                : (value?.credit ?? 0),
+          type: "amount",
+        },
+    ...(!isSwitchActive
+      ? [
+          {
+            column: "Due",
+            accessor: (value) =>
+              isPartyAdjustmentType(value?.type) ||
+              value?.type === "payment-in" ||
+              value?.type === "payment-out"
+                ? 0
+                : Math.abs(value?.balance_amount ?? 0),
+            type: "amount",
+          },
+        ]
+      : []),
+    {
+      column: "Running Balance",
+      accessor: (value) => value?.running_total ?? 0,
+      type: "amount",
+    },
+  ];
 
   const filterObj = {
     page_size: 10,
@@ -195,8 +212,11 @@ const PartyStatementReportSection = () => {
               totalPurchases: overview?.total_purchases,
               moneyIn: overview?.total_money_in,
               moneyOut: overview?.total_money_out,
+              totalDebit: overview?.total_debit,
+              totalCredit: overview?.total_credit,
               balance: overview?.balance,
               showItemsInPdf: showItemsInPdf ?? false,
+              isSwitchActive: isSwitchActive ?? false,
             }}
             columnMap={PARTY_STATEMENT_COLUMN_MAP}
             fetchFn={getReportsPdfPartyStatement}
@@ -238,11 +258,15 @@ const PartyStatementReportSection = () => {
                   overview?.balance >= 0 ? "text-primary" : "text-error"
                 }
                 description={
-                  overview?.balance >= 0 ? "Total Receivable" : "Total Payable"
+                  isSwitchActive
+                    ? "Net Balance"
+                    : overview?.balance >= 0
+                      ? "Total Receivable"
+                      : "Total Payable"
                 }
               />
 
-              {isPersonalFinance ? null : (
+              {isPersonalFinance || isSwitchActive ? null : (
                 <Fragment>
                   <ReportCard
                     amount={overview?.total_sales ?? 0}
@@ -256,14 +280,29 @@ const PartyStatementReportSection = () => {
                   />
                 </Fragment>
               )}
+
               <ReportCard
-                amount={overview?.total_money_in ?? 0}
-                description="Money In"
+                amount={
+                  isSwitchActive
+                    ? (Math.abs(overview?.total_debit) ?? 0)
+                    : (overview?.total_money_in ?? 0)
+                }
+                description={isSwitchActive ? "Total Debit" : "Money In"}
               />
               <ReportCard
-                amount={overview?.total_money_out ?? 0}
-                description="Money Out"
+                amount={
+                  isSwitchActive
+                    ? (Math.abs(overview?.total_credit) ?? 0)
+                    : (overview?.total_money_out ?? 0)
+                }
+                description={isSwitchActive ? "Total Credit" : "Money Out"}
               />
+              {isSwitchActive && (
+                <ReportCard
+                  amount={overview?.count ?? 0}
+                  description="Total Entries"
+                />
+              )}
             </ReportCardWrapper>
           )}
           {!party?.idx ? (
@@ -362,7 +401,7 @@ const TransactionRow = ({
       )}
       {isSwitchActive ? (
         <TableCell>
-          {transaction?.total_amount
+          {transaction?.debit
             ? currencyPositionFormatter(Math.abs(transaction.debit ?? 0))
             : TABLE_FALLBACK_TEXT}
         </TableCell>
@@ -374,27 +413,40 @@ const TransactionRow = ({
         </TableCell>
       )}
 
-      <TableCell>
-        {isPartyAdjustmentType(transaction.type) ||
-        ["opening-balance", "party-opening-balance"].includes(transaction?.type)
-          ? TABLE_FALLBACK_TEXT
-          : transaction?.debit > 0
-            ? currencyPositionFormatter(transaction.debit ?? 0)
-            : transaction?.credit > 0
-              ? currencyPositionFormatter(transaction.credit ?? 0)
-              : TABLE_FALLBACK_TEXT}
-      </TableCell>
-      <TableCell>
-        {transaction?.type === "payment-in" ||
-        transaction?.type === "payment-out" ||
-        isPartyAdjustmentType(transaction?.type)
-          ? TABLE_FALLBACK_TEXT
-          : transaction?.balance_amount
-            ? currencyPositionFormatter(
-                Math.abs(transaction.balance_amount ?? 0),
-              )
+      {isSwitchActive ? (
+        <TableCell>
+          {transaction?.credit
+            ? currencyPositionFormatter(Math.abs(transaction.credit ?? 0))
             : TABLE_FALLBACK_TEXT}
-      </TableCell>
+        </TableCell>
+      ) : (
+        <TableCell>
+          {isPartyAdjustmentType(transaction.type) ||
+          ["opening-balance", "party-opening-balance"].includes(
+            transaction?.type,
+          )
+            ? TABLE_FALLBACK_TEXT
+            : transaction?.debit > 0
+              ? currencyPositionFormatter(transaction.debit ?? 0)
+              : transaction?.credit > 0
+                ? currencyPositionFormatter(transaction.credit ?? 0)
+                : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      )}
+
+      {!isSwitchActive && (
+        <TableCell>
+          {transaction?.type === "payment-in" ||
+          transaction?.type === "payment-out" ||
+          isPartyAdjustmentType(transaction?.type)
+            ? TABLE_FALLBACK_TEXT
+            : transaction?.balance_amount
+              ? currencyPositionFormatter(
+                  Math.abs(transaction.balance_amount ?? 0),
+                )
+              : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      )}
       <TableCell
         className={
           transaction?.running_total > 0
