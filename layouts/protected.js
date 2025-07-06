@@ -179,6 +179,8 @@ const personalFinanceRestrictedRoutes = [
 
   "/settings/feature-settings/inventory",
   "/settings/feature-settings/invoice-print",
+  "/settings/business/close-fiscal-year",
+  "/settings/business/archive-business",
 ];
 
 const archivedBusinessRestrictedRoutes = [
@@ -200,13 +202,10 @@ const archivedBusinessRestrictedRoutes = [
   "/quotations/[id]",
   "/preview-invoice/[type]",
 
-  "/settings/general-settings",
-  "/settings/my-account",
   "/settings/business-profile",
   "/settings/business/delete",
   "/settings/business/close-fiscal-year",
   "/settings/business/archive-business",
-  "/settings/subscription",
   "/settings/feature-settings/parties",
   "/settings/feature-settings/parties/categories",
   "/settings/feature-settings/inventory",
