@@ -112,6 +112,7 @@ const ProfitAndLossReportSection = ({ type }) => {
   const { data, isLoading } = useReportsProfitAndLoss({
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
+    hide_stock_value: isHideStock,
   });
 
   const [instance, updateInstance] = usePDF({
@@ -291,11 +292,19 @@ const ProfitAndLossReportSection = ({ type }) => {
           </div>
         </PageActions>
       </div>
-      <div className="w-full border border-border mb-6 rounded-4 flex justify-between items-center p-4">
+      <div
+        onClick={() => {
+          setIsHideStock((prev) => !prev);
+        }}
+        className="w-full border border-border mb-6 rounded-4 flex justify-between items-center p-4 cursor-pointer"
+      >
         <HeadingSm>Hide Stock Value</HeadingSm>
         <Switch
           aria-label="Hide Stock Value"
           checked={isHideStock}
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
           onCheckedChange={setIsHideStock}
         />
       </div>

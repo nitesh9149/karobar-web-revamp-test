@@ -116,6 +116,11 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>Running Balance</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
+              const isTransactionSaleOrPurchaseReturn =
+                report.type === "sale" || report.type === "purchase-return";
+
+              const isTransactionPurchaseOrSaleReturn =
+                report.type === "purchase" || report.type === "sale-return";
               return (
                 <Fragment key={report.idx}>
                   <PDFTableRow>
@@ -134,7 +139,9 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                       <PDFTableCell>
                         {report?.debit
                           ? currencyPositionFormatter(Math.abs(report.debit))
-                          : PDF_FALLBACK_TEXT}
+                          : isTransactionSaleOrPurchaseReturn
+                            ? currencyPositionFormatter(0)
+                            : PDF_FALLBACK_TEXT}
                       </PDFTableCell>
                     ) : (
                       <PDFTableCell>
@@ -150,7 +157,9 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                       <PDFTableCell>
                         {report?.credit
                           ? currencyPositionFormatter(Math.abs(report.credit))
-                          : PDF_FALLBACK_TEXT}
+                          : isTransactionPurchaseOrSaleReturn
+                            ? currencyPositionFormatter(0)
+                            : PDF_FALLBACK_TEXT}
                       </PDFTableCell>
                     ) : (
                       <PDFTableCell>
@@ -158,11 +167,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                         report?.type === "party-opening-balance" ||
                         isPartyAdjustmentType(report?.type)
                           ? PDF_FALLBACK_TEXT
-                          : report?.debit > 0
-                            ? currencyPositionFormatter(report.debit ?? 0)
-                            : report?.credit > 0
-                              ? currencyPositionFormatter(report.credit ?? 0)
-                              : PDF_FALLBACK_TEXT}
+                          : currencyPositionFormatter(report.used_amount ?? 0)}
                       </PDFTableCell>
                     )}
 
