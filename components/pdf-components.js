@@ -63,11 +63,13 @@ Font.register({
   ],
 });
 
+Font.registerHyphenationCallback((word) => [word]);
+
 const usePDFStyle = () => {
   //page size will be checked and scale will be set accordingly.
 
-  const { invoiceSettings, isQuotation } = useBridgeContext();
-  const pageSize = isQuotation ? "a4" : invoiceSettings?.printPageSize || "a4";
+  const { invoiceSettings } = useBridgeContext();
+  const pageSize = invoiceSettings?.printPageSize || "a4";
   const scale = PDF_SCALE_MAP[pageSize];
   const thermalPaddingX = pageSize === "inch2" ? 4 : 7;
   const pdfStyle = StyleSheet.create({
@@ -855,7 +857,9 @@ const PDFTableCell = ({
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
   const fontFamily = getFontFamily(children);
-  const character = Array.isArray(children) ? children.join("") : children;
+  const character = Array.isArray(children)
+    ? children.join("")
+    : String(children);
   const devanagariRegex = /[\u0900-\u097F]/;
 
   const text = devanagariRegex.test(character)
@@ -895,7 +899,7 @@ const PDFTableCell = ({
 
 // insert space in character every interval given, for solving overflow  issue
 function insertSpacesEvery(character, interval = 15) {
-  return character?.match(new RegExp(`.{1,${interval}}`, "g")).join("-\n");
+  return character?.match(new RegExp(`.{1,${interval}}`, "g")).join("\n");
 }
 
 const PDFTableCellItem = ({
@@ -1204,4 +1208,5 @@ export {
   PDFInvoiceTableSubcellThermal,
   PDFRemarksTableCell,
   PDFTableCellItem,
+  insertSpacesEvery,
 };

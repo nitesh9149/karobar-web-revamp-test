@@ -47,7 +47,7 @@ import {
   useReduceSerialNumber,
   useUpdateBatch,
 } from "@/query-mutations/inventory";
-import { convertToFloat } from "@/utils";
+import { convertToFloat, isCurrentBusinessArchived } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fragment, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -433,80 +433,84 @@ function StockForm({
             />
           </div>
         </DialogContentBorderedScrollableArea>
-        <DialogFooterBordered>
-          {disableField ? (
-            <>
-              {isPermissionDeleteStock && (
-                <AlertDialog
-                  open={deleteConfirmationDialogOpen}
-                  onOpenChange={setDeleteConfirmationDialogOpen}
-                >
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      className="-order-last"
-                      iconStart={FilledTrashIcon}
-                      intent="outline"
-                    >
-                      {t("delete")}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContentBasic
-                    title={`${t(
-                      type === "add"
-                        ? "deleteAddedStock"
-                        : "deleteReducedStock",
-                    )}?`}
-                    description={t(
-                      type === "add"
-                        ? "deleteAddedStockConfirm"
-                        : "deleteReducedStockConfirm",
-                    )}
+        {!isCurrentBusinessArchived() && (
+          <DialogFooterBordered>
+            {disableField ? (
+              <>
+                {isPermissionDeleteStock && (
+                  <AlertDialog
+                    open={deleteConfirmationDialogOpen}
+                    onOpenChange={setDeleteConfirmationDialogOpen}
                   >
-                    <AlertDialogFooter>
-                      <AlertDialogCancel asChild>
-                        <Button intent="outline" size="2">
-                          {t("noKeep")}
-                        </Button>
-                      </AlertDialogCancel>
-                      <ButtonWithLoader
-                        size="2"
-                        intent="danger"
-                        onClick={() =>
-                          deleteTransactionMutation.mutate(initialValues.idx)
-                        }
-                        disabledAndLoading={deleteTransactionMutation.isPending}
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        className="-order-last"
+                        iconStart={FilledTrashIcon}
+                        intent="outline"
                       >
-                        {t("yesDelete")}
-                      </ButtonWithLoader>
-                    </AlertDialogFooter>
-                  </AlertDialogContentBasic>
-                </AlertDialog>
-              )}
-              {isPermissionEditStock && (
-                <Button
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisableField(false)}
+                        {t("delete")}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContentBasic
+                      title={`${t(
+                        type === "add"
+                          ? "deleteAddedStock"
+                          : "deleteReducedStock",
+                      )}?`}
+                      description={t(
+                        type === "add"
+                          ? "deleteAddedStockConfirm"
+                          : "deleteReducedStockConfirm",
+                      )}
+                    >
+                      <AlertDialogFooter>
+                        <AlertDialogCancel asChild>
+                          <Button intent="outline" size="2">
+                            {t("noKeep")}
+                          </Button>
+                        </AlertDialogCancel>
+                        <ButtonWithLoader
+                          size="2"
+                          intent="danger"
+                          onClick={() =>
+                            deleteTransactionMutation.mutate(initialValues.idx)
+                          }
+                          disabledAndLoading={
+                            deleteTransactionMutation.isPending
+                          }
+                        >
+                          {t("yesDelete")}
+                        </ButtonWithLoader>
+                      </AlertDialogFooter>
+                    </AlertDialogContentBasic>
+                  </AlertDialog>
+                )}
+                {isPermissionEditStock && (
+                  <Button
+                    iconStart={FilledEditIcon}
+                    onClick={() => setDisableField(false)}
+                  >
+                    {t("editStock")}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <>
+                <DialogClose asChild>
+                  <Button intent="outline">{t("cancel")}</Button>
+                </DialogClose>
+                <ButtonWithLoader
+                  disabledAndLoading={addReduceMutation.isPending}
+                  type="submit"
+                  className="capitalize"
+                  intent={type === "reduce" ? "secondary" : "primary"}
                 >
-                  {t("editStock")}
-                </Button>
-              )}
-            </>
-          ) : (
-            <>
-              <DialogClose asChild>
-                <Button intent="outline">{t("cancel")}</Button>
-              </DialogClose>
-              <ButtonWithLoader
-                disabledAndLoading={addReduceMutation.isPending}
-                type="submit"
-                className="capitalize"
-                intent={type === "reduce" ? "secondary" : "primary"}
-              >
-                {t(isEditMode ? "update" : `${type}Stock`)}
-              </ButtonWithLoader>
-            </>
-          )}
-        </DialogFooterBordered>
+                  {t(isEditMode ? "update" : `${type}Stock`)}
+                </ButtonWithLoader>
+              </>
+            )}
+          </DialogFooterBordered>
+        )}
       </form>
     </Form>
   );

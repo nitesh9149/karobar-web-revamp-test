@@ -8,7 +8,7 @@ import {
 import { AccountSwitch } from "@/components/account-switch";
 import { collectAllHrefs, getSettingLinks } from "../settings/sidebar";
 import { useRouter } from "next/router";
-import { cn } from "@/utils";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { useBusinessStore } from "@/stores/business";
@@ -1010,7 +1010,9 @@ function useSidebarOptions() {
                     );
                   },
                 },
-            !isPermissionViewStaff || !region.enableMultiStaff
+            !isPermissionViewStaff ||
+            !region.enableMultiStaff ||
+            isCurrentBusinessArchived()
               ? null
               : {
                   title: "manageStaffs",
@@ -1071,7 +1073,7 @@ function useSidebarOptions() {
                     );
                   },
                 },
-            !isPermissionImportBulk
+            !isPermissionImportBulk || isCurrentBusinessArchived()
               ? null
               : {
                   title: "importData",
@@ -1188,15 +1190,17 @@ function useSidebarOptions() {
                 );
               },
               categories: [
-                isPermissionBusinessCards && {
-                  title: "businessCards",
-                  href: "/business-tools/business-cards",
-                },
+                isPermissionBusinessCards &&
+                  !isCurrentBusinessArchived() && {
+                    title: "businessCards",
+                    href: "/business-tools/business-cards",
+                  },
 
-                isPermissionGreetingsCards && {
-                  title: "greetingCards",
-                  href: "/business-tools/greeting-cards",
-                },
+                isPermissionGreetingsCards &&
+                  !isCurrentBusinessArchived() && {
+                    title: "greetingCards",
+                    href: "/business-tools/greeting-cards",
+                  },
 
                 {
                   title: "reminders",

@@ -41,7 +41,11 @@ import { ItemOperationDropdown } from "../item-detail/item-detail-operations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { debounceMixpanelTracking, getInitialsOfFirstTwoWords } from "@/utils";
+import {
+  debounceMixpanelTracking,
+  getInitialsOfFirstTwoWords,
+  isCurrentBusinessArchived,
+} from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import { TextHoverCard } from "@/components/hover-cards";
 import { ItemQuantityTableCell } from "./item-quantity-table-cell";
@@ -118,7 +122,7 @@ export function ItemsTable() {
   return (
     <>
       <PageHeader title={`${t("itemsList")} (${itemsCount ?? 0})`}>
-        <ItemListPageAction />
+        {!isCurrentBusinessArchived() && <ItemListPageAction />}
       </PageHeader>
       <div className="mt-8 mb-4">
         <div className="flex md:flex-row flex-col flex-wrap gap-3">
@@ -292,9 +296,14 @@ export function ItemsTable() {
                       primaryUnitTitle={item?.primary_unit_title}
                       netQuantity={item?.net_quantity}
                     >
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <ItemOperationDropdown type="tableAction" item={item} />
-                      </div>
+                      {!isCurrentBusinessArchived() && (
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <ItemOperationDropdown
+                            type="tableAction"
+                            item={item}
+                          />
+                        </div>
+                      )}
                     </ItemQuantityTableCell>
                   </TableRow>
                 ))

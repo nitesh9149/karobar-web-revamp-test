@@ -17,6 +17,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/stores/user";
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function DashboardPage() {
   const router = useRouter();
@@ -29,9 +30,10 @@ function DashboardPage() {
     })),
   );
 
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business.isPersonalFinance,
-  );
+  const { isPersonalFinance, business } = useBusinessStore((state) => ({
+    isPersonalFinance: state.business.isPersonalFinance,
+    business: state.business,
+  }));
 
   const isPermissionViewHomepageStats = useStaffPermissionCheck(
     "view_homepage_stats",
@@ -51,12 +53,17 @@ function DashboardPage() {
     <Page>
       <NextSeo title="dashboard" />
       <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
-        <HeadingXl>{t("greeting", { name: userFullname })}</HeadingXl>
+        <HeadingXl>
+          {isCurrentBusinessArchived
+            ? business.name
+            : t("greeting", { name: userFullname })}
+        </HeadingXl>
+
         <PageActions className="flex-row sm:ml-0 md:ml-auto">
           {isPermissionViewHomepageStats && privacyMode && (
             <TogglePrivacyMode />
           )}
-          <DashboardQuickActions />
+          {!isCurrentBusinessArchived() && <DashboardQuickActions />}
         </PageActions>
       </div>
 
@@ -68,7 +75,9 @@ function DashboardPage() {
         </div>
         <div className="space-y-6">
           {isPermissionViewHomepageStats && <TotalBalanceSection />}
-          {!isPersonalFinance && <PersonalCallOutCardSlider />}
+          {!isPersonalFinance && !isCurrentBusinessArchived() && (
+            <PersonalCallOutCardSlider />
+          )}
           <UpcomingReminders />
         </div>
       </div>

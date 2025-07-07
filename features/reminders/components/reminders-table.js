@@ -32,6 +32,7 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { format } from "date-fns";
 import { useTranslation } from "next-i18next";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function RemindersTable({
   remindersList,
@@ -68,7 +69,7 @@ function RemindersTable({
           <TableHead>{t("title")}</TableHead>
           <TableHead>{t("date")}</TableHead>
           {/* <TableHead>Reminder Period</TableHead> */}
-          <TableHead>{t("action")}</TableHead>
+          {!isCurrentBusinessArchived() && <TableHead>{t("action")}</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -119,21 +120,23 @@ function RemindersTable({
                     {frequency_title}
                   </Badge>
                 </TableCell> */}
-                <TableCell>
-                  <div className="gap-x-2 flex items-center">
-                    <AddEditReminderDialog
-                      editMode
-                      reminderIdx={idx}
-                      reminderDetail={{
-                        title: title,
-                        type: type,
-                        datetime: datetime,
-                        frequency: frequency,
-                      }}
-                    />
-                    <DeleteReminderModal idx={idx} />
-                  </div>
-                </TableCell>
+                {!isCurrentBusinessArchived() && (
+                  <TableCell>
+                    <div className="gap-x-2 flex items-center">
+                      <AddEditReminderDialog
+                        editMode
+                        reminderIdx={idx}
+                        reminderDetail={{
+                          title: title,
+                          type: type,
+                          datetime: datetime,
+                          frequency: frequency,
+                        }}
+                      />
+                      <DeleteReminderModal idx={idx} />
+                    </div>
+                  </TableCell>
+                )}
               </TableRow>
             ),
           )

@@ -45,6 +45,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function PartyOpeningBalanceDialogContent({ title, children, hidden }) {
   const { t } = useTranslation();
@@ -196,48 +197,52 @@ function PartyOpeningBalanceForm({
           />
         </div>
 
-        <DialogFooterBordered>
-          {disabledView ? (
-            <Fragment>
-              {isPermissionEditParty && (
-                <Button
-                  className="order-last"
-                  iconStart={FilledEditIcon}
-                  onClick={() => setDisabledView(false)}
+        {!isCurrentBusinessArchived() && (
+          <DialogFooterBordered>
+            {disabledView ? (
+              <Fragment>
+                {isPermissionEditParty && (
+                  <Button
+                    className="order-last"
+                    iconStart={FilledEditIcon}
+                    onClick={() => setDisabledView(false)}
+                  >
+                    {t("editDetails")}
+                  </Button>
+                )}
+                {isPermissionDeleteParty && (
+                  <AlertDialog
+                    open={deleteConfirmationDialogOpen}
+                    onOpenChange={setDeleteConfirmationDialogOpen}
+                  >
+                    <AlertDialogTrigger asChild>
+                      <Button iconStart={FilledTrashIcon} intent="outline">
+                        {t("delete")}
+                      </Button>
+                    </AlertDialogTrigger>
+                    <DeletePartyOpeningBalanceAlertDialogContent
+                      partyName={partyName}
+                    />
+                  </AlertDialog>
+                )}
+              </Fragment>
+            ) : (
+              <Fragment>
+                <DialogClose asChild>
+                  <Button intent="outline">{t("cancel")}</Button>
+                </DialogClose>
+                <ButtonWithLoader
+                  type="submit"
+                  disabledAndLoading={
+                    updatePartyOpeningBalanceMutation.isPending
+                  }
                 >
-                  {t("editDetails")}
-                </Button>
-              )}
-              {isPermissionDeleteParty && (
-                <AlertDialog
-                  open={deleteConfirmationDialogOpen}
-                  onOpenChange={setDeleteConfirmationDialogOpen}
-                >
-                  <AlertDialogTrigger asChild>
-                    <Button iconStart={FilledTrashIcon} intent="outline">
-                      {t("delete")}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <DeletePartyOpeningBalanceAlertDialogContent
-                    partyName={partyName}
-                  />
-                </AlertDialog>
-              )}
-            </Fragment>
-          ) : (
-            <Fragment>
-              <DialogClose asChild>
-                <Button intent="outline">{t("cancel")}</Button>
-              </DialogClose>
-              <ButtonWithLoader
-                type="submit"
-                disabledAndLoading={updatePartyOpeningBalanceMutation.isPending}
-              >
-                {t("updateBalance")}
-              </ButtonWithLoader>
-            </Fragment>
-          )}
-        </DialogFooterBordered>
+                  {t("updateBalance")}
+                </ButtonWithLoader>
+              </Fragment>
+            )}
+          </DialogFooterBordered>
+        )}
       </form>
     </Form>
   );

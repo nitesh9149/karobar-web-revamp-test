@@ -66,7 +66,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useTranslation } from "@/lib/next-i18next";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
-const debouncedHandler = debounce((fn) => fn(), 5000);
+const debouncedHandler = debounce((fn) => fn(), 300);
 
 const GeneralSettingsSection = () => {
   const { t } = useTranslation();

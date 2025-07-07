@@ -31,7 +31,11 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { useDebounce } from "@/hooks/use-debounce";
-import { cn, getInitialsOfFirstTwoWords } from "@/utils";
+import {
+  cn,
+  getInitialsOfFirstTwoWords,
+  isCurrentBusinessArchived,
+} from "@/utils";
 import { ImagePreview } from "@/components/image-preview";
 import Avatar from "@/components/avatar";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -110,6 +114,7 @@ export function BrowseItems() {
             {t("items")} ({itemsCount})
           </HeadingLg>
           <AddItemBtnGroup />
+          {!isCurrentBusinessArchived() && <AddItemBtnGroup />}
         </div>
         <div className="flex flex-col gap-y-3">
           <div className="flex items-center gap-2 mt-6">

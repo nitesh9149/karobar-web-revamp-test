@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -54,6 +54,7 @@ import { formatDateToISOWithTime } from "@/utils";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
+import { useBusinessStore } from "@/stores/business";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -159,6 +160,9 @@ const AllTransactionsReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortOptions[0].value);
   const [party, setParty] = useState(null);
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance,
+  );
 
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
@@ -312,16 +316,21 @@ const AllTransactionsReportSection = ({ type }) => {
           </div>
 
           <ReportCardWrapper count={transactionCount}>
-            <ReportCard
-              amount={overview?.total_sales ?? 0}
-              description={t("totalSales")}
-              info={`${t("sales")} - ${t("salesReturn")}`}
-            />
-            <ReportCard
-              amount={overview?.total_purchases ?? 0}
-              description="totalPurchases"
-              info={`${t("purchase")} - ${t("purchaseReturn")}`}
-            />
+            <ReportCard amount={overview?.total_purchases ?? 0} />
+            {isPersonalFinance ? null : (
+              <Fragment>
+                <ReportCard
+                  amount={overview?.total_sales ?? 0}
+                  description={t("totalSales")}
+                  info={`${t("sales")} - ${t("salesReturn")}`}
+                />
+                <ReportCard
+                  amount={overview?.total_purchases ?? 0}
+                  description="totalPurchases"
+                  info={`${t("purchase")} - ${t("purchaseReturn")}`}
+                />
+              </Fragment>
+            )}
             <ReportCard
               amount={overview?.payment_in ?? 0}
               description="totalPaymentsIn"

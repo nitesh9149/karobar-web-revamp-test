@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useState } from "react";
-import { ArrowLeftIcon, PlusIcon } from "./icons";
+import { ArrowLeftIcon, ChevronRight, PlusIcon } from "./icons";
 import { BodySm, BodyXs } from "./ui/typography";
 import Image from "next/image";
 import { Button, ButtonWithLoader } from "./ui/button";
@@ -37,10 +37,16 @@ import { useUserStore } from "@/stores/user";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { region } from "@/config/region";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 function AccountSwitch() {
   const business = useBusinessStore((state) => state.business);
-  const businesses = useUserStore((state) => state.user.businesses);
+  const { businesses, archivedBusinesses } = useUserStore((state) => {
+    return {
+      businesses: state.user?.businesses,
+      archivedBusinesses: state.user?.archivedBusinesses,
+    };
+  });
 
   const [accountSwitchOpen, setAccountSwitchOpen] = useState(false);
   const [openProfileTypeDialog, setOpenProfileTypeDialog] = useState(false);
@@ -132,6 +138,17 @@ function AccountSwitch() {
           collisionPadding={{ bottom: 100 }}
           fixedContent={
             <div className="pb-2">
+              {archivedBusinesses?.length > 0 && (
+                <>
+                  <SelectSeparator />
+                  <div className="flex px-2 items-center justify-center">
+                    <ArchivedBusinessSelect
+                      archivedBusinesses={archivedBusinesses}
+                    />
+                  </div>
+                </>
+              )}
+
               <SelectSeparator />
               <div className="flex px-2 items-center justify-center">
                 <Button
@@ -174,12 +191,15 @@ function AccountSwitch() {
                   <div>
                     <Tooltip>
                       <TooltipTrigger>
-                        <BodySm as="h3" className="text-left line-clamp-2">
+                        <BodySm
+                          as="h3"
+                          className="text-left line-clamp-2 text-default"
+                        >
                           {name}
                         </BodySm>
                       </TooltipTrigger>
 
-                      {name.length > 30 && (
+                      {name?.length > 30 && (
                         <TooltipContent
                           side="right"
                           sideOffset={10}
@@ -500,6 +520,93 @@ function AddBusinessForm({ children, className, onSuccess }) {
         </form>
       </Form>
     </div>
+  );
+}
+
+function ArchivedBusinessSelect({ archivedBusinesses }) {
+  const dateFormatter = useDateFormatter();
+  return (
+    <Select
+      onValueChange={(idx) => {
+        setBusinessCookieAndReload(idx);
+        mixpanel.trackSwitchProfile();
+      }}
+    >
+      <SelectTrigger
+        endIcon={<ChevronRight />}
+        intent="ghost"
+        className="w-full h-[58px] border-sidebar-neutral-alpha-5 hover:bg-surface active:bg-surface-hover"
+      >
+        <Button
+          intent="none"
+          className="w-full text-14 flex items-center justify-between px-0"
+        >
+          <div className="flex flex-col items-start gap-1">
+            <BodySm className="text-default">Archived Businesses</BodySm>
+            <BodyXs>{archivedBusinesses?.length} Profiles</BodyXs>
+          </div>
+        </Button>
+      </SelectTrigger>
+      <SelectContent
+        side="right"
+        align="start"
+        sideOffset={12}
+        occupyAvailableHeight
+      >
+        {archivedBusinesses?.map(
+          ({ business: { idx, name, photo, archivedOn } }) => (
+            <SelectItem key={idx} hideIcon className="px-2" value={idx}>
+              <div className="flex items-start gap-2">
+                <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
+                  {photo ? (
+                    <figure className="bg-secondary w-full h-full">
+                      <Image
+                        fill
+                        src={photo}
+                        alt={name}
+                        className="object-cover"
+                      />
+                    </figure>
+                  ) : (
+                    <Avatar
+                      fallback={getFirstCharUpperCase(name)}
+                      className="h-full w-full"
+                    />
+                  )}
+                </div>
+                <div>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <BodySm
+                        as="h3"
+                        className="text-left line-clamp-2 text-default"
+                      >
+                        {name}
+                      </BodySm>
+                    </TooltipTrigger>
+
+                    {name?.length > 30 && (
+                      <TooltipContent
+                        side="right"
+                        sideOffset={10}
+                        title={name}
+                        className="max-w-[250px]"
+                      />
+                    )}
+                  </Tooltip>
+
+                  <p className="flex items-center gap-x-1">
+                    <BodyXs>
+                      Archived on {dateFormatter(new Date(archivedOn))}
+                    </BodyXs>
+                  </p>
+                </div>
+              </div>
+            </SelectItem>
+          ),
+        )}
+      </SelectContent>
+    </Select>
   );
 }
 

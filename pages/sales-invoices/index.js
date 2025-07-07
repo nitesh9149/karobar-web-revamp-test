@@ -8,7 +8,7 @@ import {
 import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import React, { useState } from "react";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -62,7 +62,7 @@ export default function SalesListPage() {
               salesCount > 0 ? "(" + salesCount + ")" : ""
             }`}
           >
-            <SalesInvoicesPageAction />
+            {!isCurrentBusinessArchived() && <SalesInvoicesPageAction />}
           </ResponsivePageHeader>
           <div className="space-y-4">
             <Filter

@@ -51,6 +51,7 @@ import { DialogTrigger } from "@radix-ui/react-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function IncomeExpenseTable({
   type = "expense",
@@ -87,7 +88,9 @@ function IncomeExpenseTable({
               <TableHead>{t("paymentMode")}</TableHead>
               <TableHead>{t("totalAmount")}</TableHead>
               <TableHead>{t("remarks")}</TableHead>
-              <TableHead>{t("action")}</TableHead>
+              {!isCurrentBusinessArchived() && (
+                <TableHead>{t("action")}</TableHead>
+              )}
             </TableRow>
           </TableHeader>
 
@@ -220,6 +223,10 @@ const IncomeExpenseTableRow = ({
   const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
     "delete_income_expense",
   );
+  const title = mode == "Add" ? `Add ${typeTitle}` : `Edit ${typeTitle}`;
+  const dialogTitle = isCurrentBusinessArchived()
+    ? `Detail of ${typeTitle} #${expense.manual_number || expense.number}`
+    : title;
 
   return (
     <>
@@ -244,7 +251,6 @@ const IncomeExpenseTableRow = ({
         <TableCell>
           <DateTooltip date={expense.date} />
         </TableCell>
-
         <TableCell>
           {" "}
           {expense?.from_account_name ? (
@@ -257,55 +263,60 @@ const IncomeExpenseTableRow = ({
         <TableCell className="min-w-[180px]">
           <RemarkHoverCard remark={expense.note || TABLE_FALLBACK_TEXT} />
         </TableCell>
-        <TableCell onClick={(e) => e.stopPropagation()}>
-          {isPermissionEditIncomeExpense && (
-            <AddEditIncomeExpenseDialog
-              type={type}
-              editMode
-              expenseDetail={expense}
-              paymentMethods={paymentMethods}
-              category={{
-                idx: expense?.category,
-                name: expense?.category_name,
-                type: type,
-              }}
-            >
-              <Tooltip>
-                <DialogTrigger asChild>
-                  <TooltipTrigger asChild>
-                    <IconButton
-                      intent="ghost"
-                      size="2"
-                      label="Edit Expense Item"
-                    >
-                      <EditIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                </DialogTrigger>
-                <TooltipContent title={t("editFill", { text: typeTitle })} />
-              </Tooltip>
-            </AddEditIncomeExpenseDialog>
-          )}
+        {!isCurrentBusinessArchived() && (
+          <TableCell onClick={(e) => e.stopPropagation()}>
+            {isPermissionEditIncomeExpense && (
+              <AddEditIncomeExpenseDialog
+                type={type}
+                editMode
+                expenseDetail={expense}
+                paymentMethods={paymentMethods}
+                category={{
+                  idx: expense?.category,
+                  name: expense?.category_name,
+                  type: type,
+                }}
+              >
+                <Tooltip>
+                  <DialogTrigger asChild>
+                    <TooltipTrigger asChild>
+                      <IconButton
+                        intent="ghost"
+                        size="2"
+                        label="Edit Expense Item"
+                      >
+                        <EditIcon />
+                      </IconButton>
+                    </TooltipTrigger>
+                  </DialogTrigger>
+                  <TooltipContent title={t("editFill", { text: typeTitle })} />
+                </Tooltip>
+              </AddEditIncomeExpenseDialog>
+            )}
 
-          {isPermissionDeleteIncomeExpense && (
-            <DeleteOperation type={type} expenseIdx={expense.idx} />
-          )}
-        </TableCell>
+            {isPermissionDeleteIncomeExpense && (
+              <DeleteOperation type={type} expenseIdx={expense.idx} />
+            )}
+          </TableCell>
+        )}
       </TableRow>
 
       <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
         <IncomeExpenseDialogContent
           hidden={showPrefixDialog}
           type={type}
-          title={t(mode === "Add" ? "addFill" : "editFill", {
-            text: typeTitle,
-          })}
+          // title={t(mode === "Add" ? "addFill" : "editFill", {
+          //   text: typeTitle,
+          // })}
+          title={dialogTitle}
         >
           <IncomeExpenseForm
             editMode
             type={type}
             expenseDetail={expense}
-            initialDisableField={!isPermissionEditIncomeExpense}
+            initialDisableField={
+              !isPermissionEditIncomeExpense || isCurrentBusinessArchived()
+            }
             category={{
               idx: expense?.category,
               name: expense?.category_name,

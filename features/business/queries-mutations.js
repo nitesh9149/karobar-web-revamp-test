@@ -1,5 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  archiveBusiness,
+  bookClosureStatus,
+  closeBook,
   createBusiness,
   deleteBusiness,
   getBusinessCategories,
@@ -125,10 +128,52 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
     ...options,
   });
 }
+function useCloseBook({ onSuccess, onError, ...options } = {}) {
+  return useMutation({
+    mutationFn: closeBook,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
+      });
+      onError?.(error);
+    },
+    ...options,
+  });
+}
+function useBookClosureStatus({ idx, ...options } = {}) {
+  return useQuery({
+    queryKey: ["business", "book-closure-status"],
+    queryFn: () => bookClosureStatus(idx),
+    ...options,
+  });
+}
+function useArchiveBusinesss({ onSuccess, onError, ...options } = {}) {
+  return useMutation({
+    mutationFn: archiveBusiness,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(error) {
+      toast({
+        intent: "destructiveOutline",
+        title: error?.response?.data?.detail ?? "Something went wrong",
+      });
+      onError?.(error);
+    },
+    ...options,
+  });
+}
 
 export {
   useCreateBusiness,
   useDeleteBusiness,
   useBusinessCategories,
   useUpdateBusinessInfo,
+  useCloseBook,
+  useArchiveBusinesss,
+  useBookClosureStatus,
 };

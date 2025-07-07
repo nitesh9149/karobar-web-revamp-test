@@ -10,7 +10,7 @@ import { useRouter } from "next/router";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { getInitialsOfFirstTwoWords } from "@/utils";
+import { getInitialsOfFirstTwoWords, isCurrentBusinessArchived } from "@/utils";
 import { ImagePreview } from "../../../components/image-preview";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import mixpanel from "@/lib/mixpanel";
@@ -53,7 +53,9 @@ function ItemDetailPage() {
                 </BodyMd>
               </div>
             </div>
-            <ItemActionDropdown item={itemDetail} />
+            {!isCurrentBusinessArchived() && (
+              <ItemActionDropdown item={itemDetail} />
+            )}
           </div>
           <div className="mt-6">
             <ul className="flex flex-wrap gap-x-14 gap-y-4">

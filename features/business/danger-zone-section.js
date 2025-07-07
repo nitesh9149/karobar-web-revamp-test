@@ -36,50 +36,118 @@ function DangerZoneSection() {
       </button>
 
       {expanded && (
-        <div className="border-t border-soft">
-          {role === "Admin" ? (
-            <Link
-              href="/settings/business/delete"
-              className="w-full text-left p-4 flex items-center gap-x-3"
-            >
-              <div className="flex flex-shrink-0 text-icon-error items-center justify-center size-12 rounded-3 bg-surface-error">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="18"
-                  fill="none"
-                  viewBox="0 0 16 18"
-                  className="text-icon-error"
-                >
-                  <path
-                    fill="currentColor"
-                    d="M3 18q-.824 0-1.412-.587A1.93 1.93 0 0 1 1 16V3a.97.97 0 0 1-.712-.288A.97.97 0 0 1 0 2q0-.424.288-.712A.97.97 0 0 1 1 1h4q0-.424.287-.712A.97.97 0 0 1 6 0h4q.424 0 .713.288Q11 .575 11 1h4q.424 0 .713.288Q16 1.575 16 2q0 .424-.287.712A.97.97 0 0 1 15 3v13q0 .824-.588 1.413A1.93 1.93 0 0 1 13 18zm2-4h2V5H5zm4 0h2V5H9z"
-                  ></path>
-                </svg>
-              </div>
+        <>
+          {role === "Admin" && !isPersonalFinance && (
+            <div className="border-t border-soft">
+              <Link
+                href="/settings/business/close-fiscal-year"
+                className="w-full text-left p-4 flex items-center gap-x-3"
+              >
+                <div className="flex flex-shrink-0 text-icon-error items-center justify-center size-12 rounded-3 bg-surface">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      fill="#65636D"
+                      d="M5 22q-.824 0-1.412-.587A1.93 1.93 0 0 1 3 20V6q0-.824.587-1.412A1.93 1.93 0 0 1 5 4h1V3q0-.424.287-.712A.97.97 0 0 1 7 2q.424 0 .713.288Q8 2.575 8 3v1h8V3q0-.424.288-.712A.97.97 0 0 1 17 2q.424 0 .712.288Q18 2.575 18 3v1h1q.824 0 1.413.588Q21 5.175 21 6v4.675q0 .424-.288.712a.97.97 0 0 1-.712.288.97.97 0 0 1-.712-.288.97.97 0 0 1-.288-.712V10H5v10h5.8q.424 0 .712.288.288.287.288.712 0 .424-.288.712A.97.97 0 0 1 10.8 22z"
+                    ></path>
+                    <path
+                      fill="#65636D"
+                      d="M18 14.5q1.875 0 3.188-.588Q22.5 13.326 22.5 12.5t-1.312-1.412T18 10.5t-3.187.588Q13.5 11.675 13.5 12.5t1.313 1.412T18 14.5m0 1.25q.513 0 1.281-.106a8.3 8.3 0 0 0 1.482-.344 4.3 4.3 0 0 0 1.224-.619q.513-.38.513-.931V15q0 .55-.512.931-.512.38-1.226.619a8.3 8.3 0 0 1-1.48.344q-.77.105-1.282.106-.513 0-1.281-.106a8.3 8.3 0 0 1-1.482-.344 4.3 4.3 0 0 1-1.225-.619q-.512-.38-.512-.931v-1.25q0 .55.512.931.512.38 1.226.619.712.237 1.48.344.77.106 1.282.106m0 2.5q.513 0 1.281-.106a8.3 8.3 0 0 0 1.482-.344 4.3 4.3 0 0 0 1.224-.619q.513-.38.513-.931v1.25q0 .55-.512.931-.512.38-1.226.619a8.3 8.3 0 0 1-1.48.344q-.77.105-1.282.106-.513 0-1.281-.106a8.3 8.3 0 0 1-1.482-.344 4.3 4.3 0 0 1-1.225-.619q-.512-.38-.512-.931v-1.25q0 .55.512.931.512.38 1.226.619.712.237 1.48.344.77.105 1.282.106"
+                    ></path>
+                  </svg>
+                </div>
 
-              <div className="flex flex-col gap-y-1">
-                <HeadingSm>
-                  {t(
-                    isPersonalFinance
-                      ? "deleteYourProfile"
-                      : "deleteBusinessProfile",
-                  )}
-                </HeadingSm>
-                <BodySm>
-                  {t(
-                    isPersonalFinance
-                      ? "deleteProfilePermanently"
-                      : "deleteBusinessProfilePermanently",
-                  )}
-                </BodySm>
-              </div>
-            </Link>
-          ) : (
-            // Personal finance will never have role other than admin, So this code should never execute
-            <LeaveBusinessAlertDialog />
+                <div className="flex flex-col gap-y-1">
+                  <HeadingSm>Close Fiscal Year</HeadingSm>
+                  <BodySm>
+                    This business will be archived & a new profile will be
+                    created by carrying forward old balance as opening balance.
+                  </BodySm>
+                </div>
+              </Link>
+            </div>
           )}
-        </div>
+          {role === "Admin" && !isPersonalFinance && (
+            <div className="border-t border-soft">
+              <Link
+                href="/settings/business/archive-business"
+                className="w-full text-left p-4 flex items-center gap-x-3"
+              >
+                <div className="flex flex-shrink-0 text-icon-error items-center justify-center size-12 rounded-3 bg-surface">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      fill="#65636D"
+                      d="M5.385 20.5q-.75 0-1.317-.568-.568-.57-.568-1.317V7.005q0-.32.103-.612.102-.291.309-.537l1.404-1.698q.245-.321.615-.49.369-.168.78-.168H17.27q.412 0 .786.168.374.169.62.49l1.413 1.717q.206.246.309.542t.103.618v11.58q0 .75-.568 1.317-.57.568-1.317.568zM5.39 6.404H18.6l-1.09-1.298a.4.4 0 0 0-.111-.077.3.3 0 0 0-.13-.029H6.721a.3.3 0 0 0-.13.029.4.4 0 0 0-.11.077zM12 10.289a.73.73 0 0 0-.534.215.73.73 0 0 0-.216.535v3.7l-1.323-1.324a.73.73 0 0 0-.522-.212.7.7 0 0 0-.532.213.72.72 0 0 0-.217.526q0 .31.217.527l2.494 2.495q.271.27.633.27.361 0 .633-.27l2.494-2.495a.73.73 0 0 0 .212-.522.7.7 0 0 0-.212-.531.72.72 0 0 0-.527-.218.72.72 0 0 0-.527.217L12.75 14.74v-3.7a.73.73 0 0 0-.216-.535.73.73 0 0 0-.534-.215"
+                    ></path>
+                  </svg>
+                </div>
+
+                <div className="flex flex-col gap-y-1">
+                  <HeadingSm>Archive Business Profile</HeadingSm>
+                  <BodySm>
+                    This business profile will be inactive but you will be able
+                    to access all data in read-only mode.
+                  </BodySm>
+                </div>
+              </Link>
+            </div>
+          )}
+          <div className="border-t border-soft">
+            {role === "Admin" ? (
+              <Link
+                href="/settings/business/delete"
+                className="w-full text-left p-4 flex items-center gap-x-3"
+              >
+                <div className="flex flex-shrink-0 text-icon-error items-center justify-center size-12 rounded-3 bg-surface-error">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="18"
+                    fill="none"
+                    viewBox="0 0 16 18"
+                    className="text-icon-error"
+                  >
+                    <path
+                      fill="currentColor"
+                      d="M3 18q-.824 0-1.412-.587A1.93 1.93 0 0 1 1 16V3a.97.97 0 0 1-.712-.288A.97.97 0 0 1 0 2q0-.424.288-.712A.97.97 0 0 1 1 1h4q0-.424.287-.712A.97.97 0 0 1 6 0h4q.424 0 .713.288Q11 .575 11 1h4q.424 0 .713.288Q16 1.575 16 2q0 .424-.287.712A.97.97 0 0 1 15 3v13q0 .824-.588 1.413A1.93 1.93 0 0 1 13 18zm2-4h2V5H5zm4 0h2V5H9z"
+                    ></path>
+                  </svg>
+                </div>
+
+                <div className="flex flex-col gap-y-1">
+                  <HeadingSm>
+                    {t(
+                      isPersonalFinance
+                        ? "deleteYourProfile"
+                        : "deleteBusinessProfile",
+                    )}
+                  </HeadingSm>
+                  <BodySm>
+                    {t(
+                      isPersonalFinance
+                        ? "deleteProfilePermanently"
+                        : "deleteBusinessProfilePermanently",
+                    )}
+                  </BodySm>
+                </div>
+              </Link>
+            ) : (
+              // Personal finance will never have role other than admin, So this code should never execute
+              <LeaveBusinessAlertDialog />
+            )}
+          </div>
+        </>
       )}
     </section>
   );

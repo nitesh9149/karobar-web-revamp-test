@@ -31,7 +31,8 @@ import {
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
-  getTransactionStatusTransKey,
+  getTransactionStatus,
+  isCurrentBusinessArchived,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { BodySm } from "@/components/ui/typography";
@@ -53,20 +54,11 @@ import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "@/lib/next-i18next";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
   paymentOut: "payment-out",
-};
-
-// Mapping between payment-in and payment-out transaction
-// type with translation key
-const PAYMENT_TYPE_TRANS_KEY_MAPPING = {
-  "payment-in": "paymentIn",
-  "payment-out": "paymentOut",
 };
 
 // payment types get's mapped to the title that is to be displayed in UI
@@ -105,23 +97,25 @@ const PaymentDialogContent = ({
   trailingNode,
   ...props
 }) => {
-  const { t } = useTranslation();
   const [hide, setHide] = useState(false);
 
-  const titleTransKey = `${isEditMode ? "edit" : "add"}Type`;
+  function onImagePreview(value) {
+    setHide(value);
+  }
 
-  const translatedTitle = t(titleTransKey, {
-    type: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
-  });
-
-  const onImagePreview = (value) => setHide(value);
+  const dialogTitle = isCurrentBusinessArchived()
+    ? `${PAYMENT_TYPE_TITLE[type]} Details`
+    : title;
 
   return (
     <DialogContentBordered
       className="max-w-[600px]"
       hidden={hidden || hide}
+      title={
+        dialogTitle ||
+        `${isEditMode ? "Edit" : "Add"} ${PAYMENT_TYPE_TITLE[type]}`
+      }
       trailingNode={trailingNode}
-      title={title || translatedTitle}
       onEscapeKeyDown={(event) => {
         if (hide) {
           event.preventDefault();
@@ -186,7 +180,7 @@ const PaymentForm = ({
   isEditMode = false,
   serialNumber,
   serialNumbers,
-  initialDisableField,
+  initialDisableField = isCurrentBusinessArchived(),
   removeSaveAndNew = false,
   paymentDetails,
   paymentMethods,
@@ -197,7 +191,6 @@ const PaymentForm = ({
   ...props
 }) => {
   const { toast } = useToast();
-  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
@@ -213,7 +206,56 @@ const PaymentForm = ({
     initialDisableField || false,
   );
 
-  const paymentSchema = usePaymentSchema({ isManualReceiptNumber });
+  const paymentSchema = z
+    .object({
+      receiptNumber: z.any().optional(),
+      manualReceiptNumber: z.string().optional(),
+      date: z.coerce.date().optional(),
+      party: z.any().optional(),
+      totalAmount: z.coerce
+        .number({
+          invalid_type_error: "Amount must be a valid number",
+        })
+        .gt(0, { message: "Amount is Required" }),
+      paymentMethod: z
+        .string()
+        .min(1, { message: "Payment Method is required" }),
+      note: z
+        .string()
+        .max(500, { message: "Remarks cannot be more than 500 characters" })
+        .optional(),
+
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
+    })
+    .refine(
+      (val) =>
+        val.party !== undefined && val.party !== null && val.party !== "",
+      {
+        message: "Party is required",
+        path: ["party"],
+      },
+    )
+    .superRefine((val, ctx) => {
+      if (!val.receiptNumber.serialNumber && !isManualReceiptNumber) {
+        ctx.addIssue({
+          path: ["receiptNumber"],
+          code: z.ZodIssueCode.custom,
+          message: `Receipt Number is required`,
+        });
+      }
+    })
+    .superRefine((val, ctx) => {
+      if (!val.manualReceiptNumber?.trim() && isManualReceiptNumber) {
+        ctx.addIssue({
+          path: ["manualReceiptNumber"],
+          code: z.ZodIssueCode.custom,
+          message: `Receipt Number is required`,
+        });
+      }
+    });
 
   const isInitalManualNumber = isEditMode
     ? getIsHiddenInvoiceNumber(paymentDetails?.number)
@@ -264,10 +306,7 @@ const PaymentForm = ({
           note: data.note,
           party: data.party,
           partyType: data.party_details?.party_type,
-          status: getTransactionStatusTransKey(
-            data.total_amount,
-            data.used_amount,
-          ),
+          status: getTransactionStatus(data.total_amount, data.used_amount),
           mode: data.from_account_name,
           items: data.items?.length > 0,
           itemsCount: data.items?.length,
@@ -285,25 +324,17 @@ const PaymentForm = ({
       const partyName = form.getValues()?.party?.name;
       const amount = form.getValues()?.totalAmount;
       const receiptNumber = form.getValues()?.receiptNumber;
-      const paymentTypeTitle = t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]);
+
       toast({
         intent: isPaymentIn ? "successOutline" : "destructiveOutline",
-        title: t(`${isEditMode ? "added" : "updated"}Successfully`, {
-          text: paymentTypeTitle,
-        }),
-
-        description: t(
-          isEditMode
-            ? "partyPaymentUpdated"
-            : isPaymentIn
-              ? "partyHasGivenToYou"
-              : "youGaveToParty",
-          {
-            partyName,
-            title: paymentTypeTitle,
-            amount: currencyFormatter(amount ?? 0),
-          },
-        ),
+        title: `${PAYMENT_TYPE_TITLE[type]} ${
+          isEditMode ? "updated" : "recorded"
+        } successfully!`,
+        description: isEditMode
+          ? `${partyName}'s ${PAYMENT_TYPE_TITLE[type]} has been updated.`
+          : isPaymentIn
+            ? `${partyName} has given ${currencyFormatter(amount ?? 0)} to you.`
+            : `You gave ${currencyFormatter(amount ?? 0)} to ${partyName}.`,
       });
 
       form.reset();
@@ -313,7 +344,7 @@ const PaymentForm = ({
       }
 
       if (!isSaveAndNewMode) {
-        closeDialog();
+        closeDialog({ isSavePayment: true });
       }
     },
 
@@ -346,7 +377,7 @@ const PaymentForm = ({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || t("somethingWentWrong"),
+          title: message || "Something went wrong",
         });
       }
     },
@@ -426,12 +457,9 @@ const PaymentForm = ({
                       className={!isManualReceiptNumber ? "hidden" : ""}
                     >
                       <div className="flex items-center justify-between">
-                        <FormLabel>{t("receiptNumber")}</FormLabel>
+                        <FormLabel>Receipt Number</FormLabel>
                         {!disableField && (
                           <Button
-                            size="2"
-                            intent="plain"
-                            className="p-0 h-auto"
                             onClick={() => {
                               setIsManualReceiptNumber(false);
                               form.setValue("manualReceiptNumber", "");
@@ -440,8 +468,11 @@ const PaymentForm = ({
                                 defaultReceiptNumber,
                               );
                             }}
+                            intent="plain"
+                            size="2"
+                            className="p-0 h-auto"
                           >
-                            {t("autoGenerate")}
+                            Auto-Generate
                           </Button>
                         )}
                       </div>
@@ -463,7 +494,7 @@ const PaymentForm = ({
                   render={({ field }) => (
                     <FormItem className={isManualReceiptNumber ? "hidden" : ""}>
                       <div className="flex items-center justify-between">
-                        <FormLabel>{t("receiptNumber")}</FormLabel>
+                        <FormLabel>Receipt Number</FormLabel>
                         {!disableField && (
                           <Button
                             onClick={() => {
@@ -474,7 +505,7 @@ const PaymentForm = ({
                             size="2"
                             className="p-0 h-auto"
                           >
-                            {t("manual")}
+                            Manual
                           </Button>
                         )}
                       </div>
@@ -494,7 +525,7 @@ const PaymentForm = ({
                   name="date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("date")}</FormLabel>
+                      <FormLabel>Date</FormLabel>
                       <DatePicker
                         disabled={disableField}
                         date={field.value}
@@ -512,7 +543,7 @@ const PaymentForm = ({
                   return (
                     <FormItem>
                       <div className="flex items-center justify-between">
-                        <FormLabel>{t("partyName")}</FormLabel>
+                        <FormLabel>Party Name</FormLabel>
                         {typeof field.value?.balance === "number" &&
                           !isNaN(field.value?.balance) && (
                             <AmountIndicator value={field.value?.balance} />
@@ -522,7 +553,7 @@ const PaymentForm = ({
                         {...field}
                         autoFocus={!isEditMode && !paymentDetails?.party}
                         disabled={disableField}
-                        placeholder={t("searchForParty")}
+                        placeholder="Search for party"
                       />
                       <FormMessage />
                     </FormItem>
@@ -537,7 +568,7 @@ const PaymentForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {t(isPaymentIn ? "receivedAmount" : "paidAmount")}
+                        {isPaymentIn ? "Received" : "Paid"} Amount
                       </FormLabel>
                       <FormControl>
                         <InputWithCurrencyPrefix
@@ -556,7 +587,7 @@ const PaymentForm = ({
                   name="paymentMethod"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("paymentMethod")}</FormLabel>
+                      <FormLabel>Payment Method</FormLabel>
                       <PaymentSelect
                         value={field.value}
                         options={paymentMethods}
@@ -574,10 +605,10 @@ const PaymentForm = ({
                 name="note"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("remarks")}</FormLabel>
+                    <FormLabel>Remarks</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder={`${t("enterRemarks")}...`}
+                        placeholder="Enter remarks here..."
                         value={field.value}
                         intent="transparent"
                         disabled={disableField}
@@ -615,88 +646,91 @@ const PaymentForm = ({
               />
             </div>
           </DialogContentBorderedScrollableArea>
-          <DialogFooterBordered>
-            {disableField ? (
-              <Fragment>
-                {isPermissionEditPaymentInOrOut && (
-                  <Button
-                    iconStart={FilledEditIcon}
-                    onClick={() => setDisableField(false)}
-                    className="order-1"
-                  >
-                    {t("editDetails")}
-                  </Button>
-                )}
-
-                {!isPersonalFinance && (
-                  <ButtonLink
-                    intent="outline"
-                    iconStart={PrintIcon}
-                    href={`/preview-invoice/${paymentDetails?.type}?invoiceId=${paymentDetails?.idx}`}
-                  >
-                    {t("print")}
-                  </ButtonLink>
-                )}
-                {isPermissionDeleteSaleOrPurchase && (
-                  <AlertDialog
-                    open={deleteConfirmationDialogOpen}
-                    onOpenChange={setDeleteConfirmationDialogOpen}
-                  >
-                    <DeletePaymentAlertDialog
-                      type={type}
-                      idx={paymentDetails?.idx}
-                      afterSuccess={() => {
-                        closeDialog();
-                      }}
+          {!isCurrentBusinessArchived() && (
+            <DialogFooterBordered>
+              {disableField ? (
+                <Fragment>
+                  {isPermissionEditPaymentInOrOut && (
+                    <Button
+                      iconStart={FilledEditIcon}
+                      onClick={() => setDisableField(false)}
+                      className="order-1"
                     >
-                      <Button
-                        iconStart={TrashIcon}
-                        className="-order-last mr-auto"
-                        intent="secondaryAccentBordered"
-                      >
-                        {t("delete")}
-                      </Button>
-                    </DeletePaymentAlertDialog>
-                  </AlertDialog>
-                )}
-              </Fragment>
-            ) : (
-              <Fragment>
-                {(isPermissionEditPaymentInOrOut || !isEditMode) && (
-                  <ButtonWithLoader
-                    type="submit"
-                    intent="primary"
-                    disabledAndLoading={
-                      !isSaveAndNewMode &&
-                      createOrUpdatePaymentMutation.isPending
-                    }
-                  >
-                    {t(isEditMode ? "update" : "save")}
-                  </ButtonWithLoader>
-                )}
-                {isEditMode ? (
-                  <DialogClose asChild>
-                    <Button className="-order-1" intent="outline">
-                      {t("cancel")}
+                      Edit Details
                     </Button>
-                  </DialogClose>
-                ) : !removeSaveAndNew ? (
-                  <ButtonWithLoader
-                    type="submit"
-                    intent="outline"
-                    className="-order-1"
-                    onClick={() => setSaveAndNewMode(true)}
-                    disabledAndLoading={
-                      isSaveAndNewMode &&
-                      createOrUpdatePaymentMutation.isPending
-                    }
-                  >
-                    {t("saveAndNew")}
-                  </ButtonWithLoader>
-                ) : null}
-              </Fragment>
-            )}
-          </DialogFooterBordered>
+                  )}
+
+                  {!isPersonalFinance && (
+                    <ButtonLink
+                      intent="outline"
+                      iconStart={PrintIcon}
+                      href={`/preview-invoice/${paymentDetails?.type}?invoiceId=${paymentDetails?.idx}`}
+                    >
+                      Print
+                    </ButtonLink>
+                  )}
+                  {isPermissionDeleteSaleOrPurchase && (
+                    <AlertDialog
+                      open={deleteConfirmationDialogOpen}
+                      onOpenChange={setDeleteConfirmationDialogOpen}
+                    >
+                      <DeletePaymentAlertDialog
+                        type={type}
+                        idx={paymentDetails?.idx}
+                        afterSuccess={() => {
+                          closeDialog();
+                        }}
+                      >
+                        <Button
+                          iconStart={TrashIcon}
+                          className="-order-last mr-auto"
+                          intent="secondaryAccentBordered"
+                        >
+                          Delete
+                        </Button>
+                      </DeletePaymentAlertDialog>
+                    </AlertDialog>
+                  )}
+                </Fragment>
+              ) : (
+                <Fragment>
+                  {(isPermissionEditPaymentInOrOut || !isEditMode) && (
+                    <ButtonWithLoader
+                      type="submit"
+                      intent="primary"
+                      disabledAndLoading={
+                        !isSaveAndNewMode &&
+                        createOrUpdatePaymentMutation.isPending
+                      }
+                    >
+                      {isEditMode ? "Update" : "Save"}{" "}
+                      {PAYMENT_TYPE_TITLE[type]}
+                    </ButtonWithLoader>
+                  )}
+                  {isEditMode ? (
+                    <DialogClose asChild>
+                      <Button className="-order-1" intent="outline">
+                        Cancel
+                      </Button>
+                    </DialogClose>
+                  ) : !removeSaveAndNew ? (
+                    <ButtonWithLoader
+                      onClick={() => setSaveAndNewMode(true)}
+                      disabledAndLoading={
+                        isSaveAndNewMode &&
+                        createOrUpdatePaymentMutation.isPending
+                      }
+                      type="submit"
+                      className="-order-1"
+                      intent="outline"
+                    >
+                      Save & New
+                    </ButtonWithLoader>
+                  ) : null}
+                </Fragment>
+              )}
+            </DialogFooterBordered>
+          )}
         </form>
       </Form>
     </>
@@ -719,64 +753,4 @@ const AmountIndicator = ({ value }) => {
   );
 };
 
-function usePaymentSchema({ isManualReceiptNumber }) {
-  const { t } = useTranslation();
-  return z
-    .object({
-      receiptNumber: z.any().optional(),
-      manualReceiptNumber: z.string().optional(),
-      date: z.coerce.date().optional(),
-      party: z.any().optional(),
-      totalAmount: z.coerce
-        .number({
-          invalid_type_error: t("amountMustBeAValidNumber"),
-        })
-        .gt(0, { message: t("amountIsRequired") }),
-      paymentMethod: z
-        .string()
-        .min(1, { message: t("paymentMethodIsRequired") }),
-      note: z
-        .string()
-        .max(500, { message: t("remarks500Limit") })
-        .optional(),
-
-      imageData: z.object({
-        images: z.array(z.any()).optional(),
-        deletedImagesId: z.array(z.any()).optional(),
-      }),
-    })
-    .refine(
-      (val) =>
-        val.party !== undefined && val.party !== null && val.party !== "",
-      {
-        message: t("partyIsRequired"),
-        path: ["party"],
-      },
-    )
-    .superRefine((val, ctx) => {
-      if (!val.receiptNumber.serialNumber && !isManualReceiptNumber) {
-        ctx.addIssue({
-          path: ["receiptNumber"],
-          code: z.ZodIssueCode.custom,
-          message: t("receiptNumberIsRequired"),
-        });
-      }
-    })
-    .superRefine((val, ctx) => {
-      if (!val.manualReceiptNumber && isManualReceiptNumber) {
-        ctx.addIssue({
-          path: ["manualReceiptNumber"],
-          code: z.ZodIssueCode.custom,
-          message: t("receiptNumberIsRequired"),
-        });
-      }
-    });
-}
-
-export {
-  PAYMENT_TYPE,
-  PAYMENT_TYPE_TITLE,
-  PAYMENT_TYPE_TRANS_KEY_MAPPING,
-  PaymentDialogContent,
-  PaymentForm,
-};
+export { PAYMENT_TYPE, PAYMENT_TYPE_TITLE, PaymentDialogContent, PaymentForm };

@@ -25,6 +25,7 @@ import {
   extractSerialNumber,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
+  isCurrentBusinessArchived,
 } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
@@ -520,77 +521,79 @@ const IncomeExpenseForm = ({
                 />
               </div>
             </DialogContentBorderedScrollableArea>
-            <DialogFooterBordered>
-              {disableField ? (
-                <Fragment>
-                  {isPermissionEditIncomeExpense && (
-                    <Button
-                      iconStart={FilledEditIcon}
-                      onClick={() => setDisableField(false)}
-                    >
-                      {t("editDetails")}
-                    </Button>
-                  )}
-                  {isPermissionDeleteIncomeExpense && (
-                    <AlertDialog
-                      open={deleteConfirmationDialogOpen}
-                      onOpenChange={setDeleteConfirmationDialogOpen}
-                    >
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          className="-order-last"
-                          intent="outline"
-                          iconStart={FilledTrashIcon}
-                        >
-                          {t("delete")}
-                        </Button>
-                      </AlertDialogTrigger>
-                      <DeleteIncomeExpenseItem
-                        type={type}
-                        expenseIdx={expenseDetail?.idx}
-                        afterSuccess={() => onSaveExpense()}
-                      />
-                    </AlertDialog>
-                  )}
-                </Fragment>
-              ) : (
-                <Fragment>
-                  {(isPermissionEditIncomeExpense || !editMode) && (
-                    <ButtonWithLoader
-                      disabledAndLoading={
-                        !saveAndAddNewMode &&
-                        createOrUpdateExpenseMutation?.isPending
-                      }
-                      onClick={() => {
-                        setSaveAndAddNewMode(false);
-                      }}
-                      intent="primary"
-                      type="submit"
-                    >
-                      {t(editMode ? "updateFill" : "saveFill", {
-                        text: typeTitle,
-                      })}
-                    </ButtonWithLoader>
-                  )}
-                  {!editMode && !isDisableSaveAndAddnew && (
-                    <ButtonWithLoader
-                      disabledAndLoading={
-                        saveAndAddNewMode &&
-                        createOrUpdateExpenseMutation?.isPending
-                      }
-                      onClick={() => {
-                        setSaveAndAddNewMode(true);
-                      }}
-                      className="-order-1"
-                      type="submit"
-                      intent="outline"
-                    >
-                      {t("saveAndNew")}
-                    </ButtonWithLoader>
-                  )}
-                </Fragment>
-              )}
-            </DialogFooterBordered>
+            {!isCurrentBusinessArchived() && (
+              <DialogFooterBordered>
+                {disableField ? (
+                  <Fragment>
+                    {isPermissionEditIncomeExpense && (
+                      <Button
+                        iconStart={FilledEditIcon}
+                        onClick={() => setDisableField(false)}
+                      >
+                        {t("editDetails")}
+                      </Button>
+                    )}
+                    {isPermissionDeleteIncomeExpense && (
+                      <AlertDialog
+                        open={deleteConfirmationDialogOpen}
+                        onOpenChange={setDeleteConfirmationDialogOpen}
+                      >
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            className="-order-last"
+                            intent="outline"
+                            iconStart={FilledTrashIcon}
+                          >
+                            {t("delete")}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <DeleteIncomeExpenseItem
+                          type={type}
+                          expenseIdx={expenseDetail?.idx}
+                          afterSuccess={() => onSaveExpense()}
+                        />
+                      </AlertDialog>
+                    )}
+                  </Fragment>
+                ) : (
+                  <Fragment>
+                    {(isPermissionEditIncomeExpense || !editMode) && (
+                      <ButtonWithLoader
+                        disabledAndLoading={
+                          !saveAndAddNewMode &&
+                          createOrUpdateExpenseMutation?.isPending
+                        }
+                        onClick={() => {
+                          setSaveAndAddNewMode(false);
+                        }}
+                        intent="primary"
+                        type="submit"
+                      >
+                        {t(editMode ? "updateFill" : "saveFill", {
+                          text: typeTitle,
+                        })}
+                      </ButtonWithLoader>
+                    )}
+                    {!editMode && !isDisableSaveAndAddnew && (
+                      <ButtonWithLoader
+                        disabledAndLoading={
+                          saveAndAddNewMode &&
+                          createOrUpdateExpenseMutation?.isPending
+                        }
+                        onClick={() => {
+                          setSaveAndAddNewMode(true);
+                        }}
+                        className="-order-1"
+                        type="submit"
+                        intent="outline"
+                      >
+                        {t("saveAndNew")}
+                      </ButtonWithLoader>
+                    )}
+                  </Fragment>
+                )}
+              </DialogFooterBordered>
+            )}
           </form>
         </Form>
       )}

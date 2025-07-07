@@ -46,6 +46,8 @@ function BillGalleryPage() {
   const [range, setRange] = useDateRangeFilter();
   const { t } = useTranslation();
   const [isIncomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
+  const [isSalesOpen, setSalesOpen] = useState(false);
+  const [isPaymentOpen, setPaymentOpen] = useState(false);
   const transactionTypes = useTransactionTypes();
 
   const isPermissionViewPartyCustomer =
@@ -150,7 +152,9 @@ function BillGalleryPage() {
 
                         <DialogContentBordered
                           title="billPreview"
-                          hidden={isIncomeExpenseOpen}
+                          hidden={
+                            isIncomeExpenseOpen || isSalesOpen || isPaymentOpen
+                          }
                           className="max-w-[700px]"
                         >
                           <GalleryBillDialogContent
@@ -158,6 +162,10 @@ function BillGalleryPage() {
                             image={image}
                             isIncomeExpenseOpen={isIncomeExpenseOpen}
                             setIncomeExpenseOpen={setIncomeExpenseOpen}
+                            isSalesOpen={isSalesOpen}
+                            setSalesOpen={setSalesOpen}
+                            isPaymentOpen={isPaymentOpen}
+                            setPaymentOpen={setPaymentOpen}
                           />
                         </DialogContentBordered>
                       </Dialog>

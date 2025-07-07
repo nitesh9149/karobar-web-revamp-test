@@ -13,7 +13,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import { useState } from "react";
 
 import { NextSeo } from "@/lib/next-seo";
@@ -62,7 +62,7 @@ export default function SalesReturnPage() {
               salesReturnCount > 0 ? "(" + salesReturnCount + ")" : ""
             }`}
           >
-            <SalesReturnPageAction />
+            {!isCurrentBusinessArchived() && <SalesReturnPageAction />}
           </ResponsivePageHeader>
           <div className="space-y-4">
             <Filter

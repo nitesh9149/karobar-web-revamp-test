@@ -14,7 +14,7 @@ import { useShallow } from "zustand/react/shallow";
 import { BlobProvider, PDFDownloadLink } from "@react-pdf/renderer";
 import { DownloadIcon, PrintIcon } from "../icons";
 import { buttonVariants } from "../ui/button";
-import { cn } from "@/utils";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 import dynamic from "next/dynamic";
 import { BridgeContextProvider } from "@/context/bridge-context";
 import {
@@ -89,16 +89,16 @@ const PreviewInvoice = () => {
   };
 
   const printText = t(
-    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation
+    invoiceSettings?.defaultPrintType === "thermal"
       ? "printReceipt"
       : "printPDF",
   );
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
-  const printPageSize = isQuotation ? "a4" : invoiceSettings?.printPageSize;
+  const printPageSize = invoiceSettings?.printPageSize;
 
   const previewInvoiceStyle =
-    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
+    invoiceSettings?.defaultPrintType === "thermal" ? (
       <ThermalPreviewInvoicePdf
         invoiceSettings={invoiceSettings}
         invoiceDetails={invoiceDetails}
@@ -177,7 +177,7 @@ const PreviewInvoice = () => {
             </PDFDownloadLink>
           )}
 
-          {invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
+          {invoiceSettings?.defaultPrintType === "thermal" ? (
             <ThermalPrinterButton
               isLoading={isLoading}
               business={business}
@@ -216,13 +216,15 @@ const PreviewInvoice = () => {
             </BlobProvider>
           )}
 
-          <InvoicePdfActions
-            type={invoiceDetails?.type}
-            disabled={isLoading || isPaymentMethodsLoading}
-            isPdfActions={true}
-            paymentMethods={paymentMethods}
-            invoiceDetails={invoiceDetails}
-          />
+          {!isCurrentBusinessArchived() && (
+            <InvoicePdfActions
+              type={invoiceDetails?.type}
+              disabled={isLoading || isPaymentMethodsLoading}
+              isPdfActions={true}
+              paymentMethods={paymentMethods}
+              invoiceDetails={invoiceDetails}
+            />
+          )}
         </div>
       </div>
       <BlobProvider

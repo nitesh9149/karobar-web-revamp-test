@@ -36,6 +36,7 @@ import {
   cn,
   debounceMixpanelTracking,
   getTransactionStatusTransKey,
+  isCurrentBusinessArchived,
 } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
@@ -214,11 +215,13 @@ function PartiesRelatedTransactions({ partyType }) {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <AddTransactionDropdownMenu party>
-                <Button iconStart={PlusIcon} size="2">
-                  {t("addTransaction")}
-                </Button>
-              </AddTransactionDropdownMenu>
+              {!isCurrentBusinessArchived() && (
+                <AddTransactionDropdownMenu party>
+                  <Button iconStart={PlusIcon} size="2">
+                    {t("addTransaction")}
+                  </Button>
+                </AddTransactionDropdownMenu>
+              )}
             </Fragment>
           )}
         </div>

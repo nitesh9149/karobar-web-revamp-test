@@ -13,7 +13,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 
 const SelectGreetingCard = React.forwardRef(
-  ({ formValues, cardData, isLoading }, ref) => {
+  ({ formValues, cardData, isLoading, setIsDownloading }, ref) => {
     const contentEl = useRef([]);
     const { t } = useTranslation();
     const [selectedFrame, setSelectedFrame] = useState(2);
@@ -21,14 +21,21 @@ const SelectGreetingCard = React.forwardRef(
 
     useImperativeHandle(ref, () => ({
       downloadCard: () => {
-        toPng(contentEl.current[index], { cacheBust: true })
+        const isFile = formValues?.businessImage instanceof File;
+        setIsDownloading(true);
+        toPng(contentEl.current[index], { cacheBust: !isFile })
           .then((dataUrl) => {
             const link = document.createElement("a");
             link.download = `${cardData?.category_title?.split(" ").join("_")}`;
             link.href = dataUrl;
             link.click();
           })
-          .catch((err) => {});
+          .catch((err) => {
+            console.error("Error generating image:", err);
+          })
+          .finally(() => {
+            setIsDownloading(false);
+          });
       },
     }));
 

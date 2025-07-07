@@ -83,13 +83,14 @@ function ChooseAccountPage() {
                     setAccount(business);
                     mixpanel.trackSwitchProfile();
                     switchBusiness(business.business.idx, () => {
-                      // Next.js caches the response so that we can't make further request
-                      // for the same source but we want our middleware logic to run for further
-                      // request to the same resource. In order to do that we will request for
-                      // new resource everytime by providing a params which will change every time
-                      // the following code is invoked
-                      router.replace(`/?profile=${Date.now() + Math.random()}`);
-                      queryClient.removeQueries({ queryKey: ["business"] });
+                      // // Next.js caches the response so that we don't make further request
+                      // // for the same source but we want our middleware logic to run for further
+                      // // request to the same resource. In order to do that we will request for
+                      // // new resource everytime by providing a params which will change every time
+                      // // the following code is invoked
+                      // router.replace(`/?profile=${Date.now() + Math.random()}`);
+                      // queryClient.removeQueries({ queryKey: ["business"] });
+                      router.reload();
                     });
                   }}
                 >

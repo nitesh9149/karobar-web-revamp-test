@@ -29,6 +29,7 @@ import {
   PDFTitle,
   usePDFStyle,
   getFontFamily,
+  insertSpacesEvery,
 } from "@/components/pdf-components";
 import { capitalize } from "@/utils";
 import {
@@ -615,9 +616,15 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
   );
 };
 
-const InvoiceTableThermal = ({ billingItems, invoiceSettings, user }) => {
+const InvoiceTableThermal = ({
+  billingItems,
+  invoiceSettings,
+  user,
+  pageSize,
+}) => {
   const { currencyPositionFormatter } = useBridgeContext();
   const { scale } = usePDFStyle();
+  const charWidth = pageSize === "inch2" ? 6 : 8;
   return (
     <View>
       <View
@@ -730,7 +737,7 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings, user }) => {
               </View>
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="15%">
-              {Number(item.quantity)}{" "}
+              {insertSpacesEvery(String(Number(item.quantity)), charWidth)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text
                   style={{ color: "black", fontSize: 5.5 * scale, fontFamily }}
@@ -742,10 +749,13 @@ const InvoiceTableThermal = ({ billingItems, invoiceSettings, user }) => {
               )}
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="25%" textAlign="right">
-              {Number(item.rate)}{" "}
+              {insertSpacesEvery(String(Number(item.rate)), charWidth)}{" "}
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="25%" textAlign="right">
-              {Number(itemTotal.toFixed(2))}
+              {insertSpacesEvery(
+                String(Number(itemTotal.toFixed(2))),
+                charWidth,
+              )}
             </PDFInvoiceTableCellThermal>
           </View>
         );
@@ -1665,6 +1675,7 @@ const ThermalPreviewInvoicePdf = ({
               billingItems={invoiceDetails?.items}
               invoiceSettings={invoiceSettings}
               user={user}
+              pageSize={pageSize}
             />
           )}
         {invoiceDetails?.type === "payment-in" ||

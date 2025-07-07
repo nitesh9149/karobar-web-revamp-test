@@ -8,7 +8,7 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import { useState } from "react";
 
 import { NextSeo } from "@/lib/next-seo";
@@ -57,7 +57,7 @@ export default function QuotationListPage() {
               quotationCount > 0 ? "(" + quotationCount + ")" : ""
             }`}
           >
-            <QuotationsPageAction />
+            {!isCurrentBusinessArchived() && <QuotationsPageAction />}
           </ResponsivePageHeader>
           <div className="space-y-4">
             <Filter

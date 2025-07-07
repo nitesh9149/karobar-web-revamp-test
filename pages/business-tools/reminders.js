@@ -14,11 +14,11 @@ import { RemindersTable } from "@/features/reminders/components/reminders-table"
 import { useInfiniteRemindersList } from "@/features/reminders/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
+import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useState } from "react";
 
-import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
 
 export default function RemindersPage() {
@@ -82,9 +82,11 @@ export default function RemindersPage() {
       <Page>
         <header className="flex flex-wrap items-center justify-between gap-3">
           <PageHeader back title="reminders" />
-          <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
-            <AddEditReminderDialog />
-          </PageActions>
+          {!isCurrentBusinessArchived() && (
+            <PageActions className="w-full sm:w-fit ml-0 sm:ml-auto">
+              <AddEditReminderDialog />
+            </PageActions>
+          )}
         </header>
         <div className="mt-6">
           <Tabs defaultValue="upcoming" onValueChange={onTabChange}>

@@ -21,6 +21,7 @@ import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { useTranslation } from "next-i18next";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
+import { isCurrentBusinessArchived } from "@/utils";
 
 const sortByOptions = [
   {
@@ -92,19 +93,21 @@ function Filter({
             </SelectTrigger>
             <SelectContent
               fixedContent={
-                <div className="pb-2">
-                  <SelectSeparator />
-                  <div className="flex px-2 items-center justify-center">
-                    <ButtonLink
-                      intent="ghost"
-                      iconStart={CategoryIcon}
-                      className="w-full text-14"
-                      href={`/settings/feature-settings/transactions/manage-${type}-categories`}
-                    >
-                      {t("manageCategories")}
-                    </ButtonLink>
+                isCurrentBusinessArchived() ? null : (
+                  <div className="pb-2">
+                    <SelectSeparator />
+                    <div className="flex px-2 items-center justify-center">
+                      <ButtonLink
+                        intent="ghost"
+                        iconStart={CategoryIcon}
+                        className="w-full text-14"
+                        href={`/settings/feature-settings/transactions/manage-${type}-categories`}
+                      >
+                        {t("manageCategories")}
+                      </ButtonLink>
+                    </div>
                   </div>
-                </div>
+                )
               }
               className="max-w-[250px]"
             >

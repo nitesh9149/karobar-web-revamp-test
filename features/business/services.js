@@ -38,6 +38,30 @@ async function updateBusinessInfo(formData) {
   return response.data;
 }
 
+async function closeBook(payload) {
+  const businessIdx = payload?.idx;
+  const response = await authAxios.post(
+    `/business/${businessIdx}/close-book/`,
+    payload,
+  );
+  return response.data;
+}
+
+async function bookClosureStatus(idx) {
+  const response = await authAxios.get(`/business/${idx}/book-closure-status/`);
+  return response.data;
+}
+
+async function archiveBusiness(idx) {
+  const response = await authAxios.post(`/business/${idx}/archive-business/`);
+  return response.data;
+}
+
+async function getArchiveBusinesses() {
+  const response = await authAxios.get(`/business/archived-businesses/`);
+  return response.data;
+}
+
 export {
   getBusinessCategories,
   getBusinessList,
@@ -46,4 +70,8 @@ export {
   deleteBusiness,
   getBusinessDetail,
   getBusinessDetailWithRolesAndPermissions,
+  closeBook,
+  archiveBusiness,
+  bookClosureStatus,
+  getArchiveBusinesses,
 };

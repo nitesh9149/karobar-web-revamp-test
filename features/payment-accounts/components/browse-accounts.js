@@ -13,6 +13,7 @@ import {
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 import { useTranslation } from "@/lib/next-i18next";
+import { isCurrentBusinessArchived } from "@/utils";
 
 export function BrowseAccounts() {
   const { t } = useTranslation();
@@ -34,7 +35,9 @@ export function BrowseAccounts() {
         <HeadingLg>
           {t("manageAccounts")} ({data?.length ?? 0})
         </HeadingLg>
-        {isPermissionAddAccount && <AddAccountDialog />}
+        {isPermissionAddAccount && !isCurrentBusinessArchived() && (
+          <AddAccountDialog />
+        )}
       </div>
       <div className="py-4 px-6 flex items-center justify-between border-y border-y-border">
         <BodyMd>{t("totalBalance")}:</BodyMd>

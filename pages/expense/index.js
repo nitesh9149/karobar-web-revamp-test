@@ -10,7 +10,7 @@ import Image from "next/image";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import {
   useInfiniteTransactions,
   useSerialNumbers,
@@ -94,12 +94,14 @@ export default function ExpensesPage() {
               incomeExpenseCount > 0 ? "(" + incomeExpenseCount + ")" : ""
             }`}
           >
-            <IncomeExpensePageAction
-              type="expense"
-              paymentMethods={paymentMethods}
-              prevSerialNumber={prevSerialNumber}
-              isSerialLoading={isSerialLoading || isSerialFetching}
-            />
+            {!isCurrentBusinessArchived() && (
+              <IncomeExpensePageAction
+                paymentMethods={paymentMethods}
+                prevSerialNumber={prevSerialNumber}
+                isSerialLoading={isSerialLoading || isSerialFetching}
+                type="expense"
+              />
+            )}
           </ResponsivePageHeader>
           <div className="space-y-4">
             <Filter
@@ -147,36 +149,37 @@ export default function ExpensesPage() {
               <EmptyDescription>{t("clickToCreateExpense")}</EmptyDescription>
             </EmptyHeader>
 
-            {isPermissionCreateIncomeExpense && (
-              <EmptyFooter>
-                <AddEditIncomeExpenseDialog
-                  type="expense"
-                  isDisableSaveAndAddnew={true}
-                  isSerialLoading={isSerialLoading || isSerialFetching}
-                  paymentMethods={paymentMethods}
-                  prevSerialNumber={prevSerialNumber}
-                >
-                  <DialogTrigger asChild>
-                    <Button
-                      iconStart={PlusIcon}
-                      size="2"
-                      onClick={() => {
-                        mixpanel.trackTransactionCTA({
-                          isBtn: true,
-                          type: TRANSACTION_TYPE.expense,
-                        });
-                      }}
-                    >
-                      {t("addNewFill", {
-                        text: t(
-                          INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
-                        ),
-                      })}
-                    </Button>
-                  </DialogTrigger>
-                </AddEditIncomeExpenseDialog>
-              </EmptyFooter>
-            )}
+            {isPermissionCreateIncomeExpense &&
+              !isCurrentBusinessArchived() && (
+                <EmptyFooter>
+                  <AddEditIncomeExpenseDialog
+                    type="expense"
+                    isDisableSaveAndAddnew={true}
+                    isSerialLoading={isSerialLoading || isSerialFetching}
+                    paymentMethods={paymentMethods}
+                    prevSerialNumber={prevSerialNumber}
+                  >
+                    <DialogTrigger asChild>
+                      <Button
+                        iconStart={PlusIcon}
+                        size="2"
+                        onClick={() => {
+                          mixpanel.trackTransactionCTA({
+                            isBtn: true,
+                            type: TRANSACTION_TYPE.expense,
+                          });
+                        }}
+                      >
+                        {t("addNewFill", {
+                          text: t(
+                            INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
+                          ),
+                        })}
+                      </Button>
+                    </DialogTrigger>
+                  </AddEditIncomeExpenseDialog>
+                </EmptyFooter>
+              )}
           </Empty>
         </section>
       )}

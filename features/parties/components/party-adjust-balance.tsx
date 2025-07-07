@@ -42,8 +42,8 @@ import { TrashIcon } from "@/components/icons";
 import { PartyAdjustmentType } from "../types";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { DatePicker, Input } from "@/components/ui/input";
-import { coerceToDate } from "@/utils";
 import { useTranslation } from "@/lib/next-i18next";
+import { cn, coerceToDate, isCurrentBusinessArchived } from "@/utils";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
@@ -199,6 +199,11 @@ function PartyAdjustBalanceForm({
     currentAdjustmentAmount,
   });
 
+  const balanceClassName = (amount: number) => {
+    if (amount === 0) return "text-default";
+    return amount < 0 ? "text-error-hover" : "text-primary-hover";
+  };
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className={className}>
@@ -252,6 +257,7 @@ function PartyAdjustBalanceForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t("adjustmentAmount")}</FormLabel>
+                    {/* <FormLabel>Amount</FormLabel> */}
                     <FormControl>
                       <InputWithCurrencyPrefix
                         intent="transparent"
@@ -304,7 +310,12 @@ function PartyAdjustBalanceForm({
                   <BodySm className="text-default-secondary">
                     {t("currentBalance")}
                   </BodySm>
-                  <BodySm className="font-medium text-default">
+                  <BodySm
+                    className={cn(
+                      "font-medium",
+                      balanceClassName(partyBalance),
+                    )}
+                  >
                     {currencyFormatter(partyBalance)}
                   </BodySm>
                 </div>
@@ -312,7 +323,12 @@ function PartyAdjustBalanceForm({
                   <BodyMd className="font-normal text-default-secondary">
                     {t("adjustedBalance")}
                   </BodyMd>
-                  <BodyMd className="font-medium">
+                  <BodyMd
+                    className={cn(
+                      "font-medium",
+                      balanceClassName(adjustedBalance),
+                    )}
+                  >
                     {currencyFormatter(adjustedBalance)}
                   </BodyMd>
                 </div>
@@ -320,47 +336,39 @@ function PartyAdjustBalanceForm({
             )}
           </div>
         </DialogContentBorderedScrollableArea>
-        <DialogFooterBordered
-          className={editMode && !isEditingEnabled && "justify-between"}
-        >
-          {editMode && !isEditingEnabled ? null : (
-            <DialogClose asChild>
-              <Button size="2" intent="outline">
-                {t("cancel")}
+        {!isCurrentBusinessArchived() && (
+          <DialogFooterBordered
+            className={editMode && !isEditingEnabled && "justify-between"}
+          >
+            {editMode && !isEditingEnabled ? null : (
+              <DialogClose asChild>
+                <Button size="2" intent="outline">
+                  {t("cancel")}
+                </Button>
+              </DialogClose>
+            )}
+
+            {!isEditingEnabled ? (
+              <Button size="2" onClick={() => setIsEditingEnabled(true)}>
+                {t("editDetails")}
               </Button>
-            </DialogClose>
-          )}
-
-          {!isEditingEnabled ? (
-            <Button size="2" onClick={() => setIsEditingEnabled(true)}>
-              {t("editDetails")}
-            </Button>
-          ) : (
-            <ButtonWithLoader
-              size="2"
-              type="submit"
-              intent={
-                adjustmentType === TRANSACTION_TYPE.addBalance
-                  ? "primary"
-                  : "secondary"
-              }
-              disabled={!isEditingEnabled}
-              disabledAndLoading={mutation.isPending}
-            >
-              {t(editMode ? "updateAdjustment" : "confirmAdjustment")}
-            </ButtonWithLoader>
-          )}
-
-          {!isEditingEnabled ? (
-            <DeletePartyAdjustBalanceAlertDialog
-              idx={idx}
-              partyName={partyName}
-              afterDeleteSuccess={afterSuccess}
-              open={deleteConfirmationDialogOpen}
-              onOpenChange={setDeleteConfirmationDialogOpen}
-            />
-          ) : null}
-        </DialogFooterBordered>
+            ) : (
+              <ButtonWithLoader
+                size="2"
+                type="submit"
+                intent={
+                  adjustmentType === TRANSACTION_TYPE.addBalance
+                    ? "primary"
+                    : "secondary"
+                }
+                disabled={!isEditingEnabled}
+                disabledAndLoading={mutation.isPending}
+              >
+                {t(editMode ? "updateAdjustment" : "confirmAdjustment")}
+              </ButtonWithLoader>
+            )}
+          </DialogFooterBordered>
+        )}
       </form>
     </Form>
   );

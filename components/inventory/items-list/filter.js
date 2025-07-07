@@ -28,7 +28,7 @@ import {
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useAllInventoryCategories } from "@/query-mutations/inventory";
-import { cn } from "@/utils";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 import { useState } from "react";
 
 const SortByOptions = ({ value, onChange }) => {
@@ -113,19 +113,24 @@ const CategorySelect = ({
               );
             })}
           </CommandList>
-          <div className="h-px w-[90%] mx-auto bg-surface-separator" />
+          {!isCurrentBusinessArchived() && (
+            <div className="h-px w-[90%] mx-auto bg-surface-separator" />
+          )}
         </Command>
-        <div className="px-3 pb-3">
-          <ButtonLink
-            iconStart={ManageCategoryIcon}
-            intent="outline"
-            href="/settings/feature-settings/inventory/categories"
-            size="2"
-            className="w-full border-transparent"
-          >
-            {t("manageCategory")}
-          </ButtonLink>
-        </div>
+
+        {!isCurrentBusinessArchived() && (
+          <div className="px-3 pb-3">
+            <ButtonLink
+              iconStart={ManageCategoryIcon}
+              intent="outline"
+              href="/settings/feature-settings/inventory/categories"
+              size="2"
+              className="w-full border-transparent"
+            >
+              {t("manageCategory")}
+            </ButtonLink>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

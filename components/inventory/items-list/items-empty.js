@@ -7,6 +7,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { isCurrentBusinessArchived } from "@/utils";
 import Image from "next/image";
 import { useTranslation } from "next-i18next";
 
@@ -28,23 +29,26 @@ function ItemsEmptySection() {
       <EmptyDescription>
         {t("clickToAddNewItemAndStartManaging")}
       </EmptyDescription>
-      <EmptyFooter>
-        {isPermissionCreateItem && (
-          <ButtonLink size="2" iconStart={PlusIcon} href="/inventory/add">
-            {t("addNewItem")}
-          </ButtonLink>
-        )}
-        {isPermissionImportBulk && (
-          <ButtonLink
-            size="2"
-            intent="outline"
-            iconStart={ImportIcon}
-            href="/import-data/items"
-          >
-            {t("importItems")}
-          </ButtonLink>
-        )}
-      </EmptyFooter>
+
+      {!isCurrentBusinessArchived() && (
+        <EmptyFooter>
+          {isPermissionCreateItem && (
+            <ButtonLink size="2" iconStart={PlusIcon} href="/inventory/add">
+              {t("addNewItem")}
+            </ButtonLink>
+          )}
+          {isPermissionImportBulk && (
+            <ButtonLink
+              size="2"
+              intent="outline"
+              iconStart={ImportIcon}
+              href="/import-data/items"
+            >
+              {t("importItems")}
+            </ButtonLink>
+          )}
+        </EmptyFooter>
+      )}
     </Empty>
   );
 }

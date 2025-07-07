@@ -16,7 +16,7 @@ import { useShallow } from "zustand/react/shallow";
 import { BlobProvider, PDFDownloadLink } from "@react-pdf/renderer";
 import { DownloadIcon, PrintIcon } from "../icons";
 import { buttonVariants } from "../ui/button";
-import { cn } from "@/utils";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 import dynamic from "next/dynamic";
 import { BridgeContextProvider } from "@/context/bridge-context";
 import mixpanel from "@/lib/mixpanel";
@@ -194,12 +194,14 @@ const PreviewInvoice = () => {
             </BlobProvider>
           )}
 
-          <PaymentActions
-            type={paymentDetails?.type}
-            disabled={isLoading || isPaymentMethodsLoading}
-            isPdfActions={true}
-            paymentDetails={paymentDetails}
-          />
+          {!isCurrentBusinessArchived() && (
+            <PaymentActions
+              type={paymentDetails?.type}
+              disabled={isLoading || isPaymentMethodsLoading}
+              isPdfActions={true}
+              paymentDetails={paymentDetails}
+            />
+          )}
         </div>
       </div>
       <BlobProvider

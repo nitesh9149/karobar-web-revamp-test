@@ -21,6 +21,7 @@ import { AddEditPartyWithCustomField } from "@/features/parties/components/add-e
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
+import { isCurrentBusinessArchived } from "@/utils";
 
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();
@@ -65,24 +66,26 @@ function PartiesEmptyView() {
       </figure>
       <EmptyTitle>{t("addYourFirstParty")}</EmptyTitle>
       <EmptyDescription>{t("clickToAddNewParty")}</EmptyDescription>
-      <EmptyFooter>
-        <AddEditPartyWithCustomField saveAndAddNew={false}>
-          <Button size="2" iconStart={PlusIcon}>
-            {t("addNewParty")}
-          </Button>
-        </AddEditPartyWithCustomField>
+      {!isCurrentBusinessArchived() && (
+        <EmptyFooter>
+          <AddEditPartyWithCustomField saveAndAddNew={false}>
+            <Button size="2" iconStart={PlusIcon}>
+              {t("addNewParty")}
+            </Button>
+          </AddEditPartyWithCustomField>
 
-        {!isPersonalFinance && isPermissionImportBulk && (
-          <ButtonLink
-            size="2"
-            intent="outline"
-            iconStart={ImportIcon}
-            href="/import-data/parties"
-          >
-            {t("importParties")}
-          </ButtonLink>
-        )}
-      </EmptyFooter>
+          {!isPersonalFinance && isPermissionImportBulk && (
+            <ButtonLink
+              size="2"
+              intent="outline"
+              iconStart={ImportIcon}
+              href="/import-data/parties"
+            >
+              {t("importParties")}
+            </ButtonLink>
+          )}
+        </EmptyFooter>
+      )}
     </Empty>
   );
 }

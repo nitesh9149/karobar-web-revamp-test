@@ -54,7 +54,6 @@ const rolePermissions = {
     "view_income_expense_reports",
     "view_business_status_reports",
     "manage_party_adjustment",
-    "hide_purchase_price",
   ],
   sales_person: [
     "create_sale",
