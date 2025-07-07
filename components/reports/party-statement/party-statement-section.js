@@ -123,9 +123,7 @@ const PartyStatementReportSection = () => {
             isPartyAdjustmentType(value?.type) ||
             value?.type === "party-opening-balance"
               ? 0
-              : value?.debit > 0
-                ? value.debit
-                : (value?.credit ?? 0),
+              : value?.used_amount,
           type: "amount",
         },
     ...(!isSwitchActive
@@ -359,6 +357,12 @@ const TransactionRow = ({
   paymentMethods,
 }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+
+  const isTransactionSaleOrPurchaseReturn =
+    transaction.type === "sale" || transaction.type === "purchase-return";
+
+  const isTransactionPurchaseOrSaleReturn =
+    transaction.type === "purchase" || transaction.type === "sale-return";
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -403,7 +407,9 @@ const TransactionRow = ({
         <TableCell>
           {transaction?.debit
             ? currencyPositionFormatter(Math.abs(transaction.debit ?? 0))
-            : TABLE_FALLBACK_TEXT}
+            : isTransactionSaleOrPurchaseReturn
+              ? currencyPositionFormatter(0)
+              : TABLE_FALLBACK_TEXT}
         </TableCell>
       ) : (
         <TableCell>
@@ -417,7 +423,9 @@ const TransactionRow = ({
         <TableCell>
           {transaction?.credit
             ? currencyPositionFormatter(Math.abs(transaction.credit ?? 0))
-            : TABLE_FALLBACK_TEXT}
+            : isTransactionPurchaseOrSaleReturn
+              ? currencyPositionFormatter(0)
+              : TABLE_FALLBACK_TEXT}
         </TableCell>
       ) : (
         <TableCell>
@@ -426,11 +434,7 @@ const TransactionRow = ({
             transaction?.type,
           )
             ? TABLE_FALLBACK_TEXT
-            : transaction?.debit > 0
-              ? currencyPositionFormatter(transaction.debit ?? 0)
-              : transaction?.credit > 0
-                ? currencyPositionFormatter(transaction.credit ?? 0)
-                : TABLE_FALLBACK_TEXT}
+            : currencyPositionFormatter(transaction.used_amount ?? 0)}
         </TableCell>
       )}
 
