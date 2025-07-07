@@ -33,7 +33,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
-import { formatDateToISOWithTime } from "@/utils";
+import { cn, formatDateToISOWithTime } from "@/utils";
 import {
   getPartyAdjustmentTitle,
   isPartyAdjustmentType,
@@ -41,66 +41,16 @@ import {
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-
-const PARTY_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date, type: "date" },
-  {
-    column: "Transaction",
-    accessor: (value) => {
-      if (isPartyAdjustmentType(value.type)) {
-        return getPartyAdjustmentTitle(value.type);
-      }
-      return `${value?.type_title}`;
-    },
-  },
-  {
-    column: "Remarks",
-    accessor: (value) => `${value?.note ?? ""}`,
-  },
-  {
-    column: "Bill No",
-    accessor: (value) =>
-      value?.manual_number
-        ? `${value.manual_number}`
-        : value?.number
-          ? `${value.number}`
-          : "",
-  },
-  {
-    column: "Total",
-    accessor: (value) => Math.abs(value?.total_amount ?? 0),
-    type: "amount",
-  },
-  {
-    column: "Rec/Paid",
-    accessor: (value) =>
-      isPartyAdjustmentType(value?.type) ||
-      value?.type === "party-opening-balance"
-        ? 0
-        : value?.debit > 0
-          ? value.debit
-          : (value?.credit ?? 0),
-    type: "amount",
-  },
-  {
-    column: "Due",
-    accessor: (value) =>
-      isPartyAdjustmentType(value?.type) ||
-      value?.type === "payment-in" ||
-      value?.type === "payment-out"
-        ? 0
-        : Math.abs(value?.balance_amount ?? 0),
-    type: "amount",
-  },
-  {
-    column: "Running Balance",
-    accessor: (value) => value?.running_total ?? 0,
-    type: "amount",
-  },
-];
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const PartyStatementReportSection = () => {
   const [showItemsInPdf, setShowItemsInPdf] = useState(false);
+  const [isSwitchActive, setIsSwitchActive] = useState(false);
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
@@ -124,6 +74,80 @@ const PartyStatementReportSection = () => {
         }
       : "",
   );
+
+  const PARTY_STATEMENT_COLUMN_MAP = [
+    { column: "Date", accessor: (value) => value?.date, type: "date" },
+    {
+      column: "Transaction",
+      accessor: (value) => {
+        if (isPartyAdjustmentType(value.type)) {
+          return getPartyAdjustmentTitle(value.type);
+        }
+        return `${value?.type_title}`;
+      },
+    },
+    {
+      column: "Remarks",
+      accessor: (value) => `${value?.note ?? ""}`,
+    },
+    {
+      column: "Bill No",
+      accessor: (value) =>
+        value?.manual_number
+          ? `${value.manual_number}`
+          : value?.number
+            ? `${value.number}`
+            : "",
+    },
+    isSwitchActive
+      ? {
+          column: "Debit",
+          accessor: (value) => Math.abs(value?.debit ?? 0),
+          type: "amount",
+        }
+      : {
+          column: "Total",
+          accessor: (value) => Math.abs(value?.total_amount ?? 0),
+          type: "amount",
+        },
+
+    isSwitchActive
+      ? {
+          column: "Credit",
+          accessor: (value) => Math.abs(value?.credit ?? 0),
+          type: "amount",
+        }
+      : {
+          column: "Rec/Paid",
+          accessor: (value) =>
+            isPartyAdjustmentType(value?.type) ||
+            value?.type === "party-opening-balance"
+              ? 0
+              : value?.debit > 0
+                ? value.debit
+                : (value?.credit ?? 0),
+          type: "amount",
+        },
+    ...(!isSwitchActive
+      ? [
+          {
+            column: "Due",
+            accessor: (value) =>
+              isPartyAdjustmentType(value?.type) ||
+              value?.type === "payment-in" ||
+              value?.type === "payment-out"
+                ? 0
+                : Math.abs(value?.balance_amount ?? 0),
+            type: "amount",
+          },
+        ]
+      : []),
+    {
+      column: "Running Balance",
+      accessor: (value) => value?.running_total ?? 0,
+      type: "amount",
+    },
+  ];
 
   const filterObj = {
     page_size: 10,
@@ -188,34 +212,44 @@ const PartyStatementReportSection = () => {
               totalPurchases: overview?.total_purchases,
               moneyIn: overview?.total_money_in,
               moneyOut: overview?.total_money_out,
+              totalDebit: overview?.total_debit,
+              totalCredit: overview?.total_credit,
               balance: overview?.balance,
               showItemsInPdf: showItemsInPdf ?? false,
+              isSwitchActive: isSwitchActive ?? false,
             }}
             columnMap={PARTY_STATEMENT_COLUMN_MAP}
             fetchFn={getReportsPdfPartyStatement}
             querykeyFn={partyReportsKeys.partyStatementInfiniteList}
             pdfComponent={PartyStatementPdf}
           />
-          <div className="flex items-center justify-start flex-wrap gap-3">
-            <ReportsPartyCombobox
-              value={party}
-              onChange={setParty}
-              autoFocus={!party?.idx}
+          <section className="flex items-center justify-between">
+            <div className="flex items-center justify-start flex-wrap gap-3">
+              <ReportsPartyCombobox
+                value={party}
+                onChange={setParty}
+                autoFocus={!party?.idx}
+              />
+              <DateRangeFilter
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+              />
+              {!isPersonalFinance && (
+                <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
+                  <Checkbox
+                    checked={showItemsInPdf}
+                    onCheckedChange={setShowItemsInPdf}
+                  />
+                  PDF With Item
+                </Label>
+              )}
+            </div>
+            <IconSwitch
+              isSwitchActive={isSwitchActive}
+              setIsSwitchActive={setIsSwitchActive}
             />
-            <DateRangeFilter
-              selected={selectedDate}
-              onSelect={setSelectedDate}
-            />
-            {!isPersonalFinance && (
-              <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
-                <Checkbox
-                  checked={showItemsInPdf}
-                  onCheckedChange={setShowItemsInPdf}
-                />
-                PDF With Item
-              </Label>
-            )}
-          </div>
+          </section>
+
           {party?.idx && (
             <ReportCardWrapper count={partiesCount}>
               <ReportCard
@@ -224,11 +258,15 @@ const PartyStatementReportSection = () => {
                   overview?.balance >= 0 ? "text-primary" : "text-error"
                 }
                 description={
-                  overview?.balance >= 0 ? "Total Receivable" : "Total Payable"
+                  isSwitchActive
+                    ? "Net Balance"
+                    : overview?.balance >= 0
+                      ? "Total Receivable"
+                      : "Total Payable"
                 }
               />
 
-              {isPersonalFinance ? null : (
+              {isPersonalFinance || isSwitchActive ? null : (
                 <Fragment>
                   <ReportCard
                     amount={overview?.total_sales ?? 0}
@@ -242,14 +280,29 @@ const PartyStatementReportSection = () => {
                   />
                 </Fragment>
               )}
+
               <ReportCard
-                amount={overview?.total_money_in ?? 0}
-                description="Money In"
+                amount={
+                  isSwitchActive
+                    ? (Math.abs(overview?.total_debit) ?? 0)
+                    : (overview?.total_money_in ?? 0)
+                }
+                description={isSwitchActive ? "Total Debit" : "Money In"}
               />
               <ReportCard
-                amount={overview?.total_money_out ?? 0}
-                description="Money Out"
+                amount={
+                  isSwitchActive
+                    ? (Math.abs(overview?.total_credit) ?? 0)
+                    : (overview?.total_money_out ?? 0)
+                }
+                description={isSwitchActive ? "Total Credit" : "Money Out"}
               />
+              {isSwitchActive && (
+                <ReportCard
+                  amount={overview?.count ?? 0}
+                  description="Total Entries"
+                />
+              )}
             </ReportCardWrapper>
           )}
           {!party?.idx ? (
@@ -266,9 +319,11 @@ const PartyStatementReportSection = () => {
                   <TableHead>Date</TableHead>
                   <TableHead>Transaction</TableHead>
                   {showRemarksColumn && <TableHead>Remarks</TableHead>}
-                  <TableHead>Total</TableHead>
-                  <TableHead>Rec/Paid</TableHead>
-                  <TableHead>Due</TableHead>
+                  <TableHead>{isSwitchActive ? "Debit" : "Total"}</TableHead>
+                  <TableHead>
+                    {isSwitchActive ? "Credit" : "Rec/Paid"}
+                  </TableHead>
+                  {!isSwitchActive && <TableHead>Due</TableHead>}
                   <TableHead>Running Balance</TableHead>
                 </TableRow>
               </TableHeader>
@@ -279,6 +334,7 @@ const PartyStatementReportSection = () => {
                   partiesData?.map((transaction) => (
                     <TransactionRow
                       key={transaction.idx}
+                      isSwitchActive={isSwitchActive}
                       showRemarksColumn={showRemarksColumn}
                       transaction={transaction}
                       paymentMethods={paymentMethods}
@@ -296,7 +352,12 @@ const PartyStatementReportSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
+const TransactionRow = ({
+  isSwitchActive,
+  transaction,
+  showRemarksColumn,
+  paymentMethods,
+}) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper
@@ -338,32 +399,54 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>
       )}
-      <TableCell>
-        {transaction?.total_amount
-          ? currencyPositionFormatter(Math.abs(transaction.total_amount ?? 0))
-          : TABLE_FALLBACK_TEXT}
-      </TableCell>
-      <TableCell>
-        {isPartyAdjustmentType(transaction.type) ||
-        ["opening-balance", "party-opening-balance"].includes(transaction?.type)
-          ? TABLE_FALLBACK_TEXT
-          : transaction?.debit > 0
-            ? currencyPositionFormatter(transaction.debit ?? 0)
-            : transaction?.credit > 0
-              ? currencyPositionFormatter(transaction.credit ?? 0)
-              : TABLE_FALLBACK_TEXT}
-      </TableCell>
-      <TableCell>
-        {transaction?.type === "payment-in" ||
-        transaction?.type === "payment-out" ||
-        isPartyAdjustmentType(transaction?.type)
-          ? TABLE_FALLBACK_TEXT
-          : transaction?.balance_amount
-            ? currencyPositionFormatter(
-                Math.abs(transaction.balance_amount ?? 0),
-              )
+      {isSwitchActive ? (
+        <TableCell>
+          {transaction?.debit
+            ? currencyPositionFormatter(Math.abs(transaction.debit ?? 0))
             : TABLE_FALLBACK_TEXT}
-      </TableCell>
+        </TableCell>
+      ) : (
+        <TableCell>
+          {transaction?.total_amount
+            ? currencyPositionFormatter(Math.abs(transaction.total_amount ?? 0))
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      )}
+
+      {isSwitchActive ? (
+        <TableCell>
+          {transaction?.credit
+            ? currencyPositionFormatter(Math.abs(transaction.credit ?? 0))
+            : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      ) : (
+        <TableCell>
+          {isPartyAdjustmentType(transaction.type) ||
+          ["opening-balance", "party-opening-balance"].includes(
+            transaction?.type,
+          )
+            ? TABLE_FALLBACK_TEXT
+            : transaction?.debit > 0
+              ? currencyPositionFormatter(transaction.debit ?? 0)
+              : transaction?.credit > 0
+                ? currencyPositionFormatter(transaction.credit ?? 0)
+                : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      )}
+
+      {!isSwitchActive && (
+        <TableCell>
+          {transaction?.type === "payment-in" ||
+          transaction?.type === "payment-out" ||
+          isPartyAdjustmentType(transaction?.type)
+            ? TABLE_FALLBACK_TEXT
+            : transaction?.balance_amount
+              ? currencyPositionFormatter(
+                  Math.abs(transaction.balance_amount ?? 0),
+                )
+              : TABLE_FALLBACK_TEXT}
+        </TableCell>
+      )}
       <TableCell
         className={
           transaction?.running_total > 0
@@ -378,5 +461,110 @@ const TransactionRow = ({ transaction, showRemarksColumn, paymentMethods }) => {
     </TransactionRowWrapper>
   );
 };
+
+const IconSwitch = ({ isSwitchActive, setIsSwitchActive }) => {
+  return (
+    <div className="relative flex bg-surface p-0.5 rounded-4 gap-1 w-max">
+      {/* Sliding background indicator */}
+      <div
+        className={cn(
+          "absolute top-0.5 h-9 w-9 rounded-4 bg-background transition-transform duration-300",
+          isSwitchActive ? "translate-x-full left-1.5" : "translate-x-0",
+        )}
+      />
+
+      {/* Button 1: Normal View */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <IconButton
+            className={cn(
+              "relative z-10 border-none transition-colors duration-200 focus:ring-0 focus:ring-offset-0",
+              !isSwitchActive ? "text-icon-hover" : "bg-transparent",
+            )}
+            onClick={() => setIsSwitchActive(false)}
+            label="Normal View"
+            intent="neutralOutline"
+          >
+            <StacksIcon />
+          </IconButton>
+        </TooltipTrigger>
+        <TooltipContent title="Normal View" />
+      </Tooltip>
+
+      {/* Button 2: Accounting View */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <IconButton
+            className={cn(
+              "relative z-10 border-none transition-colors duration-200 focus:ring-0 focus:ring-offset-0",
+              isSwitchActive ? "text-icon-hover" : "bg-transparent",
+            )}
+            onClick={() => setIsSwitchActive(true)}
+            label="Accounting View"
+            intent="neutralOutline"
+          >
+            <FinanceIcon />
+          </IconButton>
+        </TooltipTrigger>
+        <TooltipContent title="Accounting View" />
+      </Tooltip>
+    </div>
+  );
+};
+const StacksIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    fill="none"
+    viewBox="0 0 20 20"
+  >
+    <mask
+      id="mask0_750_58918"
+      width="20"
+      height="20"
+      x="0"
+      y="0"
+      maskUnits="userSpaceOnUse"
+      style={{ maskType: "alpha" }}
+    >
+      <path fill="#D9D9D9" d="M0 0h20v20H0z"></path>
+    </mask>
+    <g mask="url(#mask0_750_58918)">
+      <path
+        fill="currentColor"
+        d="M10 11.438a1.6 1.6 0 0 1-.792-.209L2.167 7.396a.74.74 0 0 1-.323-.313.9.9 0 0 1-.094-.416q0-.23.094-.417a.74.74 0 0 1 .323-.313l7.041-3.833q.188-.104.386-.156a1.6 1.6 0 0 1 .812 0q.197.052.386.156l7.041 3.833a.74.74 0 0 1 .323.313.9.9 0 0 1 .094.417.9.9 0 0 1-.094.416.74.74 0 0 1-.323.313l-7.041 3.833a1.59 1.59 0 0 1-.792.208m0 1.666 6.542-3.562q.041-.021.395-.105.355 0 .594.24.24.24.24.594a.84.84 0 0 1-.104.416.8.8 0 0 1-.334.313l-6.541 3.563q-.188.104-.386.156a1.6 1.6 0 0 1-.812 0 1.7 1.7 0 0 1-.386-.156L2.667 11a.8.8 0 0 1-.334-.312.84.84 0 0 1-.104-.417q0-.354.24-.594a.8.8 0 0 1 .791-.208q.095.03.198.073zm0 3.334 6.542-3.563q.041-.021.395-.104.355 0 .594.24.24.24.24.593a.84.84 0 0 1-.104.417.8.8 0 0 1-.334.312l-6.541 3.563q-.188.104-.386.156a1.6 1.6 0 0 1-.812 0 1.7 1.7 0 0 1-.386-.156l-6.541-3.563a.8.8 0 0 1-.334-.312.84.84 0 0 1-.104-.417q0-.354.24-.594a.8.8 0 0 1 .791-.208q.095.03.198.073z"
+      ></path>
+    </g>
+  </svg>
+);
+
+const FinanceIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    fill="none"
+    viewBox="0 0 20 20"
+  >
+    <mask
+      id="mask0_750_59028"
+      width="20"
+      height="20"
+      x="0"
+      y="0"
+      maskUnits="userSpaceOnUse"
+      style={{ maskType: "alpha" }}
+    >
+      <path fill="#D9D9D9" d="M0 0h20v20H0z"></path>
+    </mask>
+    <g mask="url(#mask0_750_59028)">
+      <path
+        fill="currentColor"
+        d="M4.167 17.5q-.688 0-1.177-.49a1.6 1.6 0 0 1-.49-1.177v-12.5q0-.354.24-.593.24-.24.593-.24.354 0 .594.24t.24.593v12.5h12.5q.354 0 .593.24.24.24.24.594t-.24.593a.8.8 0 0 1-.593.24zM5.833 15a.8.8 0 0 1-.593-.24.8.8 0 0 1-.24-.593V8.333q0-.354.24-.593.24-.24.593-.24H7.5q.354 0 .594.24t.24.593v5.834q0 .354-.24.593A.8.8 0 0 1 7.5 15zM10 15a.8.8 0 0 1-.594-.24.8.8 0 0 1-.24-.593v-10q0-.354.24-.594t.594-.24h1.667q.354 0 .593.24.24.24.24.594v10q0 .354-.24.593a.8.8 0 0 1-.593.24zm4.167 0a.8.8 0 0 1-.594-.24.8.8 0 0 1-.24-.593v-2.5q0-.354.24-.594t.594-.24h1.666q.354 0 .594.24t.24.594v2.5q0 .354-.24.593a.8.8 0 0 1-.594.24z"
+      ></path>
+    </g>
+  </svg>
+);
 
 export { PartyStatementReportSection };
