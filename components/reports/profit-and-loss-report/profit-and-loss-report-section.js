@@ -112,6 +112,7 @@ const ProfitAndLossReportSection = ({ type }) => {
   const { data, isLoading } = useReportsProfitAndLoss({
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
+    hide_stock_value: isHideStock,
   });
 
   const [instance, updateInstance] = usePDF({
