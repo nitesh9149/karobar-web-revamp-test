@@ -41,6 +41,8 @@ import { useBusinessStore } from "@/stores/business";
 import { cn, formatDateToISOWithTime } from "@/utils";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
+import { HeadingSm } from "@/components/ui/typography";
+import { Switch } from "@/components/ui/switch";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -100,6 +102,7 @@ const ProfitAndLossReportSection = ({ type }) => {
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
+  const [isHideStock, setIsHideStock] = useState(false);
   const preferences = useUserStore((state) => state.preferences);
   const { business, invoiceSettings } = useBusinessStore((state) => ({
     business: state.business,
@@ -126,6 +129,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           reports={data}
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
+          isHideStock={isHideStock}
         />
       </BridgeContextProvider>
     ),
@@ -149,9 +153,24 @@ const ProfitAndLossReportSection = ({ type }) => {
     };
   };
 
+  function filterStockData(data, isHideStock) {
+    if (isHideStock) {
+      return data.filter(
+        (item) =>
+          item.accessor !== "opening_stock" &&
+          item.accessor !== "closing_stock",
+      );
+    }
+    return data;
+  }
+
   const handleExcelExport = () => {
     const columns = ["Particulars", "Amount"];
-    const transformedReports = PROFIT_LOSS_DATA_MAP.map((profitLoss) => {
+    const modifiedProfitLossData = filterStockData(
+      PROFIT_LOSS_DATA_MAP,
+      isHideStock,
+    );
+    const transformedReports = modifiedProfitLossData.map((profitLoss) => {
       return {
         Particulars:
           profitLoss.column === "Gross Profit"
@@ -193,10 +212,18 @@ const ProfitAndLossReportSection = ({ type }) => {
           reports={data}
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
+          isHideStock={isHideStock}
         />
       </BridgeContextProvider>,
     );
-  }, [data, invoiceSettings, business, preferences, updateInstance]);
+  }, [
+    data,
+    invoiceSettings,
+    business,
+    preferences,
+    updateInstance,
+    isHideStock,
+  ]);
 
   return (
     <div className="h-full pb-6 max-w-[850px]">
@@ -264,6 +291,14 @@ const ProfitAndLossReportSection = ({ type }) => {
           </div>
         </PageActions>
       </div>
+      <div className="w-full border border-border mb-6 rounded-4 flex justify-between items-center p-4">
+        <HeadingSm>Hide Stock Value</HeadingSm>
+        <Switch
+          aria-label="Hide Stock Value"
+          checked={isHideStock}
+          onCheckedChange={setIsHideStock}
+        />
+      </div>
       <iframe ref={targetRef} style={{ display: "none" }} />
       <div className="space-y-4 pb-6">
         <Table containerClassName="max-h-full">
@@ -278,18 +313,23 @@ const ProfitAndLossReportSection = ({ type }) => {
               <>
                 <SaleRowSection data={data} />
                 <PurchaseRowSection data={data} />
-                <TableRow>
-                  <TableCell>Opening Stock (-)</TableCell>
-                  <TableCell className="text-right pr-10">
-                    {currencyPositionFormatter(data?.opening_stock ?? 0)}
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Closing Stock (+)</TableCell>
-                  <TableCell className="text-right pr-10">
-                    {currencyPositionFormatter(data?.closing_stock ?? 0)}
-                  </TableCell>
-                </TableRow>
+                {!isHideStock && (
+                  <>
+                    <TableRow>
+                      <TableCell>Opening Stock (-)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.opening_stock ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>Closing Stock (+)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.closing_stock ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                  </>
+                )}
+
                 <TableRow
                   className={
                     data?.gross_profit_loss < 0
