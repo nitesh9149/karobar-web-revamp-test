@@ -80,7 +80,7 @@ export const PROFIT_LOSS_DATA_MAP = [
   { accessor: "closing_stock", column: "Closing Stock", symbol: "+" },
   { accessor: "gross_profit_loss", column: "Gross Profit" },
   { accessor: "net_income", column: "Other Net Income", symbol: "+" },
-  { accessor: "income", column: "Other Net Income", level: 2 },
+  { accessor: "income", column: "Other Income", level: 2 },
   {
     accessor: "positive_party_adjustment",
     column: "Party Adjustments",
@@ -153,17 +153,6 @@ const ProfitAndLossReportSection = ({ type }) => {
       iframe.contentWindow.print();
     };
   };
-
-  function filterStockData(data, isHideStock) {
-    if (isHideStock) {
-      return data.filter(
-        (item) =>
-          item.accessor !== "opening_stock" &&
-          item.accessor !== "closing_stock",
-      );
-    }
-    return data;
-  }
 
   const handleExcelExport = () => {
     const columns = ["Particulars", "Amount"];
@@ -553,5 +542,14 @@ const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
     </>
   );
 };
+function filterStockData(data, isHideStock) {
+  if (isHideStock) {
+    return data.filter(
+      (item) =>
+        item.accessor !== "opening_stock" && item.accessor !== "closing_stock",
+    );
+  }
+  return data;
+}
 
-export { ProfitAndLossReportSection };
+export { ProfitAndLossReportSection, filterStockData };
