@@ -123,7 +123,9 @@ const PartyStatementReportSection = () => {
             isPartyAdjustmentType(value?.type) ||
             value?.type === "party-opening-balance"
               ? 0
-              : value?.used_amount,
+              : ["payment-in", "payment-out"].includes(value?.type)
+                ? Math.abs(value?.total_amount ?? 0)
+                : value?.used_amount,
           type: "amount",
         },
     ...(!isSwitchActive
@@ -434,7 +436,11 @@ const TransactionRow = ({
             transaction?.type,
           )
             ? TABLE_FALLBACK_TEXT
-            : currencyPositionFormatter(transaction.used_amount ?? 0)}
+            : ["payment-in", "payment-out"].includes(transaction?.type)
+              ? currencyPositionFormatter(transaction.total_amount ?? 0)
+              : Number(transaction.used_amount) > 0
+                ? currencyPositionFormatter(transaction.used_amount ?? 0)
+                : TABLE_FALLBACK_TEXT}
         </TableCell>
       )}
 
