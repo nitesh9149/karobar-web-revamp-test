@@ -301,6 +301,7 @@ const PartyStatementReportSection = () => {
                 <ReportCard
                   amount={overview?.count ?? 0}
                   description="Total Entries"
+                  type="entries"
                 />
               )}
             </ReportCardWrapper>
