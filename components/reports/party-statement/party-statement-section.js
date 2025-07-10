@@ -50,7 +50,7 @@ import {
 
 const PartyStatementReportSection = () => {
   const [showItemsInPdf, setShowItemsInPdf] = useState(false);
-  const [isSwitchActive, setIsSwitchActive] = useState(false);
+  const [isSwitchActive, setIsSwitchActive] = useState(true);
   const router = useRouter();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
