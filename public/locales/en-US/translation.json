@@ -1075,7 +1075,7 @@
   "invoice": "Invoice",
   "searchFill": "Search {{ text }}",
   "selectFill": "Select {{ text }}",
-  "recordYourPaymentFill": "Record Your {{ text }}}",
+  "recordYourPaymentFill": "Record Your {{ text }}",
   "clickToAddPaymentButtonFill": "Click on the Add {{ text }} button and start managing your transactions",
   "partyPaymentUpdated": "{{ partyName }}'s {{ title }} has been updated",
   "partyHasGivenToYou": "{{ partyName}} has given {{ amount }} to you",
