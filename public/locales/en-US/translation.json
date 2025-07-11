@@ -265,7 +265,6 @@
   "searchCategory": "Search Category",
   "noCategoryFound": "No Category Found",
   "allItems": "All Items",
-
   "product": "Product",
   "service": "Service",
   "itemName": "Item Name",
@@ -1122,7 +1121,6 @@
   "sureWantToGoback": "Are you sure you want to go back",
   "continueEditing": "Continue Editing",
   "noteSaveChangesWillBeLost": "Note: Your saved changes will be lost",
-
   "generateYourBusinessCard": "Generate Your Business Card",
   "businessAddress": "Business Address",
   "enterBusinessAddress": "Enter business address",
@@ -1166,7 +1164,6 @@
   "termsAndConditionsLimit": "Terms & Conditions cannot exceed {{ limit }} characters",
   "enterTermsAndConditions": "Enter terms and conditions here",
   "reportFill": "{{ text }} Report",
-
   "error": "Error",
   "missing": "Missing",
   "partiesToImport": "Parties To Import",
