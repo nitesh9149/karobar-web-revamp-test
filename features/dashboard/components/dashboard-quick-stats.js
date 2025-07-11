@@ -144,7 +144,7 @@ function DashboardQuickStats() {
       {isPersonalFinance && expenseStatCard}
 
       <DashboardQuickStatCard
-        label="toRecieve"
+        label="toReceive"
         isLoading={isLoading}
         value={data?.to_receive}
         additionalInfo="viewRecievableParties"

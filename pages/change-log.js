@@ -18,7 +18,7 @@ export default function ChangeLog() {
           <header>
             <HeadingXl className="pb-3">{t("checkoutWhatsNew")}</HeadingXl>
             <BodyMd className="text-default-secondary">
-              {`${t("wantToSuggestNewFeature")}?`}
+              {`${t("wantToSuggestNewFeature")}?`}{" "}
               <SendFeedbackDialog>
                 <Button className="p-0 font-normal" intent="link">
                   {t("submitRequest")}

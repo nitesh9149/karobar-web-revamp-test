@@ -366,7 +366,7 @@ function TransferBalanceForm({
                   name="imageData"
                   render={({ field: { value, onChange } }) => (
                     <FormItem>
-                      <Label>Attach Image</Label>
+                      <Label>{t("attachImages")}</Label>
                       <MultiImageUploadWithDeletedImagesId
                         disabled={disableField}
                         imageCount={3}
@@ -748,7 +748,7 @@ function AddOrReduceBalanceForm({
                   name="imageData"
                   render={({ field: { value, onChange } }) => (
                     <FormItem>
-                      <Label>Attach Image</Label>
+                      <Label>{t("attachImages")}</Label>
                       <MultiImageUploadWithDeletedImagesId
                         disabled={disableField}
                         imageCount={3}
@@ -858,6 +858,7 @@ function AddOrReduceBalanceForm({
 }
 
 function AccountSelect({ disabled, value, onChange, excludedAccountId = [] }) {
+  const { t } = useTranslation();
   const { data } = usePaymentAccounts();
   return (
     <Select value={value} onValueChange={onChange}>
@@ -880,6 +881,7 @@ function AccountSelect({ disabled, value, onChange, excludedAccountId = [] }) {
 }
 
 const BalanceRemarksInput = forwardRef((props, ref) => {
+  const { t } = useTranslation();
   return (
     <Input
       ref={ref}

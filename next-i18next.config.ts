@@ -10,7 +10,7 @@ const isBrowser = typeof window !== "undefined";
 const defaultLocale = constructLocaleFromLang(region.defaultLanguage);
 
 const config: UserConfig = {
-  debug: true,
+  debug: false,
   partialBundledLanguages: true,
   use: isBrowser ? [LanguageDetector, HttpBackend] : [],
   detection: { caches: ["cookie"] },

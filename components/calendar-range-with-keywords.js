@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PopoverClose } from "./ui/popover";
@@ -26,7 +26,7 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
     useShallow((state) => ({
       dateFormat: state.preferences.dateFormat,
       calendarType: state.preferences.calendarType,
-    }))
+    })),
   );
 
   const [month, setMonth] = useState(() => {
@@ -37,11 +37,11 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   const filter = getFilterKeywordFromDateRange(selectedRange, calendarType);
 
   const [fromValue, setFromValue] = useState(
-    selectedRange.from ? dateFormatter(selectedRange.from) : ""
+    selectedRange.from ? dateFormatter(selectedRange.from) : "",
   );
 
   const [toValue, setToValue] = useState(
-    selectedRange.to ? dateFormatter(selectedRange.to) : ""
+    selectedRange.to ? dateFormatter(selectedRange.to) : "",
   );
 
   function handleCalendarRange(range) {
@@ -121,7 +121,7 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   function updateCalendarFilterWithRange(filterKeyword) {
     const { from, to } = getDateRangeFromFilterKeyword(
       filterKeyword,
-      calendarType
+      calendarType,
     );
 
     if (from) {
@@ -250,7 +250,7 @@ function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
               onClick={() => onKeywordSelect(rangeKeyword)}
               className={cn(
                 "relative py-2 pl-[30px] pr-1.5 w-full justify-start",
-                active ? "font-medium" : "font-normal"
+                active ? "font-medium" : "font-normal",
               )}
             >
               {active && (
@@ -285,7 +285,7 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
     useShallow((state) => ({
       dateFormat: state.preferences.dateFormat,
       calendarType: state.preferences.calendarType,
-    }))
+    })),
   );
 
   const isNepaliCalendar = calendarTypes.bs === calendarType;
@@ -307,7 +307,7 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
             onChange(
               dateFormatter(parsedDate, {
                 formatStr: dateFormats.yyyymmddHyphen,
-              })
+              }),
             );
           }
         }}
@@ -355,19 +355,19 @@ function nepaliDateParser(dateString) {
       return new NepaliDate(
         parseInt(match[1], 10),
         monthShort.indexOf(match[2]),
-        parseInt(match[3], 10)
+        parseInt(match[3], 10),
       ).toJsDate();
     } else if ((match = dateString.match(patterns.ddMmmYyyy))) {
       return new NepaliDate(
         parseInt(match[3], 10),
         monthShort.indexOf(match[2]),
-        parseInt(match[1], 10)
+        parseInt(match[1], 10),
       ).toJsDate();
     } else if ((match = dateString.match(patterns.mmmDdYyyy))) {
       return new NepaliDate(
         parseInt(match[3], 10),
         monthShort.indexOf(match[1]),
-        parseInt(match[2], 10)
+        parseInt(match[2], 10),
       ).toJsDate();
     }
 

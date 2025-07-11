@@ -8,6 +8,7 @@ import { useInfiniteStaffs } from "@/features/staffs/queries-mutations";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
+import { region } from "@/config/region";
 
 const ManageStaffsPage = () => {
   const { t } = useTranslation();
@@ -26,12 +27,14 @@ const ManageStaffsPage = () => {
             staffsCount > 0 ? "(" + staffsCount + ")" : ""
           }`}
         >
-          <PageActions>
-            <ManageStaffsDialogs
-              isEditMode={false}
-              rolePermissions={{ ...rolePermissions }}
-            />
-          </PageActions>
+          {region.enableMultiStaff && (
+            <PageActions>
+              <ManageStaffsDialogs
+                isEditMode={false}
+                rolePermissions={{ ...rolePermissions }}
+              />
+            </PageActions>
+          )}
         </PageHeader>
         <div className="pt-10">
           <WatchVideo />

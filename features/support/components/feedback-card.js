@@ -12,7 +12,7 @@ function FeedbackCard() {
       <CardBody className="w-full">
         <HeadingLg className="pb-3">{t("wantToGiveFeedback")}?</HeadingLg>
         <BodyMd className="text-default-secondary pb-5 font-normal">
-          {t("loveToHeaderAnySuggestions")}
+          {t("loveToHearAnySuggestions")}
         </BodyMd>
         <div className="flex flex-wrap gap-3 w-full">
           <SendFeedbackDialog>

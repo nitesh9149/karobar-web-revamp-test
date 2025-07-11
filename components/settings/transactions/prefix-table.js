@@ -31,16 +31,17 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
-import { PREFIX_TYPE_TITLE } from "@/pages/settings/feature-settings/transactions/prefix/[type]";
 import { PageActions, PageHeader } from "@/components/ui/page";
+import { useTranslation } from "@/lib/next-i18next";
+import { PREFIX_TYPE_TITLE_TRANS_KEY } from "@/pages/settings/feature-settings/transactions/prefix/[type]";
 
 const PrefixTable = ({ type }) => {
+  const { t } = useTranslation();
   const { data, isLoading } = useSerialNumbers();
   const prefixes = extractPrefixOptions(data?.[type], false);
-
   return (
     <>
-      <PageHeader back title={`${PREFIX_TYPE_TITLE[type]} Prefixes`}>
+      <PageHeader back title={PREFIX_TYPE_TITLE_TRANS_KEY[type]}>
         <PageActions>
           {prefixes?.length > 0 && <AddPrefixDialog type={type} />}
         </PageActions>
@@ -50,8 +51,8 @@ const PrefixTable = ({ type }) => {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Prefix Name</TableHead>
-                <TableHead action>Action</TableHead>
+                <TableHead>{t("prefixName")}</TableHead>
+                <TableHead action>{t("action")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -87,13 +88,14 @@ const PrefixTable = ({ type }) => {
 
 const DeletePrefixSection = ({ type, prefix }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const deletePrefixMutation = useAddOrDeletePrefix({
     isDeleteApi: true,
     onSuccess: () => {
       toast({
-        title: "Prefix deleted successfully.",
+        title: t("prefixDeletedSuccessfully"),
       });
       return setShowDeleteDialog(false);
     },
@@ -101,7 +103,7 @@ const DeletePrefixSection = ({ type, prefix }) => {
       const message = response?.data?.detail?.prefix?.[0];
 
       toast({
-        title: message || "Something went wrong",
+        title: message || t("somethingWentWrong"),
         intent: "destructiveOutline",
       });
     },
@@ -120,16 +122,16 @@ const DeletePrefixSection = ({ type, prefix }) => {
           </IconButton>
         </AlertDialogTrigger>
         <AlertDialogContentBasic
-          title="Delete Prefix"
-          description="Are you sure you want to delete the prefix?"
-          note="Note: Once this is done it cannot be recovered."
-          descriptionClassName="mb-6"
+          note="deletePrefixNote"
           className="max-w-[430px]"
+          descriptionClassName="mb-6"
+          title={`${t("deletePrefix")}?`}
+          description={`${t("deletePrefixConfirm")}?`}
         >
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
               <Button size="2" intent="outline">
-                Cancel
+                {t("cancel")}
               </Button>
             </AlertDialogCancel>
             <ButtonWithLoader
@@ -143,7 +145,7 @@ const DeletePrefixSection = ({ type, prefix }) => {
                 })
               }
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           </AlertDialogFooter>
         </AlertDialogContentBasic>
@@ -153,6 +155,17 @@ const DeletePrefixSection = ({ type, prefix }) => {
 };
 
 const PrefixEmptySection = ({ type }) => {
+  const { t } = useTranslation();
+
+  const typeTransKeyMapping = {
+    sale: "sales",
+    "sale-return": "salesReturn",
+    "payment-in": "paymentIn",
+    estimate: "quotation",
+  };
+
+  const typeTitle = t(typeTransKeyMapping[type]);
+
   return (
     <>
       <div className="h-full py-10 flex flex-col items-center">
@@ -246,11 +259,10 @@ const PrefixEmptySection = ({ type }) => {
         </div>
         <EmptyHeader className="max-w-[400px]">
           <EmptyTitle className="text-20 font-semibold">
-            No {PREFIX_TYPE_TITLE[type]} Prefix Created Yet.
+            {t("noPrefixCreatedYetFill", { type: typeTitle })}
           </EmptyTitle>
           <EmptyDescription>
-            Add {PREFIX_TYPE_TITLE[type]} Prefix fields to manage invoice with
-            multiple number.{" "}
+            {t("addPrefixToManageInvoiceWithMultipleNo", { type: typeTitle })}
           </EmptyDescription>
           <AddPrefixDialog type={type} />
         </EmptyHeader>

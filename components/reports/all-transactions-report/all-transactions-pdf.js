@@ -26,6 +26,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, currencyPositionFormatter, dateFormatter, business } =
     useBridgeContext();
+
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>

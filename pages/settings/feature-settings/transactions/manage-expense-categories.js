@@ -11,8 +11,10 @@ import {
 } from "@/features/income-expense/components/add-edit-income-expense-category-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ManageExpenseCategories = () => {
+  const { t } = useTranslation();
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",

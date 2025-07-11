@@ -57,7 +57,9 @@ function AccountDetailInfoWithActions() {
         </div>
         <div className="w-full flex items-center justify-between">
           <div className="space-y-1.5">
-            <BodyMd className="text-default-secondary">Current Balance</BodyMd>
+            <BodyMd className="text-default-secondary">
+              {t("currentBalance")}
+            </BodyMd>
             <HeadingXl
               className={cn(
                 data?.net_amount < 0

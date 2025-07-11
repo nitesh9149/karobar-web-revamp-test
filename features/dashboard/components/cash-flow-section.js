@@ -79,7 +79,7 @@ function CashFlowSection() {
               ? `(Last ${data?.years_list?.length} Years)`
               : duration === DURATION.monthly && !isPlaceholderData
                 ? `(${t("last12Months")})`
-                : `(${t("last7days")})`}
+                : `(${t("last7Days")})`}
           </BodyMd>
         </div>
 

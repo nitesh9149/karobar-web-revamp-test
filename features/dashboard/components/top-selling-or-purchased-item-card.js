@@ -27,7 +27,7 @@ function TopSellingOrPurchasedItemCard({ type, title, duration, children }) {
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
-          {t(title)} ({DURATION_TITLE_MAPPING[duration]})
+          {t(title)} ({t(DURATION_TITLE_MAPPING[duration])})
         </HeadingMd>
       </DashboardHeader>
       <DashboardContent>

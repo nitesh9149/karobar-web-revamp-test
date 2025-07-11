@@ -14,7 +14,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useInfinitePartiesSearchList } from "@/features/parties/queries-mutations";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ReportsPartyCombobox = React.forwardRef(function (
   {

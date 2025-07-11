@@ -26,6 +26,7 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { isCurrentBusinessArchived } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function NotebookEditor({
   editMode = false,
@@ -35,6 +36,7 @@ export function NotebookEditor({
   date = new Date(),
 }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const { register, handleSubmit, watch } = useForm({
     defaultValues: { title: title ?? "", description: description ?? "" },
@@ -52,7 +54,9 @@ export function NotebookEditor({
     idx: editMode ? idx : null,
     onSuccess: () => {
       toast({
-        title: `Note ${editMode ? "updated" : "created"} successfully`,
+        title: t(
+          editMode ? "noteUpdatedSuccessfully" : "noteAddedSuccessfully",
+        ),
       });
       router.push("/business-tools/notebook");
     },
@@ -60,22 +64,20 @@ export function NotebookEditor({
       const errorObj = response?.data?.detail;
       toast({
         intent: "destructiveOutline",
-        title: errorObj || "Something went wrong",
+        title: errorObj || t("somethingWentWrong"),
       });
     },
   });
   const deleteNotebookMutation = useDeleteNotebook({
     onSuccess: () => {
-      toast({
-        title: `Note deleted successfully!`,
-      });
+      toast({ title: t("noteDeletedSuccessfully") });
       router.push("/business-tools/notebook");
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
       toast({
         intent: "destructiveOutline",
-        title: errorObj || "Something went wrong",
+        title: errorObj || t("somethingWentWrong"),
       });
     },
   });
@@ -90,26 +92,6 @@ export function NotebookEditor({
   }
 
   function onSubmit(values) {
-    // const { title, body } = values;
-
-    // const trimmedTitle = title.trim();
-    // const trimmedBody = body.trim();
-
-    // if (!trimmedTitle) {
-    //   toast({
-    //     title: "Title is required",
-    //     intent: "destructiveOutline",
-    //   });
-    //   return;
-    // }
-    // if (!trimmedBody) {
-    //   toast({
-    //     title: "Description is required",
-    //     intent: "destructiveOutline",
-    //   });
-    //   return;
-    // }
-
     createOrUpdateNotebookMutation.mutate(values);
   }
 
@@ -139,42 +121,40 @@ export function NotebookEditor({
                       </AlertDialogTrigger>
                     </TooltipTrigger>
                     <AlertDialogContentBasic
-                      title="Delete Note?"
+                      title={`${t("deleteNote")}?`}
                       className="max-w-md"
-                      description="Are you sure you want to delete this note from notebook?"
+                      description={`${t("deleteNoteConfirm")}?`}
                     >
                       <AlertDialogFooter>
                         <AlertDialogCancel asChild>
                           <Button size="2" intent="outline">
-                            No, Keep
+                            {t("noKeep")}
                           </Button>
                         </AlertDialogCancel>
                         <ButtonWithLoader
-                          onClick={() => {
-                            deleteNotebook();
-                          }}
-                          disabledAndLoading={deleteNotebookMutation.isPending}
                           size="2"
                           intent="danger"
+                          onClick={() => deleteNotebook()}
+                          disabledAndLoading={deleteNotebookMutation.isPending}
                         >
-                          Yes, Delete
+                          {t("yesDelete")}
                         </ButtonWithLoader>
                       </AlertDialogFooter>
                     </AlertDialogContentBasic>
                   </AlertDialog>
-                  <TooltipContent title="Delete Note" />
+                  <TooltipContent title="deleteNote" />
                 </Tooltip>
               )}
 
               {isShowSaveButton && (
                 <ButtonWithLoader
+                  size="2"
+                  type="submit"
                   disabled={!trimmedTitle && !trimmedBody}
                   disabledAndLoading={createOrUpdateNotebookMutation.isPending}
-                  type="submit"
-                  size="2"
                   iconStart={CheckIcon}
                 >
-                  Save Note
+                  {t("saveNote")}
                 </ButtonWithLoader>
               )}
             </div>
@@ -185,7 +165,7 @@ export function NotebookEditor({
           <TextareaAutosize
             autoFocus
             id="title"
-            placeholder="Enter title of note..."
+            placeholder={`${t("enterTitleOfNote")}...`}
             className="text-default w-full resize-none appearance-none overflow-hidden bg-transparent focus:outline-none text-24 font-bold placeholder:text-default-tertiary "
             {...register("title")}
             maxLength="300"
@@ -213,7 +193,7 @@ export function NotebookEditor({
           <TextareaAutosize
             id="description"
             minRows={5}
-            placeholder="Start typing"
+            placeholder={t("startTyping")}
             className="text-default w-full resize-none appearance-none overflow-hidden bg-transparent focus:outline-none text-16 font-normal placeholder:text-default-tertiary "
             {...register("description")}
           />

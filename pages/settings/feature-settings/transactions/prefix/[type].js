@@ -5,11 +5,11 @@ import { NextSeo } from "@/lib/next-seo";
 import { useRouter } from "next/router";
 import React from "react";
 
-export const PREFIX_TYPE_TITLE = {
-  sale: "Sales",
-  "sale-return": "Sales Return",
-  "payment-in": "Payment In",
-  estimate: "Quotation",
+export const PREFIX_TYPE_TITLE_TRANS_KEY = {
+  sale: "salesPrefix",
+  "sale-return": "salesReturnPrefix",
+  "payment-in": "paymentInPrefix",
+  estimate: "quotationPrefix",
 };
 
 const ManagePrefixPage = () => {
@@ -18,7 +18,7 @@ const ManagePrefixPage = () => {
 
   return (
     <>
-      <NextSeo title={`${PREFIX_TYPE_TITLE[type]} prefix`} />
+      <NextSeo title={PREFIX_TYPE_TITLE_TRANS_KEY[type]} />
       <Page className="h-full">
         <div className="max-w-[620px] h-full">
           <PrefixTable type={type} />

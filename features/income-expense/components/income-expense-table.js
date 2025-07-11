@@ -252,7 +252,6 @@ const IncomeExpenseTableRow = ({
           <DateTooltip date={expense.date} />
         </TableCell>
         <TableCell>
-          {" "}
           {expense?.from_account_name ? (
             <TextHoverCard text={expense.from_account_name} />
           ) : (

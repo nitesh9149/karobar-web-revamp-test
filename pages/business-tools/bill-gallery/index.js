@@ -205,6 +205,9 @@ function useTransactionTypes() {
   const hasViewIncomeExpensePerm = useStaffPermissionCheck(
     "view_income_expense",
   );
+
+  const { t } = useTranslation();
+
   const { business } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
@@ -214,32 +217,34 @@ function useTransactionTypes() {
   const isPersonalFinance = business?.isPersonalFinance;
 
   return [
-    { label: "All Transactions", value: ALL_TRANSACTIONS },
+    { label: t("allTransactions"), value: ALL_TRANSACTIONS },
     hasViewSalePerm && !isPersonalFinance
-      ? { label: "Sales", value: "sale" }
+      ? { label: t("sales"), value: "sale" }
       : null,
     hasViewPurchasePerm && !isPersonalFinance
-      ? { label: "Purchase", value: "purchase" }
+      ? { label: t("purchase"), value: "purchase" }
       : null,
-    hasViewSalePerm ? { label: "Payment In", value: "payment-in" } : null,
-    hasViewPurchasePerm ? { label: "Payment Out", value: "payment-out" } : null,
+    hasViewSalePerm ? { label: t("paymentIn"), value: "payment-in" } : null,
+    hasViewPurchasePerm
+      ? { label: t("paymentOut"), value: "payment-out" }
+      : null,
     hasViewSalePerm && !isPersonalFinance
-      ? { label: "Sales Return", value: "sale-return" }
+      ? { label: t("salesReturn"), value: "sale-return" }
       : null,
     hasViewPurchasePerm && !isPersonalFinance
-      ? { label: "Purchase Return", value: "purchase-return" }
+      ? { label: t("purchaseReturn"), value: "purchase-return" }
       : null,
     hasViewSalePerm && !isPersonalFinance
-      ? { label: "Quotation", value: "estimate" }
+      ? { label: t("quotation"), value: "estimate" }
       : null,
-    hasViewIncomeExpensePerm ? { label: "Expense", value: "expense" } : null,
-    hasViewIncomeExpensePerm ? { label: "Income", value: "income" } : null,
-    hasViewAccountPerm ? { label: "Add Money", value: "add-money" } : null,
+    hasViewIncomeExpensePerm ? { label: t("expense"), value: "expense" } : null,
+    hasViewIncomeExpensePerm ? { label: t("income"), value: "income" } : null,
+    hasViewAccountPerm ? { label: t("addMoney"), value: "add-money" } : null,
     hasViewAccountPerm
-      ? { label: "Reduce Money", value: "reduce-money" }
+      ? { label: t("reduceMoney"), value: "reduce-money" }
       : null,
     hasViewAccountPerm
-      ? { label: "Transfer Balance", value: "transfer-balance" }
+      ? { label: t("transferBalance"), value: "transfer-balance" }
       : null,
   ].filter(Boolean);
 }

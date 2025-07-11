@@ -67,7 +67,7 @@ function CategoriesBreakDownCard({ duration }) {
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
-          {t("categoriesBreakdown")}({t(DURATION_TITLE_MAPPING[duration])})
+          {t("categoriesBreakdown")} ({t(DURATION_TITLE_MAPPING[duration])})
         </HeadingMd>
       </DashboardHeader>
       <DashboardContent>

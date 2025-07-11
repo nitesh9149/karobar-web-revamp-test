@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAddOrDeletePrefix } from "@/features/transaction/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
@@ -154,15 +155,16 @@ const prefixSchema = z
   });
 
 const AddPrefixDialog = ({ type }) => {
+  const { t } = useTranslation();
   const [isPrefixDialogOpen, setPrefixDialogOpen] = useState(false);
   return (
     <Dialog open={isPrefixDialogOpen} onOpenChange={setPrefixDialogOpen}>
       <DialogTrigger asChild>
         <Button size="2" iconStart={PlusIcon}>
-          Add New Prefix
+          {t("addNewPrefix")}
         </Button>
       </DialogTrigger>
-      <PrefixDialogContent title="Create New Prefix">
+      <PrefixDialogContent title="createNewPrefix">
         <PrefixForm type={type} onClose={() => setPrefixDialogOpen(false)} />
       </PrefixDialogContent>
     </Dialog>

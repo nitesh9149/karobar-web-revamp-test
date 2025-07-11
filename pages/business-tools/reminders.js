@@ -136,7 +136,7 @@ export default function RemindersPage() {
                   <div className="flex items-center justify-center text-center h-[70vh]">
                     <EmptyResultState
                       imageSrc="/img/reminder.png"
-                      title="noAnyCompletedReminders"
+                      title="noAnyUpcomingReminders"
                     />
                   </div>
                 )}

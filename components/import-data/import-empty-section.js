@@ -1,8 +1,10 @@
-import Image from "next/image";
 import React from "react";
+import Image from "next/image";
 import { Empty, EmptyHeader, EmptyTitle } from "../ui/empty-state";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const ImportEmptySection = ({ isError = false }) => {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -16,7 +18,11 @@ export const ImportEmptySection = ({ isError = false }) => {
         </figure>
         <EmptyHeader>
           <EmptyTitle>
-            No {isError ? "Error" : "Valid"} Data While Importing
+            {t(
+              isError
+                ? "noErrorDataWhileImporting"
+                : "noValidDataWhileImporting",
+            )}
           </EmptyTitle>
         </EmptyHeader>
       </Empty>

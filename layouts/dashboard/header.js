@@ -74,11 +74,13 @@ import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useShallow } from "zustand/react/shallow";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
+import { LanguageSelect } from "@/components/language-select";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
+  const { t } = useTranslation();
 
-  const { role, isPersonalFinance, business } = useBusinessStore(
+  const { role, isPersonalFinance } = useBusinessStore(
     useShallow((state) => ({
       role: state.role,
       isPersonalFinance: state.business.isPersonalFinance,
@@ -131,6 +133,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
           )}
 
           <div className="flex gap-x-3 ml-auto items-center">
+            <LanguageSelect />
             <KeyboardShortCutsPopover
               shortCuts={keyboardShortcuts}
               handleToggleSidebar={handleToggleSidebar}
@@ -223,6 +226,7 @@ function GlobalSearchDialogContent({
   setHideDialog,
   setInnerDialogOpen,
 }) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
   const isPersonalFinance = useBusinessStore(
@@ -279,7 +283,7 @@ function GlobalSearchDialogContent({
 
       {showShortCuts ? (
         <div className="min-h-0 flex-grow flex flex-col p-4">
-          <BodySm>Shortcuts (for adding data)</BodySm>
+          <BodySm>{t("shortCutsForAddingData")}</BodySm>
           <div className="-mx-4 px-4 pt-3 scrollbar-thin min-h-0 flex-grow overflow-y-auto">
             <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
               {shortCuts.addingData.map(({ id, key, label, icon }) => (
@@ -348,6 +352,7 @@ function GlobalSearchDialogContent({
 }
 
 function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
+  const { t } = useTranslation();
   const [open, _setOpen] = useState(false);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
@@ -402,7 +407,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
         >
           <span className="text-icon-primary">{icon}</span>
           <div className="space-y-1">
-            <BodySm className="text-default">{label}</BodySm>
+            <BodySm className="text-default">{t(label)}</BodySm>
             <BodyXs>{keyCombination}</BodyXs>
           </div>
         </Comp>
@@ -472,6 +477,7 @@ function CustomTabContent({ className, ...props }) {
 }
 
 function TransactionTabContent({ search, setInnerDialogOpen }) {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
@@ -493,10 +499,10 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
     <Table ref={tableRef} onTableContainerScroll={fetchMoreOnBottomReached}>
       <TableHeader>
         <TableRow>
-          <TableHead>Transaction Type</TableHead>
-          <TableHead>Date</TableHead>
-          <TableHead>Party Name</TableHead>
-          <TableHead>Total Amount</TableHead>
+          <TableHead>{t("transactionType")}</TableHead>
+          <TableHead>{t("date")}</TableHead>
+          <TableHead>{t("partyName")}</TableHead>
+          <TableHead>{t("totalAmount")}</TableHead>
         </TableRow>
       </TableHeader>
 
@@ -676,6 +682,7 @@ function PartiesCardSkeleton({ n = 10 }) {
 
 function InventoryTabContent({ search }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteInventoryList({ search });
 
@@ -694,10 +701,10 @@ function InventoryTabContent({ search }) {
     <Table ref={tableRef} onTableContainerScroll={fetchMoreOnBottomReached}>
       <TableHeader>
         <TableRow>
-          <TableHead>Item Name</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead>Item Code</TableHead>
-          <TableHead>Quantity</TableHead>
+          <TableHead>{t("itemName")}</TableHead>
+          <TableHead>{t("category")}</TableHead>
+          <TableHead>{t("itemCode")}</TableHead>
+          <TableHead>{t("quantity")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

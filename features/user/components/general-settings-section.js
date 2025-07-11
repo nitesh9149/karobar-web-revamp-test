@@ -50,7 +50,6 @@ import {
 } from "./pin-dialog";
 import {
   region,
-  calendarTypes,
   currencyPositions,
   dateFormats,
   numberFormats,
@@ -94,6 +93,8 @@ const GeneralSettingsSection = () => {
     numberFormat,
     currencyPosition,
   } = preferences;
+
+  console.log({ calendarType });
 
   const privacyMode = Boolean(user?.meta?.userSettings?.privacyMode);
 
@@ -249,18 +250,18 @@ const GeneralSettingsSection = () => {
               updateUserPreferences({ calendarType: selectedCalendarType });
             }}
           >
-            {Object.keys(calendarTypes).map((key) => (
+            {Object.keys(region.calendarTypes).map((key) => (
               <ButtonRadioItem
                 size="2"
                 key={key}
-                value={calendarTypes[key]}
+                value={region.calendarTypes[key]}
                 intent={
-                  calendarType === calendarTypes[key]
+                  calendarType === region.calendarTypes[key]
                     ? "primaryAccent"
                     : "neutralAccent"
                 }
               >
-                {calendarTypes[key]}
+                {region.calendarTypes[key]}
               </ButtonRadioItem>
             ))}
           </ButtonRadioGroup>
@@ -269,7 +270,9 @@ const GeneralSettingsSection = () => {
 
         <CardBodyWrapper>
           <CardBody>
-            <BodySm className="font-medium text-default">Date Format</BodySm>
+            <BodySm className="font-medium text-default">
+              {t("dateFormat")}
+            </BodySm>
             <BodySm className="sr-only" id="dateFormat">
               To adjust date format, choose from four preset options
             </BodySm>

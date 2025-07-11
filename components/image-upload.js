@@ -4,6 +4,7 @@ import { Button } from "./ui/button";
 import { cn } from "@/utils";
 import { TrashIcon } from "./icons";
 import { useImageDropzone } from "@/hooks/use-image-dropzone";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ImageUpload = ({
   className,
@@ -12,6 +13,7 @@ const ImageUpload = ({
   onChange,
   placeholderSource = "/img/avatar.png",
 }) => {
+  const { t } = useTranslation();
   const onDrop = useCallback(
     (acceptedFiles) => {
       const file = acceptedFiles[0];
@@ -22,7 +24,7 @@ const ImageUpload = ({
       onChange(uploadedFile);
     },
 
-    [onChange]
+    [onChange],
   );
 
   const { getRootProps, getInputProps, open } = useImageDropzone({
@@ -40,7 +42,7 @@ const ImageUpload = ({
         {...getRootProps()}
         className={cn(
           "w-[110px] cursor-pointer flex flex-col items-center gap-3 rounded-4 focus:ring-2 focus:ring-offset-2 focus:ring-focus focus:ring-offset-soft outline-none",
-          className
+          className,
         )}
       >
         <input {...getInputProps()} />
@@ -91,10 +93,10 @@ const ImageUpload = ({
         className={cn(
           "rounded-4 border text-14 border-border bg-background cursor-pointer w-full px-0",
           image ? "text-error" : "text-default",
-          btnClassName
+          btnClassName,
         )}
       >
-        {image ? "Remove" : "Upload Photo"}
+        {t(image ? "remove" : "uploadPhoto")}
       </Button>
     </div>
   );
