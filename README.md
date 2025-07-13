@@ -1,4 +1,4 @@
-## Karobar Updat
+## Karobar Update
 
 First, run the development server:
 
