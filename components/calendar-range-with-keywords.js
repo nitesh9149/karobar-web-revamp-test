@@ -4,11 +4,7 @@ import { Label } from "@/components/ui/label";
 import { PopoverClose } from "./ui/popover";
 import { Button } from "./ui/button";
 import { Calendar } from "./ui/calendar";
-import {
-  cn,
-  getDateRangeFromFilterKeyword,
-  getFilterKeywordFromDateRange,
-} from "@/utils";
+import { cn } from "@/utils";
 import { DATE_FILTERS } from "@/data/constants";
 import { isAfter, isBefore, isSameDay, isValid, parse } from "date-fns";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -17,8 +13,12 @@ import { useShallow } from "zustand/react/shallow";
 import { calendarTypes, dateFormats } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
 import { formatObj } from "nepali-date-converter/dist/lib/nepali-date-helper";
+import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedKeywordFromDateRange } from "@/hooks/use-keyword-from-date-range";
+import { useDateRangeFromKeyword } from "@/hooks/use-date-range-from-keyword";
 
 function CalendarRangeWithKeywords({ selected, onSelect }) {
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
   const [selectedRange, setSelectedRange] = useState(selected);
 
@@ -29,12 +29,13 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
     })),
   );
 
+  const getDateRangeFromKeyword = useDateRangeFromKeyword();
+  const filter = useTranslatedKeywordFromDateRange(selectedRange);
+
   const [month, setMonth] = useState(() => {
     const { from, to } = selectedRange;
     return from ?? to ?? new Date();
   });
-
-  const filter = getFilterKeywordFromDateRange(selectedRange, calendarType);
 
   const [fromValue, setFromValue] = useState(
     selectedRange.from ? dateFormatter(selectedRange.from) : "",
@@ -119,10 +120,7 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   }
 
   function updateCalendarFilterWithRange(filterKeyword) {
-    const { from, to } = getDateRangeFromFilterKeyword(
-      filterKeyword,
-      calendarType,
-    );
+    const { from, to } = getDateRangeFromKeyword(filterKeyword);
 
     if (from) {
       setMonth(from);
@@ -238,6 +236,7 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
 }
 
 function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
+  const { t } = useTranslation();
   return (
     <ul>
       {Object.values(DATE_FILTERS).map((rangeKeyword) => {
@@ -269,7 +268,7 @@ function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
                   </svg>
                 </span>
               )}
-              {rangeKeyword}
+              {t(rangeKeyword)}
             </Button>
           </li>
         );

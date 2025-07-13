@@ -5,27 +5,25 @@ import { CalendarIcon } from "./icons";
 import { CalendarRangeWithKeywords } from "./calendar-range-with-keywords";
 import { isSameYear } from "date-fns";
 import { DATE_FILTERS } from "@/data/constants";
-import {
-  getDateRangeFromFilterKeyword,
-  getFilterKeywordFromDateRange,
-} from "@/utils";
 import { useUserStore } from "@/stores/user";
 import { calendarTypes } from "@/config/region";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslatedKeywordFromDateRange } from "@/hooks/use-keyword-from-date-range";
+import { useDateRangeFromKeyword } from "@/hooks/use-date-range-from-keyword";
 
 function useDateRangeFilter({
   keyword = DATE_FILTERS.allDate,
   initialValue = { from: undefined, to: undefined },
 } = {}) {
-  const calendarType = useUserStore((state) => state.preferences.calendarType);
+  const getDateRangeFromFilterKeyword = useDateRangeFromKeyword();
 
   const [selected, setSelected] = useState(() => {
     if (initialValue.from && initialValue.to) {
       return initialValue;
     }
 
-    return getDateRangeFromFilterKeyword(keyword, calendarType);
+    return getDateRangeFromFilterKeyword(keyword);
   });
 
   return [selected, setSelected];
@@ -34,7 +32,7 @@ function useDateRangeFilter({
 function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
   const dateFormatter = useDateFormatter();
   const calendarType = useUserStore((state) => state.preferences.calendarType);
-  const filterVal = getFilterKeywordFromDateRange(selected, calendarType);
+  const filterVal = useTranslatedKeywordFromDateRange(selected);
 
   let dateToDisplay;
 

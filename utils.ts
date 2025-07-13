@@ -457,7 +457,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
   }
 }
 
-function getFilterKeywordFromDateRange(range, calendarType) {
+function getFilterKeywordTransKeyFromDateRange(range, calendarType) {
   if (!range?.from && !range?.to) {
     return DATE_FILTERS.allDate;
   }
@@ -771,7 +771,7 @@ export {
   roundOffUptoTwoDecimalPlaces,
   formatNumberToMetricPrefix,
   getDateRangeFromFilterKeyword,
-  getFilterKeywordFromDateRange,
+  getFilterKeywordTransKeyFromDateRange,
   areDatesEqual,
   getDaysBetweenDates,
   generateTransactionUUID,
