@@ -13,7 +13,6 @@ import { useLanguage } from "@/hooks/use-language";
 
 function LanguageSelect() {
   const [selectedLanguage, setSelectedLanguage] = useLanguage();
-  console.log({ selectedLanguage });
 
   return (
     <Select

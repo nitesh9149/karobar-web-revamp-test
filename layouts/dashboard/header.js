@@ -74,7 +74,20 @@ import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useShallow } from "zustand/react/shallow";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
-import { LanguageSelect } from "@/components/language-select";
+import { useLanguage } from "@/hooks/use-language";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { region } from "@/config/region";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -133,7 +146,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
           )}
 
           <div className="flex gap-x-3 ml-auto items-center">
-            <LanguageSelect />
+            <LanguageSwitch />
             <KeyboardShortCutsPopover
               shortCuts={keyboardShortcuts}
               handleToggleSidebar={handleToggleSidebar}
@@ -1089,4 +1102,59 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       { label: "closeDialog", key: "Esc" },
     ].filter(Boolean),
   };
+}
+
+function LanguageSwitch() {
+  const [selectedLanguage, setSelectedLanguage] = useLanguage();
+  return (
+    <Select
+      value={selectedLanguage}
+      onValueChange={(language) => {
+        setSelectedLanguage(language);
+      }}
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <SelectTrigger intent="ghost" hideEndIcon>
+            <SelectValue>
+              {selectedLanguage && (
+                <div className="flex gap-x-2 items-center">
+                  {selectedLanguage.flag && (
+                    <figure className="w-4 h-4 relative">
+                      <Image
+                        fill
+                        alt={`${selectedLanguage.name} Flag`}
+                        src={selectedLanguage.flag}
+                        className="object-contain"
+                      />
+                    </figure>
+                  )}
+                </div>
+              )}
+            </SelectValue>
+          </SelectTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="Language" />
+      </Tooltip>
+
+      <SelectContent>
+        {region.languages.map((language) => (
+          <SelectItem key={language.name} value={language} className="px-2">
+            <div className="flex gap-2 overflow-hidden items-center">
+              {language.flag && (
+                <figure className="relative w-4 h-4">
+                  <Image
+                    fill
+                    alt={`${language.name} Flag`}
+                    src={language.flag}
+                  />
+                </figure>
+              )}
+              <p>{language.name}</p>
+            </div>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }
