@@ -2090,6 +2090,7 @@ const INVOICE_TYPE_AMOUNT = {
 
 export {
   CreateEditInvoiceForm,
+  AmountIndicator,
   INVOICE_TYPE_TITLE,
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_LINK,
