@@ -739,6 +739,28 @@ function isCurrentBusinessArchived() {
   return currentBusiness?.archived;
 }
 
+function sanitizeExcelValueOfObj(payload: object) {
+  function sanitizeValue(value: string) {
+    if (typeof value !== "string") return value;
+
+    if (
+      value.startsWith("=") ||
+      value.startsWith("+") ||
+      value.startsWith("-") ||
+      value.startsWith("@")
+    ) {
+      value = "'" + value;
+    }
+
+    return value;
+  }
+
+  return Object.entries(payload).reduce((acc, [key, value]) => {
+    acc[key] = sanitizeValue(value);
+    return acc;
+  }, {});
+}
+
 export {
   cn,
   debounce,
@@ -779,4 +801,5 @@ export {
   coerceToDate,
   isOneOf,
   isCurrentBusinessArchived,
+  sanitizeExcelValueOfObj,
 };
