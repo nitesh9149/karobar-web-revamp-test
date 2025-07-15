@@ -548,7 +548,7 @@ const SettingsCardWrapper = ({
               To use USB mode, download and run{" "}
               <a
                 className="text-primary"
-                href="https://www.neodynamic.com/downloads/jspm/"
+                href="https://www.neodynamic.com/downloads/jspm/?v=7"
                 target="_blank"
               >
                 JSPrintManager

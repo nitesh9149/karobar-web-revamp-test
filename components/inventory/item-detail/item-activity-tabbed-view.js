@@ -416,4 +416,5 @@ const itemActivityFilterOptions = [
     label: "Purchase Return",
     value: "purchase-return",
   },
+  { label: "Quotation", value: "estimate" },
 ];
