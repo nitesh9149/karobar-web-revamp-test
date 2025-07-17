@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn } from "@/utils";
+import { cn, sanitizeExcelValueOfObj } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 import { useItemBulkCreate } from "@/query-mutations/items";
@@ -53,8 +53,8 @@ const formatNumber = (num, size = 2) => {
   return typeof num === "number"
     ? parseFloat(parseFloat(num).toFixed(size))
     : typeof num === "string"
-    ? num.trim()
-    : num;
+      ? num.trim()
+      : num;
 };
 
 //maxrows is 501 since header is counted as a row
@@ -64,7 +64,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const [error, setError] = useState("");
@@ -125,6 +125,8 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           blankrows: false,
         });
 
+        console.log({ sheetData });
+
         if (sheetData?.length < 2) {
           setLoading(false);
           return setError("file-empty");
@@ -148,16 +150,20 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = trimValue(
-              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || ""
+              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || "",
             );
+
             const partyType =
               data[columnMapping["Customer/Supplier"]] || "customer";
+
             const openingBalance = data[columnMapping["Opening Balance"]];
+
             const adjustedOpeningBalance =
               balanceType === "payable"
                 ? -Math.abs(openingBalance)
                 : openingBalance;
-            return {
+
+            return sanitizeExcelValueOfObj({
               local_id: index,
               name: trimValue(data[columnMapping["Party Name"]]),
               phone_number: trimValue(data[columnMapping["Phone Number"]]),
@@ -165,8 +171,9 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               party_type: trimValue(partyType?.toLowerCase()),
               address: trimValue(data[columnMapping["Address"]]) || "",
               balance_type: balanceType,
-            };
+            });
           });
+
           setData(payload);
           createBulkPartyMutation.mutate(payload);
         } else {
@@ -175,25 +182,25 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             return setError("file-invalid-type");
           }
           const payload = sheetDataWithoutColumns.map((data, index) => {
-            return {
+            return sanitizeExcelValueOfObj({
               local_id: index,
               name: trimValue(data[columnMapping["Item Name"]]) || "",
               category: trimValue(data[columnMapping["Category"]]) || "General",
               sales_price: formatNumber(data[columnMapping["Sales Price"]]),
               purchase_price: formatNumber(
-                data[columnMapping["Purchase Price"]]
+                data[columnMapping["Purchase Price"]],
               ),
               opening_stock: formatNumber(
                 data[columnMapping["Opening Stock"]],
-                inventorySettings.decimalPlaces
+                inventorySettings.decimalPlaces,
               ),
               low_stock: formatNumber(
                 data[columnMapping["Low Stock"]],
-                inventorySettings.decimalPlaces
+                inventorySettings.decimalPlaces,
               ),
               code: trimValue(data[columnMapping["Item Code"]]) || "",
               description: trimValue(data[columnMapping["Description"]] || ""),
-            };
+            });
           });
 
           setData(payload);
@@ -203,7 +210,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
       reader.readAsArrayBuffer(file);
     },
-    [maxRows, createBulkPartyMutation, createBulkItemMutation, type]
+    [maxRows, createBulkPartyMutation, createBulkItemMutation, type],
   );
 
   const { getRootProps, getInputProps } = useDropzone({
@@ -220,7 +227,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
       <div
         className={cn(
           "h-full bg-secondary flex flex-col items-center justify-center rounded-4 p-8 border-dashed border-border border-2",
-          error && "border-error"
+          error && "border-error",
         )}
       >
         {isLoading ? (
