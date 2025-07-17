@@ -25,7 +25,7 @@ const CategoryFilterSection = ({ activeButton, setActiveButton }) => {
   );
 
   return (
-    <div className={cn("flex relative max-w-[calc(100dvw-50px)]")}>
+    <div className={cn("flex relative max-w-[calc(100dvw-742px)]")}>
       <motion.div
         style={{ display: prevBtnDisplay }}
         className={cn(

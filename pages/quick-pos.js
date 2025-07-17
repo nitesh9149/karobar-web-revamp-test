@@ -154,7 +154,7 @@ const BillingItemsSection = ({
   remove,
   update,
 }) => {
-  const discountPercent = form.watch("discount").discountPercent;
+  const discountPercent = form.watch("discount").discountPercent || 0;
   const discountAmount = form.watch("discount").discountAmount || 0;
   const taxAmount = form.watch("tax").taxAmount || 0;
   const taxPercentage = form.watch("tax").taxPercent;
@@ -219,6 +219,12 @@ const BillingItemsSection = ({
     }
   }, [discountPercent, setValue]);
 
+  useEffect(() => {
+    if (billingItems.length == 0) {
+      form.reset(defaultValues);
+    }
+  }, [billingItems.length, form]);
+
   const totalAmount = subtotal - discountAmount + taxAmount + chargesTotal;
 
   return (
@@ -231,7 +237,6 @@ const BillingItemsSection = ({
               <Button
                 onClick={() => {
                   remove();
-                  form.reset(defaultValues);
                 }}
                 intent="none"
                 className="p-0 text-error underline"
@@ -261,7 +266,7 @@ const BillingItemsSection = ({
                     {currencyFormatter(subtotal)}
                   </BodyMd>
                 </div>
-                {discountPercent && (
+                {discountPercent > 0 && (
                   <div className="flex justify-between w-full">
                     <div className="flex items-center gap-1">
                       <BodyMd className="text-default-secondary">
@@ -419,8 +424,11 @@ const BillingItemsSection = ({
               subtotal={subtotal}
               totalAmount={totalAmount}
               remove={remove}
+              defaultValues={defaultValues}
             >
-              <Button className="w-full">Continue Billing</Button>
+              <Button disabled={!totalAmount} className="w-full">
+                Continue Billing
+              </Button>
             </ConfirmSaleDialog>
           </div>
         </>

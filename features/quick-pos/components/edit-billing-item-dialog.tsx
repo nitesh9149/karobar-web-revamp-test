@@ -52,7 +52,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       name: item?.title || "",
       quantity: {
         stock: Number(item?.quantity) || null,
-        type: "primary",
+        type: item?.isSecondaryUnit ? "secondary" : "primary",
       },
       rate: {
         price: Number(item?.rate) || null,
@@ -74,12 +74,24 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 
   const totalAMmount = quantity * rate;
 
+  const discountPercent = form.watch("discount").discountPercent;
+
   const discountAmount = form.watch("discount").discountAmount;
 
   const subtotal = form.watch("subtotal");
 
   useEffect(() => {
-    const subTotal = totalAMmount - Number(discountAmount);
+    if (discountPercent) {
+      const disAmount = totalAMmount * (Number(discountPercent) / 100);
+      setValue("discount", {
+        discountPercent: discountPercent,
+        discountAmount: Number(disAmount.toFixed(2)),
+      });
+    }
+  }, [totalAMmount, setValue]);
+
+  useEffect(() => {
+    const subTotal = totalAMmount - discountAmount;
     setValue("subtotal", subTotal);
   }, [totalAMmount, discountAmount, setValue]);
 
@@ -90,6 +102,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       rate: Number(data.rate.price),
       discountPercent: data.discount.discountPercent,
       discountAmount: data.discount.discountAmount,
+      isSecondaryUnit: data.quantity.type === "secondary" ? true : false,
     };
     update(index, billingData);
     onSuccess();
@@ -122,6 +135,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                     <Input
                       intent="transparent"
                       placeholder="Enter item name"
+                      disabled
                       autoComplete="off"
                       {...field}
                     />
@@ -146,14 +160,14 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                           onChange({ ...value, stock: val });
                           if (
                             Number(val) >= Number(wholesaleQuantity) &&
-                            wholesaleQuantity &&
+                            Number(wholesaleQuantity) &&
                             unitType !== "secondary"
                           ) {
                             form.setValue("rate", {
                               price: Number(wholesalePrice ?? 0),
                             });
                           } else if (
-                            wholesaleQuantity &&
+                            Number(wholesaleQuantity) &&
                             unitType !== "secondary"
                           ) {
                             form.setValue("rate", {
@@ -177,7 +191,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                             });
                           } else {
                             form.setValue("rate", {
-                              price: Number(salesPrice ?? 0),
+                              price: parseFloat(salesPrice ?? 0),
                             });
                           }
                         }}
@@ -203,14 +217,15 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                             onChange({ ...value, stock: val });
                             if (
                               Number(val) >= Number(wholesaleQuantity) &&
-                              wholesaleQuantity
+                              Number(wholesaleQuantity)
                             ) {
-                              form.setValue(
-                                "rate.price",
-                                Number(wholesalePrice),
-                              );
-                            } else {
-                              form.setValue(`rate.price`, Number(salesPrice));
+                              form.setValue("rate", {
+                                price: parseFloat(wholesalePrice ?? 0),
+                              });
+                            } else if (Number(wholesaleQuantity)) {
+                              form.setValue("rate", {
+                                price: parseFloat(salesPrice ?? 0),
+                              });
                             }
                           }}
                           className={primaryUnit && "pr-16"}

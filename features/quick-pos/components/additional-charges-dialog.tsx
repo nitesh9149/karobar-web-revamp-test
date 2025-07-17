@@ -73,7 +73,9 @@ const AdditionalChargesDialog = ({
       onOpenChange={(value) => {
         setOpen(value);
         if (!value) {
-          removeField();
+          formCharges.reset({
+            charges: charges || [],
+          });
         }
       }}
     >

@@ -30,7 +30,7 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
   return (
     <div className="border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px]">
       <div className="flex flex-col gap-3">
-        {item?.image ? (
+        {item?.item_image ? (
           <figure className="w-16 h-16 relative">
             <Image
               className="rounded-3 object-cover"
@@ -45,12 +45,14 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
           </div>
         )}
 
-        <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
-        <BodyMd className="text-default-secondary">
-          {currencyFormatter(item?.sales_price)}
-          {""}
-          {`${item?.primary_unit_title ? "/" + item?.primary_unit_title : ""}`}
-        </BodyMd>
+        <div className="space-y-1.5">
+          <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
+          <BodyMd className="text-default-secondary">
+            {currencyFormatter(item?.sales_price)}
+            {""}
+            {`${item?.primary_unit_title ? "/" + item?.primary_unit_title : ""}`}
+          </BodyMd>
+        </div>
       </div>
       <Tooltip>
         <TooltipTrigger className="absolute top-2 right-2">
@@ -73,7 +75,7 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
           <EditBillingItemDialog
             item={currentItem}
             update={update}
-            index={index}
+            index={currentIndex}
             remove={remove}
           >
             <IconButton intent="neutralOutline">
@@ -106,6 +108,7 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
               secondaryUnit: item?.secondary_unit_title,
               conversionRate: item?.conversion_rate,
               secondaryUnitSalesPrice: item?.secondary_unit_sales_price,
+              isSecondaryUnit: false,
               wholesalePrice: item?.wholesale_price,
               wholesaleQuantity: item?.wholesale_quantity,
               totalAmount: 0,
