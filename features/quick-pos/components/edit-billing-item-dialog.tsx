@@ -21,8 +21,10 @@ import {
 import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 const EditBillingItemDialog = ({ children, item, update, index, remove }) => {
   const [open, setOpen] = useState(false);
@@ -48,6 +50,7 @@ const EditBillingItemDialog = ({ children, item, update, index, remove }) => {
 
 const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   const form = useForm({
+    resolver: zodResolver(billingItemSchema),
     defaultValues: {
       name: item?.title || "",
       quantity: {
@@ -361,4 +364,18 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
     </Form>
   );
 };
+
+const billingItemSchema = z
+  .object({
+    name: z.any(),
+    quantity: z.any(),
+    rate: z.any(),
+    discount: z.any(),
+    subtotal: z.coerce.number().optional(),
+  })
+  .refine((val) => val.quantity?.stock > 0, {
+    message: "Quantity is required",
+    path: ["quantity"],
+  });
+
 export { EditBillingItemDialog };
