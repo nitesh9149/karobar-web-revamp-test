@@ -13,15 +13,24 @@ const BillingItemCard = ({ item, remove, update, index }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
 
   useEffect(() => {
-    update(index, { ...item, quantity: count });
+    update(index, {
+      ...item,
+      quantity: count,
+    });
   }, [count, index]);
 
-  const totalAmount =
-    item?.quantity * Number(item?.rate) - Number(item?.discountAmount);
+  const discountAmount =
+    item?.quantity * Number(item?.rate) * (Number(item?.discountPercent) / 100);
+
+  const totalAmount = item?.quantity * Number(item?.rate) - discountAmount;
 
   useEffect(() => {
-    update(index, { ...item, totalAmount: totalAmount });
-  }, [totalAmount, index]);
+    update(index, {
+      ...item,
+      totalAmount: totalAmount,
+      discountAmount: discountAmount,
+    });
+  }, [totalAmount, discountAmount, index]);
 
   return (
     <Card className="md:flex-col md:items-start">
@@ -51,12 +60,14 @@ const BillingItemCard = ({ item, remove, update, index }) => {
         </div>
       </div>
       <BodySm>
-        {item?.quantity} {item?.primaryUnit} X {currencyFormatter(item?.rate)}
+        {item?.quantity}{" "}
+        {item?.isSecondaryUnit ? item?.secondaryUnit : item?.primaryUnit} X{" "}
+        {currencyFormatter(item?.rate)}
       </BodySm>
-      {item?.discountAmount && (
+      {discountAmount > 0 && (
         <BodySm>
           {item?.discountPercent}% Discount ={" "}
-          {currencyFormatter(item?.discountAmount)}
+          {currencyFormatter(discountAmount)}
         </BodySm>
       )}
       <div className="flex justify-between items-center gap-2 w-full">

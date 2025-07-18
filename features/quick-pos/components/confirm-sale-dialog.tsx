@@ -58,6 +58,7 @@ const ConfirmSaleDialog = ({
   subtotal,
   totalAmount,
   remove,
+  defaultValues,
 }) => {
   const [open, setOpen] = useState(false);
   const { data: serialNumbers } = useSerialNumbers();
@@ -79,10 +80,11 @@ const ConfirmSaleDialog = ({
             prevSerialNumber={prevSerialNumber}
             invoiceForm={form.watch()}
             subtotal={subtotal}
-            totalAmount={totalAmount}
+            totalAmount={Number(totalAmount.toFixed(2))}
             onSuccess={() => {
               setOpen(false);
               remove();
+              form.reset(defaultValues);
             }}
           />
         </div>
@@ -261,7 +263,7 @@ const ConfirmSaleForm = ({
           ...(invoiceForm.tax.taxPercent !== "None" && {
             tax_percent: invoiceForm.tax.taxPercent,
           }),
-          discount_amount: invoiceForm.discount.discountAmount,
+          discount_amount: invoiceForm.discount.discountAmount || 0,
           additional_charges: invoiceForm.charges,
         },
         billing_items: billingItems.length ? billingItems : [],
@@ -461,7 +463,7 @@ const ConfirmSaleForm = ({
                             Change Amount:
                           </BodyMd>
                           <BodyMd className="font-medium text-primary-hover">
-                            Rs. 300
+                            {currencyFormatter(Math.abs(totalAmountSum))}
                           </BodyMd>
                         </div>
                       </>
@@ -473,7 +475,7 @@ const ConfirmSaleForm = ({
                           Balance Due:
                         </BodyMd>
                         <BodyMd className="font-medium text-secondary-hover">
-                          Rs. 400
+                          {currencyFormatter(totalAmountSum)}
                         </BodyMd>
                       </div>
                     )}
@@ -571,11 +573,11 @@ const SaveIcon = () => (
       maskUnits="userSpaceOnUse"
       style={{ maskType: "alpha" }}
     >
-      <path fill="#D9D9D9" d="M0 0h16v16H0z"></path>
+      <path fill="currentColor" d="M0 0h16v16H0z"></path>
     </mask>
     <g mask="url(#mask0_1620_4048)">
       <path
-        fill="#211F26"
+        fill="currentColor"
         d="M3.333 14q-.55 0-.941-.392A1.28 1.28 0 0 1 2 12.667V3.333q0-.55.392-.941Q2.783 2 3.333 2h7.45a1.32 1.32 0 0 1 .934.383l1.9 1.9q.183.184.283.425t.1.509v7.45q0 .55-.392.941a1.28 1.28 0 0 1-.941.392zm9.334-8.767-1.9-1.9H3.333v9.334h9.334zM8 12q.834 0 1.417-.583Q10 10.833 10 10t-.583-1.417A1.93 1.93 0 0 0 8 8q-.834 0-1.417.583A1.93 1.93 0 0 0 6 10q0 .834.583 1.417Q7.167 12 8 12M4.667 6.667h4.666a.65.65 0 0 0 .475-.192A.65.65 0 0 0 10 6V4.667a.65.65 0 0 0-.192-.475A.65.65 0 0 0 9.333 4H4.667a.65.65 0 0 0-.475.192.65.65 0 0 0-.192.475V6q0 .283.192.475a.65.65 0 0 0 .475.192"
       ></path>
     </g>

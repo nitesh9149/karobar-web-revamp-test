@@ -6,12 +6,14 @@ const IncreaseOrDecreaseNumberInput = ({ count, setCount }) => {
   useEffect(() => {
     setCount(count);
   }, [count]);
+
   return (
     <div className="flex gap-2 items-center border border-border w-fit px-1 rounded-4 h-9">
       <IconButton
         onClick={() => {
           setCount((prevCount) => prevCount - 1);
         }}
+        disabled={count <= 1}
         intent="neutralAccent"
         className="w-7 h-7"
       >
