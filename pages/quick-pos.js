@@ -27,6 +27,7 @@ import { ConfirmSaleDialog } from "@/features/quick-pos/components/confirm-sale-
 import { SelectItemCard } from "@/features/quick-pos/components/select-item-card";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useInfiniteInventoryList } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
@@ -78,6 +79,8 @@ export default function QuickPosPage() {
     }
   }, [fetchNextPage, hasNextPage, inView]);
 
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+
   return (
     <Page className="flex md:p-0 p-0">
       <section className="space-y-6 w-full p-4 md:p-6 border-r border-border">
@@ -91,11 +94,13 @@ export default function QuickPosPage() {
               }}
               placeholder="Search items..."
             />
-            <AddNewItemDialog>
-              <Button size="2" iconStart={PlusIcon} intent="outline">
-                Add New Item
-              </Button>
-            </AddNewItemDialog>
+            {isPermissionCreateItem && (
+              <AddNewItemDialog>
+                <Button size="2" iconStart={PlusIcon} intent="outline">
+                  Add New Item
+                </Button>
+              </AddNewItemDialog>
+            )}
           </PageActions>
         </PageHeader>
         <CategoryFilterSection

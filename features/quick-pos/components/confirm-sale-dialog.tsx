@@ -1,5 +1,6 @@
 import { PrintIcon } from "@/components/icons";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import { PartiesCombobox } from "@/components/parties-combobox";
 import { PaymentSelect } from "@/components/payment-select";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
@@ -41,6 +42,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCreateOrUpdateSales } from "@/query-mutations/sales";
 import { useBusinessStore } from "@/stores/business";
 import {
+  extractImageFiles,
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
 } from "@/utils";
@@ -135,6 +137,10 @@ const ConfirmSaleForm = ({
       receivedAmount: z.coerce.number().optional(),
       remarks: z.string().optional(),
       paymentMethod: z.string().min(1, { message: `Payment mode is required` }),
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
     })
     .superRefine((val, ctx) => {
       if (!val.party) {
@@ -170,6 +176,10 @@ const ConfirmSaleForm = ({
     remarks: "",
     receivedAmount: "",
     paymentMethod: paymentMethods[0]?.idx,
+    imageData: {
+      images: [],
+      deletedImagesId: [],
+    },
   };
 
   const form = useForm({
@@ -269,8 +279,30 @@ const ConfirmSaleForm = ({
         billing_items: billingItems.length ? billingItems : [],
       }),
     );
+    const {
+      imageData: { images, deletedImagesId },
+    } = data;
 
-    createOrUpdateSalesMutation.mutate(formData);
+    const onlyImageFiles = extractImageFiles(images);
+
+    for (const image of onlyImageFiles) {
+      formData.append("images", image);
+    }
+
+    if (deletedImagesId.length > 0) {
+      deletedImagesId.forEach((deletedImageId) => {
+        formData.append("deleted_images", deletedImageId);
+      });
+    }
+
+    if (totalAmountSum < 0) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Please enter valid amount",
+      });
+    } else {
+      createOrUpdateSalesMutation.mutate(formData);
+    }
   }
 
   return (
@@ -499,6 +531,20 @@ const ConfirmSaleForm = ({
                         {...field}
                       />
                     </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="imageData"
+                render={({ field: { value, onChange } }) => (
+                  <FormItem className="w-fit">
+                    <FormLabel>Attach Images</FormLabel>
+                    <MultiImageUploadWithDeletedImagesId
+                      imageCount={3}
+                      value={value}
+                      onChange={onChange}
+                    />
                   </FormItem>
                 )}
               />
