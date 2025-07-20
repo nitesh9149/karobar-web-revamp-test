@@ -355,7 +355,7 @@ export const DecimalPlacesSection = ({ value, onChange }) => {
   return (
     <div className="flex items-center gap-2">
       <IconButton
-        disabled={quantity < 1}
+        disabled={quantity <= 1}
         size="2"
         intent="ghost"
         label="Decrease Quantity"
@@ -383,7 +383,7 @@ export const DecimalPlacesSection = ({ value, onChange }) => {
       <IconButton
         size="2"
         intent="ghost"
-        disabled={quantity > 3}
+        disabled={quantity >= 3}
         label="Increase Quantity"
         aria-describedby="quantityDesc"
         onClick={() => {

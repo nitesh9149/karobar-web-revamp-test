@@ -29,7 +29,10 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useInfiniteInventoryList } from "@/query-mutations/inventory";
+import {
+  useAllInventoryCategories,
+  useInfiniteInventoryList,
+} from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -51,6 +54,14 @@ export default function QuickPosPage() {
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 100px 0px",
     root: containerRef.current,
+  });
+
+  const { data: categories } = useAllInventoryCategories();
+
+  const defaultCategory = categories?.find((category) => {
+    return (
+      category?.name?.toLowerCase().trim().split(" ").join("") === "general"
+    );
   });
 
   const debouncedSearch = useDebounce(searchTerm);
@@ -95,7 +106,7 @@ export default function QuickPosPage() {
               placeholder="Search items..."
             />
             {isPermissionCreateItem && (
-              <AddNewItemDialog>
+              <AddNewItemDialog defaultCategory={defaultCategory}>
                 <Button size="2" iconStart={PlusIcon} intent="outline">
                   Add New Item
                 </Button>
@@ -104,6 +115,7 @@ export default function QuickPosPage() {
           </PageActions>
         </PageHeader>
         <CategoryFilterSection
+          categories={categories}
           activeButton={activeButton}
           setActiveButton={setActiveButton}
         />
@@ -444,13 +456,14 @@ const BillingItemsSection = ({
   );
 };
 
-const AddNewItemDialog = ({ children }) => {
+const AddNewItemDialog = ({ children, defaultCategory }) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
   return (
     <Dialog open={showItemDialog} onOpenChange={setShowItemDialog}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <AddNewItemDialogContent title="Add New Item">
         <AddnewItemForm
+          initialvalues={{ category: defaultCategory }}
           onSuccessForm={() => {
             setShowItemDialog(false);
           }}
