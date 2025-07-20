@@ -5,10 +5,12 @@ import { cn, scrollTo } from "@/utils";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, useState } from "react";
 
-const CategoryFilterSection = ({ activeButton, setActiveButton }) => {
+const CategoryFilterSection = ({
+  activeButton,
+  setActiveButton,
+  categories,
+}) => {
   const scrollRef = useRef(null);
-
-  const { data: categories } = useAllInventoryCategories();
 
   const categoryList = categories
     ? [{ name: "All Categories", idx: "all" }, ...categories]

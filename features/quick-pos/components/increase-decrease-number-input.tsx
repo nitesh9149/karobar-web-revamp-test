@@ -20,7 +20,7 @@ const IncreaseOrDecreaseNumberInput = ({ count, setCount }) => {
         <MinusIcon />
       </IconButton>
 
-      <div className="text-14 min-w-7 max-w-24 text-center font-medium text-wrap">
+      <div className="text-14 min-w-7 max-w-20 text-center font-medium break-words">
         {count}
       </div>
 
@@ -28,6 +28,7 @@ const IncreaseOrDecreaseNumberInput = ({ count, setCount }) => {
         onClick={() => {
           setCount((prevCount) => prevCount + 1);
         }}
+        disabled={count >= 99999999}
         intent="neutralAccent"
         className="w-7 h-7"
       >
