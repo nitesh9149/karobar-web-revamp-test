@@ -32,6 +32,7 @@ const AddTaxDialog = ({
   children,
   action = ({}) => {},
   isEditMode = false,
+  tax = { taxPercent: "", taxAmount: 0 },
   subtotal = 0,
   removeField = () => {},
   discountAmount = 0,
@@ -48,8 +49,10 @@ const AddTaxDialog = ({
   const formTax = useForm({
     defaultValues: {
       tax: {
-        taxPercent: Object.keys(taxRate[0])[0] || "",
-        taxAmount: 0,
+        taxPercent: isEditMode
+          ? tax?.taxPercent
+          : Object.keys(taxRate[0])[0] || "",
+        taxAmount: tax?.taxAmount || 0,
       },
     },
   });
@@ -71,20 +74,7 @@ const AddTaxDialog = ({
   }, [discountAmount, taxPercent, setValue, subtotal, open]);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(value) => {
-        setOpen(value);
-        if (!value) {
-          formTax.reset({
-            tax: {
-              taxPercent: Object.keys(taxRate[0])[0] || "",
-              taxAmount: 0,
-            },
-          });
-        }
-      }}
-    >
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered title="Apply Tax" className="max-w-[480px]">
         <div>
@@ -127,11 +117,12 @@ const AddTaxDialog = ({
                               });
                             } else {
                               onChange({
-                                taxAmount:
-                                  textPercentValue === "None"
-                                    ? 0
-                                    : subtotal *
-                                      (Number(textPercentValue) / 100),
+                                taxAmount: Number(
+                                  (
+                                    subtotal *
+                                    (Number(textPercentValue) / 100)
+                                  ).toFixed(2),
+                                ),
                                 taxPercent: textPercentValue,
                               });
                             }
