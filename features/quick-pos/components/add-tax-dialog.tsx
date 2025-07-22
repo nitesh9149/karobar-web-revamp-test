@@ -74,7 +74,22 @@ const AddTaxDialog = ({
   }, [discountAmount, taxPercent, setValue, subtotal, open]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        if (!value) {
+          formTax.reset({
+            tax: {
+              taxPercent: isEditMode
+                ? tax?.taxPercent
+                : Object.keys(taxRate[0])[0] || "",
+              taxAmount: tax?.taxAmount || 0,
+            },
+          });
+        }
+      }}
+    >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered title="Apply Tax" className="max-w-[480px]">
         <div>
