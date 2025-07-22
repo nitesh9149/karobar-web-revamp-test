@@ -326,6 +326,7 @@ const BillingItemsSection = ({
                         subtotal={subtotal}
                         discountAmount={discountAmount}
                         isEditMode={true}
+                        tax={form.watch("tax")}
                         removeField={() => {
                           removeTax();
                         }}

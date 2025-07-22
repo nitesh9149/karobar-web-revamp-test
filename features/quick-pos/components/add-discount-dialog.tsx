@@ -47,6 +47,7 @@ const AddDiscountDialog = ({
         discountAmount: "",
       },
     });
+    onSubmit({ discount: {} });
   }
   function onSubmit(values: { discount: {} }) {
     action(values?.discount || {});
@@ -152,7 +153,6 @@ const AddDiscountDialog = ({
               >
                 {isEditMode && (
                   <Button
-                    type="submit"
                     onClick={removeField}
                     iconStart={TrashIconRed}
                     intent="ghost"

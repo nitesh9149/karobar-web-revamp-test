@@ -240,14 +240,14 @@ const ConfirmSaleForm = ({
 
   function onSubmit(data) {
     const billingItems = invoiceForm?.billingItems?.map((billingItem) => {
-      const { idx, rate, quantity, discountAmount, secondaryUnit } =
+      const { idx, rate, quantity, discountAmount, isSecondaryUnit } =
         billingItem;
       return {
         item: idx,
         rate: rate,
         quantity: quantity,
-        discount_amount: discountAmount || 0,
-        secondary_unit: false,
+        discount_amount: Number(discountAmount.toFixed(2)) || 0,
+        secondary_unit: isSecondaryUnit,
       };
     });
 
