@@ -82,7 +82,7 @@ const ConfirmSaleDialog = ({
             prevSerialNumber={prevSerialNumber}
             invoiceForm={form.watch()}
             subtotal={subtotal}
-            totalAmount={Number(totalAmount.toFixed(2))}
+            totalAmount={totalAmount}
             onSuccess={() => {
               setOpen(false);
               remove();
