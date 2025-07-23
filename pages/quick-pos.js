@@ -220,6 +220,9 @@ const BillingItemsSection = ({
       if (taxPercentage) {
         setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
       }
+    } else {
+      setValue("discount.discountAmount", 0);
+      setValue("tax.taxAmount", 0);
     }
   }, [subtotal, setValue]);
 
@@ -233,6 +236,8 @@ const BillingItemsSection = ({
       if (taxPercentage) {
         setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
       }
+    } else {
+      setValue("tax.taxAmount", 0);
     }
   }, [discountPercent, setValue]);
 

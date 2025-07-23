@@ -70,6 +70,8 @@ const AddTaxDialog = ({
       const discountedAmount = subtotal - discountAmount;
       const taxAmount = discountedAmount * (Number(taxPercent) / 100);
       setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
+    } else {
+      setValue("tax.taxAmount", 0);
     }
   }, [discountAmount, taxPercent, setValue, subtotal, open]);
 
