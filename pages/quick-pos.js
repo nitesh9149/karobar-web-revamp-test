@@ -220,6 +220,9 @@ const BillingItemsSection = ({
       if (taxPercentage) {
         setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
       }
+    } else {
+      setValue("discount.discountAmount", 0);
+      setValue("tax.taxAmount", 0);
     }
   }, [subtotal, setValue]);
 
@@ -233,6 +236,8 @@ const BillingItemsSection = ({
       if (taxPercentage) {
         setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
       }
+    } else {
+      setValue("tax.taxAmount", 0);
     }
   }, [discountPercent, setValue]);
 
@@ -242,7 +247,9 @@ const BillingItemsSection = ({
     }
   }, [billingItems.length, form]);
 
-  const totalAmount = subtotal - discountAmount + taxAmount + chargesTotal;
+  const totalAmount = Number(
+    (subtotal - discountAmount + taxAmount + chargesTotal).toFixed(2),
+  );
 
   return (
     <section className="bg-secondary h-[calc(100dvh-64px)] w-[432px] flex-shrink-0 flex flex-col gap-3 justify-between py-5 px-4">

@@ -57,6 +57,8 @@ const AdditionalChargesDialog = ({
     formCharges.reset({
       charges: [{ title: "", charge: "" }],
     });
+    action([]);
+    setOpen(false);
   }
 
   useEffect(() => {
@@ -177,7 +179,6 @@ const AdditionalChargesDialog = ({
                 >
                   {isEditMode && (
                     <Button
-                      type="submit"
                       onClick={removeField}
                       iconStart={TrashIconRed}
                       intent="ghost"
