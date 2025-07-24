@@ -254,6 +254,12 @@ const ConfirmSaleForm = ({
     const concatenatedSerialNumber = isManualInvoiceNumber
       ? getHiddenInvoiceNumber()
       : getConcatenatedPrefixAndSerial(data.invoiceNumber);
+
+    const additionalCharges = invoiceForm?.charges?.map((item) => ({
+      ...item,
+      charge: Number(item.charge),
+    }));
+
     let formData = new FormData();
     formData.append("type", "sale");
     formData.append("from_account", data.paymentMethod);
@@ -274,7 +280,7 @@ const ConfirmSaleForm = ({
             tax_percent: invoiceForm.tax.taxPercent,
           }),
           discount_amount: invoiceForm.discount.discountAmount || 0,
-          additional_charges: invoiceForm.charges,
+          additional_charges: additionalCharges,
         },
         billing_items: billingItems.length ? billingItems : [],
       }),
