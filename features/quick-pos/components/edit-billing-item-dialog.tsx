@@ -246,20 +246,13 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 name="rate"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
-                    <FormLabel>Sales Price</FormLabel>
+                    <FormLabel>Rate</FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
                         value={value.price}
                         intent="transparent"
                         onChange={(val) => onChange({ ...value, price: val })}
                         startIcon="Rs. "
-                        endIcon={
-                          unitType === "primary" && primaryUnit
-                            ? `/${primaryUnit}`
-                            : unitType === "secondary" && secondaryUnit
-                              ? `/${secondaryUnit}`
-                              : ""
-                        }
                         {...rest}
                       />
                     </FormControl>
