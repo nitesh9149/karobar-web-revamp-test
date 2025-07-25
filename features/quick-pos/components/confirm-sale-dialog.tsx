@@ -199,14 +199,14 @@ const ConfirmSaleForm = ({
     onSuccess: (data) => {
       if (isSaveAndPrint) {
         setTransactionDetail(data);
-        if (invoiceSettings?.defaultPrintType === "regular") {
-          onSuccess?.();
-          toast({
-            intent: "successOutline",
-            title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
-          });
-          router.push(`/preview-invoice/sale?invoiceId=${data?.idx}`);
-        }
+        // if (invoiceSettings?.defaultPrintType === "regular") {
+        //   onSuccess?.();
+        //   toast({
+        //     intent: "successOutline",
+        //     title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+        //   });
+        //   router.push(`/preview-invoice/sale?invoiceId=${data?.idx}`);
+        // }
       } else {
         toast({
           intent: "successOutline",
@@ -568,7 +568,7 @@ const ConfirmSaleForm = ({
                 >
                   Save Only
                 </ButtonWithLoader>
-                {invoiceSettings?.defaultPrintType === "thermal" ? (
+                {/* {invoiceSettings?.defaultPrintType === "thermal" ? (
                   <ThermalPrinterButton
                     disabledAndLoading={
                       isSaveAndPrint && createOrUpdateSalesMutation?.isPending
@@ -599,7 +599,25 @@ const ConfirmSaleForm = ({
                   >
                     Save & Print
                   </ButtonWithLoader>
-                )}
+                )} */}
+
+                <ThermalPrinterButton
+                  disabledAndLoading={
+                    isSaveAndPrint && createOrUpdateSalesMutation?.isPending
+                  }
+                  printerAction={() => {
+                    onSuccess?.();
+                    toast({
+                      intent: "successOutline",
+                      title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+                    });
+                  }}
+                  setIsSaveAndPrint={setIsSaveAndPrint}
+                  business={business}
+                  invoiceSettings={invoiceSettings}
+                  isConfirmSale={true}
+                  invoiceDetails={transactionDetail}
+                />
               </DialogFooterBordered>
             </div>
           </DialogContentBorderedScrollableArea>
