@@ -192,6 +192,13 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                             form.setValue("rate", {
                               price: parseFloat(updateRate.toFixed(2)),
                             });
+                          } else if (
+                            Number(quantity) >= Number(wholesaleQuantity) &&
+                            Number(wholesaleQuantity)
+                          ) {
+                            form.setValue("rate", {
+                              price: parseFloat(wholesalePrice ?? 0),
+                            });
                           } else {
                             form.setValue("rate", {
                               price: parseFloat(salesPrice ?? 0),
@@ -279,7 +286,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         value={value.discountPercent}
                         onChange={(value) => {
                           const discountValue =
-                            Number(value) <= 100 ? value : 100;
+                            Number(value) < 100 ? value : 100;
 
                           onChange({
                             discountAmount:
