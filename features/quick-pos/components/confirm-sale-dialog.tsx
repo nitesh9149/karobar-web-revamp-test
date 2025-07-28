@@ -217,6 +217,7 @@ const ConfirmSaleForm = ({
       }
     },
     onError: ({ response }) => {
+      setIsSaveAndPrint(false);
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
         errorMessage =

@@ -104,7 +104,7 @@ const AddDiscountDialog = ({
                           value={value.discountPercent}
                           onChange={(value) => {
                             const discountValue =
-                              Number(value) <= 100 ? value : 100;
+                              Number(value) < 100 ? value : 100;
 
                             onChange({
                               discountAmount:
