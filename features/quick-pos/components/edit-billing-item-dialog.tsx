@@ -61,8 +61,8 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
         price: Number(item?.rate) || null,
       },
       discount: {
-        discountPercent: item?.discountPercent || "",
-        discountAmount: item?.discountAmount || "",
+        discountPercent: Number(item?.discountPercent) || "",
+        discountAmount: Number(item?.discountAmount) || "",
       },
       subtotal: 0,
     },
@@ -94,7 +94,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   }, [totalAMmount, setValue]);
 
   useEffect(() => {
-    const subTotal = totalAMmount - discountAmount;
+    const subTotal = Number(totalAMmount || 0) - Number(discountAmount || 0);
     setValue("subtotal", subTotal);
   }, [totalAMmount, discountAmount, setValue]);
 

@@ -66,7 +66,7 @@ const BillingItemCard = ({ item, remove, update, index }) => {
       </BodySm>
       {discountAmount > 0 && (
         <BodySm>
-          {item?.discountPercent}% Discount ={" "}
+          {Number(item?.discountPercent)}% Discount ={" "}
           {currencyFormatter(discountAmount)}
         </BodySm>
       )}
