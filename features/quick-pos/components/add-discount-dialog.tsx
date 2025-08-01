@@ -35,8 +35,8 @@ const AddDiscountDialog = ({
   const form = useForm({
     defaultValues: {
       discount: {
-        discountPercent: discount?.discountPercent || "",
-        discountAmount: discount?.discountAmount || "",
+        discountPercent: Number(discount?.discountPercent) || "",
+        discountAmount: Number(discount?.discountAmount) || "",
       },
     },
   });
@@ -62,8 +62,8 @@ const AddDiscountDialog = ({
         if (!value) {
           form.reset({
             discount: {
-              discountPercent: discount?.discountPercent || "",
-              discountAmount: discount?.discountAmount || "",
+              discountPercent: Number(discount?.discountPercent) || "",
+              discountAmount: Number(discount?.discountAmount) || "",
             },
           });
         }

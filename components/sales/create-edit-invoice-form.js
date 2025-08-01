@@ -801,8 +801,8 @@ function CreateEditInvoiceForm({
     // }
     let isChargeError = false;
     const additionalCharges = data.charges.filter((charge) => {
-      if (charge.title || charge.charge) {
-        if (!charge.title || !Number(charge.charge)) {
+      if (charge.title.trim() || charge.charge) {
+        if (!charge.title.trim() || !Number(charge.charge)) {
           isChargeError = true;
         }
         return charge;
