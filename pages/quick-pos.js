@@ -319,7 +319,7 @@ const BillingItemsSection = ({
                       </IconButton>
                     </div>
                     <BodyMd className="text-default">
-                      Rs. {discountAmount}
+                      Rs. {Number(discountAmount)}
                     </BodyMd>
                   </div>
                 )}
