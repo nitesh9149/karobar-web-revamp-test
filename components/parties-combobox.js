@@ -127,7 +127,7 @@ const PartiesCombobox = React.forwardRef(function (
           ref={ref}
           intent="transparent"
           autoFocus={autoFocus}
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           disabled={disabled}
           displayValue={(val) => val?.name}
           className={cn("pr-8", className)}

@@ -404,14 +404,14 @@ const AddEditPartyForm = ({
                         >
                           {partyTypesByPermissions.map(({ label, value }) => (
                             <ButtonRadioItem
+                              size="2"
+                              key={value}
+                              value={value}
                               intent={
                                 field.value === value
                                   ? "primaryAccentBordered"
                                   : "neutralAccent"
                               }
-                              size="2"
-                              key={value}
-                              value={value}
                             >
                               {t(label)}
                             </ButtonRadioItem>
@@ -487,7 +487,7 @@ const AddEditPartyForm = ({
                                           : "neutralAccent"
                                       }
                                     >
-                                      {label}
+                                      {t(label)}
                                     </ButtonRadioItem>
                                   ),
                                 )}
@@ -529,7 +529,7 @@ const AddEditPartyForm = ({
                           <Input
                             maxLength="100"
                             intent="transparent"
-                            placheolder="enterPartyAddress"
+                            placeholder="enterPartyAddress"
                             {...field}
                           />
                         </FormControl>

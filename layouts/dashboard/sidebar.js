@@ -1212,7 +1212,7 @@ function useSidebarOptions() {
                 isPermissionViewIncomeExpense ||
                 isPermissionViewAccount
                   ? {
-                      title: "Bill Gallery",
+                      title: "billGallery",
                       href: "/business-tools/bill-gallery",
                     }
                   : null,
@@ -1220,7 +1220,7 @@ function useSidebarOptions() {
                 !isPermissionViewNotebook
                   ? null
                   : {
-                      title: "Notebook",
+                      title: "notebook",
                       href: "/business-tools/notebook",
                     },
               ],
@@ -1353,11 +1353,11 @@ function useSidebarOptions() {
                   href: "/business-tools/reminders",
                 },
                 {
-                  title: "Bill Gallery",
+                  title: "billGallery",
                   href: "/business-tools/bill-gallery",
                 },
                 {
-                  title: "Notebook",
+                  title: "notebook",
                   href: "/business-tools/notebook",
                 },
               ],

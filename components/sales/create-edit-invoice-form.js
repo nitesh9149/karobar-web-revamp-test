@@ -914,7 +914,7 @@ function CreateEditInvoiceForm({
                     viewOnCashItem={!isQuotation}
                     className="min-w-[300px]"
                     contentClassname="min-w-[400px]"
-                    placeholder="Search for party"
+                    placeholder="searchForParty"
                   />
                   <FormMessage />
                 </FormItem>

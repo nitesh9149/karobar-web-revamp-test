@@ -345,7 +345,7 @@ function DisablePinForm({ afterSuccess }) {
       });
 
       toast({
-        title: data.detail || t("pinDisabledSuccessfully"),
+        title: t("pinDisabledSuccessfully"),
       });
     },
     onError(error) {

@@ -17,6 +17,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { capitalize, cn, getFirstCharUpperCase } from "@/utils";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   {
@@ -30,6 +31,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   },
   ref,
 ) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [isContentOpen, setIsContentOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -67,7 +69,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
           className={className}
           isInvoiceInput={isInvoiceInput}
           intent="transparent"
-          placeholder="Enter Item Name"
+          placeholder={t("enterItemName")}
           onFocus={() => !isContentOpen && setIsContentOpen(true)}
           displayValue={(item) => item?.name}
           onChange={(event) => {
@@ -98,20 +100,20 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                 )}
               >
                 <BodyXs className="col-span-2 font-medium text-default-secondary">
-                  Item Name
+                  {t("itemName")}
                 </BodyXs>
                 <BodyXs className="font-medium text-default-secondary">
-                  Quantity
+                  {t("quantity")}
                 </BodyXs>
                 {isPermissionCreateSale && (
                   <BodyXs className="font-medium text-default-secondary">
-                    Sales Price
+                    {t("salesPrice")}
                   </BodyXs>
                 )}
                 {(isPurchase ||
                   (isPermissionCreatePurchase && !hasHidePurchasePrice)) && (
                   <BodyXs className="font-medium text-default-secondary">
-                    Purchase Price
+                    {t("purchasePrice")}
                   </BodyXs>
                 )}
               </div>
@@ -171,11 +173,12 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
 });
 
 function ComboboxItemEmpty({ debouncedQuery, query }) {
+  const { t } = useTranslation();
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
   return (
     <>
       {!isPermissionCreateItem ? (
-        <ComboboxItem>No items found</ComboboxItem>
+        <ComboboxItem>{t("noItemsFound")}</ComboboxItem>
       ) : (
         <ComboboxItem
           className="border-b border-disabled rounded-none w-full"
@@ -193,5 +196,7 @@ function ComboboxItemEmpty({ debouncedQuery, query }) {
     </>
   );
 }
+
 ItemsComboBox.displayName = "ItemsComboBox";
+
 export { ItemsComboBox };

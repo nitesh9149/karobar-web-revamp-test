@@ -149,7 +149,7 @@ const AddUpdateAccountForm = ({
                 name="accountType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("accounType")}</FormLabel>
+                    <FormLabel>{t("accountType")}</FormLabel>
                     <Select
                       value={field.value}
                       onValueChange={(value) => {
@@ -238,7 +238,7 @@ const AddUpdateAccountForm = ({
                         placeholder={
                           isAccountTypeWallet
                             ? "enterWalletID"
-                            : "enterAccountNuber"
+                            : "enterAccountNumber"
                         }
                         {...field}
                       />
@@ -254,9 +254,11 @@ const AddUpdateAccountForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {isAccountTypeWallet
-                          ? "currentWalletBalance"
-                          : "currentAccountBalance"}
+                        {t(
+                          isAccountTypeWallet
+                            ? "currentWalletBalance"
+                            : "currentAccountBalance",
+                        )}
                       </FormLabel>
                       <FormControl>
                         <PositiveDecimalInput

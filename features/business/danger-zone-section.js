@@ -63,11 +63,8 @@ function DangerZoneSection() {
                 </div>
 
                 <div className="flex flex-col gap-y-1">
-                  <HeadingSm>Close Fiscal Year</HeadingSm>
-                  <BodySm>
-                    This business will be archived & a new profile will be
-                    created by carrying forward old balance as opening balance.
-                  </BodySm>
+                  <HeadingSm>{t("closeFiscalYear")}</HeadingSm>
+                  <BodySm>{t("closeFiscalYearDesc")}</BodySm>
                 </div>
               </Link>
             </div>
@@ -94,11 +91,8 @@ function DangerZoneSection() {
                 </div>
 
                 <div className="flex flex-col gap-y-1">
-                  <HeadingSm>Archive Business Profile</HeadingSm>
-                  <BodySm>
-                    This business profile will be inactive but you will be able
-                    to access all data in read-only mode.
-                  </BodySm>
+                  <HeadingSm>{t("archiveBusinessProfile")}</HeadingSm>
+                  <BodySm>{t("archiveBusinessProfileDesc")}</BodySm>
                 </div>
               </Link>
             </div>

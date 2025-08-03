@@ -21,9 +21,9 @@ type Country = {
 const countries = {
   nepal: {
     name: "Nepal",
-    dialCode: "+977",
     code: "np",
     flag: "/img/flags/nepal.png",
+    dialCode: "+977",
     phoneNumberHintText: "9XXXXXXXXX",
     phoneNumberLength: 10,
     phoneNumberValidationRegex: /^9[6-9]\d{8}$/,

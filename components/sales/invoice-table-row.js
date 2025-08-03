@@ -805,6 +805,7 @@ const InvoiceInputCell = React.forwardRef(
   },
 );
 InvoiceInputCell.displayName = "InvoiceInputCell";
+
 const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
   const handleChange = (e) => {
     let text = e.target.value;

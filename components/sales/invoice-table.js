@@ -13,6 +13,7 @@ import { useFieldArray } from "react-hook-form";
 import { Fragment, useEffect, useState } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { InvoiceTableRow } from "./invoice-table-row";
+import { useTranslation } from "@/lib/next-i18next";
 
 function InvoiceTable({
   form,
@@ -28,6 +29,7 @@ function InvoiceTable({
   deletedItems,
   setDeletedItems,
 }) {
+  const { t } = useTranslation();
   const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -90,14 +92,22 @@ function InvoiceTable({
               <TableHead className="border-r border-border text-center w-4">
                 S.N
               </TableHead>
-              <TableHead className="border-r border-border">Name</TableHead>
-              <TableHead className="border-r border-border">Quantity</TableHead>
-              <TableHead className="border-r border-border">Rate</TableHead>
-              <TableHead className="border-r border-border">Discount</TableHead>
+              <TableHead className="border-r border-border">
+                {t("name")}
+              </TableHead>
+              <TableHead className="border-r border-border">
+                {t("quantity")}
+              </TableHead>
+              <TableHead className="border-r border-border">
+                {t("rate")}
+              </TableHead>
+              <TableHead className="border-r border-border">
+                {t("discount")}
+              </TableHead>
               {/* {inventorySettings?.itemWiseTax && (
                 <TableHead className="border-r border-border">Tax</TableHead>
               )} */}
-              <TableHead>Amount</TableHead>
+              <TableHead>{t("amount")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -144,7 +154,7 @@ function InvoiceTable({
                   }
                   className="px-0 py-1 my-2 absolute w-36 top-0"
                 >
-                  Add Billing Item
+                  {t("addBillingItem")}
                 </Button>
               </TableCell>
               <Fragment>
@@ -152,7 +162,7 @@ function InvoiceTable({
                 <TableCell></TableCell>
                 <TableCell className="py-0 bg-secondary border-l border-border">
                   <BodySm className="font-medium text-default">
-                    Sub Total
+                    {t("subTotal")}
                   </BodySm>
                 </TableCell>
                 <TableCell className="bg-secondary py-0">

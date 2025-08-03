@@ -24,10 +24,6 @@ import {
   DefaultUnitForm,
 } from "../../default-unit-form";
 import {
-  ButtonRadioGroup,
-  ButtonRadioItem,
-} from "@/components/ui/button-radio-group";
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -62,6 +58,11 @@ export const ManageInventorySections = () => {
 
   const isPermissionViewItemCategory =
     useStaffPermissionCheck("view_item_category");
+
+  console.log(
+    "pricingAndInventoryManagement",
+    t("pricingAndInventoryManagement"),
+  );
 
   return (
     <>

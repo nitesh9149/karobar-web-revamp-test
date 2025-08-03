@@ -94,8 +94,6 @@ const GeneralSettingsSection = () => {
     currencyPosition,
   } = preferences;
 
-  console.log({ calendarType });
-
   const privacyMode = Boolean(user?.meta?.userSettings?.privacyMode);
 
   return (

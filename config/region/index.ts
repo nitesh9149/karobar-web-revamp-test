@@ -38,7 +38,9 @@ type Region = {
   enableMultiStaff: boolean;
 };
 
-const REGIONS: Record<string, Region> = {
+type SupportedRegion = "nepal";
+
+const REGIONS: Record<SupportedRegion, Region> = {
   nepal: {
     appName: "Karobar",
     defaultCountry: countries.nepal,
@@ -48,6 +50,9 @@ const REGIONS: Record<string, Region> = {
 
     defaultLanguage: languages.english,
     languages: [languages.english, languages.nepali],
+
+    // taxTypes: [TaxTypeEnum.vat0, TaxTypeEnum.vat13],
+    // panNumberLength: 9,
 
     // default preferences
     currencyPosition: currencyPositions.start,
