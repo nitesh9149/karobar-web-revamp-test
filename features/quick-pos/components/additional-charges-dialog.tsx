@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
 import { cn } from "@/utils";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -23,8 +24,9 @@ const AdditionalChargesDialog = ({
   action = ({}) => {},
   charges,
 }) => {
-  const [open, setOpen] = useState(false);
+  const { t } = useTranslation();
   const { toast } = useToast();
+  const [open, setOpen] = useState(false);
   const formCharges = useForm({
     defaultValues: {
       charges: charges || [{ title: "", charge: "" }],
@@ -45,7 +47,7 @@ const AdditionalChargesDialog = ({
     ) {
       toast({
         intent: "destructiveOutline",
-        title: "Please enter charges details",
+        title: t("pleaseEnterChargesDetails"),
       });
       return;
     }
@@ -83,7 +85,7 @@ const AdditionalChargesDialog = ({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title="Apply Additional Charges"
+        title="applyAdditionalCharges"
         className="max-w-[480px]"
       >
         <div>
@@ -118,7 +120,7 @@ const AdditionalChargesDialog = ({
                                         title: event.target.value,
                                       })
                                     }
-                                    placeholder="Enter charge name"
+                                    placeholder="enterChargeName"
                                   />
                                   <div className="w-[130px] flex-shrink-0">
                                     <InputWithCurrencyPrefix
@@ -159,7 +161,7 @@ const AdditionalChargesDialog = ({
                     className="flex-shrink-0 p-0"
                     intent="plain"
                   >
-                    Add Charges
+                    {t("addCharges")}
                   </Button>
                 )}
                 {fields.length > 0 && (
@@ -171,7 +173,7 @@ const AdditionalChargesDialog = ({
                     iconStart={PlusIcon}
                     intent="plain"
                   >
-                    Add More Charges
+                    {t("addMoreChanges")}
                   </Button>
                 )}
                 <DialogFooterBordered
@@ -179,20 +181,19 @@ const AdditionalChargesDialog = ({
                 >
                   {isEditMode && (
                     <Button
+                      intent="ghost"
                       onClick={removeField}
                       iconStart={TrashIconRed}
-                      intent="ghost"
                       className="text-error"
                     >
-                      Remove
+                      {t("remove")}
                     </Button>
                   )}
                   <div className="flex items-center gap-3">
                     <DialogClose asChild>
-                      <Button intent="outline">Cancel</Button>
+                      <Button intent="outline">{t("cancel")}</Button>
                     </DialogClose>
-
-                    <Button type="submit">Apply Charges</Button>
+                    <Button type="submit">{t("applyCharges")}</Button>
                   </div>
                 </DialogFooterBordered>
               </DialogContentBorderedScrollableArea>

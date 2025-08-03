@@ -29,6 +29,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useTranslation } from "@/lib/next-i18next";
 import {
   useAllInventoryCategories,
   useInfiniteInventoryList,
@@ -47,9 +48,10 @@ const defaultValues = {
   charges: [],
 };
 export default function QuickPosPage() {
+  const containerRef = useRef();
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeButton, setActiveButton] = useState("all");
-  const containerRef = useRef();
 
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 100px 0px",
@@ -95,20 +97,18 @@ export default function QuickPosPage() {
   return (
     <Page className="flex md:p-0 p-0">
       <section className="space-y-6 w-full p-4 md:p-6 border-r border-border">
-        <PageHeader title="Quick POS">
+        <PageHeader title="quickPOS">
           <PageActions>
             <SearchInput
               size="slim"
               value={searchTerm}
-              onValueChange={(value) => {
-                setSearchTerm(value);
-              }}
-              placeholder="Search items..."
+              onValueChange={setSearchTerm}
+              placeholder={`${t("searchItems")}...`}
             />
             {isPermissionCreateItem && (
               <AddNewItemDialog defaultCategory={defaultCategory}>
                 <Button size="2" iconStart={PlusIcon} intent="outline">
-                  Add New Item
+                  {t("addNewItem")}
                 </Button>
               </AddNewItemDialog>
             )}
@@ -257,15 +257,15 @@ const BillingItemsSection = ({
         <>
           <div className="flex flex-col gap-3 min-h-0 overflow-y-auto scrollbar-thin flex-grow">
             <div className="flex justify-between items-center sticky top-0 bg-secondary z-10 px-2 py-1">
-              <BodyLg>Billing Items ({billingItems?.length})</BodyLg>
+              <BodyLg>
+                {t("billingItems")} ({billingItems?.length})
+              </BodyLg>
               <Button
-                onClick={() => {
-                  remove();
-                }}
                 intent="none"
+                onClick={() => remove()}
                 className="p-0 text-error underline"
               >
-                Clear Items
+                {t("clearItems")}
               </Button>
             </div>
             <ul className="space-y-3">
@@ -285,7 +285,9 @@ const BillingItemsSection = ({
             <Card>
               <CardBody className="gap-3">
                 <div className="flex justify-between w-full">
-                  <BodyMd className="text-default-secondary">Subtotal</BodyMd>
+                  <BodyMd className="text-default-secondary">
+                    {t("subTotal")}
+                  </BodyMd>
                   <BodyMd className="text-default">
                     {currencyFormatter(subtotal)}
                   </BodyMd>
@@ -294,7 +296,7 @@ const BillingItemsSection = ({
                   <div className="flex justify-between w-full">
                     <div className="flex items-center gap-1">
                       <BodyMd className="text-default-secondary">
-                        Discount
+                        {t("discount")}
                       </BodyMd>
                       <AddDiscountDialog
                         subtotal={subtotal}
@@ -311,9 +313,9 @@ const BillingItemsSection = ({
                       </AddDiscountDialog>
 
                       <IconButton
-                        onClick={removeDiscount}
                         size="1"
                         intent="ghost"
+                        onClick={removeDiscount}
                       >
                         <TrashIconRed />
                       </IconButton>
@@ -357,7 +359,7 @@ const BillingItemsSection = ({
                   <div className="flex justify-between w-full">
                     <div className="flex items-center gap-1">
                       <BodyMd className="text-default-secondary">
-                        Additional Charges ({charges?.length})
+                        {t("additionalCharges")}({charges?.length})
                       </BodyMd>
                       <AdditionalChargesDialog
                         charges={charges}
@@ -393,11 +395,11 @@ const BillingItemsSection = ({
                       }}
                     >
                       <Button
+                        intent="plain"
                         iconStart={PlusIcon}
                         className="flex-shrink-0 p-0"
-                        intent="plain"
                       >
-                        Discount
+                        {t("discount")}
                       </Button>
                     </AddDiscountDialog>
                   )}
@@ -414,7 +416,7 @@ const BillingItemsSection = ({
                         className="flex-shrink-0 p-0"
                         intent="plain"
                       >
-                        Tax
+                        {t("tax")}
                       </Button>
                     </AddTaxDialog>
                   )}
@@ -426,18 +428,18 @@ const BillingItemsSection = ({
                         }}
                       >
                         <Button
+                          intent="plain"
                           iconStart={PlusIcon}
                           className="flex-shrink-0 p-0"
-                          intent="plain"
                         >
-                          Additional Charges
+                          {t("additionalCharges")}
                         </Button>
                       </AdditionalChargesDialog>
                     )}
                 </div>
                 <CardSeparator className="border-dashed" />
                 <div className="flex justify-between w-full">
-                  <BodyLg>Total Amount</BodyLg>
+                  <BodyLg>{t("totalAmount")}</BodyLg>
                   <BodyLg className="text-primary">
                     {currencyFormatter(totalAmount)}
                   </BodyLg>
@@ -452,7 +454,7 @@ const BillingItemsSection = ({
               defaultValues={defaultValues}
             >
               <Button disabled={!totalAmount} className="w-full">
-                Continue Billing
+                {t("continueBilling")}
               </Button>
             </ConfirmSaleDialog>
           </div>
@@ -469,7 +471,7 @@ const AddNewItemDialog = ({ children, defaultCategory }) => {
   return (
     <Dialog open={showItemDialog} onOpenChange={setShowItemDialog}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <AddNewItemDialogContent title="Add New Item">
+      <AddNewItemDialogContent title="addNewItem">
         <AddnewItemForm
           initialvalues={{ category: defaultCategory }}
           onSuccessForm={() => {
@@ -482,6 +484,7 @@ const AddNewItemDialog = ({ children, defaultCategory }) => {
 };
 
 function ItemsEmptyView() {
+  const { t } = useTranslation();
   return (
     <Empty>
       <figure className="w-[226px] aspect-square  mx-auto relative">
@@ -493,15 +496,16 @@ function ItemsEmptyView() {
         />
       </figure>
       <EmptyHeader>
-        <EmptyTitle>No Items Found</EmptyTitle>
+        <EmptyTitle>{t("noItemsFound")}</EmptyTitle>
         <EmptyDescription>
-          You can add a new item & select it for billing
+          {t("youCanAddANewItemAndSelectItForBilling")}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
   );
 }
 function EmptyBillingItems() {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -514,8 +518,8 @@ function EmptyBillingItems() {
           />
         </figure>
         <EmptyHeader>
-          <EmptyTitle>No Billing Items</EmptyTitle>
-          <EmptyDescription>Select items to record a sale.</EmptyDescription>
+          <EmptyTitle>{t("noBillingItems")}</EmptyTitle>
+          <EmptyDescription>{t("selectItemsToRecordSale")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </div>
@@ -534,4 +538,5 @@ function BillingItemSkeleton() {
     </div>
   );
 }
+
 DashboardLayoutWrapper(QuickPosPage);

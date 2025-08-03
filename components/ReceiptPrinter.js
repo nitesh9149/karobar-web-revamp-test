@@ -86,12 +86,14 @@ export default function ThermalPrinterButton({
         } catch (err) {
           toast({
             intent: "destructiveOutline",
-            title: "Error reading characteristics",
+            title: t("errorReadingCharacteristics"),
           });
         }
       }
       toast({
-        title: `Connected to ${btDevice.name || "Unknown"}`,
+        title: t("connectedToFill", {
+          deviceName: btDevice.name || "Unknown",
+        }),
       });
 
       setDevice(btDevice);
@@ -103,9 +105,8 @@ export default function ThermalPrinterButton({
       } else {
         toast({
           intent: "destructiveOutline",
-          title: `Failed to connect to the printer`,
-          description:
-            "Please ensure the printer is powered on, bluetooth is turned on, and not in use by another application.",
+          title: t("failedToConnectToThePrinter"),
+          description: t("ensurePrinterAndBluetoothIsTurnedOn"),
         });
       }
     } finally {
@@ -714,7 +715,7 @@ export default function ThermalPrinterButton({
       if (!device?.gatt?.connected || services.length === 0) {
         toast({
           intent: "destructiveOutline",
-          title: "No device detected, Please connect to printer and try again!",
+          title: t("noDeviceDetectedPleaseConnectToPrinter"),
         });
         return;
       }
@@ -738,9 +739,8 @@ export default function ThermalPrinterButton({
     } catch (err) {
       toast({
         intent: "destructiveOutline",
-        title: "Unable to print",
-        description:
-          "Please check the printer status, ensure paper is loaded, and try again.",
+        title: t("unableToPrint"),
+        description: t("checkPrinterStatusEnsurePaperIsLoaded"),
       });
     }
   };
@@ -751,7 +751,7 @@ export default function ThermalPrinterButton({
       if (!device) {
         toast({
           intent: "destructiveOutline",
-          title: "Please select a printer before printing",
+          title: t("pleaseSelectPrinterBeforePrinting"),
         });
         return;
       }
@@ -854,7 +854,7 @@ export default function ThermalPrinterButton({
               }
               iconStart={PrintIcon}
             >
-              Save & Print
+              {t("saveAndPrint")}
             </ButtonWithLoader>
           ) : (
             <button
@@ -881,12 +881,12 @@ export default function ThermalPrinterButton({
                 <PrintIcon />
               </span>
               {invoiceSettings?.printMode === "usb"
-                ? "Print Receipt"
+                ? t("printReceipt")
                 : device
-                  ? "Print Receipt"
+                  ? t("printReceipt")
                   : isConnecting || isLoading
-                    ? "Connecting..."
-                    : "Connect to Printer"}
+                    ? t("connecting") + "..."
+                    : t("connectToPrinter")}
             </button>
           )}
 
@@ -895,9 +895,9 @@ export default function ThermalPrinterButton({
             !isConfirmSale && (
               <Select value={device} onValueChange={setDevice}>
                 <SelectTrigger intent="outline" className={cn("flex-shrink-0")}>
-                  <SelectValue placeholder="Select Printer">
+                  <SelectValue placeholder={t("selectPrinter")}>
                     {services.find((option) => option === device) ||
-                      "Select a Printer"}
+                      t("selectAPrinter")}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>

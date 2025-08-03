@@ -15,8 +15,10 @@ import {
 import { ItemDetailDialog } from "./item-detail-dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImagePreview } from "@/components/image-preview";
+import { useTranslation } from "@/lib/next-i18next";
 
 const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
+  const { t } = useTranslation();
   const [count, setCount] = useState(1);
   const currentItem = fields?.find((field) => field.idx === item?.idx);
   const currentIndex = fields?.findIndex((field) => field.idx === item?.idx);
@@ -66,7 +68,7 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
           </ItemDetailDialog>
         </TooltipTrigger>
 
-        <TooltipContent title="View Item Details" side="bottom" />
+        <TooltipContent title="viewItemDetails" side="bottom" />
       </Tooltip>
 
       {isItemSelected ? (
@@ -87,9 +89,7 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
           </EditBillingItemDialog>
 
           <IconButton
-            onClick={() => {
-              remove(currentIndex);
-            }}
+            onClick={() => remove(currentIndex)}
             intent="ghost"
             className="text-icon-error bg-surface-secondary hover:text-icon-error  hover:bg-surface-secondary-hover active:bg-surface-error-hover"
           >
@@ -120,7 +120,7 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
           size="2"
           intent="neutralAccent"
         >
-          Select Item
+          {t("selectItem")}
         </Button>
       )}
     </div>

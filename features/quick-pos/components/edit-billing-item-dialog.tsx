@@ -21,6 +21,7 @@ import {
 import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useTranslation } from "@/lib/next-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -31,7 +32,7 @@ const EditBillingItemDialog = ({ children, item, update, index, remove }) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="Edit Billing Item Details">
+      <DialogContentBordered title="editBillingItemDetails">
         <div>
           <EditBillingItemForm
             item={item}
@@ -49,6 +50,9 @@ const EditBillingItemDialog = ({ children, item, update, index, remove }) => {
 };
 
 const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
+  const { t } = useTranslation();
+  const billingItemSchema = useBillingItemSchema();
+
   const form = useForm({
     resolver: zodResolver(billingItemSchema),
     defaultValues: {
@@ -133,12 +137,12 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Item Name</FormLabel>
+                  <FormLabel>{t("itemName")}</FormLabel>
                   <FormControl>
                     <Input
-                      intent="transparent"
-                      placeholder="Enter item name"
                       disabled
+                      intent="transparent"
+                      placeholder="enterItemName"
                       autoComplete="off"
                       {...field}
                     />
@@ -153,7 +157,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 name="quantity"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
-                    <FormLabel>Quantity</FormLabel>
+                    <FormLabel>{t("quantity")}</FormLabel>
                     {primaryUnit && secondaryUnit ? (
                       <UnitsInputWIthSelect
                         intent="transparent"
@@ -253,7 +257,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 name="rate"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
-                    <FormLabel>Rate</FormLabel>
+                    <FormLabel>{t("rate")}</FormLabel>
                     <FormControl>
                       <PositiveDecimalInput
                         value={value.price}
@@ -274,7 +278,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
               render={({ field: { value, onChange } }) => (
                 <FormItem>
                   <FormLabel className="font-normal text-16 flex-shrink-0">
-                    Discount
+                    {t("discount")}
                   </FormLabel>
 
                   <div className="flex items-center gap-2">
@@ -333,7 +337,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
               )}
             />
             <div className="bg-surface-disabled p-3 rounded-4 flex justify-between">
-              <BodyMd>Total Amount:</BodyMd>
+              <BodyMd>{t("totalAmount")}:</BodyMd>
               <BodyMd className="font-medium">
                 {currencyFormatter(subtotal)}
               </BodyMd>
@@ -348,14 +352,14 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 intent="ghost"
                 className="text-error"
               >
-                Remove
+                {t("remove")}
               </Button>
               <div className="flex items-center gap-3">
                 <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
+                  <Button intent="outline">{t("cancel")}</Button>
                 </DialogClose>
 
-                <Button type="submit">Save Item</Button>
+                <Button type="submit">{t("saveItem")}</Button>
               </div>
             </DialogFooterBordered>
           </div>
@@ -365,17 +369,20 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   );
 };
 
-const billingItemSchema = z
-  .object({
-    name: z.any(),
-    quantity: z.any(),
-    rate: z.any(),
-    discount: z.any(),
-    subtotal: z.coerce.number().optional(),
-  })
-  .refine((val) => val.quantity?.stock > 0, {
-    message: "Quantity is required",
-    path: ["quantity"],
-  });
+function useBillingItemSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      name: z.any(),
+      quantity: z.any(),
+      rate: z.any(),
+      discount: z.any(),
+      subtotal: z.coerce.number().optional(),
+    })
+    .refine((val) => val.quantity?.stock > 0, {
+      message: t("quantityIsRequired"),
+      path: ["quantity"],
+    });
+}
 
 export { EditBillingItemDialog };
