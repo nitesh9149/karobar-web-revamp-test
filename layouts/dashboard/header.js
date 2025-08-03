@@ -1094,6 +1094,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
       { label: "parties", key: "Shift + P" },
       isPersonalFinance ? null : { label: "inventory", key: "Shift + I" },
       { label: "expense", key: "Shift + E" },
+      { label: "quickPOS", key: "Shift + Q" },
       { label: "settings", key: "Shift + S" },
       { label: "reports", key: "Shift + R" },
       { label: "helpAndSupport", key: "Shift + H" },

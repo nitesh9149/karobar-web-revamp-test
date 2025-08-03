@@ -13,13 +13,25 @@ import {
   ReportPDFSeparator,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import { PROFIT_LOSS_DATA_MAP } from "./profit-and-loss-report-section";
+import {
+  filterStockData,
+  PROFIT_LOSS_DATA_MAP,
+} from "./profit-and-loss-report-section";
 
-export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
+export const ProfitAndLossPdf = ({
+  reports,
+  fromDate,
+  toDate,
+  isHideStock,
+}) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, currencyPositionFormatter } = useBridgeContext();
+  const modifiedProfitLossData = filterStockData(
+    PROFIT_LOSS_DATA_MAP,
+    isHideStock,
+  );
   return (
-    <Document>
+    <Document key={modifiedProfitLossData.length}>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
           <PDFHeaderSection showAll={true} />
@@ -35,10 +47,10 @@ export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
               <PDFTableHead>{t("particulars")}</PDFTableHead>
               <PDFTableHead>{t("amount")}</PDFTableHead>
             </PDFTableHeaderRow>
-            {PROFIT_LOSS_DATA_MAP.map(({ profitLoss }) => (
+            {modifiedProfitLossData.map((profitLoss) => (
               <PDFTableRow key={profitLoss.column}>
                 <PDFTableCell
-                  textPaddingLeft={level === 2 ? 24 : 0}
+                  textPaddingLeft={profitLoss.level === 2 ? 24 : 0}
                   fontWeight={
                     [
                       "grossProfit",

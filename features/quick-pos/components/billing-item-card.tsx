@@ -1,0 +1,85 @@
+import { EditIcon, TrashIconRed } from "@/components/icons";
+import { Card } from "@/components/ui/card";
+import { IconButton } from "@/components/ui/icon-button";
+import { BodyMd, BodySm } from "@/components/ui/typography";
+import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input";
+import { EditBillingItemDialog } from "./edit-billing-item-dialog";
+import { useEffect, useState } from "react";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+
+const BillingItemCard = ({ item, remove, update, index }) => {
+  const [count, setCount] = useState(item?.quantity);
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  useEffect(() => {
+    update(index, {
+      ...item,
+      quantity: count,
+    });
+  }, [count, index]);
+
+  const discountAmount =
+    item?.quantity * Number(item?.rate) * (Number(item?.discountPercent) / 100);
+
+  const totalAmount = item?.quantity * Number(item?.rate) - discountAmount;
+
+  useEffect(() => {
+    update(index, {
+      ...item,
+      totalAmount: totalAmount,
+      discountAmount: discountAmount,
+    });
+  }, [totalAmount, discountAmount, index]);
+
+  return (
+    <Card className="md:flex-col md:items-start">
+      <div className="flex justify-between items-center gap-2 w-full">
+        <BodyMd className="font-medium">{item?.title}</BodyMd>
+        <div className="flex gap-1">
+          <EditBillingItemDialog
+            item={item}
+            update={update}
+            index={index}
+            remove={remove}
+          >
+            <IconButton size="1" intent="ghost">
+              <EditIcon />
+            </IconButton>
+          </EditBillingItemDialog>
+
+          <IconButton
+            onClick={() => {
+              remove(index);
+            }}
+            size="1"
+            intent="ghost"
+          >
+            <TrashIconRed />
+          </IconButton>
+        </div>
+      </div>
+      <BodySm>
+        {item?.quantity}{" "}
+        {item?.isSecondaryUnit ? item?.secondaryUnit : item?.primaryUnit} X{" "}
+        {currencyFormatter(item?.rate)}
+      </BodySm>
+      {discountAmount > 0 && (
+        <BodySm>
+          {Number(item?.discountPercent)}% Discount ={" "}
+          {currencyFormatter(discountAmount)}
+        </BodySm>
+      )}
+      <div className="flex justify-between items-center gap-2 w-full">
+        <IncreaseOrDecreaseNumberInput
+          count={item?.quantity}
+          setCount={setCount}
+        />
+        <BodyMd className="text-primary font-medium">
+          {currencyFormatter(totalAmount)}
+        </BodyMd>
+      </div>
+    </Card>
+  );
+};
+export { BillingItemCard };

@@ -42,6 +42,8 @@ import { cn, formatDateToISOWithTime } from "@/utils";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { HeadingSm } from "@/components/ui/typography";
+import { Switch } from "@/components/ui/switch";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -103,6 +105,7 @@ const ProfitAndLossReportSection = ({ type }) => {
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
+  const [isHideStock, setIsHideStock] = useState(false);
   const preferences = useUserStore((state) => state.preferences);
   const { business, invoiceSettings } = useBusinessStore((state) => ({
     business: state.business,
@@ -112,6 +115,7 @@ const ProfitAndLossReportSection = ({ type }) => {
   const { data, isLoading } = useReportsProfitAndLoss({
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
+    hide_stock_value: isHideStock,
   });
 
   const [instance, updateInstance] = usePDF({
@@ -130,6 +134,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           reports={data}
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
+          isHideStock={isHideStock}
         />
       </BridgeContextProvider>
     ),
@@ -154,7 +159,13 @@ const ProfitAndLossReportSection = ({ type }) => {
   };
 
   const handleExcelExport = () => {
-    const transformedReports = PROFIT_LOSS_DATA_MAP.map(
+    const translatedColumns = ["particulars", "amount"].map(t);
+    const modifiedProfitLossData = filterStockData(
+      PROFIT_LOSS_DATA_MAP,
+      isHideStock,
+    );
+
+    const transformedReports = modifiedProfitLossData.map(
       ({ accessor, column, symbol }) => {
         return {
           [t("particulars")]:
@@ -172,7 +183,6 @@ const ProfitAndLossReportSection = ({ type }) => {
       },
     );
 
-    const translatedColumns = ["particulars", "amount"].map(t);
     const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
       raw: false,
       header: translatedColumns,
@@ -200,6 +210,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           reports={data}
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
+          isHideStock={isHideStock}
         />
       </BridgeContextProvider>,
     );
@@ -214,6 +225,7 @@ const ProfitAndLossReportSection = ({ type }) => {
     currencyPositionFormatter,
     selectedDate?.from,
     selectedDate?.to,
+    isHideStock,
   ]);
 
   return (
@@ -282,6 +294,22 @@ const ProfitAndLossReportSection = ({ type }) => {
           </div>
         </PageActions>
       </div>
+      <div
+        onClick={() => {
+          setIsHideStock((prev) => !prev);
+        }}
+        className="w-full border border-border mb-6 rounded-4 flex justify-between items-center p-4 cursor-pointer"
+      >
+        <HeadingSm>Hide Stock Value</HeadingSm>
+        <Switch
+          aria-label="Hide Stock Value"
+          checked={isHideStock}
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          onCheckedChange={setIsHideStock}
+        />
+      </div>
       <iframe ref={targetRef} style={{ display: "none" }} />
       <div className="space-y-4 pb-6">
         <Table containerClassName="max-h-full">
@@ -296,18 +324,23 @@ const ProfitAndLossReportSection = ({ type }) => {
               <>
                 <SaleRowSection data={data} />
                 <PurchaseRowSection data={data} />
-                <TableRow>
-                  <TableCell>{t("openingStock")} (-)</TableCell>
-                  <TableCell className="text-right pr-10">
-                    {currencyPositionFormatter(data?.opening_stock ?? 0)}
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>{t("closingStock")} (+)</TableCell>
-                  <TableCell className="text-right pr-10">
-                    {currencyPositionFormatter(data?.closing_stock ?? 0)}
-                  </TableCell>
-                </TableRow>
+                {!isHideStock && (
+                  <>
+                    <TableRow>
+                      <TableCell>{t("openingStock")} (-)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.opening_stock ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>{t("closingStock")} (+)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.closing_stock ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                  </>
+                )}
+
                 <TableRow
                   className={
                     data?.gross_profit_loss < 0
@@ -532,5 +565,14 @@ const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
     </>
   );
 };
+function filterStockData(data, isHideStock) {
+  if (isHideStock) {
+    return data.filter(
+      (item) =>
+        item.accessor !== "opening_stock" && item.accessor !== "closing_stock",
+    );
+  }
+  return data;
+}
 
-export { ProfitAndLossReportSection };
+export { ProfitAndLossReportSection, filterStockData };

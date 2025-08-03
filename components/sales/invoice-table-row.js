@@ -400,7 +400,7 @@ const InvoiceTableRow = ({
                   onChange={(value) => {
                     setIsDiscountAmountFocused(true);
                     setIsTotalDiscountFocused(false);
-                    const discountValue = Number(value) <= 100 ? value : 100;
+                    const discountValue = Number(value) < 100 ? value : 100;
                     field.onChange(discountValue);
                     const totalAmount =
                       Number(invoiceItems[index]?.quantity) *

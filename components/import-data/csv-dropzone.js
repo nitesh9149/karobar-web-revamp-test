@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn } from "@/utils";
+import { cn, sanitizeExcelValueOfObj } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 import { useItemBulkCreate } from "@/query-mutations/items";
@@ -122,6 +122,8 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           blankrows: false,
         });
 
+        console.log({ sheetData });
+
         if (sheetData?.length < 2) {
           setLoading(false);
           return setError("file-empty");
@@ -152,6 +154,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
             const partyType =
               data[columnMapping["Customer/Supplier"]] || "customer";
+
             const openingBalance = data[columnMapping["Opening Balance"]];
 
             const adjustedOpeningBalance =
@@ -159,7 +162,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
                 ? -Math.abs(openingBalance)
                 : openingBalance;
 
-            return {
+            return sanitizeExcelValueOfObj({
               local_id: index,
               name: trimValue(data[columnMapping["Party Name"]]),
               phone_number: trimValue(data[columnMapping["Phone Number"]]),
@@ -167,7 +170,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               party_type: trimValue(partyType?.toLowerCase()),
               address: trimValue(data[columnMapping["Address"]]) || "",
               balance_type: balanceType,
-            };
+            });
           });
 
           setData(payload);
@@ -179,7 +182,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           }
 
           const payload = sheetDataWithoutColumns.map((data, index) => {
-            return {
+            return sanitizeExcelValueOfObj({
               local_id: index,
               name: trimValue(data[columnMapping["Item Name"]]) || "",
               category: trimValue(data[columnMapping["Category"]]) || "General",
@@ -197,7 +200,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               ),
               code: trimValue(data[columnMapping["Item Code"]]) || "",
               description: trimValue(data[columnMapping["Description"]] || ""),
-            };
+            });
           });
           setData(payload);
           createBulkItemMutation.mutate(payload);

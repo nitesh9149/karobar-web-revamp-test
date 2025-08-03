@@ -22,7 +22,7 @@ import * as XLSX from "xlsx";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { format } from "date-fns";
-import { areDatesEqual } from "@/utils";
+import { areDatesEqual, sanitizeExcelValueOfObj } from "@/utils";
 import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
@@ -290,12 +290,12 @@ const ReportSectionHeaders = ({
                   : accessedValue;
             transformedReport[column.column] = formattedValue;
           });
-          return transformedReport;
+          return sanitizeExcelValueOfObj(transformedReport);
         });
 
         const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
-          header: columns,
           raw: false,
+          header: columns,
           dateNF: 'dd"/"mm"/"yyyy',
         });
 

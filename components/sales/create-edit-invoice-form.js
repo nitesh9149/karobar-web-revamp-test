@@ -741,8 +741,8 @@ function CreateEditInvoiceForm({
     // }
     let isChargeError = false;
     const additionalCharges = data.charges.filter((charge) => {
-      if (charge.title || charge.charge) {
-        if (!charge.title || !Number(charge.charge)) {
+      if (charge.title.trim() || charge.charge) {
+        if (!charge.title.trim() || !Number(charge.charge)) {
           isChargeError = true;
         }
         return charge;
@@ -2088,6 +2088,7 @@ const INVOICE_TYPE_AMOUNT = {
 
 export {
   CreateEditInvoiceForm,
+  AmountIndicator,
   INVOICE_TYPE_TITLE,
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_LINK,

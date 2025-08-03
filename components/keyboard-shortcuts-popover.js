@@ -102,6 +102,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   useHotKeys("shift+d", () => push("/"));
   useHotKeys("shift+p", () => push("/parties"));
   useHotKeys("shift+e", () => push("/expense"));
+  useHotKeys("shift+q", () => push("/quick-pos"));
   useHotKeys("shift+s", () => push("/settings/general-settings/"));
   useHotKeys("shift+r", () => push("/reports"));
   useHotKeys("shift+h", () => push("/help-and-supports"));

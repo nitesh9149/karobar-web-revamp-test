@@ -21,6 +21,7 @@ const routePermissionMapping = {
 
   "/inventory": "view_item",
   "/inventory/item-detail/[id]": "view_item",
+  "/quick-pos": "view_item",
 
   "/inventory/add": "create_item",
   "/inventory/[id]/edit": "edit_item",
@@ -44,6 +45,7 @@ const routePermissionMapping = {
   "/sales-return/create": "create_sale",
   "/quotations/create": "create_sale",
   "/quotations/convert-to-sale/[id]": "create_sale",
+  "/quick-pos": "create_sale",
 
   "/sales-invoices/[id]": "edit_sale",
   "/sales-return/[id]": "edit_sale",
@@ -182,6 +184,8 @@ const personalFinanceRestrictedRoutes = [
   "/settings/feature-settings/invoice-print",
   "/settings/business/close-fiscal-year",
   "/settings/business/archive-business",
+
+  "/quick-pos",
 ];
 
 const archivedBusinessRestrictedRoutes = [
@@ -229,6 +233,8 @@ const archivedBusinessRestrictedRoutes = [
   "/business-tools/greeting-cards/[slug]",
   "/business-tools/business-cards",
   "/business-tools/notebook/create",
+
+  "/quick-pos",
 ];
 
 function ProtectedLayout({ children }) {
@@ -239,9 +245,8 @@ function ProtectedLayout({ children }) {
   const user = useUserStore((state) => state.user);
   const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
 
-  const permissionKey =
-    routePermissionMapping[router.pathname] ||
-    routePermissionMapping[asPathWithoutQuery];
+  const permissionKey = routePermissionMapping[router.pathname];
+  routePermissionMapping[asPathWithoutQuery];
 
   const hasAccess = useStaffPermissionCheck(permissionKey);
 
