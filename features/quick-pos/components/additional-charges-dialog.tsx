@@ -37,20 +37,25 @@ const AdditionalChargesDialog = ({
   });
 
   function onSubmit(values) {
-    const filteredCharges =
-      values?.charges?.filter((charge) => charge.title || charge.charge) || [];
+    let isChargeError = false;
+    const additionalCharges = values?.charges.filter((charge) => {
+      if (charge.title.trim() || charge.charge) {
+        if (!charge.title.trim() || !Number(charge.charge)) {
+          isChargeError = true;
+        }
+        return charge;
+      }
+    });
 
-    if (
-      filteredCharges?.some((charge) => !Number(charge.charge) || !charge.title)
-    ) {
+    if (isChargeError) {
       toast({
         intent: "destructiveOutline",
-        title: "Please enter charges details",
+        title: "Please enter charges detail",
       });
       return;
     }
 
-    action(filteredCharges || []);
+    action(additionalCharges || []);
     setOpen(false);
   }
   function removeField() {

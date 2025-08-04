@@ -121,8 +121,6 @@ const ConfirmSaleForm = ({
 
   const { toast } = useToast();
 
-  const router = useRouter();
-
   const invoiceSchema = z
     .object({
       party: z.any().optional(),
@@ -264,7 +262,10 @@ const ConfirmSaleForm = ({
     let formData = new FormData();
     formData.append("type", "sale");
     formData.append("from_account", data.paymentMethod);
-    formData.append("used_amount", data.receivedAmount);
+    formData.append(
+      "used_amount",
+      isOnCash ? totalAmount : data.receivedAmount,
+    );
     formData.append("number", concatenatedSerialNumber);
     formData.append("manual_number", data.manualInvoiceNumber);
     formData.append("date", formatISO(new Date(data.date)));
