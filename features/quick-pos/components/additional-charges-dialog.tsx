@@ -14,8 +14,10 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
 
 const AdditionalChargesDialog = ({
   children,
@@ -26,6 +28,16 @@ const AdditionalChargesDialog = ({
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const formCharges = useForm({
+    resolver: zodResolver(
+      z.object({
+        charges: z.array(
+          z.object({
+            title: z.string().optional(),
+            charge: z.coerce.number().optional(),
+          }),
+        ),
+      }),
+    ),
     defaultValues: {
       charges: charges || [{ title: "", charge: "" }],
     },
@@ -57,6 +69,9 @@ const AdditionalChargesDialog = ({
 
     action(additionalCharges || []);
     setOpen(false);
+    formCharges.reset({
+      charges: charges || [{ title: "", charge: "" }],
+    });
   }
   function removeField() {
     formCharges.reset({

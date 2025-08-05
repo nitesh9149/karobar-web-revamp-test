@@ -3,11 +3,14 @@ import {
   DialogContentBordered,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { TooltipTrigger } from "@/components/ui/tooltip";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const ItemDetailDialog = ({ children, item }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
 
   const itemDetailList = [
     { label: "Item Name", value: item?.name },
@@ -37,6 +40,12 @@ const ItemDetailDialog = ({ children, item }) => {
         : null,
     },
     { label: "Primary Unit", value: item?.primary_unit_title },
+    {
+      label: "Low Stock",
+      value: Number(item?.low_stock)
+        ? `${quantityFormatter(item?.low_stock)} ${item?.primary_unit_title}`
+        : "",
+    },
     { label: "Secondary Unit", value: item?.secondary_unit_title },
     {
       label: "Conversion Rate",
@@ -58,7 +67,11 @@ const ItemDetailDialog = ({ children, item }) => {
   ];
   return (
     <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger asChild>
+        <TooltipTrigger asChild className="absolute top-2 right-2">
+          {children}
+        </TooltipTrigger>
+      </DialogTrigger>
       <DialogContentBordered title="Item Details">
         <div>
           <ul className="space-y-4">
