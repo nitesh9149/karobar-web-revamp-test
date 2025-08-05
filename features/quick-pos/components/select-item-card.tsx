@@ -16,7 +16,7 @@ import { ItemDetailDialog } from "./item-detail-dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImagePreview } from "@/components/image-preview";
 
-const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
+const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const [count, setCount] = useState(1);
   const currentItem = fields?.find((field) => field.idx === item?.idx);
   const currentIndex = fields?.findIndex((field) => field.idx === item?.idx);
@@ -29,7 +29,32 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
   }, [count, currentIndex]);
 
   return (
-    <div className="border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px]">
+    <div
+      onClick={() => {
+        if (!isItemSelected) {
+          append({
+            idx: item?.idx,
+            title: item?.name,
+            salesPrice: item?.sales_price,
+            rate: item?.sales_price,
+            quantity: 1,
+            discountPercent: null,
+            discountAmount: null,
+            primaryUnit: item?.primary_unit_title,
+            secondaryUnit: item?.secondary_unit_title,
+            conversionRate: item?.conversion_rate,
+            secondaryUnitSalesPrice: item?.secondary_unit_sales_price,
+            isSecondaryUnit: false,
+            wholesalePrice: item?.wholesale_price,
+            wholesaleQuantity: item?.wholesale_quantity,
+            totalAmount: 0,
+          });
+        } else {
+          setCount((prevCount) => prevCount + 1);
+        }
+      }}
+      className="border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px] cursor-pointer select-none"
+    >
       <div className="flex flex-col gap-3">
         {item?.item_image ? (
           <ImagePreview src={[item?.item_image]}>
@@ -58,13 +83,17 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
         </div>
       </div>
       <Tooltip>
-        <TooltipTrigger className="absolute top-2 right-2">
-          <ItemDetailDialog item={item}>
-            <IconButton size="1" intent="ghost">
-              <InfoIcon />
-            </IconButton>
-          </ItemDetailDialog>
-        </TooltipTrigger>
+        <ItemDetailDialog item={item}>
+          <IconButton
+            onClick={(e) => {
+              e.stopPropagation();
+            }}
+            size="1"
+            intent="ghost"
+          >
+            <InfoIcon />
+          </IconButton>
+        </ItemDetailDialog>
 
         <TooltipContent title="View Item Details" side="bottom" />
       </Tooltip>
@@ -81,7 +110,12 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
             index={currentIndex}
             remove={remove}
           >
-            <IconButton intent="neutralOutline">
+            <IconButton
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+              intent="neutralOutline"
+            >
               <EditIcon />
             </IconButton>
           </EditBillingItemDialog>
@@ -97,31 +131,9 @@ const SelectItemCard = ({ item, fields, append, update, remove, index }) => {
           </IconButton>
         </div>
       ) : (
-        <Button
-          onClick={() => {
-            append({
-              idx: item?.idx,
-              title: item?.name,
-              salesPrice: item?.sales_price,
-              rate: item?.sales_price,
-              quantity: 1,
-              discountPercent: null,
-              discountAmount: null,
-              primaryUnit: item?.primary_unit_title,
-              secondaryUnit: item?.secondary_unit_title,
-              conversionRate: item?.conversion_rate,
-              secondaryUnitSalesPrice: item?.secondary_unit_sales_price,
-              isSecondaryUnit: false,
-              wholesalePrice: item?.wholesale_price,
-              wholesaleQuantity: item?.wholesale_quantity,
-              totalAmount: 0,
-            });
-          }}
-          size="2"
-          intent="neutralAccent"
-        >
-          Select Item
-        </Button>
+        <div className="text-default bg-surface text-14 rounded-4 h-9 font-medium px-3 py-2 text-center">
+          Click to select
+        </div>
       )}
     </div>
   );

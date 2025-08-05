@@ -245,7 +245,7 @@ const ConfirmSaleForm = ({
         item: idx,
         rate: rate,
         quantity: quantity,
-        discount_amount: Number(discountAmount.toFixed(2)) || 0,
+        discount_amount: discountAmount ? Number(discountAmount.toFixed(2)) : 0,
         secondary_unit: isSecondaryUnit,
       };
     });
@@ -556,21 +556,23 @@ const ConfirmSaleForm = ({
                   </FormItem>
                 )}
               />
-              <DialogFooterBordered>
-                <DialogClose>
-                  <Button intent="ghost">Cancel </Button>
-                </DialogClose>
-                <ButtonWithLoader
-                  disabledAndLoading={
-                    createOrUpdateSalesMutation?.isPending && !isSaveAndPrint
-                  }
-                  type="submit"
-                  iconStart={SaveIcon}
-                  intent="outline"
-                >
-                  Save Only
-                </ButtonWithLoader>
-                {/* {invoiceSettings?.defaultPrintType === "thermal" ? (
+            </div>
+          </DialogContentBorderedScrollableArea>
+          <DialogFooterBordered>
+            <DialogClose>
+              <Button intent="ghost">Cancel </Button>
+            </DialogClose>
+            <ButtonWithLoader
+              disabledAndLoading={
+                createOrUpdateSalesMutation?.isPending && !isSaveAndPrint
+              }
+              type="submit"
+              iconStart={SaveIcon}
+              intent="outline"
+            >
+              Save Only
+            </ButtonWithLoader>
+            {/* {invoiceSettings?.defaultPrintType === "thermal" ? (
                   <ThermalPrinterButton
                     disabledAndLoading={
                       isSaveAndPrint && createOrUpdateSalesMutation?.isPending
@@ -603,26 +605,24 @@ const ConfirmSaleForm = ({
                   </ButtonWithLoader>
                 )} */}
 
-                <ThermalPrinterButton
-                  disabledAndLoading={
-                    isSaveAndPrint && createOrUpdateSalesMutation?.isPending
-                  }
-                  printerAction={() => {
-                    onSuccess?.();
-                    toast({
-                      intent: "successOutline",
-                      title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
-                    });
-                  }}
-                  setIsSaveAndPrint={setIsSaveAndPrint}
-                  business={business}
-                  invoiceSettings={invoiceSettings}
-                  isConfirmSale={true}
-                  invoiceDetails={transactionDetail}
-                />
-              </DialogFooterBordered>
-            </div>
-          </DialogContentBorderedScrollableArea>
+            <ThermalPrinterButton
+              disabledAndLoading={
+                isSaveAndPrint && createOrUpdateSalesMutation?.isPending
+              }
+              printerAction={() => {
+                onSuccess?.();
+                toast({
+                  intent: "successOutline",
+                  title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+                });
+              }}
+              setIsSaveAndPrint={setIsSaveAndPrint}
+              business={business}
+              invoiceSettings={invoiceSettings}
+              isConfirmSale={true}
+              invoiceDetails={transactionDetail}
+            />
+          </DialogFooterBordered>
         </form>
       </Form>
     </>

@@ -338,28 +338,28 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 {currencyFormatter(subtotal)}
               </BodyMd>
             </div>
-            <DialogFooterBordered className="justify-between">
-              <Button
-                iconStart={TrashIconRed}
-                onClick={() => {
-                  remove(index);
-                  onSuccess();
-                }}
-                intent="ghost"
-                className="text-error"
-              >
-                Remove
-              </Button>
-              <div className="flex items-center gap-3">
-                <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
-                </DialogClose>
-
-                <Button type="submit">Save Item</Button>
-              </div>
-            </DialogFooterBordered>
           </div>
         </DialogContentBorderedScrollableArea>
+        <DialogFooterBordered className="justify-between">
+          <Button
+            iconStart={TrashIconRed}
+            onClick={() => {
+              remove(index);
+              onSuccess();
+            }}
+            intent="ghost"
+            className="text-error"
+          >
+            Remove
+          </Button>
+          <div className="flex items-center gap-3">
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
+
+            <Button type="submit">Save Item</Button>
+          </div>
+        </DialogFooterBordered>
       </form>
     </Form>
   );

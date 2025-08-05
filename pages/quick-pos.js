@@ -128,15 +128,14 @@ export default function QuickPosPage() {
               ? [...Array(12).keys()].map((id) => (
                   <BillingItemSkeleton key={id} />
                 ))
-              : itemsList?.map((item, index) => (
+              : itemsList?.map((item) => (
                   <SelectItemCard
-                    key={index}
+                    key={item?.idx}
                     item={item}
                     fields={fields}
                     append={append}
                     remove={remove}
                     update={update}
-                    index={index}
                     setValue={setValue}
                   />
                 ))}
@@ -360,6 +359,7 @@ const BillingItemsSection = ({
                         Additional Charges ({charges?.length})
                       </BodyMd>
                       <AdditionalChargesDialog
+                        key={charges.length}
                         charges={charges}
                         isEditMode={true}
                         action={(data) => {
