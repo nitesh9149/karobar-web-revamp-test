@@ -18,6 +18,7 @@ import { ImagePreview } from "@/components/image-preview";
 
 const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const [count, setCount] = useState(1);
+  const [openEditDialog, setOpenEditDialog] = useState(false);
   const currentItem = fields?.find((field) => field.idx === item?.idx);
   const currentIndex = fields?.findIndex((field) => field.idx === item?.idx);
   const isItemSelected = currentItem?.idx === item?.idx;
@@ -49,29 +50,36 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
             wholesaleQuantity: item?.wholesale_quantity,
             totalAmount: 0,
           });
-        } else {
+        } else if (count < 99999999) {
           setCount((prevCount) => prevCount + 1);
         }
       }}
       className="border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px] cursor-pointer select-none"
     >
       <div className="flex flex-col gap-3">
-        {item?.item_image ? (
-          <ImagePreview src={[item?.item_image]}>
-            <figure className="w-16 h-16 relative cursor-pointer">
-              <Image
-                className="rounded-3 object-cover"
-                alt="item"
-                fill
-                src={item?.item_image}
-              />
-            </figure>
-          </ImagePreview>
-        ) : (
-          <div className="w-16 h-16 bg-surface-primary rounded-3 text-primary grid place-items-center font-medium">
-            {getInitialsOfFirstTwoWords(item?.name)}
-          </div>
-        )}
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          className="w-fit"
+        >
+          {item?.item_image ? (
+            <ImagePreview className="w-fit" src={[item?.item_image]}>
+              <figure className="w-16 h-16 relative cursor-pointer">
+                <Image
+                  className="rounded-3 object-cover"
+                  alt="item"
+                  fill
+                  src={item?.item_image}
+                />
+              </figure>
+            </ImagePreview>
+          ) : (
+            <div className="w-16 h-16 bg-surface-primary rounded-3 text-primary grid place-items-center font-medium">
+              {getInitialsOfFirstTwoWords(item?.name)}
+            </div>
+          )}
+        </div>
 
         <div className="space-y-1.5">
           <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
@@ -106,6 +114,8 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           />
           <EditBillingItemDialog
             item={currentItem}
+            open={openEditDialog}
+            setOpen={setOpenEditDialog}
             update={update}
             index={currentIndex}
             remove={remove}
@@ -132,7 +142,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
         </div>
       ) : (
         <div className="text-default bg-surface text-14 rounded-4 h-9 font-medium px-3 py-2 text-center">
-          Click to select
+          Click to Select
         </div>
       )}
     </div>
