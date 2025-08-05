@@ -49,7 +49,7 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useShallow } from "zustand/react/shallow";
@@ -237,6 +237,18 @@ const ConfirmSaleForm = ({
     },
   });
 
+  const { setValue } = form;
+
+  useEffect(() => {
+    if (isOnCash) {
+      setValue("receivedAmount", totalAmount);
+      setReceiveChecked(true);
+    } else {
+      setValue("receivedAmount", "");
+      setReceiveChecked(false);
+    }
+  }, [isOnCash, totalAmount, setValue]);
+
   function onSubmit(data) {
     const billingItems = invoiceForm?.billingItems?.map((billingItem) => {
       const { idx, rate, quantity, discountAmount, isSecondaryUnit } =
@@ -262,10 +274,7 @@ const ConfirmSaleForm = ({
     let formData = new FormData();
     formData.append("type", "sale");
     formData.append("from_account", data.paymentMethod);
-    formData.append(
-      "used_amount",
-      isOnCash ? totalAmount : data.receivedAmount,
-    );
+    formData.append("used_amount", data.receivedAmount);
     formData.append("number", concatenatedSerialNumber);
     formData.append("manual_number", data.manualInvoiceNumber);
     formData.append("date", formatISO(new Date(data.date)));
@@ -420,38 +429,37 @@ const ConfirmSaleForm = ({
               </BodyMd>
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {totalAmount > 0 && !isOnCash && (
-                    <FormField
-                      control={form.control}
-                      name="receivedAmount"
-                      render={({ field }) => (
-                        <FormItem className="flex-col gap-1">
-                          <Label className="flex-shrink-0 flex items-center gap-x-2">
-                            <Checkbox
-                              checked={receiveChecked}
-                              onCheckedChange={(checked) => {
-                                setReceiveChecked(checked);
-                                if (checked) {
-                                  field.onChange(totalAmount);
-                                }
-                              }}
+                  <FormField
+                    control={form.control}
+                    name="receivedAmount"
+                    render={({ field }) => (
+                      <FormItem className="flex-col gap-1">
+                        <Label className="flex-shrink-0 flex items-center gap-x-2">
+                          <Checkbox
+                            disabled={isOnCash}
+                            checked={receiveChecked}
+                            onCheckedChange={(checked) => {
+                              setReceiveChecked(checked);
+                              if (checked) {
+                                field.onChange(totalAmount);
+                              }
+                            }}
+                          />
+                          Received Amount
+                        </Label>
+                        <FormControl>
+                          <FormItem>
+                            <InputWithCurrencyPrefix
+                              disabled={receiveChecked}
+                              intent="transparent"
+                              autoComplete="off"
+                              {...field}
                             />
-                            Received Amount
-                          </Label>
-                          <FormControl>
-                            <FormItem>
-                              <InputWithCurrencyPrefix
-                                disabled={receiveChecked}
-                                intent="transparent"
-                                autoComplete="off"
-                                {...field}
-                              />
-                            </FormItem>
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  )}
+                          </FormItem>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={form.control}
                     name="paymentMethod"
@@ -559,7 +567,7 @@ const ConfirmSaleForm = ({
             </div>
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            <DialogClose>
+            <DialogClose asChild>
               <Button intent="ghost">Cancel </Button>
             </DialogClose>
             <ButtonWithLoader

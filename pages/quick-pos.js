@@ -190,6 +190,14 @@ const BillingItemsSection = ({
     })),
   );
 
+  const { taxRate } = useBusinessStore(
+    useShallow((state) => {
+      return {
+        taxRate: state.settings.taxRate,
+      };
+    }),
+  );
+
   const currencyFormatter = useCurrencyPositionFormatter();
 
   function removeDiscount() {
@@ -331,6 +339,7 @@ const BillingItemsSection = ({
                       <AddTaxDialog
                         subtotal={subtotal}
                         discountAmount={discountAmount}
+                        taxRate={taxRate}
                         isEditMode={true}
                         tax={form.watch("tax")}
                         removeField={() => {
@@ -402,21 +411,24 @@ const BillingItemsSection = ({
                     </AddDiscountDialog>
                   )}
                   {!taxPercentage && (
-                    <AddTaxDialog
-                      subtotal={subtotal}
-                      discountAmount={discountAmount}
-                      action={(data) => {
-                        setValue("tax", data);
+                    <Button
+                      iconStart={PlusIcon}
+                      className="flex-shrink-0 p-0"
+                      intent="plain"
+                      onClick={() => {
+                        const taxPercent = Object.keys(taxRate[0])[0];
+                        const discountedAmount = subtotal - discountAmount;
+                        const taxAmount =
+                          discountedAmount * (Number(taxPercent) / 100);
+
+                        setValue("tax", {
+                          taxPercent: taxPercent,
+                          taxAmount: Number(taxAmount.toFixed(2)),
+                        });
                       }}
                     >
-                      <Button
-                        iconStart={PlusIcon}
-                        className="flex-shrink-0 p-0"
-                        intent="plain"
-                      >
-                        Tax
-                      </Button>
-                    </AddTaxDialog>
+                      Tax
+                    </Button>
                   )}
                   {charges?.length == 0 &&
                     transactionSettings.enableAdditionalCharges && (

@@ -25,7 +25,7 @@ const IncreaseOrDecreaseNumberInput = ({ count, setCount }) => {
         <MinusIcon />
       </IconButton>
 
-      <div className="text-14 min-w-7 max-w-20 text-center font-medium break-words">
+      <div className="text-14 min-w-7 max-w-[54px] text-center font-medium break-words">
         {count}
       </div>
 

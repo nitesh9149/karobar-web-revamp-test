@@ -26,8 +26,15 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const EditBillingItemDialog = ({ children, item, update, index, remove }) => {
-  const [open, setOpen] = useState(false);
+const EditBillingItemDialog = ({
+  children,
+  open,
+  setOpen,
+  item,
+  update,
+  index,
+  remove,
+}) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -54,7 +61,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
     defaultValues: {
       name: item?.title || "",
       quantity: {
-        stock: Number(item?.quantity) || null,
+        stock: Number(item?.quantity) || "",
         type: item?.isSecondaryUnit ? "secondary" : "primary",
       },
       rate: {
@@ -72,7 +79,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 
   const { setValue } = form;
 
-  const quantity = form.watch("quantity").stock;
+  const quantity = Number(form.watch("quantity").stock);
   const rate = form.watch("rate").price;
 
   const totalAMmount = quantity * rate;
@@ -368,7 +375,10 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 const billingItemSchema = z
   .object({
     name: z.any(),
-    quantity: z.any(),
+    quantity: z.object({
+      stock: z.coerce.number(),
+      type: z.string(),
+    }),
     rate: z.any(),
     discount: z.any(),
     subtotal: z.coerce.number().optional(),

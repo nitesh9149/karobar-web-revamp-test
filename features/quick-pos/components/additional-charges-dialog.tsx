@@ -70,7 +70,7 @@ const AdditionalChargesDialog = ({
     action(additionalCharges || []);
     setOpen(false);
     formCharges.reset({
-      charges: charges || [{ title: "", charge: "" }],
+      charges: additionalCharges || [{ title: "", charge: "" }],
     });
   }
   function removeField() {

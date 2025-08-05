@@ -1,6 +1,7 @@
 import {
   Dialog,
   DialogContentBordered,
+  DialogContentBorderedScrollableArea,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { TooltipTrigger } from "@/components/ui/tooltip";
@@ -74,19 +75,21 @@ const ItemDetailDialog = ({ children, item }) => {
       </DialogTrigger>
       <DialogContentBordered title="Item Details">
         <div>
-          <ul className="space-y-4">
-            {itemDetailList?.map(
-              (item, index) =>
-                item?.value && (
-                  <li key={index} className="flex items-center gap-2">
-                    <BodyMd className="text-default-secondary w-40">
-                      {item.label}:
-                    </BodyMd>
-                    <BodyMd>{item.value}</BodyMd>
-                  </li>
-                ),
-            )}
-          </ul>
+          <DialogContentBorderedScrollableArea>
+            <ul className="space-y-4">
+              {itemDetailList?.map(
+                (item, index) =>
+                  item?.value && (
+                    <li key={index} className="flex items-center gap-2">
+                      <BodyMd className="text-default-secondary w-40">
+                        {item.label}:
+                      </BodyMd>
+                      <BodyMd>{item.value}</BodyMd>
+                    </li>
+                  ),
+              )}
+            </ul>
+          </DialogContentBorderedScrollableArea>
         </div>
       </DialogContentBordered>
     </Dialog>

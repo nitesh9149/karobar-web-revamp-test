@@ -22,29 +22,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useShallow } from "zustand/react/shallow";
 
 const AddTaxDialog = ({
   children,
   action = ({}) => {},
   isEditMode = false,
   tax = { taxPercent: "", taxAmount: 0 },
+  taxRate,
   subtotal = 0,
   removeField = () => {},
   discountAmount = 0,
 }) => {
   const [open, setOpen] = useState(false);
-  const { taxRate } = useBusinessStore(
-    useShallow((state) => {
-      return {
-        taxRate: state.settings.taxRate,
-      };
-    }),
-  );
 
   const formTax = useForm({
     defaultValues: {
