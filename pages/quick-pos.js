@@ -1,0 +1,549 @@
+import { EditIcon, PlusIcon, TrashIconRed } from "@/components/icons";
+import {
+  AddNewItemDialogContent,
+  AddnewItemForm,
+} from "@/components/sales/add-new-item-form";
+import { Button } from "@/components/ui/button";
+import { Card, CardBody, CardSeparator } from "@/components/ui/card";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyFooter,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
+import { SearchInput } from "@/components/ui/input";
+import { Page, PageActions, PageHeader } from "@/components/ui/page";
+import { Skeleton } from "@/components/ui/skeleton";
+import { BodyLg, BodyMd } from "@/components/ui/typography";
+import { AddDiscountDialog } from "@/features/quick-pos/components/add-discount-dialog";
+import { AddTaxDialog } from "@/features/quick-pos/components/add-tax-dialog";
+import { AdditionalChargesDialog } from "@/features/quick-pos/components/additional-charges-dialog";
+import { BillingItemCard } from "@/features/quick-pos/components/billing-item-card";
+import { CategoryFilterSection } from "@/features/quick-pos/components/category-filter";
+import { ConfirmSaleDialog } from "@/features/quick-pos/components/confirm-sale-dialog";
+import { SelectItemCard } from "@/features/quick-pos/components/select-item-card";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import {
+  useAllInventoryCategories,
+  useInfiniteInventoryList,
+} from "@/query-mutations/inventory";
+import { useBusinessStore } from "@/stores/business";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import { useInView } from "react-intersection-observer";
+import { useShallow } from "zustand/react/shallow";
+
+const defaultValues = {
+  billingItems: [],
+  discount: {},
+  tax: {},
+  charges: [],
+};
+export default function QuickPosPage() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [activeButton, setActiveButton] = useState("all");
+  const containerRef = useRef();
+
+  const { ref, inView } = useInView({
+    rootMargin: "0px 0px 100px 0px",
+    root: containerRef.current,
+  });
+
+  const { data: categories } = useAllInventoryCategories();
+
+  const defaultCategory = categories?.find((category) => {
+    return (
+      category?.name?.toLowerCase().trim().split(" ").join("") === "general"
+    );
+  });
+
+  const debouncedSearch = useDebounce(searchTerm);
+
+  const { data, isLoading, fetchNextPage, isFetchingNextPage, hasNextPage } =
+    useInfiniteInventoryList({
+      page_size: 15,
+      category: activeButton === "all" ? "" : activeButton,
+      search: debouncedSearch,
+      ordering: "-created_on",
+    });
+  const itemsList = data?.pages.flatMap((page) => page.results);
+
+  const form = useForm({
+    defaultValues: defaultValues,
+  });
+  const { setValue } = form;
+  const { fields, append, update, remove } = useFieldArray({
+    name: "billingItems",
+    control: form.control,
+  });
+
+  useEffect(() => {
+    if (hasNextPage && inView) {
+      fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, inView]);
+
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+
+  return (
+    <Page className="flex md:p-0 p-0">
+      <section className="space-y-6 w-full p-4 md:p-6 border-r border-border">
+        <PageHeader title="Quick POS">
+          <PageActions>
+            <SearchInput
+              size="slim"
+              value={searchTerm}
+              onValueChange={(value) => {
+                setSearchTerm(value);
+              }}
+              placeholder="Search items..."
+            />
+            {isPermissionCreateItem && (
+              <AddNewItemDialog defaultCategory={defaultCategory}>
+                <Button size="2" iconStart={PlusIcon} intent="outline">
+                  Add New Item
+                </Button>
+              </AddNewItemDialog>
+            )}
+          </PageActions>
+        </PageHeader>
+        <CategoryFilterSection
+          categories={categories}
+          activeButton={activeButton}
+          setActiveButton={setActiveButton}
+        />
+        {itemsList?.length || isLoading ? (
+          <div
+            ref={containerRef}
+            className="grid grid-cols-[repeat(auto-fit,minmax(224px,1fr))] gap-3 max-h-[calc(100dvh-248px)] overflow-y-auto scrollbar-thin"
+          >
+            {isLoading
+              ? [...Array(12).keys()].map((id) => (
+                  <BillingItemSkeleton key={id} />
+                ))
+              : itemsList?.map((item) => (
+                  <SelectItemCard
+                    key={item?.idx}
+                    item={item}
+                    fields={fields}
+                    append={append}
+                    remove={remove}
+                    update={update}
+                    setValue={setValue}
+                  />
+                ))}
+            {isFetchingNextPage && (
+              <>
+                <BillingItemSkeleton />
+                <BillingItemSkeleton />
+                <BillingItemSkeleton />
+              </>
+            )}
+            <div ref={ref} />
+          </div>
+        ) : (
+          <ItemsEmptyView />
+        )}
+      </section>
+      <BillingItemsSection
+        form={form}
+        setValue={setValue}
+        billingItems={fields}
+        remove={remove}
+        update={update}
+      />
+    </Page>
+  );
+}
+
+const BillingItemsSection = ({
+  form,
+  billingItems,
+  setValue,
+  remove,
+  update,
+}) => {
+  const discountPercent = form.watch("discount").discountPercent || 0;
+  const discountAmount = form.watch("discount").discountAmount || 0;
+  const taxAmount = form.watch("tax").taxAmount || 0;
+  const taxPercentage = form.watch("tax").taxPercent;
+  const charges = form.watch("charges");
+  const subtotal = billingItems?.reduce(
+    (total, curr) => total + Number(curr.totalAmount),
+    0,
+  );
+  const chargesTotal = charges?.reduce(
+    (total, curr) => total + Number(curr.charge),
+    0,
+  );
+
+  const { transactionSettings } = useBusinessStore(
+    useShallow((state) => ({
+      transactionSettings: state.settings.transactionSettings,
+    })),
+  );
+
+  const { taxRate } = useBusinessStore(
+    useShallow((state) => {
+      return {
+        taxRate: state.settings.taxRate,
+      };
+    }),
+  );
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  function removeDiscount() {
+    setValue("discount", {});
+  }
+  function removeTax() {
+    setValue("tax", {});
+  }
+  function removeAdditionalCharges() {
+    setValue("charges", []);
+  }
+
+  //if subtotal changes then only discount and tax caluclation and changes is done
+  useEffect(() => {
+    if (subtotal) {
+      const discountAmount = Number(
+        (subtotal * (Number(discountPercent) / 100)).toFixed(2),
+      );
+      if (discountPercent) {
+        setValue("discount.discountAmount", discountAmount);
+      }
+
+      const discountedAmount = subtotal - discountAmount;
+
+      const taxAmount = discountedAmount * (Number(taxPercentage) / 100);
+
+      if (taxPercentage) {
+        setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
+      }
+    } else {
+      setValue("discount.discountAmount", 0);
+      setValue("tax.taxAmount", 0);
+    }
+  }, [subtotal, setValue]);
+
+  // if discount changes then only tax calculation and changes is done
+  useEffect(() => {
+    if (subtotal) {
+      const discountedAmount = subtotal - discountAmount;
+
+      const taxAmount = discountedAmount * (Number(taxPercentage) / 100);
+
+      if (taxPercentage) {
+        setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
+      }
+    } else {
+      setValue("tax.taxAmount", 0);
+    }
+  }, [discountPercent, setValue]);
+
+  useEffect(() => {
+    if (billingItems.length == 0) {
+      form.reset(defaultValues);
+    }
+  }, [billingItems.length, form]);
+
+  const totalAmount = Number(
+    (subtotal - discountAmount + taxAmount + chargesTotal).toFixed(2),
+  );
+
+  return (
+    <section className="bg-secondary h-[calc(100dvh-64px)] w-[432px] flex-shrink-0 flex flex-col gap-3 justify-between py-5 px-4">
+      {billingItems?.length > 0 ? (
+        <>
+          <div className="flex flex-col gap-3 min-h-0 overflow-y-auto scrollbar-thin flex-grow">
+            <div className="flex justify-between items-center sticky top-0 bg-secondary z-10 px-2 py-1">
+              <BodyLg>Billing Items ({billingItems?.length})</BodyLg>
+              <Button
+                onClick={() => {
+                  remove();
+                }}
+                intent="none"
+                className="p-0 text-error underline"
+              >
+                Clear Items
+              </Button>
+            </div>
+            <ul className="space-y-3">
+              {billingItems?.map((item, index) => (
+                <li key={index}>
+                  <BillingItemCard
+                    item={item}
+                    remove={remove}
+                    update={update}
+                    index={index}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Card>
+              <CardBody className="gap-3">
+                <div className="flex justify-between w-full">
+                  <BodyMd className="text-default-secondary">Subtotal</BodyMd>
+                  <BodyMd className="text-default">
+                    {currencyFormatter(subtotal)}
+                  </BodyMd>
+                </div>
+                {discountPercent > 0 && (
+                  <div className="flex justify-between w-full">
+                    <div className="flex items-center gap-1">
+                      <BodyMd className="text-default-secondary">
+                        Discount
+                      </BodyMd>
+                      <AddDiscountDialog
+                        subtotal={subtotal}
+                        key={discountAmount}
+                        isEditMode={true}
+                        discount={form.watch("discount")}
+                        action={(data) => {
+                          setValue("discount", data);
+                        }}
+                      >
+                        <IconButton intent="ghost" size="1">
+                          <EditIcon />
+                        </IconButton>
+                      </AddDiscountDialog>
+
+                      <IconButton
+                        onClick={removeDiscount}
+                        size="1"
+                        intent="ghost"
+                      >
+                        <TrashIconRed />
+                      </IconButton>
+                    </div>
+                    <BodyMd className="text-default">
+                      Rs. {Number(discountAmount)}
+                    </BodyMd>
+                  </div>
+                )}
+                {taxPercentage && (
+                  <div className="flex justify-between w-full">
+                    <div className="flex items-center gap-1">
+                      <BodyMd className="text-default-secondary">
+                        Vat {Number(taxPercentage)}%
+                      </BodyMd>
+                      <AddTaxDialog
+                        subtotal={subtotal}
+                        discountAmount={discountAmount}
+                        taxRate={taxRate}
+                        isEditMode={true}
+                        tax={form.watch("tax")}
+                        removeField={() => {
+                          removeTax();
+                        }}
+                        action={(data) => {
+                          setValue("tax", data);
+                        }}
+                      >
+                        <IconButton intent="ghost" size="1">
+                          <EditIcon />
+                        </IconButton>
+                      </AddTaxDialog>
+
+                      <IconButton onClick={removeTax} size="1" intent="ghost">
+                        <TrashIconRed />
+                      </IconButton>
+                    </div>
+                    <BodyMd className="text-default">Rs. {taxAmount}</BodyMd>
+                  </div>
+                )}
+                {charges?.length > 0 && (
+                  <div className="flex justify-between w-full">
+                    <div className="flex items-center gap-1">
+                      <BodyMd className="text-default-secondary">
+                        Additional Charges ({charges?.length})
+                      </BodyMd>
+                      <AdditionalChargesDialog
+                        key={charges.length}
+                        charges={charges}
+                        isEditMode={true}
+                        action={(data) => {
+                          setValue("charges", data);
+                        }}
+                      >
+                        <IconButton intent="ghost" size="1">
+                          <EditIcon />
+                        </IconButton>
+                      </AdditionalChargesDialog>
+
+                      <IconButton
+                        onClick={removeAdditionalCharges}
+                        size="1"
+                        intent="ghost"
+                      >
+                        <TrashIconRed />
+                      </IconButton>
+                    </div>
+                    <BodyMd className="text-default">
+                      {currencyFormatter(chargesTotal)}
+                    </BodyMd>
+                  </div>
+                )}
+                <div className="flex flex-wrap gap-4 w-full">
+                  {!discountPercent && (
+                    <AddDiscountDialog
+                      subtotal={subtotal}
+                      action={(data) => {
+                        setValue("discount", data);
+                      }}
+                    >
+                      <Button
+                        iconStart={PlusIcon}
+                        className="flex-shrink-0 p-0"
+                        intent="plain"
+                      >
+                        Discount
+                      </Button>
+                    </AddDiscountDialog>
+                  )}
+                  {!taxPercentage && (
+                    <Button
+                      iconStart={PlusIcon}
+                      className="flex-shrink-0 p-0"
+                      intent="plain"
+                      onClick={() => {
+                        const taxPercent = Object.keys(taxRate[0])[0];
+                        const discountedAmount = subtotal - discountAmount;
+                        const taxAmount =
+                          discountedAmount * (Number(taxPercent) / 100);
+
+                        setValue("tax", {
+                          taxPercent: taxPercent,
+                          taxAmount: Number(taxAmount.toFixed(2)),
+                        });
+                      }}
+                    >
+                      Tax
+                    </Button>
+                  )}
+                  {charges?.length == 0 &&
+                    transactionSettings.enableAdditionalCharges && (
+                      <AdditionalChargesDialog
+                        action={(data) => {
+                          setValue("charges", data);
+                        }}
+                      >
+                        <Button
+                          iconStart={PlusIcon}
+                          className="flex-shrink-0 p-0"
+                          intent="plain"
+                        >
+                          Additional Charges
+                        </Button>
+                      </AdditionalChargesDialog>
+                    )}
+                </div>
+                <CardSeparator className="border-dashed" />
+                <div className="flex justify-between w-full">
+                  <BodyLg>Total Amount</BodyLg>
+                  <BodyLg className="text-primary">
+                    {currencyFormatter(totalAmount)}
+                  </BodyLg>
+                </div>
+              </CardBody>
+            </Card>
+            <ConfirmSaleDialog
+              form={form}
+              subtotal={subtotal}
+              totalAmount={totalAmount}
+              remove={remove}
+              defaultValues={defaultValues}
+            >
+              <Button disabled={!totalAmount} className="w-full">
+                Continue Billing
+              </Button>
+            </ConfirmSaleDialog>
+          </div>
+        </>
+      ) : (
+        <EmptyBillingItems />
+      )}
+    </section>
+  );
+};
+
+const AddNewItemDialog = ({ children, defaultCategory }) => {
+  const [showItemDialog, setShowItemDialog] = useState(false);
+  return (
+    <Dialog open={showItemDialog} onOpenChange={setShowItemDialog}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <AddNewItemDialogContent title="Add New Item">
+        <AddnewItemForm
+          initialvalues={{ category: defaultCategory }}
+          onSuccessForm={() => {
+            setShowItemDialog(false);
+          }}
+        />
+      </AddNewItemDialogContent>
+    </Dialog>
+  );
+};
+
+function ItemsEmptyView() {
+  return (
+    <Empty>
+      <figure className="w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>No Items Found</EmptyTitle>
+        <EmptyDescription>
+          You can add a new item & select it for billing
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  );
+}
+function EmptyBillingItems() {
+  return (
+    <div className="h-full grid place-content-center">
+      <Empty>
+        <figure className="w-[226px] aspect-square  mx-auto relative">
+          <Image
+            fill
+            className="object-cover"
+            src="/img/empty-list.webp"
+            alt="Image for Empty List"
+          />
+        </figure>
+        <EmptyHeader>
+          <EmptyTitle>No Billing Items</EmptyTitle>
+          <EmptyDescription>Select items to record a sale.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    </div>
+  );
+}
+function BillingItemSkeleton() {
+  return (
+    <div className="border border-border rounded-4 p-4 flex flex-col justify-between gap-4 relative max-w-[300px]">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-16 rounded-5 w-16" />
+
+        <Skeleton className="h-2.5 w-1/2 rounded-5" />
+        <Skeleton className="h-2.5 w-1/2 rounded-5" />
+      </div>
+      <Skeleton className="h-7 w-full rounded-5" />
+    </div>
+  );
+}
+DashboardLayoutWrapper(QuickPosPage);

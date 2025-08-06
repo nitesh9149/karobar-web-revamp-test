@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import ReceiptPrinterEncoder from "@point-of-sale/receipt-printer-encoder";
 import { PrintIcon } from "./icons";
 import { capitalize, cn } from "@/utils";
-import { buttonVariants } from "./ui/button";
+import { buttonVariants, ButtonWithLoader } from "./ui/button";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -42,11 +42,17 @@ export default function ThermalPrinterButton({
   business,
   invoiceSettings,
   invoiceDetails,
+  isConfirmSale = false,
+  setIsSaveAndPrint,
+  disabledAndLoading,
+  printerAction,
 }) {
   const { device, setDevice, services, setServices } = useThermalPrint();
   const [isConnecting, setIsConnecting] = useState(false);
 
   const { toast } = useToast();
+
+  console.log("invoiceDetails", invoiceDetails);
 
   const thermalPrinterServices = ["000018f0-0000-1000-8000-00805f9b34fb"];
   const printPageSize = invoiceSettings?.printPageSize || "inch2";
@@ -92,12 +98,16 @@ export default function ThermalPrinterButton({
       setServices(serviceData);
     } catch (err) {
       console.log("error", err, err.message);
-      toast({
-        intent: "destructiveOutline",
-        title: `Failed to connect to the printer`,
-        description:
-          "Please ensure the printer is powered on, bluetooth is turned on, and not in use by another application.",
-      });
+      if (isConfirmSale) {
+        printerAction?.();
+      } else {
+        toast({
+          intent: "destructiveOutline",
+          title: `Failed to connect to the printer`,
+          description:
+            "Please ensure the printer is powered on, bluetooth is turned on, and not in use by another application.",
+        });
+      }
     } finally {
       setIsConnecting(false);
     }
@@ -784,44 +794,34 @@ export default function ThermalPrinterButton({
     }
   }, [device, setServices, invoiceSettings?.printMode]);
 
+  useEffect(() => {
+    if (isConfirmSale && invoiceDetails) {
+      if (invoiceSettings?.printMode === "usb") {
+        printReceiptUsb();
+        if (device) {
+          printerAction?.();
+        }
+      } else if (device) {
+        printReceiptBluetooth();
+        printerAction?.();
+      } else {
+        connectToDevice();
+      }
+      mixpanel.trackViewInvoiceAction({ print: true });
+    }
+  }, [isConfirmSale, invoiceDetails, device]);
+
+  const isUsbPrinter = invoiceSettings?.printMode === "usb";
+
   return (
     <>
-      <div className="flex gap-2">
-        <button
-          className={cn(
-            buttonVariants({
-              size: 2,
-              intent: "outline",
-              className: "cursor-pointer",
-            }),
-          )}
-          disabled={isConnecting}
-          onClick={() => {
-            if (invoiceSettings?.printMode === "usb") {
-              printReceiptUsb();
-            } else if (device) {
-              printReceiptBluetooth();
-            } else {
-              connectToDevice();
-            }
-            mixpanel.trackViewInvoiceAction({ print: true });
-          }}
-        >
-          <span>
-            <PrintIcon />
-          </span>
-          {invoiceSettings?.printMode === "usb"
-            ? "Print Receipt"
-            : device
-              ? "Print Receipt"
-              : isConnecting || isLoading
-                ? "Connecting..."
-                : "Connect to Printer"}
-        </button>
-
-        {services?.length > 0 && invoiceSettings?.printMode === "usb" && (
+      {isUsbPrinter && isConfirmSale && !device && services?.length > 0 ? (
+        <div>
           <Select value={device} onValueChange={setDevice}>
-            <SelectTrigger intent="outline" className="flex-shrink-0">
+            <SelectTrigger
+              intent="outline"
+              className={cn("flex-shrink-0 h-full text-medium text-16")}
+            >
               <SelectValue placeholder="Select Printer">
                 {services.find((option) => option === device) ||
                   "Select a Printer"}
@@ -835,23 +835,97 @@ export default function ThermalPrinterButton({
               ))}
             </SelectContent>
           </Select>
-        )}
+        </div>
+      ) : (
+        <div className="flex gap-2">
+          {isConfirmSale ? (
+            <ButtonWithLoader
+              onClick={() => {
+                if (JSPM.websocket_status !== WSStatus.Open && isUsbPrinter) {
+                  printReceiptUsb();
+                }
+                setIsSaveAndPrint(true);
+              }}
+              disabledAndLoading={disabledAndLoading}
+              type={
+                JSPM.websocket_status !== WSStatus.Open && isUsbPrinter
+                  ? "button"
+                  : "submit"
+              }
+              iconStart={PrintIcon}
+            >
+              Save & Print
+            </ButtonWithLoader>
+          ) : (
+            <button
+              className={cn(
+                buttonVariants({
+                  size: 2,
+                  intent: "outline",
+                  className: "cursor-pointer",
+                }),
+              )}
+              disabled={isConnecting}
+              onClick={() => {
+                if (invoiceSettings?.printMode === "usb") {
+                  printReceiptUsb();
+                } else if (device) {
+                  printReceiptBluetooth();
+                } else {
+                  connectToDevice();
+                }
+                mixpanel.trackViewInvoiceAction({ print: true });
+              }}
+            >
+              <span>
+                <PrintIcon />
+              </span>
+              {invoiceSettings?.printMode === "usb"
+                ? "Print Receipt"
+                : device
+                  ? "Print Receipt"
+                  : isConnecting || isLoading
+                    ? "Connecting..."
+                    : "Connect to Printer"}
+            </button>
+          )}
 
-        {device && invoiceSettings?.printMode !== "usb" && (
-          <button
-            className={cn(
-              buttonVariants({
-                size: 2,
-                intent: "dangerOutline",
-                className: "cursor-pointer",
-              }),
+          {services?.length > 0 &&
+            invoiceSettings?.printMode === "usb" &&
+            !isConfirmSale && (
+              <Select value={device} onValueChange={setDevice}>
+                <SelectTrigger intent="outline" className={cn("flex-shrink-0")}>
+                  <SelectValue placeholder="Select Printer">
+                    {services.find((option) => option === device) ||
+                      "Select a Printer"}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {services.map((printer) => (
+                    <SelectItem key={printer} value={printer}>
+                      {printer}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             )}
-            onClick={disconnectDevice}
-          >
-            Disconnect
-          </button>
-        )}
-      </div>
+
+          {device && invoiceSettings?.printMode !== "usb" && !isConfirmSale && (
+            <button
+              className={cn(
+                buttonVariants({
+                  size: 2,
+                  intent: "dangerOutline",
+                  className: "cursor-pointer",
+                }),
+              )}
+              onClick={disconnectDevice}
+            >
+              Disconnect
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
 

@@ -1,0 +1,391 @@
+import { TrashIconRed } from "@/components/icons";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { UnitsInputWIthSelect } from "@/components/inventory/add-item/low-stock-section";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooterBordered,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input, PositiveDecimalInput } from "@/components/ui/input";
+import { BodyMd } from "@/components/ui/typography";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+const EditBillingItemDialog = ({
+  children,
+  open,
+  setOpen,
+  item,
+  update,
+  index,
+  remove,
+}) => {
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContentBordered title="Edit Billing Item Details">
+        <div>
+          <EditBillingItemForm
+            item={item}
+            update={update}
+            index={index}
+            remove={remove}
+            onSuccess={() => {
+              setOpen(false);
+            }}
+          />
+        </div>
+      </DialogContentBordered>
+    </Dialog>
+  );
+};
+
+const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
+  const form = useForm({
+    resolver: zodResolver(billingItemSchema),
+    defaultValues: {
+      name: item?.title || "",
+      quantity: {
+        stock: Number(item?.quantity) || "",
+        type: item?.isSecondaryUnit ? "secondary" : "primary",
+      },
+      rate: {
+        price: Number(item?.rate) || null,
+      },
+      discount: {
+        discountPercent: Number(item?.discountPercent) || "",
+        discountAmount: Number(item?.discountAmount) || "",
+      },
+      subtotal: 0,
+    },
+  });
+
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const { setValue } = form;
+
+  const quantity = Number(form.watch("quantity").stock);
+  const rate = form.watch("rate").price;
+
+  const totalAMmount = quantity * rate;
+
+  const discountPercent = form.watch("discount").discountPercent;
+
+  const discountAmount = form.watch("discount").discountAmount;
+
+  const subtotal = form.watch("subtotal");
+
+  useEffect(() => {
+    if (discountPercent) {
+      const disAmount = totalAMmount * (Number(discountPercent) / 100);
+      setValue("discount", {
+        discountPercent: discountPercent,
+        discountAmount: Number(disAmount.toFixed(2)),
+      });
+    }
+  }, [totalAMmount, setValue]);
+
+  useEffect(() => {
+    const subTotal = Number(totalAMmount || 0) - Number(discountAmount || 0);
+    setValue("subtotal", subTotal);
+  }, [totalAMmount, discountAmount, setValue]);
+
+  function onSubmit(data) {
+    const billingData = {
+      ...item,
+      quantity: Number(data.quantity.stock),
+      rate: Number(data.rate.price),
+      discountPercent: data.discount.discountPercent,
+      discountAmount: data.discount.discountAmount,
+      isSecondaryUnit: data.quantity.type === "secondary" ? true : false,
+    };
+    update(index, billingData);
+    onSuccess();
+  }
+  const salesPrice = item?.salesPrice;
+  const primaryUnit = item?.primaryUnit;
+  const secondaryUnit = item?.secondaryUnit;
+  const conversionRate = item?.conversionRate;
+  const secondaryUnitSalesPrice = item?.secondaryUnitSalesPrice;
+  const wholesalePrice = item?.wholesalePrice;
+  const wholesaleQuantity = item?.wholesaleQuantity;
+
+  const unitType = form.watch("quantity").type;
+  return (
+    <Form {...form}>
+      <form
+        onSubmit={(e) => {
+          form.handleSubmit(onSubmit)(e);
+        }}
+      >
+        <DialogContentBorderedScrollableArea>
+          <div className="space-y-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Item Name</FormLabel>
+                  <FormControl>
+                    <Input
+                      intent="transparent"
+                      placeholder="Enter item name"
+                      disabled
+                      autoComplete="off"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="quantity"
+                render={({ field: { value, onChange, ...rest } }) => (
+                  <FormItem>
+                    <FormLabel>Quantity</FormLabel>
+                    {primaryUnit && secondaryUnit ? (
+                      <UnitsInputWIthSelect
+                        intent="transparent"
+                        value={value}
+                        onChange={onChange}
+                        onInputChange={(val) => {
+                          onChange({ ...value, stock: val });
+                          if (
+                            Number(val) >= Number(wholesaleQuantity) &&
+                            Number(wholesaleQuantity) &&
+                            unitType !== "secondary"
+                          ) {
+                            form.setValue("rate", {
+                              price: Number(wholesalePrice ?? 0),
+                            });
+                          } else if (
+                            Number(wholesaleQuantity) &&
+                            unitType !== "secondary"
+                          ) {
+                            form.setValue("rate", {
+                              price: Number(salesPrice ?? 0),
+                            });
+                          }
+                        }}
+                        onSelectChange={(val) => {
+                          onChange({ ...value, type: val });
+                          if (val === "secondary") {
+                            //if the type is secondary use secondary_unit_Sales_price else sales or purchase_price divided by conversion_rate
+                            const updateRate =
+                              Number(secondaryUnitSalesPrice) > 0
+                                ? Number(secondaryUnitSalesPrice)
+                                : Number(salesPrice) > 0
+                                  ? Number(salesPrice) /
+                                    Number(conversionRate || 1)
+                                  : 0;
+                            form.setValue("rate", {
+                              price: parseFloat(updateRate.toFixed(2)),
+                            });
+                          } else if (
+                            Number(quantity) >= Number(wholesaleQuantity) &&
+                            Number(wholesaleQuantity)
+                          ) {
+                            form.setValue("rate", {
+                              price: parseFloat(wholesalePrice ?? 0),
+                            });
+                          } else {
+                            form.setValue("rate", {
+                              price: parseFloat(salesPrice ?? 0),
+                            });
+                          }
+                        }}
+                        conversionRate={conversionRate || 1}
+                        options={[
+                          {
+                            value: "primary",
+                            label: primaryUnit,
+                          },
+                          {
+                            value: "secondary",
+                            label: secondaryUnit,
+                          },
+                        ]}
+                        {...rest}
+                      />
+                    ) : (
+                      <FormControl>
+                        <PositiveDecimalInput
+                          intent="transparent"
+                          value={value.stock}
+                          onChange={(val) => {
+                            onChange({ ...value, stock: val });
+                            if (
+                              Number(val) >= Number(wholesaleQuantity) &&
+                              Number(wholesaleQuantity)
+                            ) {
+                              form.setValue("rate", {
+                                price: parseFloat(wholesalePrice ?? 0),
+                              });
+                            } else if (Number(wholesaleQuantity)) {
+                              form.setValue("rate", {
+                                price: parseFloat(salesPrice ?? 0),
+                              });
+                            }
+                          }}
+                          className={primaryUnit && "pr-16"}
+                          endIcon={primaryUnit}
+                          {...rest}
+                        />
+                      </FormControl>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="rate"
+                render={({ field: { value, onChange, ...rest } }) => (
+                  <FormItem>
+                    <FormLabel>Rate</FormLabel>
+                    <FormControl>
+                      <PositiveDecimalInput
+                        value={value.price}
+                        intent="transparent"
+                        onChange={(val) => onChange({ ...value, price: val })}
+                        startIcon="Rs. "
+                        {...rest}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="discount"
+              render={({ field: { value, onChange } }) => (
+                <FormItem>
+                  <FormLabel className="font-normal text-16 flex-shrink-0">
+                    Discount
+                  </FormLabel>
+
+                  <div className="flex items-center gap-2">
+                    <FormControl>
+                      <PositiveDecimalInput
+                        endIcon="%"
+                        intent="transparent"
+                        containerClassName="w-[60%]"
+                        value={value.discountPercent}
+                        onChange={(value) => {
+                          const discountValue =
+                            Number(value) < 100 ? value : 100;
+
+                          onChange({
+                            discountAmount:
+                              Number(
+                                (
+                                  totalAMmount *
+                                  (Number(discountValue) / 100)
+                                ).toFixed(2),
+                              ) || "",
+                            discountPercent: discountValue,
+                          });
+                        }}
+                      />
+                    </FormControl>
+
+                    <span className="material-symbols-outlined text-icon-primary !text-18">
+                      link
+                    </span>
+                    <FormControl>
+                      <InputWithCurrencyPrefix
+                        intent="transparent"
+                        value={value.discountAmount}
+                        onChange={(value) => {
+                          if (totalAMmount) {
+                            let discountPercentValue = value
+                              ? Number(
+                                  ((value / totalAMmount) * 100).toFixed(2),
+                                )
+                              : "";
+                            if (Number(discountPercentValue) >= 100) {
+                              discountPercentValue = 100;
+                              value = totalAMmount;
+                            }
+                            onChange({
+                              discountPercent: discountPercentValue,
+                              discountAmount: value,
+                            });
+                          }
+                        }}
+                      />
+                    </FormControl>
+                  </div>
+                </FormItem>
+              )}
+            />
+            <div className="bg-surface-disabled p-3 rounded-4 flex justify-between">
+              <BodyMd>Total Amount:</BodyMd>
+              <BodyMd className="font-medium">
+                {currencyFormatter(subtotal)}
+              </BodyMd>
+            </div>
+          </div>
+        </DialogContentBorderedScrollableArea>
+        <DialogFooterBordered className="justify-between">
+          <Button
+            iconStart={TrashIconRed}
+            onClick={() => {
+              remove(index);
+              onSuccess();
+            }}
+            intent="ghost"
+            className="text-error"
+          >
+            Remove
+          </Button>
+          <div className="flex items-center gap-3">
+            <DialogClose asChild>
+              <Button intent="outline">Cancel</Button>
+            </DialogClose>
+
+            <Button type="submit">Save Item</Button>
+          </div>
+        </DialogFooterBordered>
+      </form>
+    </Form>
+  );
+};
+
+const billingItemSchema = z
+  .object({
+    name: z.any(),
+    quantity: z.object({
+      stock: z.coerce.number(),
+      type: z.string(),
+    }),
+    rate: z.any(),
+    discount: z.any(),
+    subtotal: z.coerce.number().optional(),
+  })
+  .refine((val) => val.quantity?.stock > 0, {
+    message: "Quantity is required",
+    path: ["quantity"],
+  });
+
+export { EditBillingItemDialog };

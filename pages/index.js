@@ -17,6 +17,7 @@ import { TogglePrivacyMode } from "@/features/dashboard/components/toggle-privac
 import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/stores/user";
 import { isCurrentBusinessArchived } from "@/utils";
+import { QuickPosButton } from "@/components/quick-pos-button";
 
 function DashboardPage() {
   const router = useRouter();
@@ -40,6 +41,14 @@ function DashboardPage() {
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
     "view_transaction_reports",
   );
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const displayQuickPosButton =
+    isPermissionViewItem &&
+    isPermissionCreateSale &&
+    !isPersonalFinance &&
+    !isCurrentBusinessArchived();
 
   useEffect(() => {
     if (router.query.profile) {
@@ -101,7 +110,10 @@ function DashboardPage() {
             {isPermissionViewHomepageStats && privacyMode && (
               <TogglePrivacyMode />
             )}
-            {!isCurrentBusinessArchived() && <DashboardQuickActions />}
+            {displayQuickPosButton && <QuickPosButton />}
+            {!isCurrentBusinessArchived() && (
+              <DashboardQuickActions privacyMode={privacyMode} />
+            )}
           </PageActions>
         </div>
 
