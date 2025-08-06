@@ -416,7 +416,7 @@ const BillingItemsSection = ({
                       className="flex-shrink-0 p-0"
                       intent="plain"
                       onClick={() => {
-                        const taxPercent = Object.keys(taxRate[0])[0];
+                        const taxPercent = "13.00";
                         const discountedAmount = subtotal - discountAmount;
                         const taxAmount =
                           discountedAmount * (Number(taxPercent) / 100);
