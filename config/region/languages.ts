@@ -48,7 +48,7 @@ const languages = {
     nativeName: "Indonesian",
     languageCode: "id",
     countryCode: "ID",
-    flag: "/img/flags/usa.png",
+    flag: "/img/flags/indonesia.png",
   }),
 };
 

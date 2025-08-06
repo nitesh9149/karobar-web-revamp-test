@@ -95,7 +95,7 @@ const countries = {
   indonesia: new Country({
     name: "Indonesia",
     code: "id",
-    flag: "/img/flags/nepal.png",
+    flag: "/img/flags/indonesia.png",
     phoneNumberCode: "+62",
     phoneNumberHintText: "8XXXXXXXXX",
     phoneNumberLength: 13,
