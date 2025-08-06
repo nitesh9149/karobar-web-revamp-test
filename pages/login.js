@@ -32,6 +32,7 @@ export default function LoginPage() {
       mixpanel.reset();
     }
 
+    Cookies.remove(TOKEN_KEY);
     Cookies.remove(TOKEN_KEY, {
       domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
     });

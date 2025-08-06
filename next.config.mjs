@@ -1,5 +1,3 @@
-/** @type {import('next').NextConfig} */
-
 const securityHeaders = [
   {
     key: "X-Frame-Options",
@@ -11,8 +9,12 @@ const securityHeaders = [
   },
 ];
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["geist"],
+  compiler: {
+    removeConsole: process.env.REMOVE_CONSOLE === "true" ? true : false,
+  },
   async headers() {
     return [
       {
