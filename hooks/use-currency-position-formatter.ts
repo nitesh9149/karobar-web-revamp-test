@@ -1,13 +1,15 @@
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
-import { currencyPositions } from "@/config/region";
+import { CurrencyPositionEnum } from "@/config/region";
 import { useNumberFormatter } from "./use-number-formatter";
 import { useDecimalPlaceFormatter } from "./use-decimal-place-formatter";
 import { useCallback } from "react";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function useCurrencyPositionFormatter(
   options: { privacyMode?: boolean } = { privacyMode: false },
 ) {
+  const { t } = useTranslation();
   const numberFormatter = useNumberFormatter();
   const decimalFormatter = useDecimalPlaceFormatter();
 
@@ -40,16 +42,23 @@ export function useCurrencyPositionFormatter(
         ? "X".repeat(6)
         : numberFormatter(decimalFormatter(+number));
 
-      if (currencyPositions.start === currencyPos) {
-        formattedStr = currency.code + ". " + formattedStr;
+      const translatedCurrencyCode = t(currency.translation);
+
+      if (CurrencyPositionEnum.start === currencyPos) {
+        formattedStr = translatedCurrencyCode + " " + formattedStr;
       } else {
-        formattedStr = formattedStr + " " + currency.code;
+        const removeTrailingDot = translatedCurrencyCode.includes(".")
+          ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
+          : translatedCurrencyCode;
+
+        formattedStr = formattedStr + " " + removeTrailingDot;
       }
 
       return formattedStr;
     },
     [
-      currency.code,
+      t,
+      currency.translation,
       currencyPosition,
       decimalFormatter,
       numberFormatter,

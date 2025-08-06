@@ -53,7 +53,7 @@ export const AddPhoneNumberForm = ({
       }),
     ),
     defaultValues: {
-      dialCode: country.dialCode,
+      dialCode: country.phoneNumberCode,
       phoneNumber: "",
     },
   });
@@ -129,8 +129,9 @@ const PhoneNumberComboBox = ({ value: currentCode, onChange }) => {
             iconEnd={UnfoldIcon}
             className="w-[150px] justify-between font-normal h-11 py-0"
           >
-            {region.countries.find(({ dialCode }) => dialCode === currentCode)
-              ?.dialCode ?? "Select Country Code"}
+            {region.countries.find(
+              ({ phoneNumberCode }) => phoneNumberCode === currentCode,
+            )?.phoneNumberCode ?? "Select Country Code"}
           </Button>
         </FormControl>
       </PopoverTrigger>
@@ -139,20 +140,22 @@ const PhoneNumberComboBox = ({ value: currentCode, onChange }) => {
           <CommandInput placeholder="Search country name" autoComplete="off" />
           <CommandEmpty>Country not found.</CommandEmpty>
           <CommandList>
-            {region.countries.map(({ name, dialCode, flag }) => (
+            {region.countries.map(({ name, phoneNumberCode, flag }) => (
               <CommandItem
-                key={dialCode}
-                value={dialCode}
+                key={phoneNumberCode}
+                value={phoneNumberCode}
                 onSelect={() => {
-                  onChange(dialCode);
+                  onChange(phoneNumberCode);
                   setPopoverOpen(false);
                 }}
               >
-                <CommandItemIndicator isSelected={currentCode === dialCode} />
+                <CommandItemIndicator
+                  isSelected={currentCode === phoneNumberCode}
+                />
                 <figure className="relative size-4 overflow-hidden mr-2">
                   <Image src={flag} alt={`${name} Flag`} fill />
                 </figure>
-                {`${name} (${dialCode})`}
+                {`${name} (${phoneNumberCode})`}
               </CommandItem>
             ))}
           </CommandList>

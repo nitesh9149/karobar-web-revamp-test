@@ -13,6 +13,7 @@ import { capitalize } from "lodash";
 
 import "../styles/globals.css";
 import "../styles/icons.css";
+import { region } from "@/config/region";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -20,10 +21,10 @@ function MyApp({ Component, pageProps }) {
 
   /*
     We also need to support font family for component rendered using portal,
-    So on client side we use useEffect to add className on bady tag. 
+    So on client side we use useEffect to add className on bady tag.
     Which make's sure that every element rendered within portal inherit's the right font family
 
-    If you want to learn more about why are we doing this. 
+    If you want to learn more about why are we doing this.
     Follow this link: https://github.com/vercel/next.js/issues/44840
   */
   useEffect(() => {
@@ -69,7 +70,11 @@ function MyApp({ Component, pageProps }) {
     // Since these page's are SSG. We need to make sure that the fontFamily on pre-rendered page
     // and after the react runs sideEffect are same and doesn't cause any flicker issue
     <Fragment>
-      <NextSeo defaultTitle="Karobar" titleTemplate="%s | Karobar" />
+      <NextSeo
+        defaultTitle="Karobar"
+        titleTemplate="%s | Karobar"
+        description={region.appDescription}
+      />
       <div className={`h-full ${GeistSans.className}`}>
         <GlobalProviders>
           {getLayout(<Component {...pageProps} />)}

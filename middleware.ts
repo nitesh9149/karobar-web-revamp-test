@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
 import { isAndroid, isIOS } from "./hooks/use-os";
-import { region } from "./config/region";
 
 const isPage = (req: NextRequest, url: string) =>
   req.nextUrl.pathname.startsWith(url);

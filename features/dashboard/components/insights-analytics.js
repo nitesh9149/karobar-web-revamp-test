@@ -21,7 +21,7 @@ import {
   INSIGHT_DURATIONS,
 } from "./insights-page-actions";
 import { useInsightsChart } from "../queries-mutations";
-import { calendarTypes } from "@/config/region";
+import { CalendarTypeEnum } from "@/config/region";
 import { useUserStore } from "@/stores/user";
 import { useTranslation } from "next-i18next";
 
@@ -40,20 +40,20 @@ const INTENT_MAPPINGS_WITH_CSS_VARIABLE = {
 
 const QUARTERLY_MAPPING_WITH_MONTH = {
   "First Quarter": {
-    [calendarTypes.ad]: "Oct - Dec",
-    [calendarTypes.bs]: "Kar - Pou",
+    [CalendarTypeEnum.ad]: "Oct - Dec",
+    [CalendarTypeEnum.bs]: "Kar - Pou",
   },
   "Second Quarter": {
-    [calendarTypes.ad]: "Jan - Mar",
-    [calendarTypes.bs]: "Mag - Cha",
+    [CalendarTypeEnum.ad]: "Jan - Mar",
+    [CalendarTypeEnum.bs]: "Mag - Cha",
   },
   "Third Quarter": {
-    [calendarTypes.ad]: "Apr - Jun",
-    [calendarTypes.bs]: "Bai - Asar",
+    [CalendarTypeEnum.ad]: "Apr - Jun",
+    [CalendarTypeEnum.bs]: "Bai - Asar",
   },
   "Fourth Quarter": {
-    [calendarTypes.ad]: "Jul - Sep",
-    [calendarTypes.bs]: "Shr - Ash",
+    [CalendarTypeEnum.ad]: "Jul - Sep",
+    [CalendarTypeEnum.bs]: "Shr - Ash",
   },
 };
 

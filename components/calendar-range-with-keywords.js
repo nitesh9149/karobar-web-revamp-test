@@ -10,7 +10,7 @@ import { isAfter, isBefore, isSameDay, isValid, parse } from "date-fns";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
-import { calendarTypes, dateFormats } from "@/config/region";
+import { CalendarTypeEnum, DateFormatEnum } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
 import { formatObj } from "nepali-date-converter/dist/lib/nepali-date-helper";
 import { useTranslation } from "@/lib/next-i18next";
@@ -66,10 +66,10 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   function onFromInputChange(value) {
     let parsedDate;
 
-    if (calendarTypes.bs === calendarType) {
+    if (CalendarTypeEnum.bs === calendarType) {
       parsedDate = nepaliDateParser(value);
     } else {
-      parsedDate = parse(value, dateFormats.yyyymmddHyphen, new Date());
+      parsedDate = parse(value, DateFormatEnum.yyyymmddHyphen, new Date());
     }
 
     if (isValid(parsedDate)) {
@@ -91,10 +91,10 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   function onToInputChange(value) {
     let parsedDate;
 
-    if (calendarType === calendarTypes.bs) {
+    if (calendarType === CalendarTypeEnum.bs) {
       parsedDate = nepaliDateParser(value);
     } else {
-      parsedDate = parse(value, dateFormats.yyyymmddHyphen, new Date());
+      parsedDate = parse(value, DateFormatEnum.yyyymmddHyphen, new Date());
     }
 
     if (isValid(parsedDate)) {
@@ -287,7 +287,7 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
     })),
   );
 
-  const isNepaliCalendar = calendarTypes.bs === calendarType;
+  const isNepaliCalendar = CalendarTypeEnum.bs === calendarType;
 
   return (
     <Label className="flex flex-col gap-y-0">
@@ -305,7 +305,7 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
           if (isValid(parsedDate)) {
             onChange(
               dateFormatter(parsedDate, {
-                formatStr: dateFormats.yyyymmddHyphen,
+                formatStr: DateFormatEnum.yyyymmddHyphen,
               }),
             );
           }
@@ -313,7 +313,7 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
         onBlur={() => {
           const parsedDate = isNepaliCalendar
             ? nepaliDateParser(value)
-            : parse(value, dateFormats.yyyymmddHyphen, new Date());
+            : parse(value, DateFormatEnum.yyyymmddHyphen, new Date());
 
           const customValidation = endDate
             ? isAfter(parsedDate, range.from)

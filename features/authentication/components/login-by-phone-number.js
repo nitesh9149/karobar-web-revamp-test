@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/command";
 import { sendOtpRequest } from "../services";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
   const { toast } = useToast();
@@ -138,7 +138,7 @@ function CountryDialCodeCombobox({ country, setCountry }) {
             src={country.flag}
           />
         </figure>
-        <span>{country.dialCode}</span>
+        <span>{country.phoneNumberCode}</span>
       </PopoverTrigger>
 
       <PopoverContent

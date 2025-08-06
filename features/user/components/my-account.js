@@ -157,7 +157,7 @@ const MyAccountForm = () => {
         <DialogContentBasic
           title="verifyOTP"
           description={t("enterVerificationCode", {
-            code: country.dialCode,
+            code: country.phoneNumberCode,
             phone: phoneNumber,
           })}
           className="p-6 max-w-md overflow-y-auto"

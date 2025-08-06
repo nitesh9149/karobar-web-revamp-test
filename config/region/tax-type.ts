@@ -6,3 +6,5 @@ enum TaxTypeEnum {
   Vat13 = 13,
   Vat15 = 15,
 }
+
+export default TaxTypeEnum;

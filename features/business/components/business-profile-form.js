@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { businessTypes } from "@/data/business";
 import { BusinessCategoryComboBox } from "@/components/business-category-combobox";
-import { capitalize } from "@/utils";
+import { capitalize, cn } from "@/utils";
 import { ImageUpload } from "@/components/image-upload";
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 import { DistrictComboBox } from "./district-combobox";
@@ -291,7 +291,7 @@ const BusinessProfileForm = () => {
             </div>
           </div>
 
-          {region.enableBusinessLocation && (
+          {country.enableBusinessLocation && (
             <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
               <SectionTitle title="addressInformation" />
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -300,7 +300,7 @@ const BusinessProfileForm = () => {
                   name="province"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t(country.provinceTerm)}</FormLabel>
+                      <FormLabel>{t("province")}</FormLabel>
                       <ProvinceComboBox
                         {...field}
                         onChange={(idx) => {
@@ -318,7 +318,7 @@ const BusinessProfileForm = () => {
                   name="district"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t(country.districtTerm)}</FormLabel>
+                      <FormLabel>{t("district")}</FormLabel>
                       <DistrictComboBox
                         province={province}
                         {...field}
@@ -337,7 +337,7 @@ const BusinessProfileForm = () => {
                   name="municipality"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t(country.municipalityTerm)}</FormLabel>
+                      <FormLabel>{t("municipality")}</FormLabel>
                       <MunicipalityComboBox district={district} {...field} />
                       <FormMessage />
                     </FormItem>
@@ -363,20 +363,30 @@ const BusinessProfileForm = () => {
 
           <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
             <SectionTitle title="financialInformation" />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="registrationNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("registrationNumber")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder="enterRegistrationNumber" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-6",
+                country.enablePan && "lg:grid-cols-2",
+              )}
+            >
+              {country.enablePan && (
+                <FormField
+                  control={form.control}
+                  name="registrationNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("registrationNumber")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="enterRegistrationNumber"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               <TotalPaymentAccounts />
             </div>
           </div>

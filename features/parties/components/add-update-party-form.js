@@ -7,7 +7,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, PhoneNumberInput } from "@/components/ui/input";
+import {
+  DatePicker,
+  Input,
+  PanNumberInput,
+  PhoneNumberInput,
+} from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import {
@@ -55,6 +60,7 @@ import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
@@ -91,8 +97,7 @@ const AddEditPartyForm = ({
   const partyId = router.query.id;
   const { t } = useTranslation();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const userCountryName = useUserStore((state) => state.user.country.name);
-  const isNepal = userCountryName === "Nepal";
+  const country = useUserCountry();
 
   const { isPersonalFinance, uploadPartyImage, partyCategory } =
     useBusinessStore(
@@ -251,7 +256,7 @@ const AddEditPartyForm = ({
     !editMode &&
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
-    isNepal && formData.append("pan_number", panNo);
+    country.enablePan && formData.append("pan_number", panNo);
     formData.append("share_link", true);
 
     // formData.append(
@@ -556,7 +561,7 @@ const AddEditPartyForm = ({
                     )}
                   />
 
-                  {isNepal && (
+                  {country.enablePan && (
                     <FormField
                       name="panNo"
                       control={form.control}
@@ -564,7 +569,13 @@ const AddEditPartyForm = ({
                         <FormItem>
                           <FormLabel>{t("panNumberTerm")}</FormLabel>
                           <FormControl>
-                            <Input
+                            <PanNumberInput
+                              intent="transparent"
+                              placeholder="enterPanNo"
+                              {...field}
+                              onChange={field.onChange}
+                            />
+                            {/* <Input
                               min="0"
                               type="number"
                               intent="transparent"
@@ -573,7 +584,7 @@ const AddEditPartyForm = ({
                               onChange={(e) =>
                                 field.onChange(e.target.value.slice(0, 9))
                               }
-                            />
+                            />*/}
                           </FormControl>
                           <FormMessage />
                         </FormItem>

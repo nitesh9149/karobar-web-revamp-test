@@ -146,7 +146,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
           )}
 
           <div className="flex gap-x-3 ml-auto items-center">
-            <LanguageSwitch />
+            {region.showLanguageSelect() && <LanguageSwitch />}
             <KeyboardShortCutsPopover
               shortCuts={keyboardShortcuts}
               handleToggleSidebar={handleToggleSidebar}
@@ -1151,7 +1151,7 @@ function LanguageSwitch() {
                   />
                 </figure>
               )}
-              <p>{language.name}</p>
+              <p>{language.nativeName}</p>
             </div>
           </SelectItem>
         ))}

@@ -50,10 +50,10 @@ import {
 } from "./pin-dialog";
 import {
   region,
-  currencyPositions,
-  dateFormats,
-  numberFormats,
-  timeFormats,
+  CurrencyPositionEnum,
+  DateFormatEnum,
+  TimeFormatEnum,
+  NumberFormatEnum,
 } from "@/config/region";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
@@ -132,7 +132,7 @@ const GeneralSettingsSection = () => {
                   <figure className="relative size-4 overflow-hidden">
                     <Image src={language.flag} alt={`${language.name}`} fill />
                   </figure>
-                  <span>{language.name}</span>
+                  <span>{language.nativeName}</span>
                 </div>
               </SelectItemWithItemText>
             ))}
@@ -217,7 +217,7 @@ const GeneralSettingsSection = () => {
                 currencyPosition: selectedCurrencyPosition,
               });
             }}
-            options={Object.values(currencyPositions).map((value) => {
+            options={Object.values(CurrencyPositionEnum).map((value) => {
               return {
                 value,
                 label: t(value),
@@ -284,7 +284,7 @@ const GeneralSettingsSection = () => {
                 mixpanel.trackAppSettings({ dateFormat: value });
                 updateUserPreferences({ dateFormat: value });
               }}
-              options={Object.values(dateFormats).map((value) => ({
+              options={Object.values(DateFormatEnum).map((value) => ({
                 value,
                 label: dateFormatter(new Date(), { formatStr: value }),
               }))}
@@ -306,7 +306,7 @@ const GeneralSettingsSection = () => {
                 mixpanel.trackAppSettings({ timeFormat: value });
                 updateUserPreferences({ timeFormat: value });
               }}
-              options={Object.values(timeFormats).map((formatStr) => ({
+              options={Object.values(TimeFormatEnum).map((formatStr) => ({
                 value: formatStr,
                 label: format(new Date(), formatStr),
               }))}
@@ -327,7 +327,7 @@ const GeneralSettingsSection = () => {
           aria-label="Number Format"
           aria-describedby="numberFormat"
           value={numberFormat}
-          options={Object.values(numberFormats).map((numberFormat) => ({
+          options={Object.values(NumberFormatEnum).map((numberFormat) => ({
             label: numberFormat,
             value: numberFormat,
           }))}

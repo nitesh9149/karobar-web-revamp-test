@@ -8,6 +8,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useInvitationDetail } from "@/features/staffs/queries-mutations";
 import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
+import { region } from "@/config/region";
 
 const routePermissionMapping = {
   "/sale-insights": "view_homepage_stats",
@@ -184,13 +185,11 @@ const personalFinanceRestrictedRoutes = [
   "/settings/feature-settings/invoice-print",
   "/settings/business/close-fiscal-year",
   "/settings/business/archive-business",
-
   "/quick-pos",
 ];
 
 const archivedBusinessRestrictedRoutes = [
   "/manage-staffs",
-
   "/inventory/add",
   "/inventory/[id]/edit",
 
@@ -237,6 +236,9 @@ const archivedBusinessRestrictedRoutes = [
   "/quick-pos",
 ];
 
+// It'll store a list of route from where we can delete business
+const accountDeleteRoutes = ["/settings/business/delete"];
+
 function ProtectedLayout({ children }) {
   const router = useRouter();
   const { ready } = useTranslation();
@@ -257,6 +259,10 @@ function ProtectedLayout({ children }) {
   const isArchivedBusinessRestrictedRoute =
     archivedBusinessRestrictedRoutes.includes(router.pathname) ||
     archivedBusinessRestrictedRoutes.includes(asPathWithoutQuery);
+
+  const isAccountDeleteRoute =
+    accountDeleteRoutes.includes(router.pathname) ||
+    accountDeleteRoutes.includes(asPathWithoutQuery);
 
   const {
     role,
@@ -298,7 +304,7 @@ function ProtectedLayout({ children }) {
     }
   }, [isPersonalFinance, router, business, isPersonalFinanceRestrictedRoute]);
 
-  // Code inside the useEffect will only be executed current business is archived
+  // Code inside following useEffect will only be executed if  current business is archived
   useEffect(() => {
     if (isCurrentBusinessArchived() && business) {
       if (isArchivedBusinessRestrictedRoute) {
@@ -307,8 +313,7 @@ function ProtectedLayout({ children }) {
     }
   }, [router, business, isArchivedBusinessRestrictedRoute]);
 
-  // This will check for pages which need's admine role and isn't tied to a particular
-  // permission key
+  // This will check for pages which need's admine role and isn't tied to a particula permission key
   const isPagesWithBusinessAdminRoleReq = ["/settings/subscription"].includes(
     router.pathname || asPathWithoutQuery,
   );
@@ -320,6 +325,12 @@ function ProtectedLayout({ children }) {
     }
   }, [isPagesWithBusinessAdminRoleReq, role, router]);
 
+  useEffect(() => {
+    if (!region.enableAccountDeletion && isAccountDeleteRoute) {
+      router.replace("/");
+    }
+  }, [isAccountDeleteRoute, router]);
+
   const isPageWithoutBusinessRequired = [
     "/account-setup",
     "/choose-account",
@@ -327,7 +338,7 @@ function ProtectedLayout({ children }) {
   ].includes(router.pathname);
 
   /*
-     Depending on the business being selected. 
+     Depending on the business being selected.
      It determines if a route is restricted or not
   */
   const isRestrictedToViewPage =
@@ -337,7 +348,8 @@ function ProtectedLayout({ children }) {
         : business && !hasAccess && permissionKey,
     ) ||
     (role !== "Admin" && isPagesWithBusinessAdminRoleReq) ||
-    (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived());
+    (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
+    (!region.enableAccountDeletion && isAccountDeleteRoute);
 
   if (
     !user ||

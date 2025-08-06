@@ -16,7 +16,7 @@ function DialCodePreview() {
           src={country.flag}
         />
       </figure>
-      <span>{country.dialCode}</span>
+      <span>{country.phoneNumberCode}</span>
     </div>
   );
 }
@@ -32,7 +32,7 @@ const PhoneNumberWithDialCode = forwardRef(
         {...props}
       />
     );
-  }
+  },
 );
 
 PhoneNumberWithDialCode.displayName = "PhoneNumberWithDialCode";

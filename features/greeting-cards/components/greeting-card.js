@@ -1,5 +1,4 @@
 import { BodyMd, HeadingXl } from "@/components/ui/typography";
-import { region } from "@/config/region";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 

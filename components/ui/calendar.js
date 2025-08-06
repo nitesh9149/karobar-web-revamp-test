@@ -3,7 +3,7 @@ import { DayPicker } from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
 import { useUserStore } from "@/stores/user";
-import { calendarTypes } from "@/config/region";
+import { CalendarTypeEnum } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
 import {
   EPOCH_YEAR,
@@ -15,7 +15,7 @@ import {
 function Calendar(props) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
 
-  return calendarTypes.bs === calendarType ? (
+  return CalendarTypeEnum.bs === calendarType ? (
     <NepaliCalendar {...props} />
   ) : (
     <StandardCalendar {...props} />
@@ -35,7 +35,7 @@ function StandardCalendar({
       showOutsideDays={showOutsideDays}
       className={cn(
         "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
-        className
+        className,
       )}
       classNames={{
         months: "flex flex-col space-y-4",
@@ -45,7 +45,7 @@ function StandardCalendar({
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ intent: "ghost" }),
-          "absolute text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
+          "absolute text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0",
         ),
         nav_button_previous: "left-1",
         nav_button_next: "right-1",
@@ -60,7 +60,7 @@ function StandardCalendar({
           "w-full aspect-square relative overflow-hidden p-0 text-center text-14 focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-surface-primary [&:has([aria-selected].day-outside)]:bg-surface-primary [&:has([aria-selected].day-range-end)]:rounded-r-3",
           props.mode === "range"
             ? "[&:has(>.day-range-end)]:rounded-r-3 [&:has(>.day-range-start)]:!bg-fill-primary [&:has(>.day-range-start)]:!text-primary-on-bg-fill [&:has(>.day-range-start)]:rounded-l-3"
-            : "[&:has([aria-selected])]:rounded-3"
+            : "[&:has([aria-selected])]:rounded-3",
         ),
 
         day: cn("w-full aspect-square p-0 font-normal"),
@@ -102,7 +102,7 @@ function NepaliCalendar({
         ? NepaliDate.fromAD(
             typeof initiallySelected === "string"
               ? new Date(initiallySelected)
-              : initiallySelected
+              : initiallySelected,
           )
         : new NepaliDate();
     } else if (mode === "range") {
@@ -120,7 +120,7 @@ function NepaliCalendar({
         ? NepaliDate.fromAD(
             typeof initiallySelected === "string"
               ? new Date(initiallySelected)
-              : initiallySelected
+              : initiallySelected,
           )
         : undefined;
     } else if (mode === "range") {
@@ -258,7 +258,7 @@ function NepaliCalendar({
         ? NepaliDate.fromAD(
             typeof initiallySelected === "string"
               ? new Date(initiallySelected)
-              : initiallySelected
+              : initiallySelected,
           )
         : undefined;
 
@@ -278,7 +278,7 @@ function NepaliCalendar({
     <div
       className={cn(
         "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
-        className
+        className,
       )}
     >
       <div className="space-y-4">
@@ -344,7 +344,7 @@ function NepaliCalendar({
                     rangePosition === "rangeStart" && "rounded-r-none",
                     rangePosition === "rangeEnd" && "rounded-l-none",
                     rangePosition === "rangeMiddle" &&
-                      "bg-surface-primary text-default rounded-none"
+                      "bg-surface-primary text-default rounded-none",
                   )}
                 >
                   {date.getDate()}
@@ -412,7 +412,7 @@ function getDatesOfMonth(monthDate) {
       date++
     ) {
       previousMonthDates.push(
-        new NepaliDate(previousYear, previousMonthIndex, date)
+        new NepaliDate(previousYear, previousMonthIndex, date),
       );
     }
   }

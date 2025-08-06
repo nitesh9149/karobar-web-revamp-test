@@ -154,8 +154,8 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
             <HeadingXl>{t("otpVerification")}</HeadingXl>
             <BodyLg as="p" className="font-normal text-default-secondary">
               {t("enterVerificationCode", {
-                code: country.dialCode,
                 phone: maskedPhoneNumber,
+                code: country.phoneNumberCode,
               })}
             </BodyLg>
           </div>

@@ -1,82 +1,157 @@
-import { CalendarType, calendarTypes } from "./calendar-types";
-import { countries, Country } from "./countries";
-import { currencies, Currency } from "./currencies";
-import { DateFormat, dateFormats } from "./date-formats";
+import { Country, countries } from "./countries";
+import { Currency, currencies } from "./currencies";
 import { Language, languages } from "./languages";
-import { TimeFormat, timeFormats } from "./time-formats";
+import { TimeFormatEnum } from "./time-format";
+import { DateFormatEnum } from "./date-format";
+import { CalendarTypeEnum } from "./calendar-type";
+import { CurrencyPositionEnum } from "./currency-position";
+import { NumberFormatEnum } from "./number-format";
 
-const currencyPositions = {
-  start: "start",
-  end: "end",
-} as const;
-
-const numberFormats = {
-  nepali: "10,00,000",
-  international: "1,000,000",
-} as const;
-
-type Region = {
+class Region {
   appName: string;
+  appDescription: string;
+  countries: Country[];
   defaultCountry: Country;
-  countries: Array<Country>;
-  defaultCurrency: Currency;
-  currencies: Array<Currency>;
+  languages: Language[];
   defaultLanguage: Language;
-  languages: Array<Language>;
+  currencies: Currency[];
+  defaultCurrency: Currency;
+  currencyPosition: CurrencyPositionEnum;
+  defaultCalendarType: CalendarTypeEnum;
+  calendarTypes: CalendarTypeEnum[];
+  dateFormat: DateFormatEnum;
+  timeFormat: TimeFormatEnum;
+  numberFormat: NumberFormatEnum;
 
-  currencyPosition: string;
-  numberFormat: string;
-  calendarTypes: Array<CalendarType>;
-  calendarType: CalendarType;
-  timeFormat: TimeFormat;
-  dateFormat: DateFormat;
   hasPhoneLogin: boolean;
   hasSocialLogin: boolean;
-
-  enableBusinessLocation: boolean;
   enableMultiBusiness: boolean;
   enableMultiStaff: boolean;
-};
+  enableAccountDeletion: boolean;
 
-type SupportedRegion = "nepal";
+  constructor({
+    appName,
+    appDescription,
+    countries,
+    defaultCountry,
+    languages,
+    defaultLanguage,
+    currencies,
+    defaultCurrency,
+    currencyPosition,
+    defaultCalendarType,
+    calendarTypes,
+    dateFormat,
+    timeFormat,
+    numberFormat,
 
-const REGIONS: Record<SupportedRegion, Region> = {
-  nepal: {
+    hasPhoneLogin,
+    hasSocialLogin,
+    enableMultiBusiness,
+    enableMultiStaff,
+    enableAccountDeletion,
+  }: {
+    appName: string;
+    appDescription: string;
+    countries: Country[];
+    defaultCountry: Country;
+    languages: Language[];
+    defaultLanguage: Language;
+    currencies: Currency[];
+    defaultCurrency: Currency;
+    currencyPosition: CurrencyPositionEnum;
+    defaultCalendarType: CalendarTypeEnum;
+    calendarTypes: CalendarTypeEnum[];
+    dateFormat: DateFormatEnum;
+    timeFormat: TimeFormatEnum;
+    numberFormat: NumberFormatEnum;
+
+    hasPhoneLogin: boolean;
+    hasSocialLogin: boolean;
+    enableMultiBusiness: boolean;
+    enableMultiStaff: boolean;
+    enableAccountDeletion: boolean;
+  }) {
+    this.appName = appName;
+    this.appDescription = appDescription;
+    this.countries = countries;
+    this.defaultCountry = defaultCountry;
+    this.languages = languages;
+    this.defaultLanguage = defaultLanguage;
+    this.currencies = currencies;
+    this.defaultCurrency = defaultCurrency;
+    this.currencyPosition = currencyPosition;
+    this.defaultCalendarType = defaultCalendarType;
+    this.calendarTypes = calendarTypes;
+    this.dateFormat = dateFormat;
+    this.timeFormat = timeFormat;
+    this.numberFormat = numberFormat;
+    this.hasPhoneLogin = hasPhoneLogin;
+    this.hasSocialLogin = hasSocialLogin;
+    this.enableMultiBusiness = enableMultiBusiness;
+    this.enableMultiStaff = enableMultiStaff;
+    this.enableAccountDeletion = enableAccountDeletion;
+  }
+
+  showLanguageSelect() {
+    return this.languages.length > 1;
+  }
+}
+
+const REGIONS: Record<string, Region> = {
+  nepal: new Region({
     appName: "Karobar",
+    appDescription: "Nepali Digital Khata",
     defaultCountry: countries.nepal,
     countries: [countries.nepal],
-    defaultCurrency: currencies.npr,
-    currencies: [currencies.npr],
-
-    defaultLanguage: languages.english,
     languages: [languages.english, languages.nepali],
-
-    // taxTypes: [TaxTypeEnum.vat0, TaxTypeEnum.vat13],
-    // panNumberLength: 9,
-
-    // default preferences
-    currencyPosition: currencyPositions.start,
-    calendarTypes: [calendarTypes.ad, calendarTypes.bs],
-    calendarType: calendarTypes.ad,
-    numberFormat: numberFormats.nepali,
-    timeFormat: timeFormats.twelveHour,
-    dateFormat: dateFormats.yyyymmdd,
-
+    defaultLanguage: languages.english,
+    currencies: [currencies.npr],
+    defaultCurrency: currencies.npr,
+    currencyPosition: CurrencyPositionEnum.start,
+    defaultCalendarType: CalendarTypeEnum.bs,
+    calendarTypes: [CalendarTypeEnum.ad, CalendarTypeEnum.bs],
+    dateFormat: DateFormatEnum.yyyymmdd,
+    timeFormat: TimeFormatEnum.twelveHour,
+    numberFormat: NumberFormatEnum.nepali,
     hasPhoneLogin: true,
-    hasSocialLogin: false,
-
-    enableMultiStaff: true,
+    hasSocialLogin: true,
     enableMultiBusiness: true,
-    enableBusinessLocation: true,
-  },
+    enableMultiStaff: true,
+    enableAccountDeletion: true,
+  }),
+
+  indonesia: new Region({
+    appName: "myBisnis",
+    appDescription: "Pembukuan Digital",
+    defaultCountry: countries.indonesia,
+    countries: [countries.indonesia],
+    defaultLanguage: languages.indonesia,
+    languages: [languages.indonesia, languages.english],
+    defaultCurrency: currencies.idr,
+    currencies: [currencies.idr],
+    currencyPosition: CurrencyPositionEnum.start,
+    defaultCalendarType: CalendarTypeEnum.ad,
+    calendarTypes: [CalendarTypeEnum.ad],
+    dateFormat: DateFormatEnum.ddmmyyyy,
+    timeFormat: TimeFormatEnum.twentyFourHour,
+    numberFormat: NumberFormatEnum.international,
+    hasPhoneLogin: true,
+    hasSocialLogin: true,
+    enableMultiBusiness: false,
+    enableMultiStaff: false,
+    enableAccountDeletion: true,
+  }),
 };
 
-const region: Region = REGIONS[process.env.NEXT_PUBLIC_REGION!];
+const region = REGIONS[process.env.NEXT_PUBLIC_REGION!];
 
 export * from "./countries";
 export * from "./currencies";
 export * from "./languages";
-export * from "./date-formats";
-export * from "./time-formats";
-export * from "./calendar-types";
-export { region, numberFormats, currencyPositions };
+export * from "./date-format";
+export * from "./time-format";
+export * from "./calendar-type";
+export * from "./currency-position";
+export * from "./number-format";
+export { region };

@@ -43,8 +43,6 @@ const DistrictComboBox = forwardRef(function (
     (district) => district.idx === value,
   )?.english_name;
 
-  const district = t(country.districtTerm);
-
   return (
     <Popover
       open={open}
@@ -68,7 +66,7 @@ const DistrictComboBox = forwardRef(function (
             intent={triggerIntent}
             displayValue={displayValue}
           >
-            {displayValue ?? t("selectFill", { text: district })}
+            {displayValue ?? t("selectFill", { text: t("district") })}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
@@ -78,8 +76,10 @@ const DistrictComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder={t("searchFill", { text: district })} />
-          <CommandEmpty>{t("noFoundFill", { term: district })}.</CommandEmpty>
+          <CommandInput placeholder={t("search")} />
+          <CommandEmpty>
+            {t("noFoundFill", { term: t("district") })}.
+          </CommandEmpty>
           <CommandList>
             {data?.map((district) => {
               const isSelectedDistrict = value === district.idx;

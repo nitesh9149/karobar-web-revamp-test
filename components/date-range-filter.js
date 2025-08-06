@@ -6,7 +6,7 @@ import { CalendarRangeWithKeywords } from "./calendar-range-with-keywords";
 import { isSameYear } from "date-fns";
 import { DATE_FILTERS } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
-import { calendarTypes } from "@/config/region";
+import { CalendarTypeEnum } from "@/config/region";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslatedKeywordFromDateRange } from "@/hooks/use-keyword-from-date-range";
@@ -39,7 +39,7 @@ function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
   if (filterVal) {
     dateToDisplay = filterVal;
   } else {
-    const isNepaliCalendar = calendarType === calendarTypes.bs;
+    const isNepaliCalendar = calendarType === CalendarTypeEnum.bs;
     const { from, to } = selected;
     const sameYear = isSameYear(from, to);
     const standardFormatStr = isNepaliCalendar

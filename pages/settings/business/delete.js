@@ -11,6 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BodyLg, BodyMd, BodySm, HeadingXl } from "@/components/ui/typography";
+import { region } from "@/config/region";
 import { useDeleteBusiness } from "@/features/business/queries-mutations";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { useBusinessStore } from "@/stores/business";
@@ -61,6 +62,8 @@ function DeleteBusinessPage() {
       Cancel
     </Button>
   );
+
+  if (!region.enableAccountDeletion) return;
 
   return (
     <div

@@ -1,39 +1,115 @@
-type Country = {
+import PaymentMethodEnum from "./payment-method";
+
+class Country {
   name: string;
   code: string;
   flag: string;
-  dialCode: string;
+  phoneNumberCode: string;
   phoneNumberHintText: string;
   phoneNumberLength: number;
   phoneNumberValidationRegex: RegExp;
-
-  // stores translation key rather than raw values
-  provinceTerm: string;
-  districtTerm: string;
-  municipalityTerm: string;
-
-  // need to implement
-  panNumberTerm?: string;
-  reportPanNumberTerm?: string;
+  enablePan: boolean;
+  panNumberLength?: number;
+  availablePaymentMethods: PaymentMethodEnum[];
+  enableBusinessLocation: boolean;
+  amountLength: number;
   showHSCode: boolean;
-};
+  intlCodeForNumberFormat: string;
+  enableBusinessArchiveAndFiscalYearClosing: boolean;
+
+  constructor({
+    name,
+    code,
+    flag,
+    phoneNumberCode,
+    phoneNumberHintText,
+    phoneNumberLength,
+    phoneNumberValidationRegex,
+    enablePan,
+    panNumberLength,
+    availablePaymentMethods,
+    enableBusinessLocation,
+    amountLength,
+    showHSCode,
+    intlCodeForNumberFormat,
+    enableBusinessArchiveAndFiscalYearClosing,
+  }: {
+    name: string;
+    code: string;
+    flag: string;
+    phoneNumberCode: string;
+    phoneNumberHintText: string;
+    phoneNumberLength: number;
+    phoneNumberValidationRegex: RegExp;
+    enablePan: boolean;
+    availablePaymentMethods?: PaymentMethodEnum[];
+    enableBusinessLocation: boolean;
+    amountLength: number;
+    showHSCode: boolean;
+    intlCodeForNumberFormat?: string;
+    enableBusinessArchiveAndFiscalYearClosing?: boolean;
+  } & (
+    | { enablePan: true; panNumberLength: number }
+    | { enablePan: false; panNumberLength?: number }
+  )) {
+    this.name = name;
+    this.code = code;
+    this.flag = flag;
+    this.phoneNumberCode = phoneNumberCode;
+    this.phoneNumberHintText = phoneNumberHintText;
+    this.phoneNumberLength = phoneNumberLength;
+    this.phoneNumberValidationRegex = phoneNumberValidationRegex;
+    this.enablePan = enablePan;
+    this.panNumberLength = panNumberLength ?? 0;
+    this.availablePaymentMethods = availablePaymentMethods ?? [];
+    this.enableBusinessLocation = enableBusinessLocation;
+    this.amountLength = amountLength;
+    this.showHSCode = showHSCode;
+    this.enableBusinessArchiveAndFiscalYearClosing =
+      enableBusinessArchiveAndFiscalYearClosing ?? false;
+    this.intlCodeForNumberFormat = intlCodeForNumberFormat ?? "en";
+  }
+}
 
 const countries = {
-  nepal: {
-    name: "Nepal",
+  nepal: new Country({
     code: "np",
+    name: "Nepal",
     flag: "/img/flags/nepal.png",
-    dialCode: "+977",
+    phoneNumberCode: "+977",
     phoneNumberHintText: "9XXXXXXXXX",
     phoneNumberLength: 10,
     phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
+    enablePan: true,
+    panNumberLength: 9,
+    availablePaymentMethods: [
+      PaymentMethodEnum.Esewa,
+      PaymentMethodEnum.Khalti,
+    ],
+    enableBusinessLocation: true,
+    amountLength: 8,
+    showHSCode: true,
+    enableBusinessArchiveAndFiscalYearClosing: true,
+  }),
 
-    provinceTerm: "province",
-    districtTerm: "district",
-    municipalityTerm: "municipality",
+  indonesia: new Country({
+    name: "Indonesia",
+    code: "id",
+    flag: "/img/flags/nepal.png",
+    phoneNumberCode: "+62",
+    phoneNumberHintText: "8XXXXXXXXX",
+    phoneNumberLength: 13,
+    phoneNumberValidationRegex: /'^8\d{9,12}$/,
+
+    enablePan: false,
+    enableBusinessLocation: false,
+
+    availablePaymentMethods: [],
+    amountLength: 10,
     showHSCode: false,
-  },
-} satisfies Record<string, Country>;
+    intlCodeForNumberFormat: "id",
+  }),
+};
 
 export type { Country };
 export { countries };

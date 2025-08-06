@@ -42,6 +42,7 @@ import { PlusIcon } from "../icons";
 import { useUserStore } from "@/stores/user";
 import { Textarea } from "../ui/text-area";
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const AddNewItemDialogContent = ({ title, children, ...props }) => {
   const { t } = useTranslation();
@@ -67,6 +68,7 @@ const AddnewItemForm = ({
   const { toast } = useToast();
   const itemTypes = useItemTypes();
 
+  const country = useUserCountry();
   const user = useUserStore((state) => state.user);
 
   const { inventorySettings } = useBusinessStore(
@@ -189,7 +191,7 @@ const AddnewItemForm = ({
     formData.append("conversion_rate", conversionRate || "");
     formData.append("opening_stock", openingStock || "");
     formData.append("code", code);
-    formData.append("hs_code", hsCode);
+    country.showHSCode && formData.append("hs_code", hsCode);
     formData.append("description", description);
 
     createOrUpdateItemsMutation.mutate({
@@ -255,27 +257,25 @@ const AddnewItemForm = ({
                         onValueChange={field.onChange}
                       >
                         <ButtonRadioItem
+                          size="2"
+                          value="product"
                           intent={
                             field.value === "product"
                               ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
-                          size="2"
-                          value="product"
                         >
                           {t("product")}
                         </ButtonRadioItem>
                         <ButtonRadioItem
+                          size="2"
+                          value="service"
                           intent={
                             field.value === "service"
                               ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
-                          size="2"
-                          value="service"
-                          onClick={() => {
-                            form.setValue("openingStock", "");
-                          }}
+                          onClick={() => form.setValue("openingStock", "")}
                         >
                           {t("service")}
                         </ButtonRadioItem>
@@ -485,7 +485,7 @@ const AddnewItemForm = ({
                     </FormItem>
                   )}
                 />
-                {user?.country?.code === "np" && (
+                {country.showHSCode && (
                   <FormField
                     control={form.control}
                     name="hsCode"

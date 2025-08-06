@@ -19,7 +19,7 @@ import {
   subDays,
   subMonths,
 } from "date-fns";
-import { calendarTypes } from "./config/region";
+import { CalendarTypeEnum } from "./config/region";
 import NepaliDate from "nepali-date-converter";
 import Cookies from "js-cookie";
 import _debounce from "lodash/debounce";
@@ -351,7 +351,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
 
   const currentBsYear = currentBsDate.getYear();
   const currentBsMonth = currentBsDate.getMonth();
-  const isBikramSambatCalendar = calendarTypes.bs === calendarType;
+  const isBikramSambatCalendar = CalendarTypeEnum.bs === calendarType;
 
   switch (keyword) {
     case DATE_FILTERS.allDate: {
@@ -427,7 +427,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
     }
 
     case DATE_FILTERS.thisYear: {
-      if (calendarTypes.bs === calendarType) {
+      if (CalendarTypeEnum.bs === calendarType) {
         const bsYearStartDate = new NepaliDate(currentBsYear, 0, 1);
 
         const [bsLastDateInYear] =
@@ -468,7 +468,7 @@ function getFilterKeywordTransKeyFromDateRange(range, calendarType) {
   const weekStartDate = startOfWeek(currentDate);
   const weekEndDate = endOfWeek(currentDate);
 
-  const isBikramSambatCalendar = calendarTypes.bs === calendarType;
+  const isBikramSambatCalendar = CalendarTypeEnum.bs === calendarType;
 
   if (isBikramSambatCalendar) {
     const bsCurrentDate = NepaliDate.fromAD(currentDate);

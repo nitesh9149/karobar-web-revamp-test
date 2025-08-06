@@ -49,7 +49,7 @@ export function PhoneNumberVerificationDialog({
         <DialogContentBasic
           title="verifyOTP"
           description={t("enterVerificationCode", {
-            code: country.dialCode,
+            code: country.phoneNumberCode,
             phone: phoneNumber,
           })}
           onCloseAutoFocus={manageFocusOnClose}

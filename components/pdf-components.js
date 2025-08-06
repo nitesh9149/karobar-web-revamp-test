@@ -1,3 +1,4 @@
+import { region } from "@/config/region";
 import { useBridgeContext } from "@/context/bridge-context";
 import { capitalize } from "@/utils";
 import {
@@ -289,7 +290,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
           <Image
             style={pdfStyle.karobarLogo}
             src="/region/nepal/karobar-light.png"
-            alt="logo of Karobar"
+            alt={`logo of ${region.appName}`}
           />
         </View>
       )}
@@ -352,7 +353,7 @@ const PDFCompactHeaderSection = () => {
           <Image
             style={pdfStyle.compactKarobarLogo}
             src="/region/nepal/karobar-light.png"
-            alt="logo of Karobar"
+            alt={`logo of ${region.appName}`}
           />
         </View>
       )}

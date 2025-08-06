@@ -2,20 +2,20 @@ import { format } from "date-fns";
 import { useUserStore } from "@/stores/user";
 import NepaliDate from "nepali-date-converter";
 import { useShallow } from "zustand/react/shallow";
-import { calendarTypes, dateFormats } from "@/config/region";
 import { useCallback } from "react";
+import { CalendarTypeEnum, DateFormatEnum } from "@/config/region";
 
 export const NEPALI_DATE_FORMAT_MAPPING = {
   // need to add this on our custom nepaliDateParse which extends
   // nepali-date-converter parser
-  [dateFormats.yyyymmdd]: "YYYY MMM DD",
-  [dateFormats.ddmmyyyy]: "DD MMM YYYY",
-  [dateFormats.mmmddyyyy]: "MMM DD, YYYY",
+  [DateFormatEnum.yyyymmdd]: "YYYY MMM DD",
+  [DateFormatEnum.ddmmyyyy]: "DD MMM YYYY",
+  [DateFormatEnum.mmmddyyyy]: "MMM DD, YYYY",
 
   // these formats are supported by nepali-date-convert parser
-  [dateFormats.yyyymmddHyphen]: "YYYY-MM-DD",
-  [dateFormats.yyyymmddSlash]: "YYYY/MM/DD",
-  [dateFormats.mmddyyyy]: "MM/DD/YYYY",
+  [DateFormatEnum.yyyymmddHyphen]: "YYYY-MM-DD",
+  [DateFormatEnum.yyyymmddSlash]: "YYYY/MM/DD",
+  [DateFormatEnum.mmddyyyy]: "MM/DD/YYYY",
 };
 
 type FormatterOptions = {
@@ -42,7 +42,7 @@ export function useDateFormatter() {
       const dateFormatStr = formatStr ?? dateFormat;
       const formattedTime = time ? format(date, timeFormat) : "";
 
-      if (calendarType === calendarTypes.bs) {
+      if (calendarType === CalendarTypeEnum.bs) {
         return `${NepaliDate.fromAD(date).format(
           turnOffMapping
             ? dateFormatStr

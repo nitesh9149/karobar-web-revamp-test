@@ -8,19 +8,16 @@ import {
   SelectValue,
 } from "./ui/select";
 import Image from "next/image";
-import { region } from "@/config/region";
 import { useLanguage } from "@/hooks/use-language";
+import { region } from "@/config/region";
 
 function LanguageSelect() {
   const [selectedLanguage, setSelectedLanguage] = useLanguage();
 
+  if (!region.showLanguageSelect()) return null;
+
   return (
-    <Select
-      value={selectedLanguage}
-      onValueChange={(language) => {
-        setSelectedLanguage(language);
-      }}
-    >
+    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
       <Tooltip>
         <TooltipTrigger asChild>
           <SelectTrigger>
@@ -37,13 +34,13 @@ function LanguageSelect() {
                       />
                     </figure>
                   )}
-                  <span>{selectedLanguage.name}</span>
+                  <span>{selectedLanguage.nativeName}</span>
                 </div>
               )}
             </SelectValue>
           </SelectTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Language" />
+        <TooltipContent title="language" />
       </Tooltip>
 
       <SelectContent>
@@ -59,7 +56,7 @@ function LanguageSelect() {
                   />
                 </figure>
               )}
-              <p>{language.name}</p>
+              <p>{language.nativeName}</p>
             </div>
           </SelectItem>
         ))}
