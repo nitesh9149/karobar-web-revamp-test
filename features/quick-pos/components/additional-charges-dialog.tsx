@@ -26,6 +26,9 @@ const AdditionalChargesDialog = ({
   charges,
 }) => {
   const [open, setOpen] = useState(false);
+  const [isFieldFocused, setIsFieldFocused] = useState(
+    isEditMode ? false : true,
+  );
   const { toast } = useToast();
   const formCharges = useForm({
     resolver: zodResolver(
@@ -98,12 +101,13 @@ const AdditionalChargesDialog = ({
           formCharges.reset({
             charges: charges || [],
           });
+          setIsFieldFocused(false);
         }
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title="Apply Additional Charges"
+        title={`${isEditMode ? "Edit" : "Apply"} Additional Charges`}
         className="max-w-[480px]"
       >
         <div>
@@ -130,7 +134,7 @@ const AdditionalChargesDialog = ({
                                     className="flex-grow"
                                     intent="transparent"
                                     value={value.title}
-                                    autoFocus
+                                    autoFocus={isFieldFocused}
                                     maxLength={100}
                                     onChange={(event) =>
                                       onChange({
@@ -174,6 +178,7 @@ const AdditionalChargesDialog = ({
                   <Button
                     onClick={() => {
                       append({ title: "", charge: "" });
+                      setIsFieldFocused(true);
                     }}
                     iconStart={PlusIcon}
                     className="flex-shrink-0 p-0"
@@ -186,6 +191,7 @@ const AdditionalChargesDialog = ({
                   <Button
                     onClick={() => {
                       append({ title: "", charge: "" });
+                      setIsFieldFocused(true);
                     }}
                     className="flex-shrink-0 p-0"
                     iconStart={PlusIcon}
@@ -212,7 +218,9 @@ const AdditionalChargesDialog = ({
                       <Button intent="outline">Cancel</Button>
                     </DialogClose>
 
-                    <Button type="submit">Apply Charges</Button>
+                    <Button type="submit">
+                      {isEditMode ? "Update" : "Apply"} Charges
+                    </Button>
                   </div>
                 </DialogFooterBordered>
               </DialogContentBorderedScrollableArea>

@@ -85,7 +85,10 @@ const AddTaxDialog = ({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="Apply Tax" className="max-w-[480px]">
+      <DialogContentBordered
+        title={`${isEditMode ? "Edit" : "Apply"} Tax`}
+        className="max-w-[480px]"
+      >
         <div>
           <Form {...formTax}>
             <form
@@ -189,7 +192,9 @@ const AddTaxDialog = ({
                     <Button intent="outline">Cancel</Button>
                   </DialogClose>
 
-                  <Button type="submit">Apply Tax</Button>
+                  <Button type="submit">
+                    {isEditMode ? "Update" : "Apply"} Tax
+                  </Button>
                 </div>
               </DialogFooterBordered>
             </form>
