@@ -26,6 +26,7 @@ import {
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   isCurrentBusinessArchived,
+  isGreaterThan8Digits,
 } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
@@ -351,6 +352,15 @@ const IncomeExpenseForm = ({
     } else {
       formData.append("meta", "{}");
     }
+
+    if (isGreaterThan8Digits(data.totalAmount)) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Total Amount must be less than 8 digits.",
+      });
+      return;
+    }
+
     createOrUpdateExpenseMutation.mutate(formData);
   }
 

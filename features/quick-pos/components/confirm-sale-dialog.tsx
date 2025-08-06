@@ -45,6 +45,7 @@ import {
   extractImageFiles,
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
+  isGreaterThan8Digits,
 } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatISO } from "date-fns";
@@ -316,6 +317,11 @@ const ConfirmSaleForm = ({
       toast({
         intent: "destructiveOutline",
         title: "Please enter valid amount",
+      });
+    } else if (isGreaterThan8Digits(totalAmount)) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Total Amount must be less than 8 digits.",
       });
     } else {
       createOrUpdateSalesMutation.mutate(formData);
