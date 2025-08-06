@@ -41,6 +41,14 @@ function DashboardPage() {
   const isPermissionViewTransactionReports = useStaffPermissionCheck(
     "view_transaction_reports",
   );
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
+  const displayQuickPosButton =
+    isPermissionViewItem &&
+    isPermissionCreateSale &&
+    !isPersonalFinance &&
+    !isCurrentBusinessArchived();
 
   useEffect(() => {
     if (router.query.profile) {
@@ -102,7 +110,7 @@ function DashboardPage() {
             {isPermissionViewHomepageStats && privacyMode && (
               <TogglePrivacyMode />
             )}
-            {!isPersonalFinance && <QuickPosButton />}
+            {displayQuickPosButton && <QuickPosButton />}
             {!isCurrentBusinessArchived() && (
               <DashboardQuickActions privacyMode={privacyMode} />
             )}

@@ -841,10 +841,17 @@ export default function ThermalPrinterButton({
           {isConfirmSale ? (
             <ButtonWithLoader
               onClick={() => {
+                if (JSPM.websocket_status !== WSStatus.Open && isUsbPrinter) {
+                  printReceiptUsb();
+                }
                 setIsSaveAndPrint(true);
               }}
               disabledAndLoading={disabledAndLoading}
-              type="submit"
+              type={
+                JSPM.websocket_status !== WSStatus.Open && isUsbPrinter
+                  ? "button"
+                  : "submit"
+              }
               iconStart={PrintIcon}
             >
               Save & Print

@@ -9,27 +9,49 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 
 const BillingItemCard = ({ item, remove, update, index }) => {
   const [count, setCount] = useState(item?.quantity);
+  const [openEditDialog, setOpenEditDialog] = useState(false);
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
   useEffect(() => {
-    update(index, { ...item, quantity: count });
+    update(index, {
+      ...item,
+      quantity: count,
+    });
   }, [count, index]);
 
-  const totalAmount =
-    item?.quantity * Number(item?.rate) - Number(item?.discountAmount);
+  const discountAmount =
+    item?.quantity * Number(item?.rate) * (Number(item?.discountPercent) / 100);
+
+  const totalAmount = item?.quantity * Number(item?.rate) - discountAmount;
 
   useEffect(() => {
-    update(index, { ...item, totalAmount: totalAmount });
-  }, [totalAmount, index]);
+    update(index, {
+      ...item,
+      totalAmount: totalAmount,
+      discountAmount: discountAmount,
+    });
+  }, [totalAmount, discountAmount, index]);
 
   return (
-    <Card className="md:flex-col md:items-start">
+    <Card
+      onClick={() => {
+        setOpenEditDialog(true);
+      }}
+      className="md:flex-col md:items-start cursor-pointer"
+    >
       <div className="flex justify-between items-center gap-2 w-full">
         <BodyMd className="font-medium">{item?.title}</BodyMd>
-        <div className="flex gap-1">
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          className="flex gap-1"
+        >
           <EditBillingItemDialog
             item={item}
+            open={openEditDialog}
+            setOpen={setOpenEditDialog}
             update={update}
             index={index}
             remove={remove}
@@ -51,12 +73,14 @@ const BillingItemCard = ({ item, remove, update, index }) => {
         </div>
       </div>
       <BodySm>
-        {item?.quantity} {item?.primaryUnit} X {currencyFormatter(item?.rate)}
+        {item?.quantity}{" "}
+        {item?.isSecondaryUnit ? item?.secondaryUnit : item?.primaryUnit} X{" "}
+        {currencyFormatter(item?.rate)}
       </BodySm>
-      {item?.discountAmount && (
+      {discountAmount > 0 && (
         <BodySm>
-          {item?.discountPercent}% Discount ={" "}
-          {currencyFormatter(item?.discountAmount)}
+          {Number(item?.discountPercent)}% Discount ={" "}
+          {currencyFormatter(discountAmount)}
         </BodySm>
       )}
       <div className="flex justify-between items-center gap-2 w-full">

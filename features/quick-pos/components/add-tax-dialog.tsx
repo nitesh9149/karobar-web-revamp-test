@@ -22,34 +22,29 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useShallow } from "zustand/react/shallow";
 
 const AddTaxDialog = ({
   children,
   action = ({}) => {},
   isEditMode = false,
+  tax = { taxPercent: "", taxAmount: 0 },
+  taxRate,
   subtotal = 0,
   removeField = () => {},
   discountAmount = 0,
 }) => {
   const [open, setOpen] = useState(false);
-  const { taxRate } = useBusinessStore(
-    useShallow((state) => {
-      return {
-        taxRate: state.settings.taxRate,
-      };
-    }),
-  );
 
   const formTax = useForm({
     defaultValues: {
       tax: {
-        taxPercent: Object.keys(taxRate[0])[0] || "",
-        taxAmount: 0,
+        taxPercent: isEditMode
+          ? tax?.taxPercent
+          : Object.keys(taxRate[0])[0] || "",
+        taxAmount: tax?.taxAmount || 0,
       },
     },
   });
@@ -67,6 +62,8 @@ const AddTaxDialog = ({
       const discountedAmount = subtotal - discountAmount;
       const taxAmount = discountedAmount * (Number(taxPercent) / 100);
       setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
+    } else {
+      setValue("tax.taxAmount", 0);
     }
   }, [discountAmount, taxPercent, setValue, subtotal, open]);
 
@@ -78,15 +75,20 @@ const AddTaxDialog = ({
         if (!value) {
           formTax.reset({
             tax: {
-              taxPercent: Object.keys(taxRate[0])[0] || "",
-              taxAmount: 0,
+              taxPercent: isEditMode
+                ? tax?.taxPercent
+                : Object.keys(taxRate[0])[0] || "",
+              taxAmount: tax?.taxAmount || 0,
             },
           });
         }
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="Apply Tax" className="max-w-[480px]">
+      <DialogContentBordered
+        title={`${isEditMode ? "Edit" : "Apply"} Tax`}
+        className="max-w-[480px]"
+      >
         <div>
           <Form {...formTax}>
             <form
@@ -127,11 +129,12 @@ const AddTaxDialog = ({
                               });
                             } else {
                               onChange({
-                                taxAmount:
-                                  textPercentValue === "None"
-                                    ? 0
-                                    : subtotal *
-                                      (Number(textPercentValue) / 100),
+                                taxAmount: Number(
+                                  (
+                                    subtotal *
+                                    (Number(textPercentValue) / 100)
+                                  ).toFixed(2),
+                                ),
                                 taxPercent: textPercentValue,
                               });
                             }
@@ -189,7 +192,9 @@ const AddTaxDialog = ({
                     <Button intent="outline">Cancel</Button>
                   </DialogClose>
 
-                  <Button type="submit">Apply Tax</Button>
+                  <Button type="submit">
+                    {isEditMode ? "Update" : "Apply"} Tax
+                  </Button>
                 </div>
               </DialogFooterBordered>
             </form>

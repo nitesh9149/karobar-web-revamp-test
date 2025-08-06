@@ -535,15 +535,12 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
         intent="ghost"
         className="w-full h-[58px] border-sidebar-neutral-alpha-5 hover:bg-surface active:bg-surface-hover"
       >
-        <Button
-          intent="none"
-          className="w-full text-14 flex items-center justify-between px-0"
-        >
+        <div className="w-full text-14 flex items-center justify-between px-0">
           <div className="flex flex-col items-start gap-1">
             <BodySm className="text-default">Archived Businesses</BodySm>
             <BodyXs>{archivedBusinesses?.length} Profiles</BodyXs>
           </div>
-        </Button>
+        </div>
       </SelectTrigger>
       <SelectContent
         side="right"
@@ -593,11 +590,11 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
                     )}
                   </Tooltip>
 
-                  <p className="flex items-center gap-x-1">
+                  <div className="flex items-center gap-x-1">
                     <BodyXs>
                       Archived on {dateFormatter(new Date(archivedOn))}
                     </BodyXs>
-                  </p>
+                  </div>
                 </div>
               </div>
             </SelectItem>

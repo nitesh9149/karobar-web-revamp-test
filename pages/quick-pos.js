@@ -27,8 +27,12 @@ import { ConfirmSaleDialog } from "@/features/quick-pos/components/confirm-sale-
 import { SelectItemCard } from "@/features/quick-pos/components/select-item-card";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { useInfiniteInventoryList } from "@/query-mutations/inventory";
+import {
+  useAllInventoryCategories,
+  useInfiniteInventoryList,
+} from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -50,6 +54,14 @@ export default function QuickPosPage() {
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 100px 0px",
     root: containerRef.current,
+  });
+
+  const { data: categories } = useAllInventoryCategories();
+
+  const defaultCategory = categories?.find((category) => {
+    return (
+      category?.name?.toLowerCase().trim().split(" ").join("") === "general"
+    );
   });
 
   const debouncedSearch = useDebounce(searchTerm);
@@ -78,6 +90,8 @@ export default function QuickPosPage() {
     }
   }, [fetchNextPage, hasNextPage, inView]);
 
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+
   return (
     <Page className="flex md:p-0 p-0">
       <section className="space-y-6 w-full p-4 md:p-6 border-r border-border">
@@ -91,14 +105,17 @@ export default function QuickPosPage() {
               }}
               placeholder="Search items..."
             />
-            <AddNewItemDialog>
-              <Button size="2" iconStart={PlusIcon} intent="outline">
-                Add New Item
-              </Button>
-            </AddNewItemDialog>
+            {isPermissionCreateItem && (
+              <AddNewItemDialog defaultCategory={defaultCategory}>
+                <Button size="2" iconStart={PlusIcon} intent="outline">
+                  Add New Item
+                </Button>
+              </AddNewItemDialog>
+            )}
           </PageActions>
         </PageHeader>
         <CategoryFilterSection
+          categories={categories}
           activeButton={activeButton}
           setActiveButton={setActiveButton}
         />
@@ -111,15 +128,14 @@ export default function QuickPosPage() {
               ? [...Array(12).keys()].map((id) => (
                   <BillingItemSkeleton key={id} />
                 ))
-              : itemsList?.map((item, index) => (
+              : itemsList?.map((item) => (
                   <SelectItemCard
-                    key={index}
+                    key={item?.idx}
                     item={item}
                     fields={fields}
                     append={append}
                     remove={remove}
                     update={update}
-                    index={index}
                     setValue={setValue}
                   />
                 ))}
@@ -154,7 +170,7 @@ const BillingItemsSection = ({
   remove,
   update,
 }) => {
-  const discountPercent = form.watch("discount").discountPercent;
+  const discountPercent = form.watch("discount").discountPercent || 0;
   const discountAmount = form.watch("discount").discountAmount || 0;
   const taxAmount = form.watch("tax").taxAmount || 0;
   const taxPercentage = form.watch("tax").taxPercent;
@@ -172,6 +188,14 @@ const BillingItemsSection = ({
     useShallow((state) => ({
       transactionSettings: state.settings.transactionSettings,
     })),
+  );
+
+  const { taxRate } = useBusinessStore(
+    useShallow((state) => {
+      return {
+        taxRate: state.settings.taxRate,
+      };
+    }),
   );
 
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -203,6 +227,9 @@ const BillingItemsSection = ({
       if (taxPercentage) {
         setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
       }
+    } else {
+      setValue("discount.discountAmount", 0);
+      setValue("tax.taxAmount", 0);
     }
   }, [subtotal, setValue]);
 
@@ -216,10 +243,20 @@ const BillingItemsSection = ({
       if (taxPercentage) {
         setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
       }
+    } else {
+      setValue("tax.taxAmount", 0);
     }
   }, [discountPercent, setValue]);
 
-  const totalAmount = subtotal - discountAmount + taxAmount + chargesTotal;
+  useEffect(() => {
+    if (billingItems.length == 0) {
+      form.reset(defaultValues);
+    }
+  }, [billingItems.length, form]);
+
+  const totalAmount = Number(
+    (subtotal - discountAmount + taxAmount + chargesTotal).toFixed(2),
+  );
 
   return (
     <section className="bg-secondary h-[calc(100dvh-64px)] w-[432px] flex-shrink-0 flex flex-col gap-3 justify-between py-5 px-4">
@@ -231,7 +268,6 @@ const BillingItemsSection = ({
               <Button
                 onClick={() => {
                   remove();
-                  form.reset(defaultValues);
                 }}
                 intent="none"
                 className="p-0 text-error underline"
@@ -261,7 +297,7 @@ const BillingItemsSection = ({
                     {currencyFormatter(subtotal)}
                   </BodyMd>
                 </div>
-                {discountPercent && (
+                {discountPercent > 0 && (
                   <div className="flex justify-between w-full">
                     <div className="flex items-center gap-1">
                       <BodyMd className="text-default-secondary">
@@ -290,7 +326,7 @@ const BillingItemsSection = ({
                       </IconButton>
                     </div>
                     <BodyMd className="text-default">
-                      Rs. {discountAmount}
+                      Rs. {Number(discountAmount)}
                     </BodyMd>
                   </div>
                 )}
@@ -303,7 +339,9 @@ const BillingItemsSection = ({
                       <AddTaxDialog
                         subtotal={subtotal}
                         discountAmount={discountAmount}
+                        taxRate={taxRate}
                         isEditMode={true}
+                        tax={form.watch("tax")}
                         removeField={() => {
                           removeTax();
                         }}
@@ -330,6 +368,7 @@ const BillingItemsSection = ({
                         Additional Charges ({charges?.length})
                       </BodyMd>
                       <AdditionalChargesDialog
+                        key={charges.length}
                         charges={charges}
                         isEditMode={true}
                         action={(data) => {
@@ -372,21 +411,24 @@ const BillingItemsSection = ({
                     </AddDiscountDialog>
                   )}
                   {!taxPercentage && (
-                    <AddTaxDialog
-                      subtotal={subtotal}
-                      discountAmount={discountAmount}
-                      action={(data) => {
-                        setValue("tax", data);
+                    <Button
+                      iconStart={PlusIcon}
+                      className="flex-shrink-0 p-0"
+                      intent="plain"
+                      onClick={() => {
+                        const taxPercent = Object.keys(taxRate[0])[0];
+                        const discountedAmount = subtotal - discountAmount;
+                        const taxAmount =
+                          discountedAmount * (Number(taxPercent) / 100);
+
+                        setValue("tax", {
+                          taxPercent: taxPercent,
+                          taxAmount: Number(taxAmount.toFixed(2)),
+                        });
                       }}
                     >
-                      <Button
-                        iconStart={PlusIcon}
-                        className="flex-shrink-0 p-0"
-                        intent="plain"
-                      >
-                        Tax
-                      </Button>
-                    </AddTaxDialog>
+                      Tax
+                    </Button>
                   )}
                   {charges?.length == 0 &&
                     transactionSettings.enableAdditionalCharges && (
@@ -419,8 +461,11 @@ const BillingItemsSection = ({
               subtotal={subtotal}
               totalAmount={totalAmount}
               remove={remove}
+              defaultValues={defaultValues}
             >
-              <Button className="w-full">Continue Billing</Button>
+              <Button disabled={!totalAmount} className="w-full">
+                Continue Billing
+              </Button>
             </ConfirmSaleDialog>
           </div>
         </>
@@ -431,13 +476,14 @@ const BillingItemsSection = ({
   );
 };
 
-const AddNewItemDialog = ({ children }) => {
+const AddNewItemDialog = ({ children, defaultCategory }) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
   return (
     <Dialog open={showItemDialog} onOpenChange={setShowItemDialog}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <AddNewItemDialogContent title="Add New Item">
         <AddnewItemForm
+          initialvalues={{ category: defaultCategory }}
           onSuccessForm={() => {
             setShowItemDialog(false);
           }}

@@ -19,8 +19,10 @@ import { PositiveDecimalInput } from "@/components/ui/input";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { cn } from "@/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 const AddDiscountDialog = ({
   children,
@@ -33,6 +35,14 @@ const AddDiscountDialog = ({
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const form = useForm({
+    resolver: zodResolver(
+      z.object({
+        discount: z.object({
+          discountPercent: z.coerce.number(),
+          discountAmount: z.coerce.number(),
+        }),
+      }),
+    ),
     defaultValues: {
       discount: {
         discountPercent: discount?.discountPercent || "",
@@ -40,6 +50,7 @@ const AddDiscountDialog = ({
       },
     },
   });
+
   function removeField() {
     form.reset({
       discount: {
@@ -47,9 +58,16 @@ const AddDiscountDialog = ({
         discountAmount: "",
       },
     });
+    onSubmit({ discount: {} });
   }
   function onSubmit(values: { discount: {} }) {
     action(values?.discount || {});
+    form.reset({
+      discount: {
+        discountPercent: discount?.discountPercent || "",
+        discountAmount: discount?.discountAmount || "",
+      },
+    });
     setOpen(false);
   }
 
@@ -69,7 +87,10 @@ const AddDiscountDialog = ({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="Apply Discount" className="max-w-[480px]">
+      <DialogContentBordered
+        title={`${isEditMode ? "Edit" : "Apply"} Discount`}
+        className="max-w-[480px]"
+      >
         <div>
           <Form {...form}>
             <form
@@ -103,7 +124,7 @@ const AddDiscountDialog = ({
                           value={value.discountPercent}
                           onChange={(value) => {
                             const discountValue =
-                              Number(value) <= 100 ? value : 100;
+                              Number(value) < 100 ? value : 100;
 
                             onChange({
                               discountAmount:
@@ -152,7 +173,6 @@ const AddDiscountDialog = ({
               >
                 {isEditMode && (
                   <Button
-                    type="submit"
                     onClick={removeField}
                     iconStart={TrashIconRed}
                     intent="ghost"
@@ -166,7 +186,9 @@ const AddDiscountDialog = ({
                     <Button intent="outline">Cancel</Button>
                   </DialogClose>
 
-                  <Button type="submit">Apply Discount</Button>
+                  <Button type="submit">
+                    {isEditMode ? "Update" : "Apply"} Discount
+                  </Button>
                 </div>
               </DialogFooterBordered>
             </form>
