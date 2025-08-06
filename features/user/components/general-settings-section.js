@@ -64,14 +64,18 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useLanguage } from "@/hooks/use-language";
 import { useTranslation } from "@/lib/next-i18next";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
 
 const debouncedHandler = debounce((fn) => fn(), 300);
 
 const GeneralSettingsSection = () => {
   const { t } = useTranslation();
-  const dateFormatter = useDateFormatter();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const timeFormatOptions = useTimeFormatOptions();
+  const dateFormatterOptions = useDateFormatOptions();
+  const numberFormatOptions = useNumberFormatOptions();
+  const currencyPositionOptions = useCurrencyPositionOptions();
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
+
   const { user, preferences, updateUserPreferences, updateUserInfo } =
     useUserStore(
       useShallow((state) => ({
@@ -129,9 +133,7 @@ const GeneralSettingsSection = () => {
                 value={language}
               >
                 <div className="flex gap-2 items-center">
-                  <figure className="relative size-4 overflow-hidden">
-                    <Image src={language.flag} alt={`${language.name}`} fill />
-                  </figure>
+                  <span>{language.flag}</span>
                   <span>{language.nativeName}</span>
                 </div>
               </SelectItemWithItemText>
@@ -217,15 +219,7 @@ const GeneralSettingsSection = () => {
                 currencyPosition: selectedCurrencyPosition,
               });
             }}
-            options={Object.values(CurrencyPositionEnum).map((value) => {
-              return {
-                value,
-                label: t(value),
-                info: currencyPositionFormatter(100, {
-                  currencyPosition: value,
-                }),
-              };
-            })}
+            options={currencyPositionOptions}
           />
         </CardBodyWrapper>
       </CardWrapper>
@@ -284,10 +278,7 @@ const GeneralSettingsSection = () => {
                 mixpanel.trackAppSettings({ dateFormat: value });
                 updateUserPreferences({ dateFormat: value });
               }}
-              options={Object.values(DateFormatEnum).map((value) => ({
-                value,
-                label: dateFormatter(new Date(), { formatStr: value }),
-              }))}
+              options={dateFormatterOptions}
             />
           </div>
         </CardBodyWrapper>
@@ -302,14 +293,11 @@ const GeneralSettingsSection = () => {
           <div>
             <SettingsSelect
               value={timeFormat}
+              options={timeFormatOptions}
               onChange={(value) => {
                 mixpanel.trackAppSettings({ timeFormat: value });
                 updateUserPreferences({ timeFormat: value });
               }}
-              options={Object.values(TimeFormatEnum).map((formatStr) => ({
-                value: formatStr,
-                label: format(new Date(), formatStr),
-              }))}
             />
           </div>
         </CardBodyWrapper>
@@ -327,10 +315,7 @@ const GeneralSettingsSection = () => {
           aria-label="Number Format"
           aria-describedby="numberFormat"
           value={numberFormat}
-          options={Object.values(NumberFormatEnum).map((numberFormat) => ({
-            label: numberFormat,
-            value: numberFormat,
-          }))}
+          options={numberFormatOptions}
           onChange={(selectedNumberFormat) => {
             mixpanel.trackAppSettings({ numberFormat: selectedNumberFormat });
             updateUserPreferences({ numberFormat: selectedNumberFormat });
@@ -557,5 +542,42 @@ const themes = [
   { label: "classicTheme", value: "classic", src: "/img/classic-theme.png" },
   { label: "darkTheme", value: "dark", src: "/img/dark-theme.png" },
 ];
+
+function useCurrencyPositionOptions() {
+  const { t } = useTranslation();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  return Object.values(CurrencyPositionEnum).map((value) => {
+    return {
+      value,
+      label: t(value),
+      info: currencyPositionFormatter(100, {
+        currencyPosition: value,
+      }),
+    };
+  });
+}
+
+function useNumberFormatOptions() {
+  const numberFormatter = useNumberFormatter();
+  return Object.values(NumberFormatEnum).map((numberFormat) => ({
+    label: numberFormatter(1000000, { numberFormat }),
+    value: numberFormat,
+  }));
+}
+
+function useDateFormatOptions() {
+  const dateFormatter = useDateFormatter();
+  return Object.values(DateFormatEnum).map((value) => ({
+    value,
+    label: dateFormatter(new Date(), { formatStr: value }),
+  }));
+}
+
+function useTimeFormatOptions() {
+  return Object.values(TimeFormatEnum).map((formatStr) => ({
+    value: formatStr,
+    label: format(new Date(), formatStr),
+  }));
+}
 
 export { GeneralSettingsSection };

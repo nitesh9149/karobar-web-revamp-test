@@ -75,7 +75,8 @@ const countries = {
   nepal: new Country({
     code: "np",
     name: "Nepal",
-    flag: "/img/flags/nepal.png",
+    // flag: "/img/flags/nepal.png",
+    flag: "🇳🇵",
     phoneNumberCode: "+977",
     phoneNumberHintText: "9XXXXXXXXX",
     phoneNumberLength: 10,
@@ -95,11 +96,12 @@ const countries = {
   indonesia: new Country({
     name: "Indonesia",
     code: "id",
-    flag: "/img/flags/indonesia.png",
+    // flag: "/img/flags/indonesia.png",
+    flag: "🇮🇩",
     phoneNumberCode: "+62",
     phoneNumberHintText: "8XXXXXXXXX",
     phoneNumberLength: 13,
-    phoneNumberValidationRegex: /'^8\d{9,12}$/,
+    phoneNumberValidationRegex: /^8\d{9,12}$/,
 
     enablePan: false,
     enableBusinessLocation: false,

@@ -6,7 +6,7 @@ import { useDecimalPlaceFormatter } from "./use-decimal-place-formatter";
 import { useCallback } from "react";
 import { useTranslation } from "@/lib/next-i18next";
 
-export function useCurrencyPositionFormatter(
+function useCurrencyPositionFormatter(
   options: { privacyMode?: boolean } = { privacyMode: false },
 ) {
   const { t } = useTranslation();
@@ -68,3 +68,5 @@ export function useCurrencyPositionFormatter(
 
   return formatter;
 }
+
+export { useCurrencyPositionFormatter };

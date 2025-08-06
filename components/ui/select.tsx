@@ -226,7 +226,7 @@ const SelectItem = React.forwardRef<
       ref={ref}
       className={cn(
         "relative text-14 flex w-full rounded-3 select-none items-center  pr-1.5 py-2 text-default outline-none data-[state=checked]:font-medium  data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-tertiary",
-        hideIcon ? "pl-1.5" : "pl-8",
+        hideIcon ? "!pl-1.5" : "!pl-8",
         className,
       )}
       {...props}

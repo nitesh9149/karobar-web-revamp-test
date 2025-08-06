@@ -1120,16 +1120,7 @@ function LanguageSwitch() {
             <SelectValue>
               {selectedLanguage && (
                 <div className="flex gap-x-2 items-center">
-                  {selectedLanguage.flag && (
-                    <figure className="w-4 h-4 relative">
-                      <Image
-                        fill
-                        alt={`${selectedLanguage.name} Flag`}
-                        src={selectedLanguage.flag}
-                        className="object-contain"
-                      />
-                    </figure>
-                  )}
+                  <p>{selectedLanguage.flag}</p>
                 </div>
               )}
             </SelectValue>
@@ -1142,15 +1133,7 @@ function LanguageSwitch() {
         {region.languages.map((language) => (
           <SelectItem key={language.name} value={language} className="px-2">
             <div className="flex gap-2 overflow-hidden items-center">
-              {language.flag && (
-                <figure className="relative w-4 h-4">
-                  <Image
-                    fill
-                    alt={`${language.name} Flag`}
-                    src={language.flag}
-                  />
-                </figure>
-              )}
+              <p>{language.flag}</p>
               <p>{language.nativeName}</p>
             </div>
           </SelectItem>

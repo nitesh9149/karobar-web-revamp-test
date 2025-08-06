@@ -152,10 +152,8 @@ const PhoneNumberComboBox = ({ value: currentCode, onChange }) => {
                 <CommandItemIndicator
                   isSelected={currentCode === phoneNumberCode}
                 />
-                <figure className="relative size-4 overflow-hidden mr-2">
-                  <Image src={flag} alt={`${name} Flag`} fill />
-                </figure>
-                {`${name} (${phoneNumberCode})`}
+                <span>{flag}</span>
+                <span>{`${name} (${phoneNumberCode})`}</span>
               </CommandItem>
             ))}
           </CommandList>

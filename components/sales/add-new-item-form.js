@@ -63,10 +63,10 @@ const AddnewItemForm = ({
   onSuccessForm,
   ...props
 }) => {
-  const [showSecondaryUnit, setShowSecondaryUnit] = useState(false);
-
   const { toast } = useToast();
+  const { t } = useTranslation();
   const itemTypes = useItemTypes();
+  const [showSecondaryUnit, setShowSecondaryUnit] = useState(false);
 
   const country = useUserCountry();
   const user = useUserStore((state) => state.user);

@@ -20,6 +20,7 @@ function OnboardingFlow() {
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [country, setCountry] = useState(region.defaultCountry);
+  console.log({ countryValidationRegex: country.phoneNumberValidationRegex });
 
   return step === 0 ? (
     <div className="w-full max-w-7xl mx-auto">

@@ -87,6 +87,8 @@ class NumberFormat {
     if (valueStr.includes(decimalPoint)) {
       integerPart = valueStr.split(decimalPoint)[0];
       decimalPart = valueStr.split(decimalPoint)[1];
+    } else {
+      integerPart = valueStr;
     }
 
     return [integerPart, decimalPart]
@@ -106,18 +108,20 @@ function useNumberFormatter() {
   const numberFormat = useUserStore((state) => state.preferences.numberFormat);
 
   const formatter = useCallback(
-    (value: number | string) => {
+    (
+      value: number | string,
+      options: { numberFormat?: NumberFormatEnum } = {},
+    ) => {
       const formattedValue = decimalPlaceformatter(+value);
       return NumberFormat.format(formattedValue, {
-        formatType: numberFormat,
+        formatType: options.numberFormat ?? numberFormat,
         intlCodeForNumberFormat: country.intlCodeForNumberFormat,
       });
     },
-
     [country.intlCodeForNumberFormat, decimalPlaceformatter, numberFormat],
   );
 
   return formatter;
 }
 
-export { useNumberFormatter };
+export { NumberFormat, useNumberFormatter };

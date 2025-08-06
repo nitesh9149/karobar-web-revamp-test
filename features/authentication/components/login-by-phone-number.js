@@ -36,6 +36,8 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
   const { toast } = useToast();
   const { t } = useTranslation();
 
+  console.log({ country });
+
   const form = useForm({
     resolver: zodResolver(
       z.object({
@@ -130,14 +132,7 @@ function CountryDialCodeCombobox({ country, setCountry }) {
       }}
     >
       <PopoverTrigger className="flex items-center gap-x-2 text-default text-16 font-normal">
-        <figure className="relative w-4 h-4 flex items-center">
-          <Image
-            fill
-            className="object-contain"
-            alt={`${country.name} Flag`}
-            src={country.flag}
-          />
-        </figure>
+        <span>{country.flag}</span>
         <span>{country.phoneNumberCode}</span>
       </PopoverTrigger>
 
@@ -163,15 +158,8 @@ function CountryDialCodeCombobox({ country, setCountry }) {
                   }}
                 >
                   <CommandItemIndicator isSelected={c.name === country.name} />
-                  <figure className="relative w-4 h-4 flex items-center">
-                    <Image
-                      fill
-                      className="object-contain"
-                      alt={`${c.name} Flag`}
-                      src={c.flag}
-                    />
-                  </figure>
-                  {c.name}
+                  <span>{c.flag}</span>
+                  <span>{c.name}</span>
                 </CommandItem>
               );
             })}

@@ -30,17 +30,17 @@ const languages = {
   nepali: new Language({
     name: "Nepali",
     nativeName: "नेपाली",
-    flag: "/img/flags/nepal.png",
     languageCode: "ne",
     countryCode: "NP",
+    flag: "🇳🇵",
   }),
 
   english: new Language({
     name: "English",
     nativeName: "English",
-    flag: "/img/flags/usa.png",
     languageCode: "en",
     countryCode: "US",
+    flag: "🇺🇸",
   }),
 
   indonesia: new Language({
@@ -48,7 +48,7 @@ const languages = {
     nativeName: "Indonesian",
     languageCode: "id",
     countryCode: "ID",
-    flag: "/img/flags/indonesia.png",
+    flag: "🇮🇩",
   }),
 };
 
