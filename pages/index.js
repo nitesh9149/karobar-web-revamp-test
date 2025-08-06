@@ -58,7 +58,7 @@ function DashboardPage() {
 
   return (
     <Fragment>
-      {!isCurrentBusinessArchived() && (
+      {/* {!isCurrentBusinessArchived() && (
         <div className="bg-surface-info py-4 px-8">
           <BodyMd className="text-info-active flex gap-2 items-center">
             <span aria-hidden>
@@ -94,7 +94,7 @@ function DashboardPage() {
             प्रोफाइल बनाई सक्नुभएको छ भने चाहिँ यो फेरी गर्नु पर्दैन। धन्यवाद।
           </BodyMd>
         </div>
-      )}
+      )} */}
 
       <Page>
         <NextSeo title="Dashboard" />
