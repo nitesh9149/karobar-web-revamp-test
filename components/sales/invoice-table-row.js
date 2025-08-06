@@ -49,12 +49,13 @@ const InvoiceTableRow = ({
     editMode ? true : false,
   );
   const [wholeSale, setWholeSale] = useState({
-    wholesalePrice: 0,
-    wholesaleQuantity: 0,
+    wholesalePrice: transactionItem?.wholesale_price || 0,
+    wholesaleQuantity: transactionItem?.wholesale_quantity || 0,
   });
   const [secondaryUnitSalesPrice, setSecondaryUnitSalesPrice] = useState(
     transactionItem?.secondary_unit_sales_price || 0,
   );
+
   const [isInitialMount, setIsInitialMount] = useState(true);
 
   const inputRef = useRef();
@@ -341,6 +342,7 @@ const InvoiceTableRow = ({
                   field.onChange(value);
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
+
                   if (
                     Number(value) >= wholeSale.wholesaleQuantity &&
                     wholeSale.wholesaleQuantity &&
