@@ -28,7 +28,6 @@ import {
   PDFThermalHeaderSection,
   PDFTitle,
   usePDFStyle,
-  getFontFamily,
   insertSpacesEvery,
 } from "@/components/pdf-components";
 import { capitalize } from "@/utils";
