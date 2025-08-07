@@ -52,8 +52,6 @@ export default function ThermalPrinterButton({
 
   const { toast } = useToast();
 
-  console.log("invoiceDetails", invoiceDetails);
-
   const thermalPrinterServices = ["000018f0-0000-1000-8000-00805f9b34fb"];
   const printPageSize = invoiceSettings?.printPageSize || "inch2";
 
@@ -97,7 +95,6 @@ export default function ThermalPrinterButton({
       setDevice(btDevice);
       setServices(serviceData);
     } catch (err) {
-      console.log("error", err, err.message);
       if (isConfirmSale) {
         printerAction?.();
       } else {
@@ -605,6 +602,16 @@ export default function ThermalPrinterButton({
             : [],
         ],
       );
+      const tableHeaderTwoColumn =
+        printPageSize === "inch2"
+          ? [
+              { width: 18, align: "left" },
+              { width: 14, align: "right" },
+            ]
+          : [
+              { width: 28, align: "left" },
+              { width: 20, align: "right" },
+            ];
       chargesList.forEach((charge) => {
         if (devanagariRegex.test(charge[0])) {
           const chargeCanvas = renderTwoColumnSeparateCanvasRightWrap(
@@ -619,7 +626,13 @@ export default function ThermalPrinterButton({
             "atkinson",
           );
         } else {
-          encoder.line(formatTwoColumn(charge[0], charge[1], printPageSize));
+          const columns = [charge[0], " " + charge[1]];
+
+          const rows = renderTwoColumnWrappedTableUsingTable(
+            columns,
+            printPageSize,
+          );
+          encoder.table(tableHeaderTwoColumn, rows);
         }
       });
       encoder.table(
@@ -977,94 +990,102 @@ export default function ThermalPrinterButton({
     let leftWidth = Math.floor(totalWidth * leftRatio);
     let rightWidth = totalWidth - leftWidth;
 
-    // Create left canvas
+    // Prepare common canvas context for measurement
+    const measureCanvas = document.createElement("canvas");
+    const measureCtx = measureCanvas.getContext("2d");
+    measureCtx.font = font;
+
+    let maxLeftWidth = leftWidth - padding * 2;
+    let maxRightWidth = rightWidth - padding * 2;
+
+    // --- Wrap left text ---
+    let leftWords = leftText.split(" ");
+    let leftLines = [];
+    let currentLeftLine = "";
+
+    leftWords.forEach((word) => {
+      let testLine = currentLeftLine ? currentLeftLine + " " + word : word;
+      if (measureCtx.measureText(testLine).width <= maxLeftWidth) {
+        currentLeftLine = testLine;
+      } else {
+        if (currentLeftLine) leftLines.push(currentLeftLine);
+        currentLeftLine = word;
+      }
+    });
+    if (currentLeftLine) leftLines.push(currentLeftLine);
+
+    // --- Wrap right text ---
+    let rightWords = rightText.split(" ");
+    let rightLines = [];
+    let currentRightLine = "";
+
+    rightWords.forEach((word) => {
+      let testWordWidth = measureCtx.measureText(word).width;
+
+      if (testWordWidth > maxRightWidth) {
+        // Word too long: manually break it with hyphens
+        let subWord = "";
+        for (let i = 0; i < word.length; i++) {
+          let testSub = subWord + word[i];
+          if (measureCtx.measureText(testSub + "-").width <= maxRightWidth) {
+            subWord = testSub;
+          } else {
+            if (subWord.length > 1) {
+              rightLines.push(subWord + "-");
+            } else {
+              rightLines.push(subWord);
+            }
+            subWord = word[i];
+          }
+        }
+        if (subWord) rightLines.push(subWord);
+        currentRightLine = "";
+      } else {
+        let testLine = currentRightLine ? currentRightLine + " " + word : word;
+        if (measureCtx.measureText(testLine).width <= maxRightWidth) {
+          currentRightLine = testLine;
+        } else {
+          if (currentRightLine) rightLines.push(currentRightLine);
+          currentRightLine = word;
+        }
+      }
+    });
+    if (currentRightLine) rightLines.push(currentRightLine);
+
+    // Determine canvas height based on the taller column
+    let numLines = Math.max(leftLines.length, rightLines.length);
+    let naturalHeight = numLines * lineHeight + padding * 2;
+    let adjustedHeight = Math.ceil(naturalHeight / 8) * 8;
+
+    // --- Draw left canvas ---
     let leftCanvas = document.createElement("canvas");
-    let leftCtx = leftCanvas.getContext("2d");
     leftCanvas.width = leftWidth;
-    leftCanvas.height = lineHeight;
+    leftCanvas.height = adjustedHeight;
+    let leftCtx = leftCanvas.getContext("2d");
     leftCtx.font = font;
     leftCtx.fillStyle = "black";
     leftCtx.textAlign = "left";
     leftCtx.textBaseline = "top";
 
-    // Truncate leftText if too wide
-    let maxLeftWidth = leftWidth - padding * 2;
-    let leftDisplayText = leftText;
-    while (leftCtx.measureText(leftDisplayText).width > maxLeftWidth) {
-      leftDisplayText = leftDisplayText.slice(0, -1);
-    }
-    if (leftDisplayText !== leftText) {
-      leftDisplayText = leftDisplayText.trim() + "…"; // Add ellipsis
-    }
+    leftLines.forEach((line, i) => {
+      leftCtx.fillText(line, padding, padding + i * lineHeight);
+    });
 
-    leftCtx.fillText(leftDisplayText, 0, padding);
-
-    // Create right canvas and wrap text
+    // --- Draw right canvas ---
     let rightCanvas = document.createElement("canvas");
+    rightCanvas.width = rightWidth;
+    rightCanvas.height = adjustedHeight;
     let rightCtx = rightCanvas.getContext("2d");
     rightCtx.font = font;
     rightCtx.fillStyle = "black";
     rightCtx.textAlign = "right";
     rightCtx.textBaseline = "top";
 
-    let words = rightText.split(" ");
-    let lines = [];
-    let currentLine = "";
-
-    words.forEach(function (word) {
-      let testWordWidth = rightCtx.measureText(word).width;
-
-      if (testWordWidth > rightWidth - padding * 2) {
-        // 🛠 Word too big, split manually with hyphen
-        let subWord = "";
-        for (let charIndex = 0; charIndex < word.length; charIndex++) {
-          let testSub = subWord + word[charIndex];
-          let testSubWidth = rightCtx.measureText(testSub + "-").width; // Check with hyphen
-
-          if (testSubWidth <= rightWidth - padding * 2) {
-            subWord = testSub;
-          } else {
-            if (subWord.length > 1) {
-              lines.push(subWord + "-"); // Add hyphen at end
-            } else {
-              lines.push(subWord); // Very tiny part, no hyphen
-            }
-            subWord = word[charIndex];
-          }
-        }
-        if (subWord) lines.push(subWord); // Last part no hyphen
-        currentLine = "";
-      } else {
-        let testLine = currentLine ? currentLine + " " + word : word;
-        let width = rightCtx.measureText(testLine).width;
-        if (width <= rightWidth - padding * 2) {
-          currentLine = testLine;
-        } else {
-          lines.push(currentLine);
-          currentLine = word;
-        }
-      }
-    });
-    if (currentLine) lines.push(currentLine);
-
-    let naturalHeight = Math.max(
-      lines.length * lineHeight + padding * 2,
-      leftCanvas.height,
-    );
-    let adjustedHeight = Math.ceil(naturalHeight / 8) * 8; // 🔥 multiple of 8
-
-    rightCanvas.width = rightWidth;
-    rightCanvas.height = adjustedHeight;
-    rightCtx.font = font;
-    rightCtx.fillStyle = "black";
-    rightCtx.textAlign = "right";
-    rightCtx.textBaseline = "top";
-
-    lines.forEach(function (line, i) {
-      rightCtx.fillText(line, rightWidth, padding + i * lineHeight);
+    rightLines.forEach((line, i) => {
+      rightCtx.fillText(line, rightWidth - padding, padding + i * lineHeight);
     });
 
-    // Final merged canvas
+    // --- Merge into final canvas ---
     let finalCanvas = document.createElement("canvas");
     finalCanvas.width = Math.ceil(totalWidth / 8) * 8;
     finalCanvas.height = adjustedHeight;
@@ -1075,11 +1096,13 @@ export default function ThermalPrinterButton({
 
     finalCtx.drawImage(leftCanvas, 0, 0);
     finalCtx.drawImage(rightCanvas, leftWidth, 0);
+
+    // Return image data for encoder or Web Serial
     const imageData = finalCtx.getImageData(
       0,
       0,
-      totalWidth,
-      finalCanvas.height - 16,
+      finalCanvas.width,
+      finalCanvas.height,
     );
     return imageData;
   }
@@ -1117,36 +1140,6 @@ export default function ThermalPrinterButton({
     return text.padEnd(width);
   }
 
-  // Final line renderer with wrapping
-  function renderItemLine(item, printPageSize) {
-    const colWidths = printPageSize === "inch2" ? [9, 5, 7, 7] : [18, 8, 9, 9];
-    const colAligns = ["left", "center", "center", "right"];
-
-    const columns = [item.name, item.qty, item.rate, item.amount];
-    const gap = " "; // Gap between columns
-
-    // Wrap each column independently
-    const wrappedCols = columns.map((col, i) => {
-      return wrapText(String(col ?? ""), colWidths[i]);
-    });
-
-    // Find the max number of lines among all columns
-    const maxLines = Math.max(...wrappedCols.map((lines) => lines.length));
-
-    const lines = [];
-
-    for (let i = 0; i < maxLines; i++) {
-      let lineParts = [];
-      for (let col = 0; col < 4; col++) {
-        const text = wrappedCols[col][i] || "";
-        lineParts.push(pad(text, colWidths[col], colAligns[col]));
-      }
-      lines.push(lineParts.join(gap)); // <-- join columns with gap
-    }
-
-    return lines; // return array of strings
-  }
-
   function createSingleRowWithWrappingCanvas(item, printPageSize) {
     const canvasWidth = printPageSize === "inch2" ? 384 : 576;
     const normalFontSize = 22;
@@ -1157,10 +1150,10 @@ export default function ThermalPrinterButton({
     const columnSettings =
       printPageSize === "inch2"
         ? [
-            { width: 178, align: "left" }, // Item name + extra info
-            { width: 62, align: "center" }, // Qty
-            { width: 62, align: "center" }, // Rate
-            { width: 82, align: "right" }, // Amount
+            { width: 140, align: "left" }, // Item name + extra info
+            { width: 77, align: "center" }, // Qty
+            { width: 77, align: "center" }, // Rate
+            { width: 90, align: "right" }, // Amount
           ]
         : [
             { width: 226, align: "left" }, // Item name + extra info
@@ -1173,26 +1166,40 @@ export default function ThermalPrinterButton({
     ctxTemp.font = `normal ${normalFontSize}px "Noto Sans Devanagari", sans-serif`;
 
     function wrapText(text, maxWidth) {
-      const words = text.split(" ");
       const lines = [];
       let currentLine = "";
 
-      words.forEach((word) => {
-        const testLine = currentLine ? currentLine + " " + word : word;
-        const width = ctxTemp.measureText(testLine).width;
-        if (width <= maxWidth) {
-          currentLine = testLine;
+      const words = text.split(" ");
+      for (let word of words) {
+        // Check if word itself is too long to fit
+        if (ctxTemp.measureText(word).width > maxWidth) {
+          // Break the word into characters and build lines manually
+          let subWord = "";
+          for (let char of word) {
+            const testLine = subWord + char;
+            if (ctxTemp.measureText(testLine).width <= maxWidth) {
+              subWord = testLine;
+            } else {
+              if (subWord) lines.push(subWord);
+              subWord = char;
+            }
+          }
+          if (subWord) lines.push(subWord);
         } else {
-          if (currentLine) lines.push(currentLine);
-          currentLine = word;
+          const testLine = currentLine ? currentLine + " " + word : word;
+          if (ctxTemp.measureText(testLine).width <= maxWidth) {
+            currentLine = testLine;
+          } else {
+            if (currentLine) lines.push(currentLine);
+            currentLine = word;
+          }
         }
-      });
+      }
 
       if (currentLine) lines.push(currentLine);
       return lines;
     }
 
-    // 1️⃣ Prepare left column
     const leftLines = wrapText(item.name, columnSettings[0].width);
 
     // 2️⃣ Add extra info only if present
@@ -1385,6 +1392,27 @@ export default function ThermalPrinterButton({
     for (let i = 0; i < maxLines; i++) {
       const row = wrappedCols.map((col, j) => col[i] || "");
       rows.push(row);
+    }
+
+    return rows;
+  }
+
+  function renderTwoColumnWrappedTableUsingTable(columns, printPageSize) {
+    // columns: [leftText, rightText]
+    // printPageSize can be "inch2" (small printers) or others
+
+    const colWidths = printPageSize === "inch2" ? [24, 14] : [32, 16]; // Adjusted widths for 2 columns
+
+    const wrappedCols = columns.map((text, i) =>
+      wrapText(String(text ?? ""), colWidths[i]),
+    );
+
+    const maxLines = Math.max(...wrappedCols.map((col) => col.length));
+    const rows = [];
+
+    for (let i = 0; i < maxLines; i++) {
+      const row = wrappedCols.map((col) => col[i] || "");
+      rows.push(row); // Each row: [leftLine, rightLine]
     }
 
     return rows;
