@@ -1443,5 +1443,6 @@
   "noPrefixCreatedYetFill": "কোনো প্রিফিক্স {{type}} এখনো তৈরি হয়নি",
   "addPrefixToManageInvoiceWithMultipleNo": "বহু নম্বরের ইনভয়েস ব্যবস্থাপনার জন্য {{type}} প্রিফিক্স ক্ষেত্র যোগ করুন",
   "shortCutsForAddingData": "শর্টকাট (ডাটা যোগ করার জন্য)",
-  "idr": ""
+  "idr": "",
+  "bdt": "৳"
 }

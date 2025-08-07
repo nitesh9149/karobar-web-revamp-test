@@ -4,6 +4,7 @@ class Language {
   languageCode: string;
   countryCode: string;
   flag: string;
+  font: string;
 
   constructor({
     name,
@@ -11,29 +12,42 @@ class Language {
     languageCode,
     countryCode,
     flag,
+    font,
   }: {
     name: string;
     nativeName: string;
     languageCode: string;
     countryCode: string;
     flag: string;
+    font?: string;
   }) {
     this.name = name;
     this.nativeName = nativeName;
     this.languageCode = languageCode;
     this.countryCode = countryCode;
     this.flag = flag;
+    this.font = font ?? "inter";
   }
 }
 
 const languages = {
   nepali: new Language({
     name: "Nepali",
-    nativeName: "नेपाली",
+    flag: "🇳🇵",
+    font: "notoSans",
     languageCode: "ne",
     countryCode: "NP",
-    flag: "🇳🇵",
+    nativeName: "नेपाली",
   }),
+
+  bangla: {
+    name: "Bangla",
+    nativeName: "বাংলা",
+    languageCode: "bn",
+    countryCode: "BD",
+    flag: "🇧🇩",
+    font: "notoSansBengali",
+  },
 
   english: new Language({
     name: "English",

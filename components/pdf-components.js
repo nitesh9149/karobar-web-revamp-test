@@ -11,30 +11,18 @@ import {
   View,
 } from "@react-pdf/renderer";
 
-Font.register({
-  family: "Inter",
-  fonts: [
-    {
-      src: "/fonts/inter/400.ttf",
-      fontWeight: 400,
-    },
-    {
-      src: "/fonts/inter/500.ttf",
-      fontWeight: 500,
-    },
-    {
-      src: "/fonts/inter/600.ttf",
-      fontWeight: 600,
-    },
-    {
-      src: "/fonts/inter/700.ttf",
-      fontWeight: 700,
-    },
-    {
-      src: "/fonts/inter/italic.ttf",
-      fontStyle: "italic",
-    },
-  ],
+region.languages.forEach((language) => {
+  const weights = [400, 500, 600, 700];
+
+  Font.register({
+    family: language.font,
+    fonts: weights.map((weight) => {
+      return {
+        src: `/fonts/${language.font}/${weight}.ttf`,
+        fontWeight: weight,
+      };
+    }),
+  });
 });
 
 Font.registerEmojiSource({
@@ -42,39 +30,16 @@ Font.registerEmojiSource({
   url: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/",
 });
 
-Font.register({
-  family: "Devanagari",
-  fonts: [
-    {
-      src: "/fonts/devanagari/NotoSerifDevanagari-400.ttf",
-      fontWeight: 400,
-    },
-    {
-      src: "/fonts/devanagari/NotoSerifDevanagari-500.ttf",
-      fontWeight: 500,
-    },
-    {
-      src: "/fonts/devanagari/NotoSerifDevanagari-600.ttf",
-      fontWeight: 600,
-    },
-    {
-      src: "/fonts/devanagari/NotoSerifDevanagari-700.ttf",
-      fontWeight: 700,
-    },
-  ],
-});
-
 Font.registerHyphenationCallback((word) => [word]);
 
 const usePDFStyle = () => {
-  //page size will be checked and scale will be set accordingly.
-
-  const { invoiceSettings } = useBridgeContext();
+  const { invoiceSettings, selectedLanguage } = useBridgeContext();
   const pageSize = invoiceSettings?.printPageSize || "a4";
   const scale = PDF_SCALE_MAP[pageSize];
   const thermalPaddingX = pageSize === "inch2" ? 4 : 7;
   const pdfStyle = StyleSheet.create({
     page: {
+      fontFamily: selectedLanguage.font,
       display: "flex",
       flexDirection: "column",
       gap: 18.5 * scale,
@@ -236,12 +201,6 @@ const PDFHeaderSection = ({ showAll = false }) => {
           business?.photo && (
             <Image
               src={business?.photo}
-              // src={{
-              //   uri: business?.photo,
-              //   method: "GET",
-              //   headers: { "Cache-Control": "no-cache" },
-              //   body: "",
-              // }}
               style={{
                 ...pdfStyle.businessLogo,
                 width: "auto",
@@ -432,27 +391,12 @@ const PDFThermalHeaderSection = () => {
   );
 };
 
-function getFontFamily(value) {
-  const character = Array.isArray(value) ? value.join("") : value;
-
-  // Devanagari Unicode range
-  const devanagariRegex = /[\u0900-\u097F]/;
-  // Check if the value contains any Devanagari characters
-  if (devanagariRegex.test(character)) {
-    return "Devanagari";
-  } else {
-    return "Inter";
-  }
-}
-
 const PDFTitle = ({ children, fontSize, color }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.title,
-        fontFamily,
         ...(fontSize && {
           fontSize: fontSize,
         }),
@@ -467,19 +411,16 @@ const PDFTitle = ({ children, fontSize, color }) => {
 };
 
 const PDFHeadingXL = ({ children }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
-  return <Text style={{ ...pdfStyle.headingXl, fontFamily }}>{children}</Text>;
+  return <Text style={{ ...pdfStyle.headingXl }}>{children}</Text>;
 };
 
 const PDFHeadingLg = ({ children, fontSize }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.headingLg,
-        fontFamily,
         width: "65%",
         ...(fontSize && {
           fontSize: fontSize,
@@ -491,13 +432,11 @@ const PDFHeadingLg = ({ children, fontSize }) => {
   );
 };
 const PDFHeadingLgThermal = ({ children, fontSize }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.headingLg,
-        fontFamily,
         ...(fontSize && {
           fontSize: fontSize,
         }),
@@ -510,13 +449,11 @@ const PDFHeadingLgThermal = ({ children, fontSize }) => {
 };
 
 const PDFHeadingMd = ({ children, fontSize, color }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.headingMd,
-        fontFamily,
         ...(fontSize && {
           fontSize: fontSize,
         }),
@@ -532,28 +469,22 @@ const PDFHeadingMd = ({ children, fontSize, color }) => {
 
 const PDFBodyMd = ({ children }) => {
   const { pdfStyle } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
-  return <Text style={{ ...pdfStyle.bodyMd, fontFamily }}>{children}</Text>;
+  return <Text style={{ ...pdfStyle.bodyMd }}>{children}</Text>;
 };
 
 const PDFBodyMdCompact = ({ children }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   return (
-    <Text style={{ ...pdfStyle.bodyMd, fontSize: 7 * scale, fontFamily }}>
-      {children}
-    </Text>
+    <Text style={{ ...pdfStyle.bodyMd, fontSize: 7 * scale }}>{children}</Text>
   );
 };
 
 const PDFBodyNormal = ({ children }) => {
   const { pdfStyle } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontFamily,
         color: "#211f26",
       }}
     >
@@ -563,13 +494,11 @@ const PDFBodyNormal = ({ children }) => {
 };
 const PDFBodyNormalCompact = ({ children }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
         color: "#211f26",
-        fontFamily,
         fontSize: 7 * scale,
       }}
     >
@@ -579,13 +508,11 @@ const PDFBodyNormalCompact = ({ children }) => {
 };
 const PDFBodyMdThermal = ({ children }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   return (
     <Text
       style={{
         ...pdfStyle.bodyMd,
         fontSize: 6 * scale,
-        fontFamily,
         color: "black",
         fontWeight: 400,
       }}
@@ -596,13 +523,11 @@ const PDFBodyMdThermal = ({ children }) => {
 };
 const PDFBodySm = ({ children }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
         fontSize: 8 * scale,
-        fontFamily,
       }}
     >
       {children}
@@ -611,12 +536,10 @@ const PDFBodySm = ({ children }) => {
 };
 const PDFBodySmCompact = ({ children }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontFamily,
         fontSize: 7 * scale,
       }}
     >
@@ -627,12 +550,10 @@ const PDFBodySmCompact = ({ children }) => {
 
 const PDFBodySmThermal = ({ children }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontFamily,
         fontSize: 6 * scale,
         color: "black",
       }}
@@ -821,7 +742,6 @@ const PDFInvoiceTableHeadThermal = ({
   flexValue = 1,
   textAlign = "center",
 }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
@@ -838,7 +758,6 @@ const PDFInvoiceTableHeadThermal = ({
           fontSize: 6 * scale,
           textAlign: textAlign,
           color: "black",
-          fontFamily,
         }}
       >
         {children}
@@ -857,7 +776,6 @@ const PDFTableCell = ({
   charWidth = 18,
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
   const character = Array.isArray(children)
     ? children.join("")
     : String(children);
@@ -888,7 +806,6 @@ const PDFTableCell = ({
           fontSize: 6.4 * scale,
           color: "#211F26",
           fontWeight,
-          fontFamily,
           paddingLeft: textPaddingLeft,
         }}
       >
@@ -911,7 +828,6 @@ const PDFTableCellItem = ({
   fontWeight = 400,
 }) => {
   const { t } = useBridgeContext();
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
@@ -935,7 +851,6 @@ const PDFTableCellItem = ({
           fontSize: 6.4 * scale,
           color: "#211F26",
           fontWeight,
-          fontFamily,
           paddingTop: 2,
           paddingBottom: 2,
         }}
@@ -951,7 +866,6 @@ const PDFRemarksTableCell = ({
   flexBasis,
   fontWeight = 400,
 }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
@@ -982,7 +896,6 @@ const PDFRemarksTableCell = ({
             fontSize: 6.4 * scale,
             color: "#817F8B",
             fontWeight: 500,
-            fontFamily,
           }}
         >
           Remarks:{" "}
@@ -995,7 +908,6 @@ const PDFRemarksTableCell = ({
             paddingRight: 30 * scale,
             color: "#211F26",
             fontWeight,
-            fontFamily,
           }}
         >
           {children}
@@ -1011,7 +923,6 @@ const PDFInvoiceTableCell = ({
   borderRightWidth = 1,
   textAlign = "center",
 }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
@@ -1032,7 +943,6 @@ const PDFInvoiceTableCell = ({
           color: "#211F26",
           fontSize: 8 * scale,
           textAlign: textAlign,
-          fontFamily,
         }}
       >
         {children}
@@ -1047,7 +957,6 @@ const PDFInvoiceTableCellCompact = ({
   borderRightWidth = 1,
   textAlign = "center",
 }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
@@ -1068,7 +977,6 @@ const PDFInvoiceTableCellCompact = ({
           color: "#211F26",
           fontSize: 7 * scale,
           textAlign: textAlign,
-          fontFamily,
         }}
       >
         {children}
@@ -1084,7 +992,6 @@ const PDFInvoiceTableCellThermal = ({
   textAlign = "center",
   hasSubCell = false,
 }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <>
@@ -1116,7 +1023,6 @@ const PDFInvoiceTableCellThermal = ({
               fontWeight: 400,
               textAlign: textAlign,
               color: "black",
-              fontFamily,
             }}
           >
             {children}
@@ -1127,7 +1033,6 @@ const PDFInvoiceTableCellThermal = ({
   );
 };
 const PDFInvoiceTableSubcell = ({ children }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <Text
@@ -1135,7 +1040,6 @@ const PDFInvoiceTableSubcell = ({ children }) => {
         ...pdfStyle.bodySm,
         color: "#65636D",
         fontSize: 5.5 * scale,
-        fontFamily,
       }}
     >
       {children}
@@ -1144,7 +1048,6 @@ const PDFInvoiceTableSubcell = ({ children }) => {
 };
 
 const PDFInvoiceTableSubcellThermal = ({ children }) => {
-  const fontFamily = getFontFamily(children);
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <Text
@@ -1152,7 +1055,6 @@ const PDFInvoiceTableSubcellThermal = ({ children }) => {
         ...pdfStyle.bodySm,
         color: "black",
         fontSize: 4 * scale,
-        fontFamily,
       }}
     >
       {children}
@@ -1162,10 +1064,7 @@ const PDFInvoiceTableSubcellThermal = ({ children }) => {
 
 const PDFReportTitle = ({ children }) => {
   const { pdfStyle } = usePDFStyle();
-  const fontFamily = getFontFamily(children);
-  return (
-    <Text style={{ ...pdfStyle.reportTitle, fontFamily }}>{children}</Text>
-  );
+  return <Text style={{ ...pdfStyle.reportTitle }}>{children}</Text>;
 };
 
 const PDF_FALLBACK_TEXT = "---";
@@ -1200,7 +1099,6 @@ export {
   PDFInvoiceTableHeadCompact,
   PDFInvoiceTableCellCompact,
   PDFReportTitle,
-  getFontFamily,
   DottedLine,
   PDFBodySmThermal,
   PDFBodyMdThermal,

@@ -167,7 +167,7 @@ const GeneralSettingsSection = () => {
                 iconEnd={ChevronDown}
                 className="justify-between border-none text-default font-normal text-14 h-11 px-3 bg-background"
               >
-                {currency?.code || t("selectCurrency")}
+                {t(currency?.translation) || t("selectCurrency")}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[310px] p-0">

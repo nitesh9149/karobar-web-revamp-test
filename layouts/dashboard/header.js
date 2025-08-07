@@ -1126,7 +1126,7 @@ function LanguageSwitch() {
             </SelectValue>
           </SelectTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Language" />
+        <TooltipContent title="language" />
       </Tooltip>
 
       <SelectContent>

@@ -30,6 +30,13 @@ const currencies = {
     translation: "npr",
   }),
 
+  bdt: {
+    symbol: "৳",
+    code: "Tk",
+    translation: "bdt",
+    label: "Bangladeshi Taka",
+  },
+
   idr: new Currency({
     symbol: "Rp",
     code: "Rp",

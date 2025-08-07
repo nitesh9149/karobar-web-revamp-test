@@ -1445,5 +1445,6 @@
   "addPrefixToManageInvoiceWithMultipleNo": "धेरै संख्याको साथ इनभ्वाइस व्यवस्थापन गर्न {{type}} Prefix फिल्डहरू हाल्नुहोस्",
   "shortCutsForAddingData": "सर्टकटहरू (डेटा हाल्नका लागि)",
   "npr": "रु",
-  "idr": ""
+  "idr": "",
+  "bdt": ""
 }

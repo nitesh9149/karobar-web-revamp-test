@@ -215,7 +215,6 @@ const PaymentSection = ({ type }) => {
                     <TableHead>{t("paymentMode")}</TableHead>
                     <TableHead>{t("amount")}</TableHead>
                     <TableHead>{t("remarks")}</TableHead>
-                    <TableHead>{t("action")}</TableHead>
                     {!isCurrentBusinessArchived() && (
                       <TableHead>{t("action")}</TableHead>
                     )}

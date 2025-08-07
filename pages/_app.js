@@ -4,6 +4,9 @@ import { GeistSans } from "geist/font/sans";
 import { Fragment, useEffect } from "react";
 import nextI18nextConfig from "../next-i18next.config";
 import { appWithTranslation } from "next-i18next";
+import * as font from "../config/region/fonts";
+import Cookies from "js-cookie";
+import * as cookie from "cookie";
 
 import { NextSeo } from "@/lib/next-seo";
 
@@ -14,6 +17,9 @@ import { capitalize } from "lodash";
 import "../styles/globals.css";
 import "../styles/icons.css";
 import { region } from "@/config/region";
+import { constructLocaleFromLang } from "@/utils";
+
+const fontClassName = font[region.defaultLanguage.font].className;
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -27,9 +33,9 @@ function MyApp({ Component, pageProps }) {
     If you want to learn more about why are we doing this.
     Follow this link: https://github.com/vercel/next.js/issues/44840
   */
-  useEffect(() => {
-    document.body.classList.add(GeistSans.className);
-  }, []);
+  // useEffect(() => {
+  //   document.body.classList.add(fontClassName);
+  // }, []);
 
   useEffect(() => {
     if (router.isReady) {
@@ -71,11 +77,11 @@ function MyApp({ Component, pageProps }) {
     // and after the react runs sideEffect are same and doesn't cause any flicker issue
     <Fragment>
       <NextSeo
-        defaultTitle="Karobar"
-        titleTemplate="%s | Karobar"
+        defaultTitle={region.appName}
+        titleTemplate={`%s | ${region.appName}`}
         description={region.appDescription}
       />
-      <div className={`h-full ${GeistSans.className}`}>
+      <div className={`h-full`}>
         <GlobalProviders>
           {getLayout(<Component {...pageProps} />)}
           <Toaster />
@@ -84,5 +90,29 @@ function MyApp({ Component, pageProps }) {
     </Fragment>
   );
 }
+
+// MyApp.getInitialProps = async ({ ctx }) => {
+//   const key = "i18next";
+
+//   const serverCookies = cookie.parse(ctx.req?.headers?.cookie || "");
+
+//   console.log({
+//     req: ctx.req,
+//     isBrowser: typeof window !== "undefined",
+//     headersCookie: ctx.req?.headers?.cookie,
+//     serverCookies,
+//     clientCookies: Cookies.get(key),
+//   });
+
+//   const [languageCode] = (
+//     serverCookies[key] ||
+//     Cookies.get(key) ||
+//     constructLocaleFromLang(region.defaultLanguage)
+//   ).split("-");
+
+//   console.log({ languageCode });
+
+//   return {};
+// };
 
 export default appWithTranslation(MyApp, nextI18nextConfig);

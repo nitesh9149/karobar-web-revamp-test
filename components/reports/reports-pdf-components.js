@@ -2,7 +2,6 @@ import React from "react";
 import { Text, View } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
-  getFontFamily,
   PDFBodyMd,
   PDFBodySm,
   PDFEllipsis,
@@ -95,8 +94,6 @@ export const ReportPDFLabelValueDisplay = ({
   type,
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const labelFontFamily = getFontFamily(label);
-  const valueFontFamily = getFontFamily(value);
   const { t } = useBridgeContext();
 
   if (value === null || value === undefined || value === "") return null;
@@ -109,7 +106,6 @@ export const ReportPDFLabelValueDisplay = ({
             fontSize: 6.4 * scale,
             weight,
             color: color === "light" ? "#65636d" : "#211f26",
-            fontFamily: labelFontFamily,
           }}
         >
           {t(label)}:
@@ -122,7 +118,6 @@ export const ReportPDFLabelValueDisplay = ({
           weight,
           color: color === "light" ? "#65636d" : "#211f26",
           maxWidth: 100 * scale,
-          fontFamily: valueFontFamily,
         }}
       >
         {value}

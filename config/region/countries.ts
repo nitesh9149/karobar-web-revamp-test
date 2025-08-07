@@ -75,7 +75,6 @@ const countries = {
   nepal: new Country({
     code: "np",
     name: "Nepal",
-    // flag: "/img/flags/nepal.png",
     flag: "🇳🇵",
     phoneNumberCode: "+977",
     phoneNumberHintText: "9XXXXXXXXX",
@@ -96,7 +95,6 @@ const countries = {
   indonesia: new Country({
     name: "Indonesia",
     code: "id",
-    // flag: "/img/flags/indonesia.png",
     flag: "🇮🇩",
     phoneNumberCode: "+62",
     phoneNumberHintText: "8XXXXXXXXX",
@@ -110,6 +108,23 @@ const countries = {
     amountLength: 10,
     showHSCode: false,
     intlCodeForNumberFormat: "id",
+  }),
+
+  bangladesh: new Country({
+    name: "Bangladesh",
+    code: "bd",
+    flag: "🇧🇩",
+    phoneNumberCode: "+88",
+    phoneNumberHintText: "0XXXXXXXXXX",
+    phoneNumberLength: 11,
+    phoneNumberValidationRegex: /^0\d{10}$/,
+
+    enablePan: true,
+    panNumberLength: 13,
+    availablePaymentMethods: [PaymentMethodEnum.Qr],
+    enableBusinessLocation: true,
+    amountLength: 10,
+    showHSCode: false,
   }),
 };
 

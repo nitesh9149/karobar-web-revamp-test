@@ -297,7 +297,7 @@ function PartyTypeFilter({ value, onValueChange }) {
           iconEnd={isSelected ? PartyTypeSelectedIcon : null}
           className={cn("font-normal", !isSelected && "text-default-secondary")}
         >
-          {partyType.label}
+          {t(partyType.label)}
         </Button>
       );
     })

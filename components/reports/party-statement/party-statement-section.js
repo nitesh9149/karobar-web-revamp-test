@@ -246,8 +246,7 @@ const PartyStatementReportSection = () => {
                     checked={showItemsInPdf}
                     onCheckedChange={setShowItemsInPdf}
                   />
-                  {t("PDFwithItem")}
-                  PDF With Item
+                  {t("PDFWithItem")}
                 </Label>
               )}
             </div>

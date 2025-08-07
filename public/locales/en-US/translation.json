@@ -1533,5 +1533,7 @@
   "selectPrinter": "Select Printer",
   "selectAPrinter": "Select a Printer",
   "npr": "Rs.",
-  "idr": "Rp"
+  "idr": "Rp",
+  "bdt": "Tk.",
+  "new": "New"
 }

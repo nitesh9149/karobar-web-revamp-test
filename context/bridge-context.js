@@ -1,10 +1,14 @@
+import { useLanguage } from "@/hooks/use-language";
 import { createContext, useContext } from "react";
 
 const BridgeContext = createContext(null);
 
 function BridgeContextProvider({ value, children }) {
+  const [selectedLanguage] = useLanguage();
   return (
-    <BridgeContext.Provider value={value}>{children}</BridgeContext.Provider>
+    <BridgeContext.Provider value={{ ...value, selectedLanguage }}>
+      {children}
+    </BridgeContext.Provider>
   );
 }
 
