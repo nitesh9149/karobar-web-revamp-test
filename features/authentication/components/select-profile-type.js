@@ -8,8 +8,11 @@ import { ProfileTypeRadioGroup } from "@/components/profile-type-radio-group";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { LogoutIcon } from "@/components/icons";
 import RegionImage from "@/components/region-image";
+import { useTranslation } from "@/lib/next-i18next";
 
 function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
+  const { t } = useTranslation();
+
   function handleFormSubmit(event) {
     event.preventDefault();
     afterSubmit();
