@@ -66,12 +66,18 @@ export default function LoginPage() {
 }
 
 export const getServerSideProps: GetServerSideProps = async (ctx) => {
-  const locale =
-    ctx.req.cookies["i18next"] ??
-    constructLocaleFromLang(region.defaultLanguage);
+  const i18next = ctx.req.cookies["i18next"];
+
+  const language =
+    region.languages.find(
+      (lang) => constructLocaleFromLang(lang) === i18next,
+    ) ?? region.defaultLanguage;
+
+  const locale = constructLocaleFromLang(language);
 
   return {
     props: {
+      fontName: language.font,
       ...(await serverSideTranslations(locale, "translation", {
         ...nextI18NextConfig,
         i18n: {
