@@ -33,6 +33,7 @@ import { cn } from "@/utils";
 function UpgradePaymentSection({ proPlan }) {
   const { mutate: logout, isSuccess, isPending } = useLogout();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const [openSubscriptionDialog, setOpenSubscriptionDialog] = useState(false);
 
   const user = useUserStore((state) => state.user);
 
@@ -69,15 +70,15 @@ function UpgradePaymentSection({ proPlan }) {
                 {isTrialExpired
                   ? "Trial Completed"
                   : isPlanExpired
-                  ? "Subscription Expired"
-                  : "Upgrade to Web Version"}
+                    ? "Subscription Expired"
+                    : "Upgrade to Web Version"}
               </Heading2Xl>
               <BodyLg className="text-default-secondary font-normal" as="p">
                 {isTrialExpired
                   ? "We hope you enjoyed your trial! Upgrade to our diamond plan to continue using the web version."
                   : isPlanExpired
-                  ? "Your subscription has expired. Renew now to use all the premium features of Karobar!"
-                  : "Karobar web is available on our diamond plan only."}
+                    ? "Your subscription has expired. Renew now to use all the premium features of Karobar!"
+                    : "Karobar web is available on our diamond plan only."}
               </BodyLg>
             </div>
             <div className="space-y-4">
@@ -169,6 +170,8 @@ function UpgradePaymentSection({ proPlan }) {
               <SubscriptionDialog
                 proPlan={proPlan}
                 type={isPlanExpired ? "renewal" : "purchase"}
+                openSubscriptionDialog={openSubscriptionDialog}
+                setOpenSubscriptionDialog={setOpenSubscriptionDialog}
               >
                 <ShinyButton className="w-full rounded-5 h-12">
                   Upgrade Now
@@ -285,7 +288,7 @@ function FreeTrialDialog({ children }) {
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const useActivateTrialMutation = useActivateTrial({
@@ -467,7 +470,7 @@ const mainFeatures = [
 
 const ShinyButton = forwardRef(function (
   { className, children, ...props },
-  ref
+  ref,
 ) {
   return (
     <Button
