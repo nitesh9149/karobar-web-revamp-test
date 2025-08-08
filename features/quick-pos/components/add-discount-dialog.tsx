@@ -20,8 +20,10 @@ import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useTranslation } from "@/lib/next-i18next";
 import { cn } from "@/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 const AddDiscountDialog = ({
   children,
@@ -35,13 +37,22 @@ const AddDiscountDialog = ({
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const form = useForm({
+    resolver: zodResolver(
+      z.object({
+        discount: z.object({
+          discountPercent: z.coerce.number(),
+          discountAmount: z.coerce.number(),
+        }),
+      }),
+    ),
     defaultValues: {
       discount: {
-        discountPercent: Number(discount?.discountPercent) || "",
-        discountAmount: Number(discount?.discountAmount) || "",
+        discountPercent: discount?.discountPercent || "",
+        discountAmount: discount?.discountAmount || "",
       },
     },
   });
+
   function removeField() {
     form.reset({
       discount: {
@@ -53,6 +64,12 @@ const AddDiscountDialog = ({
   }
   function onSubmit(values: { discount: {} }) {
     action(values?.discount || {});
+    form.reset({
+      discount: {
+        discountPercent: discount?.discountPercent || "",
+        discountAmount: discount?.discountAmount || "",
+      },
+    });
     setOpen(false);
   }
 
@@ -64,15 +81,18 @@ const AddDiscountDialog = ({
         if (!value) {
           form.reset({
             discount: {
-              discountPercent: Number(discount?.discountPercent) || "",
-              discountAmount: Number(discount?.discountAmount) || "",
+              discountPercent: discount?.discountPercent || "",
+              discountAmount: discount?.discountAmount || "",
             },
           });
         }
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="applyDiscount" className="max-w-[480px]">
+      <DialogContentBordered
+        title={`${isEditMode ? "Edit" : "Apply"} Discount`}
+        className="max-w-[480px]"
+      >
         <div>
           <Form {...form}>
             <form
@@ -168,7 +188,9 @@ const AddDiscountDialog = ({
                     <Button intent="outline">{t("cancel")}</Button>
                   </DialogClose>
 
-                  <Button type="submit">{t("applyDiscount")}</Button>
+                  <Button type="submit">
+                    {isEditMode ? "Update" : "Apply"} Discount
+                  </Button>
                 </div>
               </DialogFooterBordered>
             </form>

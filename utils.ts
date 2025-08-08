@@ -766,6 +766,15 @@ function sanitizeExcelValueOfObj(payload: object) {
   }, {});
 }
 
+function isGreaterThan8Digits(value: number | string): boolean {
+  const digitsOnly =
+    typeof value === "number"
+      ? Math.floor(Math.abs(value)).toString()
+      : value.replace(/\D/g, ""); // remove non-digit characters
+
+  return digitsOnly.length > 8;
+}
+
 export {
   cn,
   debounce,
@@ -807,4 +816,5 @@ export {
   isOneOf,
   isCurrentBusinessArchived,
   sanitizeExcelValueOfObj,
+  isGreaterThan8Digits,
 };
