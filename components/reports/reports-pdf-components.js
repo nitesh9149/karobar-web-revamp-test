@@ -44,7 +44,7 @@ export const ReportPDFInfoSection = ({
         {partyName && (
           <ReportPDFLabelValueDisplay
             width={35}
-            label="Party"
+            label="party"
             value={partyName}
           />
         )}
@@ -52,7 +52,7 @@ export const ReportPDFInfoSection = ({
         {partyAddress && (
           <ReportPDFLabelValueDisplay
             width={35}
-            label="Address"
+            label="address"
             value={partyAddress}
           />
         )}
@@ -60,19 +60,19 @@ export const ReportPDFInfoSection = ({
         {partyPhoneNumber && (
           <ReportPDFLabelValueDisplay
             width={35}
-            label="Phone No"
+            label="phoneNo"
             value={partyPhoneNumber}
           />
         )}
 
         <ReportPDFLabelValueDisplay
-          label={showSingleDate || !toDate ? "Date" : "From"}
+          label={showSingleDate || !toDate ? "date" : "from"}
           type="date"
           value={fromDate ? dateFormatter(fromDate) : null}
         />
         {!showSingleDate && (
           <ReportPDFLabelValueDisplay
-            label="To"
+            label="to"
             type="date"
             value={toDate ? dateFormatter(toDate) : null}
           />

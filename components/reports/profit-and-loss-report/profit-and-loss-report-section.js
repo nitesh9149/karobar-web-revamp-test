@@ -44,6 +44,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { HeadingSm } from "@/components/ui/typography";
 import { Switch } from "@/components/ui/switch";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -58,7 +59,7 @@ export const PROFIT_LOSS_DATA_MAP = [
   },
   {
     accessor: "sale_return",
-    column: "saleReturn",
+    column: "salesReturn",
     symbol: "-",
     level: 2,
   },
@@ -101,6 +102,7 @@ export const PROFIT_LOSS_DATA_MAP = [
 const ProfitAndLossReportSection = ({ type }) => {
   const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
+  const translateTypeWithNo = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -127,6 +129,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           business,
           invoiceSettings,
           dateFormatter,
+          translateTypeWithNo,
           currencyPositionFormatter,
         }}
       >
@@ -203,6 +206,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           business,
           invoiceSettings,
           dateFormatter,
+          translateTypeWithNo,
           currencyPositionFormatter,
         }}
       >
@@ -226,6 +230,7 @@ const ProfitAndLossReportSection = ({ type }) => {
     selectedDate?.from,
     selectedDate?.to,
     isHideStock,
+    translateTypeWithNo,
   ]);
 
   return (
@@ -300,7 +305,7 @@ const ProfitAndLossReportSection = ({ type }) => {
         }}
         className="w-full border border-border mb-6 rounded-4 flex justify-between items-center p-4 cursor-pointer"
       >
-        <HeadingSm>Hide Stock Value</HeadingSm>
+        <HeadingSm>{t("hideStockValue")}</HeadingSm>
         <Switch
           aria-label="Hide Stock Value"
           checked={isHideStock}

@@ -766,6 +766,16 @@ function sanitizeExcelValueOfObj(payload: object) {
   }, {});
 }
 
+function getManualOrNumber(
+  manualNumber: string | number | null,
+  number: string | number | null,
+  withPrefix: boolean = true,
+) {
+  return manualNumber || number
+    ? `${withPrefix ? "#" : ""}${manualNumber || number}`
+    : "";
+}
+
 export {
   cn,
   debounce,
@@ -807,4 +817,5 @@ export {
   isOneOf,
   isCurrentBusinessArchived,
   sanitizeExcelValueOfObj,
+  getManualOrNumber,
 };

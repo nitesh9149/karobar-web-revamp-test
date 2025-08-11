@@ -72,6 +72,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -376,13 +377,18 @@ function Transactions() {
 
 function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   const { t } = useTranslation();
-  // const { data } = useSerialNumbers();
   const [open, setOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+
+  const translatedTypeWithNo = useTranslatedTypeWithNumber()({
+    type: transaction.type,
+    number: transaction.number,
+    manualNumber: transaction.manual_number,
+  });
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const transactionTypes = [
@@ -428,12 +434,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
       >
         <TableCell className="max-w-52 break-words">
           <div className="flex flex-col gap-1">
-            <BodySm className="text-default">
-              {transaction.type_name}{" "}
-              {transactionTypes.includes(transaction.type)
-                ? null
-                : `#${transaction.manual_number || transaction.number}`}
-            </BodySm>
+            <BodySm className="text-default">{translatedTypeWithNo}</BodySm>
             <p className="font-normal text-12 text-default-secondary">
               {transaction.party_details?.name ||
                 transaction?.category_name ||
@@ -662,7 +663,7 @@ function getTransactionTypes(isPersonalFinance) {
     { label: "expense", value: "expense" },
     { label: "addMoney", value: "add-money" },
     { label: "reduceMoney", value: "reduce-money" },
-    { label: "transfer", value: "transfer-balance" },
+    { label: "transferBalance", value: "transfer-balance" },
   ];
 
   if (isPersonalFinance) {

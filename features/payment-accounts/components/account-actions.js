@@ -55,6 +55,7 @@ import { useTranslation } from "@/lib/next-i18next";
 
 const AccountActions = ({ canDelete, isDetailLoading, type }) => {
   const { t } = useTranslation();
+
   const isPermissionEditAccount = useStaffPermissionCheck("edit_account");
   const isPermissionDeleteAccount = useStaffPermissionCheck("delete_account");
   const isPermissionCreateTransactionAdjustment = useStaffPermissionCheck(

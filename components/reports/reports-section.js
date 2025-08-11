@@ -280,7 +280,7 @@ const getReportCards = (
     },
 
   isPermissionViewIncomeExpenseReports && {
-    title: "Income Expense Report",
+    title: "incomeExpenseReport",
     value: "incomeExpense",
     cards: [
       {

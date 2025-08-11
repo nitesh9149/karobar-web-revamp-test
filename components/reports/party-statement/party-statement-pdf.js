@@ -26,8 +26,13 @@ import {
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, currencyPositionFormatter, dateFormatter, business } =
-    useBridgeContext();
+  const {
+    t,
+    currencyPositionFormatter,
+    dateFormatter,
+    business,
+    translateTypeWithNumber,
+  } = useBridgeContext();
 
   const showItemsInPdf = pdfProps.showItemsInPdf;
   const isSwitchActive = pdfProps.isSwitchActive;
@@ -72,7 +77,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
             />
             <ReportPDFLabelValueDisplay
               width={isSwitchActive ? "70" : "140"}
-              label={isSwitchActive ? "totalCredeit" : "moneyOut"}
+              label={isSwitchActive ? "totalCredit" : "moneyOut"}
               value={currencyPositionFormatter(
                 isSwitchActive
                   ? (Math.abs(pdfProps?.totalCredit) ?? 0)
@@ -132,9 +137,14 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                         : PDF_FALLBACK_TEXT}
                     </PDFTableCell>
                     <PDFTableCell flexBasis="12%" charWidth={33}>
-                      {isPartyAdjustmentType(report.type)
+                      {translateTypeWithNumber({
+                        type: report.type,
+                        number: report.number,
+                        manualNumber: report.manual_number,
+                      })}
+                      {/* {isPartyAdjustmentType(report.type)
                         ? getPartyAdjustmentTitle(report.type)
-                        : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}
+                        : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}*/}
                     </PDFTableCell>
                     {isSwitchActive && <PDFTableCell></PDFTableCell>}
                     {isSwitchActive ? (

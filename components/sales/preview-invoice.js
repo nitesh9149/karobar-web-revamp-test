@@ -26,6 +26,7 @@ import ThermalPrinterButton from "../ReceiptPrinter";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -45,6 +46,7 @@ const PreviewInvoice = () => {
 
   const preferences = useUserStore((state) => state.preferences);
   const dateFormatter = useDateFormatter();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
   const { business, invoiceSettings, permissions } = useBusinessStore(
@@ -91,6 +93,7 @@ const PreviewInvoice = () => {
     dateFormatter,
     currencyPositionFormatter,
     numberToWordFormatter,
+    translateTypeWithNumber,
   };
   const printText = t(
     invoiceSettings?.defaultPrintType === "thermal"

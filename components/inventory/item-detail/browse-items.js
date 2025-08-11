@@ -113,7 +113,6 @@ export function BrowseItems() {
           <HeadingLg>
             {t("items")} ({itemsCount})
           </HeadingLg>
-          <AddItemBtnGroup />
           {!isCurrentBusinessArchived() && <AddItemBtnGroup />}
         </div>
         <div className="flex flex-col gap-y-3">

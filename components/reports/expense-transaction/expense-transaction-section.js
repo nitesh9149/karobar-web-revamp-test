@@ -70,7 +70,7 @@ const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
 ];
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
-  const {} = useTranslation();
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
 
@@ -130,7 +130,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
             title={
               type === "income"
                 ? "incomeTransactionReport"
-                : "expenseTransactoinReport"
+                : "expenseTransactionReport"
             }
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}

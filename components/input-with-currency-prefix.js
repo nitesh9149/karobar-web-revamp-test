@@ -18,9 +18,9 @@ const InputWithCurrencyPrefix = forwardRef((props, ref) => {
   return (
     <PositiveDecimalInput
       ref={ref}
-      {...props}
       startIcon={isCurrencyPositionStart ? translatedCurrencyCode : null}
       endIcon={isCurrencyPositionStart ? null : removeTrailingDot}
+      {...props}
     />
   );
 });

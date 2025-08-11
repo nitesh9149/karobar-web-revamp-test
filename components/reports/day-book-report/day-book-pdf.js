@@ -21,7 +21,8 @@ import { getNameFromTransactionType } from "../all-transactions-report/all-trans
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, translateTypeWithNumber } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -50,7 +51,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
 
             <ReportPDFLabelValueDisplay
               width={140}
-              label={`${t("totalPurchaes")} (${t("purchase")} - ${t("purchaseReturn")})`}
+              label={`${t("totalPurchases")} (${t("purchase")} - ${t("purchaseReturn")})`}
               value={currencyPositionFormatter(pdfProps?.totalPurchases ?? 0)}
             />
             <ReportPDFLabelValueDisplay
@@ -78,7 +79,12 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell flexBasis="15%" charWidth={50}>
-                    {report?.type_title
+                    {translateTypeWithNumber({
+                      type: report.type,
+                      number: report.number,
+                      manualNumber: report.manual_number,
+                    })}
+                    {/* {report?.type_title
                       ? `${report.type_title} ${
                           report?.number
                             ? `#${
@@ -88,7 +94,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                               }`
                             : ""
                         }`
-                      : PDF_FALLBACK_TEXT}
+                      : PDF_FALLBACK_TEXT}*/}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="15%">
                     {getNameFromTransactionType(report)}

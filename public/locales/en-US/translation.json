@@ -1535,5 +1535,15 @@
   "npr": "Rs.",
   "idr": "Rp",
   "bdt": "Tk.",
-  "new": "New"
+  "new": "New",
+  "sale": "Sale",
+  "balanceAdjustment": "Balance Adjustment",
+  "voucherDate": "Voucher Date",
+  "billDate": "Bill Date",
+  "returnDate": "Return Date",
+  "hideStockValue": "Hide Stock Value",
+  "totalDebit": "Total Debit",
+  "totalCredit": "Total Credit",
+  "netBalance": "Net Balance",
+  "totalTransactions": "Total Transactions"
 }
