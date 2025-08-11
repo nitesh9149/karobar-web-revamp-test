@@ -1,3 +1,5 @@
+import { Locale, bn, enUS, id } from "date-fns/locale";
+
 class Language {
   name: string;
   nativeName: string;
@@ -5,14 +7,16 @@ class Language {
   countryCode: string;
   flag: string;
   font: string;
+  dateLocale: Locale;
 
   constructor({
     name,
+    flag,
+    font,
     nativeName,
     languageCode,
     countryCode,
-    flag,
-    font,
+    dateLocale,
   }: {
     name: string;
     nativeName: string;
@@ -20,6 +24,7 @@ class Language {
     countryCode: string;
     flag: string;
     font?: string;
+    dateLocale?: Locale;
   }) {
     this.name = name;
     this.nativeName = nativeName;
@@ -27,6 +32,7 @@ class Language {
     this.countryCode = countryCode;
     this.flag = flag;
     this.font = font ?? "inter";
+    this.dateLocale = dateLocale ?? enUS;
   }
 }
 
@@ -40,14 +46,15 @@ const languages = {
     nativeName: "नेपाली",
   }),
 
-  bangla: {
+  bangla: new Language({
     name: "Bangla",
     nativeName: "বাংলা",
     languageCode: "bn",
     countryCode: "BD",
     flag: "🇧🇩",
     font: "notoSansBengali",
-  },
+    dateLocale: bn,
+  }),
 
   english: new Language({
     name: "English",
@@ -63,6 +70,7 @@ const languages = {
     languageCode: "id",
     countryCode: "ID",
     flag: "🇮🇩",
+    dateLocale: id,
   }),
 };
 

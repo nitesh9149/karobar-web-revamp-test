@@ -12,6 +12,8 @@ import {
   getYearIndex,
   monthDaysMappings,
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
+import { useLanguage } from "@/hooks/use-language";
+import { useNepaliCalendarLanguageCode } from "@/hooks/use-nepali-calendar-language-code";
 
 function Calendar(props) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
@@ -30,8 +32,10 @@ function StandardCalendar({
   showOutsideDays = true,
   ...props
 }) {
+  const [language] = useLanguage();
   return (
     <DayPicker
+      locale={language.dateLocale}
       selected={typeof selected === "string" ? new Date(selected) : selected}
       showOutsideDays={showOutsideDays}
       className={cn(
@@ -97,6 +101,8 @@ function NepaliCalendar({
   onSelect,
   className,
 }) {
+  const nepaliCalendarLanguageCode = useNepaliCalendarLanguageCode();
+
   const [month, setMonth] = useState(() => {
     if (mode === "single") {
       return initiallySelected
@@ -249,7 +255,8 @@ function NepaliCalendar({
 
   const year = month.getYear();
   const monthIndex = month.getMonth();
-  const monthName = formatObj["en"]["month"]["long"][monthIndex];
+  const monthName =
+    formatObj[nepaliCalendarLanguageCode]["month"]["long"][monthIndex];
   const monthStartDayOfWeek = getMonthStartDayOfWeek(month);
   const dates = useMemo(() => getDatesOfMonth(month), [month]);
 
@@ -311,14 +318,16 @@ function NepaliCalendar({
 
         <div>
           <div className="grid grid-cols-7 py-2">
-            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((weekName) => (
-              <span
-                key={weekName}
-                className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14"
-              >
-                {weekName}
-              </span>
-            ))}
+            {formatObj[nepaliCalendarLanguageCode]["day"]["short"].map(
+              (weekName) => (
+                <span
+                  key={weekName}
+                  className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14"
+                >
+                  {weekName}
+                </span>
+              ),
+            )}
           </div>
 
           <div className="grid grid-cols-7">
@@ -348,7 +357,7 @@ function NepaliCalendar({
                       "bg-surface-primary text-default rounded-none",
                   )}
                 >
-                  {date.getDate()}
+                  {date.format("D", nepaliCalendarLanguageCode)}
                 </span>
               );
             })}

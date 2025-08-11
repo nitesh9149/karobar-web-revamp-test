@@ -1545,5 +1545,6 @@
   "totalDebit": "Total Debit",
   "totalCredit": "Total Credit",
   "netBalance": "Net Balance",
-  "totalTransactions": "Total Transactions"
+  "totalTransactions": "Total Transactions",
+  "debit": "Debit"
 }

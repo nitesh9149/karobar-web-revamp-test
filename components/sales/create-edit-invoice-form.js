@@ -1226,7 +1226,7 @@ function CreateEditInvoiceForm({
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
-                                    {taxRate.map((item) => (
+                                    {taxRate?.map((item) => (
                                       <SelectItemWithItemText
                                         key={Object.keys(item)[0]}
                                         value={Object.keys(item)[0]}
