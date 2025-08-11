@@ -199,7 +199,6 @@ const PositiveDecimalInput = React.forwardRef<
     }
   })!.value;
 
-  // const regex = new RegExp(`^\d${decimalSeparator}`, "g");
   const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
 
   const [localeValue, setLocaleValue] = React.useState(() => {
@@ -229,6 +228,11 @@ const PositiveDecimalInput = React.forwardRef<
     setLocaleValue(output);
     onChange(output.replace(decimalSeparator, "."));
   };
+
+  // TODO: This is not a good approach, Refactor when you have time
+  React.useEffect(() => {
+    setLocaleValue(value);
+  }, [value]);
 
   return (
     <InputwithIcons
