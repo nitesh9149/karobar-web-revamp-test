@@ -35,10 +35,7 @@ function UpgradePaymentSection({ proPlan }) {
   const user = useUserStore((state) => state.user);
   const currencyFormatter = useCurrencyPositionFormatter();
   const { mutate: logout, isSuccess, isPending } = useLogout();
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [openSubscriptionDialog, setOpenSubscriptionDialog] = useState(false);
-
-  const user = useUserStore((state) => state.user);
 
   const isPlanExpired =
     user?.subscription === "paid" &&
