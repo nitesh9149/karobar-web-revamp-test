@@ -54,6 +54,7 @@ import Lottie from "@/lib/lottie";
 import { useTranslation } from "next-i18next";
 import { BikasBankLogo, SafeBadge, TazapayFull } from "@/components/icons";
 import { useUserCountry } from "@/hooks/use-user-country";
+import RegionImage from "@/components/region-image";
 
 function ExtendPlanCard() {
   const { t } = useTranslation();
@@ -236,7 +237,11 @@ function SubscriptionDialogContent({
 
   const [couponIdx, setCouponIdx] = useState("");
 
-  const availablePaymentMethods = ["esewa", "khalti", "qr-payment"];
+  const userCountry = useUserCountry();
+
+  console.log("userCountry", userCountry);
+
+  const availablePaymentMethods = userCountry?.availablePaymentMethods;
 
   const hasOnlyOnePaymentMethod = availablePaymentMethods.length === 1;
 
@@ -580,10 +585,6 @@ function SubscriptionDialogContent({
 function QrDilaog({ openQrDialog, setOpenQrDialog, applyCouponCode, proPlan }) {
   const userCountry = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const imageSrc = {
-    np: "/img/subscription-qr-np.png",
-    bd: "/img/subscription-qr-bd.png",
-  };
   const whatsAppNumber = {
     np: { label: "+977 9761812176", value: "+9779761812176" },
     bd: { label: "+88 01805115449", value: "+8801805115449" },
@@ -592,7 +593,7 @@ function QrDilaog({ openQrDialog, setOpenQrDialog, applyCouponCode, proPlan }) {
   const qrPaymentInstructions = [
     "Open your mobile banking or payment app",
     `Scan the above QR code and complete payment of ${currencyFormatter(proPlan?.price)}`,
-    `Take Screenshot and send the payment receipt to this WhatsApp Number <a style='color:#129165' href='https://wa.me/${whatsAppNumber[userCountry?.code].value}' target='_blank'>${whatsAppNumber[userCountry?.code].label}</a>`,
+    `Take Screenshot and send the payment receipt to this WhatsApp Number <a style='color:#129165' href='https://wa.me/${userCountry?.whatsAppNumber}' target='_blank'>${userCountry?.whatsAppNumber}</a>`,
     "Our team will verify the transaction and process your order.",
   ];
   return (
@@ -606,9 +607,9 @@ function QrDilaog({ openQrDialog, setOpenQrDialog, applyCouponCode, proPlan }) {
           />
           <div className="grid grid-cols-2 gap-4">
             <figure className="w-full aspect-square relative">
-              <Image
+              <RegionImage
                 fill
-                src={imageSrc[userCountry.code]}
+                src="subscription-qr.png"
                 alt="subscription qr"
                 className="object-contain"
               />
@@ -796,6 +797,7 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
 
 function SubscriptionPlanCardPrimary({ proPlan, price, applyCouponCode }) {
   const currencyFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   return (
     <div className="flex justify-between items-center p-4 bg-gradient-to-b from-[#26A579] to-[#129165] rounded-5">
       <div className="flex gap-3">

@@ -8,6 +8,7 @@ class Country {
   phoneNumberHintText: string;
   phoneNumberLength: number;
   phoneNumberValidationRegex: RegExp;
+  whatsAppNumber: string;
   enablePan: boolean;
   panNumberLength?: number;
   availablePaymentMethods: PaymentMethodEnum[];
@@ -25,6 +26,7 @@ class Country {
     phoneNumberHintText,
     phoneNumberLength,
     phoneNumberValidationRegex,
+    whatsAppNumber,
     enablePan,
     panNumberLength,
     availablePaymentMethods,
@@ -44,6 +46,7 @@ class Country {
     enablePan: boolean;
     availablePaymentMethods?: PaymentMethodEnum[];
     enableBusinessLocation: boolean;
+    whatsAppNumber: string;
     amountLength: number;
     showHSCode: boolean;
     intlCodeForNumberFormat?: string;
@@ -59,6 +62,7 @@ class Country {
     this.phoneNumberHintText = phoneNumberHintText;
     this.phoneNumberLength = phoneNumberLength;
     this.phoneNumberValidationRegex = phoneNumberValidationRegex;
+    this.whatsAppNumber = whatsAppNumber;
     this.enablePan = enablePan;
     this.panNumberLength = panNumberLength ?? 0;
     this.availablePaymentMethods = availablePaymentMethods ?? [];
@@ -80,11 +84,13 @@ const countries = {
     phoneNumberHintText: "9XXXXXXXXX",
     phoneNumberLength: 10,
     phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
+    whatsAppNumber: "+9779761812176",
     enablePan: true,
     panNumberLength: 9,
     availablePaymentMethods: [
       PaymentMethodEnum.Esewa,
       PaymentMethodEnum.Khalti,
+      PaymentMethodEnum.Qr,
     ],
     enableBusinessLocation: true,
     amountLength: 8,
@@ -100,7 +106,7 @@ const countries = {
     phoneNumberHintText: "8XXXXXXXXX",
     phoneNumberLength: 13,
     phoneNumberValidationRegex: /^8\d{9,12}$/,
-
+    whatsAppNumber: "",
     enablePan: false,
     enableBusinessLocation: false,
 
@@ -118,10 +124,10 @@ const countries = {
     phoneNumberHintText: "0XXXXXXXXXX",
     phoneNumberLength: 11,
     phoneNumberValidationRegex: /^0\d{10}$/,
-
+    whatsAppNumber: "+8801805115449",
     enablePan: true,
     panNumberLength: 13,
-    availablePaymentMethods: [PaymentMethodEnum.Qr],
+    availablePaymentMethods: [PaymentMethodEnum.Tazapay, PaymentMethodEnum.Qr],
     enableBusinessLocation: true,
     amountLength: 10,
     showHSCode: false,
