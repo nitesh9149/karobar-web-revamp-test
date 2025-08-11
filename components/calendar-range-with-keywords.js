@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PopoverClose } from "./ui/popover";
 import { Button } from "./ui/button";
 import { Calendar } from "./ui/calendar";
-import { cn } from "@/utils";
+import { cn, getFilterKeywordTransKeyFromDateRange } from "@/utils";
 import { DATE_FILTERS } from "@/data/constants";
 import { isAfter, isBefore, isSameDay, isValid, parse } from "date-fns";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -30,32 +30,26 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   );
 
   const getDateRangeFromKeyword = useDateRangeFromKeyword();
-  const filter = useTranslatedKeywordFromDateRange(selectedRange);
 
   const [month, setMonth] = useState(() => {
     const { from, to } = selectedRange;
     return from ?? to ?? new Date();
   });
 
-  const [fromValue, setFromValue] = useState(
-    selectedRange.from ? dateFormatter(selectedRange.from) : "",
-  );
-
-  const [toValue, setToValue] = useState(
-    selectedRange.to ? dateFormatter(selectedRange.to) : "",
-  );
+  const [fromValue, setFromValue] = useState(selectedRange.from ?? "");
+  const [toValue, setToValue] = useState(selectedRange.to ?? "");
 
   function handleCalendarRange(range) {
     const newRange = { from: range?.from, to: range?.to };
 
     if (newRange?.from) {
-      setFromValue(dateFormatter(newRange.from));
+      setFromValue(newRange.from);
     } else {
       setFromValue("");
     }
 
     if (newRange?.to) {
-      setToValue(dateFormatter(newRange.to));
+      setToValue(newRange.to);
     } else {
       setToValue("");
     }
@@ -66,10 +60,16 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   function onFromInputChange(value) {
     let parsedDate;
 
-    if (CalendarTypeEnum.bs === calendarType) {
-      parsedDate = nepaliDateParser(value);
-    } else {
-      parsedDate = parse(value, DateFormatEnum.yyyymmddHyphen, new Date());
+    if (value instanceof Date) {
+      parsedDate = value;
+    }
+
+    if (typeof value === "string") {
+      if (CalendarTypeEnum.bs === calendarType) {
+        parsedDate = nepaliDateParser(value);
+      } else {
+        parsedDate = parse(value, DateFormatEnum.yyyymmddHyphen, new Date());
+      }
     }
 
     if (isValid(parsedDate)) {
@@ -91,10 +91,16 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   function onToInputChange(value) {
     let parsedDate;
 
-    if (calendarType === CalendarTypeEnum.bs) {
-      parsedDate = nepaliDateParser(value);
-    } else {
-      parsedDate = parse(value, DateFormatEnum.yyyymmddHyphen, new Date());
+    if (value instanceof Date) {
+      parsedDate = value;
+    }
+
+    if (typeof value === "string") {
+      if (calendarType === CalendarTypeEnum.bs) {
+        parsedDate = nepaliDateParser(value);
+      } else {
+        parsedDate = parse(value, DateFormatEnum.yyyymmddHyphen, new Date());
+      }
     }
 
     if (isValid(parsedDate)) {
@@ -126,8 +132,8 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
       setMonth(from);
     }
 
-    setFromValue(from ? dateFormatter(from) : "");
-    setToValue(to ? dateFormatter(to) : "");
+    setFromValue(from ?? "");
+    setToValue(to ?? "");
     setSelectedRange({ from, to });
   }
 
@@ -146,6 +152,11 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   } else if (to && !from) {
     isApplyDisabled = true;
   }
+
+  const filter = useMemo(
+    () => getFilterKeywordTransKeyFromDateRange(selectedRange),
+    [selectedRange],
+  );
 
   return (
     <div className="rounded-4 bg-background border border-soft ">
@@ -222,12 +233,12 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
       <div className="border-t border-soft py-4 px-4 flex justify-end gap-x-3">
         <PopoverClose asChild>
           <Button size="2" intent="outline">
-            Cancel
+            {t("cancel")}
           </Button>
         </PopoverClose>
         <PopoverClose asChild>
           <Button onClick={handleApply} disabled={isApplyDisabled} size="2">
-            Apply
+            {t("apply")}
           </Button>
         </PopoverClose>
       </div>
@@ -236,6 +247,7 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
 }
 
 function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
+  console.log({ selectedKeyword });
   const { t } = useTranslation();
   return (
     <ul>
@@ -278,9 +290,10 @@ function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
 }
 
 function DateInput({ range, value, onChange, endDate = false, ...props }) {
+  const [focus, setFocus] = useState(false);
   const dateFormatter = useDateFormatter();
 
-  const { dateFormat, calendarType } = useUserStore(
+  const { calendarType } = useUserStore(
     useShallow((state) => ({
       dateFormat: state.preferences.dateFormat,
       calendarType: state.preferences.calendarType,
@@ -289,6 +302,14 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
 
   const isNepaliCalendar = CalendarTypeEnum.bs === calendarType;
 
+  const formatStr = focus ? DateFormatEnum.yyyymmddHyphen : undefined;
+  const nepaliCalendarLanguageCode = focus ? "en" : undefined;
+
+  const formattedValue =
+    value instanceof Date
+      ? dateFormatter(value, { formatStr, nepaliCalendarLanguageCode })
+      : value;
+
   return (
     <Label className="flex flex-col gap-y-0">
       <Input
@@ -296,37 +317,40 @@ function DateInput({ range, value, onChange, endDate = false, ...props }) {
         size="slim"
         placeholder="YYYY-MM-DD"
         className="max-w-[120px]"
-        value={value}
-        onFocus={() => {
-          const parsedDate = isNepaliCalendar
-            ? nepaliDateParser(value)
-            : parse(value, dateFormat, new Date());
-
-          if (isValid(parsedDate)) {
-            onChange(
-              dateFormatter(parsedDate, {
-                formatStr: DateFormatEnum.yyyymmddHyphen,
-              }),
-            );
-          }
-        }}
+        value={formattedValue}
+        onFocus={() => setFocus(true)}
         onBlur={() => {
-          const parsedDate = isNepaliCalendar
-            ? nepaliDateParser(value)
-            : parse(value, DateFormatEnum.yyyymmddHyphen, new Date());
+          let parsedDate;
+
+          if (value instanceof Date) {
+            parsedDate = value;
+          }
+
+          if (typeof value === "string") {
+            if (isNepaliCalendar) {
+              parsedDate = nepaliDateParser(value);
+            } else {
+              parsedDate = parse(
+                value,
+                DateFormatEnum.yyyymmddHyphen,
+                new Date(),
+              );
+            }
+          }
 
           const customValidation = endDate
             ? isAfter(parsedDate, range.from)
             : isBefore(parsedDate, range.to);
 
           if (isValid(parsedDate) && customValidation) {
-            onChange(dateFormatter(parsedDate));
+            onChange(parsedDate);
           } else {
             const date = endDate ? range.to : range.from;
             // if there is not any date selected as a range
             // then just default to empty string
-            onChange(date ? dateFormatter(date) : "");
+            onChange(date ?? "");
           }
+          setFocus(false);
         }}
         onChange={(event) => onChange(event.target.value)}
         {...props}
@@ -372,6 +396,7 @@ function nepaliDateParser(dateString) {
 
     return NepaliDate.parse(dateString).toJsDate();
   } catch (error) {
+    console.log({ error });
     // nepali-date-converter parse throws error when there is no matching patterns
     // Don't want to throw an error when there is not matching patterns just return an invalid
     // date value
