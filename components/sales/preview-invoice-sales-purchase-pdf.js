@@ -458,6 +458,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         const discountedAmount = normalAmount - discountAmount;
         const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
         const itemTotal = normalAmount - discountAmount + taxAmount;
+
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
