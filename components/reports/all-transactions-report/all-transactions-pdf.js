@@ -24,8 +24,13 @@ import {
 
 export const AllTransactionsPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, currencyPositionFormatter, dateFormatter, business } =
-    useBridgeContext();
+  const {
+    t,
+    currencyPositionFormatter,
+    dateFormatter,
+    business,
+    translateTypeWithNumber,
+  } = useBridgeContext();
 
   return (
     <Document>
@@ -93,13 +98,18 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : null}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {report?.type_name ? report?.type_name : ""}{" "}
+                    {translateTypeWithNumber({
+                      type: report.type,
+                      number: report.number,
+                      manualNumber: report.manual_number,
+                    })}
+                    {/* {report?.type_name ? report?.type_name : ""}{" "}
                     {report?.number || report.manual_number ? "#" : ""}
                     {report?.manual_number
                       ? report?.manual_number
                       : report?.number
                         ? report?.number
-                        : ""}
+                        : ""}*/}
                   </PDFTableCell>
                   <PDFTableCell>
                     {getNameFromTransactionType(report)}

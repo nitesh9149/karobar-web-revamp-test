@@ -61,6 +61,7 @@ import { Label } from "@/components/ui/label";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { Slot } from "@radix-ui/react-slot";
 import { useTranslation } from "@/lib/next-i18next";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 const BalanceDialogContent = ({ title, children, hidden, ...props }) => {
   const { t } = useTranslation();
@@ -79,7 +80,7 @@ const BalanceDialogContent = ({ title, children, hidden, ...props }) => {
 
           In order to achieve that, we need to manually prevent the default behavior of
           closing Dialog when Image Preview is open.The following code achieves that by using
-          hideDialogOnImagePreview as a source of truth for ImagePreview state and prevent the default 
+          hideDialogOnImagePreview as a source of truth for ImagePreview state and prevent the default
           behavior in the state of hideDialogOnImagePreview being true.
 
         */
@@ -314,9 +315,8 @@ function TransferBalanceForm({
                     <FormItem>
                       <FormLabel>{t("totalAmount")}</FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
+                        <InputWithCurrencyPrefix
                           disabled={disableField}
-                          startIcon="Rs."
                           autoComplete="off"
                           intent="transparent"
                           {...field}
@@ -692,10 +692,9 @@ function AddOrReduceBalanceForm({
                     <FormItem>
                       <FormLabel>{t("totalAmount")}</FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
+                        <InputWithCurrencyPrefix
                           autoFocus
                           disabled={disableField}
-                          startIcon="Rs."
                           autoComplete="off"
                           intent="transparent"
                           {...field}

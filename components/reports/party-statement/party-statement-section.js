@@ -49,6 +49,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const PartyStatementReportSection = () => {
   const [showItemsInPdf, setShowItemsInPdf] = useState(false);
@@ -365,6 +366,7 @@ const TransactionRow = ({
   showRemarksColumn,
   paymentMethods,
 }) => {
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const isTransactionSaleOrPurchaseReturn =
@@ -391,7 +393,13 @@ const TransactionRow = ({
         )}
       </TableCell>
       <TableCell className="max-w-44">
-        {isPartyAdjustmentType(transaction.type) ? (
+        {translateTypeWithNumber({
+          party: true,
+          type: transaction.type,
+          number: transaction.number,
+          manualNumber: transaction.manual_number,
+        })}
+        {/* {isPartyAdjustmentType(transaction.type) ? (
           getPartyAdjustmentTitle(transaction.type)
         ) : (
           <Fragment>
@@ -407,7 +415,7 @@ const TransactionRow = ({
                 }`
               : TABLE_FALLBACK_TEXT}
           </Fragment>
-        )}
+        )}*/}
       </TableCell>
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>

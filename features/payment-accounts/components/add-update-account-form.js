@@ -31,6 +31,7 @@ import { useUserStore } from "@/stores/user";
 import { useEffect } from "react";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 const AccountType = z.enum(["cash", "wallet", "bank"]);
 
@@ -261,9 +262,8 @@ const AddUpdateAccountForm = ({
                         )}
                       </FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
+                        <InputWithCurrencyPrefix
                           intent="transparent"
-                          startIcon="Rs."
                           {...field}
                         />
                       </FormControl>

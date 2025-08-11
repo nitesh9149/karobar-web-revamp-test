@@ -22,7 +22,13 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const CashInHandPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const {
+    t,
+    dateFormatter,
+    translateTypeWithNumber,
+    currencyPositionFormatter,
+  } = useBridgeContext();
+
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -69,7 +75,11 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                         report.from_account_name,
                         report.to_account_name,
                       )
-                    : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}
+                    : translateTypeWithNumber({
+                        type: report.type,
+                        number: report.number,
+                        manualNumber: report.manual_number,
+                      })}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>

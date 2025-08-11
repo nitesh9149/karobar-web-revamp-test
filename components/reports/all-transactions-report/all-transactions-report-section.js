@@ -55,6 +55,10 @@ import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
+import {
+  useTranslatedType,
+  useTranslatedTypeWithNumber,
+} from "@/hooks/use-translated-type";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -390,6 +394,13 @@ const AllTransactionsReportSection = ({ type }) => {
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const translatedTypeWithNo = useTranslatedTypeWithNumber()({
+    type: transaction.type,
+    number: transaction.number,
+    manualNumber: transaction.manual_number,
+  });
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -403,15 +414,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         )}
       </TableCell>
       <TableCell className="max-w-44 break-words">
-        {transaction?.type_name
-          ? `${transaction.type_name} ${
-              transaction?.manual_number
-                ? `#${transaction.manual_number}`
-                : transaction?.number
-                  ? `#${transaction.number}`
-                  : ""
-            }`
-          : TABLE_FALLBACK_TEXT}{" "}
+        {translatedTypeWithNo || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
         {getNameFromTransactionType(transaction)}

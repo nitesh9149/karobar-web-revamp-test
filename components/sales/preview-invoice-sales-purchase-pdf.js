@@ -458,11 +458,6 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         const discountedAmount = normalAmount - discountAmount;
         const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
         const itemTotal = normalAmount - discountAmount + taxAmount;
-        const fontFamily = getFontFamily(
-          item?.secondary_unit
-            ? item?.secondary_unit_title
-            : item.primary_unit_title,
-        );
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
@@ -478,7 +473,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
             <PDFInvoiceTableCell flexBasis="15%">
               {Number(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
-                <Text style={{ fontFamily }}>
+                <Text>
                   {item?.secondary_unit
                     ? item?.secondary_unit_title
                     : item.primary_unit_title}
@@ -559,11 +554,6 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
         const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
 
         const itemTotal = normalAmount - discountAmount + taxAmount;
-        const fontFamily = getFontFamily(
-          item?.secondary_unit
-            ? item?.secondary_unit_title
-            : item.primary_unit_title,
-        );
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCellCompact flexBasis="6%">
@@ -581,7 +571,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
             <PDFInvoiceTableCellCompact flexBasis="15%">
               {Number(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
-                <Text style={{ fontFamily }}>
+                <Text>
                   {item?.secondary_unit
                     ? item?.secondary_unit_title
                     : item.primary_unit_title}
@@ -658,11 +648,6 @@ const InvoiceTableThermal = ({
         const discountedAmount = normalAmount - discountAmount;
         const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
         const itemTotal = normalAmount - discountAmount + taxAmount;
-        const fontFamily = getFontFamily(
-          item?.secondary_unit
-            ? item?.secondary_unit_title
-            : item.primary_unit_title,
-        );
         return (
           <View
             wrap={false}
@@ -738,9 +723,7 @@ const InvoiceTableThermal = ({
             <PDFInvoiceTableCellThermal flexBasis="15%">
               {insertSpacesEvery(String(Number(item.quantity)), charWidth)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
-                <Text
-                  style={{ color: "black", fontSize: 5.5 * scale, fontFamily }}
-                >
+                <Text style={{ color: "black", fontSize: 5.5 * scale }}>
                   {item?.secondary_unit
                     ? item?.secondary_unit_title
                     : item.primary_unit_title}
@@ -1538,7 +1521,6 @@ const StandardPreviewInvoicePdf = ({
                     fontWeight: 400,
                     color: "#211f26",
                     fontSize: 8 * scale,
-                    fontFamily: "Inter",
                     fontStyle: "italic",
                     marginTop: 18.5 * scale,
                   }}
@@ -1619,7 +1601,6 @@ const CompactPreviewInvoicePdf = ({
                     fontWeight: 400,
                     color: "#211f26",
                     fontSize: 7 * scale,
-                    fontFamily: "Inter",
                     fontStyle: "italic",
                   }}
                 >

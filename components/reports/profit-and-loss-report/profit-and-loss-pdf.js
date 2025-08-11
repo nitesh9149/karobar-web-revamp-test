@@ -70,7 +70,7 @@ export const ProfitAndLossPdf = ({
                       ? reports?.[profitLoss.accessor] < 0
                         ? t("netLoss")
                         : t("netProfit")
-                      : profitLoss.column}{" "}
+                      : t(profitLoss.column)}{" "}
                   {profitLoss.symbol ? `(${profitLoss.symbol})` : null}
                 </PDFTableCell>
                 <PDFTableCell
@@ -80,7 +80,7 @@ export const ProfitAndLossPdf = ({
                       "netLoss",
                       "netSale",
                       "netPurchase",
-                    ].includes(column)
+                    ].includes(profitLoss.column)
                       ? "600"
                       : "400"
                   }

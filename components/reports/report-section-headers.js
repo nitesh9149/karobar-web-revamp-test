@@ -27,6 +27,7 @@ import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -119,6 +120,8 @@ const ReportSectionHeaders = ({
     gcTime: 0,
   });
 
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
+
   const memoizedReports = useMemo(() => {
     return !hasReportNextPage && !isReportsLoading && !isFetchingReports
       ? (reportsData?.pages.flatMap((page) => page.results) ?? [])
@@ -139,6 +142,7 @@ const ReportSectionHeaders = ({
       <BridgeContextProvider
         value={{
           t,
+          translateTypeWithNumber,
           preferences,
           business,
           invoiceSettings,
@@ -194,6 +198,7 @@ const ReportSectionHeaders = ({
         <BridgeContextProvider
           value={{
             t,
+            translateTypeWithNumber,
             preferences,
             business,
             invoiceSettings,
@@ -231,6 +236,7 @@ const ReportSectionHeaders = ({
     memoizedFilterObj,
     memoizedPDFProps,
     partyCategory,
+    translateTypeWithNumber,
   ]);
 
   // Handle download and print modes

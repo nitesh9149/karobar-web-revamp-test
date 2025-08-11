@@ -69,7 +69,6 @@ const usePDFStyle = () => {
     reportTitle: {
       fontSize: 8 * scale,
       fontWeight: 500,
-      fontFamily: "Inter",
     },
     businessLogo: {
       width: 34 * scale,

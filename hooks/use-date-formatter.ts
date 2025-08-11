@@ -4,10 +4,10 @@ import NepaliDate from "nepali-date-converter";
 import { useShallow } from "zustand/react/shallow";
 import { useCallback } from "react";
 import { CalendarTypeEnum, DateFormatEnum } from "@/config/region";
+import { useLanguage } from "./use-language";
 
 export const NEPALI_DATE_FORMAT_MAPPING = {
-  // need to add this on our custom nepaliDateParse which extends
-  // nepali-date-converter parser
+  // need to add this on our custom nepaliDateParse which extends nepali-date-converter parser
   [DateFormatEnum.yyyymmdd]: "YYYY MMM DD",
   [DateFormatEnum.ddmmyyyy]: "DD MMM YYYY",
   [DateFormatEnum.mmmddyyyy]: "MMM DD, YYYY",
@@ -25,6 +25,7 @@ type FormatterOptions = {
 };
 
 export function useDateFormatter() {
+  const [language] = useLanguage();
   const { dateFormat, timeFormat, calendarType } = useUserStore(
     useShallow((state) => ({
       timeFormat: state.preferences.timeFormat,

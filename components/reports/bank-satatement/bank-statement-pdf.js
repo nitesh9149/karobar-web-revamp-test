@@ -1,3 +1,4 @@
+import React from "react";
 import {
   PDF_FALLBACK_TEXT,
   PDFHeaderSection,
@@ -9,7 +10,6 @@ import {
   usePDFStyle,
 } from "@/components/pdf-components";
 import { Document, Page, View } from "@react-pdf/renderer";
-import React, { Fragment } from "react";
 import {
   ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
@@ -22,7 +22,12 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 export const BankStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const {
+    t,
+    dateFormatter,
+    translateTypeWithNumber,
+    currencyPositionFormatter,
+  } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -69,7 +74,11 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
                         report.from_account_name,
                         report.to_account_name,
                       )
-                    : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}
+                    : translateTypeWithNumber({
+                        type: report.type,
+                        number: report.number,
+                        manualNumber: report.manual_number,
+                      })}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
