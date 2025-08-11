@@ -15,8 +15,10 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/next-i18next";
 import { cn } from "@/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
+import { z } from "zod";
 
 const AdditionalChargesDialog = ({
   children,
@@ -27,7 +29,20 @@ const AdditionalChargesDialog = ({
   const { t } = useTranslation();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
+  const [isFieldFocused, setIsFieldFocused] = useState(
+    isEditMode ? false : true,
+  );
   const formCharges = useForm({
+    resolver: zodResolver(
+      z.object({
+        charges: z.array(
+          z.object({
+            title: z.string().optional(),
+            charge: z.coerce.number().optional(),
+          }),
+        ),
+      }),
+    ),
     defaultValues: {
       charges: charges || [{ title: "", charge: "" }],
     },
@@ -39,21 +54,29 @@ const AdditionalChargesDialog = ({
   });
 
   function onSubmit(values) {
-    const filteredCharges =
-      values?.charges?.filter((charge) => charge.title || charge.charge) || [];
+    let isChargeError = false;
+    const additionalCharges = values?.charges.filter((charge) => {
+      if (charge.title.trim() || charge.charge) {
+        if (!charge.title.trim() || !Number(charge.charge)) {
+          isChargeError = true;
+        }
+        return charge;
+      }
+    });
 
-    if (
-      filteredCharges?.some((charge) => !Number(charge.charge) || !charge.title)
-    ) {
+    if (isChargeError) {
       toast({
         intent: "destructiveOutline",
-        title: t("pleaseEnterChargesDetails"),
+        title: t("pleaseEnterChargesDetail"),
       });
       return;
     }
 
-    action(filteredCharges || []);
+    action(additionalCharges || []);
     setOpen(false);
+    formCharges.reset({
+      charges: additionalCharges || [{ title: "", charge: "" }],
+    });
   }
   function removeField() {
     formCharges.reset({
@@ -80,12 +103,13 @@ const AdditionalChargesDialog = ({
           formCharges.reset({
             charges: charges || [],
           });
+          setIsFieldFocused(false);
         }
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title="applyAdditionalCharges"
+        title={`${isEditMode ? "Edit" : "Apply"} Additional Charges`}
         className="max-w-[480px]"
       >
         <div>
@@ -112,7 +136,7 @@ const AdditionalChargesDialog = ({
                                     className="flex-grow"
                                     intent="transparent"
                                     value={value.title}
-                                    autoFocus
+                                    autoFocus={isFieldFocused}
                                     maxLength={100}
                                     onChange={(event) =>
                                       onChange({
@@ -156,6 +180,7 @@ const AdditionalChargesDialog = ({
                   <Button
                     onClick={() => {
                       append({ title: "", charge: "" });
+                      setIsFieldFocused(true);
                     }}
                     iconStart={PlusIcon}
                     className="flex-shrink-0 p-0"
@@ -168,6 +193,7 @@ const AdditionalChargesDialog = ({
                   <Button
                     onClick={() => {
                       append({ title: "", charge: "" });
+                      setIsFieldFocused(true);
                     }}
                     className="flex-shrink-0 p-0"
                     iconStart={PlusIcon}
@@ -193,7 +219,10 @@ const AdditionalChargesDialog = ({
                     <DialogClose asChild>
                       <Button intent="outline">{t("cancel")}</Button>
                     </DialogClose>
-                    <Button type="submit">{t("applyCharges")}</Button>
+
+                    <Button type="submit">
+                      {isEditMode ? "Update" : "Apply"} Charges
+                    </Button>
                   </div>
                 </DialogFooterBordered>
               </DialogContentBorderedScrollableArea>

@@ -45,11 +45,12 @@ import {
   extractImageFiles,
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
+  isGreaterThan8Digits,
 } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useShallow } from "zustand/react/shallow";
@@ -239,6 +240,18 @@ const ConfirmSaleForm = ({
     },
   });
 
+  const { setValue } = form;
+
+  useEffect(() => {
+    if (isOnCash) {
+      setValue("receivedAmount", totalAmount);
+      setReceiveChecked(true);
+    } else {
+      setValue("receivedAmount", "");
+      setReceiveChecked(false);
+    }
+  }, [isOnCash, totalAmount, setValue]);
+
   function onSubmit(data) {
     const billingItems = invoiceForm?.billingItems?.map((billingItem) => {
       const { idx, rate, quantity, discountAmount, isSecondaryUnit } =
@@ -247,7 +260,7 @@ const ConfirmSaleForm = ({
         item: idx,
         rate: rate,
         quantity: quantity,
-        discount_amount: Number(discountAmount.toFixed(2)) || 0,
+        discount_amount: discountAmount ? Number(discountAmount.toFixed(2)) : 0,
         secondary_unit: isSecondaryUnit,
       };
     });
@@ -306,6 +319,11 @@ const ConfirmSaleForm = ({
       toast({
         intent: "destructiveOutline",
         title: t("pleaseEnterValidAmount"),
+      });
+    } else if (isGreaterThan8Digits(totalAmount)) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Total Amount must be less than 8 digits.",
       });
     } else {
       createOrUpdateSalesMutation.mutate(formData);
@@ -417,38 +435,37 @@ const ConfirmSaleForm = ({
               </BodyMd>
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {totalAmount > 0 && !isOnCash && (
-                    <FormField
-                      control={form.control}
-                      name="receivedAmount"
-                      render={({ field }) => (
-                        <FormItem className="flex-col gap-1">
-                          <Label className="flex-shrink-0 flex items-center gap-x-2">
-                            <Checkbox
-                              checked={receiveChecked}
-                              onCheckedChange={(checked) => {
-                                setReceiveChecked(checked);
-                                if (checked) {
-                                  field.onChange(totalAmount);
-                                }
-                              }}
+                  <FormField
+                    control={form.control}
+                    name="receivedAmount"
+                    render={({ field }) => (
+                      <FormItem className="flex-col gap-1">
+                        <Label className="flex-shrink-0 flex items-center gap-x-2">
+                          <Checkbox
+                            disabled={isOnCash}
+                            checked={receiveChecked}
+                            onCheckedChange={(checked) => {
+                              setReceiveChecked(checked);
+                              if (checked) {
+                                field.onChange(totalAmount);
+                              }
+                            }}
+                          />
+                          {t("receivedAmount")}
+                        </Label>
+                        <FormControl>
+                          <FormItem>
+                            <InputWithCurrencyPrefix
+                              disabled={receiveChecked}
+                              intent="transparent"
+                              autoComplete="off"
+                              {...field}
                             />
-                            {t("receivedAmount")}
-                          </Label>
-                          <FormControl>
-                            <FormItem>
-                              <InputWithCurrencyPrefix
-                                disabled={receiveChecked}
-                                intent="transparent"
-                                autoComplete="off"
-                                {...field}
-                              />
-                            </FormItem>
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  )}
+                          </FormItem>
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={form.control}
                     name="paymentMethod"
@@ -552,21 +569,23 @@ const ConfirmSaleForm = ({
                   </FormItem>
                 )}
               />
-              <DialogFooterBordered>
-                <DialogClose>
-                  <Button intent="ghost">{t("cancel")}</Button>
-                </DialogClose>
-                <ButtonWithLoader
-                  disabledAndLoading={
-                    createOrUpdateSalesMutation?.isPending && !isSaveAndPrint
-                  }
-                  type="submit"
-                  iconStart={SaveIcon}
-                  intent="outline"
-                >
-                  {t("saveOnly")}
-                </ButtonWithLoader>
-                {/* {invoiceSettings?.defaultPrintType === "thermal" ? (
+            </div>
+          </DialogContentBorderedScrollableArea>
+          <DialogFooterBordered>
+            <DialogClose asChild>
+              <Button intent="ghost">{t("cancel")}</Button>
+            </DialogClose>
+            <ButtonWithLoader
+              disabledAndLoading={
+                createOrUpdateSalesMutation?.isPending && !isSaveAndPrint
+              }
+              type="submit"
+              iconStart={SaveIcon}
+              intent="outline"
+            >
+              {t("saveOnly")}
+            </ButtonWithLoader>
+            {/* {invoiceSettings?.defaultPrintType === "thermal" ? (
                   <ThermalPrinterButton
                     disabledAndLoading={
                       isSaveAndPrint && createOrUpdateSalesMutation?.isPending
@@ -599,26 +618,24 @@ const ConfirmSaleForm = ({
                   </ButtonWithLoader>
                 )} */}
 
-                <ThermalPrinterButton
-                  disabledAndLoading={
-                    isSaveAndPrint && createOrUpdateSalesMutation?.isPending
-                  }
-                  printerAction={() => {
-                    onSuccess?.();
-                    toast({
-                      intent: "successOutline",
-                      title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
-                    });
-                  }}
-                  setIsSaveAndPrint={setIsSaveAndPrint}
-                  business={business}
-                  invoiceSettings={invoiceSettings}
-                  isConfirmSale={true}
-                  invoiceDetails={transactionDetail}
-                />
-              </DialogFooterBordered>
-            </div>
-          </DialogContentBorderedScrollableArea>
+            <ThermalPrinterButton
+              disabledAndLoading={
+                isSaveAndPrint && createOrUpdateSalesMutation?.isPending
+              }
+              printerAction={() => {
+                onSuccess?.();
+                toast({
+                  intent: "successOutline",
+                  title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+                });
+              }}
+              setIsSaveAndPrint={setIsSaveAndPrint}
+              business={business}
+              invoiceSettings={invoiceSettings}
+              isConfirmSale={true}
+              invoiceDetails={transactionDetail}
+            />
+          </DialogFooterBordered>
         </form>
       </Form>
     </>

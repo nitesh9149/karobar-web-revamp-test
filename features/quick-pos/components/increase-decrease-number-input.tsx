@@ -8,7 +8,12 @@ const IncreaseOrDecreaseNumberInput = ({ count, setCount }) => {
   }, [count]);
 
   return (
-    <div className="flex gap-2 items-center border border-border w-fit px-1 rounded-4 h-9">
+    <div
+      onClick={(e) => {
+        e.stopPropagation();
+      }}
+      className="flex gap-2 items-center border border-border w-fit px-1 rounded-4 h-9"
+    >
       <IconButton
         onClick={() => {
           setCount((prevCount) => prevCount - 1);
@@ -20,7 +25,7 @@ const IncreaseOrDecreaseNumberInput = ({ count, setCount }) => {
         <MinusIcon />
       </IconButton>
 
-      <div className="text-14 min-w-7 max-w-20 text-center font-medium break-words">
+      <div className="text-14 min-w-7 max-w-[54px] text-center font-medium break-words">
         {count}
       </div>
 

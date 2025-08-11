@@ -29,6 +29,7 @@ import {
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   getTransactionStatusTransKey,
+  isGreaterThan8Digits,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
@@ -852,6 +853,11 @@ function CreateEditInvoiceForm({
 
     if (data.receivedAmount > data.totalAmount) {
       toast({ intent: "destructiveOutline", title: t("pleaseEnterValidAmt") });
+    } else if (isGreaterThan8Digits(data.totalAmount)) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Total Amount must be less than 8 digits.",
+      });
     } else {
       switch (type) {
         case "sale":

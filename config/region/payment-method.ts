@@ -1,7 +1,8 @@
 enum PaymentMethodEnum {
   Esewa = "esewa",
   Khalti = "khalti",
-  Qr = "qr",
+  Tazapay = "tazapay",
+  Qr = "qr-payment",
 }
 
 export default PaymentMethodEnum;

@@ -104,14 +104,15 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
               </HeadingLg>
             </div>
           </div>
-
-          {!isCurrentBusinessArchived() && (
-            <div className="mt-4 flex gap-2.5">
+          <div className="mt-4 flex gap-2.5">
+            {!isCurrentBusinessArchived() && (
               <ManagePartyDropdownMenu
                 canDelete={partyDetail?.can_delete}
                 partyType={partyDetail?.party_type}
               />
-              {/* <Tooltip>
+            )}
+
+            {/* <Tooltip>
               <TooltipTrigger asChild>
                 <Button iconStart={GiftIcon} intent="outline" size="2">
                   <span className="max-w-[200px] truncate">
@@ -126,23 +127,24 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
               />
             </Tooltip> */}
 
-              {!isLoading && isPermissionViewPartyReports && (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButtonLink
-                      intent="neutralOutline"
-                      href={`/reports/party-statement?${urlParams}`}
-                      onClick={() =>
-                        mixpanel.trackViewPartyAction({ viewReport: true })
-                      }
-                    >
-                      <PdfIcon />
-                    </IconButtonLink>
-                  </TooltipTrigger>
-                  <TooltipContent title="partyReport" />
-                </Tooltip>
-              )}
+            {!isLoading && isPermissionViewPartyReports && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <IconButtonLink
+                    intent="neutralOutline"
+                    href={`/reports/party-statement?${urlParams}`}
+                    onClick={() =>
+                      mixpanel.trackViewPartyAction({ viewReport: true })
+                    }
+                  >
+                    <PdfIcon />
+                  </IconButtonLink>
+                </TooltipTrigger>
+                <TooltipContent title="partyReport" />
+              </Tooltip>
+            )}
 
+            {!isCurrentBusinessArchived() && (
               <SendReminderDropdown
                 isLinkSharingEnabled={partyDetail.share_link}
                 shareCode={partyDetail.share_code}
@@ -150,8 +152,8 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                 partyPhoneNumber={partyDetail.phone_number}
                 partyBalance={partyDetail?.balance}
               />
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
     </Fragment>
