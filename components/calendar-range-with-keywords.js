@@ -14,8 +14,8 @@ import { CalendarTypeEnum, DateFormatEnum } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
 import { formatObj } from "nepali-date-converter/dist/lib/nepali-date-helper";
 import { useTranslation } from "@/lib/next-i18next";
-import { useTranslatedKeywordFromDateRange } from "@/hooks/use-keyword-from-date-range";
 import { useDateRangeFromKeyword } from "@/hooks/use-date-range-from-keyword";
+import { useKeywordFromDateRange } from "@/hooks/use-keyword-from-date-range";
 
 function CalendarRangeWithKeywords({ selected, onSelect }) {
   const { t } = useTranslation();
@@ -30,6 +30,7 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   );
 
   const getDateRangeFromKeyword = useDateRangeFromKeyword();
+  const filter = useKeywordFromDateRange(selectedRange);
 
   const [month, setMonth] = useState(() => {
     const { from, to } = selectedRange;
@@ -153,11 +154,6 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
     isApplyDisabled = true;
   }
 
-  const filter = useMemo(
-    () => getFilterKeywordTransKeyFromDateRange(selectedRange),
-    [selectedRange],
-  );
-
   return (
     <div className="rounded-4 bg-background border border-soft ">
       <div className="grid grid-cols-[154px_1fr]">
@@ -247,7 +243,6 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
 }
 
 function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
-  console.log({ selectedKeyword });
   const { t } = useTranslation();
   return (
     <ul>
@@ -396,7 +391,6 @@ function nepaliDateParser(dateString) {
 
     return NepaliDate.parse(dateString).toJsDate();
   } catch (error) {
-    console.log({ error });
     // nepali-date-converter parse throws error when there is no matching patterns
     // Don't want to throw an error when there is not matching patterns just return an invalid
     // date value
