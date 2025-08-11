@@ -3,9 +3,10 @@ import { Page } from "@/components/ui/page";
 import {
   useVerifyEsewa,
   useVerifyKhalti,
+  useVerifyTazapay,
 } from "@/features/subscription/queries-mutations";
 import { useRouter } from "next/router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { SIDEBAR_KEY } from "@/data/constants";
@@ -28,6 +29,9 @@ function getSearchParamsObjFromMalformedAsPath(malformedAsPath, method) {
     const asPath = malformedAsPath.replace("%3Fdata%3D", "&data=");
     const searchParams = new URLSearchParams(asPath.split("?")[1]);
     return Object.fromEntries(searchParams.entries());
+  } else {
+    const searchParams = new URLSearchParams(malformedAsPath);
+    return Object.fromEntries(searchParams.entries());
   }
 }
 
@@ -37,7 +41,7 @@ function PaymentProcessPage() {
 
   return (
     <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
-      {method === "khalti" || method === "esewa" ? (
+      {method === "khalti" || method === "esewa" || method === "tazapay" ? (
         <PaymentProcess />
       ) : (
         <HeadingLg>Unsupported Payment Method</HeadingLg>
@@ -49,6 +53,7 @@ function PaymentProcessPage() {
 const PaymentProcess = () => {
   const router = useRouter();
   const method = router.query.method;
+  const [showError, setShowError] = useState(false);
 
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
@@ -93,6 +98,24 @@ const PaymentProcess = () => {
     },
   });
 
+  const verifyTazapayMutation = useVerifyTazapay({
+    onSuccess: (tazapayData) => {
+      const data = {
+        subscription_expiry: tazapayData?.subscription_expiry,
+        package: tazapayData?.package,
+        subscription: tazapayData?.subscription,
+        package_detail: {
+          platform: tazapayData?.platform,
+        },
+      };
+
+      updateUserInfo(data);
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+    },
+  });
+
   const searchParamsObj = getSearchParamsObjFromMalformedAsPath(
     router.asPath,
     method,
@@ -104,12 +127,19 @@ const PaymentProcess = () => {
   const paymentData = searchParamsObj.data;
   const purchaseOrderId = searchParamsObj.purchase_order_id;
 
+  // for Tazapay
+  const paymentIdxTazapay = searchParamsObj.payment_idx;
+
   // based on the payment method, we will consider the
   // mutation to be used.
   // Since hook can't be conditionally rendered, we need to conditionally render
   // the value returned by the hook
   const mutation =
-    method === "khalti" ? verifyKhaltiMutation : verifyEsewaMutation;
+    method === "tazapay"
+      ? verifyTazapayMutation
+      : method === "khalti"
+        ? verifyKhaltiMutation
+        : verifyEsewaMutation;
 
   const { mutate, isSuccess, isError, error } = mutation;
 
@@ -122,8 +152,19 @@ const PaymentProcess = () => {
       mutate({ paymentId: paymentId, paymentData: paymentData });
     } else if (method === "khalti" && purchaseOrderId && paymentId) {
       mutate({ pidx: paymentId, purchaseOrderId: purchaseOrderId });
+    } else if (method === "tazapay" && paymentIdxTazapay) {
+      mutate({ paymentIdx: paymentIdxTazapay });
+    } else {
+      setShowError(true);
     }
-  }, [method, paymentId, paymentData, mutate, purchaseOrderId]);
+  }, [
+    method,
+    paymentId,
+    paymentData,
+    mutate,
+    purchaseOrderId,
+    paymentIdxTazapay,
+  ]);
 
   const sharedProperties = { coupon, plan, paymentMethod: method };
 
@@ -132,7 +173,7 @@ const PaymentProcess = () => {
       <Card className="w-[500px] shadow-2 border-none p-8">
         {isSuccess ? (
           <SubscriptionSuccessCard {...sharedProperties} />
-        ) : isError ? (
+        ) : isError || showError ? (
           <SubscriptionErrorCard {...sharedProperties} error={error} />
         ) : (
           <CardBody className="flex-row gap-6 items-center">

@@ -128,15 +128,14 @@ export default function QuickPosPage() {
               ? [...Array(12).keys()].map((id) => (
                   <BillingItemSkeleton key={id} />
                 ))
-              : itemsList?.map((item, index) => (
+              : itemsList?.map((item) => (
                   <SelectItemCard
-                    key={index}
+                    key={item?.idx}
                     item={item}
                     fields={fields}
                     append={append}
                     remove={remove}
                     update={update}
-                    index={index}
                     setValue={setValue}
                   />
                 ))}
@@ -190,6 +189,14 @@ const BillingItemsSection = ({
     useShallow((state) => ({
       transactionSettings: state.settings.transactionSettings,
     })),
+  );
+
+  const { taxRate } = useBusinessStore(
+    useShallow((state) => {
+      return {
+        taxRate: state.settings.taxRate,
+      };
+    }),
   );
 
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -335,6 +342,7 @@ const BillingItemsSection = ({
                       <AddTaxDialog
                         subtotal={subtotal}
                         discountAmount={discountAmount}
+                        taxRate={taxRate}
                         isEditMode={true}
                         tax={form.watch("tax")}
                         removeField={() => {
@@ -363,6 +371,7 @@ const BillingItemsSection = ({
                         {t("additionalCharges")}({charges?.length})
                       </BodyMd>
                       <AdditionalChargesDialog
+                        key={charges.length}
                         charges={charges}
                         isEditMode={true}
                         action={(data) => {
@@ -405,21 +414,24 @@ const BillingItemsSection = ({
                     </AddDiscountDialog>
                   )}
                   {!taxPercentage && (
-                    <AddTaxDialog
-                      subtotal={subtotal}
-                      discountAmount={discountAmount}
-                      action={(data) => {
-                        setValue("tax", data);
+                    <Button
+                      iconStart={PlusIcon}
+                      className="flex-shrink-0 p-0"
+                      intent="plain"
+                      onClick={() => {
+                        const taxPercent = "13.00";
+                        const discountedAmount = subtotal - discountAmount;
+                        const taxAmount =
+                          discountedAmount * (Number(taxPercent) / 100);
+
+                        setValue("tax", {
+                          taxPercent: taxPercent,
+                          taxAmount: Number(taxAmount.toFixed(2)),
+                        });
                       }}
                     >
-                      <Button
-                        iconStart={PlusIcon}
-                        className="flex-shrink-0 p-0"
-                        intent="plain"
-                      >
-                        {t("tax")}
-                      </Button>
-                    </AddTaxDialog>
+                      {t("tax")}
+                    </Button>
                   )}
                   {charges?.length == 0 &&
                     transactionSettings.enableAdditionalCharges && (

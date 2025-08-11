@@ -9,6 +9,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 
 const BillingItemCard = ({ item, remove, update, index }) => {
   const [count, setCount] = useState(item?.quantity);
+  const [openEditDialog, setOpenEditDialog] = useState(false);
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -33,12 +34,24 @@ const BillingItemCard = ({ item, remove, update, index }) => {
   }, [totalAmount, discountAmount, index]);
 
   return (
-    <Card className="md:flex-col md:items-start">
+    <Card
+      onClick={() => {
+        setOpenEditDialog(true);
+      }}
+      className="md:flex-col md:items-start cursor-pointer"
+    >
       <div className="flex justify-between items-center gap-2 w-full">
         <BodyMd className="font-medium">{item?.title}</BodyMd>
-        <div className="flex gap-1">
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          className="flex gap-1"
+        >
           <EditBillingItemDialog
             item={item}
+            open={openEditDialog}
+            setOpen={setOpenEditDialog}
             update={update}
             index={index}
             remove={remove}

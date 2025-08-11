@@ -11,6 +11,7 @@ import {
   verifyCoupon,
   verifyEsewa,
   verifyKhalti,
+  verifyTazapay,
 } from "./services";
 import { useUserStore } from "@/stores/user";
 import { useLanguage } from "@/hooks/use-language";
@@ -119,6 +120,18 @@ function useVerifyEsewa({ onSuccess, onError }) {
   });
 }
 
+function useVerifyTazapay({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyTazapay,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 function useActivateTrial({ onSuccess, onError }) {
   return useMutation({
     mutationFn: activateTrial,
@@ -143,4 +156,5 @@ export {
   useTestimonials,
   useOffers,
   useProPlan,
+  useVerifyTazapay,
 };

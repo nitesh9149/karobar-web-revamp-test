@@ -1,15 +1,19 @@
 import {
   Dialog,
   DialogContentBordered,
+  DialogContentBorderedScrollableArea,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { TooltipTrigger } from "@/components/ui/tooltip";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useTranslation } from "@/lib/next-i18next";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const ItemDetailDialog = ({ children, item }) => {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
 
   const itemDetailList = [
     { label: t("itemName"), value: item?.name },
@@ -39,6 +43,12 @@ const ItemDetailDialog = ({ children, item }) => {
         : null,
     },
     { label: t("primaryUnit"), value: item?.primary_unit_title },
+    {
+      label: "Low Stock",
+      value: Number(item?.low_stock)
+        ? `${quantityFormatter(item?.low_stock)} ${item?.primary_unit_title}`
+        : "",
+    },
     { label: t("secondaryUnit"), value: item?.secondary_unit_title },
     {
       label: t("conversionRate"),
@@ -61,22 +71,28 @@ const ItemDetailDialog = ({ children, item }) => {
 
   return (
     <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogTrigger asChild>
+        <TooltipTrigger asChild className="absolute top-2 right-2">
+          {children}
+        </TooltipTrigger>
+      </DialogTrigger>
       <DialogContentBordered title="Item Details">
         <div>
-          <ul className="space-y-4">
-            {itemDetailList?.map(
-              (item, index) =>
-                item?.value && (
-                  <li key={index} className="flex items-center gap-2">
-                    <BodyMd className="text-default-secondary w-40">
-                      {item.label}:
-                    </BodyMd>
-                    <BodyMd>{item.value}</BodyMd>
-                  </li>
-                ),
-            )}
-          </ul>
+          <DialogContentBorderedScrollableArea>
+            <ul className="space-y-4">
+              {itemDetailList?.map(
+                (item, index) =>
+                  item?.value && (
+                    <li key={index} className="flex items-center gap-2">
+                      <BodyMd className="text-default-secondary w-40">
+                        {item.label}:
+                      </BodyMd>
+                      <BodyMd>{item.value}</BodyMd>
+                    </li>
+                  ),
+              )}
+            </ul>
+          </DialogContentBorderedScrollableArea>
         </div>
       </DialogContentBordered>
     </Dialog>

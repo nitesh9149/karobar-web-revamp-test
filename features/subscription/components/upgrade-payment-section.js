@@ -35,6 +35,7 @@ function UpgradePaymentSection({ proPlan }) {
   const user = useUserStore((state) => state.user);
   const currencyFormatter = useCurrencyPositionFormatter();
   const { mutate: logout, isSuccess, isPending } = useLogout();
+  const [openSubscriptionDialog, setOpenSubscriptionDialog] = useState(false);
 
   const isPlanExpired =
     user?.subscription === "paid" &&
@@ -173,6 +174,8 @@ function UpgradePaymentSection({ proPlan }) {
               <SubscriptionDialog
                 proPlan={proPlan}
                 type={isPlanExpired ? "renewal" : "purchase"}
+                openSubscriptionDialog={openSubscriptionDialog}
+                setOpenSubscriptionDialog={setOpenSubscriptionDialog}
               >
                 <ShinyButton className="w-full rounded-5 h-12">
                   {t("upgradeNow")}

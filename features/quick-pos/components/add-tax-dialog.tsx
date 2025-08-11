@@ -23,30 +23,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useTranslation } from "@/lib/next-i18next";
-import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useShallow } from "zustand/react/shallow";
 
 const AddTaxDialog = ({
   children,
   action = ({}) => {},
   isEditMode = false,
   tax = { taxPercent: "", taxAmount: 0 },
+  taxRate,
   subtotal = 0,
   removeField = () => {},
   discountAmount = 0,
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { taxRate } = useBusinessStore(
-    useShallow((state) => {
-      return {
-        taxRate: state.settings.taxRate,
-      };
-    }),
-  );
 
   const formTax = useForm({
     defaultValues: {
@@ -95,7 +87,10 @@ const AddTaxDialog = ({
       }}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="applyTax" className="max-w-[480px]">
+      <DialogContentBordered
+        title={`${isEditMode ? "Edit" : "Apply"} Tax`}
+        className="max-w-[480px]"
+      >
         <div>
           <Form {...formTax}>
             <form
@@ -199,7 +194,9 @@ const AddTaxDialog = ({
                     <Button intent="outline">{t("cancel")}</Button>
                   </DialogClose>
 
-                  <Button type="submit">{t("applyTax")}</Button>
+                  <Button type="submit">
+                    {isEditMode ? "Update" : "Apply"} Tax
+                  </Button>
                 </div>
               </DialogFooterBordered>
             </form>
