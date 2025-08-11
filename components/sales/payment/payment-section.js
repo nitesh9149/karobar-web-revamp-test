@@ -25,7 +25,11 @@ import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
-import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
+import {
+  formatDateToISOWithTime,
+  getManualOrNumber,
+  isCurrentBusinessArchived,
+} from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Table,
@@ -267,11 +271,7 @@ const PaymentRow = ({ payment, type }) => {
         <TableCell>
           <div className="space-y-2">
             <span>
-              {payment?.manual_number
-                ? payment.manual_number
-                : payment?.number
-                  ? payment.number
-                  : TABLE_FALLBACK_TEXT}
+              {getManualOrNumber(payment.manual_number, payment.number, false)}
             </span>
             <ImageGridWithPreviews
               images={payment?.images?.map((data) => data?.image)}

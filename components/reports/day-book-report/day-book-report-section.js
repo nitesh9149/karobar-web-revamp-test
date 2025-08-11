@@ -40,6 +40,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
 import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const DAY_BOOK_COLUMN_MAP = [
   {
@@ -227,23 +228,20 @@ const DayBookReportSection = ({ type }) => {
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const translatedTypeWithNumber = useTranslatedTypeWithNumber()({
+    type: transaction.type,
+    number: transaction.number,
+    manualNumber: transaction.manual_number,
+  });
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
       paymentMethods={paymentMethods}
     >
       <TableCell className="max-w-52">
-        {transaction?.type_title
-          ? `${transaction.type_title} ${
-              transaction?.number
-                ? `#${
-                    transaction.manual_number
-                      ? transaction.manual_number
-                      : transaction.number
-                  }`
-                : ""
-            }`
-          : TABLE_FALLBACK_TEXT}{" "}
+        {translatedTypeWithNumber || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
         {getNameFromTransactionType(transaction)}

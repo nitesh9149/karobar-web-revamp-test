@@ -146,21 +146,15 @@ const REGIONS: Record<string, Region> = {
   bangladesh: new Region({
     appName: "Karbar",
     appDescription: "ডিজিটাল খাতা",
-
     defaultCountry: countries.bangladesh,
     countries: [countries.bangladesh],
-
     defaultLanguage: languages.bangla,
     languages: [languages.bangla, languages.english],
-
     defaultCurrency: currencies.bdt,
     currencies: [currencies.bdt],
-
     currencyPosition: CurrencyPositionEnum.start,
-
     defaultCalendarType: CalendarTypeEnum.ad,
     calendarTypes: [CalendarTypeEnum.ad],
-
     dateFormat: DateFormatEnum.ddmmyyyy,
     timeFormat: TimeFormatEnum.twelveHour,
     numberFormat: NumberFormatEnum.nepali,

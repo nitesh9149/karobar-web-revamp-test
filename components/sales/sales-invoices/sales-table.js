@@ -105,7 +105,6 @@ import mixpanel from "@/lib/mixpanel";
 import ThermalPrinterButton from "@/components/ReceiptPrinter";
 import { useTranslation } from "@/lib/next-i18next";
 import { TRANSACTION_STATUS_BADGE_INTENT_MAPPING } from "@/features/transaction/constants";
-import { useUserCountry } from "@/hooks/use-user-country";
 
 function SalesTable({
   type,
@@ -136,13 +135,13 @@ function SalesTable({
         <Table ref={containerRef}>
           <TableHeader className="sticky top-0 z-10">
             <TableRow>
-              <TableHead>{INVOICE_TYPE_NUMBER[type]}</TableHead>
+              <TableHead>{t(INVOICE_TYPE_NUMBER[type])}</TableHead>
               <TableHead>{t("partyName")}</TableHead>
               <TableHead>{t("date")}</TableHead>
               {!isQuotation && <TableHead>{t("status")}</TableHead>}
               <TableHead>{t("totalAmount")}</TableHead>
               <TableHead>
-                {isQuotation ? "validUpto" : "unpaidAmount"}
+                {t(isQuotation ? "validUpto" : "unpaidAmount")}
               </TableHead>
               {!isCurrentBusinessArchived() && (
                 <TableHead>{t("action")}</TableHead>
@@ -293,7 +292,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                     });
                   }}
                 >
-                  {t("converToSale")}
+                  {t("convertToSale")}
                 </ButtonLink>
               )}
               {isPermissionViewSaleOrPurchase && (
@@ -376,7 +375,6 @@ const SalesDialogContent = ({
 }) => {
   const router = useRouter();
   const targetRef = useRef(null);
-  const country = useUserCountry();
   const dateFormatter = useDateFormatter();
   const { preferences, user } = useUserStore();
   const quantityFormatter = useQuantityFormatter();
@@ -578,7 +576,7 @@ const SalesDialogContent = ({
                             )}
                             &nbsp;
                           </BodyMd>
-                          {`(${balanceLabel})`}
+                          {`(${t(balanceLabel)})`}
                         </li>
                       )}
                   </ul>
@@ -596,7 +594,7 @@ const SalesDialogContent = ({
                     </li>
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
-                        {INVOICE_TYPE_DATE[invoiceDetails?.type]}
+                        {t(INVOICE_TYPE_DATE[invoiceDetails?.type])}:
                       </BodyMd>
                       <BodyMd className="font-medium">
                         {dateFormatter(new Date(invoiceDetails.date))}
@@ -796,7 +794,8 @@ const SalesDialogContent = ({
                     {!isQuotation && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          {INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:
+                          {t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type])}{" "}
+                          {t("amount")}:
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {currencyFormatter(receivedAmount)}

@@ -67,12 +67,12 @@ import {
   PartyAdjustBalanceDialogContent,
   PartyAdjustBalanceForm,
 } from "./party-adjust-balance";
-import { getPartyAdjustmentTitle, isPartyAdjustmentType } from "../utils";
 import {
   TRANSACTION_TYPE,
   TRANSACTION_STATUS,
   TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
 } from "@/features/transaction/constants";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -231,7 +231,7 @@ function PartiesRelatedTransactions({ partyType }) {
             <figure className="mb-2.5 mt-5">
               <NoResultsIcon />
             </figure>
-            <EmptyTitle>{t("notTransactionsFound")}</EmptyTitle>
+            <EmptyTitle>{t("noTransactionsFound")}</EmptyTitle>
             <EmptyDescription>
               {t("trySearchingForOtherKeywords")}
             </EmptyDescription>
@@ -294,6 +294,13 @@ function PartyTransactionRow({
     "manage_party_adjustment",
   );
 
+  const translatedTypeWithNumber = useTranslatedTypeWithNumber()({
+    party: true,
+    type: transaction.type,
+    number: transaction.number,
+    manualNumber: transaction.manual_number,
+  });
+
   const {
     party_net_balance,
     used_amount,
@@ -344,25 +351,7 @@ function PartyTransactionRow({
       >
         <TableCell>
           <div className="flex flex-col gap-1">
-            <BodySm>
-              {isPartyAdjustmentType(type) ? (
-                getPartyAdjustmentTitle(type)
-              ) : (
-                <Fragment>
-                  {type_name}{" "}
-                  {[
-                    "party-opening-balance",
-                    "add-money",
-                    "reduce-money",
-                    "transfer-balance",
-                    "add-balance",
-                    "reduce-balance",
-                  ].includes(type)
-                    ? null
-                    : `#${manual_number ? manual_number : number}`}
-                </Fragment>
-              )}
-            </BodySm>
+            <BodySm>{translatedTypeWithNumber}</BodySm>
             <ImageGridWithPreviews
               images={images.map((image) => image.image)}
             />

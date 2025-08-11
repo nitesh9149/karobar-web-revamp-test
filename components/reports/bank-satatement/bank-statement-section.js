@@ -52,6 +52,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
@@ -291,6 +292,7 @@ const BankStatementReportSection = ({ type }) => {
 };
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper
@@ -310,15 +312,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               transaction.from_account_name,
               transaction.to_account_name,
             )
-          : transaction?.type_title
-            ? `${transaction.type_title} ${
-                transaction?.manual_number
-                  ? `#${transaction.manual_number}`
-                  : transaction?.number
-                    ? `#${transaction.number}`
-                    : ""
-              }`
-            : TABLE_FALLBACK_TEXT}
+          : translateTypeWithNumber({
+              type: transaction.type,
+              number: transaction.number,
+              manualNumber: transaction.manualNumber,
+            })}
       </TableCell>
       <TableCell>
         {transaction?.note ? (

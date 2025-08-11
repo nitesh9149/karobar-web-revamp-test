@@ -775,6 +775,16 @@ function isGreaterThan8Digits(value: number | string): boolean {
   return digitsOnly.length > 8;
 }
 
+function getManualOrNumber(
+  manualNumber: string | number | null,
+  number: string | number | null,
+  withPrefix: boolean = true,
+) {
+  return manualNumber || number
+    ? `${withPrefix ? "#" : ""}${manualNumber || number}`
+    : "";
+}
+
 export {
   cn,
   debounce,
@@ -817,4 +827,5 @@ export {
   isCurrentBusinessArchived,
   sanitizeExcelValueOfObj,
   isGreaterThan8Digits,
+  getManualOrNumber,
 };

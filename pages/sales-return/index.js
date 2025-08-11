@@ -58,7 +58,7 @@ export default function SalesReturnPage() {
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`${t("salesReturn ")} ${
+            title={`${t("salesReturn")} ${
               salesReturnCount > 0 ? "(" + salesReturnCount + ")" : ""
             }`}
           >

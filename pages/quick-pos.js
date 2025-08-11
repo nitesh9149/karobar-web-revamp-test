@@ -170,6 +170,7 @@ const BillingItemsSection = ({
   remove,
   update,
 }) => {
+  const { t } = useTranslation();
   const discountPercent = form.watch("discount").discountPercent || 0;
   const discountAmount = form.watch("discount").discountAmount || 0;
   const taxAmount = form.watch("tax").taxAmount || 0;

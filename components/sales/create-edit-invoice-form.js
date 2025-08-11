@@ -2075,14 +2075,24 @@ const INVOICE_TYPE_NUMBER = {
   "payment-out": "voucherNo",
 };
 
+// const INVOICE_TYPE_DATE = {
+//   sale: "Invoice Date:",
+//   "sale-return": "Return Date",
+//   estimate: "Voucher Date:",
+//   purchase: "Bill Date:",
+//   "purchase-return": "Return Date:",
+//   "payment-in": "Voucher Date:",
+//   "payment-out": "Voucher Date:",
+// };
+
 const INVOICE_TYPE_DATE = {
-  sale: "Invoice Date:",
-  "sale-return": "Return Date",
-  estimate: "Voucher Date:",
-  purchase: "Bill Date:",
-  "purchase-return": "Return Date:",
-  "payment-in": "Voucher Date:",
-  "payment-out": "Voucher Date:",
+  sale: "invoiceDate",
+  "sale-return": "returnDate",
+  estimate: "voucherDate",
+  purchase: "billDate",
+  "purchase-return": "returnDate",
+  "payment-in": "voucherDate",
+  "payment-out": "voucherDate",
 };
 
 const INVOICE_TYPE_AMOUNT = {
