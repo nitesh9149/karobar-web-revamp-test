@@ -270,7 +270,10 @@ const PaymentForm = ({
           note: data.note,
           party: data.party,
           partyType: data.party_details?.party_type,
-          status: getTransactionStatus(data.total_amount, data.used_amount),
+          status: getTransactionStatusTransKey(
+            data.total_amount,
+            data.used_amount,
+          ),
           mode: data.from_account_name,
           items: data.items?.length > 0,
           itemsCount: data.items?.length,

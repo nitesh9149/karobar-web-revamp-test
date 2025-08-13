@@ -36,6 +36,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { useThermalPrint } from "@/context/thermal-print-context";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function ThermalPrinterButton({
   isLoading,
@@ -51,6 +52,8 @@ export default function ThermalPrinterButton({
   const [isConnecting, setIsConnecting] = useState(false);
 
   const { toast } = useToast();
+
+  const { t } = useTranslation();
 
   const thermalPrinterServices = ["000018f0-0000-1000-8000-00805f9b34fb"];
   const printPageSize = invoiceSettings?.printPageSize || "inch2";

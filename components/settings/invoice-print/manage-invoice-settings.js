@@ -202,6 +202,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             onClick={() => {
               handlePrintType("thermal");
             }}
+            size={2}
             intent={
               printType === "thermal"
                 ? "primaryAccentBordered"
@@ -218,7 +219,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         className="space-y-2"
         sectionTitle="invoices"
       >
-        {printType === "thermal" && (
+        {printType !== "thermal" && (
           <Link href="/settings/feature-settings/invoice-print/default-styles">
             <SettingsCardWrapper
               title="defaultInvoiceStyle"
@@ -404,7 +405,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </div>
         )}
 
-        {getCustomizationOptions(country).map(
+        {getCustomizationOptions(country, printType).map(
           ({ title, value, mutateValue, trackingName }) => (
             <div
               key={value}
@@ -745,14 +746,16 @@ const PrinterIcon = () => {
   );
 };
 
-function getCustomizationOptions(country) {
+function getCustomizationOptions(country, printType) {
   return [
-    {
-      title: "showBusinessLogoOnInvoice",
-      value: "showBusinessLogoOnInvoice",
-      mutateValue: "show_business_logo_on_invoice",
-      trackingName: "showBusinessLogo",
-    },
+    printType === "thermal"
+      ? null
+      : {
+          title: "showBusinessLogoOnInvoice",
+          value: "showBusinessLogoOnInvoice",
+          mutateValue: "show_business_logo_on_invoice",
+          trackingName: "showBusinessLogo",
+        },
     {
       title: "showPhoneNumberOnInvoice",
       value: "showPhoneNumberOnInvoice",
@@ -772,17 +775,21 @@ function getCustomizationOptions(country) {
       trackingName: "showEmail",
     },
 
-    {
-      title: "showBankAccountOnInvoice",
-      value: "showBankAccountOnInvoice",
-      mutateValue: "show_bank_account_on_invoice",
-      trackingName: "showBankAccount",
-    },
-    {
-      title: "selectDefaultAccount",
-      value: "defaultAccount",
-      mutateValue: "default_account",
-    },
+    printType === "thermal"
+      ? null
+      : {
+          title: "showBankAccountOnInvoice",
+          value: "showBankAccountOnInvoice",
+          mutateValue: "show_bank_account_on_invoice",
+          trackingName: "showBankAccount",
+        },
+    printType === "thermal"
+      ? null
+      : {
+          title: "selectDefaultAccount",
+          value: "defaultAccount",
+          mutateValue: "default_account",
+        },
     {
       title: "showRegNoOnInvoice",
       value: "showPanNumberOnInvoice",
@@ -819,12 +826,14 @@ function getCustomizationOptions(country) {
           trackingName: "hideHsCodeOnInvoice",
         }
       : null,
-    {
-      title: "hideKarobarBranding",
-      value: "hideKarobarBranding",
-      mutateValue: "hide_karobar_branding",
-      trackingName: "hideKarobarBranding",
-    },
+    printType === "thermal"
+      ? null
+      : {
+          title: "hideKarobarBranding",
+          value: "hideKarobarBranding",
+          mutateValue: "hide_karobar_branding",
+          trackingName: "hideKarobarBranding",
+        },
   ].filter(Boolean);
 }
 

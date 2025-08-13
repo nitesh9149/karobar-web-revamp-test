@@ -30,6 +30,7 @@ export function useTranslatedType() {
         [TRANSACTION_TYPE.addBalance]: "addBalance",
         [TRANSACTION_TYPE.reduceBalance]: "reduceBalance",
         [TRANSACTION_TYPE.adjustBalance]: "adjustBalance",
+        [TRANSACTION_TYPE.balanceBd]: "balanceBF",
       };
 
       if (type === TRANSACTION_TYPE.addBalance && party) {

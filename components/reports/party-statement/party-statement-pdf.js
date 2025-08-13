@@ -25,7 +25,7 @@ import {
 } from "@/features/parties/utils";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
-  const { pdfStyle, pageSize } = usePDFStyle();
+  const { pdfStyle, pageSize, scale } = usePDFStyle();
   const {
     t,
     currencyPositionFormatter,

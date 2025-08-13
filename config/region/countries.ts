@@ -17,6 +17,7 @@ class Country {
   showHSCode: boolean;
   intlCodeForNumberFormat: string;
   enableBusinessArchiveAndFiscalYearClosing: boolean;
+  defaultTaxRate: string;
 
   constructor({
     name,
@@ -35,6 +36,7 @@ class Country {
     showHSCode,
     intlCodeForNumberFormat,
     enableBusinessArchiveAndFiscalYearClosing,
+    defaultTaxRate,
   }: {
     name: string;
     code: string;
@@ -51,6 +53,7 @@ class Country {
     showHSCode: boolean;
     intlCodeForNumberFormat?: string;
     enableBusinessArchiveAndFiscalYearClosing?: boolean;
+    defaultTaxRate: string;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -72,6 +75,7 @@ class Country {
     this.enableBusinessArchiveAndFiscalYearClosing =
       enableBusinessArchiveAndFiscalYearClosing ?? false;
     this.intlCodeForNumberFormat = intlCodeForNumberFormat ?? "en";
+    this.defaultTaxRate = defaultTaxRate;
   }
 }
 
@@ -96,6 +100,7 @@ const countries = {
     amountLength: 8,
     showHSCode: true,
     enableBusinessArchiveAndFiscalYearClosing: true,
+    defaultTaxRate: "13.00",
   }),
 
   indonesia: new Country({
@@ -114,6 +119,7 @@ const countries = {
     amountLength: 10,
     showHSCode: false,
     intlCodeForNumberFormat: "id",
+    defaultTaxRate: "defaultTaxRate",
   }),
 
   bangladesh: new Country({
@@ -131,6 +137,7 @@ const countries = {
     enableBusinessLocation: true,
     amountLength: 10,
     showHSCode: false,
+    defaultTaxRate: "15.00",
   }),
 };
 

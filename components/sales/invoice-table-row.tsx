@@ -19,7 +19,9 @@ import { IconButton } from "@/components/ui/icon-button";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { AddNewItemDialog } from "./add-new-item-dialog";
-import { currencies } from "@/config/region";
+import { currencies, CurrencyPositionEnum } from "@/config/region";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const InvoiceTableRow = ({
   settings,
@@ -643,36 +645,74 @@ const InvoiceInputCell = React.forwardRef(
     },
     ref,
   ) => {
-    const handleChange = (e) => {
-      let text = e.target.value;
-      // Remove any non-digit or non-decimal characters, except the first decimal point
-      text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+    const country = useUserCountry();
 
-      // Extract the part before and after the decimal point
-      const parts = text.split(".");
+    const parts = new Intl.NumberFormat(
+      country.intlCodeForNumberFormat,
+    ).formatToParts(123.23);
 
-      if (parts.length > 2) {
-        // If there's more than one dot, keep only the first part and the first dot
-        text = parts[0] + "." + parts[1];
+    const decimalSeparator = parts.find((part) => {
+      if (part.type === "decimal") {
+        return part.value;
+      }
+    })!.value;
+
+    const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      let input = e.target.value;
+
+      input = input.replace(regex, "");
+
+      const parts = input.split(decimalSeparator);
+
+      let output = "";
+
+      if (parts[0].length > country.amountLength) {
+        parts[0] = parts[0].substring(0, country.amountLength);
       }
 
-      // Ensure at most 8 digits before the decimal point
-      if (parts[0].length > 8) {
-        parts[0] = parts[0].substring(0, 8);
-      }
-
-      // Ensure exact decimalPlace after the decimal point
       if (parts.length > 1 && parts[1].length > decimalPlace) {
         parts[1] = parts[1].substring(0, decimalPlace);
       }
-      text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-      Number.isNaN(Number(text)) ? "" : onChange(text);
+
+      output =
+        parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
+      onChange(output.replace(decimalSeparator, "."));
     };
+    // const handleChange = (e) => {
+    //   let text = e.target.value;
+    //   // Remove any non-digit or non-decimal characters, except the first decimal point
+    //   text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+
+    //   // Extract the part before and after the decimal point
+    //   const parts = text.split(".");
+
+    //   if (parts.length > 2) {
+    //     // If there's more than one dot, keep only the first part and the first dot
+    //     text = parts[0] + "." + parts[1];
+    //   }
+
+    //   // Ensure at most 8 digits before the decimal point
+    //   if (parts[0].length > 8) {
+    //     parts[0] = parts[0].substring(0, 8);
+    //   }
+
+    //   // Ensure exact decimalPlace after the decimal point
+    //   if (parts.length > 1 && parts[1].length > decimalPlace) {
+    //     parts[1] = parts[1].substring(0, decimalPlace);
+    //   }
+    //   text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
+    //   Number.isNaN(Number(text)) ? "" : onChange(text);
+    // };
     const { preferences } = useUserStore();
-    const isNepaliRupees = currencies.npr.code === preferences.currency.code;
-    const startIcon = `${preferences.currency.code}${
-      isNepaliRupees ? "." : ""
-    }`;
+
+    const isCurrencyPositionStart =
+      preferences.currencyPosition === CurrencyPositionEnum.start;
+    const { t } = useTranslation();
+    const translatedCurrencyCode = t(preferences.currency.translation);
+
+    const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
     return (
       <td className={cn("relative p-0 h-12 border-border border", className)}>
         {(name === "amount" || name === "rate") && (
@@ -862,8 +902,13 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
     Number.isNaN(Number(text)) ? "" : onChange(text);
   };
   const { preferences } = useUserStore();
-  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
-  const startIcon = `${preferences.currency.code}${isNepaliRupees ? "." : ""}`;
+
+  const isCurrencyPositionStart =
+    preferences.currencyPosition === CurrencyPositionEnum.start;
+  const { t } = useTranslation();
+  const translatedCurrencyCode = t(preferences.currency.translation);
+
+  const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
   return (
     <>
       {name === "discountPercent" ? (
