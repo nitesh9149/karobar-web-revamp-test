@@ -32,6 +32,7 @@ import { formatDateToISOWithTime } from "@/utils";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
   {
@@ -200,6 +201,7 @@ const StockDetailReportSection = ({ type }) => {
 };
 
 const TransactionRow = ({ transaction }) => {
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const quantityFormatter = useQuantityFormatter();
   return (
     <TransactionRowWrapper transaction={transaction}>
@@ -207,15 +209,11 @@ const TransactionRow = ({ transaction }) => {
         {transaction?.date ? <DateTooltip date={transaction.date} /> : null}
       </TableCell>
       <TableCell className="max-w-44">
-        {transaction?.type_title
-          ? `${transaction.type_title} ${
-              transaction?.manual_number
-                ? `#${transaction.manual_number}`
-                : transaction?.number
-                  ? `#${transaction.number}`
-                  : ""
-            }`
-          : TABLE_FALLBACK_TEXT}
+        {translateTypeWithNumber({
+          type: transaction.type,
+          number: transaction.number,
+          manualNumber: transaction.manual_number,
+        })}
       </TableCell>
       <TableCell className="max-w-48">
         {transaction?.party_name

@@ -133,7 +133,9 @@ const GeneralSettingsSection = () => {
                 value={language}
               >
                 <div className="flex gap-2 items-center">
-                  <span>{language.flag}</span>
+                  <figure className="relative w-4 h-3 overflow-hidden">
+                    <Image src={language.flag} alt={`${language.name}`} fill />
+                  </figure>
                   <span>{language.nativeName}</span>
                 </div>
               </SelectItemWithItemText>

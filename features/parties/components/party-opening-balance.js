@@ -267,7 +267,7 @@ function DeletePartyOpeningBalanceAlertDialogContent({ partyName }) {
     <AlertDialogContentBasic
       className="max-w-md"
       title={`${t("deleteOpeningBalance")}?`}
-      description={`${t("deleteOpeningBalanceConfirm")}?`}
+      description={`${t("deleteOpeningBalanceConfirm", { partyName })}`}
     >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>

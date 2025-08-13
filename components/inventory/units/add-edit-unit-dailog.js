@@ -26,7 +26,7 @@ const AddEditUnitDailog = ({ isEditMode = false, unitDetails }) => {
               </IconButton>
             </DialogTrigger>
           </TooltipTrigger>
-          <TooltipContent title={t("editUnit")} />
+          <TooltipContent title="editUnit" />
         </Tooltip>
       ) : (
         <DialogTrigger asChild>
@@ -35,7 +35,7 @@ const AddEditUnitDailog = ({ isEditMode = false, unitDetails }) => {
           </Button>
         </DialogTrigger>
       )}
-      <UnitFormContent title={t(isEditMode ? "editUnit " : "addNewUnit")}>
+      <UnitFormContent title={isEditMode ? "editUnit " : "addNewUnit"}>
         <UnitForm
           isEditMode={isEditMode}
           unitDetails={unitDetails}

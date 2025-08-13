@@ -217,8 +217,8 @@ const getTransactionSettingCards = (isPersonalFinance) => {
       : {
           title: "enableDueDateReminder",
           description: "enableDueDateReminderDesc",
-          value: "enableDueDateRemainder",
-          mutateValue: "enable_due_date_remainder",
+          value: "enableDueDateReminder",
+          mutateValue: "enable_due_date_reminder",
           trackingName: "enableDueDate",
         },
 

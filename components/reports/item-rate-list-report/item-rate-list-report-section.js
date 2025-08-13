@@ -46,32 +46,38 @@ import mixpanel from "@/lib/mixpanel";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useTranslation } from "@/lib/next-i18next";
 
+const SALES_PRICE_TRANS_KEY = "salesPrice";
+const PURCHASE_PRICE_TRANS_KEY = "purchasePrice";
+const MARKET_PRICE_TRANS_KEY = "mrp";
+const WHOLESALE_PRICE_TRANS_KEY = "wholesalePrice";
+const QUANTITY_TRANS_KEY = "quantity";
+
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
     { column: "itemName", accessor: (value) => value?.name },
-    columns.includes("Sales Price") && {
+    columns.includes(SALES_PRICE_TRANS_KEY) && {
       type: "amount",
-      column: "salesPrice",
+      column: SALES_PRICE_TRANS_KEY,
       accessor: (value) => value?.sales_price,
     },
-    columns.includes("Purchase Price") && {
+    columns.includes(PURCHASE_PRICE_TRANS_KEY) && {
       type: "amount",
-      column: "purchasePrice",
+      column: PURCHASE_PRICE_TRANS_KEY,
       accessor: (value) => value?.purchase_price,
     },
-    columns.includes("MRP") && {
+    columns.includes(MARKET_PRICE_TRANS_KEY) && {
       type: "amount",
-      column: "mrp",
+      column: MARKET_PRICE_TRANS_KEY,
       accessor: (value) => value?.market_price,
     },
-    columns.includes("Wholesale Price") && {
+    columns.includes(WHOLESALE_PRICE_TRANS_KEY) && {
       type: "amount",
-      column: "wholesalePrice",
+      column: WHOLESALE_PRICE_TRANS_KEY,
       accessor: (value) => value?.wholesale_price,
     },
 
-    columns.includes("Quantity") && {
-      column: "Quantity",
+    columns.includes(QUANTITY_TRANS_KEY) && {
+      column: QUANTITY_TRANS_KEY,
       accessor: (value) => `${value?.quantity} ${value?.unit ?? ""}`,
       // There is no proper way of appending unit at the end of type quantity as It would result to NaN
       // Inside Report Section Headers
@@ -82,24 +88,20 @@ const STOCK_RATE_COLUMN_MAP = (columns) =>
 
 const useItemRateColumnOptions = () => {
   const hasHidePurchasePrice = useStaffPermissionCheck("hide_purchase_price");
-  const purchasePriceColumnLabel = "Purchase Price";
+  const purchasePriceColumnLabel = "purchasePrice";
 
   const itemRateColumnOptions = [
-    "Sales Price",
+    "salesPrice",
     purchasePriceColumnLabel,
-    "MRP",
-    "Wholesale Price",
-    "Quantity",
+    "mrp",
+    "wholesalePrice",
+    "quantity",
   ];
 
-  const filteredItemRateColumnOptions = itemRateColumnOptions.filter(
-    (itemRateColumn) => {
-      if (!hasHidePurchasePrice) return true;
-      return itemRateColumn !== purchasePriceColumnLabel;
-    },
-  );
-
-  return filteredItemRateColumnOptions;
+  return itemRateColumnOptions.filter((itemRateColumn) => {
+    if (!hasHidePurchasePrice) return true;
+    return itemRateColumn !== purchasePriceColumnLabel;
+  });
 };
 
 const StockRateListReportSection = ({ type }) => {
@@ -108,7 +110,6 @@ const StockRateListReportSection = ({ type }) => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const debouncedSearch = useDebounce(search);
-
   const { data: categories } = useAllInventoryCategories();
 
   const quantityFormatter = useQuantityFormatter();
@@ -151,22 +152,28 @@ const StockRateListReportSection = ({ type }) => {
     }
   }, [debouncedSearch, type]);
 
+  const isSalesPriceSelected = columns.includes(SALES_PRICE_TRANS_KEY);
+  const isPurchasePriceSelected = columns.includes(PURCHASE_PRICE_TRANS_KEY);
+  const isMrpSelected = columns.includes(MARKET_PRICE_TRANS_KEY);
+  const isWholesalePriceSelected = columns.includes(WHOLESALE_PRICE_TRANS_KEY);
+  const isQuantitySelected = columns.includes(QUANTITY_TRANS_KEY);
+
   return (
     <div className="h-full pb-6">
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title="itemRateListReport"
+          title="itemListReport"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
+            columns,
             totalEntries: stockCount,
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
               t("allCategories"),
-            columns: selectedItemRateListValues,
           }}
-          columnMap={STOCK_RATE_COLUMN_MAP(selectedItemRateListValues)}
+          columnMap={STOCK_RATE_COLUMN_MAP(columns)}
           fetchFn={getReportsStockRate}
           querykeyFn={stockReportsKeys.stockRateInfiniteList}
           pdfComponent={ItemRateListPdf}
@@ -202,7 +209,7 @@ const StockRateListReportSection = ({ type }) => {
             </SelectContent>
           </Select>
           <ItemRateListCombobox
-            value={selectedItemRateList}
+            value={columns}
             onChange={(newColumns) => {
               setColumns(newColumns);
               mixpanel.trackViewReportFilters({ rateList: newColumns });
@@ -221,32 +228,26 @@ const StockRateListReportSection = ({ type }) => {
             <TableHeader>
               <TableRow>
                 <TableHead>{t("itemName")}</TableHead>
-                {selectedItemRateListValues.includes("Sales Price") && (
-                  <TableHead>{t("salesPrice")}</TableHead>
+                {isSalesPriceSelected && (
+                  <TableHead>{t(SALES_PRICE_TRANS_KEY)}</TableHead>
                 )}
-                {selectedItemRateListValues.includes("Purchase Price") && (
-                  <TableHead>{t("purchasePrice")}</TableHead>
+                {isPurchasePriceSelected && (
+                  <TableHead>{t(PURCHASE_PRICE_TRANS_KEY)}</TableHead>
                 )}
-                {selectedItemRateListValues.includes("MRP") && (
-                  <TableHead>{t("mrp")}</TableHead>
+                {isMrpSelected && (
+                  <TableHead>{t(MARKET_PRICE_TRANS_KEY)}</TableHead>
                 )}
-                {selectedItemRateListValues.includes("Wholesale Price") && (
-                  <TableHead>{t("wholesalePrice")}</TableHead>
+                {isWholesalePriceSelected && (
+                  <TableHead>{t(WHOLESALE_PRICE_TRANS_KEY)}</TableHead>
                 )}
-                {columns.includes("Quantity") && (
-                  <TableHead>Quantity</TableHead>
+                {isQuantitySelected && (
+                  <TableHead>{t(QUANTITY_TRANS_KEY)}</TableHead>
                 )}
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableSkeleton
-                  col={
-                    selectedItemRateListValues.length
-                      ? selectedItemRateListValues.length + 1
-                      : 6
-                  }
-                />
+                <TableSkeleton col={columns.length ? columns.length + 1 : 6} />
               ) : (
                 stockData?.map(
                   ({
@@ -278,32 +279,31 @@ const StockRateListReportSection = ({ type }) => {
                           TABLE_FALLBACK_TEXT
                         )}
                       </TableCell>
-                      {selectedItemRateListValues.includes("Sales Price") && (
+                      {isSalesPriceSelected && (
                         <TableCell>
                           {sales_price
                             ? currencyPositionFormatter(sales_price)
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
-                      {selectedItemRateListValues.includes(
-                        "Purchase Price",
-                      ) && (
+
+                      {isPurchasePriceSelected && (
                         <TableCell>
                           {purchase_price
                             ? currencyPositionFormatter(purchase_price)
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
-                      {selectedItemRateListValues.includes("MRP") && (
+
+                      {isMrpSelected && (
                         <TableCell>
                           {market_price
                             ? currencyPositionFormatter(market_price)
                             : TABLE_FALLBACK_TEXT}
                         </TableCell>
                       )}
-                      {selectedItemRateListValues.includes(
-                        "Wholesale Price",
-                      ) && (
+
+                      {isWholesalePriceSelected && (
                         <TableCell>
                           {wholesale_price
                             ? currencyPositionFormatter(wholesale_price)
@@ -311,7 +311,7 @@ const StockRateListReportSection = ({ type }) => {
                         </TableCell>
                       )}
 
-                      {selectedItemRateListValues.includes("Quantity") && (
+                      {isQuantitySelected && (
                         <TableCell>
                           {quantity
                             ? `${quantityFormatter(quantity)} ${unit ?? ""}`
@@ -325,11 +325,7 @@ const StockRateListReportSection = ({ type }) => {
               {isFetchingNextPage && (
                 <TableSkeleton
                   row={10}
-                  col={
-                    selectedItemRateListValues?.length
-                      ? selectedItemRateListValues.length + 1
-                      : 6
-                  }
+                  col={columns.length ? columns.length + 1 : 6}
                 />
               )}
             </TableBody>
@@ -361,9 +357,9 @@ const ItemRateListCombobox = ({ value, onChange, options, canUncheck }) => {
       >
         <div>
           {options.map((option) => (
-            <div key={option.label} className="flex gap-2 p-1.5">
+            <div key={option} className="flex gap-2 p-1.5">
               <Checkbox
-                id={option.label}
+                id={option}
                 checked={value.includes(option)}
                 onCheckedChange={(checked) => {
                   if (checked) {
@@ -373,7 +369,7 @@ const ItemRateListCombobox = ({ value, onChange, options, canUncheck }) => {
                   }
                 }}
               />
-              <Label htmlFor={option.label}>{t(option.label)}</Label>
+              <Label htmlFor={option}>{t(option)}</Label>
             </div>
           ))}
         </div>

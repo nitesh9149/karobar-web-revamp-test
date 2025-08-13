@@ -1,7 +1,7 @@
 import { Page, PageActions } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useBusinessStore } from "@/stores/business";
-import { BodyMd, HeadingXl } from "@/components/ui/typography";
+import { HeadingXl } from "@/components/ui/typography";
 import { DashboardQuickStats } from "@/features/dashboard/components/dashboard-quick-stats";
 import { UpcomingReminders } from "@/features/dashboard/components/upcoming-reminders";
 import { RecentTransactions } from "@/features/dashboard/components/recent-transactions";
@@ -10,7 +10,7 @@ import { TotalBalanceSection } from "@/features/dashboard/components/total-balan
 import { PersonalCallOutCardSlider } from "@/features/dashboard/components/personal-call-out-card-slider";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
-import { Fragment, useEffect } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { TogglePrivacyMode } from "@/features/dashboard/components/toggle-privacy-mode";
 import { useShallow } from "zustand/react/shallow";

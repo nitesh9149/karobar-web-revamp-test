@@ -64,6 +64,8 @@ const PartyStatementReportSection = () => {
     (state) => state.business.isPersonalFinance,
   );
 
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
+
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
@@ -83,12 +85,13 @@ const PartyStatementReportSection = () => {
     { column: "date", accessor: (value) => value?.date, type: "date" },
     {
       column: "transaction",
-      accessor: (value) => {
-        if (isPartyAdjustmentType(value.type)) {
-          return getPartyAdjustmentTitle(value.type);
-        }
-        return `${value?.type_title}`;
-      },
+      accessor: (value) =>
+        translateTypeWithNumber({
+          type: value.type,
+          number: value.number,
+          manualNumber: value.manual_number,
+          balanceAmount: value.balance_amount,
+        }),
     },
     {
       column: "remarks",
@@ -374,6 +377,9 @@ const TransactionRow = ({
 
   const isTransactionPurchaseOrSaleReturn =
     transaction.type === "purchase" || transaction.type === "sale-return";
+
+  console.log({ transaction });
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -398,24 +404,8 @@ const TransactionRow = ({
           type: transaction.type,
           number: transaction.number,
           manualNumber: transaction.manual_number,
+          balanceAmount: transaction.balance_amount,
         })}
-        {/* {isPartyAdjustmentType(transaction.type) ? (
-          getPartyAdjustmentTitle(transaction.type)
-        ) : (
-          <Fragment>
-            {transaction?.type_title
-              ? `${transaction.type_title} ${
-                  transaction?.number
-                    ? `#${
-                        transaction.manual_number
-                          ? transaction.manual_number
-                          : transaction.number
-                      }`
-                    : ""
-                }`
-              : TABLE_FALLBACK_TEXT}
-          </Fragment>
-        )}*/}
       </TableCell>
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>

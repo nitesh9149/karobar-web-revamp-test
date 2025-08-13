@@ -895,7 +895,7 @@ const SalesDialogContent = ({
                           buttonVariants({
                             size: 2,
                             intent: "outline",
-                            disabled: isLoading || !!loading || !!error,
+                            disabled: isLoading || loading || !!error,
                             className: "cursor-pointer",
                           }),
                         )}
@@ -938,7 +938,7 @@ const SalesDialogContent = ({
                         className={cn(
                           buttonVariants({
                             size: 2,
-                            disabled: isLoading || !!loading || !!error,
+                            disabled: isLoading || loading || !!error,
                           }),
                         )}
                       >

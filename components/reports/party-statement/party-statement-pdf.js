@@ -19,10 +19,7 @@ import {
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import {
-  getPartyAdjustmentTitle,
-  isPartyAdjustmentType,
-} from "@/features/parties/utils";
+import { isPartyAdjustmentType } from "@/features/parties/utils";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -141,10 +138,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                         type: report.type,
                         number: report.number,
                         manualNumber: report.manual_number,
+                        balanceAmount: report.balance_amount,
                       })}
-                      {/* {isPartyAdjustmentType(report.type)
-                        ? getPartyAdjustmentTitle(report.type)
-                        : `${report?.type_title} ${report?.manual_number ? "#" + report?.manual_number : report?.number ? "#" + report?.number : ""}`}*/}
                     </PDFTableCell>
                     {isSwitchActive && <PDFTableCell></PDFTableCell>}
                     {isSwitchActive ? (

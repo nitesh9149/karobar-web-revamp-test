@@ -30,7 +30,7 @@ class Language {
     this.nativeName = nativeName;
     this.languageCode = languageCode;
     this.countryCode = countryCode;
-    this.flag = flag;
+    this.flag = `/img/flags/${flag}`;
     this.font = font ?? "inter";
     this.dateLocale = dateLocale ?? enUS;
   }
@@ -39,7 +39,7 @@ class Language {
 const languages = {
   nepali: new Language({
     name: "Nepali",
-    flag: "🇳🇵",
+    flag: "nepal.webp",
     font: "notoSans",
     languageCode: "ne",
     countryCode: "NP",
@@ -51,7 +51,7 @@ const languages = {
     nativeName: "বাংলা",
     languageCode: "bn",
     countryCode: "BD",
-    flag: "🇧🇩",
+    flag: "bangladesh.webp",
     font: "notoSansBengali",
     dateLocale: bn,
   }),
@@ -61,7 +61,7 @@ const languages = {
     nativeName: "English",
     languageCode: "en",
     countryCode: "US",
-    flag: "🇺🇸",
+    flag: "english.webp",
   }),
 
   indonesia: new Language({
@@ -69,7 +69,7 @@ const languages = {
     nativeName: "Indonesian",
     languageCode: "id",
     countryCode: "ID",
-    flag: "🇮🇩",
+    flag: "indonesia.webp",
     dateLocale: id,
   }),
 };

@@ -468,11 +468,15 @@ const PanNumberInput = React.forwardRef<
   }
 >(({ onChange, ...rest }, ref) => {
   const country = useUserCountry();
+
   return (
     <InputwithIcons
       min="0"
       ref={ref}
-      onChange={(e) => onChange(e.target.value)}
+      type="number"
+      onChange={(e) =>
+        onChange(e.target.value.slice(0, country.panNumberLength))
+      }
       maxLength={country.panNumberLength}
       {...rest}
     />

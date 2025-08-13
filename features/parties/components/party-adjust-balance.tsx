@@ -367,6 +367,16 @@ function PartyAdjustBalanceForm({
                 {t(editMode ? "updateAdjustment" : "confirmAdjustment")}
               </ButtonWithLoader>
             )}
+
+            {!isEditingEnabled ? (
+              <DeletePartyAdjustBalanceAlertDialog
+                idx={idx}
+                partyName={partyName}
+                afterDeleteSuccess={afterSuccess}
+                open={deleteConfirmationDialogOpen}
+                onOpenChange={setDeleteConfirmationDialogOpen}
+              />
+            ) : null}
           </DialogFooterBordered>
         )}
       </form>

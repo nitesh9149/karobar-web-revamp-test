@@ -650,9 +650,9 @@ function CreateEditInvoiceForm({
 
       toast({
         intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
-          editMode ? "updated" : "created"
-        } successfully`,
+        title: t(editMode ? "updatedSuccessfully" : "addedSuccessfully", {
+          text: t(INVOICE_TYPE_MESSAGE_TITLE[type]),
+        }),
       });
     },
     onError: ({ response }) => {
@@ -2050,7 +2050,7 @@ const INVOICE_TYPE_TITLE_CASH = {
 };
 
 const INVOICE_TYPE_MESSAGE_TITLE = {
-  sale: "salesINvoice",
+  sale: "salesInvoice",
   "sale-return": "salesReturn",
   estimate: "quotation",
   purchase: "purchaseBill",

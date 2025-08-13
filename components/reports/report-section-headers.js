@@ -239,6 +239,8 @@ const ReportSectionHeaders = ({
     translateTypeWithNumber,
   ]);
 
+  console.log({ translatedTitle: t(title) });
+
   // Handle download and print modes
   useEffect(() => {
     if (
@@ -255,7 +257,7 @@ const ReportSectionHeaders = ({
         link.setAttribute(
           "download",
           `${getReportTitle({
-            title: fileName ? fileName : title,
+            title: fileName ? fileName : t(title),
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
             calendarType: preferences?.calendarType,
@@ -311,7 +313,7 @@ const ReportSectionHeaders = ({
         XLSX.writeFile(
           workbook,
           `${getReportTitle({
-            title: fileName ? fileName : title,
+            title: fileName || t(title),
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
             calendarType: preferences?.calendarType,

@@ -11,7 +11,15 @@ export function useTranslatedType() {
   );
 
   const translator = useCallback(
-    ({ type, party }: { type: string; party: boolean }) => {
+    ({
+      type,
+      party,
+      balanceAmount,
+    }: {
+      type: string;
+      balanceAmount?: string | number;
+      party: boolean;
+    }) => {
       const transactionTypeMap: Record<string, string> = {
         [TRANSACTION_TYPE.sale]: "sale",
         [TRANSACTION_TYPE.purchase]: "purchase",
@@ -22,7 +30,10 @@ export function useTranslatedType() {
         [TRANSACTION_TYPE.income]: isPersonalFinance ? "income" : "otherIncome",
         [TRANSACTION_TYPE.expense]: "expense",
         [TRANSACTION_TYPE.quotation]: "quotation",
-        [TRANSACTION_TYPE.openingBalance]: "openingBalance",
+        [TRANSACTION_TYPE.openingBalance]:
+          Number(balanceAmount) > 0
+            ? "receivableOpeningBalance"
+            : "payableOpeningBalance",
         [TRANSACTION_TYPE.partyOpeningBalance]: "openingBalance",
         [TRANSACTION_TYPE.addMoney]: "addMoney",
         [TRANSACTION_TYPE.reduceMoney]: "reduceMoney",
@@ -30,6 +41,8 @@ export function useTranslatedType() {
         [TRANSACTION_TYPE.addBalance]: "addBalance",
         [TRANSACTION_TYPE.reduceBalance]: "reduceBalance",
         [TRANSACTION_TYPE.adjustBalance]: "adjustBalance",
+        [TRANSACTION_TYPE.addStock]: "addStock",
+        [TRANSACTION_TYPE.reduceStock]: "reduceStock",
       };
 
       if (type === TRANSACTION_TYPE.addBalance && party) {
@@ -55,13 +68,15 @@ export function useTranslatedTypeWithNumber() {
       manualNumber,
       number,
       party,
+      balanceAmount,
     }: {
       type: string;
       party: boolean;
       manualNumber: string | null;
       number: string | null;
+      balanceAmount?: string | number;
     }) =>
-      `${translator({ type, party })} ${getManualOrNumber(manualNumber, number)}`,
+      `${translator({ type, party, balanceAmount })} ${getManualOrNumber(manualNumber, number)}`,
     [translator],
   );
 }

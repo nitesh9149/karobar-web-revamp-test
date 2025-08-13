@@ -50,15 +50,12 @@ import { UnfoldIcon } from "@/components/icons";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { t } from "i18next";
-import { formatDateToISOWithTime } from "@/utils";
+import { formatDateToISOWithTime, getManualOrNumber } from "@/utils";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
-import {
-  useTranslatedType,
-  useTranslatedTypeWithNumber,
-} from "@/hooks/use-translated-type";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -103,47 +100,6 @@ export function getNameFromTransactionType({
   }
 }
 
-const ALL_TRANSACTIONS_COLUMN_MAP = [
-  {
-    type: "date",
-    column: "date",
-    accessor: (value) => value?.date,
-  },
-  {
-    column: "transactionType",
-    accessor: (value) => value?.type_name,
-  },
-  {
-    column: "billNo",
-    accessor: (value) =>
-      value?.manual_number
-        ? `${value.manual_number}`
-        : value?.number
-          ? `${value.number}`
-          : "",
-  },
-  {
-    column: "name",
-    accessor: (value) => getNameFromTransactionType(value),
-  },
-  {
-    type: "amount",
-    column: "totalAmount",
-    accessor: (value) => value?.total_amount,
-  },
-  {
-    type: "amount",
-    column: "receivedAmount",
-    accessor: (value) => value?.used_amount,
-  },
-  {
-    type: "amount",
-    column: "balanceAmount",
-    accessor: (value) =>
-      TRANSACTION_TYPES?.includes(value?.type) && value?.balance_amount,
-  },
-];
-
 export const TRANSACTION_PARTY_NAME_MAP = {
   sale: "cashSale",
   "sale-return": "cashSaleReturn",
@@ -168,6 +124,8 @@ const AllTransactionsReportSection = ({ type }) => {
     (state) => state.business.isPersonalFinance,
   );
 
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
+
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
   );
@@ -188,6 +146,48 @@ const AllTransactionsReportSection = ({ type }) => {
     ordering: sortBy,
     party: party?.idx || null,
   };
+
+  const ALL_TRANSACTIONS_COLUMN_MAP = [
+    {
+      type: "date",
+      column: "date",
+      accessor: (value) => value?.date,
+    },
+    {
+      column: "transactionType",
+      accessor: (value) =>
+        translateTypeWithNumber({
+          type: value.type,
+          number: value.number,
+          manualNumber: value.manual_number,
+        }),
+    },
+    {
+      column: "billNo",
+      accessor: (value) =>
+        getManualOrNumber(value.manual_number, value.number, false),
+    },
+    {
+      column: "name",
+      accessor: (value) => getNameFromTransactionType(value),
+    },
+    {
+      type: "amount",
+      column: "totalAmount",
+      accessor: (value) => value?.total_amount,
+    },
+    {
+      type: "amount",
+      column: "receivedAmount",
+      accessor: (value) => value?.used_amount,
+    },
+    {
+      type: "amount",
+      column: "balanceAmount",
+      accessor: (value) =>
+        TRANSACTION_TYPES?.includes(value?.type) && value?.balance_amount,
+    },
+  ];
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteTransactions({ ...filterObj });
@@ -320,7 +320,6 @@ const AllTransactionsReportSection = ({ type }) => {
           </div>
 
           <ReportCardWrapper count={transactionCount}>
-            <ReportCard amount={overview?.total_purchases ?? 0} />
             {isPersonalFinance ? null : (
               <Fragment>
                 <ReportCard

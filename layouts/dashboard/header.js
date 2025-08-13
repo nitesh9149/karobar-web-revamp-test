@@ -146,7 +146,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
           )}
 
           <div className="flex gap-x-3 ml-auto items-center">
-            {region.showLanguageSelect() && <LanguageSwitch />}
+            {region.hasMoreThanOneLanguage && <LanguageSwitch />}
             <KeyboardShortCutsPopover
               shortCuts={keyboardShortcuts}
               handleToggleSidebar={handleToggleSidebar}
@@ -289,7 +289,7 @@ function GlobalSearchDialogContent({
           value={search}
           size="slim"
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search for transactions, parties & inventory..."
+          placeholder="searchForTransactionsPartiesAndInventory"
           className="focus:!ring-0 focus:!ring-offset-0 rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
         />
       )}
@@ -1120,7 +1120,13 @@ function LanguageSwitch() {
             <SelectValue>
               {selectedLanguage && (
                 <div className="flex gap-x-2 items-center">
-                  <p>{selectedLanguage.flag}</p>
+                  <figure className="relative w-4 h-3 overflow-hidden">
+                    <Image
+                      fill
+                      src={selectedLanguage.flag}
+                      alt={`${selectedLanguage.name}`}
+                    />
+                  </figure>
                 </div>
               )}
             </SelectValue>
@@ -1133,7 +1139,9 @@ function LanguageSwitch() {
         {region.languages.map((language) => (
           <SelectItem key={language.name} value={language} className="px-2">
             <div className="flex gap-2 overflow-hidden items-center">
-              <p>{language.flag}</p>
+              <figure className="relative w-4 h-3 overflow-hidden">
+                <Image src={language.flag} alt={`${language.name}`} fill />
+              </figure>
               <p>{language.nativeName}</p>
             </div>
           </SelectItem>

@@ -643,6 +643,8 @@ const InvoiceInputCell = React.forwardRef(
     },
     ref,
   ) => {
+    const { preferences } = useUserStore();
+
     const handleChange = (e) => {
       let text = e.target.value;
       // Remove any non-digit or non-decimal characters, except the first decimal point
@@ -668,11 +670,8 @@ const InvoiceInputCell = React.forwardRef(
       text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
       Number.isNaN(Number(text)) ? "" : onChange(text);
     };
-    const { preferences } = useUserStore();
-    const isNepaliRupees = currencies.npr.code === preferences.currency.code;
-    const startIcon = `${preferences.currency.code}${
-      isNepaliRupees ? "." : ""
-    }`;
+
+    const startIcon = preferences.currency.code;
     return (
       <td className={cn("relative p-0 h-12 border-border border", className)}>
         {(name === "amount" || name === "rate") && (

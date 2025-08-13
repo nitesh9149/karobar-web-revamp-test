@@ -122,8 +122,6 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           blankrows: false,
         });
 
-        console.log({ sheetData });
-
         if (sheetData?.length < 2) {
           setLoading(false);
           return setError("file-empty");

@@ -5,8 +5,10 @@ import { Card, CardBody } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import RegionImage from "@/components/region-image";
+import { useTranslation } from "@/lib/next-i18next";
 
 function TestimonialSlider({ testimonials }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-12 items-center justify-between h-full">
       <div className="w-full h-full grid items-end">
@@ -14,7 +16,7 @@ function TestimonialSlider({ testimonials }) {
           <RegionImage
             unoptimized
             fill
-            alt="Testimonial Slider 1"
+            alt={t("onboardingTitle1")}
             src="login-slider-1.png"
             className="w-full h-full object-contain"
           />

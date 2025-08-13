@@ -174,6 +174,7 @@ const PaymentSection = ({ type }) => {
                       {t("sortBy")}
                     </Button>
                   </DropdownMenuTrigger>
+
                   <DropdownMenuContent align="end">
                     <DropdownMenuRadioGroup
                       value={sortBy}

@@ -14,7 +14,7 @@ import { region } from "@/config/region";
 function LanguageSelect() {
   const [selectedLanguage, setSelectedLanguage] = useLanguage();
 
-  if (!region.showLanguageSelect()) return null;
+  if (!region.hasMoreThanOneLanguage) return null;
 
   return (
     <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
@@ -24,7 +24,15 @@ function LanguageSelect() {
             <SelectValue>
               {selectedLanguage && (
                 <div className="flex gap-x-2 items-center">
-                  <span>{selectedLanguage.flag}</span>
+                  <figure className="w-4 h-4 relative">
+                    <Image
+                      fill
+                      alt={`${selectedLanguage.name} Flag`}
+                      src={selectedLanguage.flag}
+                      className="object-contain"
+                    />
+                  </figure>
+
                   <span>{selectedLanguage.nativeName}</span>
                 </div>
               )}
@@ -38,7 +46,15 @@ function LanguageSelect() {
         {region.languages.map((language) => (
           <SelectItem key={language.name} value={language} className="px-2">
             <div className="flex gap-2 overflow-hidden items-center">
-              <p>{language.flag}</p>
+              {language.flag && (
+                <figure className="relative w-4 h-3">
+                  <Image
+                    fill
+                    alt={`${language.name} Flag`}
+                    src={language.flag}
+                  />
+                </figure>
+              )}
               <p>{language.nativeName}</p>
             </div>
           </SelectItem>

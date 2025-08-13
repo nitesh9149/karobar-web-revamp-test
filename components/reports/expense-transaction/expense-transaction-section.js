@@ -135,6 +135,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
+              type,
               totalAmount: overview?.total ?? 0,
               totalEntries: transactionCount,
               fromDate: selectedDate?.from,

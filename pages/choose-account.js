@@ -18,7 +18,6 @@ import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
 import { RedirectLoader } from "@/components/redirect-loader";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
@@ -29,7 +28,6 @@ import { NextSeo } from "@/lib/next-seo";
 function ChooseAccountPage() {
   const router = useRouter();
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const [account, setAccount] = useState(null);
 
   const user = useUserStore((state) => state.user);

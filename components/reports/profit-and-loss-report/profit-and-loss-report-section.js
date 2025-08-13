@@ -89,7 +89,7 @@ export const PROFIT_LOSS_DATA_MAP = [
     level: 2,
   },
 
-  { accessor: "net_expense", column: "nextExpenses", symbol: "-" },
+  { accessor: "net_expense", column: "netExpenses", symbol: "-" },
   { accessor: "expense", column: "expenses", level: 2 },
   {
     accessor: "negative_party_adjustment",
@@ -147,7 +147,8 @@ const ProfitAndLossReportSection = ({ type }) => {
   const handleDownload = () => {
     const link = document.createElement("a");
     link.href = instance.url;
-    link.setAttribute("download", "Profit And Loss Report.pdf");
+
+    link.setAttribute("download", `${t("profitAndLossReport")}.pdf`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -194,7 +195,7 @@ const ProfitAndLossReportSection = ({ type }) => {
     worksheet["!cols"] = translatedColumns.map(() => ({ wch: 25 })); // 50 characters wide
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-    XLSX.writeFile(workbook, "Profit And Loss Report.xlsx");
+    XLSX.writeFile(workbook, `${t("profitAndLossReport")}.xlsx`);
   };
 
   useEffect(() => {
@@ -508,7 +509,7 @@ const IncomeRowSection = ({ netIncome, income, partyAdjustmentAmount }) => {
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>{t("otherIncome")} (+)</TableCell>
+        <TableCell>{t("otherNetIncome")} (+)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(netIncome ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">

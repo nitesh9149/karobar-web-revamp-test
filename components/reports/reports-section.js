@@ -258,8 +258,8 @@ const getReportCards = (
           description: "checkStockIndividualItem",
         },
         {
-          label: "itemRateListReport",
-          value: "itemRateListReport",
+          label: "itemListReport",
+          value: "itemListReport",
           href: "item-list",
           description: "showAllTheItemRatesLike",
         },

@@ -748,8 +748,11 @@ const InvoiceTableThermal = ({
 };
 
 const AmountDetailSection = ({ invoiceDetails }) => {
-  const { t, numberToWordFormatter } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
+  const { t, numberToWordFormatter } = useBridgeContext();
+
+  console.log({ invoiceDetails });
+
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
@@ -1522,7 +1525,7 @@ const StandardPreviewInvoicePdf = ({
                     fontWeight: 400,
                     color: "#211f26",
                     fontSize: 8 * scale,
-                    fontStyle: "italic",
+                    // fontStyle: "italic",
                     marginTop: 18.5 * scale,
                   }}
                 >
@@ -1602,7 +1605,7 @@ const CompactPreviewInvoicePdf = ({
                     fontWeight: 400,
                     color: "#211f26",
                     fontSize: 7 * scale,
-                    fontStyle: "italic",
+                    // fontStyle: "italic",
                   }}
                 >
                   *Proforma Invoice
