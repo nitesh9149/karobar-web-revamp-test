@@ -1443,5 +1443,6 @@
   "noPrefixCreatedYetFill": "Belum Ada Awalan {{type}} yang Dibuat",
   "addPrefixToManageInvoiceWithMultipleNo": "Tambahkan field Awalan {{type}} untuk mengelola faktur dengan beberapa nomor",
   "shortCutsForAddingData": "Pintasan (untuk menambahkan data)",
-  "idr": "Rp"
+  "idr": "Rp",
+  "bdt": "Tk."
 }

@@ -5,6 +5,10 @@ import { DateRange } from "react-day-picker";
 
 export function useTranslatedKeywordFromDateRange(range: DateRange) {
   const { t } = useTranslation();
+  return t(useKeywordFromDateRange(range));
+}
+
+export function useKeywordFromDateRange(range: DateRange) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
-  return t(getFilterKeywordTransKeyFromDateRange(range, calendarType)!);
+  return getFilterKeywordTransKeyFromDateRange(range, calendarType)!;
 }
