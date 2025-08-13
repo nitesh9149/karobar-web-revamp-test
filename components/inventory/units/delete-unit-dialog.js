@@ -16,6 +16,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
 import { useDeleteInventoryUnit } from "@/query-mutations/inventory-units";
 import { useBusinessStore } from "@/stores/business";
 import { snakeToCamelCase } from "@/utils";
@@ -24,6 +25,7 @@ import { useShallow } from "zustand/react/shallow";
 
 function DeleteUnitDialog({ idx }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [canDelete, setCanDelete] = useState(false);
   const [hasPermission, setHasPermission] = useState(true);
@@ -60,7 +62,7 @@ function DeleteUnitDialog({ idx }) {
           updateInventorySettings(snakeToCamelCase(mutateData));
         }
         toast({
-          title: "Unit Deleted Successfully",
+          title: t("unitDeletedSuccessully"),
         });
         return setShowDeleteDialog(false);
       }
@@ -115,7 +117,7 @@ function DeleteUnitDialog({ idx }) {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Unit" />
+        <TooltipContent title="deleteUnit" />
       </Tooltip>
 
       {!canDelete && deleteUnitMutation.isPending ? (

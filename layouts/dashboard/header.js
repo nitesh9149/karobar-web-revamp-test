@@ -289,7 +289,7 @@ function GlobalSearchDialogContent({
           value={search}
           size="slim"
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search for transactions, parties & inventory..."
+          placeholder="searchForTransactionsPartiesAndInventory"
           className="focus:!ring-0 focus:!ring-offset-0 rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
         />
       )}

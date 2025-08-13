@@ -147,7 +147,7 @@ const NotificationsPopover = () => {
             ))
           ) : (
             <div className="m-auto">
-              <HeadingLg>No new notifications</HeadingLg>
+              <HeadingLg>{t("noNewNotifications")}</HeadingLg>
             </div>
           )}
         </div>

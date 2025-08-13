@@ -191,7 +191,7 @@ const InvoiceDetailsection = ({
           </View>
           <View style={pdfStyle.paymentDetailCol}>
             <InfoText
-              label={INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type]}
+              label={`${t(INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type])}:`}
               value={
                 invoiceDetails?.manual_number
                   ? invoiceDetails?.manual_number
@@ -199,7 +199,7 @@ const InvoiceDetailsection = ({
               }
             />
             <InfoText
-              label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
+              label={`${t(INVOICE_TYPE_DATE[invoiceDetails?.type])}:`}
               value={
                 invoiceDetails?.date
                   ? dateFormatter(new Date(invoiceDetails.date))
@@ -235,7 +235,7 @@ const InvoiceDetailsection = ({
           }}
         >
           <InfoTextCompact
-            label={INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type]}
+            label={`${t(INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type])}:`}
             value={
               invoiceDetails?.manual_number
                 ? invoiceDetails?.manual_number
@@ -327,7 +327,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
       }}
     >
       <InfoTextThermalForInvoiceNumber
-        label={INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type]}
+        label={`${t(INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type])}:`}
         value={
           invoiceDetails?.manual_number
             ? invoiceDetails?.manual_number
@@ -1439,13 +1439,13 @@ const TOTAL_AMOUNT_LABEL_MAPPINGS = {
 };
 
 const INVOICE_TYPE_NUMBER_PRINT = {
-  sale: "Invoice No:",
-  "sale-return": "Return No:",
-  estimate: "Voucher No:",
-  purchase: "Bill No:",
-  "purchase-return": "Return No:",
-  "payment-in": "Voucher No:",
-  "payment-out": "Voucher No:",
+  sale: "invoiceNo",
+  "sale-return": "returnNo",
+  estimate: "voucherNo",
+  purchase: "billNo",
+  "purchase-return": "returnNo:",
+  "payment-in": "voucherNo",
+  "payment-out": "voucherNo",
 };
 
 const StandardPreviewInvoicePdf = ({

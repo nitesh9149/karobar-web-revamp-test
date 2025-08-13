@@ -15,6 +15,7 @@ import { toast, useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/router";
 import { snakeToCamelCase, setBusinessCookieAndReload } from "@/utils";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -42,6 +43,7 @@ function useDeleteBusiness() {
 
 function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const [businesses, updateUserInfo] = useUserStore(
     useShallow((state) => [state.user.businesses, state.updateUserInfo]),
@@ -77,7 +79,7 @@ function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
 
       onSuccess?.(data);
       toast({
-        title: "Business Info Updated Successfully",
+        title: t("businessInfoUpdatedSuccessfully"),
       });
     },
 

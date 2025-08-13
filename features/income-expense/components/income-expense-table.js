@@ -82,7 +82,9 @@ function IncomeExpenseTable({
         >
           <TableHeader>
             <TableRow>
-              <TableHead>{type === "expense" ? "Exp" : "Inc"} No.</TableHead>
+              <TableHead>
+                {type === "expense" ? t("expNo") : t("incNo")}.
+              </TableHead>
               <TableHead>{t("category")}</TableHead>
               <TableHead>{t("date")}</TableHead>
               <TableHead>{t("paymentMode")}</TableHead>

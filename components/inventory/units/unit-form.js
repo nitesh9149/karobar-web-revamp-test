@@ -61,7 +61,9 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
     onSuccess: () => {
       onClose();
       toast({
-        title: isEditMode ? "unitAddedSuccessfully" : "unitUpdatedSuccessfully",
+        title: isEditMode
+          ? t("unitUpdatedSuccessfully")
+          : t("unitAddedSuccessfully"),
       });
     },
     onError: ({ response }) => {

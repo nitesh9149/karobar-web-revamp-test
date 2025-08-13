@@ -135,30 +135,29 @@ function InvoiceTable({
               />
             ))}
             <TableRow className="border-none">
-              <TableCell className="py-0 relative h-12">
-                <Button
-                  intent="plain"
-                  iconStart={PlusIcon}
-                  onClick={() =>
-                    append({
-                      idx: "",
-                      name: "",
-                      quantity: "",
-                      rate: "",
-                      discountPercent: "",
-                      discountAmount: "",
-                      taxPercent: "",
-                      taxAmount: "",
-                      amount: "",
-                    })
-                  }
-                  className="px-0 py-1 my-2 absolute w-36 top-0"
-                >
-                  {t("addBillingItem")}
-                </Button>
-              </TableCell>
               <Fragment>
-                <TableCell></TableCell>
+                <TableCell colspan="2" className="py-0 h-12">
+                  <Button
+                    intent="plain"
+                    iconStart={PlusIcon}
+                    onClick={() =>
+                      append({
+                        idx: "",
+                        name: "",
+                        quantity: "",
+                        rate: "",
+                        discountPercent: "",
+                        discountAmount: "",
+                        taxPercent: "",
+                        taxAmount: "",
+                        amount: "",
+                      })
+                    }
+                    className="px-0 py-1 my-2 top-0"
+                  >
+                    {t("addBillingItem")}
+                  </Button>
+                </TableCell>
                 <TableCell></TableCell>
                 <TableCell className="py-0 bg-secondary border-l border-border">
                   <BodySm className="font-medium text-default">

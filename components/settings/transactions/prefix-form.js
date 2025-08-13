@@ -36,6 +36,7 @@ const PrefixDialogContent = ({ title, children }) => {
 
 const PrefixForm = ({ type, onClose, ...props }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const form = useForm({
     resolver: zodResolver(prefixSchema),
@@ -47,7 +48,7 @@ const PrefixForm = ({ type, onClose, ...props }) => {
   const createOrUpdatePrefixMutation = useAddOrDeletePrefix({
     onSuccess: () => {
       toast({
-        title: "Prefix added successfully.",
+        title: t("prefixAddedSuccessfully"),
       });
       onClose();
       return;
@@ -105,11 +106,11 @@ const PrefixForm = ({ type, onClose, ...props }) => {
             name="prefix"
             render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
-                <FormLabel>Prefix</FormLabel>
+                <FormLabel>{t("prefix")}</FormLabel>
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="eg. Inv"
+                    placeholder="egInv"
                     maxLength="120"
                     value={value}
                     onChange={(e) => {
