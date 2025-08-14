@@ -18,6 +18,7 @@ export const TRANSACTION_TYPE = {
   adjustBalance: "adjust-balance",
   addStock: "add",
   reduceStock: "reduce",
+  balanceBd: "balance_bd",
 } as const;
 
 export const TRANSACTION_STATUS = {

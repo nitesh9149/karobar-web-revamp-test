@@ -176,7 +176,7 @@ function DeleteReminderModal({ idx }) {
       </Tooltip>
       <AlertDialogContentBasic
         className="max-w-[432px]"
-        title={`${t("deleteFill", { text: t("reminder") })}...`}
+        title={`${t("deleteFill", { text: t("reminder") })}?`}
         description="deleteReminderConfirm"
       >
         <AlertDialogFooter>

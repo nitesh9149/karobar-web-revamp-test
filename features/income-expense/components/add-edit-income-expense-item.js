@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/tooltip";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
-import { currencies } from "@/config/region";
+import { currencies, CurrencyPositionEnum } from "@/config/region";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
 import { useTranslation } from "@/lib/next-i18next";
@@ -166,8 +166,11 @@ const IncomeExpenseInputCell = ({
 }) => {
   const { t } = useTranslation();
   const { preferences } = useUserStore();
-  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
-  const startIcon = `${preferences.currency.code}${isNepaliRupees ? "." : ""}`;
+  const isCurrencyPositionStart =
+    preferences.currencyPosition === CurrencyPositionEnum.start;
+  const translatedCurrencyCode = t(preferences.currency.translation);
+
+  const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
 
   const handleChange = (e) => {
     let text = e.target.value;

@@ -247,7 +247,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
         <View>
           <Image
             style={pdfStyle.karobarLogo}
-            src="/region/nepal/karobar-light.png"
+            src={`/region/${process.env.NEXT_PUBLIC_REGION}/img/logo-light.png`}
             alt={`logo of ${region.appName}`}
           />
         </View>
@@ -310,7 +310,7 @@ const PDFCompactHeaderSection = () => {
         <View>
           <Image
             style={pdfStyle.compactKarobarLogo}
-            src="/region/nepal/karobar-light.png"
+            src={`/region/${process.env.NEXT_PUBLIC_REGION}/img/logo-light.png`}
             alt={`logo of ${region.appName}`}
           />
         </View>

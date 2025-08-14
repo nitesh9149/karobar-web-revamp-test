@@ -382,6 +382,7 @@ const SalesDialogContent = ({
   const numberToWordFormatter = useNumberToWordFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
+
   const { t } = useTranslation();
 
   const { business, invoiceSettings, permissions } = useBusinessStore(

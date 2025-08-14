@@ -10,7 +10,7 @@ function ReportIssueCard() {
   return (
     <Card className="bg-secondary">
       <CardBody className="w-full">
-        <HeadingLg className="pb-3">{`${t("wantToContactUs")}?`}</HeadingLg>
+        <HeadingLg className="pb-3">{`${t("wantToContactUs")}`}</HeadingLg>
         <BodyMd className="text-default-secondary pb-5 font-normal">
           {t("createSupportTicketForIssues")}
         </BodyMd>

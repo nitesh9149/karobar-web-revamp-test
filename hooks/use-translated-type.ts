@@ -43,6 +43,7 @@ export function useTranslatedType() {
         [TRANSACTION_TYPE.adjustBalance]: "adjustBalance",
         [TRANSACTION_TYPE.addStock]: "addStock",
         [TRANSACTION_TYPE.reduceStock]: "reduceStock",
+        [TRANSACTION_TYPE.balanceBd]: "balanceBF",
       };
 
       if (type === TRANSACTION_TYPE.addBalance && party) {

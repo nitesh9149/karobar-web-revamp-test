@@ -28,6 +28,7 @@ import { SelectItemCard } from "@/features/quick-pos/components/select-item-card
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useUserCountry } from "@/hooks/use-user-country";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useTranslation } from "@/lib/next-i18next";
 import {
@@ -171,6 +172,7 @@ const BillingItemsSection = ({
   update,
 }) => {
   const { t } = useTranslation();
+  const userCountry = useUserCountry();
   const discountPercent = form.watch("discount").discountPercent || 0;
   const discountAmount = form.watch("discount").discountAmount || 0;
   const taxAmount = form.watch("tax").taxAmount || 0;
@@ -419,7 +421,7 @@ const BillingItemsSection = ({
                       className="flex-shrink-0 p-0"
                       intent="plain"
                       onClick={() => {
-                        const taxPercent = "13.00";
+                        const taxPercent = userCountry.defaultTaxRate;
                         const discountedAmount = subtotal - discountAmount;
                         const taxAmount =
                           discountedAmount * (Number(taxPercent) / 100);

@@ -49,12 +49,12 @@ const sortByOptions = [
     value: "date",
   },
   {
-    label: "amountHighToLow",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
 
   {
-    label: "amountLowToHigh",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];

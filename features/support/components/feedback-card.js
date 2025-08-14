@@ -10,7 +10,7 @@ function FeedbackCard() {
   return (
     <Card className="bg-secondary">
       <CardBody className="w-full">
-        <HeadingLg className="pb-3">{t("wantToGiveFeedback")}?</HeadingLg>
+        <HeadingLg className="pb-3">{t("wantToGiveFeedback")}</HeadingLg>
         <BodyMd className="text-default-secondary pb-5 font-normal">
           {t("loveToHearAnySuggestions")}
         </BodyMd>

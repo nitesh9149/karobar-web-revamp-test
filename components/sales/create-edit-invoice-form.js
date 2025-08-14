@@ -7,7 +7,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
+import {
+  DatePicker,
+  Input,
+  PositiveDecimalInputForDecimal,
+} from "@/components/ui/input";
 import { useFieldArray, useForm } from "react-hook-form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
@@ -80,6 +84,7 @@ import {
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function CreateEditInvoiceForm({
   type,
@@ -152,6 +157,8 @@ function CreateEditInvoiceForm({
       };
     }),
   );
+
+  const userCountry = useUserCountry();
 
   const additionalCharges = transactionDetail?.details?.meta.additional_charges;
 
@@ -430,7 +437,7 @@ function CreateEditInvoiceForm({
       setValue("charges", []);
       setShowRoundoff(false);
       setIsAddRoundOff(true);
-      setValue("roundOff", 0);
+      setValue("roundOff", "");
       setValue("totalAmount", "");
     }
 
@@ -1037,7 +1044,7 @@ function CreateEditInvoiceForm({
                 setValue("charges", []);
                 setShowRoundoff(false);
                 setIsAddRoundOff(true);
-                setValue("roundOff", 0);
+                setValue("roundOff", "");
                 setValue("totalAmount", "");
               }}
               setIsDiscountAmountFocused={setIsDiscountAmountFocused}
@@ -1095,7 +1102,7 @@ function CreateEditInvoiceForm({
 
                             <div className="flex items-center gap-2">
                               <FormControl>
-                                <PositiveDecimalInput
+                                <PositiveDecimalInputForDecimal
                                   className="w-[100px] pr-7"
                                   endIcon="%"
                                   ref={discountPercentRef}
@@ -1285,7 +1292,7 @@ function CreateEditInvoiceForm({
                                           title: event.target.value,
                                         })
                                       }
-                                      placeholder="Enter charge name"
+                                      placeholder="enterChargeName"
                                     />
                                     <div className="w-[130px] flex-shrink-0">
                                       <InputWithCurrencyPrefix
@@ -1391,7 +1398,7 @@ function CreateEditInvoiceForm({
                                 <IconButton
                                   onClick={() => {
                                     setShowRoundoff(false);
-                                    form.setValue("roundOff", 0);
+                                    form.setValue("roundOff", "");
                                   }}
                                   intent="plain"
                                 >
@@ -1427,7 +1434,10 @@ function CreateEditInvoiceForm({
                       <Button
                         onClick={() => {
                           setShowTax(true);
-                          setValue("tax.taxPercent", "13.00");
+                          setValue(
+                            "tax.taxPercent",
+                            userCountry.defaultTaxRate,
+                          );
                           setTimeout(() => {
                             if (taxSelectRef.current) {
                               taxSelectRef.current.focus();
@@ -1476,7 +1486,7 @@ function CreateEditInvoiceForm({
                             if (roundOffRef.current) {
                               roundOffRef.current.focus();
                             }
-                          }, 0);
+                          }, "");
                         }}
                         iconStart={PlusIcon}
                         className="flex-shrink-0 p-0"
