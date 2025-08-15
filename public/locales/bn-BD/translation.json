@@ -442,7 +442,7 @@
   "done": "সম্পন্ন",
   "staffDeletedSuccessfully": "স্টাফ সফলভাবে ডিলিট হয়েছে",
   "removeStaff": "স্টাফ সরান",
-  "removeStaffConfirm": "আপনি কি নিশ্চিত {{name}} কে {{role}} ভূমিকা থেকে সরাতে চান",
+  "removeStaffConfirm": "আপনি কি নিশ্চিত {{name}} কে {{role}} ভূমিকা থেকে সরাতে চান?",
   "staffAddedSuccessfully": "স্টাফ সফলভাবে যোগ হয়েছে",
   "staffUpdatedSuccessfully": "স্টাফ সফলভাবে আপডেট হয়েছে",
   "selectRole": "ভূমিকা নির্বাচন করুন",
