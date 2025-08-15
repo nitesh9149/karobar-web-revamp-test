@@ -234,7 +234,7 @@ const BillingItemsSection = ({
       setValue("discount.discountAmount", 0);
       setValue("tax.taxAmount", 0);
     }
-  }, [subtotal, setValue]);
+  }, [subtotal, setValue, discountPercent, taxPercentage]);
 
   // if discount changes then only tax calculation and changes is done
   useEffect(() => {
@@ -249,7 +249,7 @@ const BillingItemsSection = ({
     } else {
       setValue("tax.taxAmount", 0);
     }
-  }, [discountPercent, setValue]);
+  }, [discountAmount, discountPercent, setValue, subtotal, taxPercentage]);
 
   useEffect(() => {
     if (billingItems.length == 0) {
@@ -331,7 +331,7 @@ const BillingItemsSection = ({
                       </IconButton>
                     </div>
                     <BodyMd className="text-default">
-                      Rs. {Number(discountAmount)}
+                      {currencyFormatter(discountAmount)}
                     </BodyMd>
                   </div>
                 )}
@@ -339,7 +339,7 @@ const BillingItemsSection = ({
                   <div className="flex justify-between w-full">
                     <div className="flex items-center gap-1">
                       <BodyMd className="text-default-secondary">
-                        Vat {Number(taxPercentage)}%
+                        {t("vat")} {Number(taxPercentage)}%
                       </BodyMd>
                       <AddTaxDialog
                         subtotal={subtotal}
@@ -363,7 +363,9 @@ const BillingItemsSection = ({
                         <TrashIconRed />
                       </IconButton>
                     </div>
-                    <BodyMd className="text-default">Rs. {taxAmount}</BodyMd>
+                    <BodyMd className="text-default">
+                      {currencyFormatter(taxAmount)}
+                    </BodyMd>
                   </div>
                 )}
                 {charges?.length > 0 && (
@@ -386,9 +388,9 @@ const BillingItemsSection = ({
                       </AdditionalChargesDialog>
 
                       <IconButton
-                        onClick={removeAdditionalCharges}
                         size="1"
                         intent="ghost"
+                        onClick={removeAdditionalCharges}
                       >
                         <TrashIconRed />
                       </IconButton>
@@ -534,7 +536,7 @@ function EmptyBillingItems() {
         </figure>
         <EmptyHeader>
           <EmptyTitle>{t("noBillingItems")}</EmptyTitle>
-          <EmptyDescription>{t("selectItemsToRecordSale")}</EmptyDescription>
+          <EmptyDescription>{t("selectItemsToRecordASale")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </div>

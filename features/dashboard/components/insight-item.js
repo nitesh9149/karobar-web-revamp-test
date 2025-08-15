@@ -5,7 +5,7 @@ import { BodyMd, BodySm } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import Link from "next/link";
-import React from "react";
+import React, { Fragment } from "react";
 import { useTranslation } from "next-i18next";
 
 function InsightList({ style, isPlaceholderData, ...props }) {
@@ -33,7 +33,6 @@ const InsightItem = React.forwardRef(
     },
     ref,
   ) => {
-    const numberFormatter = useNumberFormatter();
     const currencyPositionFormatter = useCurrencyPositionFormatter();
 
     return (
@@ -44,28 +43,15 @@ const InsightItem = React.forwardRef(
             {name}
           </BodyMd>
 
-          <BodySm>
-            {numberFormatter(totalQuantity || totalTransactions)}{" "}
-            {totalQuantity
-              ? `${primaryUnit || "units"} ${
-                  type === "purchase"
-                    ? "purchased"
-                    : type === "sale"
-                      ? "sold"
-                      : ""
-                }`
-              : totalTransactions > 1
-                ? type === "purchase"
-                  ? "purchases"
-                  : type === "sale"
-                    ? "sales"
-                    : "transactions"
-                : type === "purchase"
-                  ? "purchase"
-                  : type === "sale"
-                    ? "sale"
-                    : "transaction"}
-          </BodySm>
+          <TotalQuantity
+            type={type}
+            primaryUnit={primaryUnit}
+            totalQuantity={totalQuantity}
+          />
+          <TotalTransactions
+            type={type}
+            totalTransactions={totalTransactions}
+          />
         </div>
 
         <BodyMd as="span" className="flex-shrink-0 font-semibold">
@@ -75,6 +61,63 @@ const InsightItem = React.forwardRef(
     );
   },
 );
+
+function TotalTransactions({ type, totalTransactions }) {
+  const { t } = useTranslation();
+  const numberFormatter = useNumberFormatter();
+  const isPurchase = type === "purchase";
+  const isSale = type === "sale";
+
+  let key = "";
+
+  console.log({ totalTransactions, type });
+
+  if (totalTransactions > 1) {
+    if (isPurchase) {
+      key = "purchasesFill";
+    } else if (isSale) {
+      key = "salesFill";
+    } else {
+      key = "transactionsFill";
+    }
+  } else {
+    if (isPurchase) {
+      key = "purchaseFill";
+    } else if (isSale) {
+      key = "saleFill";
+    } else {
+      key = "transactionFill";
+    }
+  }
+
+  if (!totalTransactions) return;
+
+  return <BodySm>{t(key, { num: numberFormatter(totalTransactions) })}</BodySm>;
+}
+
+function TotalQuantity({ type, primaryUnit, totalQuantity }) {
+  const { t } = useTranslation();
+  const numberFormatter = useNumberFormatter();
+
+  let key = "";
+
+  if (type === "purchase") {
+    key = "unitPurchasedFill";
+  } else if (type === "sale") {
+    key = "unitSoldFill";
+  }
+
+  if (!totalQuantity) return;
+
+  return (
+    <BodySm>
+      {t(key, {
+        unit: primaryUnit || t("units"),
+        num: numberFormatter(totalQuantity),
+      })}
+    </BodySm>
+  );
+}
 
 InsightItem.displayName = "InsightItem";
 

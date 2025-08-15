@@ -123,7 +123,7 @@ export default function NotebookPage() {
                               {dateFormatter(modified_on)}
                             </BodyXs>
                             <BodySm className="h-[118px] line-clamp-6">
-                              {description || "No Text"}
+                              {description || t("noText")}
                             </BodySm>
                           </Link>
                         </li>

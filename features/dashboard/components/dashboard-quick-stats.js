@@ -73,8 +73,6 @@ function DashboardQuickStats() {
     (state) => state.business.isPersonalFinance,
   );
 
-  console.log({ data });
-
   // I am assigning this component to a variable because
   // It is being used in two different places.
   // Doing this will make it easy to make changes

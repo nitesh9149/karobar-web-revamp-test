@@ -86,11 +86,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
               <div className="space-y-1.5">
                 <HeadingLg as="h3">{partyDetail.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
-                  {partyDetail?.address
-                    ? partyDetail?.address
-                    : partyDetail?.phone_number
-                      ? partyDetail?.phone_number
-                      : "---"}
+                  {partyDetail?.address || partyDetail?.phone_number || "---"}
                 </BodyMd>
               </div>
             </div>

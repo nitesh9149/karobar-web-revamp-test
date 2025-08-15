@@ -719,9 +719,6 @@
   "daysRemaining": "অবশিষ্ট দিন",
   "upgradePlan": "প্ল্যান আপগ্রেড করুন",
   "extendPlan": "প্ল্যান বাড়ান",
-  "extendKarobarSubscription": "কারবার সাবস্ক্রিপশন বাড়ান",
-  "buyKarobarSubscription": "কারবার সাবস্ক্রিপশন কিনুন",
-  "renewKarobarSubscription": "কারবার সাবস্ক্রিপশন রিনিউ করুন",
   "upgradeLimit": "লিমিট আপগ্রেড করুন",
   "couponEnteredIsNotValid": "আপনার দেওয়া কুপন কোডটি সঠিক নয়",
   "mobilePlusWeb": "মোবাইল + ওয়েব",
@@ -1442,5 +1439,7 @@
   "addPrefixToManageInvoiceWithMultipleNo": "বহু নম্বরের ইনভয়েস ব্যবস্থাপনার জন্য {{type}} প্রিফিক্স ক্ষেত্র যোগ করুন",
   "shortCutsForAddingData": "শর্টকাট (ডাটা যোগ করার জন্য)",
   "idr": "",
-  "bdt": "৳"
+  "bdt": "৳",
+  "or": "অথবা",
+  "vat": "ভ্যাট"
 }

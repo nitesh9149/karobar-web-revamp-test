@@ -43,6 +43,7 @@ const AddEditCategoryForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const createOrUpdateExpenseCategoryMutation =
     useCreateOrUpdateIncomeExpenseCategory({
@@ -51,10 +52,11 @@ const AddEditCategoryForm = ({
         onCategoryCreate();
         toast({
           intent: "successOutline",
-          title:
+          title: t(
             mode == "add"
-              ? "Category added successfully!"
-              : "Category updated successfully!",
+              ? "categoryAddedSuccessfully"
+              : "categoryUpdatedSuccessfully",
+          ),
         });
       },
       onError: (error) => {
@@ -91,11 +93,11 @@ const AddEditCategoryForm = ({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Category Name</FormLabel>
+                <FormLabel>{t("categoryName")}</FormLabel>
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="Enter Category Name"
+                    placeholder="enterCategoryName"
                     maxLength="100"
                     autoFocus
                     {...field}
@@ -108,7 +110,7 @@ const AddEditCategoryForm = ({
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
             disabledAndLoading={
@@ -116,7 +118,7 @@ const AddEditCategoryForm = ({
             }
             type="submit"
           >
-            {mode === "edit" ? "Update" : "Save"}
+            {t(mode === "edit" ? "update" : "save")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>

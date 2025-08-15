@@ -1792,8 +1792,8 @@ function CreateEditInvoiceForm({
                     isConvertToSale
                       ? "convertToSale"
                       : editMode
-                        ? `update `
-                        : `save`,
+                        ? "update"
+                        : "save",
                   )}{" "}
                   {!isConvertToSale && t(INVOICE_TYPE_TITLE[type])}
                 </ButtonWithLoader>
@@ -2054,7 +2054,7 @@ const INVOICE_TYPE_TITLE = {
 
 const INVOICE_TYPE_TITLE_CASH = {
   sale: "cashSale",
-  "sale-return": "casSaleReturn",
+  "sale-return": "cashSaleReturn",
   purchase: "cashPurchase",
   "purchase-return": "cashPurchaseReturn",
 };

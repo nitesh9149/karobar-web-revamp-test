@@ -120,7 +120,7 @@ function DeleteUnitDialog({ idx }) {
 
       {!canDelete && deleteUnitMutation.isPending ? (
         <RedirectLoader className="max-w-[420px]">
-          Checking Items. Please wait...
+          {t("checkingItemsPleaseWait")}
         </RedirectLoader>
       ) : canDelete ? (
         <AlertDialogContentBasic

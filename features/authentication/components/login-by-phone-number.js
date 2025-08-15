@@ -148,7 +148,7 @@ function CountryDialCodeCombobox({ country, setCountry }) {
         className="w-[310px] border border-border p-0"
       >
         <Command>
-          <CommandInput align="end" placeholder="Search Country" />
+          <CommandInput align="end" placeholder="searchCountry" />
           <CommandEmpty>{t("countryNotFound")}.</CommandEmpty>
           <CommandList>
             {region.countries.map((c) => {

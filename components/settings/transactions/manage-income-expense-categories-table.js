@@ -137,16 +137,14 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
   const { t } = useTranslation();
   const [showDeleteCategoryDialog, setShowDeleteCategoryDialog] =
     useState(false);
-  const typeTitle = type === "income" ? "Income" : "Expense";
+  // const typeTitle = type === "income" ? "Income" : "Expense";
   const { toast } = useToast();
 
   const { mutate, isPending } = useDeleteIncomeExpenseCategory({
     onSuccess: () => {
       toast({
         title: t(
-          type == "income"
-            ? "incomeExpenseCategoryDeleted"
-            : "expenseCategoryDeleted",
+          type == "income" ? "incomeCategoryDeleted" : "expenseCategoryDeleted",
         ),
       });
       setShowDeleteCategoryDialog(false);
@@ -191,7 +189,9 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
         }
         description={
           isExpenseList
-            ? `You can't delete this category because there are ${type}s linked to it. Please remove or settle the ${type} before deleting the category.`
+            ? t("cannotDeleteCategoryFill", {
+                type: t(type),
+              })
             : `${t(
                 type === "income"
                   ? "deleteIncomeCategoryConfirm"

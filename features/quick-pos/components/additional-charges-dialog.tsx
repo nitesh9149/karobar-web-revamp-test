@@ -109,7 +109,8 @@ const AdditionalChargesDialog = ({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title={`${isEditMode ? "Edit" : "Apply"} Additional Charges`}
+        title={isEditMode ? "editAdditionalCharges" : "applyAdditionalCharges"}
+        // title={`${isEditMode ? "Edit" : "Apply"} Additional Charges`}
         className="max-w-[480px]"
       >
         <div>
@@ -159,11 +160,9 @@ const AdditionalChargesDialog = ({
                                     />
                                   </div>
                                   <IconButton
-                                    onClick={() => {
-                                      remove(index);
-                                    }}
                                     size="1"
                                     intent="ghost"
+                                    onClick={() => remove(index)}
                                   >
                                     <TrashFillIcon />
                                   </IconButton>
@@ -178,13 +177,13 @@ const AdditionalChargesDialog = ({
                 )}
                 {!fields.length && (
                   <Button
-                    onClick={() => {
-                      append({ title: "", charge: "" });
-                      setIsFieldFocused(true);
-                    }}
+                    intent="plain"
                     iconStart={PlusIcon}
                     className="flex-shrink-0 p-0"
-                    intent="plain"
+                    onClick={() => {
+                      setIsFieldFocused(true);
+                      append({ title: "", charge: "" });
+                    }}
                   >
                     {t("addCharges")}
                   </Button>
@@ -199,7 +198,7 @@ const AdditionalChargesDialog = ({
                     iconStart={PlusIcon}
                     intent="plain"
                   >
-                    {t("addMoreChanges")}
+                    {t("addMoreCharges")}
                   </Button>
                 )}
                 <DialogFooterBordered
@@ -221,7 +220,7 @@ const AdditionalChargesDialog = ({
                     </DialogClose>
 
                     <Button type="submit">
-                      {isEditMode ? "Update" : "Apply"} Charges
+                      {t(isEditMode ? "updateCharges" : "applyCharges")}
                     </Button>
                   </div>
                 </DialogFooterBordered>

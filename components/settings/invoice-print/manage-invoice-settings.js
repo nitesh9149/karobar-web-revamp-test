@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useState } from "react";
+import React, { useEffect, useCallback, useState, useMemo } from "react";
 import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -43,6 +43,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { t } = useTranslation();
   const country = useUserCountry();
   const { mutate } = useUpdateInvoiceSettings();
+  const printModeOptions = usePrintModeOptions();
   const [showUploadQr, setShowUploadQr] = useState(false);
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
 
@@ -95,86 +96,6 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       },
     });
   }
-  const customizationOptions = [
-    printType === "thermal"
-      ? null
-      : {
-          title: "Show Business Logo on Invoice",
-          value: "showBusinessLogoOnInvoice",
-          mutateValue: "show_business_logo_on_invoice",
-          trackingName: "showBusinessLogo",
-        },
-    {
-      title: "Show Phone Number on Invoice",
-      value: "showPhoneNumberOnInvoice",
-      mutateValue: "show_phone_number_on_invoice",
-      trackingName: "showPhoneNumber",
-    },
-    {
-      title: "Show Address on Invoice",
-      value: "showAddressOnInvoice",
-      mutateValue: "show_address_on_invoice",
-      trackingName: "showAddress",
-    },
-    {
-      title: "Show Email on Invoice",
-      value: "showEmailOnInvoice",
-      mutateValue: "show_email_on_invoice",
-      trackingName: "showEmail",
-    },
-
-    printType === "thermal"
-      ? null
-      : {
-          title: "Show Bank Account on Invoice",
-          value: "showBankAccountOnInvoice",
-          mutateValue: "show_bank_account_on_invoice",
-          trackingName: "showBankAccount",
-        },
-    printType === "thermal"
-      ? null
-      : {
-          title: "Select Default Account",
-          value: "defaultAccount",
-          mutateValue: "default_account",
-        },
-    {
-      title: "Show Registration No. on Invoice",
-      value: "showPanNumberOnInvoice",
-      mutateValue: "show_pan_number_on_invoice",
-      trackingName: "showRegistrationNumber",
-    },
-    {
-      title: "Show Party Balance on Invoice",
-      value: "showPartyBalanceOnInvoice",
-      mutateValue: "show_party_balance_on_invoice",
-      trackingName: "showPartyBalance",
-    },
-    // {
-    //   title: "Show Item Description on Invoice",
-    //   value: "showItemDescriptionOnInvoice",
-    //   mutateValue: "show_item_description_on_invoice",
-    // },
-    // {
-    //   title: "Show Item Image on Invoice",
-    //   value: "showItemImageOnInvoice",
-    //   mutateValue: "show_item_image_on_invoice",
-    // },
-    {
-      title: "Show Item Unit on Invoice",
-      value: "showItemUnitOnInvoice",
-      mutateValue: "show_item_unit_on_invoice",
-      trackingName: "showItemUnit",
-    },
-    printType === "thermal"
-      ? null
-      : {
-          title: "Hide Karobar Branding",
-          value: "hideKarobarBranding",
-          mutateValue: "hide_karobar_branding",
-          trackingName: "hideKarobarBranding",
-        },
-  ];
 
   return (
     <div className="space-y-4 w-full">
@@ -361,8 +282,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
         {printType === "thermal" && (
           <SettingsCardWrapper
-            title="Print Mode"
-            description="Choose a print mode for your thermal printer"
+            title="printMode"
+            description="chooseAPrintModeForYourThermalPrinter"
             printMode={invoiceSettings?.printMode || printModeOptions[0].value}
           >
             <Select
@@ -852,10 +773,15 @@ const pageSizesRegular = [
   { label: "A5 (148 x 210 mm)", value: "a5" },
 ];
 
-const printModeOptions = [
-  { label: "Bluetooth", value: "bluetooth" },
-  { label: "USB", value: "usb" },
-];
+function usePrintModeOptions() {
+  const { t } = useTranslation();
+  return useMemo(() => {
+    return [
+      { label: t("bluetooth"), value: "bluetooth" },
+      { label: t("usb"), value: "usb" },
+    ];
+  }, [t]);
+}
 
 const pageSizesThermal = [
   { label: "2 inch (58 mm)", value: "inch2" },

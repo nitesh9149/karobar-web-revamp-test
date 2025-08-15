@@ -241,9 +241,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
           </div>
         </TableCell>
         <TableCell className="max-w-[15rem]">
-          {party_details?.name
-            ? party_details?.name
-            : INVOICE_TYPE_TITLE_CASH[type]}
+          {party_details?.name || t(INVOICE_TYPE_TITLE_CASH[type])}
         </TableCell>
         <TableCell>
           <DateTooltip date={date} />
@@ -313,7 +311,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
                     </IconButtonLink>
                   </TooltipTrigger>
                   <TooltipContent
-                    title={t("previewTextFil", {
+                    title={t("previewTextFill", {
                       text: translatedInvoiceTitle,
                     })}
                   />
@@ -969,12 +967,15 @@ const AlertDialogDeleteInvoice = ({
   afterSuccess,
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+        title: t("deletedSuccessfully", {
+          text: t(INVOICE_TYPE_MESSAGE_TITLE[type]),
+        }),
       });
       afterSuccess();
       setOpenDeleteModal(false);
@@ -985,7 +986,9 @@ const AlertDialogDeleteInvoice = ({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+        title: t("deletedSuccessfully", {
+          text: t(INVOICE_TYPE_MESSAGE_TITLE[type]),
+        }),
       });
       afterSuccess();
       setOpenDeleteModal(false);
@@ -996,7 +999,9 @@ const AlertDialogDeleteInvoice = ({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
+        title: t("deletedSuccessfully", {
+          text: t(INVOICE_TYPE_MESSAGE_TITLE[type]),
+        }),
       });
       afterSuccess();
       setOpenDeleteModal(false);
@@ -1041,13 +1046,12 @@ const AlertDialogDeleteInvoice = ({
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Invoice" />
+        <TooltipContent title="deleteInvoice" />
       </Tooltip>
       <AlertDialogContentBasic
-        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
-        description="Are you sure you want to delete this transaction? The transaction
-    cannot be recovered once it has been deleted."
         className="max-w-[432px]"
+        title={`${t("deleteFill", { text: t(INVOICE_TYPE_TITLE[type]) })}?`}
+        description="deleteTransactionConfirm"
       >
         <AlertDialogFooter>
           <ButtonWithLoader
@@ -1056,11 +1060,11 @@ const AlertDialogDeleteInvoice = ({
             size="2"
             intent="outline"
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button size="2" intent="danger">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>
@@ -1070,6 +1074,7 @@ const AlertDialogDeleteInvoice = ({
 };
 
 const SalesDialogSkeleton = () => {
+  const { t } = useTranslation();
   return (
     <>
       <DialogContentBorderedScrollableArea>
@@ -1108,11 +1113,19 @@ const SalesDialogSkeleton = () => {
             <TableHeader>
               <TableRow>
                 <TableHead className="border-r border-soft">S.N</TableHead>
-                <TableHead className="border-r border-soft">Name</TableHead>
-                <TableHead className="border-r border-soft">Quantity</TableHead>
-                <TableHead className="border-r border-soft">Rate</TableHead>
-                <TableHead className="border-r border-soft">Discount</TableHead>
-                <TableHead>Amount</TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("name")}
+                </TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("quantity")}
+                </TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("rate")}
+                </TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("discount")}
+                </TableHead>
+                <TableHead>{t("amount")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

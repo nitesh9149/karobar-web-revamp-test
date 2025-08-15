@@ -189,7 +189,7 @@ function ComboboxItemEmpty({ debouncedQuery, query }) {
             <span className="mr-2">
               <PlusIcon />
             </span>
-            Add {query ? `"${query}" to items` : "new item"}
+            {t(query ? "addToItemsFill" : "addNewItem", { text: query })}
           </Fragment>
         </ComboboxItem>
       )}

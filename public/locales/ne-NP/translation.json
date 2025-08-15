@@ -719,9 +719,6 @@
   "daysRemaining": "दिन बाँकी",
   "upgradePlan": "अपग्रेड पलान",
   "extendPlan": "पलान Extend गर्नुहोस्",
-  "extendKarobarSubscription": "Karobar सब्स्कृप्सन Extend गर्नुहोस्",
-  "buyKarobarSubscription": "Karobar सब्स्कृप्सन किन्नुहोस्",
-  "renewKarobarSubscription": "Karobar सब्स्कृप्सन नवीकरण गर्नुहोस्",
   "upgradeLimit": "लिमिट अपग्रेड गर्नुहोस्",
   "couponEnteredIsNotValid": "तपाईंले हालेको कुपन कोड मिलेन ।",
   "mobilePlusWeb": "मोबाइल + वेब",
@@ -1444,5 +1441,7 @@
   "shortCutsForAddingData": "सर्टकटहरू (डेटा हाल्नका लागि)",
   "npr": "रु",
   "idr": "",
-  "bdt": "Tk."
+  "bdt": "Tk.",
+  "or": "वा",
+  "vat": "भ्याट"
 }

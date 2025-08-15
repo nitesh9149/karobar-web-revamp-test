@@ -81,7 +81,7 @@ export const RequestCallbackForm = () => {
         <BodyMd className="text-default-secondary">
           {t(
             requestCallbackMutation.isSuccess
-              ? "ourTeamWillReactOutSoon"
+              ? "ourTeamWillReachOutSoon"
               : "youCanRequestACallback",
           )}
         </BodyMd>

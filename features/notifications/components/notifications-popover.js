@@ -23,7 +23,7 @@ import { BodyMd, BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useInfiniteNotifications } from "../queries-mutations";
-import { formatDistanceToNow } from "date-fns";
+import { addDays, formatDistanceToNow } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -42,6 +42,8 @@ import { useTicketsDetail } from "@/features/support/queries-mutations";
 import { useKeyPress } from "@/hooks/use-key-press";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { useLanguage } from "@/hooks/use-language";
 
 const NotificationsPopover = () => {
   const { t } = useTranslation();
@@ -147,7 +149,7 @@ const NotificationsPopover = () => {
             ))
           ) : (
             <div className="m-auto">
-              <HeadingLg>No new notifications</HeadingLg>
+              <HeadingLg>{t("noNewNotifications")}</HeadingLg>
             </div>
           )}
         </div>
@@ -210,6 +212,7 @@ const notificationsTypes = [
 ];
 
 const NotificationCard = ({ card, hidePopover, closePopover }) => {
+  const [language] = useLanguage();
   const {
     notification_type,
     title,
@@ -222,7 +225,11 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
     created_on,
     meta,
   } = card;
-  const timeAgo = formatDistanceToNow(new Date(created_on));
+
+  const timeAgo = formatDistanceToNow(new Date(created_on), {
+    locale: language.dateLocale,
+  });
+
   // const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
   //   useState(false);
   return (
