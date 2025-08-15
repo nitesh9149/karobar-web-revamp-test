@@ -655,10 +655,17 @@ function CreateEditInvoiceForm({
         }
       }
 
+      // toast({
+      //   intent: "successOutline",
+      //   title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
+      //     editMode ? "updated" : "created"
+      //   } successfully`,
+      // });
       toast({
         intent: "successOutline",
-        title: t(editMode ? "updatedSuccessfully" : "addedSuccessfully", {
-          text: t(INVOICE_TYPE_MESSAGE_TITLE[type]),
+
+        title: t(`${editMode ? "updated" : "added"}Successfully`, {
+          text: invoiceMessageTitle
         }),
       });
     },
@@ -2054,7 +2061,7 @@ const INVOICE_TYPE_TITLE = {
 
 const INVOICE_TYPE_TITLE_CASH = {
   sale: "cashSale",
-  "sale-return": "casSaleReturn",
+  "sale-return": "cashSaleReturn",
   purchase: "cashPurchase",
   "purchase-return": "cashPurchaseReturn",
 };

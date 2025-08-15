@@ -26,6 +26,7 @@ import { useShallow } from "zustand/react/shallow";
 function DeleteUnitDialog({ idx }) {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [canDelete, setCanDelete] = useState(false);
   const [hasPermission, setHasPermission] = useState(true);
