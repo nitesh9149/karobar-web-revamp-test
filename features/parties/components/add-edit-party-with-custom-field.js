@@ -5,7 +5,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { AddEditPartyForm } from "./add-update-party-form";
-import { useTranslation } from "@/lib/next-i18next";
 
 function AddEditPartyWithCustomField({
   editMode = false,

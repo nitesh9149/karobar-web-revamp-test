@@ -13,9 +13,11 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
+import { useRouter } from "next/router";
 
 const ManageIncomeCategories = () => {
   const { t } = useTranslation();
+  const router = useRouter();
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",

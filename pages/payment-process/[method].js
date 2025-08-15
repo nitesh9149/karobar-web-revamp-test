@@ -19,6 +19,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import Lottie from "@/lib/lottie";
+import { useTranslation } from "@/lib/next-i18next";
 
 function getSearchParamsObjFromMalformedAsPath(malformedAsPath, method) {
   if (method === "khalti") {
@@ -207,6 +208,8 @@ const PaymentProcess = () => {
 };
 
 function SubscriptionSuccessCard({ plan, coupon, paymentMethod }) {
+  const { t } = useTranslation();
+
   useEffect(() => {
     mixpanel.trackBuySubscriptionSuccess({
       plan,
@@ -247,7 +250,7 @@ function SubscriptionSuccessCard({ plan, coupon, paymentMethod }) {
             ></path>
           </svg>
         </span>
-        <BodyMd className="font-medium">Redirecting to Dashboard</BodyMd>
+        <BodyMd className="font-medium">{t("redirectingToDashboard")}</BodyMd>
       </div>
     </CardBody>
   );

@@ -79,7 +79,7 @@ const ALlPartyReportSection = () => {
 
   const selectedPartyName =
     partyCategories?.find((item) => item.idx === category)?.name ||
-    "All Category";
+    t("allCategory");
 
   const filterObj = {
     search: debouncedSearch,
@@ -154,7 +154,7 @@ const ALlPartyReportSection = () => {
                   key={partyType.value}
                   value={partyType.value}
                 >
-                  {partyType.label}
+                  {t(partyType.label)}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
@@ -172,7 +172,7 @@ const ALlPartyReportSection = () => {
                   key={amountType.value}
                   value={amountType.value}
                 >
-                  {amountType.label}
+                  {t(amountType.label)}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>

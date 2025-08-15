@@ -665,7 +665,7 @@ function CreateEditInvoiceForm({
         intent: "successOutline",
 
         title: t(`${editMode ? "updated" : "added"}Successfully`, {
-          text: invoiceMessageTitle
+          text: invoiceMessageTitle,
         }),
       });
     },
@@ -1799,8 +1799,8 @@ function CreateEditInvoiceForm({
                     isConvertToSale
                       ? "convertToSale"
                       : editMode
-                        ? `update `
-                        : `save`,
+                        ? "update"
+                        : "save",
                   )}{" "}
                   {!isConvertToSale && t(INVOICE_TYPE_TITLE[type])}
                 </ButtonWithLoader>

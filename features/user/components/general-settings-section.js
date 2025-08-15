@@ -65,6 +65,8 @@ import { useLanguage } from "@/hooks/use-language";
 import { useTranslation } from "@/lib/next-i18next";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
+import { useUserCountry } from "@/hooks/use-user-country";
+import RegionImage from "@/components/region-image";
 
 const debouncedHandler = debounce((fn) => fn(), 300);
 
@@ -458,8 +460,11 @@ function AppLockSection() {
 
 const ThemeItems = () => {
   const { t } = useTranslation();
+  const country = useUserCountry();
   const { theme, setTheme } = useTheme();
   const [isMounted, setMounted] = useState(false);
+
+  const isCountryNepal = country.code === "np";
 
   useEffect(() => {
     setMounted(true);
@@ -502,7 +507,12 @@ const ThemeItems = () => {
                 "ring-2 ring-offset-2 ring-offset-soft ring-focus",
             )}
           >
-            <Image src={src} alt={`preview of ${value} theme`} fill />
+            <RegionImage
+              fill
+              absolute={!isCountryNepal}
+              alt={`Preview of ${value} theme`}
+              src={isCountryNepal ? src : `/img/${src}`}
+            />
             <span
               aria-hidden
               className={cn(
@@ -542,9 +552,9 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
 };
 
 const themes = [
-  { label: "lightTheme", value: "light", src: "/img/light-theme.png" },
-  { label: "classicTheme", value: "classic", src: "/img/classic-theme.png" },
-  { label: "darkTheme", value: "dark", src: "/img/dark-theme.png" },
+  { label: "lightTheme", value: "light", src: "light-theme.png" },
+  { label: "classicTheme", value: "classic", src: "classic-theme.png" },
+  { label: "darkTheme", value: "dark", src: "dark-theme.png" },
 ];
 
 function useCurrencyPositionOptions() {

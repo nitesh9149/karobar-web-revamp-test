@@ -69,6 +69,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 function StockDialogContent({ title, children, ...props }) {
   const { t } = useTranslation();
@@ -246,6 +247,8 @@ function StockForm({
   const isPermissionEditStock = useStaffPermissionCheck("edit_adjustments");
   const isPermissionDeleteStock = useStaffPermissionCheck("delete_adjustments");
 
+  console.log({ type });
+
   return (
     <Form {...form}>
       <form
@@ -261,8 +264,14 @@ function StockForm({
                 name="quantity"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
-                    <FormLabel className="capitalize">
-                      {isEditMode ? "Quantity" : `Quantity to ${type}`}
+                    <FormLabel>
+                      {t(
+                        isEditMode
+                          ? "quantity"
+                          : TRANSACTION_TYPE.addStock === type
+                            ? "quantityToAdd"
+                            : "quantityToReduce",
+                      )}
                     </FormLabel>
                     {item?.primary_unit &&
                     item?.secondary_unit &&

@@ -34,9 +34,9 @@ export const SalesPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`${t(SALES_TYPE_TITLE_MAP[pdfProps?.type])} ${t("report")}`}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
+            title={`${t(SALES_TYPE_TITLE_MAP[pdfProps?.type])} ${t("report")}`}
           >
             {["sale", "purchase-return"].includes(pdfProps?.type) ? (
               <ReportPDFLabelValueDisplay
@@ -105,15 +105,14 @@ export const SalesPdf = ({ reports, pdfProps }) => {
               reports.map((report, i) => (
                 <PDFTableRow key={i}>
                   <PDFTableCell>
-                    {report?.manual_number
-                      ? report?.manual_number
-                      : report?.number || PDF_FALLBACK_TEXT}
+                    {report?.manual_number ||
+                      report?.number ||
+                      PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="12%">
-                    {report?.party_details?.name
-                      ? report.party_details.name
-                      : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
-                        PDF_FALLBACK_TEXT}
+                    {report?.party_details?.name ||
+                      t(TRANSACTION_PARTY_NAME_MAP[report?.type]) ||
+                      PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="7%">
                     {report?.date

@@ -31,7 +31,7 @@ const ItemDetailDialog = ({ children, item }) => {
         : "",
     },
     {
-      label: "MRP",
+      label: t("mrp"),
       value: Number(item?.market_price)
         ? currencyFormatter(item?.market_price)
         : "",
@@ -44,7 +44,7 @@ const ItemDetailDialog = ({ children, item }) => {
     },
     { label: t("primaryUnit"), value: item?.primary_unit_title },
     {
-      label: "Low Stock",
+      label: t("lowStock"),
       value: Number(item?.low_stock)
         ? `${quantityFormatter(item?.low_stock)} ${item?.primary_unit_title}`
         : "",
@@ -84,7 +84,7 @@ const ItemDetailDialog = ({ children, item }) => {
                 (item, index) =>
                   item?.value && (
                     <li key={index} className="flex items-center gap-2">
-                      <BodyMd className="text-default-secondary w-40">
+                      <BodyMd className="text-default-secondary w-52">
                         {item.label}:
                       </BodyMd>
                       <BodyMd>{item.value}</BodyMd>

@@ -239,8 +239,6 @@ const ReportSectionHeaders = ({
     translateTypeWithNumber,
   ]);
 
-  console.log({ translatedTitle: t(title) });
-
   // Handle download and print modes
   useEffect(() => {
     if (

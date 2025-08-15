@@ -74,7 +74,7 @@ function OnboardingFlow() {
                     />
                     <div className="after:top-1/2 after:-translate-y-1/2 text-center relative after:contents-[''] after:absolute after:inset-x-0 after:border after:border-soft ">
                       <span className="px-2 bg-background font-medium text-16 text-default  relative z-10">
-                        or
+                        {t("or")}
                       </span>
                     </div>
                   </Fragment>
@@ -95,7 +95,7 @@ function OnboardingFlow() {
           </div>
         </div>
         <div className="md:block hidden bg-tertiary rounded-5 p-12">
-          <LoginSlider />
+          <LoginSlider country={country} />
         </div>
       </section>
     </div>

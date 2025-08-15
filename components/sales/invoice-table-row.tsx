@@ -688,6 +688,7 @@ const InvoiceInputCell = React.forwardRef(
     const { t } = useTranslation();
     const translatedCurrencyCode = t(preferences.currency.translation);
     const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
+
     return (
       <td className={cn("relative p-0 h-12 border-border border", className)}>
         {(name === "amount" || name === "rate") && (

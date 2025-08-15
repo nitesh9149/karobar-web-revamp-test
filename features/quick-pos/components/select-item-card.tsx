@@ -142,7 +142,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
         </div>
       ) : (
         <div className="text-default bg-surface text-14 rounded-4 h-9 font-medium px-3 py-2 text-center">
-          Click to Select
+          {t("clickToSelect")}
         </div>
       )}
     </div>

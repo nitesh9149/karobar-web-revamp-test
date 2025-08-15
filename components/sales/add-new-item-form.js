@@ -69,7 +69,7 @@ const AddnewItemForm = ({
   const [showSecondaryUnit, setShowSecondaryUnit] = useState(false);
 
   const country = useUserCountry();
-  const user = useUserStore((state) => state.user);
+  const currency = useUserStore((state) => state.preferences.currency);
 
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
@@ -298,7 +298,7 @@ const AddnewItemForm = ({
                           value={value.price}
                           intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon="Rs. "
+                          startIcon={t()}
                           endIcon={primaryShort && `/${primaryShort}`}
                           {...rest}
                         />
@@ -318,7 +318,7 @@ const AddnewItemForm = ({
                           value={value?.price}
                           intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon="Rs. "
+                          startIcon={t(currency.translation)}
                           endIcon={primaryShort && `/${primaryShort}`}
                           {...rest}
                         />
@@ -341,6 +341,7 @@ const AddnewItemForm = ({
                             intent="transparent"
                             className={watchSecondaryUnit && "pr-16"}
                             onChange={onChange}
+                            startIcon={t(currency.translation)}
                             endIcon={primaryShort}
                             {...rest}
                           />

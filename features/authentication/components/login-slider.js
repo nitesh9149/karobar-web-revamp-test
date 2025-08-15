@@ -3,10 +3,13 @@ import React, { useEffect, useState } from "react";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import RegionImage from "@/components/region-image";
 import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
-function LoginSlider() {
+function LoginSlider({ country }) {
   const { t } = useTranslation();
   const [activeSliderNo, setActiveSliderNo] = useState(1);
+
+  const isCountryNepal = country.code === "np";
 
   useEffect(() => {
     let id = setInterval(() => {
@@ -24,7 +27,12 @@ function LoginSlider() {
             unoptimized
             alt={t(`onboardingTitle${activeSliderNo}`)}
             className="w-full h-full object-contain"
-            src={`login-slider-${activeSliderNo}.png`}
+            src={
+              isCountryNepal
+                ? `login-slider-${activeSliderNo}.png`
+                : `/img/login-slider-${activeSliderNo}.png`
+            }
+            absolute={!isCountryNepal}
           />
         </figure>
 

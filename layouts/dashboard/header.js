@@ -91,7 +91,6 @@ import { region } from "@/config/region";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
-  const { t } = useTranslation();
 
   const { role, isPersonalFinance } = useBusinessStore(
     useShallow((state) => ({
@@ -471,7 +470,7 @@ const NoResult = () => {
         />
       </figure>
       <EmptyHeader>
-        <EmptyTitle className="text-18">{t("noResultFound")}</EmptyTitle>
+        <EmptyTitle className="text-18">{t("noResultsFound")}</EmptyTitle>
       </EmptyHeader>
     </Empty>
   );

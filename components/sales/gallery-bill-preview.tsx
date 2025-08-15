@@ -74,6 +74,7 @@ const GalleryBillDialogContent = ({
 
   function downloadImage(image: string) {
     const imageUrl = image;
+
     axios({
       url: imageUrl,
       method: "GET",

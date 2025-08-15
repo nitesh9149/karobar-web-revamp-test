@@ -7,7 +7,7 @@ import { DialogTrigger } from "@/components/ui/dialog";
 import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 function DashboardQuickActions({ privacyMode }) {
   const { t } = useTranslation();

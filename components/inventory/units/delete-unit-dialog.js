@@ -24,7 +24,6 @@ import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 function DeleteUnitDialog({ idx }) {
-  const { t } = useTranslation();
   const { toast } = useToast();
   const { t } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -121,7 +120,7 @@ function DeleteUnitDialog({ idx }) {
 
       {!canDelete && deleteUnitMutation.isPending ? (
         <RedirectLoader className="max-w-[420px]">
-          Checking Items. Please wait...
+          {t("checkingItemsPleaseWait")}
         </RedirectLoader>
       ) : canDelete ? (
         <AlertDialogContentBasic

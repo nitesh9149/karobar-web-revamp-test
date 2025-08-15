@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -37,7 +37,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { formatDateToISOWithTime, getTransactionStatusTransKey } from "@/utils";
+import {
+  formatDateToISOWithTime,
+  getManualOrNumber,
+  getTransactionStatusTransKey,
+} from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -72,40 +76,6 @@ export function getTransactionTypeInvoiceHeaderTransKey(type) {
     return "returnNo";
   }
 }
-
-const getSalesTypeColumns = (type) => [
-  {
-    column: getTransactionTypeInvoiceHeaderTransKey(type),
-    accessor: (value) => value?.manual_number || value?.number,
-  },
-  {
-    column: "partyName",
-    accessor: (value) =>
-      value?.party_details?.name || TRANSACTION_PARTY_NAME_MAP[value?.type],
-  },
-  {
-    type: "date",
-    column: "date",
-    accessor: (value) => value?.date,
-  },
-  {
-    type: "amount",
-    column: "totalAmount",
-    accessor: (value) => value?.total_amount,
-  },
-  {
-    column: ["sale", "purchase-return"].includes(type)
-      ? "receivedAmount"
-      : "paidAmount",
-    accessor: (value) => value?.used_amount,
-    type: "amount",
-  },
-  {
-    type: "amount",
-    column: "balanceAmount",
-    accessor: (value) => value?.balance_amount,
-  },
-];
 
 const SalesReportSection = ({ type = "sale" }) => {
   const { t } = useTranslation();
@@ -159,6 +129,44 @@ const SalesReportSection = ({ type = "sale" }) => {
     }
   }, [debouncedSearch, type]);
 
+  const getSalesTypeColumns = useCallback(
+    (type) => [
+      {
+        column: getTransactionTypeInvoiceHeaderTransKey(type),
+        accessor: (value) => value?.manual_number || value?.number,
+      },
+      {
+        column: "partyName",
+        accessor: (value) =>
+          value?.party_details?.name ||
+          t(TRANSACTION_PARTY_NAME_MAP[value?.type]),
+      },
+      {
+        type: "date",
+        column: "date",
+        accessor: (value) => value?.date,
+      },
+      {
+        type: "amount",
+        column: "totalAmount",
+        accessor: (value) => value?.total_amount,
+      },
+      {
+        column: ["sale", "purchase-return"].includes(type)
+          ? "receivedAmount"
+          : "paidAmount",
+        accessor: (value) => value?.used_amount,
+        type: "amount",
+      },
+      {
+        type: "amount",
+        column: "balanceAmount",
+        accessor: (value) => value?.balance_amount,
+      },
+    ],
+    [t],
+  );
+
   return (
     <>
       <div className="h-full mb-6">
@@ -166,9 +174,7 @@ const SalesReportSection = ({ type = "sale" }) => {
           <ReportSectionHeaders
             count={salesCount}
             type={type}
-            title={t("reportFill", {
-              text: t(SALES_TYPE_TITLE_MAP[type]),
-            })}
+            title={t("reportFill", { text: t(SALES_TYPE_TITLE_MAP[type]) })}
             filterObj={filterObj}
             pdfProps={{
               type,
@@ -348,17 +354,12 @@ const TransactionRow = ({ transaction }) => {
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
-        {transaction?.number
-          ? transaction.manual_number
-            ? transaction.manual_number
-            : transaction.number
-          : TABLE_FALLBACK_TEXT}
+        {getManualOrNumber(transaction.manual_number, transaction.number)}
       </TableCell>
       <TableCell className="max-w-48">
-        {transaction?.party_details?.name
-          ? transaction.party_details.name
-          : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
-            TABLE_FALLBACK_TEXT}
+        {transaction?.party_details?.name ||
+          t(TRANSACTION_PARTY_NAME_MAP[transaction?.type]) ||
+          TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.date ? (

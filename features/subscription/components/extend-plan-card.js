@@ -55,6 +55,7 @@ import { useTranslation } from "next-i18next";
 import { BikasBankLogo, SafeBadge, TazapayFull } from "@/components/icons";
 import { useUserCountry } from "@/hooks/use-user-country";
 import RegionImage from "@/components/region-image";
+import { region } from "@/config/region";
 
 function ExtendPlanCard() {
   const { t } = useTranslation();
@@ -163,13 +164,16 @@ function SubscriptionDialog({
 
   switch (type) {
     case "extend":
-      dialogTitle = t("extendKarobarSubscription");
+      dialogTitle = t("extendSubscriptionAppFill", { name: region.appName });
+      // dialogTitle = t("extendKarobarSubscription");
       break;
     case "purchase":
-      dialogTitle = t("buyKarobarSubscription");
+      // dialogTitle = t("buyKarobarSubscription");
+      dialogTitle = t("buySubscriptionAppFill", { name: region.appName });
       break;
     case "renewal":
-      dialogTitle = t("Renew Karobar Subscription");
+      // dialogTitle = t("Renew Karobar Subscription");
+      dialogTitle = t("renewSubscriptionAppFill", { name: region.appName });
       break;
   }
 
@@ -239,8 +243,6 @@ function SubscriptionDialogContent({
 
   const userCountry = useUserCountry();
 
-  console.log("userCountry", userCountry);
-
   const availablePaymentMethods = userCountry?.availablePaymentMethods;
 
   const hasOnlyOnePaymentMethod = availablePaymentMethods.length === 1;
@@ -252,6 +254,8 @@ function SubscriptionDialogContent({
   const hasQrOnly =
     availablePaymentMethods.length === 1 &&
     availablePaymentMethods[0] === "qr-payment";
+
+  const paymentTypes = usePaymentTypes();
 
   const filteredPaymentTypes = paymentTypes.filter((method) =>
     availablePaymentMethods.includes(method.value),
@@ -552,19 +556,19 @@ function SubscriptionDialogContent({
                     }}
                     disabledAndLoading={createPaymentMutation?.isPending}
                   >
-                    {hasQrOnly ? "Pay Via QR" : "Buy Now"}
+                    {t(hasQrOnly ? "payViaQr" : "buyNow")}
                   </ButtonWithLoader>
                   {hasTazapayOnly && (
                     <div className="flex items-center gap-1">
                       <SafeBadge />
-                      <BodySm>Safe & Secure Payment via</BodySm>
+                      <BodySm>{t("safeAndSecurePaymentVia")}</BodySm>
                       <TazapayFull />
                     </div>
                   )}
                   {hasQrOnly && (
                     <div className="flex items-center gap-1">
                       <SafeBadge />
-                      <BodySm>Safe & Secure Payment via</BodySm>
+                      <BodySm>{t("safeAndSecurePaymentVia")}</BodySm>
                       <BikasBankLogo />
                     </div>
                   )}
@@ -583,22 +587,24 @@ function SubscriptionDialogContent({
 }
 
 function QrDilaog({ openQrDialog, setOpenQrDialog, applyCouponCode, proPlan }) {
+  const { t } = useTranslation();
   const userCountry = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const whatsAppNumber = {
-    np: { label: "+977 9761812176", value: "+9779761812176" },
-    bd: { label: "+88 01805115449", value: "+8801805115449" },
-  };
 
   const qrPaymentInstructions = [
-    "Open your mobile banking or payment app",
-    `Scan the above QR code and complete payment of ${currencyFormatter(proPlan?.price)}`,
-    `Take Screenshot and send the payment receipt to this WhatsApp Number <a style='color:#129165' href='https://wa.me/${userCountry?.whatsAppNumber}' target='_blank'>${userCountry?.whatsAppNumber}</a>`,
-    "Our team will verify the transaction and process your order.",
+    t("openYourMobileBankingOrPaymentApp"),
+    t("scanQrAndCompletePaymentFill", {
+      price: currencyFormatter(proPlan?.price),
+    }),
+    t("takeScreenShotAndSendReceiptToWhatsAppNumberFill", {
+      whatsAppNumber: userCountry.whatsAppNumber,
+    }),
+    t("ourTeamWillVerifyTransactionAndProcessYourOrder"),
   ];
+
   return (
     <Dialog open={openQrDialog} onOpenChange={setOpenQrDialog}>
-      <DialogContentBordered title="Pay Via QR" className="max-w-[700px]">
+      <DialogContentBordered title="payViaQr" className="max-w-[700px]">
         <div className="flex flex-col gap-4 pt-4">
           <SubscriptionPlanCardBackground
             proPlan={proPlan}
@@ -615,19 +621,19 @@ function QrDilaog({ openQrDialog, setOpenQrDialog, applyCouponCode, proPlan }) {
               />
             </figure>
             <div className="space-y-4 py-4">
-              <HeadingSm>Instruction for QR Payment</HeadingSm>
+              <HeadingSm>{t("instructionForQrPayment")}</HeadingSm>
               <ul className="space-y-4">
                 {qrPaymentInstructions?.map((item, index) => (
                   <li key={index} className="flex gap-2">
                     <BodySm className="flex-shrink-0 text-default font-medium">
-                      Step {index + 1}:
+                      {t("stepFill", { step: index + 1 })}
                     </BodySm>
                     <div
                       className="text-14 font-normal text-default-secondary"
                       dangerouslySetInnerHTML={{
                         __html: item,
                       }}
-                    ></div>
+                    />
                   </li>
                 ))}
               </ul>
@@ -679,7 +685,9 @@ function CongratulationsDialog({
                 ></path>
               </svg>
             </span>
-            <BodyMd className="font-medium">Redirecting to Dashboard</BodyMd>
+            <BodyMd className="font-medium">
+              {t("redirectingToDashboard")}
+            </BodyMd>
           </div>
         </CardBody>
       </DialogContentBasic>
@@ -847,6 +855,7 @@ function SubscriptionPlanCardPrimary({ proPlan, price, applyCouponCode }) {
 }
 
 function SubscriptionPlanCardBackground({ proPlan, price, applyCouponCode }) {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="flex justify-between items-center p-4 bg-background border border-soft rounded-5">
@@ -878,9 +887,10 @@ function SubscriptionPlanCardBackground({ proPlan, price, applyCouponCode }) {
         </svg>
         <div>
           <HeadingSm className="text-default">
-            {proPlan?.title} Plan - 1 Year
+            {t("planFill", { plan: proPlan?.title })}-{" "}
+            {t("yearFill", { year: "1" })}
           </HeadingSm>
-          <BodySm className="text-default">Mobile + Web</BodySm>
+          <BodySm className="text-default">{t("mobilePlusWeb")}</BodySm>
         </div>
       </div>
       <div className="text-right">
@@ -904,30 +914,35 @@ const schema = z.object({
   paymentMode: z.string().min(1, { message: "Payment mode is required" }),
 });
 
-const paymentTypes = [
-  {
-    label: "eSewa",
-    value: "esewa",
-    image: <Image src="/img/esewa.png" width="24" height="24" alt="esewa" />,
-  },
-  {
-    label: "Khalti",
-    value: "khalti",
-    image: <Image src="/img/khalti.png" width="24" height="24" alt="khalti" />,
-  },
-  {
-    label: "Tazapay",
-    value: "tazapay",
-    image: (
-      <Image src="/img/tazapay.png" width="24" height="24" alt="tazapay" />
-    ),
-  },
-  {
-    label: "Qr Payment",
-    value: "qr-payment",
-    image: <Image src="/img/qr-icon.png" width="24" height="24" alt="qr" />,
-  },
-];
+function usePaymentTypes() {
+  const { t } = useTranslation();
+  return [
+    {
+      label: "eSewa",
+      value: "esewa",
+      image: <Image src="/img/esewa.png" width="24" height="24" alt="esewa" />,
+    },
+    {
+      label: "Khalti",
+      value: "khalti",
+      image: (
+        <Image src="/img/khalti.png" width="24" height="24" alt="khalti" />
+      ),
+    },
+    {
+      label: "Tazapay",
+      value: "tazapay",
+      image: (
+        <Image src="/img/tazapay.png" width="24" height="24" alt="tazapay" />
+      ),
+    },
+    {
+      label: t("qrPayment"),
+      value: "qr-payment",
+      image: <Image src="/img/qr-icon.png" width="24" height="24" alt="qr" />,
+    },
+  ];
+}
 
 const durationTypes = [
   {
