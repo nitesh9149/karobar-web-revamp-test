@@ -95,7 +95,7 @@ function OnboardingFlow() {
           </div>
         </div>
         <div className="md:block hidden bg-tertiary rounded-5 p-12">
-          <LoginSlider />
+          <LoginSlider country={country} />
         </div>
       </section>
     </div>

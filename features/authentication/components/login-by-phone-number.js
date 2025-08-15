@@ -163,7 +163,14 @@ function CountryDialCodeCombobox({ country, setCountry }) {
                   }}
                 >
                   <CommandItemIndicator isSelected={c.name === country.name} />
-                  <span>{c.flag}</span>
+                  <figure className="relative w-4 h-3 flex items-center">
+                    <Image
+                      fill
+                      className="object-contain"
+                      alt={`${c.name} Flag`}
+                      src={c.flag}
+                    />
+                  </figure>
                   <span>{c.name}</span>
                 </CommandItem>
               );
