@@ -574,6 +574,7 @@ function AdjustBalanceDropdownMenuItem({
   closeDropdownMenu,
 }) {
   const closeDialog = () => onOpenChange(false);
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -609,7 +610,7 @@ function AdjustBalanceDropdownMenuItem({
               ></path>
             </svg>
           </DropdownMenuIcon>
-          Adjust Balance
+          {t("adjustBalance")}
         </DropdownMenuItem>
       </DialogTrigger>
       <PartyAdjustBalanceDialogContent>

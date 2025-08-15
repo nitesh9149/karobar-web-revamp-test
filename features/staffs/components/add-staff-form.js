@@ -338,7 +338,7 @@ const roleTypes = [
   { label: "accountant", value: "accountant" },
   { label: "salesPerson", value: "sales_person" },
   { label: "stockManager", value: "inventory_manager" },
-  { label: "entryPreson", value: "entry_person" },
+  { label: "entryPerson", value: "entry_person" },
 ];
 
 function useAddStaffSchema() {

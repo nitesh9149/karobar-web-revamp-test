@@ -230,7 +230,7 @@ const RemoveStaffDialog = ({ idx, user, name, roleTitle }) => {
       <AlertDialogContentBasic
         className="lg:max-w-md"
         title={`${t("removeStaff")}?`}
-        description={`${t("removeStaffConfirm", { name, role: roleTitle })}?`}
+        description={`${t("removeStaffConfirm", { name, role: roleTitle })}`}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
