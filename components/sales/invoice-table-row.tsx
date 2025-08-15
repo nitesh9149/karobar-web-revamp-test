@@ -680,38 +680,13 @@ const InvoiceInputCell = React.forwardRef(
         parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
       onChange(output.replace(decimalSeparator, "."));
     };
-    // const handleChange = (e) => {
-    //   let text = e.target.value;
-    //   // Remove any non-digit or non-decimal characters, except the first decimal point
-    //   text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
 
-    //   // Extract the part before and after the decimal point
-    //   const parts = text.split(".");
-
-    //   if (parts.length > 2) {
-    //     // If there's more than one dot, keep only the first part and the first dot
-    //     text = parts[0] + "." + parts[1];
-    //   }
-
-    //   // Ensure at most 8 digits before the decimal point
-    //   if (parts[0].length > 8) {
-    //     parts[0] = parts[0].substring(0, 8);
-    //   }
-
-    //   // Ensure exact decimalPlace after the decimal point
-    //   if (parts.length > 1 && parts[1].length > decimalPlace) {
-    //     parts[1] = parts[1].substring(0, decimalPlace);
-    //   }
-    //   text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    //   Number.isNaN(Number(text)) ? "" : onChange(text);
-    // };
     const { preferences } = useUserStore();
 
     const isCurrencyPositionStart =
       preferences.currencyPosition === CurrencyPositionEnum.start;
     const { t } = useTranslation();
     const translatedCurrencyCode = t(preferences.currency.translation);
-
     const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
     return (
       <td className={cn("relative p-0 h-12 border-border border", className)}>

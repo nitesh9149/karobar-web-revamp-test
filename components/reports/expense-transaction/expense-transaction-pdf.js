@@ -30,7 +30,7 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
           <ReportPDFInfoSection
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
-            title={`${t("expense")} ${t("report")}`}
+            title={`${t(pdfProps.type)} ${t("report")}`}
           >
             <ReportPDFLabelValueDisplay
               label="category"

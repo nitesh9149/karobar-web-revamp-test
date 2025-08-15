@@ -21,7 +21,6 @@ import { useToast } from "@/hooks/use-toast";
 import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
-import { CountrySelect } from "./country-select";
 import { ArrowLeftIcon } from "@/components/icons";
 import { region } from "@/config/region";
 import { BusinessCategoryComboBox } from "@/components/business-category-combobox";
@@ -33,6 +32,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import RegionImage from "@/components/region-image";
 import { useTranslation } from "next-i18next";
+import { CountrySelect } from "./country-select";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();
@@ -50,9 +50,9 @@ function AccountSetup({ profileType, stepBack }) {
     (state) => state.updateBusinessInfo,
   );
 
-  const countryCode = region.countries.find(
-    (country) => country.code === user.country?.code,
-  )?.code;
+  const countryCode =
+    region.countries.find((country) => country.code === user.country?.code)
+      ?.code ?? region.defaultCountry?.code;
 
   const createAccountSetupSchema = useCreateAccountSetupSchema();
   const { mutate: accountSetupFn, isSuccess, isPending } = useCreateBusiness();
@@ -72,17 +72,9 @@ function AccountSetup({ profileType, stepBack }) {
     const { name, businessName, businessCategory, country } = values;
 
     let payload = {
-      // If user already has a country configured
-      // then simply use that country.
-      // In that case the country coming from the
-      // select will always be a falsy value.
-      // So we are using countryIdx as a fallback
-      // value
       country: country || countryCode,
       profile_type: profileType,
-      meta: {
-        user_full_name: name,
-      },
+      meta: { user_full_name: name },
     };
 
     if (profileType === PROFILE_TYPES.BUSINESS) {
@@ -205,13 +197,13 @@ function AccountSetup({ profileType, stepBack }) {
                   />
                 )}
 
-                {!user?.country && (
+                {region.hasMoreThanOneCountry && (
                   <FormField
                     name="country"
                     render={({ field }) => {
                       return (
                         <FormItem>
-                          <FormLabel>{t("selectCountry")}</FormLabel>
+                          <FormLabel>Select Country</FormLabel>
                           <CountrySelect {...field} />
                           <FormMessage />
                         </FormItem>
@@ -253,13 +245,12 @@ function AccountSetup({ profileType, stepBack }) {
 
 function useCreateAccountSetupSchema() {
   const { t } = useTranslation();
-  const country = useUserStore((state) => state.user.country);
 
   const baseSchema = z.object({
     name: z.string().trim().min(1, t("pleaseEnterYourFullName")),
-    country: country
-      ? z.literal("")
-      : z.string().min(1, t("pleaseChooseCountry")),
+    country: region.hasMoreThanOneCountry
+      ? z.string().min(1, t("pleaseChooseCountry"))
+      : z.any(),
   });
 
   return z.discriminatedUnion("profileType", [

@@ -60,7 +60,7 @@ class Country {
   )) {
     this.name = name;
     this.code = code;
-    this.flag = flag;
+    this.flag = `/img/flags/${flag}`;
     this.phoneNumberCode = phoneNumberCode;
     this.phoneNumberHintText = phoneNumberHintText;
     this.phoneNumberLength = phoneNumberLength;
@@ -83,7 +83,7 @@ const countries = {
   nepal: new Country({
     code: "np",
     name: "Nepal",
-    flag: "🇳🇵",
+    flag: "nepal.webp",
     phoneNumberCode: "+977",
     phoneNumberHintText: "9XXXXXXXXX",
     phoneNumberLength: 10,
@@ -106,7 +106,7 @@ const countries = {
   indonesia: new Country({
     name: "Indonesia",
     code: "id",
-    flag: "🇮🇩",
+    flag: "indonesia.webp",
     phoneNumberCode: "+62",
     phoneNumberHintText: "8XXXXXXXXX",
     phoneNumberLength: 13,
@@ -125,7 +125,7 @@ const countries = {
   bangladesh: new Country({
     name: "Bangladesh",
     code: "bd",
-    flag: "🇧🇩",
+    flag: "bangladesh.webp",
     phoneNumberCode: "+88",
     phoneNumberHintText: "0XXXXXXXXXX",
     phoneNumberLength: 11,
@@ -137,6 +137,7 @@ const countries = {
     enableBusinessLocation: true,
     amountLength: 10,
     showHSCode: false,
+    enableBusinessArchiveAndFiscalYearClosing: true,
     defaultTaxRate: "15.00",
   }),
 };

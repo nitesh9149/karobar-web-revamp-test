@@ -326,8 +326,8 @@ const TransactionNotFoundSection = ({
         </svg>
       </span>
       <div className="max-w-96 space-y-2">
-        <EmptyTitle className="text-20 font-semibold">{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
+        <EmptyTitle className="text-20 font-semibold">{t(title)}</EmptyTitle>
+        <EmptyDescription>{t(description)}</EmptyDescription>
       </div>
     </Empty>
   );

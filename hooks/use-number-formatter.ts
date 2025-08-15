@@ -66,7 +66,7 @@ class NumberFormat {
       }
     }
 
-    const prefix = String(value).slice(0) === "-" ? "-" : "";
+    const prefix = String(value)[0] === "-" ? "-" : "";
 
     let outputStr = prefix + formattedIntegerPart;
 

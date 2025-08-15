@@ -24,6 +24,7 @@ import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 function DeleteUnitDialog({ idx }) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const { t } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -61,9 +62,7 @@ function DeleteUnitDialog({ idx }) {
           };
           updateInventorySettings(snakeToCamelCase(mutateData));
         }
-        toast({
-          title: t("unitDeletedSuccessully"),
-        });
+        toast({ title: t("unitDeletedSuccessfully") });
         return setShowDeleteDialog(false);
       }
     },
@@ -77,7 +76,7 @@ function DeleteUnitDialog({ idx }) {
       if (canDelete) {
         return toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
 
@@ -87,7 +86,7 @@ function DeleteUnitDialog({ idx }) {
 
       if (!canDelete && response?.status != 400) {
         toast({
-          title: response?.data?.detail || "Something went wrong",
+          title: response?.data?.detail || t("somethingWentWrong"),
           intent: "destructiveOutline",
         });
       }
@@ -126,14 +125,14 @@ function DeleteUnitDialog({ idx }) {
         </RedirectLoader>
       ) : canDelete ? (
         <AlertDialogContentBasic
-          title="Delete Measuring Unit?"
-          description="Are you sure you want to delete this unit? This action cannot be undone."
+          title="deleteMeasuringUnit"
+          description="deleteMeasuringUnitConfirm"
           className="max-w-[420px]"
         >
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
               <Button size="2" intent="outline">
-                No, Keep
+                {t("noKeep")}
               </Button>
             </AlertDialogCancel>
             <ButtonWithLoader
@@ -142,7 +141,7 @@ function DeleteUnitDialog({ idx }) {
               intent="secondary"
               onClick={() => deleteUnitMutation.mutate({ has_items: false })}
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           </AlertDialogFooter>
         </AlertDialogContentBasic>
@@ -150,14 +149,14 @@ function DeleteUnitDialog({ idx }) {
         <>
           {hasPermission && (
             <AlertDialogContentBasic
-              title="Cannot Delete Measuring Unit"
-              description="This Unit cannot be deleted as it still contains items. Please remove all items from this unit before attempting to delete it."
+              title="cannotDeleteMeasuringUnit"
+              description="cannotDeleteMeasuringUnitConfirmation"
               className="max-w-[420px]"
             >
               <AlertDialogFooter>
                 <AlertDialogCancel asChild>
                   <Button size="2" intent="outline">
-                    Okay, Got it
+                    {t("okayGotIt")}
                   </Button>
                 </AlertDialogCancel>
               </AlertDialogFooter>

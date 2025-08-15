@@ -4,7 +4,10 @@ import { useDecimalPlaceFormatter } from "./use-decimal-place-formatter";
 import { useUserCountry } from "./use-user-country";
 import { useLanguage } from "./use-language";
 import { convertNumberToWordsInNepaliSystem } from "nepali-number-system";
+import { ToWords } from "to-words";
+import { toBengaliWord } from "bengali-number";
 
+// TODO: use a generic number to words library
 export function useNumberToWordFormatter() {
   const [language] = useLanguage();
   const country = useUserCountry();
@@ -18,6 +21,14 @@ export function useNumberToWordFormatter() {
 
       if (country.name === "Indonesia") {
         return numberToWords(formattedNumber);
+      } else if (country.name === "Bangladesh") {
+        if (language.languageCode === "en") {
+          return new ToWords({ localeCode: "en-BD" }).convert(formattedNumber, {
+            currency: true,
+          });
+        } else {
+          return toBengaliWord(formattedNumber);
+        }
       } else if (country.name === "Nepal") {
         return convertNumberToWordsInNepaliSystem(
           formattedNumber,

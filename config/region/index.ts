@@ -93,7 +93,11 @@ class Region {
     this.enableAccountDeletion = enableAccountDeletion;
   }
 
-  showLanguageSelect() {
+  get hasMoreThanOneCountry() {
+    return this.countries.length > 1;
+  }
+
+  get hasMoreThanOneLanguage() {
     return this.languages.length > 1;
   }
 }
@@ -157,12 +161,12 @@ const REGIONS: Record<string, Region> = {
     calendarTypes: [CalendarTypeEnum.ad],
     dateFormat: DateFormatEnum.ddmmyyyy,
     timeFormat: TimeFormatEnum.twelveHour,
-    numberFormat: NumberFormatEnum.nepali,
+    numberFormat: NumberFormatEnum.international,
     hasPhoneLogin: true,
     hasSocialLogin: true,
     enableMultiBusiness: true,
     enableMultiStaff: true,
-    enableAccountDeletion: false,
+    enableAccountDeletion: true,
   }),
 };
 

@@ -37,6 +37,7 @@ import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
 import { useTranslation } from "@/lib/next-i18next";
 import { useThermalPrint } from "@/context/thermal-print-context";
 import { JSPrintManager as JSPM } from "jsprintmanager";
+import { region } from "@/config/region";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { t } = useTranslation();
@@ -419,7 +420,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             >
               {value === "defaultAccount" ? (
                 <>
-                  {t(title)}
+                  {t(title, { appName: region.appName })}
                   <Select
                     defaultValue={
                       invoiceSettings.defaultAccount ||
@@ -455,7 +456,9 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                 </>
               ) : (
                 <>
-                  <BodyMd className="font-normal">{t(title)}</BodyMd>
+                  <BodyMd className="font-normal">
+                    {t(title, { appName: region.appName })}
+                  </BodyMd>
                   <Switch
                     aria-label={title}
                     defaultChecked={invoiceSettings?.[value]}
@@ -826,11 +829,12 @@ function getCustomizationOptions(country, printType) {
           trackingName: "hideHsCodeOnInvoice",
         }
       : null,
+    {},
     printType === "thermal"
       ? null
       : {
-          title: "hideKarobarBranding",
-          value: "hideKarobarBranding",
+          title: "hideBrandingFill",
+          value: "hideBrandingFill",
           mutateValue: "hide_karobar_branding",
           trackingName: "hideKarobarBranding",
         },

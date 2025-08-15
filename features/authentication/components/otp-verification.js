@@ -161,7 +161,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
           </div>
           <div className="mt-8 max-w-[324px]">
             <div className="space-y-1">
-              <Label htmlFor="otp-verification">{t("enterOTPCode")}</Label>
+              <Label htmlFor="otp-verification">{t("enterOtpCode")}</Label>
               <InputOTP
                 id="otp-verification"
                 autoFocus

@@ -22,7 +22,7 @@ function LoginSlider() {
           <RegionImage
             fill
             unoptimized
-            alt={`Login Slider ${activeSliderNo}`}
+            alt={t(`onboardingTitle${activeSliderNo}`)}
             className="w-full h-full object-contain"
             src={`login-slider-${activeSliderNo}.png`}
           />

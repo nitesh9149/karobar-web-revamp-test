@@ -663,8 +663,9 @@ function CreateEditInvoiceForm({
       // });
       toast({
         intent: "successOutline",
+
         title: t(`${editMode ? "updated" : "added"}Successfully`, {
-          text: invoiceMessageTitle,
+          text: invoiceMessageTitle
         }),
       });
     },

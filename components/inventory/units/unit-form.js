@@ -32,9 +32,10 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useTranslation } from "next-i18next";
 
-function UnitFormContent({ title = "Add New Unit", children }) {
+function UnitFormContent({ title, children }) {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered title={title}>{children}</DialogContentBordered>
+    <DialogContentBordered title={t(title)}>{children}</DialogContentBordered>
   );
 }
 
@@ -61,9 +62,9 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
     onSuccess: () => {
       onClose();
       toast({
-        title: isEditMode
-          ? t("unitUpdatedSuccessfully")
-          : t("unitAddedSuccessfully"),
+        title: t(
+          isEditMode ? "unitUpdatedSuccessfully" : "unitAddedSuccessfully",
+        )
       });
     },
     onError: ({ response }) => {

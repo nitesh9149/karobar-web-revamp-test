@@ -30,7 +30,7 @@ function LogoutAlertDialog({ children, onOpenChange }) {
         <AlertDialogContentBasic
           hidden={isPending || isSuccess}
           title={`${t("logOut")}?`}
-          description={`${t("logoutConfirm")}?`}
+          description={`${t("logoutConfirm")}`}
         >
           <AlertDialogFooter>
             <AlertDialogCancel asChild>

@@ -44,6 +44,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
@@ -197,6 +198,7 @@ export function ItemActivityTabbedView({ item }) {
 const TransactionRow = ({ transaction, item, showQuantity }) => {
   const { t } = useTranslation();
   const quantityFormatter = useQuantityFormatter();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const [isSalesOpen, setSalesOpen] = useState(false);
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
@@ -243,13 +245,11 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
         <TableCell className="min-w-20">
           <div className="space-y-1">
             <BodySm className="text-default">
-              {`${transaction.type_title} ${
-                transaction?.manual_number
-                  ? `#${transaction.manual_number}`
-                  : transaction?.number
-                    ? `#${transaction.number}`
-                    : ""
-              }`}
+              {translateTypeWithNumber({
+                type: transaction.type,
+                number: transaction.number,
+                manualNumber: transaction.manual_number,
+              })}
             </BodySm>
             <BodyXs className="capitalize">
               <TextHoverCard

@@ -119,8 +119,6 @@ export function ItemsTable() {
 
   const tableSkeletonCol = hasHidePurchasePricePerm ? 6 : 7;
 
-  console.log({ hasHidePurchasePricePerm });
-
   return (
     <>
       <PageHeader title={`${t("itemsList")} (${itemsCount ?? 0})`}>
