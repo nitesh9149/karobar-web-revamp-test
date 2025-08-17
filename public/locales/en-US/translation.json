@@ -852,7 +852,7 @@
   "addSignatureForInvoices": "Add Signature for Invoices",
   "addOrCreateSignatureForInvoices": "Add your signature or create one for invoices",
   "termsAndConditions": "Terms & Conditions",
-  "thankUForDoingBusiness": "Thank you for Doing business with us.",
+  "thankUForDoingBusiness": "Thank you for Doing business with us",
   "printerSettings": "Printer Settings",
   "pageSize": "Page Size",
   "adjustPageSizeFromOptions": "To adjust page size, choose from two preset options",
@@ -1608,5 +1608,11 @@
   "egBusinessName": "eg. Hamro Pasal",
   "openMobileAppFill": "Open {{name}} mobile App",
   "clickOnMoreAndSelectDesktopLoginFill": "Click on <bold>More</bold> <menu/> and select <bold>Desktop Login</bold> <desktop/>",
-  "pointPhoneAtScreenToScanQrCode": "Point your phone at this screen to scan the QR Code"
+  "pointPhoneAtScreenToScanQrCode": "Point your phone at this screen to scan the QR Code",
+  "egKilogram": "eg. Kilogram",
+  "egKg": "eg. Kg",
+  "partyBalanceUpdatedSuccessfully": "Party balance updated successfully",
+  "partyBalanceDeletedSuccessfully": "Party balance deleted successfully",
+  "partyBalanceAddedSuccessfully": "Party balance added successfully",
+  "partyBalanceReducedSuccessfully": "Party balance reduced successfully"
 }

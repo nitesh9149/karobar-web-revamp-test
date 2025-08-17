@@ -102,7 +102,7 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
                 <FormLabel>{t("unitName")}</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="eg. Kilogram"
+                    placeholder="egKilogram"
                     intent="transparent"
                     {...field}
                   />
@@ -119,7 +119,7 @@ function UnitForm({ unitDetails, isEditMode, onClose, ...props }) {
                 <FormLabel>{t("shortUnitName")}</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="eg. Kg"
+                    placeholder="egKg"
                     intent="transparent"
                     onChange={(e) => {
                       const value = e.target.value;
