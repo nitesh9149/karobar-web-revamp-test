@@ -760,7 +760,7 @@ function getCustomizationOptions(country, printType) {
       ? null
       : {
           title: "hideBrandingFill",
-          value: "hideBrandingFill",
+          value: "hideKarobarBranding",
           mutateValue: "hide_karobar_branding",
           trackingName: "hideKarobarBranding",
         },

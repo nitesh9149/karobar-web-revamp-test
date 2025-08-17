@@ -19,6 +19,7 @@ import { useQuery } from "@tanstack/react-query";
 import React, { forwardRef, useState } from "react";
 import { useTranslation } from "next-i18next";
 import { region } from "@/config/region";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const MunicipalityComboBox = forwardRef(function (
   { triggerIntent, district, value, onChange },
@@ -26,6 +27,7 @@ const MunicipalityComboBox = forwardRef(function (
 ) {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const country = useUserCountry();
   const [open, setOpen] = useState(false);
 
   const { data } = useQuery({
@@ -39,7 +41,7 @@ const MunicipalityComboBox = forwardRef(function (
     (municipality) => municipality.idx === value,
   )?.english_name;
 
-  const municipality = t(region.municipalityTerm);
+  const translatedMunicipality = t(country.municipalityTerm);
 
   return (
     <Popover
@@ -51,7 +53,7 @@ const MunicipalityComboBox = forwardRef(function (
           toast({
             intent: "destructiveOutline",
             title: t("pleaseSelectFirstFill", {
-              text: t(region.districtTerm),
+              text: t(country.districtTerm),
             }),
           });
         }
@@ -64,7 +66,7 @@ const MunicipalityComboBox = forwardRef(function (
             intent={triggerIntent}
             displayValue={displayValue}
           >
-            {displayValue ?? t("selectFill", { text: t("municipality") })}
+            {displayValue ?? t("selectFill", { text: translatedMunicipality })}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
@@ -74,9 +76,9 @@ const MunicipalityComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder={t("search")} />
+          <CommandInput placeholder="search" />
           <CommandEmpty>
-            {t("noFoundFill", { term: t("municipality") })}
+            {t("noFoundFill", { term: translatedMunicipality })}
           </CommandEmpty>
           <CommandList>
             {data?.map((municipality) => {

@@ -912,6 +912,14 @@ function CreateEditInvoiceForm({
     <Form {...form}>
       <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
         <section className="bg-background rounded-5 p-8">
+          {/* <Button
+            onClick={() => {
+              const values = form.getValues();
+              console.log({ values });
+            }}
+          >
+            Get Form Values
+          </Button>*/}
           <div className="flex items-center justify-between flex-wrap gap-6">
             <FormField
               control={form.control}
@@ -1144,23 +1152,46 @@ function CreateEditInvoiceForm({
                                   value={value.discountAmount}
                                   onChange={(value) => {
                                     setIsDiscountAmountFocused(true);
-                                    if (subtotal) {
-                                      let discountPercentValue = value
-                                        ? Number(
-                                            ((value / subtotal) * 100).toFixed(
-                                              2,
-                                            ),
-                                          )
-                                        : "";
-                                      if (discountPercentValue >= 100) {
-                                        discountPercentValue = 100;
-                                        value = subtotal;
-                                      }
-                                      onChange({
-                                        discountPercent: discountPercentValue,
-                                        discountAmount: value,
-                                      });
+
+                                    if (!subtotal) return;
+
+                                    let discountPercent = 0;
+
+                                    if (value) {
+                                      discountPercent = (
+                                        (value / subtotal) *
+                                        100
+                                      ).toFixed(2);
                                     }
+
+                                    onChange({
+                                      discountPercent: Math.min(
+                                        100,
+                                        discountPercent,
+                                      ),
+                                      discountAmount: Math.min(
+                                        +value,
+                                        subtotal,
+                                      ),
+                                    });
+
+                                    // if (subtotal) {
+                                    //   let discountPercentValue = value
+                                    //     ? Number(
+                                    //         ((value / subtotal) * 100).toFixed(
+                                    //           2,
+                                    //         ),
+                                    //       )
+                                    //     : "";
+                                    //   if (discountPercentValue >= 100) {
+                                    //     discountPercentValue = 100;
+                                    //     value = subtotal;
+                                    //   }
+                                    //   onChange({
+                                    //     discountPercent: discountPercentValue,
+                                    //     discountAmount: value,
+                                    //   });
+                                    // }
                                   }}
                                 />
                               </FormControl>

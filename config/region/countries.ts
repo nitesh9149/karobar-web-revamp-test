@@ -19,7 +19,7 @@ class Country {
   enableBusinessArchiveAndFiscalYearClosing: boolean;
   defaultTaxRate: string;
 
-  facebookMessengerLink: string;
+  // facebookMessengerLink: string;
   provinceTerm: string;
   districtTerm: string;
   municipalityTerm: string;
@@ -42,6 +42,9 @@ class Country {
     intlCodeForNumberFormat,
     enableBusinessArchiveAndFiscalYearClosing,
     defaultTaxRate,
+    provinceTerm,
+    municipalityTerm,
+    districtTerm,
   }: {
     name: string;
     code: string;
@@ -59,6 +62,9 @@ class Country {
     intlCodeForNumberFormat?: string;
     enableBusinessArchiveAndFiscalYearClosing?: boolean;
     defaultTaxRate: string;
+    provinceTerm?: string;
+    districtTerm?: string;
+    municipalityTerm?: string;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -81,6 +87,9 @@ class Country {
       enableBusinessArchiveAndFiscalYearClosing ?? false;
     this.intlCodeForNumberFormat = intlCodeForNumberFormat ?? "en";
     this.defaultTaxRate = defaultTaxRate;
+    this.provinceTerm = provinceTerm ?? "province";
+    this.districtTerm = districtTerm ?? "district";
+    this.municipalityTerm = municipalityTerm ?? "municipality";
   }
 }
 
@@ -144,6 +153,10 @@ const countries = {
     showHSCode: false,
     enableBusinessArchiveAndFiscalYearClosing: true,
     defaultTaxRate: "15.00",
+
+    provinceTerm: "division",
+    districtTerm: "district",
+    municipalityTerm: "subDistrict",
   }),
 };
 

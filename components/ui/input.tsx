@@ -231,8 +231,12 @@ const PositiveDecimalInput = React.forwardRef<
 
   // TODO: This is not a good approach, Refactor when you have time
   React.useEffect(() => {
-    setLocaleValue(value);
-  }, [value]);
+    const newLocaleValue = String(value).replace(".", decimalSeparator);
+    console.log({ newLocaleValue });
+    setLocaleValue(newLocaleValue);
+  }, [decimalSeparator, value]);
+
+  console.log({ localeValue, value });
 
   return (
     <InputwithIcons
