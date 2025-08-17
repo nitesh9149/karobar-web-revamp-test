@@ -1614,5 +1614,8 @@
   "partyBalanceUpdatedSuccessfully": "Party balance updated successfully",
   "partyBalanceDeletedSuccessfully": "Party balance deleted successfully",
   "partyBalanceAddedSuccessfully": "Party balance added successfully",
-  "partyBalanceReducedSuccessfully": "Party balance reduced successfully"
+  "partyBalanceReducedSuccessfully": "Party balance reduced successfully",
+  "egRamKarki": "eg. Ram Karki",
+  "usbModeDesc": "To use USB mode, download and run <link/> before printing",
+  "egCollectPaymentFromName": "eg. Collect payment from ram"
 }

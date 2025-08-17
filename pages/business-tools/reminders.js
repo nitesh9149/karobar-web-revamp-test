@@ -18,7 +18,6 @@ import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import { NextSeo } from "next-seo";
 import Image from "next/image";
 import { useState } from "react";
-
 import { useTranslation } from "@/lib/next-i18next";
 
 export default function RemindersPage() {

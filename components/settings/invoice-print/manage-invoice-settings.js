@@ -34,7 +34,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
-import { useTranslation } from "@/lib/next-i18next";
+import { Trans, useTranslation } from "@/lib/next-i18next";
 import { useThermalPrint } from "@/context/thermal-print-context";
 import { JSPrintManager as JSPM } from "jsprintmanager";
 import { region } from "@/config/region";
@@ -296,7 +296,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               }}
             >
               <SelectTrigger intent="ghost">
-                <SelectValue placeholder="Page Size" />
+                <SelectValue placeholder={t("pageSize")} />
               </SelectTrigger>
               <SelectContent>
                 {printModeOptions.map(({ label, value }) => (
@@ -467,15 +467,20 @@ const SettingsCardWrapper = ({
               </svg>
             </span>
             <BodySm>
-              To use USB mode, download and run{" "}
-              <a
-                className="text-primary"
-                href="https://www.neodynamic.com/downloads/jspm/?v=7"
-                target="_blank"
-              >
-                JSPrintManager
-              </a>{" "}
-              before printing.
+              <Trans
+                i18nKey="usbModeDesc"
+                components={{
+                  link: (
+                    <a
+                      className="text-primary"
+                      href="https://www.neodynamic.com/downloads/jspm/?v=7"
+                      target="_blank"
+                    >
+                      JSPrintManager
+                    </a>
+                  ),
+                }}
+              />
             </BodySm>
           </div>
         )}
