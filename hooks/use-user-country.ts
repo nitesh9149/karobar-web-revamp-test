@@ -1,5 +1,5 @@
 import { useUserStore } from "@/stores/user";
-import { Country, region } from "@/config/region";
+import { region } from "@/config/region";
 
 function useUserCountry() {
   const user = useUserStore((state) => state.user);

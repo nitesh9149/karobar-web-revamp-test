@@ -91,6 +91,7 @@ import { region } from "@/config/region";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
+  const { t } = useTranslation();
 
   const { role, isPersonalFinance } = useBusinessStore(
     useShallow((state) => ({
@@ -160,8 +161,8 @@ export function Header({ handleToggleSidebar, isOpen }) {
         {isCurrentBusinessArchived() && (
           <div className="bg-surface-info py-4 px-8">
             <BodyMd className="text-info-active">
-              🔒 <span className="font-bold">Read-Only Archive</span> (You’re
-              viewing closed books in read-only mode.)
+              🔒 <span className="font-bold">{t("readOnlyArchive")}</span> (
+              {t("youAreViewingClosedBooksInReadOnlyMode")})
             </BodyMd>
           </div>
         )}

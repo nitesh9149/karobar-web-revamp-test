@@ -1617,5 +1617,19 @@
   "partyBalanceReducedSuccessfully": "Party balance reduced successfully",
   "egRamKarki": "eg. Ram Karki",
   "usbModeDesc": "To use USB mode, download and run <link/> before printing",
-  "egCollectPaymentFromName": "eg. Collect payment from ram"
+  "egCollectPaymentFromName": "eg. Collect payment from ram",
+  "normalView": "Normal View",
+  "accountingView": "Accounting View",
+  "partyStatementFilenameFill": "{{party}}_Statement",
+  "7Days": "7 Days",
+  "15Days": "15 Days",
+  "30Days": "30 Days",
+  "45Days": "45 Days",
+  "60Days": "60 Days",
+  "custom": "Custom",
+  "prefixIsRequired": "Prefix is required",
+  "prefixCannotExceedCharactersFill": "Prefix cannot exceed {{max}} characters",
+  "noneCannotBePrefix": "None cannot be prefix",
+  "readOnlyArchive": "Read-Only Archive",
+  "youAreViewingClosedBooksInReadOnlyMode": "You’re viewing closed books in read-only mode."
 }
