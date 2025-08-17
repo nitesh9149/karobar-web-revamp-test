@@ -750,7 +750,7 @@ function getCustomizationOptions(country, printType) {
           trackingName: "hideHsCodeOnInvoice",
         }
       : null,
-    {},
+
     printType === "thermal"
       ? null
       : {
