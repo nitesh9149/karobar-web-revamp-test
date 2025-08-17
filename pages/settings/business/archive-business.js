@@ -152,7 +152,7 @@ function ArchiveBusinessPage() {
             </ul>
 
             <BodySm className="pt-8">
-              {`${t("ifYouUnderstandAndAgreePleaseConfirm")}:`}
+              {`${t("ifYouUnderstandAndAgreePleaseConfirm")}`}
             </BodySm>
 
             <p

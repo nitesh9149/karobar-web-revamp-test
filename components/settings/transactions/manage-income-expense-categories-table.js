@@ -196,7 +196,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
                 type === "income"
                   ? "deleteIncomeCategoryConfirm"
                   : "deleteExpenseCategoryConfirm",
-              )}?`
+              )}`
         }
       >
         <AlertDialogFooter>

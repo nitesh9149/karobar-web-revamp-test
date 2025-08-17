@@ -19,6 +19,11 @@ class Country {
   enableBusinessArchiveAndFiscalYearClosing: boolean;
   defaultTaxRate: string;
 
+  facebookMessengerLink: string;
+  provinceTerm: string;
+  districtTerm: string;
+  municipalityTerm: string;
+
   constructor({
     name,
     code,
@@ -133,7 +138,7 @@ const countries = {
     whatsAppNumber: "+8801805115449",
     enablePan: true,
     panNumberLength: 13,
-    availablePaymentMethods: [PaymentMethodEnum.Tazapay, PaymentMethodEnum.Qr],
+    availablePaymentMethods: [PaymentMethodEnum.Qr],
     enableBusinessLocation: true,
     amountLength: 10,
     showHSCode: false,
