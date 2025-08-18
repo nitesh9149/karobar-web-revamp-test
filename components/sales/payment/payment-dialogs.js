@@ -22,8 +22,6 @@ const AddPaymentDialog = ({
     type === "payment-in" ? "create_sale" : "create_purchase";
   const isPermissionCreateSale = useStaffPermissionCheck(createPermissionKey);
 
-  console.log({ type });
-
   return (
     <>
       <Dialog open={showPaymentDialog} onOpenChange={setShowPaymentDialog}>

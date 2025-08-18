@@ -872,7 +872,9 @@ function CreateEditInvoiceForm({
     } else if (isGreaterThanGivenDigits(data.totalAmount)) {
       toast({
         intent: "destructiveOutline",
-        title: "Total Amount must be less than 8 digits.",
+        title: t("totalAmountMustBeLessThanDigitsFill", {
+          digits: userCountry.amountLength,
+        }),
       });
     } else {
       switch (type) {

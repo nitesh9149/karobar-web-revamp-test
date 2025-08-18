@@ -105,6 +105,7 @@ import mixpanel from "@/lib/mixpanel";
 import ThermalPrinterButton from "@/components/ReceiptPrinter";
 import { useTranslation } from "@/lib/next-i18next";
 import { TRANSACTION_STATUS_BADGE_INTENT_MAPPING } from "@/features/transaction/constants";
+import { useLanguage } from "@/hooks/use-language";
 
 function SalesTable({
   type,
@@ -382,6 +383,7 @@ const SalesDialogContent = ({
   const { data: invoiceDetails, isLoading } = useTransactionDetail(idx);
 
   const { t } = useTranslation();
+  const [selectedLanguage] = useLanguage();
 
   const { business, invoiceSettings, permissions } = useBusinessStore(
     useShallow((state) => ({
@@ -450,6 +452,7 @@ const SalesDialogContent = ({
 
   const contextValues = {
     t,
+    selectedLanguage,
     permissions,
     preferences,
     business,

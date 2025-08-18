@@ -1645,5 +1645,6 @@
   "sureAboutDeletingProfileConfirmByCheckingBox": "If you are sure that you want to delete your profile, please confirm by checking the below box.",
   "recordedSuccessfullyFill": "{{ text }} Recorded Successfully",
   "division": "Division",
-  "subDistrict": "Subdistrict"
+  "subDistrict": "Subdistrict",
+  "totalAmountMustBeLessThanDigitsFill": "Total Amount must be less than {{digits}} digits."
 }
