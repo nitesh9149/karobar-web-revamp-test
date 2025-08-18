@@ -298,7 +298,7 @@ const AddnewItemForm = ({
                           value={value.price}
                           intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon={t()}
+                          startIcon={t(currency.translation)}
                           endIcon={primaryShort && `/${primaryShort}`}
                           {...rest}
                         />
@@ -341,7 +341,6 @@ const AddnewItemForm = ({
                             intent="transparent"
                             className={watchSecondaryUnit && "pr-16"}
                             onChange={onChange}
-                            startIcon={t(currency.translation)}
                             endIcon={primaryShort}
                             {...rest}
                           />

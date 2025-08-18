@@ -45,7 +45,7 @@ import {
   extractImageFiles,
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
-  isGreaterThan8Digits,
+  isGreaterThanGivenDigits,
 } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatISO } from "date-fns";
@@ -75,7 +75,13 @@ const ConfirmSaleDialog = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="confirmSale" className="max-w-[600px]">
+      <DialogContentBordered
+        title="confirmSale"
+        className="max-w-[600px]"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+        }}
+      >
         <div>
           <ConfirmSaleForm
             serialNumbers={serialNumbers}
@@ -320,7 +326,7 @@ const ConfirmSaleForm = ({
         intent: "destructiveOutline",
         title: t("pleaseEnterValidAmount"),
       });
-    } else if (isGreaterThan8Digits(totalAmount)) {
+    } else if (isGreaterThanGivenDigits(totalAmount)) {
       toast({
         intent: "destructiveOutline",
         title: "Total Amount must be less than 8 digits.",
