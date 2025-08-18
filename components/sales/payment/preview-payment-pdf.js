@@ -252,10 +252,6 @@ const PreviewPaymentPdf = ({ paymentDetails, accountDetail }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, business, invoiceSettings } = useBridgeContext();
   const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
-  console.log({
-    ola: PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type],
-    translated: t(PAYMENT_PDF_TYPE_TITLE[paymentDetails?.type]),
-  });
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>

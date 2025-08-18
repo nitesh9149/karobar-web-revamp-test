@@ -106,8 +106,6 @@ export function Header({ handleToggleSidebar, isOpen }) {
     isPersonalFinance,
   );
 
-  console.log({ keyboardShortcuts });
-
   return (
     <MotionConfig
       transition={{

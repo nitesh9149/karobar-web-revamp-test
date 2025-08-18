@@ -156,7 +156,6 @@ function getReportsCashStatment(params) {
 
 function getReportsBankStatment(params) {
   return async (props) => {
-    console.log("getReportsBankStatment", props);
     const response = await authAxios.get("/reports/bank-statement/", {
       params: {
         page: props?.pageParam?.page,

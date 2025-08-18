@@ -59,11 +59,6 @@ export const ManageInventorySections = () => {
   const isPermissionViewItemCategory =
     useStaffPermissionCheck("view_item_category");
 
-  console.log(
-    "pricingAndInventoryManagement",
-    t("pricingAndInventoryManagement"),
-  );
-
   return (
     <>
       <div className="space-y-4 w-full">

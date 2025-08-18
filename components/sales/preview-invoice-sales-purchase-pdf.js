@@ -753,8 +753,6 @@ const AmountDetailSection = ({ invoiceDetails }) => {
   const { pdfStyle } = usePDFStyle();
   const { t, numberToWordFormatter } = useBridgeContext();
 
-  console.log({ invoiceDetails });
-
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
