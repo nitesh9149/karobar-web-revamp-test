@@ -106,6 +106,7 @@ import ThermalPrinterButton from "@/components/ReceiptPrinter";
 import { useTranslation } from "@/lib/next-i18next";
 import { TRANSACTION_STATUS_BADGE_INTENT_MAPPING } from "@/features/transaction/constants";
 import { useLanguage } from "@/hooks/use-language";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function SalesTable({
   type,
@@ -374,6 +375,7 @@ const SalesDialogContent = ({
 }) => {
   const router = useRouter();
   const targetRef = useRef(null);
+  const country = useUserCountry();
   const dateFormatter = useDateFormatter();
   const { preferences, user } = useUserStore();
   const quantityFormatter = useQuantityFormatter();
@@ -556,7 +558,7 @@ const SalesDialogContent = ({
                     {invoiceDetails?.party_details.pan_number && (
                       <li className="flex">
                         <BodyMd className="text-default-secondary w-[90px]">
-                          {t("panNumberTerm")}.
+                          {t(country.panNumberTerm)}.
                         </BodyMd>
                         <BodyMd className="font-medium">
                           {invoiceDetails?.party_details.pan_number}

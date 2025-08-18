@@ -84,7 +84,7 @@ function ExtendPlanCard() {
             <OrangeCrownIcon />{" "}
             <HeadingSm>
               {isTrialuser
-                ? t("karobarTrial")
+                ? t("appTrial", { app: region.appName })
                 : t("planFill", { plan: proPlan?.title })}
             </HeadingSm>
           </div>
@@ -450,7 +450,7 @@ function SubscriptionDialogContent({
                         <Input
                           maxLength="100"
                           intent="transparent"
-                          placeholder={t("enterCouponCode")}
+                          placeholder="enterCouponCode"
                           {...field}
                         />
                         <ButtonWithLoader
@@ -887,8 +887,9 @@ function SubscriptionPlanCardBackground({ proPlan, price, applyCouponCode }) {
         </svg>
         <div>
           <HeadingSm className="text-default">
-            {t("planFill", { plan: proPlan?.title })}-{" "}
-            {t("yearFill", { year: "1" })}
+            {t("oneYearPlanFill", { plan: proPlan?.title })}
+            {/* {t("planFill", { plan: proPlan?.title })}-{" "}
+            {t("yearFill", { year: "1" })}*/}
           </HeadingSm>
           <BodySm className="text-default">{t("mobilePlusWeb")}</BodySm>
         </div>

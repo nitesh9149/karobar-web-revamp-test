@@ -36,8 +36,13 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { t, dateFormatter, currencyPositionFormatter, invoiceSettings } =
-    useBridgeContext();
+  const {
+    t,
+    country,
+    dateFormatter,
+    currencyPositionFormatter,
+    invoiceSettings,
+  } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
   const partyStatus = getPartyStatus(paymentDetails?.party_details.balance);
   const balanceLabel = t(BALANCE_LABEL_MAPPINGS[partyStatus]);
@@ -69,7 +74,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
         />
 
         <InfoText
-          label={`${t("PANNo")}`}
+          label={`${t(country.reportPanNumberTerm)}:`}
           value={paymentDetails?.party_details?.pan_number}
         />
         {showPartyBalanceOnInvoice && (

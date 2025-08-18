@@ -212,7 +212,6 @@
   "partyNameRequired": "पार्टीको नाम आवश्यक छ",
   "enterValidEmailAddress": "कृपया सही इमेल ठेगाना हाल्नुहोस्",
   "panNumberTerm": "प्यान नम्बर",
-  "enterPanNo": "प्यान नम्बर प्रविष्ट गर्नुहोस्",
   "searchPartyCategory": "पार्टी क्याटेगरी खोज्नुहोस्",
   "creating": "बन्दैछ ",
   "partyCategoryNameLimit": "पार्टी क्याटेगरीको नाम 100 वर्ण भन्दा बढी हुन सक्दैन",
@@ -712,7 +711,6 @@
   "pleaseSelectDistrict": "कृपया जिल्ला छान्नुहोस्",
   "pleaseSelectMunicipality": "कृपया नगरपालिका छान्नुहोस्",
   "manageSubscription": "सब्स्कृप्सन म्यानेज गर्नुहोस्",
-  "karobarTrial": "Karobar ट्रायल",
   "planFill": "{{plan}} पलान",
   "daysRemaining": "दिन बाँकी",
   "upgradePlan": "अपग्रेड पलान",
@@ -1014,7 +1012,6 @@
   "cashPurchaseReturn": "नगद खरिद फिर्ता",
   "partyName100Limit": "पार्टीको नाम 100 वर्ण भन्दा बढी हुन सक्दैन",
   "addPartiesFill": "पार्टीहरुमा {{ नाम }} हाल्नुहोस्",
-  "PANNo": "प्यान नम्बर",
   "receivedFrom": "बाट प्राप्त",
   "paidTo": "लाई भुक्तान गरियो",
   "voucherNo": "भौचर नम्बर",
@@ -1334,7 +1331,7 @@
   "startingFreeTrialYouAgreeToFollowingConditions": "निःशुल्क परीक्षण सुरु गर्दा, तपाईंले तल उल्लेखित नियम तथा सर्तहरूमा सहमति जनाउनुपर्ने हुन्छ",
   "dataWillBeSecurelyStoredThrougoutTrial": "ट्रायल अवधिभर तपाईंको डाटा सुरक्षित रूपमा स्टोर हुनेछ । यदि ट्रायलपछि अपग्रेड नगर्ने निर्णय गर्नुभयो भने पनि तपाईंले मोबाइल एपमार्फत आफ्नो सम्पूर्ण डाटामा निःशुल्क पहुँच पाउनुहुनेछ",
   "fullAccessToPremiumFeaturesDuringTrial": "ट्रायलको क्रममा, तपाईंसँग करोबार एपका सबै प्रिमियम फिचरहरूमा पूर्ण पहुँच हुनेछ। ट्रायल समाप्त भएपछि यी फिचरहरू प्रयोग गर्न जारी राख्न, तपाईंले प्रीमियम सब्स्कृप्सनमा अपग्रेड गर्न सक्नुहुन्छ",
-  "oneYearPlanFill": "{{plan}} पलान - १ वर्ष",
+  "oneYearPlanFill": "{{ plan }} Plan - 1 Year",
   "businessUpgradeNeeded": "व्यवसाय अपग्रेड आवश्यक छ",
   "cannotAccessBusinessForFollowingReasons": "तपाईंले निम्न मध्ये कुनै एक कारणले यो व्यवसाय पहुँच गर्न सक्नुहुन्न",
   "switchBusiness": "व्यवसाय  स्विच गर्नुहोस्",
@@ -1443,5 +1440,8 @@
   "or": "वा",
   "vat": "भ्याट",
   "division": "",
-  "subDistrict": ""
+  "subDistrict": "",
+  "reportPanNumberTerm": "PAN न",
+  "vatNumberTerm": "",
+  "reportVatNumberTerm": ""
 }

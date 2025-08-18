@@ -38,7 +38,6 @@ import {
 } from "./create-edit-invoice-form";
 import { getPartyStatus } from "@/features/parties/utils";
 import { PARTY_STATUS } from "@/features/parties/constants";
-import { useTranslation } from "@/lib/next-i18next";
 
 const InfoText = ({ label, value, showValue = false }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -132,7 +131,7 @@ const InvoiceDetailsection = ({
   type = "standard",
   invoiceSettings,
 }) => {
-  const { t, dateFormatter } = useBridgeContext();
+  const { t, dateFormatter, country } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   const { currencyPositionFormatter } = useBridgeContext();
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
@@ -171,7 +170,7 @@ const InvoiceDetailsection = ({
               value={invoiceDetails?.party_details?.address}
             />
             <InfoText
-              label={`${t("PANNo")}:`}
+              label={`${t(country.reportPanNumberTerm)}:`}
               value={invoiceDetails?.party_details?.pan_number}
             />
             {showPartyBalanceOnInvoice && (
@@ -278,7 +277,7 @@ const InvoiceDetailsection = ({
           />
 
           <InfoTextCompact
-            label={t("PANNo")}
+            label={t(country.reportPanNumberTerm)}
             value={invoiceDetails?.party_details?.pan_number}
           />
           {showPartyBalanceOnInvoice && (
