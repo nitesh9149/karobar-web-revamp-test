@@ -16,11 +16,31 @@ import {
   ReportPDFLabelValueDisplay,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
+import {
+  MARKET_PRICE_TRANS_KEY,
+  PURCHASE_PRICE_TRANS_KEY,
+  QUANTITY_TRANS_KEY,
+  SALES_PRICE_TRANS_KEY,
+  WHOLESALE_PRICE_TRANS_KEY,
+} from "./item-rate-list-report-section";
 
 export const ItemRateListPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, quantityFormatter, currencyPositionFormatter } =
     useBridgeContext();
+
+  const isSalesPriceSelected = pdfProps.columns.includes(SALES_PRICE_TRANS_KEY);
+
+  const isPurchasePriceSelected = pdfProps.columns.includes(
+    PURCHASE_PRICE_TRANS_KEY,
+  );
+  const isMrpSelected = pdfProps.columns.includes(MARKET_PRICE_TRANS_KEY);
+
+  const isWholesalePriceSelected = pdfProps.columns.includes(
+    WHOLESALE_PRICE_TRANS_KEY,
+  );
+
+  const isQuantitySelected = pdfProps.columns.includes(QUANTITY_TRANS_KEY);
 
   return (
     <Document>
@@ -50,20 +70,20 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead flexValue="1 1 15%">{t("itemName")}</PDFTableHead>
-              {pdfProps.columns.includes("Sales Price") && (
-                <PDFTableHead>{t("salesPrice")}</PDFTableHead>
+              {isSalesPriceSelected && (
+                <PDFTableHead>{t(SALES_PRICE_TRANS_KEY)}</PDFTableHead>
               )}
-              {pdfProps.columns.includes("Purchase Price") && (
-                <PDFTableHead>{t("purchasePrice")}</PDFTableHead>
+              {isPurchasePriceSelected && (
+                <PDFTableHead>{t(PURCHASE_PRICE_TRANS_KEY)}</PDFTableHead>
               )}
-              {pdfProps.columns.includes("MRP") && (
-                <PDFTableHead>{t("mrp")}</PDFTableHead>
+              {isMrpSelected && (
+                <PDFTableHead>{t(MARKET_PRICE_TRANS_KEY)}</PDFTableHead>
               )}
-              {pdfProps.columns.includes("Wholesale Price") && (
-                <PDFTableHead>{t("wholesalePrice")}</PDFTableHead>
+              {isWholesalePriceSelected && (
+                <PDFTableHead>{t(WHOLESALE_PRICE_TRANS_KEY)}</PDFTableHead>
               )}
-              {pdfProps.columns.includes("Quantity") && (
-                <PDFTableHead>{t("quantity")}</PDFTableHead>
+              {isQuantitySelected && (
+                <PDFTableHead>{t(QUANTITY_TRANS_KEY)}</PDFTableHead>
               )}
             </PDFTableHeaderRow>
             {reports?.map((report) => (
@@ -71,28 +91,28 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
                 <PDFTableCell flexValue="1 1 15%">
                   {report?.name || PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                {pdfProps.columns.includes("Sales Price") && (
+                {isSalesPriceSelected && (
                   <PDFTableCell>
                     {report?.sales_price
                       ? currencyPositionFormatter(report.sales_price)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 )}
-                {pdfProps.columns.includes("Purchase Price") && (
+                {isPurchasePriceSelected && (
                   <PDFTableCell>
                     {report?.purchase_price
                       ? currencyPositionFormatter(report.purchase_price)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 )}
-                {pdfProps.columns.includes("MRP") && (
+                {isMrpSelected && (
                   <PDFTableCell>
                     {report?.market_price
                       ? currencyPositionFormatter(report.market_price)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 )}
-                {pdfProps.columns.includes("Wholesale Price") && (
+                {isWholesalePriceSelected && (
                   <PDFTableCell>
                     {report?.wholesale_price
                       ? currencyPositionFormatter(report.wholesale_price)
@@ -100,7 +120,7 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
                   </PDFTableCell>
                 )}
 
-                {pdfProps.columns.includes("Quantity") && (
+                {isQuantitySelected && (
                   <PDFTableCell>
                     {report?.quantity
                       ? `${quantityFormatter(report.quantity)} ${report.unit ?? ""}`
