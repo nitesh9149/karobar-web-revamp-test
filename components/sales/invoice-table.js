@@ -136,7 +136,7 @@ function InvoiceTable({
             ))}
             <TableRow className="border-none">
               <Fragment>
-                <TableCell colspan="2" className="py-0 h-12">
+                <TableCell colSpan="2" className="py-0 h-12">
                   <Button
                     intent="plain"
                     iconStart={PlusIcon}

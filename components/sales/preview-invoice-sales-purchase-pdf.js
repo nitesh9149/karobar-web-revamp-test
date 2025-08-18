@@ -38,6 +38,7 @@ import {
 } from "./create-edit-invoice-form";
 import { getPartyStatus } from "@/features/parties/utils";
 import { PARTY_STATUS } from "@/features/parties/constants";
+import { useTranslation } from "@/lib/next-i18next";
 
 const InfoText = ({ label, value, showValue = false }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -302,6 +303,7 @@ const InvoiceDetailsection = ({
 const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
   const { dateFormatter } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
+  const { t } = useBridgeContext();
   const { currencyPositionFormatter } = useBridgeContext();
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceLabel = BALANCE_LABEL_MAPPINGS_THERMAL[partyStatus] + ":";

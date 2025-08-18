@@ -31,6 +31,17 @@ const useBusinessStore = create((set) => ({
 
         const formattedData = snakeToCamelCase(data);
 
+        const businessMeta = isObjectFormat(formattedData.business.meta.taxRate)
+          ? {
+              ...formattedData.business.meta,
+              taxRate: Object.entries(formattedData.business.meta.taxRate).map(
+                ([key, value]) => ({
+                  [key]: value,
+                }),
+              ),
+            }
+          : formattedData.business.meta;
+
         set({
           isBusinessInfoLoading: false,
           permissions: formattedData.permissions,
@@ -40,7 +51,7 @@ const useBusinessStore = create((set) => ({
             isPersonalFinance:
               formattedData.business.profileType === "personal",
           },
-          settings: formattedData.business.meta,
+          settings: businessMeta,
         });
       }
     } catch (error) {
@@ -53,6 +64,16 @@ const useBusinessStore = create((set) => ({
     try {
       const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
       const formattedData = snakeToCamelCase(data);
+      const businessMeta = isObjectFormat(formattedData.business.meta.taxRate)
+        ? {
+            ...formattedData.business.meta,
+            taxRate: Object.entries(formattedData.business.meta.taxRate).map(
+              ([key, value]) => ({
+                [key]: value,
+              }),
+            ),
+          }
+        : formattedData.business.meta;
       set({
         isBusinessInfoLoading: false,
         permissions: formattedData.permissions,
@@ -61,7 +82,7 @@ const useBusinessStore = create((set) => ({
           ...formattedData.business,
           isPersonalFinance: formattedData.business.profileType === "personal",
         },
-        settings: formattedData.business.meta,
+        settings: businessMeta,
       });
 
       Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
@@ -124,5 +145,11 @@ const useBusinessStore = create((set) => ({
     }));
   },
 }));
+
+function isObjectFormat(taxRate) {
+  return (
+    typeof taxRate === "object" && taxRate !== null && !Array.isArray(taxRate)
+  );
+}
 
 export { useBusinessStore };

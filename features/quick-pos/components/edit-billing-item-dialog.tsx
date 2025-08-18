@@ -69,7 +69,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
         type: item?.isSecondaryUnit ? "secondary" : "primary",
       },
       rate: {
-        price: Number(item?.rate) || null,
+        price: Number(item?.rate) || "",
       },
       discount: {
         discountPercent: Number(item?.discountPercent) || "",
@@ -84,7 +84,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   const { setValue } = form;
 
   const quantity = Number(form.watch("quantity").stock);
-  const rate = form.watch("rate").price;
+  const rate = Number(form.watch("rate").price);
 
   const totalAMmount = quantity * rate;
 

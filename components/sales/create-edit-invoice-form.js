@@ -33,7 +33,7 @@ import {
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   getTransactionStatusTransKey,
-  isGreaterThan8Digits,
+  isGreaterThanGivenDigits,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
@@ -342,9 +342,8 @@ function CreateEditInvoiceForm({
 
       if (!isDiscountAmountFocused) {
         const discountAmountFromPercent =
-          Number(discountPercent) >= 100
-            ? 0
-            : subtotal * (Number(discountPercent) / 100);
+          subtotal * (Number(discountPercent) / 100);
+
         setValue("discount", {
           discountPercent: discountPercent || "",
           discountAmount: Number(discountAmountFromPercent.toFixed(2) || ""),
@@ -869,7 +868,7 @@ function CreateEditInvoiceForm({
 
     if (data.receivedAmount > data.totalAmount) {
       toast({ intent: "destructiveOutline", title: t("pleaseEnterValidAmt") });
-    } else if (isGreaterThan8Digits(data.totalAmount)) {
+    } else if (isGreaterThanGivenDigits(data.totalAmount)) {
       toast({
         intent: "destructiveOutline",
         title: "Total Amount must be less than 8 digits.",

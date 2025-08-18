@@ -26,7 +26,7 @@ import {
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   isCurrentBusinessArchived,
-  isGreaterThan8Digits,
+  isGreaterThanGivenDigits,
 } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
@@ -311,7 +311,7 @@ const IncomeExpenseForm = ({
       formData.append("meta", "{}");
     }
 
-    if (isGreaterThan8Digits(data.totalAmount)) {
+    if (isGreaterThanGivenDigits(data.totalAmount)) {
       toast({
         intent: "destructiveOutline",
         title: "Total Amount must be less than 8 digits.",

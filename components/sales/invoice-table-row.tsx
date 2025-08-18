@@ -689,6 +689,12 @@ const InvoiceInputCell = React.forwardRef(
     const translatedCurrencyCode = t(preferences.currency.translation);
     const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
 
+    const removeTrailingDot = translatedCurrencyCode.includes(".")
+      ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
+      : translatedCurrencyCode;
+
+    const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
+
     return (
       <td className={cn("relative p-0 h-12 border-border border", className)}>
         {(name === "amount" || name === "rate") && (
@@ -797,11 +803,24 @@ const InvoiceInputCell = React.forwardRef(
           <input
             className={cn(
               "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-              name === "amount" ? "px-10" : "pl-10",
+              name === "amount" && startIcon && "px-10",
+              name === "amount" && endIcon && "pr-16",
+              name === "rate" && startIcon && "pl-10",
+              name === "rate" && endIcon && "pr-10",
             )}
             onChange={handleChange}
             {...props}
           />
+        )}
+        {name === "amount" && (
+          <span className="absolute text-default inset-y-0 right-[38px] flex items-center pointer-events-none">
+            {endIcon}
+          </span>
+        )}
+        {name === "rate" && (
+          <span className="absolute text-default inset-y-0 right-3 flex items-center pointer-events-none">
+            {endIcon}
+          </span>
         )}
         {name === "amount" && lastCell && (
           <span

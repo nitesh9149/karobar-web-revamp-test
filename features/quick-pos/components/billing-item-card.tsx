@@ -52,6 +52,7 @@ const BillingItemCard = ({ item, remove, update, index }) => {
             item={item}
             open={openEditDialog}
             setOpen={setOpenEditDialog}
+            update={update}
             index={index}
             remove={remove}
           >

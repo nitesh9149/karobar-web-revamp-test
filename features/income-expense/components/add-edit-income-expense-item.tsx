@@ -22,6 +22,7 @@ import { currencies, CurrencyPositionEnum } from "@/config/region";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 export const AddEditIncomeExpenseItem = ({
   disabled,
@@ -172,30 +173,46 @@ const IncomeExpenseInputCell = ({
 
   const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
 
-  const handleChange = (e) => {
-    let text = e.target.value;
-    // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+  const removeTrailingDot = translatedCurrencyCode.includes(".")
+    ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
+    : translatedCurrencyCode;
 
-    // Extract the part before and after the decimal point
-    const parts = text.split(".");
+  const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
 
-    if (parts.length > 2) {
-      // If there's more than one dot, keep only the first part and the first dot
-      text = parts[0] + "." + parts[1];
+  const country = useUserCountry();
+
+  const parts = new Intl.NumberFormat(
+    country.intlCodeForNumberFormat,
+  ).formatToParts(123.23);
+
+  const decimalSeparator = parts.find((part) => {
+    if (part.type === "decimal") {
+      return part.value;
+    }
+  })!.value;
+
+  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let input = e.target.value;
+
+    input = input.replace(regex, "");
+
+    const parts = input.split(decimalSeparator);
+
+    let output = "";
+
+    if (parts[0].length > country.amountLength) {
+      parts[0] = parts[0].substring(0, country.amountLength);
     }
 
-    // Ensure at most 8 digits before the decimal point
-    if (parts[0].length > 8) {
-      parts[0] = parts[0].substring(0, 8);
-    }
-
-    // Ensure exact decimalPlace after the decimal point
     if (parts.length > 1 && parts[1].length > decimalPlace) {
       parts[1] = parts[1].substring(0, decimalPlace);
     }
-    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    Number.isNaN(Number(text)) ? "" : onChange(text);
+
+    output =
+      parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
+    onChange(output.replace(decimalSeparator, "."));
   };
 
   return (
@@ -206,7 +223,7 @@ const IncomeExpenseInputCell = ({
         disabled && "border-border",
       )}
     >
-      {name === "rate" && (
+      {name === "rate" && startIcon && (
         <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
           {startIcon}
         </span>
@@ -219,13 +236,19 @@ const IncomeExpenseInputCell = ({
         }
         className={cn(
           "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
-          name === "rate" && "px-10",
+          name === "rate" && startIcon && "px-10",
+          name === "rate" && endIcon && "pr-16",
           disabled &&
             "!bg-surface-disabled hover:!bg-surface-disabled !text-default pointer-events-none",
         )}
         placeholder={t(placeholder)}
         {...props}
       />
+      {name === "rate" && endIcon && (
+        <span className="absolute inset-y-0 right-[38px] flex items-center pointer-events-none">
+          {endIcon}
+        </span>
+      )}
       {disabled
         ? null
         : name === "rate" && (

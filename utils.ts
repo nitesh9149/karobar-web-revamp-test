@@ -19,7 +19,7 @@ import {
   subDays,
   subMonths,
 } from "date-fns";
-import { CalendarTypeEnum } from "./config/region";
+import { CalendarTypeEnum, region } from "./config/region";
 import NepaliDate from "nepali-date-converter";
 import Cookies from "js-cookie";
 import _debounce from "lodash/debounce";
@@ -30,6 +30,8 @@ import {
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
 import { TRANSACTION_STATUS } from "./features/transaction/constants";
 import { type DebouncedFunc, type DebounceSettings } from "lodash";
+import { useUserCountry } from "./hooks/use-user-country";
+import { useUserStore } from "./stores/user";
 
 function debounce<T extends (...args: any[]) => any>(
   fn: T,
@@ -766,13 +768,18 @@ function sanitizeExcelValueOfObj(payload: object) {
   }, {});
 }
 
-function isGreaterThan8Digits(value: number | string): boolean {
+function isGreaterThanGivenDigits(value: number | string): boolean {
+  const user = useUserStore.getState().user;
+  const country = region.countries.find(
+    (country) => country.code === user?.country?.code,
+  );
+  const amountLength = country?.amountLength || 8;
   const digitsOnly =
     typeof value === "number"
       ? Math.floor(Math.abs(value)).toString()
       : value.replace(/\D/g, ""); // remove non-digit characters
 
-  return digitsOnly.length > 8;
+  return digitsOnly.length > amountLength;
 }
 
 function getManualOrNumber(
@@ -826,6 +833,6 @@ export {
   isOneOf,
   isCurrentBusinessArchived,
   sanitizeExcelValueOfObj,
-  isGreaterThan8Digits,
+  isGreaterThanGivenDigits,
   getManualOrNumber,
 };
