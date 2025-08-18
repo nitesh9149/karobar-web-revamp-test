@@ -264,21 +264,13 @@ const PreviewPaymentPdf = ({ paymentDetails, accountDetail }) => {
         <AmountDetailSection paymentDetails={paymentDetails} />
         <RemarksSection paymentDetails={paymentDetails} />
         <TermsSection invoiceSettings={invoiceSettings} />
-        {invoiceSettings.showBankQrOnInvoice &&
-          business.bankQr &&
-          invoiceSettings.showBankQrOnInvoice(
-            <View style={pdfStyle.flexCol}>
-              <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
-              <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
-            </View>,
-          )}
         <BankDetailSection
           accountDetail={accountDetail}
           invoiceSettings={invoiceSettings}
         />
         {business.bankQr && invoiceSettings.showBankQrOnInvoice && (
           <View style={pdfStyle.flexCol}>
-            <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+            <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
             <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
           </View>
         )}
