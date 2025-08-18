@@ -201,10 +201,6 @@ const PositiveDecimalInput = React.forwardRef<
 
   const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
 
-  const [localeValue, setLocaleValue] = React.useState(() => {
-    return String(value).replace(".", decimalSeparator);
-  });
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let input = e.target.value;
 
@@ -225,67 +221,20 @@ const PositiveDecimalInput = React.forwardRef<
     output =
       parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
 
-    setLocaleValue(output);
     onChange(output.replace(decimalSeparator, "."));
   };
-
-  // TODO: This is not a good approach, Refactor when you have time
-  React.useEffect(() => {
-    const newLocaleValue = String(value).replace(".", decimalSeparator);
-    console.log({ newLocaleValue });
-    setLocaleValue(newLocaleValue);
-  }, [decimalSeparator, value]);
-
-  console.log({ localeValue, value });
 
   return (
     <InputwithIcons
       ref={ref}
-      {...props}
-      value={localeValue}
+      value={String(value).replace(".", decimalSeparator)}
       onChange={handleChange}
+      {...props}
     />
   );
 });
 
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
-
-const PositiveDecimalInputForDecimal = React.forwardRef<
-  HTMLInputElement,
-  Omit<InputWithIconsProps, "onChange"> & {
-    onChange: (v: string) => void;
-    decimalPlace?: number;
-  }
->(({ onChange, decimalPlace = 2, ...props }, ref) => {
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let text = e.target.value;
-    // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
-
-    // Extract the part before and after the decimal point
-    const parts = text.split(".");
-
-    if (parts.length > 2) {
-      // If there's more than one dot, keep only the first part and the first dot
-      text = parts[0] + "." + parts[1];
-    }
-
-    // Ensure at most 8 digits before the decimal point
-    if (parts[0].length > 8) {
-      parts[0] = parts[0].substring(0, 8);
-    }
-
-    // Ensure exact decimalPlace after the decimal point
-    if (parts.length > 1 && parts[1].length > decimalPlace) {
-      parts[1] = parts[1].substring(0, decimalPlace);
-    }
-    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    Number.isNaN(Number(text)) ? "" : onChange(text);
-  };
-
-  return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
-});
-PositiveDecimalInputForDecimal.displayName = "PositiveDecimalInputForDecimal";
 
 const PhoneNumberInput = React.forwardRef<
   HTMLInputElement,
@@ -538,5 +487,4 @@ export {
   PositiveDecimalInput,
   PhoneNumberInput,
   PanNumberInput,
-  PositiveDecimalInputForDecimal,
 };
