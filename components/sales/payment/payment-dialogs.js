@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "next-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 const AddPaymentDialog = ({
   type,
@@ -21,6 +21,8 @@ const AddPaymentDialog = ({
   const createPermissionKey =
     type === "payment-in" ? "create_sale" : "create_purchase";
   const isPermissionCreateSale = useStaffPermissionCheck(createPermissionKey);
+
+  console.log({ type });
 
   return (
     <>

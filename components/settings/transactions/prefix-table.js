@@ -126,7 +126,7 @@ const DeletePrefixSection = ({ type, prefix }) => {
           className="max-w-[430px]"
           descriptionClassName="mb-6"
           title={`${t("deletePrefix")}?`}
-          description={`${t("deletePrefixConfirm")}?`}
+          description={`${t("deletePrefixConfirm")}`}
         >
           <AlertDialogFooter>
             <AlertDialogCancel asChild>

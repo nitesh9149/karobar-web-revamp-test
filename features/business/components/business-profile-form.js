@@ -300,7 +300,7 @@ const BusinessProfileForm = () => {
                   name="province"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("province")}</FormLabel>
+                      <FormLabel>{t(country.provinceTerm)}</FormLabel>
                       <ProvinceComboBox
                         {...field}
                         onChange={(idx) => {
@@ -318,7 +318,7 @@ const BusinessProfileForm = () => {
                   name="district"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("district")}</FormLabel>
+                      <FormLabel>{t(country.districtTerm)}</FormLabel>
                       <DistrictComboBox
                         province={province}
                         {...field}
@@ -337,7 +337,7 @@ const BusinessProfileForm = () => {
                   name="municipality"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("municipality")}</FormLabel>
+                      <FormLabel>{t(country.municipalityTerm)}</FormLabel>
                       <MunicipalityComboBox district={district} {...field} />
                       <FormMessage />
                     </FormItem>

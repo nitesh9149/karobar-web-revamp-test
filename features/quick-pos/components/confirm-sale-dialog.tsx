@@ -174,7 +174,7 @@ const ConfirmSaleForm = ({
 
   const defaultValues = {
     party: transactionSettings.setCashSaleByDefault
-      ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH["sale"] }
+      ? { idx: "cash", name: t(INVOICE_TYPE_TITLE_CASH["sale"]) }
       : "",
     invoiceNumber: prevSerialNumber,
     manualInvoiceNumber: "",
@@ -216,7 +216,9 @@ const ConfirmSaleForm = ({
       } else {
         toast({
           intent: "successOutline",
-          title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+          title: t("addedSuccessfully", {
+            text: t(INVOICE_TYPE_MESSAGE_TITLE["sale"]),
+          }),
         });
         form.reset(defaultValues);
         onSuccess?.();
@@ -351,14 +353,12 @@ const ConfirmSaleForm = ({
                       className={!isManualInvoiceNumber ? "hidden" : ""}
                     >
                       <div className="flex items-center justify-between">
-                        <FormLabel>{INVOICE_TYPE_NUMBER["sale"]}</FormLabel>
+                        <FormLabel>{t(INVOICE_TYPE_NUMBER["sale"])}</FormLabel>
                         <Button
-                          onClick={() => {
-                            setIsManualInvoiceNumber(false);
-                          }}
-                          intent="plain"
                           size="2"
+                          intent="plain"
                           className="p-0 h-auto"
+                          onClick={() => setIsManualInvoiceNumber(false)}
                         >
                           {t("autoGenerate")}
                         </Button>
@@ -377,7 +377,7 @@ const ConfirmSaleForm = ({
                   render={({ field }) => (
                     <FormItem className={isManualInvoiceNumber ? "hidden" : ""}>
                       <div className="flex items-center justify-between">
-                        <FormLabel>{INVOICE_TYPE_NUMBER["sale"]}</FormLabel>
+                        <FormLabel>{t(INVOICE_TYPE_NUMBER["sale"])}</FormLabel>
                         <Button
                           size="2"
                           intent="plain"

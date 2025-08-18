@@ -36,6 +36,7 @@ import {
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { TRANSACTION_TYPE } from "../transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const partyKeys = {
   all: ["business", "party"],
@@ -324,13 +325,13 @@ function useCreatePartyAdjustments({ onSuccess, ...rest }) {
       onSuccess(data);
 
       let toastOptions = {
-        title: "Party balance added successfully",
         intent: "successOutline",
+        title: "partyBalanceAddedSuccessfully",
       };
 
       if (data.type === TRANSACTION_TYPE.reduceBalance) {
         toastOptions = {
-          title: "Party balance reduced successfully",
+          title: "partyBalanceReducedSuccessfully",
           intent: "destructiveOutline",
         };
       }
@@ -343,6 +344,7 @@ function useCreatePartyAdjustments({ onSuccess, ...rest }) {
 
 function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const invalidateQueriesRelatedtoPartyAdjustment =
     useInvalidatePartyAdjustmentRelatedQueries();
 
@@ -360,7 +362,7 @@ function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
       }
 
       toast({
-        title: "Party balance updated successfully",
+        title: t("partyBalanceUpdatedSuccessfully"),
         intent: toastIntent,
       });
     },
@@ -378,7 +380,7 @@ function useDeletePartyAdjustments({ onSuccess, ...rest }) {
     onSuccess: (data) => {
       invalidateQueriesRelatedtoPartyAdjustment();
       onSuccess(data);
-      toast({ title: "Party balance deleted successfully" });
+      toast({ title: "partyBalanceDeletedSuccessfully" });
     },
     ...rest,
   });

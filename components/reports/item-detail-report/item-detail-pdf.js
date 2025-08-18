@@ -43,7 +43,7 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>{t("date")}</PDFTableHead>
-              <PDFTableHead>Txn Type</PDFTableHead>
+              <PDFTableHead>{t("txnType")}</PDFTableHead>
               <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
               <PDFTableHead>{t("quantity")}</PDFTableHead>
               <PDFTableHead>{t("closingQuantity")}</PDFTableHead>

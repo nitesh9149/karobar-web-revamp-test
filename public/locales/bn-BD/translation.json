@@ -47,8 +47,6 @@
   "whatsNew": "নতুন কী এসেছে",
   "settings": "সেটিংস",
   "usefulTools": "দরকারি টুলস",
-  "personal": "ব্যক্তিগত",
-  "business": "ব্যবসা",
   "management": "ম্যানেজমেন্ট",
   "others": "অন্যান্য",
   "continue": "চালিয়ে যান",
@@ -1441,5 +1439,7 @@
   "idr": "",
   "bdt": "৳",
   "or": "অথবা",
-  "vat": "ভ্যাট"
+  "vat": "ভ্যাট",
+  "division": "বিভাগ",
+  "subDistrict": "উপজেলা'"
 }

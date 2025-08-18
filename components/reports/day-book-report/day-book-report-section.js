@@ -183,7 +183,7 @@ const DayBookReportSection = ({ type }) => {
             <ReportCard
               amount={overview?.total_purchases ?? 0}
               description="totalPurchases"
-              infor={`${t("purchase")} - ${t("purchaseReturn")}`}
+              info={`${t("purchase")} - ${t("purchaseReturn")}`}
             />
           </ReportCardWrapper>
           <div>

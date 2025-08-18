@@ -21,7 +21,7 @@ export function useTranslatedType() {
       party: boolean;
     }) => {
       const transactionTypeMap: Record<string, string> = {
-        [TRANSACTION_TYPE.sale]: "sale",
+        [TRANSACTION_TYPE.sale]: "salesInvoice",
         [TRANSACTION_TYPE.purchase]: "purchase",
         [TRANSACTION_TYPE.paymentIn]: "paymentIn",
         [TRANSACTION_TYPE.paymentOut]: "paymentOut",
