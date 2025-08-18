@@ -19,6 +19,11 @@ class Country {
   enableBusinessArchiveAndFiscalYearClosing: boolean;
   defaultTaxRate: string;
 
+  // facebookMessengerLink: string;
+  provinceTerm: string;
+  districtTerm: string;
+  municipalityTerm: string;
+
   constructor({
     name,
     code,
@@ -37,6 +42,9 @@ class Country {
     intlCodeForNumberFormat,
     enableBusinessArchiveAndFiscalYearClosing,
     defaultTaxRate,
+    provinceTerm,
+    municipalityTerm,
+    districtTerm,
   }: {
     name: string;
     code: string;
@@ -54,6 +62,9 @@ class Country {
     intlCodeForNumberFormat?: string;
     enableBusinessArchiveAndFiscalYearClosing?: boolean;
     defaultTaxRate: string;
+    provinceTerm?: string;
+    districtTerm?: string;
+    municipalityTerm?: string;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -76,6 +87,9 @@ class Country {
       enableBusinessArchiveAndFiscalYearClosing ?? false;
     this.intlCodeForNumberFormat = intlCodeForNumberFormat ?? "en";
     this.defaultTaxRate = defaultTaxRate;
+    this.provinceTerm = provinceTerm ?? "province";
+    this.districtTerm = districtTerm ?? "district";
+    this.municipalityTerm = municipalityTerm ?? "municipality";
   }
 }
 
@@ -133,12 +147,16 @@ const countries = {
     whatsAppNumber: "+8801805115449",
     enablePan: true,
     panNumberLength: 13,
-    availablePaymentMethods: [PaymentMethodEnum.Tazapay, PaymentMethodEnum.Qr],
+    availablePaymentMethods: [PaymentMethodEnum.Qr],
     enableBusinessLocation: true,
     amountLength: 10,
     showHSCode: false,
     enableBusinessArchiveAndFiscalYearClosing: true,
     defaultTaxRate: "15.00",
+
+    provinceTerm: "division",
+    districtTerm: "district",
+    municipalityTerm: "subDistrict",
   }),
 };
 

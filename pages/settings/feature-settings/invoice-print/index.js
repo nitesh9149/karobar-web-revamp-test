@@ -6,7 +6,6 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { ManageInvoiceSettingsSection } from "@/components/settings/invoice-print/manage-invoice-settings";
 
 import { NextSeo } from "@/lib/next-seo";
-import { useTranslation } from "@/lib/next-i18next";
 
 const InvoicePrintSettingsPage = () => {
   const { data: paymentMethods, isLoading } = usePaymentAccounts();

@@ -134,7 +134,9 @@ function ArchiveBusinessPage() {
           <Fragment>
             <hgroup className="space-y-8">
               <HeadingXl>
-                {t("areYouSureYouWantToArchiveBusinessFill")}
+                {t("areYouSureYouWantToArchiveBusinessFill", {
+                  name: business.name,
+                })}
               </HeadingXl>
               <BodyMd className="font-normal text-default-secondary">
                 {`${t("ifYouProceed")}:`}
@@ -150,7 +152,7 @@ function ArchiveBusinessPage() {
             </ul>
 
             <BodySm className="pt-8">
-              {`${t("ifYouUnderstandAndAgreePleaseConfirm")}:`}
+              {`${t("ifYouUnderstandAndAgreePleaseConfirm")}`}
             </BodySm>
 
             <p
@@ -230,7 +232,7 @@ function ArchiveBusinessPage() {
 function useLists() {
   const { t } = useTranslation();
   return [
-    { title: t("currenBusinessProfileWillBeArchivedAndAvailableInReadMode") },
+    { title: t("currentBusinessProfileWillBeArchivedAndAvailableInReadMode") },
     { title: t("youWontBeAbleToAddEditArchiveProfileData") },
   ];
 }

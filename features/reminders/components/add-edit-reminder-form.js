@@ -102,7 +102,7 @@ function AddEditReminderForm({
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="eg. Collect payment from ram"
+                    placeholder="egCollectPaymentFromName"
                     maxLength="300"
                     {...field}
                   />

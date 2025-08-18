@@ -208,7 +208,7 @@ const PartyStatementReportSection = () => {
           <ReportSectionHeaders
             count={partiesCount}
             title="partyStatement"
-            fileName={`${party?.name}_Statement`}
+            fileName={t("partyStatementFilenameFill", { party: party?.name })}
             filterObj={filterObj}
             disabled={isLoading || partiesCount < 1}
             pdfProps={{
@@ -378,8 +378,6 @@ const TransactionRow = ({
   const isTransactionPurchaseOrSaleReturn =
     transaction.type === "purchase" || transaction.type === "sale-return";
 
-  console.log({ transaction });
-
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -503,7 +501,7 @@ const IconSwitch = ({ isSwitchActive, setIsSwitchActive }) => {
             <StacksIcon />
           </IconButton>
         </TooltipTrigger>
-        <TooltipContent title="Normal View" />
+        <TooltipContent title="normalView" />
       </Tooltip>
 
       {/* Button 2: Accounting View */}
@@ -521,7 +519,7 @@ const IconSwitch = ({ isSwitchActive, setIsSwitchActive }) => {
             <FinanceIcon />
           </IconButton>
         </TooltipTrigger>
-        <TooltipContent title="Accounting View" />
+        <TooltipContent title="accountingView" />
       </Tooltip>
     </div>
   );

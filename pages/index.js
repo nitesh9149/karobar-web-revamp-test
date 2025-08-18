@@ -20,7 +20,6 @@ import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 import { QuickPosButton } from "@/components/quick-pos-button";
 import { useLanguage } from "@/hooks/use-language";
-import { addDays, formatDistanceToNow, formatRelative } from "date-fns";
 
 function DashboardPage() {
   const router = useRouter();

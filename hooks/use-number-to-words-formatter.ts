@@ -25,6 +25,18 @@ export function useNumberToWordFormatter() {
         if (language.languageCode === "en") {
           return new ToWords({ localeCode: "en-BD" }).convert(formattedNumber, {
             currency: true,
+            currencyOptions: {
+              name: "Taka",
+              plural: "Taka",
+              singular: "Taka",
+              symbol: "৳",
+              fractionalUnit: {
+                name: "Poisha",
+                singular: "Poisha",
+                plural: "Poisha",
+                symbol: "",
+              },
+            },
           });
         } else {
           return toBengaliWord(formattedNumber);

@@ -423,7 +423,7 @@ function DeletePartyAdjustBalanceAlertDialog({
       </AlertDialogTrigger>
       <AlertDialogContentBasic
         title={`${t("deleteAdjustedBalance")}?`}
-        description={`${t("deleteAdjustedBalanceConfirm")}?`}
+        description={`${t("deleteAdjustedBalanceConfirm", { partyName })}?`}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>

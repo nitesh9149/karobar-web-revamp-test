@@ -85,6 +85,7 @@ export function UnitsTable() {
                         )}
                       </TableCell>
                       <TableCell>{short || TABLE_FALLBACK_TEXT}</TableCell>
+
                       {/* changed to reflect UI */}
                       <TableCell action>
                         <div className="flex gap-2">

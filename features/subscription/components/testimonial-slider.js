@@ -6,9 +6,12 @@ import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import RegionImage from "@/components/region-image";
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function TestimonialSlider({ testimonials }) {
   const { t } = useTranslation();
+  const country = useUserCountry();
+  const isNepal = country.code === "np";
   return (
     <div className="flex flex-col gap-12 items-center justify-between h-full">
       <div className="w-full h-full grid items-end">
@@ -17,7 +20,8 @@ function TestimonialSlider({ testimonials }) {
             unoptimized
             fill
             alt={t("onboardingTitle1")}
-            src="login-slider-1.png"
+            absolute={!isNepal}
+            src={isNepal ? "login-slider-1.png" : "/img/login-slider-1.png"}
             className="w-full h-full object-contain"
           />
         </figure>

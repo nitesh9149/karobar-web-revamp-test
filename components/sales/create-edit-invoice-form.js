@@ -54,7 +54,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { PartiesCombobox } from "@/components/parties-combobox";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -131,6 +131,8 @@ function CreateEditInvoiceForm({
   const formRef = useRef();
   const invoiceMessageTitle = t(INVOICE_TYPE_MESSAGE_TITLE[type]);
   const isQuotation = type === "estimate";
+
+  const dueDates = useDueDates();
 
   const showPerfixSelect =
     type === "sale" || type === "sale-return" || type === "estimate";
@@ -910,6 +912,14 @@ function CreateEditInvoiceForm({
     <Form {...form}>
       <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
         <section className="bg-background rounded-5 p-8">
+          {/* <Button
+            onClick={() => {
+              const values = form.getValues();
+              console.log({ values });
+            }}
+          >
+            Get Form Values
+          </Button>*/}
           <div className="flex items-center justify-between flex-wrap gap-6">
             <FormField
               control={form.control}
@@ -1142,23 +1152,46 @@ function CreateEditInvoiceForm({
                                   value={value.discountAmount}
                                   onChange={(value) => {
                                     setIsDiscountAmountFocused(true);
-                                    if (subtotal) {
-                                      let discountPercentValue = value
-                                        ? Number(
-                                            ((value / subtotal) * 100).toFixed(
-                                              2,
-                                            ),
-                                          )
-                                        : "";
-                                      if (discountPercentValue >= 100) {
-                                        discountPercentValue = 100;
-                                        value = subtotal;
-                                      }
-                                      onChange({
-                                        discountPercent: discountPercentValue,
-                                        discountAmount: value,
-                                      });
+
+                                    if (!subtotal) return;
+
+                                    let discountPercent = 0;
+
+                                    if (value) {
+                                      discountPercent = (
+                                        (value / subtotal) *
+                                        100
+                                      ).toFixed(2);
                                     }
+
+                                    onChange({
+                                      discountPercent: Math.min(
+                                        100,
+                                        discountPercent,
+                                      ),
+                                      discountAmount: Math.min(
+                                        +value,
+                                        subtotal,
+                                      ),
+                                    });
+
+                                    // if (subtotal) {
+                                    //   let discountPercentValue = value
+                                    //     ? Number(
+                                    //         ((value / subtotal) * 100).toFixed(
+                                    //           2,
+                                    //         ),
+                                    //       )
+                                    //     : "";
+                                    //   if (discountPercentValue >= 100) {
+                                    //     discountPercentValue = 100;
+                                    //     value = subtotal;
+                                    //   }
+                                    //   onChange({
+                                    //     discountPercent: discountPercentValue,
+                                    //     discountAmount: value,
+                                    //   });
+                                    // }
                                   }}
                                 />
                               </FormControl>
@@ -1672,7 +1705,7 @@ function CreateEditInvoiceForm({
                     render={({ field: { value, onChange } }) => (
                       <FormItem className="flex-row gap-x-4 justify-between items-center w-full">
                         <FormLabel className="font-normal text-16 flex-shrink-0">
-                          {isQuotation ? "Valid Upto" : "Due Date"}
+                          {t(isQuotation ? "validUpTo" : "dueDate")}
                         </FormLabel>
                         <div
                           className={
@@ -2041,15 +2074,22 @@ function useInvoiceSchema({ isManualInvoiceNumber }) {
     });
 }
 
-const dueDates = [
-  { label: "None", value: "none" },
-  { label: "7 Days", value: "7" },
-  { label: "15 Days", value: "15" },
-  { label: "30 Days", value: "30" },
-  { label: "45 Days", value: "45" },
-  { label: "60 Days", value: "60" },
-  { label: "Custom", value: "custom" },
-];
+function useDueDates() {
+  const { t } = useTranslation();
+  return useMemo(
+    () =>
+      [
+        { label: "none", value: "none" },
+        { label: "7Days", value: "7" },
+        { label: "15Days", value: "15" },
+        { label: "30Days", value: "30" },
+        { label: "45Days", value: "45" },
+        { label: "60Days", value: "60" },
+        { label: "custom", value: "custom" },
+      ].map((option) => ({ ...option, label: t(option.label) })),
+    [t],
+  );
+}
 
 const INVOICE_TYPE_TITLE = {
   sale: "salesInvoice",

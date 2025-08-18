@@ -212,9 +212,7 @@ function AccountSwitch() {
                     </Tooltip>
 
                     <p className="flex items-center gap-x-1">
-                      <BodyXs as="span" className="capitalize">
-                        {profileType}
-                      </BodyXs>
+                      <BodyXs as="span">{t(profileType)}</BodyXs>
                       <span className="bg-fill size-1 rounded-full"></span>
                       <BodyXs as="span">{role}</BodyXs>
                     </p>
@@ -391,7 +389,7 @@ function AddPersonalForm({ children, onSuccess }) {
                   <Input
                     maxLength="100"
                     intent="transparent"
-                    placeholder="eg. Ram Karki"
+                    placeholder="egRamKarki"
                     {...field}
                   />
                 </FormControl>

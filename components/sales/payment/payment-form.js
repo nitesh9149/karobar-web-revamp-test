@@ -295,9 +295,12 @@ const PaymentForm = ({
 
       toast({
         intent: isPaymentIn ? "successOutline" : "destructiveOutline",
-        title: t(`${isEditMode ? "added" : "updated"}Successfully`, {
-          text: paymentTypeTitle,
-        }),
+        title: t(
+          isEditMode ? "updatedSuccessfully" : "recordedSuccessfullyFill",
+          {
+            text: paymentTypeTitle,
+          },
+        ),
 
         description: t(
           isEditMode
@@ -679,7 +682,9 @@ const PaymentForm = ({
                         createOrUpdatePaymentMutation.isPending
                       }
                     >
-                      {t(isEditMode ? "update" : "save")}{" "}
+                      {t(isEditMode ? "updateFill" : "saveFill", {
+                        text: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
+                      })}
                     </ButtonWithLoader>
                   )}
                   {isEditMode ? (

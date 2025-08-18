@@ -117,7 +117,7 @@ const TermsAndConditionsForm = ({
                       />
                     </FormControl>
                     <FormLabel>
-                      {t("showTermsAndConditioinsOnInvoice")}
+                      {t("showTermsAndConditionsOnInvoice")}
                     </FormLabel>
                   </div>
                 </FormItem>

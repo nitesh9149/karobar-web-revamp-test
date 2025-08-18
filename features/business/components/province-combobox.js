@@ -47,7 +47,7 @@ const ProvinceComboBox = forwardRef(function (
             intent={triggerIntent}
             displayValue={displayValue}
           >
-            {displayValue ?? t("selectFill", { text: t("province") })}
+            {displayValue ?? t("selectFill", { text: province })}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
@@ -58,9 +58,7 @@ const ProvinceComboBox = forwardRef(function (
       >
         <Command>
           <CommandInput placeholder="search" />
-          <CommandEmpty>
-            {t("noFoundFill", { term: t("province") })}.
-          </CommandEmpty>
+          <CommandEmpty>{t("noFoundFill", { term: province })}.</CommandEmpty>
           <CommandList>
             {data?.map((province) => {
               const isSelected = province.idx === value;

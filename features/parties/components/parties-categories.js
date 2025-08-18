@@ -196,7 +196,7 @@ const DeleteCategoryDialog = ({ idx, canDelete }) => {
         }
         description={
           canDelete
-            ? `${t("deleteCategoryConfirm")}?`
+            ? `${t("deleteCategoryConfirm")}`
             : t("cannotDeleteCategoryDesc")
         }
       >
