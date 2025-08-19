@@ -85,7 +85,7 @@ function ExtendPlanCard() {
             <OrangeCrownIcon />{" "}
             <HeadingSm>
               {isTrialuser
-                ? t("appTrial", { app: region.appName })
+                ? t("appTrialFill", { app: region.appName })
                 : t("planFill", { plan: proPlan?.title })}
             </HeadingSm>
           </div>
@@ -479,7 +479,7 @@ function SubscriptionDialogContent({
                   <ButtonRadioItem
                     intent="neutralAccent"
                     className={cn(
-                      "text-14 font-normal px-3 py-2 relative",
+                      "text-14 font-normal px-4 py-2 relative",
                       duration === idx &&
                         "text-primary border border-primary bg-surface-primary hover:bg-surface-primary",
                     )}
@@ -490,7 +490,7 @@ function SubscriptionDialogContent({
                     {discount_from && (
                       <Badge
                         intent="secondarySolid"
-                        className="text-[10px] px-1 py-[2px] absolute -top-[10px] right-0 left-0 w-fit mx-auto"
+                        className="text-[10px] !px-1 py-[2px] absolute -top-[10px] right-0 left-0 w-fit mx-auto"
                       >
                         {parseInt(discountPercent)}% Off
                       </Badge>
@@ -713,7 +713,7 @@ function QrDilaog({
                 fill
                 src="subscription-qr.png"
                 alt="subscription qr"
-                className="object-contain"
+                className="object-contain bg-background p-4"
               />
             </figure>
             <div className="space-y-4 py-4">
