@@ -88,6 +88,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { region } from "@/config/region";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -492,6 +493,7 @@ function CustomTabContent({ className, ...props }) {
 function TransactionTabContent({ search, setInnerDialogOpen }) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
   const { data, isFetching, isLoading, fetchNextPage, isFetchingNextPage } =
@@ -536,21 +538,12 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
             >
               <TableCell>
                 <BodySm>
-                  {isPartyAdjustmentType(transaction.type) ? (
-                    getPartyAdjustmentTitle(transaction.type)
-                  ) : (
-                    <Fragment>
-                      {transaction.type_name}{" "}
-                      {[
-                        TRANSACTION_TYPE.partyOpeningBalance,
-                        TRANSACTION_TYPE.addMoney,
-                        TRANSACTION_TYPE.reduceMoney,
-                        TRANSACTION_TYPE.transferBalance,
-                      ].includes(transaction.type)
-                        ? null
-                        : `#${transaction.manual_number || transaction.number}`}
-                    </Fragment>
-                  )}
+                  {translateTypeWithNumber({
+                    type: transaction.type,
+                    number: transaction.number,
+                    balanceAmount: transaction.total_amount,
+                    manualNumber: transaction.manual_number,
+                  })}
                 </BodySm>
               </TableCell>
               <TableCell>
@@ -559,10 +552,8 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
               <TableCell>
                 {transaction.party_details?.name ? (
                   <TextHoverCard text={transaction.party_details.name} />
-                ) : INVOICE_TYPE_TITLE_CASH[transaction.type] ? (
-                  INVOICE_TYPE_TITLE_CASH[transaction.type]
                 ) : (
-                  TABLE_FALLBACK_TEXT
+                  t(INVOICE_TYPE_TITLE_CASH[transaction.type])
                 )}
               </TableCell>
               <TableCell>
@@ -938,12 +929,13 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
                   >
                     <path
                       fill="currentColor"
-                      d="M9.74 6.575a.418.418 0 00.52 0l2.084-1.666a.417.417 0 10-.521-.651l-1.406 1.125v-3.3a.417.417 0 00-.834 0v3.3L8.177 4.258a.417.417 0 00-.52.651L9.74 6.575z"
+                      fillRule="evenodd"
+                      d="M10.686 18.313c.472 0 .868-.16 1.187-.48l4.419-4.418-1.714-1.924a3.125 3.125 0 01.572-4.66l-4.652-4.664a1.73 1.73 0 00-.541-.365 1.659 1.659 0 00-.667-.135H3.332c-.459 0-.851.163-1.177.49-.327.326-.49.718-.49 1.177v5.958c0 .236.045.458.135.667.09.208.212.389.365.541l7.333 7.334c.32.32.716.479 1.188.479zM6.3 6.303a1.205 1.205 0 01-.885.364c-.347 0-.642-.122-.885-.365a1.205 1.205 0 01-.365-.885c0-.347.122-.642.365-.885s.538-.365.885-.365.642.122.885.365c.244.243.365.538.365.885s-.121.642-.365.885z"
+                      clipRule="evenodd"
                     ></path>
                     <path
                       fill="currentColor"
-                      d="M9.74 6.575l-.937 1.172.003.002.934-1.174zm.52 0l.934 1.174.003-.002-.937-1.172zm2.084-1.666l.937 1.17-.937-1.17zm-.521-.651l-.937-1.171.937 1.17zm-1.406 1.125h-1.5v3.122l2.437-1.95-.937-1.172zM10 1.667v-1.5 1.5zm-.417 3.716l-.937 1.171 2.437 1.95v-3.12h-1.5zM8.177 4.258l.937-1.171-.937 1.17zm-.52.651l.936-1.171-.937 1.171zm1.149 2.84c.34.27.76.417 1.194.417v-3c.245 0 .482.083.673.235L8.806 7.75zM10 8.166c.434 0 .855-.147 1.194-.417L9.327 5.401c.191-.152.428-.235.673-.235v3zm1.197-.42l2.084-1.666-1.874-2.343-2.084 1.667 1.874 2.343zm2.084-1.666c.397-.318.651-.78.707-1.285l-2.981-.331c.031-.286.175-.547.4-.727L13.28 6.08zm.707-1.285a1.917 1.917 0 00-.408-1.41L11.238 5.26a1.083 1.083 0 01-.231-.796l2.981.33zm-.408-1.41a1.917 1.917 0 00-1.285-.707l-.331 2.982a1.083 1.083 0 01-.726-.4l2.342-1.874zm-1.285-.707a1.917 1.917 0 00-1.41.409l1.875 2.342c-.224.18-.51.262-.796.23l.33-2.98zm-1.41.409L9.48 4.212l1.875 2.342L12.76 5.43l-1.874-2.342zm1.032 2.296v-3.3h-3v3.3h3zm0-3.3c0-.508-.202-.996-.562-1.355L9.234 2.849a1.083 1.083 0 01-.317-.766h3zM11.355.728A1.917 1.917 0 0010 .167v3c-.287 0-.563-.115-.766-.318L11.355.728zM10 .167c-.508 0-.996.201-1.355.56l2.121 2.122a1.083 1.083 0 01-.766.317v-3zm-1.355.56c-.36.36-.562.848-.562 1.356h3c0 .287-.114.563-.317.766L8.645.728zm-.562 1.356v3.3h3v-3.3h-3zm2.438 2.129L9.114 3.087 7.24 5.429l1.406 1.125 1.875-2.342zM9.114 3.086a1.917 1.917 0 00-1.41-.408l.332 2.982a1.083 1.083 0 01-.796-.23l1.874-2.344zm-1.41-.408c-.505.056-.967.311-1.284.708L8.762 5.26c-.179.224-.44.368-.726.4l-.331-2.982zm-1.284.708a1.917 1.917 0 00-.409 1.41l2.982-.332c.032.285-.051.571-.23.796L6.42 3.386zm-.409 1.41c.057.505.311.967.708 1.284l1.874-2.342c.224.179.368.44.4.726l-2.982.331zM6.72 6.08l2.084 1.667 1.873-2.343-2.083-1.666L6.72 6.08z"
-                      mask="url(#path-3-inside-1_14656_5686)"
+                      d="M17.09 10.95v.769c.916 0 1.66-.74 1.66-1.65 0-.91-.744-1.651-1.66-1.651h-.609l.376-.374-.547-.544L15 8.803l1.31 1.302.547-.544-.376-.374h.61c.488 0 .885.396.885.881 0 .486-.397.881-.886.881z"
                     ></path>
                   </svg>
                 ),

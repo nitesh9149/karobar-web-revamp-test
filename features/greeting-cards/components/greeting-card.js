@@ -1,3 +1,5 @@
+import LogoImage from "@/components/Logo-image";
+import RegionImage from "@/components/region-image";
 import { BodyMd, HeadingXl } from "@/components/ui/typography";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
@@ -45,10 +47,10 @@ const GreetingCard = React.forwardRef(
           ) : (
             <div className="w-[100px] h-[70px]"></div>
           )}
+
           {!hideKarobarLogo && (
             <figure className="relative w-[120px] h-[33px]">
-              <Image
-                alt="Logo for karobar"
+              <LogoImage
                 fill
                 quality={1}
                 className="object-contain"

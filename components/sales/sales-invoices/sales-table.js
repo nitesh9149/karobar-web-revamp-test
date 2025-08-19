@@ -167,7 +167,7 @@ function SalesTable({
         </Table>
       ) : (
         <div className="py-8">
-          <NoInvoiceEmptyView />
+          <NoInvoiceEmptyView type={type} />
         </div>
       )}
     </>
@@ -454,6 +454,7 @@ const SalesDialogContent = ({
 
   const contextValues = {
     t,
+    country,
     selectedLanguage,
     permissions,
     preferences,

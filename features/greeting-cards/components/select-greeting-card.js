@@ -1,4 +1,4 @@
-import React, { useEffect, useImperativeHandle, useRef, useState } from "react";
+import React, { useImperativeHandle, useRef, useState } from "react";
 import { GreetingCard } from "./greeting-card";
 import { MotionConfig, frame, motion } from "framer-motion";
 import { BodyMd, BodyXs, HeadingLg } from "@/components/ui/typography";
@@ -11,6 +11,7 @@ import VisuallyHidden from "@/components/ui/visually-hidden";
 import { Skeleton } from "@/components/ui/skeleton";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { region } from "@/config/region";
 
 const SelectGreetingCard = React.forwardRef(
   ({ formValues, cardData, isLoading, setIsDownloading }, ref) => {
@@ -25,6 +26,7 @@ const SelectGreetingCard = React.forwardRef(
         setIsDownloading(true);
         toPng(contentEl.current[index], { cacheBust: !isFile })
           .then((dataUrl) => {
+            console.log({ dataUrl });
             const link = document.createElement("a");
             link.download = `${cardData?.category_title?.split(" ").join("_")}`;
             link.href = dataUrl;
@@ -279,7 +281,9 @@ const SelectGreetingCard = React.forwardRef(
           ))}
         </div>
         <div className="w-full bg-background flex items-center justify-between p-4 rounded-4">
-          <BodyMd className="font-medium">{t("hideKarobarBranding")}</BodyMd>
+          <BodyMd className="font-medium">
+            {t("hideBrandingFill", { appName: region.appName })}
+          </BodyMd>
           <Switch
             aria-label="Hide or display karobar logo"
             checked={toggleKarobarLogoHide}

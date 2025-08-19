@@ -4,30 +4,36 @@ import { forwardRef } from "react";
 import { useTranslation } from "@/lib/next-i18next";
 import { CurrencyPositionEnum } from "@/config/region";
 
-const InputWithCurrencyPrefix = forwardRef(({ endIcon, ...props }, ref) => {
-  const { t } = useTranslation();
-  const { preferences } = useUserStore();
+const InputWithCurrencyPrefix = forwardRef(
+  ({ currencyCodeAtStart, ...props }, ref) => {
+    const { t } = useTranslation();
+    const { preferences } = useUserStore();
 
-  const translatedCurrencyCode = t(preferences.currency.translation);
+    const translatedCurrencyCode = t(preferences.currency.translation);
 
-  const isCurrencyPositionStart =
-    preferences.currencyPosition === CurrencyPositionEnum.start;
+    const isCurrencyPositionStart =
+      preferences.currencyPosition === CurrencyPositionEnum.start;
 
-  const removeTrailingDot = translatedCurrencyCode.includes(".")
-    ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
-    : translatedCurrencyCode;
+    const removeTrailingDot = translatedCurrencyCode.includes(".")
+      ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
+      : translatedCurrencyCode;
 
-  return (
-    <PositiveDecimalInput
-      ref={ref}
-      startIcon={
-        isCurrencyPositionStart || endIcon ? translatedCurrencyCode : null
-      }
-      endIcon={endIcon ?? (isCurrencyPositionStart ? null : removeTrailingDot)}
-      {...props}
-    />
-  );
-});
+    return (
+      <PositiveDecimalInput
+        ref={ref}
+        startIcon={
+          currencyCodeAtStart
+            ? translatedCurrencyCode
+            : isCurrencyPositionStart
+              ? translatedCurrencyCode
+              : null
+        }
+        endIcon={isCurrencyPositionStart ? null : removeTrailingDot}
+        {...props}
+      />
+    );
+  },
+);
 
 InputWithCurrencyPrefix.displayName = "InputWithCurrencyPrefix";
 

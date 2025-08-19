@@ -10,6 +10,7 @@ import {
 } from "@headlessui/react";
 import { cn } from "@/utils";
 import { inputVariants } from "./input";
+import { useTranslation } from "@/lib/next-i18next";
 
 const Combobox = React.forwardRef<any, any>(({ className, ...props }, ref) => {
   return (
@@ -159,20 +160,23 @@ const ComboboxItem = ({ className, ...props }: ComboboxOptionProps) => (
 
 const ComboboxEmpty = ({
   className,
-  text = "No Results Found",
+  text,
 }: {
   className?: string;
   text?: string;
-}) => (
-  <div
-    className={cn(
-      "grid place-content-center text-14 py-4 px-1.5 text-default",
-      className,
-    )}
-  >
-    {text}
-  </div>
-);
+}) => {
+  const { t } = useTranslation();
+  return (
+    <div
+      className={cn(
+        "grid place-content-center text-14 py-4 px-1.5 text-default",
+        className,
+      )}
+    >
+      {t(text ?? "noResultsFound")}
+    </div>
+  );
+};
 
 const ComboboxLoader = ({ className }: { className?: string }) => (
   <div className={cn("grid place-content-center py-4", className)}>

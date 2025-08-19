@@ -29,6 +29,7 @@ import { useLogout } from "@/features/authentication/queries-mutations";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { cn } from "@/utils";
 import { useTranslation } from "next-i18next";
+import { region } from "@/config/region";
 
 function UpgradePaymentSection({ proPlan }) {
   const { t } = useTranslation();
@@ -76,13 +77,18 @@ function UpgradePaymentSection({ proPlan }) {
                 )}
               </Heading2Xl>
               <BodyLg className="text-default-secondary font-normal" as="p">
-                {t(
-                  isTrialExpired
-                    ? "trialCompletedDesc"
-                    : isPlanExpired
-                      ? "subscriptionExpiredDesc"
-                      : "upgradeToWebVersionDesc",
-                )}
+                {
+                  (t(
+                    isTrialExpired
+                      ? "trialCompletedDesc"
+                      : isPlanExpired
+                        ? "subscriptionExpiredDesc"
+                        : "upgradeToWebVersionDescAppFill",
+                  ),
+                  {
+                    app: region.appName,
+                  })
+                }
               </BodyLg>
             </div>
             <div className="space-y-4">
@@ -345,7 +351,9 @@ function FreeTrialDialog({ children }) {
                 <span className="font-medium">
                   {t("accessToPremiumFeatures")}👑 :{" "}
                 </span>
-                {t("fullAccessToPremiumFeaturesDuringTrial")}
+                {t("fullAccessToPremiumFeaturesDuringTrialAppFill", {
+                  app: region.appName,
+                })}
               </li>
               <li>
                 <span className="font-medium">{t("dataSafety")} 🛡️: </span>

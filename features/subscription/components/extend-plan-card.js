@@ -804,7 +804,7 @@ function CustomizeSubscriptionPlanDialog({
     <Dialog open={showCustomizeDialog} onOpenChange={setShowCustomizeDialog}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title={t("customizeKarobarPlan")}
+        title={t("customizeAppPlanFill", { app: region.appName })}
         className="max-w-[500px]"
         leadingNode={
           <DialogBack
@@ -864,7 +864,7 @@ function CustomizeSubscriptionPlanDialogContent({
           </svg>
           <div>
             <HeadingSm className="text-primary-on-bg-fill">
-              {t("karobarPro")}
+              {t("appProFill", { app: region.appName })}
             </HeadingSm>
             <BodySm className="text-primary-on-bg-fill">
               {t("mobilePlusWeb")}

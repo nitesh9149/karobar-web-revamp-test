@@ -5,6 +5,7 @@ import { DownloadIcon, LogoutIcon } from "@/components/icons";
 import { LightOrDarkModeLogo } from "./download-app-card";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { region } from "@/config/region";
 
 function MobileInvitationCard() {
   const { role, name } = useBusinessStore(
@@ -19,7 +20,9 @@ function MobileInvitationCard() {
       <LightOrDarkModeLogo />
       <HeadingLg className="mt-10">{t("businessInvitationAccepted")}</HeadingLg>
       <div className="space-y-4 text-default-secondary mt-5 mb-8">
-        <p>{t("joinedBusinessAsRoleFill", { name, role })}.</p>
+        <p>
+          {t("joinedBusinessAsRoleFill", { name, role, app: region.appName })}.
+        </p>
       </div>
       <div className="flex flex-row justify-between gap-4">
         <ButtonLink href="https://qwik.one/karobar" iconStart={DownloadIcon}>

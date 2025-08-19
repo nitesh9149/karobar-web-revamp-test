@@ -394,7 +394,7 @@ const partyTypes = [
 ];
 
 const balanceTypes = [
-  { label: "toRecieve", value: "receivable" },
+  { label: "toReceive", value: "receivable" },
   { label: "toGive", value: "payable" },
 ];
 

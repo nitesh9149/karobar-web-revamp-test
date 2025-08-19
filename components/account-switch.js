@@ -389,7 +389,7 @@ function AddPersonalForm({ children, onSuccess }) {
                   <Input
                     maxLength="100"
                     intent="transparent"
-                    placeholder="egRamKarki"
+                    placeholder="enterYourName"
                     {...field}
                   />
                 </FormControl>

@@ -27,6 +27,7 @@ import {
 } from "../queries-mutations";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { region } from "@/config/region";
 
 const maxOtpLength = 4;
 
@@ -376,7 +377,9 @@ function DisablePinForm({ afterSuccess }) {
           <span aria-hidden>
             <PinLockedIcon />
           </span>
-          <BodyLg className="font-semibold">{t("enterYourKarobarPin")}</BodyLg>
+          <BodyLg className="font-semibold">
+            {t("enterYourAppPinFill", { app: region.appName })}
+          </BodyLg>
         </div>
 
         <div className="space-y-3">

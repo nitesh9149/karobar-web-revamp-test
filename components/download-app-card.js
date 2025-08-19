@@ -7,6 +7,8 @@ import { DarkAndClassicModeImage, LightModeImage } from "./image-mode";
 import Link from "next/link";
 import RegionImage from "./region-image";
 import { useTranslation } from "@/lib/next-i18next";
+import LogoImage from "./Logo-image";
+import { region } from "@/config/region";
 
 function DownloadAppCard() {
   const { t } = useTranslation();
@@ -14,7 +16,9 @@ function DownloadAppCard() {
     <article className="grid grid-cols-1 sm:grid-cols-2 md:p-8 md:border md:border-soft rounded-4 w-full max-w-[800px] mx-auto bg-background overflow-hidden">
       <div>
         <LightOrDarkModeLogo />
-        <HeadingLg className="mt-10">{t("downloadKarobarMobileApp")}</HeadingLg>
+        <HeadingLg className="mt-10">
+          {t("downloadMobileAppFill", { app: region.appName })}
+        </HeadingLg>
 
         <div className="space-y-4 text-default-secondary mt-3 mb-6">
           <p>{t("manageYourBusinessFromMobileAppEasily")}</p>
@@ -46,21 +50,11 @@ function LightOrDarkModeLogo() {
   return (
     <Link href="/">
       <LightModeImage>
-        <RegionImage
-          width={132}
-          height={24}
-          src="logo-light.png"
-          alt="Logo for karobar"
-        />
+        <LogoImage width={132} height={24} src="logo-light.png" />
       </LightModeImage>
 
       <DarkAndClassicModeImage>
-        <RegionImage
-          width={132}
-          height={24}
-          src="logo-dark.png"
-          alt="Logo for karobar"
-        />
+        <LogoImage width={132} height={24} src="logo-dark.png" />
       </DarkAndClassicModeImage>
     </Link>
   );
