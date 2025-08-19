@@ -39,7 +39,7 @@ import {
   generateTransactionUUID,
   getDaysBetweenDates,
 } from "@/utils";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
@@ -56,6 +56,7 @@ import { BikasBankLogo, SafeBadge, TazapayFull } from "@/components/icons";
 import { useUserCountry } from "@/hooks/use-user-country";
 import RegionImage from "@/components/region-image";
 import { region } from "@/config/region";
+import { Badge } from "@/components/ui/badge";
 
 function ExtendPlanCard() {
   const { t } = useTranslation();
@@ -157,8 +158,12 @@ function SubscriptionDialog({
     useState(false);
 
   const [applyCouponCode, setApplyCouponCode] = useState(false);
+  const [duration, setDuration] = useState("");
+  const [price, setPrice] = useState("");
 
   const [openQrDialog, setOpenQrDialog] = useState(false);
+
+  const currentPlan = proPlan?.plans.find((plan) => duration === plan?.idx);
 
   let dialogTitle = "";
 
@@ -176,12 +181,30 @@ function SubscriptionDialog({
       dialogTitle = t("renewSubscriptionAppFill", { name: region.appName });
       break;
   }
+  useEffect(() => {
+    if (currentPlan) {
+      setPrice(currentPlan?.price);
+    } else {
+      setPrice(proPlan?.price);
+    }
+  }, [currentPlan, proPlan]);
+
+  useEffect(() => {
+    setDuration(proPlan?.plans[0]?.idx);
+  }, [proPlan]);
 
   return (
     <>
       <Dialog
         open={openSubscriptionDialog}
-        onOpenChange={setOpenSubscriptionDialog}
+        onOpenChange={(value) => {
+          setOpenSubscriptionDialog(value);
+          if (!value) {
+            setApplyCouponCode(false);
+            setDuration("");
+            setPrice(currentPlan ? currentPlan?.price : proPlan?.price);
+          }
+        }}
       >
         <DialogTrigger asChild>{children}</DialogTrigger>
         <DialogContentBordered
@@ -209,6 +232,12 @@ function SubscriptionDialog({
             showQrContent={() => {
               setOpenQrDialog(true);
             }}
+            passDurationToParent={(duration) => {
+              setDuration(duration);
+            }}
+            setPriceParent={(price) => {
+              setPrice(price);
+            }}
           />
         </DialogContentBordered>
       </Dialog>
@@ -218,6 +247,8 @@ function SubscriptionDialog({
         applyCouponCode={applyCouponCode}
         setApplyCouponCode={setApplyCouponCode}
         proPlan={proPlan}
+        currentPlan={currentPlan}
+        price={price}
       />
     </>
   );
@@ -234,6 +265,8 @@ function SubscriptionDialogContent({
   applyCouponCode,
   setApplyCouponCode,
   showQrContent,
+  passDurationToParent,
+  setPriceParent,
 }) {
   const { t } = useTranslation();
   const [showCouponCode, setShowCouponCode] = useState(false);
@@ -272,19 +305,38 @@ function SubscriptionDialogContent({
     defaultValues: {
       code: "",
       paymentMode: hasTazapayOnly ? "tazapay" : "esewa",
-      duration: "1-y",
+      duration: proPlan?.plans[0]?.idx,
     },
   });
+
+  const { setValue } = form;
 
   const couponCode = form.watch("code");
 
   const paymentMode = form.watch("paymentMode");
+
+  const duration = form.watch("duration");
+
+  const currentPlan = proPlan?.plans.find((plan) => duration === plan?.idx);
+
+  useEffect(() => {
+    if (currentPlan) {
+      setPrice(currentPlan?.price);
+      setValue("code", "");
+      setShowCouponCode(false);
+      setApplyCouponCode(false);
+    }
+  }, [currentPlan, setApplyCouponCode, setValue]);
 
   const verifyCouponMutaion = useVerifyCoupon({
     onSuccess: (data) => {
       setApplyCouponCode(true);
       setCouponIdx(data.coupon);
       setPrice(data?.payable_amount);
+      setPriceParent(data?.payable_amount);
+      if (data.discount === 0 || data.payable_amount === 0) {
+        activateSubscription();
+      }
     },
     onError: ({ response }) => {
       form.setError("code", {
@@ -296,7 +348,13 @@ function SubscriptionDialogContent({
   });
 
   function handleCouponCode() {
-    const payload = { package: proPlan.idx, code: couponCode };
+    const payload = {
+      package: proPlan.idx,
+      code: couponCode,
+      ...(currentPlan && {
+        package_plan: currentPlan.idx,
+      }),
+    };
     verifyCouponMutaion.mutate(payload);
   }
 
@@ -387,32 +445,64 @@ function SubscriptionDialogContent({
         {!hasOnlyOnePaymentMethod ? (
           <SubscriptionPlanCardPrimary
             proPlan={proPlan}
+            currentPlan={currentPlan}
             price={price}
             applyCouponCode={applyCouponCode}
           />
         ) : (
           <SubscriptionPlanCardBackground
             proPlan={proPlan}
+            currentPlan={currentPlan}
             price={price}
             applyCouponCode={applyCouponCode}
           />
         )}
 
-        {/* {!fromIncreaseLimit && (
-          <div className="border border-soft rounded-5 p-4 flex justify-between">
-            <BodyMd>Extend for {durationLabel}</BodyMd>
-            <CustomizeSubscriptionPlanDialog
-              showCustomizeDialog={showCustomizeDialog}
-              setShowCustomizeDialog={setShowCustomizeDialog}
-              setValue={setValue}
-              duration={duration}
+        {proPlan?.plans.length > 0 && (
+          <section className="space-y-1">
+            <Label>{t("selectDuration")}</Label>
+            <ButtonRadioGroup
+              value={duration}
+              className="gap-3"
+              aria-labelledby="paymentMode"
+              onValueChange={(duration) => {
+                setValue("duration", duration);
+                passDurationToParent(duration);
+              }}
             >
-              <Button intent="plain" className="p-0">
-                Customize Plan
-              </Button>
-            </CustomizeSubscriptionPlanDialog>
-          </div>
-        )} */}
+              {proPlan?.plans.map(({ title, discount_from, price, idx }) => {
+                const discountPercent =
+                  ((Number(discount_from) - Number(price)) /
+                    Number(discount_from)) *
+                  100;
+                return (
+                  <ButtonRadioItem
+                    intent="neutralAccent"
+                    className={cn(
+                      "text-14 font-normal px-3 py-2 relative",
+                      duration === idx &&
+                        "text-primary border border-primary bg-surface-primary hover:bg-surface-primary",
+                    )}
+                    key={idx}
+                    value={idx}
+                    disabled={verifyCouponMutaion?.isPending}
+                  >
+                    {discount_from && (
+                      <Badge
+                        intent="secondarySolid"
+                        className="text-[10px] px-1 py-[2px] absolute -top-[10px] right-0 left-0 w-fit mx-auto"
+                      >
+                        {parseInt(discountPercent)}% Off
+                      </Badge>
+                    )}
+                    {title}
+                  </ButtonRadioItem>
+                );
+              })}
+            </ButtonRadioGroup>
+          </section>
+        )}
+
         {!showCouponCode && (
           <Button
             intent="plain"
@@ -436,7 +526,14 @@ function SubscriptionDialogContent({
               hasOnlyOnePaymentMethod && "mt-0",
               showCouponCode && !applyCouponCode && "mt-0",
             )}
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={(e) => {
+              if (hasQrOnly || (showCouponCode && !applyCouponCode)) {
+                handleCouponCode();
+                e.preventDefault();
+              } else {
+                form.handleSubmit(onSubmit(e));
+              }
+            }}
           >
             {showCouponCode && !applyCouponCode && (
               <FormField
@@ -449,11 +546,13 @@ function SubscriptionDialogContent({
                       <div className="flex gap-1.5">
                         <Input
                           maxLength="100"
+                          autoFocus
                           intent="transparent"
                           placeholder={t("enterCouponCode")}
                           {...field}
                         />
                         <ButtonWithLoader
+                          className="flex-shrink-0"
                           onClick={handleCouponCode}
                           disabled={field.value ? false : true}
                           disabledAndLoading={verifyCouponMutaion.isPending}
@@ -511,37 +610,25 @@ function SubscriptionDialogContent({
               }
             >
               {!hasOnlyOnePaymentMethod ? (
-                <>
-                  {Number(price) === 0 ? (
-                    <Button
-                      className="w-full"
-                      onClick={() => activateSubscription()}
-                    >
-                      {t("activateSubscription")}
-                    </Button>
-                  ) : (
-                    <Fragment>
-                      <DialogClose asChild>
-                        <Button intent="outline">{t("cancel")}</Button>
-                      </DialogClose>
-                      <ButtonWithLoader
-                        autoFocus
-                        type={
-                          paymentMode === "qr-payment" ? "button" : "submit"
-                        }
-                        onClick={() => {
-                          if (paymentMode === "qr-payment") {
-                            showQrContent();
-                          }
-                        }}
-                        intent="primary"
-                        disabledAndLoading={createPaymentMutation?.isPending}
-                      >
-                        {t("buyNow")}
-                      </ButtonWithLoader>
-                    </Fragment>
-                  )}
-                </>
+                <Fragment>
+                  <DialogClose asChild>
+                    <Button intent="outline">{t("cancel")}</Button>
+                  </DialogClose>
+                  <ButtonWithLoader
+                    autoFocus
+                    type={paymentMode === "qr-payment" ? "button" : "submit"}
+                    onClick={() => {
+                      if (paymentMode === "qr-payment") {
+                        showQrContent();
+                      }
+                    }}
+                    intent="primary"
+                    disabled={verifyCouponMutaion?.isPending}
+                    disabledAndLoading={createPaymentMutation?.isPending}
+                  >
+                    {t("buyNow")}
+                  </ButtonWithLoader>
+                </Fragment>
               ) : (
                 <>
                   <ButtonWithLoader
@@ -554,6 +641,7 @@ function SubscriptionDialogContent({
                         showQrContent();
                       }
                     }}
+                    disabled={verifyCouponMutaion?.isPending}
                     disabledAndLoading={createPaymentMutation?.isPending}
                   >
                     {t(hasQrOnly ? "payViaQr" : "buyNow")}
@@ -586,7 +674,14 @@ function SubscriptionDialogContent({
   );
 }
 
-function QrDilaog({ openQrDialog, setOpenQrDialog, applyCouponCode, proPlan }) {
+function QrDilaog({
+  openQrDialog,
+  setOpenQrDialog,
+  applyCouponCode,
+  proPlan,
+  price,
+  currentPlan,
+}) {
   const { t } = useTranslation();
   const userCountry = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -594,7 +689,7 @@ function QrDilaog({ openQrDialog, setOpenQrDialog, applyCouponCode, proPlan }) {
   const qrPaymentInstructions = [
     t("openYourMobileBankingOrPaymentApp"),
     t("scanQrAndCompletePaymentFill", {
-      price: currencyFormatter(proPlan?.price),
+      price: currencyFormatter(price),
     }),
     t("takeScreenShotAndSendReceiptToWhatsAppNumberFill", {
       whatsAppNumber: userCountry.whatsAppNumber,
@@ -608,7 +703,8 @@ function QrDilaog({ openQrDialog, setOpenQrDialog, applyCouponCode, proPlan }) {
         <div className="flex flex-col gap-4 pt-4">
           <SubscriptionPlanCardBackground
             proPlan={proPlan}
-            price={proPlan?.price}
+            currentPlan={currentPlan}
+            price={price}
             applyCouponCode={applyCouponCode}
           />
           <div className="grid grid-cols-2 gap-4">
@@ -697,9 +793,10 @@ function CongratulationsDialog({
 
 function CustomizeSubscriptionPlanDialog({
   children,
+  proPlan,
   showCustomizeDialog,
   setShowCustomizeDialog,
-  setValue,
+  setDuration,
   duration,
 }) {
   const { t } = useTranslation();
@@ -720,8 +817,10 @@ function CustomizeSubscriptionPlanDialog({
         <CustomizeSubscriptionPlanDialogContent
           onPlanSave={(duration) => {
             setShowCustomizeDialog(false);
-            setValue("duration", duration);
+            setDuration(duration);
           }}
+          proPlan={proPlan}
+          durationTypes={proPlan?.plans}
           durationValue={duration}
         />
       </DialogContentBordered>
@@ -729,9 +828,16 @@ function CustomizeSubscriptionPlanDialog({
   );
 }
 
-function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
+function CustomizeSubscriptionPlanDialogContent({
+  onPlanSave,
+  proPlan,
+  durationTypes,
+  durationValue,
+}) {
   const { t } = useTranslation();
   const [duration, setDuration] = useState(durationValue);
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const currentPlan = proPlan?.plans.find((plan) => duration === plan?.idx);
   return (
     <div className="flex flex-col gap-4 pt-4">
       <div className="flex justify-between items-center p-4 bg-gradient-to-b from-[#26A579] to-[#129165] rounded-5">
@@ -765,7 +871,9 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
             </BodySm>
           </div>
         </div>
-        <HeadingLg className="text-primary-on-bg-fill">Rs. 1600</HeadingLg>
+        <HeadingLg className="text-primary-on-bg-fill">
+          {currencyFormatter(currentPlan?.price)}
+        </HeadingLg>
       </div>
       <section className="space-y-1">
         <Label>{t("selectDuration")}</Label>
@@ -775,18 +883,18 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
           aria-labelledby="paymentMode"
           onValueChange={setDuration}
         >
-          {durationTypes.map(({ label, value }) => (
+          {durationTypes.map(({ title, idx }) => (
             <ButtonRadioItem
               intent="neutralAccent"
               className={cn(
                 "text-14 font-normal px-3 py-2",
-                duration === value &&
+                duration === idx &&
                   "text-primary border border-primary bg-surface-primary hover:bg-surface-primary",
               )}
-              key={value}
-              value={value}
+              key={idx}
+              value={idx}
             >
-              {label}
+              {title}
             </ButtonRadioItem>
           ))}
         </ButtonRadioGroup>
@@ -803,9 +911,15 @@ function CustomizeSubscriptionPlanDialogContent({ onPlanSave, durationValue }) {
   );
 }
 
-function SubscriptionPlanCardPrimary({ proPlan, price, applyCouponCode }) {
+function SubscriptionPlanCardPrimary({
+  proPlan,
+  currentPlan,
+  price,
+  applyCouponCode,
+}) {
   const currencyFormatter = useCurrencyPositionFormatter();
   const { t } = useTranslation();
+  const usedPlan = currentPlan ? currentPlan : proPlan;
   return (
     <div className="flex justify-between items-center p-4 bg-gradient-to-b from-[#26A579] to-[#129165] rounded-5">
       <div className="flex gap-3">
@@ -831,7 +945,9 @@ function SubscriptionPlanCardPrimary({ proPlan, price, applyCouponCode }) {
         </svg>
         <div>
           <HeadingSm className="text-primary-on-bg-fill">
-            {t("oneYearPlanFill", { plan: proPlan?.title })}
+            {currentPlan
+              ? `${proPlan?.title} - ${currentPlan?.title}`
+              : t("oneYearPlanFill", { plan: proPlan?.title })}
           </HeadingSm>
           <BodySm className="text-primary-on-bg-fill">
             {t("mobilePlusWeb")}
@@ -842,10 +958,10 @@ function SubscriptionPlanCardPrimary({ proPlan, price, applyCouponCode }) {
         <HeadingLg className="text-primary-on-bg-fill">
           {currencyFormatter(price)}
         </HeadingLg>
-        {(applyCouponCode || Number(proPlan?.discount_from) > 0) && (
+        {(applyCouponCode || Number(usedPlan?.discount_from) > 0) && (
           <HeadingSm className="text-primary-on-bg-fill opacity-70 line-through font-medium">
             {currencyFormatter(
-              applyCouponCode ? proPlan?.price : proPlan?.discount_from,
+              applyCouponCode ? usedPlan?.price : usedPlan?.discount_from,
             )}
           </HeadingSm>
         )}
@@ -854,9 +970,15 @@ function SubscriptionPlanCardPrimary({ proPlan, price, applyCouponCode }) {
   );
 }
 
-function SubscriptionPlanCardBackground({ proPlan, price, applyCouponCode }) {
+function SubscriptionPlanCardBackground({
+  proPlan,
+  currentPlan,
+  price,
+  applyCouponCode,
+}) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const usedPlan = currentPlan ? currentPlan : proPlan;
   return (
     <div className="flex justify-between items-center p-4 bg-background border border-soft rounded-5">
       <div className="flex gap-3">
@@ -887,8 +1009,11 @@ function SubscriptionPlanCardBackground({ proPlan, price, applyCouponCode }) {
         </svg>
         <div>
           <HeadingSm className="text-default">
-            {t("planFill", { plan: proPlan?.title })}-{" "}
-            {t("yearFill", { year: "1" })}
+            {/* {t("planFill", { plan: proPlan?.title })}-{" "}
+            {t("yearFill", { year: "1" })} */}
+            {currentPlan
+              ? `${proPlan?.title} - ${currentPlan?.title}`
+              : t("oneYearPlanFill", { plan: proPlan?.title })}
           </HeadingSm>
           <BodySm className="text-default">{t("mobilePlusWeb")}</BodySm>
         </div>
@@ -897,10 +1022,10 @@ function SubscriptionPlanCardBackground({ proPlan, price, applyCouponCode }) {
         <HeadingLg className="text-default">
           {currencyFormatter(price)}
         </HeadingLg>
-        {(applyCouponCode || Number(proPlan?.discount_from) > 0) && (
+        {(applyCouponCode || Number(usedPlan?.discount_from) > 0) && (
           <HeadingSm className="text-default opacity-70 line-through font-medium">
             {currencyFormatter(
-              applyCouponCode ? proPlan?.price : proPlan?.discount_from,
+              applyCouponCode ? usedPlan?.price : usedPlan?.discount_from,
             )}
           </HeadingSm>
         )}
@@ -943,28 +1068,4 @@ function usePaymentTypes() {
     },
   ];
 }
-
-const durationTypes = [
-  {
-    label: "6 Months",
-    value: "6-m",
-  },
-  {
-    label: "1 Year",
-    value: "1-y",
-  },
-  {
-    label: "2 Years",
-    value: "2-y",
-  },
-  {
-    label: "3 Years",
-    value: "3-y",
-  },
-  {
-    label: "5 Years",
-    value: "5-y",
-  },
-];
-
 export { ExtendPlanCard, SubscriptionDialog };

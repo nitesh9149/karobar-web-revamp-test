@@ -23,6 +23,7 @@ import { setBusinessCookieAndReload } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
 import { getOS } from "@/hooks/use-os";
 import mixpanel from "@/lib/mixpanel";
+import { useLanguage } from "@/hooks/use-language";
 
 function useInfiniteStaffs() {
   return useInfiniteQuery({
@@ -45,9 +46,11 @@ function useStaffDetail(idx, options) {
 }
 
 function usePermissions() {
+  const userLanguage = useLanguage();
+  const params = { language: userLanguage[0]?.languageCode };
   return useQuery({
     queryKey: ["business", "staffs", "permissions"],
-    queryFn: getPermissions(),
+    queryFn: getPermissions(params),
   });
 }
 
@@ -102,7 +105,7 @@ function useInvitationDetail() {
 
 function useHandleStaffInvitation(
   status,
-  { onSuccess, onError, ...options } = {}
+  { onSuccess, onError, ...options } = {},
 ) {
   const router = useRouter();
   const { toast } = useToast();
