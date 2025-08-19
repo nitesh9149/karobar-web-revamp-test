@@ -193,10 +193,6 @@ const PDFEllipsis = () => {
 const PDFHeaderSection = ({ showAll = false }) => {
   const { pdfStyle, scale } = usePDFStyle();
   const { t, business, invoiceSettings } = useBridgeContext();
-  console.log({
-    invoiceSettings,
-    hideKarobarBranding: invoiceSettings.hideKarobarBranding,
-  });
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
       <View style={{ ...pdfStyle.flexRow }}>

@@ -70,8 +70,6 @@ function TotalTransactions({ type, totalTransactions }) {
 
   let key = "";
 
-  console.log({ totalTransactions, type });
-
   if (totalTransactions > 1) {
     if (isPurchase) {
       key = "purchasesFill";

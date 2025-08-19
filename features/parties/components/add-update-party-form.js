@@ -567,24 +567,14 @@ const AddEditPartyForm = ({
                       control={form.control}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>{t("panNumberTerm")}</FormLabel>
+                          <FormLabel>{t(country.panNumberTerm)}</FormLabel>
                           <FormControl>
                             <PanNumberInput
                               intent="transparent"
-                              placeholder="enterPanNo"
+                              placeholder="enterNumber"
                               {...field}
                               onChange={field.onChange}
                             />
-                            {/* <Input
-                              min="0"
-                              type="number"
-                              intent="transparent"
-                              placeholder="enterPanNo"
-                              {...field}
-                              onChange={(e) =>
-                                field.onChange(e.target.value.slice(0, 9))
-                              }
-                            />*/}
                           </FormControl>
                           <FormMessage />
                         </FormItem>

@@ -28,6 +28,8 @@ import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { useLanguage } from "@/hooks/use-language";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -69,6 +71,8 @@ const ReportSectionHeaders = ({
 }) => {
   const targetRef = useRef(null);
   const { t } = useTranslation();
+  const country = useUserCountry();
+  const [selectedLanguage] = useLanguage();
   const [pdfReady, setPdfReady] = useState(false); // Track if PDF is ready
   const [downloadMode, setDownloadMode] = useState("");
   const dateFormatter = useDateFormatter();
@@ -142,10 +146,12 @@ const ReportSectionHeaders = ({
       <BridgeContextProvider
         value={{
           t,
-          translateTypeWithNumber,
-          preferences,
+          country,
           business,
+          preferences,
+          selectedLanguage,
           invoiceSettings,
+          translateTypeWithNumber,
           numberToWordFormatter,
           currencyPositionFormatter,
           dateFormatter,
@@ -200,6 +206,7 @@ const ReportSectionHeaders = ({
             t,
             translateTypeWithNumber,
             preferences,
+            selectedLanguage,
             business,
             invoiceSettings,
             numberToWordFormatter,
@@ -220,6 +227,7 @@ const ReportSectionHeaders = ({
     }
   }, [
     t,
+    selectedLanguage,
     memoizedReports,
     downloadMode,
     isReportsLoading,

@@ -331,6 +331,8 @@ export const AddItemForm = ({
     (isEditMode && Number(initialvalues?.wholesale_price ?? 0)) ||
     settings?.wholesalePrice;
 
+  console.log({ selectedPrimaryUnit });
+
   return (
     <Form {...form}>
       <form

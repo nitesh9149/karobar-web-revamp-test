@@ -24,6 +24,9 @@ class Country {
   districtTerm: string;
   municipalityTerm: string;
 
+  panNumberTerm: string;
+  reportPanNumberTerm: string;
+
   constructor({
     name,
     code,
@@ -45,6 +48,8 @@ class Country {
     provinceTerm,
     municipalityTerm,
     districtTerm,
+    panNumberTerm,
+    reportPanNumberTerm,
   }: {
     name: string;
     code: string;
@@ -62,9 +67,11 @@ class Country {
     intlCodeForNumberFormat?: string;
     enableBusinessArchiveAndFiscalYearClosing?: boolean;
     defaultTaxRate: string;
-    provinceTerm?: string;
-    districtTerm?: string;
-    municipalityTerm?: string;
+    provinceTerm: string;
+    districtTerm: string;
+    municipalityTerm: string;
+    panNumberTerm: string;
+    reportPanNumberTerm: string;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -87,9 +94,11 @@ class Country {
       enableBusinessArchiveAndFiscalYearClosing ?? false;
     this.intlCodeForNumberFormat = intlCodeForNumberFormat ?? "en";
     this.defaultTaxRate = defaultTaxRate;
-    this.provinceTerm = provinceTerm ?? "province";
-    this.districtTerm = districtTerm ?? "district";
-    this.municipalityTerm = municipalityTerm ?? "municipality";
+    this.provinceTerm = provinceTerm;
+    this.districtTerm = districtTerm;
+    this.municipalityTerm = municipalityTerm;
+    this.panNumberTerm = panNumberTerm;
+    this.reportPanNumberTerm = reportPanNumberTerm;
   }
 }
 
@@ -115,6 +124,13 @@ const countries = {
     showHSCode: true,
     enableBusinessArchiveAndFiscalYearClosing: true,
     defaultTaxRate: "13.00",
+
+    districtTerm: "district",
+    provinceTerm: "province",
+    municipalityTerm: "municipality",
+
+    panNumberTerm: "panNumberTerm",
+    reportPanNumberTerm: "reportPanNumberTerm",
   }),
 
   indonesia: new Country({
@@ -134,6 +150,13 @@ const countries = {
     showHSCode: false,
     intlCodeForNumberFormat: "id",
     defaultTaxRate: "defaultTaxRate",
+
+    // change this to use actual term
+    districtTerm: "district",
+    provinceTerm: "province",
+    municipalityTerm: "municipality",
+    panNumberTerm: "panNumberTerm",
+    reportPanNumberTerm: "reportPanNumberTerm",
   }),
 
   bangladesh: new Country({
@@ -157,6 +180,8 @@ const countries = {
     provinceTerm: "division",
     districtTerm: "district",
     municipalityTerm: "subDistrict",
+    panNumberTerm: "vatNumberTerm",
+    reportPanNumberTerm: "reportVatNumberTerm",
   }),
 };
 

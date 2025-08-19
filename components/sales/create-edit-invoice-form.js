@@ -10,7 +10,8 @@ import {
 import {
   DatePicker,
   Input,
-  PositiveDecimalInputForDecimal,
+  // PositiveDecimalInputForDecimal,
+  PositiveDecimalInput,
 } from "@/components/ui/input";
 import { useFieldArray, useForm } from "react-hook-form";
 import { IconButton } from "@/components/ui/icon-button";
@@ -871,7 +872,9 @@ function CreateEditInvoiceForm({
     } else if (isGreaterThanGivenDigits(data.totalAmount)) {
       toast({
         intent: "destructiveOutline",
-        title: "Total Amount must be less than 8 digits.",
+        title: t("totalAmountMustBeLessThanDigitsFill", {
+          digits: userCountry.amountLength,
+        }),
       });
     } else {
       switch (type) {
@@ -1118,7 +1121,7 @@ function CreateEditInvoiceForm({
 
                             <div className="flex items-center gap-2">
                               <FormControl>
-                                <PositiveDecimalInputForDecimal
+                                <PositiveDecimalInput
                                   className="w-[100px] pr-7"
                                   endIcon="%"
                                   ref={discountPercentRef}

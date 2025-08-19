@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Table,
   TableBody,
@@ -34,42 +34,47 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { DateTooltip } from "@/components/date-tooltip";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
-import { useTranslation } from "@/lib/next-i18next";
+import { i18n, useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
-const VAT_REPORT_COLUMN_MAP = (type) => [
-  { column: "date", accessor: (value) => value?.date, type: "date" },
-  {
-    column: "invoiceNo",
-    accessor: (value) =>
-      value?.manual_number ? value?.manual_number : value?.number,
-  },
-  {
-    column: "partyName",
-    accessor: (value) =>
-      value?.party_name
-        ? value.party_name
-        : TRANSACTION_PARTY_NAME_MAP[type] || "",
-  },
-  {
-    column: "PANNo",
-    accessor: (value) => value?.pan_number,
-  },
-  {
-    column: "taxableAmt",
-    accessor: (value) => value?.after_discount_amount,
-    type: "amount",
-  },
-  {
-    column: "taxAmt",
-    accessor: (value) => value?.tax_amount,
-    type: "amount",
-  },
-  {
-    column: "totalAmt",
-    accessor: (value) => value?.total,
-    type: "amount",
-  },
-];
+function useVatReportColumnMap() {
+  const { t } = useTranslation();
+  const country = useUserCountry();
+  return useCallback(
+    (type) => [
+      { column: "date", accessor: (value) => value?.date, type: "date" },
+      {
+        column: "invoiceNo",
+        accessor: (value) => value.manual_number || value.number,
+      },
+      {
+        column: "partyName",
+        accessor: (value) =>
+          value?.party_name || t(TRANSACTION_PARTY_NAME_MAP[type]),
+      },
+      {
+        column: country.reportPanNumberTerm,
+        accessor: (value) => value?.pan_number,
+      },
+      {
+        column: "taxableAmt",
+        accessor: (value) => value?.after_discount_amount,
+        type: "amount",
+      },
+      {
+        column: "taxAmt",
+        accessor: (value) => value?.tax_amount,
+        type: "amount",
+      },
+      {
+        column: "totalAmt",
+        accessor: (value) => value?.total,
+        type: "amount",
+      },
+    ],
+    [t, country],
+  );
+}
 
 export const VAT_REPORT_TYPE_TITLE = {
   sale: "sales",
@@ -78,7 +83,9 @@ export const VAT_REPORT_TYPE_TITLE = {
 
 const VATSalesReportSection = ({ type = "sale" }) => {
   const { t } = useTranslation();
+  const country = useUserCountry();
   const [search, setSearch] = useState("");
+  const vatReportColumnMap = useVatReportColumnMap();
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
@@ -136,7 +143,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             taxableAmount: overview?.taxable_amount,
             type,
           }}
-          columnMap={VAT_REPORT_COLUMN_MAP(type)}
+          columnMap={vatReportColumnMap(type)}
           fetchFn={getReportsVATSale}
           querykeyFn={cashRelatedReportKeys.vatSaleInfiniteList}
           pdfComponent={VATSalesPdf}
@@ -188,7 +195,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                 <TableHead>{t("date")}</TableHead>
                 <TableHead>{t("invoiceNo")}.</TableHead>
                 <TableHead>{t("partyName")}</TableHead>
-                <TableHead>{t("PANNo")}.</TableHead>
+                <TableHead>{t(country.reportPanNumberTerm)}.</TableHead>
                 <TableHead>{t("taxableAmt")}</TableHead>
                 <TableHead>{t("taxAmt")}</TableHead>
                 <TableHead>{t("totalAmt")}</TableHead>
@@ -215,6 +222,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
 };
 
 const TransactionRow = ({ transaction }) => {
+  const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper transaction={transaction}>
@@ -226,17 +234,11 @@ const TransactionRow = ({ transaction }) => {
         )}
       </TableCell>
       <TableCell className="max-w-44">
-        {transaction?.number
-          ? transaction.manual_number
-            ? transaction.manual_number
-            : transaction.number
-          : TABLE_FALLBACK_TEXT}
+        {transaction.manual_number || transaction.number || TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
-        {transaction?.party_name
-          ? transaction.party_name
-          : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
-            TABLE_FALLBACK_TEXT}
+        {transaction.party_name ||
+          t(TRANSACTION_PARTY_NAME_MAP[transaction?.type])}
       </TableCell>
       <TableCell>
         {transaction?.pan_number ? (

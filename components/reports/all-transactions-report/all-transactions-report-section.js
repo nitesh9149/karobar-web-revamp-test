@@ -93,12 +93,6 @@ export function getNameFromTransactionType({
       // that this function run's whenever translation
       // get's changed. One way of doing so is by just reading
       // currently resolved language from useTranslation()
-      console.log({
-        name: "is this not called",
-        type,
-        translatedKey: TRANSACTION_PARTY_NAME_MAP[type],
-        translatedText: t(TRANSACTION_PARTY_NAME_MAP[type]),
-      });
       return t(TRANSACTION_PARTY_NAME_MAP[type]);
     }
   } else {

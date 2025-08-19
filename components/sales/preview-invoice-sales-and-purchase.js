@@ -30,6 +30,8 @@ import ThermalPrinterButton from "../ReceiptPrinter";
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { useLanguage } from "@/hooks/use-language";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -38,7 +40,9 @@ const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
 const PreviewInvoice = () => {
   const router = useRouter();
   const { t } = useTranslation();
+  const country = useUserCountry();
   const { invoiceId, type } = router.query;
+  const [selectedLanguage] = useLanguage();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const { data: invoiceDetails, isLoading } = useTransactionDetail(invoiceId);
   const { data: paymentMethods, isPaymentMethodsLoading } =
@@ -80,6 +84,8 @@ const PreviewInvoice = () => {
 
   const contextValues = {
     t,
+    country,
+    selectedLanguage,
     isQuotation,
     permissions,
     preferences,

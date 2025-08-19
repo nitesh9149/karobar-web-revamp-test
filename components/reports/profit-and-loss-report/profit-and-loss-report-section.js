@@ -45,6 +45,7 @@ import { useTranslation } from "@/lib/next-i18next";
 import { HeadingSm } from "@/components/ui/typography";
 import { Switch } from "@/components/ui/switch";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { useLanguage } from "@/hooks/use-language";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -101,6 +102,7 @@ export const PROFIT_LOSS_DATA_MAP = [
 
 const ProfitAndLossReportSection = ({ type }) => {
   const { t } = useTranslation();
+  const [selectedLanguage] = useLanguage();
   const dateFormatter = useDateFormatter();
   const translateTypeWithNo = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
@@ -125,10 +127,11 @@ const ProfitAndLossReportSection = ({ type }) => {
       <BridgeContextProvider
         value={{
           t,
-          preferences,
           business,
-          invoiceSettings,
+          preferences,
           dateFormatter,
+          invoiceSettings,
+          selectedLanguage,
           translateTypeWithNo,
           currencyPositionFormatter,
         }}
@@ -204,6 +207,7 @@ const ProfitAndLossReportSection = ({ type }) => {
         value={{
           t,
           preferences,
+          selectedLanguage,
           business,
           invoiceSettings,
           dateFormatter,
@@ -221,6 +225,7 @@ const ProfitAndLossReportSection = ({ type }) => {
     );
   }, [
     data,
+    selectedLanguage,
     invoiceSettings,
     business,
     preferences,

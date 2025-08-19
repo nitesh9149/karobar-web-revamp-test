@@ -85,7 +85,7 @@ function ExtendPlanCard() {
             <OrangeCrownIcon />{" "}
             <HeadingSm>
               {isTrialuser
-                ? t("karobarTrial")
+                ? t("appTrial", { app: region.appName })
                 : t("planFill", { plan: proPlan?.title })}
             </HeadingSm>
           </div>
@@ -548,7 +548,7 @@ function SubscriptionDialogContent({
                           maxLength="100"
                           autoFocus
                           intent="transparent"
-                          placeholder={t("enterCouponCode")}
+                          placeholder="enterCouponCode"
                           {...field}
                         />
                         <ButtonWithLoader

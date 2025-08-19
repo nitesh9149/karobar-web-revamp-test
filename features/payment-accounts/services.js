@@ -43,7 +43,6 @@ async function adjustBalance(payload) {
       "/business-accounts/adjust-balance/",
       payload,
     );
-    console.log({ response });
     return response.data;
   } catch (error) {
     console.log({ error });
