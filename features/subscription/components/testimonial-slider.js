@@ -26,7 +26,9 @@ function TestimonialSlider({ testimonials }) {
           />
         </figure>
       </div>
-      <TestimonialCardSlider testimonials={testimonials} />
+      {testimonials?.length > 0 && (
+        <TestimonialCardSlider testimonials={testimonials} />
+      )}
     </div>
   );
 }

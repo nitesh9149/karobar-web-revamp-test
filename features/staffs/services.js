@@ -16,9 +16,11 @@ function getStaffDetail(idx) {
   };
 }
 
-function getPermissions() {
+function getPermissions(params) {
   return async () => {
-    const response = await authAxios.get("/permissions/");
+    const response = await authAxios.get("/permissions/", {
+      params: { ...params },
+    });
     return response.data;
   };
 }
