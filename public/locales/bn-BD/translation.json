@@ -212,7 +212,6 @@
   "partyNameRequired": "পার্টির নাম অবশ্যই দিতে হবে",
   "enterValidEmailAddress": "একটি সঠিক ইমেইল এড্রেস দিন",
   "panNumberTerm": "প্যান নম্বর",
-  "enterPanNo": "প্যান নম্বর লিখুন",
   "searchPartyCategory": "পার্টি ক্যাটাগরি সার্চ করুন",
   "creating": "তৈরি হচ্ছে",
   "partyCategoryNameLimit": "পার্টি বিভাগের নাম ১০০ অক্ষরের বেশি হতে পারবে না",
@@ -712,7 +711,6 @@
   "pleaseSelectDistrict": "অনুগ্রহ করে জেলা নির্বাচন করুন",
   "pleaseSelectMunicipality": "অনুগ্রহ করে পৌরসভা নির্বাচন করুন",
   "manageSubscription": "সাবস্ক্রিপশন ম্যানেজ করুন",
-  "karobarTrial": "কারবার ট্রায়াল",
   "planFill": "{{ plan }} প্ল্যান",
   "daysRemaining": "অবশিষ্ট দিন",
   "upgradePlan": "প্ল্যান আপগ্রেড করুন",
@@ -1014,7 +1012,6 @@
   "cashPurchaseReturn": "নগদ ক্রয় ফেরত",
   "partyName100Limit": "পার্টির নাম ১০০ অক্ষরের বেশি হতে পারে না",
   "addPartiesFill": "{{ name }} পার্টি হিসেবে যোগ করুন",
-  "PANNo": "PAN নম্বর",
   "receivedFrom": "গ্রহণ করা হয়েছে",
   "paidTo": "পরিশোধ করা হয়েছে",
   "voucherNo": "ভাউচার নম্বর",
@@ -1441,5 +1438,7 @@
   "or": "অথবা",
   "vat": "ভ্যাট",
   "division": "বিভাগ",
-  "subDistrict": "উপজেলা'"
+  "subDistrict": "উপজেলা'",
+  "vatNumberTerm": "ভ্যাট নম্বর",
+  "reportVatNumberTerm": "ভ্যাট নং"
 }

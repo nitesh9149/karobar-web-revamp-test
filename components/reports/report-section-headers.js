@@ -29,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { useLanguage } from "@/hooks/use-language";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -68,8 +69,9 @@ const ReportSectionHeaders = ({
   fileName = "",
   pdfComponent: PDFComponent = () => {},
 }) => {
-  const { t } = useTranslation();
   const targetRef = useRef(null);
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const [selectedLanguage] = useLanguage();
   const [pdfReady, setPdfReady] = useState(false); // Track if PDF is ready
   const [downloadMode, setDownloadMode] = useState("");
@@ -144,6 +146,7 @@ const ReportSectionHeaders = ({
       <BridgeContextProvider
         value={{
           t,
+          country,
           business,
           preferences,
           selectedLanguage,

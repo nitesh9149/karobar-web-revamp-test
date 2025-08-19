@@ -214,7 +214,6 @@
   "partyNameRequired": "Party Name is required",
   "enterValidEmailAddress": "Please enter a valid email address",
   "panNumberTerm": "PAN Number",
-  "enterPanNo": "Enter pan number",
   "searchPartyCategory": "Search party category",
   "creating": "Creating",
   "partyCategoryNameLimit": "Party Category Name cannot be more than 100 characters",
@@ -714,7 +713,6 @@
   "pleaseSelectDistrict": "Please Select district",
   "pleaseSelectMunicipality": "Please Select Municipality",
   "manageSubscription": "Manage Subscription",
-  "karobarTrial": "Karobar Trial",
   "planFill": "{{ plan }} Plan",
   "daysRemaining": "Days Remaining",
   "upgradePlan": "Upgrade Plan",
@@ -1016,7 +1014,6 @@
   "cashPurchaseReturn": "Cash Purchase Return",
   "partyName100Limit": "Party Name cannot be more than 100 characters",
   "addPartiesFill": "Add {{ name }} to Parties",
-  "PANNo": "PAN No",
   "receivedFrom": "Received From",
   "paidTo": "Paid To",
   "voucherNo": "Voucher No",
@@ -1646,5 +1643,10 @@
   "recordedSuccessfullyFill": "{{ text }} Recorded Successfully",
   "division": "Division",
   "subDistrict": "Subdistrict",
-  "totalAmountMustBeLessThanDigitsFill": "Total Amount must be less than {{digits}} digits."
+  "totalAmountMustBeLessThanDigitsFill": "Total Amount must be less than {{digits}} digits.",
+  "appTrialFill": "{{ app}} Trial",
+  "reportPanNumberTerm": "PAN No",
+  "vatNumberTerm": "VAT Number",
+  "reportVatNumberTerm": "VAT No",
+  "enterNumber": "Enter number"
 }

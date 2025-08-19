@@ -36,8 +36,13 @@ const InfoText = ({ label, value }) => {
 };
 
 const PaymentDetailSection = ({ paymentDetails }) => {
-  const { t, dateFormatter, currencyPositionFormatter, invoiceSettings } =
-    useBridgeContext();
+  const {
+    t,
+    country,
+    dateFormatter,
+    currencyPositionFormatter,
+    invoiceSettings,
+  } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
   const partyStatus = getPartyStatus(paymentDetails?.party_details.balance);
   const balanceLabel = t(BALANCE_LABEL_MAPPINGS[partyStatus]);
@@ -69,7 +74,7 @@ const PaymentDetailSection = ({ paymentDetails }) => {
         />
 
         <InfoText
-          label={`${t("PANNo")}`}
+          label={`${t(country.reportPanNumberTerm)}:`}
           value={paymentDetails?.party_details?.pan_number}
         />
         {showPartyBalanceOnInvoice && (
@@ -264,21 +269,13 @@ const PreviewPaymentPdf = ({ paymentDetails, accountDetail }) => {
         <AmountDetailSection paymentDetails={paymentDetails} />
         <RemarksSection paymentDetails={paymentDetails} />
         <TermsSection invoiceSettings={invoiceSettings} />
-        {invoiceSettings.showBankQrOnInvoice &&
-          business.bankQr &&
-          invoiceSettings.showBankQrOnInvoice(
-            <View style={pdfStyle.flexCol}>
-              <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
-              <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
-            </View>,
-          )}
         <BankDetailSection
           accountDetail={accountDetail}
           invoiceSettings={invoiceSettings}
         />
         {business.bankQr && invoiceSettings.showBankQrOnInvoice && (
           <View style={pdfStyle.flexCol}>
-            <PDFHeadingMd>Scan QR for Payment</PDFHeadingMd>
+            <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
             <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
           </View>
         )}

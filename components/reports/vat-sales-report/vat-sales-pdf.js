@@ -22,7 +22,8 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 
 export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { t, country, currencyPositionFormatter, dateFormatter } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -57,7 +58,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>{t("date")}</PDFTableHead>
               <PDFTableHead>{t("invoiceNo")}.</PDFTableHead>
               <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
-              <PDFTableHead>{t("PANNo")}.</PDFTableHead>
+              <PDFTableHead>{t(country.reportPanNumberTerm)}.</PDFTableHead>
               <PDFTableHead>{t("taxableAmt")}</PDFTableHead>
               <PDFTableHead>{t("taxAmt")}</PDFTableHead>
               <PDFTableHead>{t("totalAmt")}</PDFTableHead>

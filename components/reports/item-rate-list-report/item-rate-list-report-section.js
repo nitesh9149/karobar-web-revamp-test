@@ -46,11 +46,11 @@ import mixpanel from "@/lib/mixpanel";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useTranslation } from "@/lib/next-i18next";
 
-const SALES_PRICE_TRANS_KEY = "salesPrice";
-const PURCHASE_PRICE_TRANS_KEY = "purchasePrice";
-const MARKET_PRICE_TRANS_KEY = "mrp";
-const WHOLESALE_PRICE_TRANS_KEY = "wholesalePrice";
-const QUANTITY_TRANS_KEY = "quantity";
+export const SALES_PRICE_TRANS_KEY = "salesPrice";
+export const PURCHASE_PRICE_TRANS_KEY = "purchasePrice";
+export const MARKET_PRICE_TRANS_KEY = "mrp";
+export const WHOLESALE_PRICE_TRANS_KEY = "wholesalePrice";
+export const QUANTITY_TRANS_KEY = "quantity";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
