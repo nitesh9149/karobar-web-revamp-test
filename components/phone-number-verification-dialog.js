@@ -4,6 +4,7 @@ import { AddPhoneNumberForm } from "../features/user/components/add-phone-number
 import { OtpContainer } from "../features/user/components/otp-container";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useTranslation } from "next-i18next";
+import { region } from "@/config/region";
 
 export function PhoneNumberVerificationDialog({
   isPhoneDialogOpen,
@@ -36,7 +37,9 @@ export function PhoneNumberVerificationDialog({
           className="max-w-[500px]"
           title="addPhoneNumber"
           onCloseAutoFocus={manageFocusOnClose}
-          description="verifyPhoneNumberToConnect"
+          description={t("verifyPhoneNumberToConnectAppFill", {
+            app: region.appName,
+          })}
         >
           <AddPhoneNumberForm
             updatePhoneNumber={setPhoneNumber}

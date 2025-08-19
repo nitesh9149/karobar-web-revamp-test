@@ -167,7 +167,7 @@ function SalesTable({
         </Table>
       ) : (
         <div className="py-8">
-          <NoInvoiceEmptyView />
+          <NoInvoiceEmptyView type={type} />
         </div>
       )}
     </>

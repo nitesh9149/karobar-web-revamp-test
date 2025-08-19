@@ -18,6 +18,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useLoginViaGoogle } from "@/features/authentication/queries-mutations";
 import { useUnlinkSocialAccount } from "../queries-mutations";
 import { useTranslation } from "next-i18next";
+import { region } from "@/config/region";
 
 export const SocialAccounts = () => {
   const { t } = useTranslation();
@@ -79,7 +80,9 @@ function UnableToUnLinkSocialAccountAlertDialog() {
         <AlertDialogContentBasic
           className="max-w-[420px]"
           title={t("unableToLinkAccount")}
-          description={t("atLeastOneAccountToEnsureSecurity")}
+          description={t("atLeastOneAccountToEnsureSecurityAppFill", {
+            app: region.appName,
+          })}
         >
           <AlertDialogFooter className="gap-4 p-0">
             <AlertDialogCancel asChild>
@@ -165,7 +168,10 @@ function UnlinkSocialAccountAlertDialog({ type }) {
       </AlertDialogTrigger>
       <AlertDialogContentBasic
         title={t("unlinkYourAccount")}
-        description={t("unlinkAccountConfirm", { type })}
+        description={t("unlinkAccountConfirmFill", {
+          type,
+          app: region.appName,
+        })}
       >
         <AlertDialogFooter>
           <ButtonWithLoader
