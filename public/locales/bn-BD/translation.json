@@ -1406,7 +1406,7 @@
   "invoiceStyles&Color": "ইনভয়েস শৈলী ও রং",
   "quotationNo": "উদ্ধৃতি নং",
   "noErrorDataWhileImporting": "আমদানি করার সময় কোনো ত্রুটি তথ্য নেই",
-  "noValidDateWhileImporting": "আমদানি করার সময় কোনো আমদানি তথ্য নেই",
+  "noValidDataWhileImporting": "আমদানি করার সময় কোনো আমদানি তথ্য নেই",
   "createNote": "নোট তৈরি করুন",
   "searchNotes": "নোট অনুসন্ধান করুন",
   "noNotesFound": "কোনো নোট পাওয়া যায়নি",
@@ -1644,5 +1644,7 @@
   "reportPanNumberTerm": "প্যান নম্বর",
   "vatNumberTerm": "ভ্যাট নাম্বার",
   "reportVatNumberTerm": "ভ্যাট নং",
-  "enterNumber": "নম্বর লিখুন"
+  "enterNumber": "নম্বর লিখুন",
+  "enterName": "নম্বর লিখুন",
+  "balanceBF": "ব্যালেন্স B/F"
 }

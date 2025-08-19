@@ -538,6 +538,7 @@ export const AddItemForm = ({
                       <FormControl>
                         <InputWithCurrencyPrefix
                           value={value.price}
+                          currencyCodeAtStart
                           onChange={(val) => onChange({ ...value, price: val })}
                           className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
@@ -566,6 +567,7 @@ export const AddItemForm = ({
                     {!settings?.itemWiseTax ? (
                       <FormControl>
                         <InputWithCurrencyPrefix
+                          currencyCodeAtStart
                           value={value?.price}
                           onChange={(val) => onChange({ ...value, price: val })}
                           className={selectedPrimaryUnit && "pr-16"}
@@ -595,6 +597,7 @@ export const AddItemForm = ({
                       <FormLabel>{t("mrpPrice")}</FormLabel>
                       <FormControl>
                         <InputWithCurrencyPrefix
+                          currencyCodeAtStart
                           className={selectedPrimaryUnit && "pr-16"}
                           endIcon={
                             selectedPrimaryUnit && `/${selectedPrimaryUnit}`
@@ -617,6 +620,7 @@ export const AddItemForm = ({
                     <FormLabel>{t("salesPriceForSecondaryUnit")}</FormLabel>
                     <FormControl>
                       <InputWithCurrencyPrefix
+                        currencyCodeAtStart
                         className={selectedSecondaryUnit && "pr-16"}
                         endIcon={
                           selectedSecondaryUnit && `/${selectedSecondaryUnit}`
@@ -705,6 +709,7 @@ export const AddItemForm = ({
                         <FormLabel>{t("wholesalePrice")}</FormLabel>
                         <FormControl>
                           <InputWithCurrencyPrefix
+                            currencyCodeAtStart
                             className={selectedPrimaryUnit && "pr-16"}
                             endIcon={
                               selectedPrimaryUnit && `/${selectedPrimaryUnit}`

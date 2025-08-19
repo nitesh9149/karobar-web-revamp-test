@@ -111,7 +111,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
           title={t(
             type === PARTIES ? "confirmImportParties" : "confirmImportItems",
           )}
-          description={`${t(type === PARTIES ? "importPartiesConfirm" : "importItemsConfirm", { noOfImports: noOfImports ?? 0 })}?`}
+          description={`${t(type === PARTIES ? "importPartiesConfirm" : "importItemsConfirm", { noOfImports: noOfImports ?? 0 })}`}
         >
           {noOfErrors > 0 && (
             <div className="relative overflow-hidden flex items-center gap-2 px-4 mt-4 py-5  h-14 rounded-1 bg-surface-error before:contents-[''] before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-fill-error-active ">
@@ -119,7 +119,8 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
                 <InfoCircledIcon />
               </span>
               <span className="text-error-active">
-                {t("youHaveErrorOfType", { noOfErrors, type })}
+                {type}
+                {t("youHaveErrorOfType", { noOfErrors, type: t(type) })}
               </span>
             </div>
           )}

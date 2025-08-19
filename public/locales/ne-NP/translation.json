@@ -1407,7 +1407,7 @@
   "invoiceStyles&Color": "इनभ्वाइस स्टाईल र कलर ",
   "quotationNo": "कोटेसन नम्बर ",
   "noErrorDataWhileImporting": "इम्पोर्ट गर्दा कुनै त्रुटि डाटा छैन",
-  "noValidDateWhileImporting": "इम्पोर्ट गर्दा कुनै इम्पोर्ट डाटा छैन",
+  "noValidDataWhileImporting": "इम्पोर्ट गर्दा कुनै इम्पोर्ट डाटा छैन",
   "createNote": "नोट बनाउनुहोस् ",
   "searchNotes": "नोटहरू खोज्नुहोस्",
   "noNotesFound": "कुनै नोटहरू फेला परेन",
@@ -1461,9 +1461,9 @@
   "bookClosingDate": "बुक बन्द गर्ने मिति",
   "": "नोट",
   "enterYourNewProfileName": "तपाईंको नयाँ प्रोफाइल नाम राख्नुहोस्",
-  "currentBusinessWillBeArchivedAndAvailableForReadOnly": "",
-  "youWontBeAbleToAddEditDataInClosedBook": "",
-  "newBusinessProfileWillBeCreatedForCopyingData": "",
+  "currentBusinessWillBeArchivedAndAvailableForReadOnly": "अहिलेको व्यवसाय प्रोफाइल आर्काइभ हुनेछ र केवल पढ्न-मात्र उपलब्ध हुनेछ",
+  "youWontBeAbleToAddEditDataInClosedBook": "बन्द गरिएको बुकमा तपाईंले डाटा थप्न वा इडिट गर्न सक्नुहुने छैन",
+  "newBusinessProfileWillBeCreatedForCopyingData": "नयाँ व्यवसाय प्रोफाइल सिर्जना गरिनेछ जसले सबै पक्षहरूको बन्द गरिएको ब्यालेन्स र स्टकको बन्द गरिएको मात्रा नयाँ प्रोफाइलमा उद्घाटन ब्यालेन्सका रूपमा प्रतिलिपि गर्नेछ",
   "iUnderstandClosingBookWillCloseAndCreate": "",
   "areYouSureYouWantToArchiveBusinessFill": "",
   "ifYouProceed": "",
@@ -1645,5 +1645,7 @@
   "reportPanNumberTerm": "PAN न",
   "vatNumberTerm": "",
   "reportVatNumberTerm": "",
-  "enterNumber": ""
+  "enterNumber": "",
+  "enterName": "",
+  "balanceBF": "ब्यालेन्स B/F"
 }

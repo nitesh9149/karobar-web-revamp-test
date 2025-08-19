@@ -454,6 +454,7 @@ const SalesDialogContent = ({
 
   const contextValues = {
     t,
+    country,
     selectedLanguage,
     permissions,
     preferences,

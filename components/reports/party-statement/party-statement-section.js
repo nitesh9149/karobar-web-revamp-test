@@ -33,10 +33,7 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { useBusinessStore } from "@/stores/business";
 import { cn, formatDateToISOWithTime } from "@/utils";
-import {
-  getPartyAdjustmentTitle,
-  isPartyAdjustmentType,
-} from "@/features/parties/utils";
+import { isPartyAdjustmentType } from "@/features/parties/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
