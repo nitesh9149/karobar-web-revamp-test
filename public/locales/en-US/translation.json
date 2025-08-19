@@ -65,7 +65,6 @@
   "yourBusinessName": "Your Business Name",
   "businessCategory": "Business Category",
   "selectCountry": "Select Country",
-  "enterName": "Please enter your name",
   "enterBusinessName": "Please enter your business name",
   "chooseBusinessCategory": "Please choose business category",
   "chooseCountry": "Please choose country",
@@ -1601,7 +1600,6 @@
   "transactionFill": "{{num}} transaction",
   "unitPurchasedFill": "{{num}} {{unit}} purchased",
   "unitSoldFill": "units",
-  "egBusinessName": "eg. Hamro Pasal",
   "openMobileAppFill": "Open {{name}} mobile App",
   "clickOnMoreAndSelectDesktopLoginFill": "Click on <bold>More</bold> <menu/> and select <bold>Desktop Login</bold> <desktop/>",
   "pointPhoneAtScreenToScanQrCode": "Point your phone at this screen to scan the QR Code",
@@ -1611,7 +1609,6 @@
   "partyBalanceDeletedSuccessfully": "Party balance deleted successfully",
   "partyBalanceAddedSuccessfully": "Party balance added successfully",
   "partyBalanceReducedSuccessfully": "Party balance reduced successfully",
-  "egRamKarki": "eg. Ram Karki",
   "usbModeDesc": "To use USB mode, download and run <link/> before printing",
   "egCollectPaymentFromName": "eg. Collect payment from ram",
   "normalView": "Normal View",
@@ -1648,5 +1645,6 @@
   "reportPanNumberTerm": "PAN No",
   "vatNumberTerm": "VAT Number",
   "reportVatNumberTerm": "VAT No",
-  "enterNumber": "Enter number"
+  "enterNumber": "Enter number",
+  "enterName": "Enter name"
 }

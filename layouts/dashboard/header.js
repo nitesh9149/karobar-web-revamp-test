@@ -88,6 +88,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { region } from "@/config/region";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -492,6 +493,7 @@ function CustomTabContent({ className, ...props }) {
 function TransactionTabContent({ search, setInnerDialogOpen }) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
   const { data, isFetching, isLoading, fetchNextPage, isFetchingNextPage } =
@@ -536,21 +538,12 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
             >
               <TableCell>
                 <BodySm>
-                  {isPartyAdjustmentType(transaction.type) ? (
-                    getPartyAdjustmentTitle(transaction.type)
-                  ) : (
-                    <Fragment>
-                      {transaction.type_name}{" "}
-                      {[
-                        TRANSACTION_TYPE.partyOpeningBalance,
-                        TRANSACTION_TYPE.addMoney,
-                        TRANSACTION_TYPE.reduceMoney,
-                        TRANSACTION_TYPE.transferBalance,
-                      ].includes(transaction.type)
-                        ? null
-                        : `#${transaction.manual_number || transaction.number}`}
-                    </Fragment>
-                  )}
+                  {translateTypeWithNumber({
+                    type: transaction.type,
+                    number: transaction.number,
+                    balanceAmount: transaction.total_amount,
+                    manualNumber: transaction.manual_number,
+                  })}
                 </BodySm>
               </TableCell>
               <TableCell>
@@ -559,10 +552,8 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
               <TableCell>
                 {transaction.party_details?.name ? (
                   <TextHoverCard text={transaction.party_details.name} />
-                ) : INVOICE_TYPE_TITLE_CASH[transaction.type] ? (
-                  INVOICE_TYPE_TITLE_CASH[transaction.type]
                 ) : (
-                  TABLE_FALLBACK_TEXT
+                  t(INVOICE_TYPE_TITLE_CASH[transaction.type])
                 )}
               </TableCell>
               <TableCell>

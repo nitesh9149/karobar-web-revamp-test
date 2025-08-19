@@ -192,9 +192,7 @@ const AddUpdateAccountForm = ({
                       <Input
                         maxLength="300"
                         intent="transparent"
-                        placeholder={
-                          isAccountTypeWallet ? "eg. eSewa" : "eg. NIC asia"
-                        }
+                        placeholder="enterName"
                         {...field}
                       />
                     </FormControl>

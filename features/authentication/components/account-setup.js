@@ -155,7 +155,7 @@ function AccountSetup({ profileType, stepBack }) {
                       <FormControl>
                         <Input
                           maxLength="50"
-                          placeholder="egRamKarki"
+                          placeholder="enterYourName"
                           {...field}
                         />
                       </FormControl>
@@ -173,7 +173,7 @@ function AccountSetup({ profileType, stepBack }) {
                         <FormControl>
                           <Input
                             maxLength="100"
-                            placeholder="egBusinessName"
+                            placeholder="enterYourBusinessName"
                             {...field}
                           />
                         </FormControl>
