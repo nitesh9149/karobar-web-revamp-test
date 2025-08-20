@@ -1459,7 +1459,7 @@
   "createNewBook": "নতুন বই তৈরি করুন",
   "newProfileName": "নতুন প্রোফাইল নাম",
   "bookClosingDate": "বই বন্ধের তারিখ",
-  "": "নোট",
+  "note": "নোট",
   "enterYourNewProfileName": "আপনার নতুন প্রোফাইল নাম লিখুন",
   "currentBusinessWillBeArchivedAndAvailableForReadOnly": "বর্তমান ব্যবসার প্রোফাইল আর্কাইভ হবে এবং শুধু রিড-ওনলি মোডে থাকবে",
   "youWontBeAbleToAddEditDataInClosedBook": "বন্ধ বইতে আপনি নতুন/এডিট ডেটা যোগ করতে পারবেন না",

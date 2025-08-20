@@ -1459,7 +1459,7 @@
   "createNewBook": "Create New Book",
   "newProfileName": "New Profile Name",
   "bookClosingDate": "Book Closing Date",
-  "": "Note",
+  "note": "Note",
   "enterYourNewProfileName": "Enter your new profile name",
   "currentBusinessWillBeArchivedAndAvailableForReadOnly": "Current business profile will be archived & will only be available for read-only",
   "youWontBeAbleToAddEditDataInClosedBook": "You won't be able to add / edit data in closed book",
@@ -1648,5 +1648,8 @@
   "enterNumber": "Enter number",
   "enterName": "Enter name",
   "balanceBF": "Balance B/F",
-  "percentOff": "Off"
+  "percentOff": "Off",
+  "egGram": "eg. Gram",
+  "egHours": "eg. Hours",
+  "egDays": "eg. Days"
 }

@@ -1459,7 +1459,7 @@
   "createNewBook": "Buat Buku Baru",
   "newProfileName": "Nama Profil Baru",
   "bookClosingDate": "Tanggal Penutupan Buku",
-  "": "Catatan",
+  "note": "Catatan",
   "enterYourNewProfileName": "Masukkan nama profil baru Anda",
   "currentBusinessWillBeArchivedAndAvailableForReadOnly": "Profil bisnis saat ini akan diarsipkan & hanya tersedia untuk dibaca saja",
   "youWontBeAbleToAddEditDataInClosedBook": "Anda tidak akan dapat menambah / mengedit data di buku yang telah ditutup",
