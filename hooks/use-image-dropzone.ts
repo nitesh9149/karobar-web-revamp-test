@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { use, useCallback } from "react";
 import { useToast } from "./use-toast";
 import {
   DropEvent,
@@ -7,6 +7,7 @@ import {
   FileRejection,
   useDropzone,
 } from "react-dropzone";
+import { useTranslation } from "@/lib/next-i18next";
 
 function useImageDropzone({
   onDrop,
@@ -14,6 +15,7 @@ function useImageDropzone({
   ...options
 }: DropzoneOptions) {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const onImageDrop = useCallback(
     (
@@ -49,8 +51,7 @@ function useImageDropzone({
       if (hasLongNameFile) {
         toast({
           intent: "destructiveOutline",
-          title:
-            "One or more files have names that are too long. Please use names with 100 characters or fewer.",
+          title: t("longNameImageValidation"),
         });
         return;
       }

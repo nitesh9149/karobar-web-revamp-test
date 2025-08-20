@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from "@/components/icons";
 import RegionImage from "@/components/region-image";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { cn } from "@/utils";
 
 function TestimonialSlider({ testimonials }) {
   const { t } = useTranslation();
@@ -14,7 +15,12 @@ function TestimonialSlider({ testimonials }) {
   const isNepal = country.code === "np";
   return (
     <div className="flex flex-col gap-12 items-center justify-between h-full">
-      <div className="w-full h-full grid items-end">
+      <div
+        className={cn(
+          "w-full h-full grid items-end",
+          testimonials?.length === 0 && "items-center",
+        )}
+      >
         <figure className="w-full aspect-[1/0.6] relative ">
           <RegionImage
             unoptimized
