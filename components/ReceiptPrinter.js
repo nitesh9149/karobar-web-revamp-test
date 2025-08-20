@@ -937,7 +937,7 @@ export default function ThermalPrinterButton({
               )}
               onClick={disconnectDevice}
             >
-              Disconnect
+              {t("disconnect")}
             </button>
           )}
         </div>
