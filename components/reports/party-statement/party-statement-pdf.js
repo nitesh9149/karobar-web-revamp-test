@@ -92,7 +92,6 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     : "totalPayable"
               }
               color="dark"
-              // label={`${t("total")} ${t(pdfProps?.balance >= 0 ? "receivable" : "payable")}`}
               value={
                 pdfProps?.balance
                   ? currencyPositionFormatter(pdfProps.balance ?? 0)

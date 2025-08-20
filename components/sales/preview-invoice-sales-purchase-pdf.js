@@ -1411,8 +1411,8 @@ const INVOICE_PDF_TYPE_TITLE = {
   // "payment-out": "PAYMENT OUT",
 };
 const BALANCE_LABEL_MAPPINGS = {
-  [PARTY_STATUS.give]: "To Give",
-  [PARTY_STATUS.receive]: "To Receive",
+  [PARTY_STATUS.give]: "toGive",
+  [PARTY_STATUS.receive]: "toReceive",
 };
 const BALANCE_LABEL_MAPPINGS_THERMAL = {
   [PARTY_STATUS.give]: "Net Payable",

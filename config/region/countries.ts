@@ -26,6 +26,7 @@ class Country {
 
   panNumberTerm: string;
   reportPanNumberTerm: string;
+  userSubscriptionCount: string;
 
   constructor({
     name,
@@ -50,6 +51,7 @@ class Country {
     districtTerm,
     panNumberTerm,
     reportPanNumberTerm,
+    userSubscriptionCount,
   }: {
     name: string;
     code: string;
@@ -72,6 +74,7 @@ class Country {
     municipalityTerm: string;
     panNumberTerm: string;
     reportPanNumberTerm: string;
+    userSubscriptionCount: string;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -99,6 +102,7 @@ class Country {
     this.municipalityTerm = municipalityTerm;
     this.panNumberTerm = panNumberTerm;
     this.reportPanNumberTerm = reportPanNumberTerm;
+    this.userSubscriptionCount = userSubscriptionCount;
   }
 }
 
@@ -131,6 +135,8 @@ const countries = {
 
     panNumberTerm: "panNumberTerm",
     reportPanNumberTerm: "reportPanNumberTerm",
+
+    userSubscriptionCount: "2 Lakh+",
   }),
 
   indonesia: new Country({
@@ -157,10 +163,13 @@ const countries = {
     municipalityTerm: "municipality",
     panNumberTerm: "panNumberTerm",
     reportPanNumberTerm: "reportPanNumberTerm",
+
+    userSubscriptionCount: "30,000+",
   }),
 
   bangladesh: new Country({
     name: "Bangladesh",
+
     code: "bd",
     flag: "bangladesh.webp",
     phoneNumberCode: "+88",
@@ -182,6 +191,8 @@ const countries = {
     municipalityTerm: "subDistrict",
     panNumberTerm: "vatNumberTerm",
     reportPanNumberTerm: "reportVatNumberTerm",
+
+    userSubscriptionCount: "১০,০০০+",
   }),
 };
 
