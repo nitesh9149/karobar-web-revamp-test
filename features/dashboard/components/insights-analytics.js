@@ -68,6 +68,7 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
 
     if (INSIGHT_DURATIONS.daily === data.duration) {
       displayLabel = `${displayLabel.slice(0, 3)} ${displayLabel.slice(-2)}`;
+      displayLabel = `${displayLabel} ${displayLabel.slice(-2)}`;
     }
 
     if (INSIGHT_DURATIONS.monthly === data.duration) {

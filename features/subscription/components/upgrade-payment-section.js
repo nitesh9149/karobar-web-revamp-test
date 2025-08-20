@@ -30,9 +30,11 @@ import { RedirectLoader } from "@/components/redirect-loader";
 import { cn } from "@/utils";
 import { useTranslation } from "next-i18next";
 import { region } from "@/config/region";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function UpgradePaymentSection({ proPlan }) {
   const { t } = useTranslation();
+  const country = useUserCountry();
   const user = useUserStore((state) => state.user);
   const currencyFormatter = useCurrencyPositionFormatter();
   const { mutate: logout, isSuccess, isPending } = useLogout();
@@ -77,18 +79,16 @@ function UpgradePaymentSection({ proPlan }) {
                 )}
               </Heading2Xl>
               <BodyLg className="text-default-secondary font-normal" as="p">
-                {
-                  (t(
-                    isTrialExpired
-                      ? "trialCompletedDesc"
-                      : isPlanExpired
-                        ? "subscriptionExpiredDesc"
-                        : "upgradeToWebVersionDescAppFill",
-                  ),
+                {t(
+                  isTrialExpired
+                    ? "trialCompletedDesc"
+                    : isPlanExpired
+                      ? "subscriptionExpiredDesc"
+                      : "upgradeToWebVersionDescAppFill",
                   {
                     app: region.appName,
-                  })
-                }
+                  },
+                )}
               </BodyLg>
             </div>
             <div className="space-y-4">
@@ -174,7 +174,11 @@ function UpgradePaymentSection({ proPlan }) {
                 </div>
                 <div className="flex gap-1">
                   <EditorChoiceIcon />
-                  <BodySm>{t("trustedByBusinesses")}</BodySm>
+                  <BodySm>
+                    {t("trustedByBusinessesFill", {
+                      count: country.userSubscriptionCount,
+                    })}
+                  </BodySm>
                 </div>
               </div>
               <SubscriptionDialog

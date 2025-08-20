@@ -163,7 +163,7 @@ const REGIONS: Record<string, Region> = {
     timeFormat: TimeFormatEnum.twelveHour,
     numberFormat: NumberFormatEnum.nepali,
     hasPhoneLogin: true,
-    hasSocialLogin: false,
+    hasSocialLogin: true,
     enableMultiBusiness: true,
     enableMultiStaff: true,
     enableAccountDeletion: true,

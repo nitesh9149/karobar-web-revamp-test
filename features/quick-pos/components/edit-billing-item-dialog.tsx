@@ -266,11 +266,10 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                   <FormItem>
                     <FormLabel>{t("rate")}</FormLabel>
                     <FormControl>
-                      <PositiveDecimalInput
+                      <InputWithCurrencyPrefix
                         value={value.price}
                         intent="transparent"
                         onChange={(val) => onChange({ ...value, price: val })}
-                        startIcon="Rs. "
                         {...rest}
                       />
                     </FormControl>

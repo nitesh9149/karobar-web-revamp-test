@@ -117,9 +117,7 @@ const DefaultUnitForm = ({
                       }}
                       units={units}
                       disabledUnit={watchSecondaryUnit}
-                      placeholder={
-                        type === "product" ? "eg. Kilogram" : "eg. Days"
-                      }
+                      placeholder={type === "product" ? "egKilogram" : "egDays"}
                     />
                     <FormMessage />
                   </FormItem>
@@ -142,9 +140,7 @@ const DefaultUnitForm = ({
                       }}
                       units={units}
                       disabledUnit={watchPrimaryUnit}
-                      placeholder={
-                        type === "product" ? "eg. Gram" : "eg. Hours"
-                      }
+                      placeholder={type === "product" ? "egGram" : "egHours"}
                     />
                     <FormMessage />
                   </FormItem>
@@ -288,7 +284,7 @@ const UnitsComboBox = forwardRef(function (
       >
         <Command>
           <CommandInput placeholder={t("searchUnits")} />
-          <CommandEmpty>.{t("notUnitFound")}</CommandEmpty>
+          <CommandEmpty>{t("notUnitFound")}</CommandEmpty>
           <CommandList>
             {filteredUnits?.map((unit) => {
               const isSelected = unit.idx === value;
