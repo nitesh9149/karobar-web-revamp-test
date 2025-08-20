@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   DashboardCard,
   DashboardContent,
@@ -21,10 +22,8 @@ import {
   INSIGHT_DURATIONS,
 } from "./insights-page-actions";
 import { useInsightsChart } from "../queries-mutations";
-import { CalendarTypeEnum } from "@/config/region";
-import { useUserStore } from "@/stores/user";
 import { useTranslation } from "next-i18next";
-
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 const TYPE_TITLE_MAPPING = {
   sale: "totalSales",
   purchase: "totalPurchase",
@@ -38,51 +37,74 @@ const INTENT_MAPPINGS_WITH_CSS_VARIABLE = {
   blue: "var(--blue-9)",
 };
 
-const QUARTERLY_MAPPING_WITH_MONTH = {
-  "First Quarter": {
-    [CalendarTypeEnum.ad]: "Oct - Dec",
-    [CalendarTypeEnum.bs]: "Kar - Pou",
-  },
-  "Second Quarter": {
-    [CalendarTypeEnum.ad]: "Jan - Mar",
-    [CalendarTypeEnum.bs]: "Mag - Cha",
-  },
-  "Third Quarter": {
-    [CalendarTypeEnum.ad]: "Apr - Jun",
-    [CalendarTypeEnum.bs]: "Bai - Asar",
-  },
-  "Fourth Quarter": {
-    [CalendarTypeEnum.ad]: "Jul - Sep",
-    [CalendarTypeEnum.bs]: "Shr - Ash",
-  },
-};
+// const QUARTERLY_MAPPING_WITH_MONTH = {
+//   "First Quarter": {
+//     [CalendarTypeEnum.ad]: "Oct - Dec",
+//     [CalendarTypeEnum.bs]: "Kar - Pou",
+//   },
+//   "Second Quarter": {
+//     [CalendarTypeEnum.ad]: "Jan - Mar",
+//     [CalendarTypeEnum.bs]: "Mag - Cha",
+//   },
+//   "Third Quarter": {
+//     [CalendarTypeEnum.ad]: "Apr - Jun",
+//     [CalendarTypeEnum.bs]: "Bai - Asar",
+//   },
+//   "Fourth Quarter": {
+//     [CalendarTypeEnum.ad]: "Jul - Sep",
+//     [CalendarTypeEnum.bs]: "Shr - Ash",
+//   },
+// };
+//
+
+function useTransformedChartData({ amounts, duration, dates = [] } = {}) {
+  const dateFormatter = useDateFormatter();
+  const transformedChartData = useMemo(
+    () =>
+      dates.map((date, index) => {
+        let formattedDate;
+
+        switch (duration) {
+          case INSIGHT_DURATIONS.daily:
+            formattedDate = dateFormatter(date, { formatStr: "MMM dd" });
+            break;
+
+          case INSIGHT_DURATIONS.monthly:
+            formattedDate = dateFormatter(date, { formatStr: "MMM yyyy" });
+            break;
+
+          case INSIGHT_DURATIONS.weekly:
+            const [startDate, endDate] = date;
+            const formatStr = "MMM dd";
+            formattedDate = `${dateFormatter(startDate, { formatStr })} - ${dateFormatter(endDate, { formatStr })}`;
+            break;
+        }
+
+        // if (INSIGHT_DURATIONS.quarterly === data.duration) {
+        //   displayLabel = QUARTERLY_MAPPING_WITH_MONTH[label][calendarType];
+        // }
+        //
+
+        return {
+          label: formattedDate,
+          amount: amounts[index],
+        };
+      }),
+    [amounts, dateFormatter, dates, duration],
+  );
+
+  return transformedChartData;
+}
 
 export function InsightsAnalytics({ duration, type, intent = "primary" }) {
   const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const { data, isPlaceholderData } = useInsightsChart({ type, duration });
-  const calendarType = useUserStore((state) => state.preferences.calendarType);
 
-  const transformedChartData = data?.labels_list.map((label, index) => {
-    let displayLabel = label;
-
-    if (INSIGHT_DURATIONS.daily === data.duration) {
-      displayLabel = `${displayLabel.slice(0, 3)} ${displayLabel.slice(-2)}`;
-      displayLabel = `${displayLabel} ${displayLabel.slice(-2)}`;
-    }
-
-    if (INSIGHT_DURATIONS.monthly === data.duration) {
-      displayLabel = `${displayLabel.slice(0, 3)} 20${data.years_list[index]}`;
-    }
-
-    if (INSIGHT_DURATIONS.quarterly === data.duration) {
-      displayLabel = QUARTERLY_MAPPING_WITH_MONTH[label][calendarType];
-    }
-
-    return {
-      label: displayLabel,
-      amount: data.amounts_list[index],
-    };
+  const transformedChartData = useTransformedChartData({
+    duration: data?.duration,
+    dates: data?.dates_list,
+    amounts: data?.amounts_list,
   });
 
   const total = data?.current_amount ?? 0;
@@ -171,6 +193,7 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
               dy={10}
               axisLine={false}
               tickLine={false}
+              interval={0}
               className="text-12"
               stroke="var(--neutral-10)"
             />

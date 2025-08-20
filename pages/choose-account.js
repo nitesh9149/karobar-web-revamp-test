@@ -34,6 +34,8 @@ function ChooseAccountPage() {
   const businesses = user.businesses;
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
 
+  console.log({ businesses });
+
   return (
     <Fragment>
       <NextSeo title="chooseAccount" />
@@ -102,7 +104,7 @@ function ChooseAccountPage() {
                     <HeadingSm>{business.business.name}</HeadingSm>
                     <BodySm className="flex items-center gap-x-1">
                       <span className="capitalize">
-                        {business.business.profileType}
+                        {t(business.business.profileType)}
                       </span>
                       {PROFILE_TYPES.BUSINESS ===
                       business.business.profileType ? (

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   DashboardCard,
@@ -28,6 +28,7 @@ import { formatNumberToMetricPrefix, isCurrentBusinessArchived } from "@/utils";
 import { useCashFlow } from "../queries-mutations";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 import { useTranslation } from "next-i18next";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 const DURATION = {
   monthly: "monthly",
@@ -37,25 +38,36 @@ const DURATION = {
 
 function CashFlowSection() {
   const { t } = useTranslation();
+  const dateFormatter = useDateFormatter();
   const [duration, setDuration] = useState(DURATION.daily);
   const { data, isPlaceholderData } = useCashFlow({ duration });
 
-  const transformedChartData = data?.labels_list?.map((label, index) => {
-    let displayLabel =
-      duration === DURATION.yearly && !isPlaceholderData
-        ? label
-        : `${String(label).slice(0, 3)} ${String(label).slice(-2)}`;
+  const transformedChartData = useMemo(
+    () =>
+      data?.dates_list?.map((date, index) => {
+        let dateFormat = "MMM dd";
 
-    if (duration === DURATION.monthly && !isPlaceholderData) {
-      displayLabel = label.slice(0, 3);
-    }
+        if (duration === DURATION.yearly && !isPlaceholderData) {
+          dateFormat = "MMMM dd";
+        } else if (duration === DURATION.monthly && !isPlaceholderData) {
+          dateFormat = "MMM";
+        }
 
-    return {
-      label: displayLabel,
-      moneyIn: data?.money_in_list[index],
-      moneyOut: data?.money_out_list[index],
-    };
-  });
+        return {
+          label: dateFormatter(date, { formatStr: dateFormat }),
+          moneyIn: data?.money_in_list[index],
+          moneyOut: data?.money_out_list[index],
+        };
+      }),
+    [
+      data?.dates_list,
+      data?.money_in_list,
+      data?.money_out_list,
+      dateFormatter,
+      duration,
+      isPlaceholderData,
+    ],
+  );
 
   const totalMoneyIn = data?.total_money_in ?? 0;
   const totalMoneyOut = data?.total_money_out ?? 0;
@@ -114,6 +126,7 @@ function CashFlowSection() {
                 axisLine={false}
                 tickLine={false}
                 className="text-14"
+                interval={0}
                 stroke="var(--neutral-10)"
               />
               <Tooltip cursor={false} content={<CustomCashFlowTooltip />} />
