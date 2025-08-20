@@ -1445,7 +1445,7 @@ const INVOICE_TYPE_NUMBER_PRINT = {
   "sale-return": "returnNo",
   estimate: "voucherNo",
   purchase: "billNo",
-  "purchase-return": "returnNo:",
+  "purchase-return": "returnNo",
   "payment-in": "voucherNo",
   "payment-out": "voucherNo",
 };

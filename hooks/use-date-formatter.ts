@@ -17,6 +17,12 @@ export const NEPALI_DATE_FORMAT_MAPPING = {
   [DateFormatEnum.yyyymmddHyphen]: "YYYY-MM-DD",
   [DateFormatEnum.yyyymmddSlash]: "YYYY/MM/DD",
   [DateFormatEnum.mmddyyyy]: "MM/DD/YYYY",
+
+  // for formatting date in charts
+  MMM: "MMM",
+  "MMM dd": "MMM DD",
+  "MMMM dd": "MMMM DD",
+  "MMMM YYYY": "MMMM DD",
 };
 
 type FormatterOptions = {

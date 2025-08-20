@@ -31,6 +31,11 @@ function useDashboardOverview() {
 function useCashFlow(params = {}) {
   const calendarType = useUserStore((state) => state.preferences.calendarType);
   const newParams = { ...params, calendarType };
+
+  console.log({
+    queryKey: [...dashboardKeys.all, "cashflow", newParams],
+  });
+
   return useQuery({
     queryKey: [...dashboardKeys.all, "cashflow", newParams],
     queryFn: () => getCashFlow(newParams),
