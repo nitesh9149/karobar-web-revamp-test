@@ -1651,5 +1651,15 @@
   "percentOff": "Off",
   "egGram": "eg. Gram",
   "egHours": "eg. Hours",
-  "egDays": "eg. Days"
+  "egDays": "eg. Days",
+  "egNoodles": "eg. Noodles",
+  "longNameImageValidation": "One or more files have names that are too long. Please use names with 100 characters or fewer.",
+  "disconnect": "Disconnect",
+  "proformaInvoice": "Proforma Invoice",
+  "creatingNewFiscalYearBook": "Creating New Fiscal Year Book",
+  "pleaseWaitCreatingNewFiscalYearBook": "Please wait while we close the old book & create new business profile with balance carried forward. This may take some time, please don't close the tab.",
+  "editTax": "Edit Tax",
+  "editDiscount": "Edit Discount",
+  "updateDiscount": "Update Discount",
+  "updateTax": "Update Tax"
 }

@@ -1528,7 +1528,7 @@ const StandardPreviewInvoicePdf = ({
                     marginTop: 18.5 * scale,
                   }}
                 >
-                  *Proforma Invoice
+                  *{t("proformaInvoice")}
                 </Text>
               )}
           </View>
@@ -1607,7 +1607,7 @@ const CompactPreviewInvoicePdf = ({
                     // fontStyle: "italic",
                   }}
                 >
-                  *Proforma Invoice
+                  *{t("proformaInvoice")}
                 </Text>
               )}
           </View>

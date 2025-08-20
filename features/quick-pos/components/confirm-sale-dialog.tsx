@@ -514,7 +514,7 @@ const ConfirmSaleForm = ({
                             </svg>
                           </span>
                           <span className="text-error">
-                            {t("receivedAmountCannotGreaterThanTotalAmount")}
+                            {t("receivedAmountCannotBeGreaterThanTotalAmount")}
                           </span>
                         </BodyMd>
                         <div className="bg-surface-primary p-3 rounded-4 flex justify-between">

@@ -335,12 +335,8 @@ const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
             </svg>
           </span>
           <div>
-            <HeadingMd>Creating New Fiscal Year Book</HeadingMd>
-            <BodyMd>
-              Please wait while we close the old book & create new business
-              profile with balance carried forward. This may take some time,
-              please don&apos;t close the tab.
-            </BodyMd>
+            <HeadingMd>{t("creatingNewFiscalYearBook")}</HeadingMd>
+            <BodyMd>{t("pleaseWaitCreatingNewFiscalYearBook")}</BodyMd>
           </div>
         </div>
       </AlertDialogContentBase>

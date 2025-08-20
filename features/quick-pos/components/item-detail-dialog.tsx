@@ -37,7 +37,7 @@ const ItemDetailDialog = ({ children, item }) => {
         : "",
     },
     {
-      label: t("wholeSalePrice"),
+      label: t("wholesalePrice"),
       value: Number(item?.wholesale_price)
         ? `${currencyFormatter(item?.wholesale_price)} for ${Number(item?.wholesale_quantity)} ${item?.primary_unit_title ? item?.primary_unit_title : "Units"}`
         : null,

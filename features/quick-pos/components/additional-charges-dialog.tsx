@@ -67,7 +67,7 @@ const AdditionalChargesDialog = ({
     if (isChargeError) {
       toast({
         intent: "destructiveOutline",
-        title: t("pleaseEnterChargesDetail"),
+        title: t("pleaseEnterChargesDetails"),
       });
       return;
     }

@@ -90,7 +90,7 @@ const AddDiscountDialog = ({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title={`${isEditMode ? "Edit" : "Apply"} Discount`}
+        title={`${isEditMode ? "editDiscount" : "applyDiscount"}`}
         className="max-w-[480px]"
       >
         <div>
@@ -189,7 +189,7 @@ const AddDiscountDialog = ({
                   </DialogClose>
 
                   <Button type="submit">
-                    {isEditMode ? "Update" : "Apply"} Discount
+                    {isEditMode ? t("updateDiscount") : t("applyDiscount")}
                   </Button>
                 </div>
               </DialogFooterBordered>
