@@ -204,6 +204,7 @@ const ReportSectionHeaders = ({
         <BridgeContextProvider
           value={{
             t,
+            country,
             translateTypeWithNumber,
             preferences,
             selectedLanguage,

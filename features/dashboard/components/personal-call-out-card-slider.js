@@ -9,9 +9,11 @@ import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { region } from "@/config/region";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function PersonalCallOutCardSlider() {
   const containerRef = useRef();
+  const userCountry = useUserCountry();
   const [activeIndex, setActiveIndex] = useState(0);
   const business = useBusinessStore((state) => state.business);
   const userPhoneNumber = useUserStore((state) => state.user.phoneNumber);
@@ -39,7 +41,8 @@ function PersonalCallOutCardSlider() {
 
   if (!isPermissionEditBusiness && userPhoneNumber) return null;
 
-  return (businessProfileSetupComplete || !region.enableBusinessLocation) &&
+  return (businessProfileSetupComplete ||
+    !userCountry.enableBusinessLocation) &&
     userPhoneNumber ? null : (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-6">
@@ -53,14 +56,14 @@ function PersonalCallOutCardSlider() {
           animate={{ x: `${-activeIndex * 100}%` }}
         >
           {businessProfileSetupComplete ||
-          !region.enableBusinessLocation ? null : (
+          !userCountry.enableBusinessLocation ? null : (
             <BusinessProfileSetUpCalloutCard />
           )}
           {!userPhoneNumber && <AddUserPhoneNumberCalloutCard />}
         </motion.div>
       </div>
 
-      {!region.enableBusinessLocation ||
+      {!userCountry.enableBusinessLocation ||
       businessProfileSetupComplete ||
       userPhoneNumber ? null : (
         <div className="flex gap-x-2">
