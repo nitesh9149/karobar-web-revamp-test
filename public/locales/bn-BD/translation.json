@@ -1538,7 +1538,7 @@
   "debit": "ডেবিট",
   "pleaseChooseCountry": "অনুগ্রহ করে একটি দেশ নির্বাচন করুন",
   "searchForTransactionsPartiesAndInventory": "লেনদেন, পার্টি ও ইনভেন্টরি খুঁজুন...",
-  "unitDeletedSuccessully": "ইউনিট সফলভাবে ডিলিট হয়েছে",
+  "unitDeletedSuccessfully": "ইউনিট সফলভাবে ডিলিট হয়েছে",
   "deleteUnit": "ইউনিট ডিলিট করুন",
   "deleteMeasuringUnit": "মেজারিং ইউনিট ডিলিট করবেন?",
   "deleteMeasuringUnitConfirm": "আপনি কি নিশ্চিত এই ইউনিট ডিলিট করতে চান? এই কাজটি আর ফেরত নেওয়া যাবে না।",

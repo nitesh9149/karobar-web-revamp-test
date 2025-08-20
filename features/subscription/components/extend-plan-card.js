@@ -492,7 +492,7 @@ function SubscriptionDialogContent({
                         intent="secondarySolid"
                         className="text-[10px] !px-1 py-[2px] absolute -top-[10px] right-0 left-0 w-fit mx-auto"
                       >
-                        {parseInt(discountPercent)}% Off
+                        {parseInt(discountPercent)}% {t("percentOff")}
                       </Badge>
                     )}
                     {title}

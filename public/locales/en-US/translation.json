@@ -1539,7 +1539,7 @@
   "debit": "Debit",
   "pleaseChooseCountry": "Please choose a country",
   "searchForTransactionsPartiesAndInventory": "Search for transactions, parties & inventory...",
-  "unitDeletedSuccessully": "Unit Deleted Successfully",
+  "unitDeletedSuccessfully": "Unit Deleted Successfully",
   "deleteUnit": "Delete Unit",
   "deleteMeasuringUnit": "Delete Measuring Unit?",
   "deleteMeasuringUnitConfirm": "Are you sure you want to delete this unit? This action cannot be undone.",
@@ -1647,5 +1647,6 @@
   "reportVatNumberTerm": "VAT No",
   "enterNumber": "Enter number",
   "enterName": "Enter name",
-  "balanceBF": "Balance B/F"
+  "balanceBF": "Balance B/F",
+  "percentOff": "Off"
 }
