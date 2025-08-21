@@ -21,16 +21,16 @@ export const ManageStylesAndColorsSection = () => {
     useShallow((state) => ({
       invoiceSettings: state.settings.invoiceSettings,
       updateInvoiceSettings: state.updateInvoiceSettings,
-    }))
+    })),
   );
 
   const [selectedStyle, setSelectedStyle] = useState(
-    invoiceSettings?.defaultInvoiceStyle?.style || styleOptions[0]?.value
+    invoiceSettings?.defaultInvoiceStyle?.style || styleOptions[0]?.value,
   );
 
   const scrollRef = useRef();
   const [currentColor, setCurrentColor] = useState(
-    invoiceSettings?.defaultInvoiceStyle?.color || colorOptions[0].color
+    invoiceSettings?.defaultInvoiceStyle?.color || colorOptions[0].color,
   );
 
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
@@ -107,7 +107,7 @@ export const ManageStylesAndColorsSection = () => {
                   className={cn(
                     "w-[100px] h-[120px] aspect-square relative overflow-hidden rounded-4",
                     value === selectedStyle &&
-                      "ring-2 ring-offset-2 ring-offset-soft ring-focus"
+                      "ring-2 ring-offset-2 ring-offset-soft ring-focus",
                   )}
                 >
                   <Image src={src} alt={`preview of ${value} style`} fill />
@@ -115,7 +115,7 @@ export const ManageStylesAndColorsSection = () => {
                     aria-hidden
                     className={cn(
                       "absolute bottom-2 left-2 opacity-0",
-                      value === selectedStyle && "opacity-100"
+                      value === selectedStyle && "opacity-100",
                     )}
                   >
                     <CheckCircle />
@@ -183,7 +183,7 @@ export const ManageStylesAndColorsSection = () => {
                   aria-checked={currentColor === color}
                   style={{ backgroundColor: color }}
                   className={cn(
-                    "w-[48px] h-[36px] rounded-4 leading-4 flex-shrink-0"
+                    "w-[48px] h-[36px] rounded-4 leading-4 flex-shrink-0",
                   )}
                   intent="primary"
                   label="checkicon"
@@ -192,7 +192,7 @@ export const ManageStylesAndColorsSection = () => {
                     aria-hidden
                     className={cn(
                       "opacity-0 text-white pointer-events-none",
-                      currentColor === color && "opacity-1"
+                      currentColor === color && "opacity-1",
                     )}
                   >
                     <svg
@@ -227,12 +227,12 @@ export const ManageStylesAndColorsSection = () => {
           </div>
         )}
       </div>
-      <div className="p-8 rounded-4 border border-soft bg-white w-full pointer-events-none select-none">
+      {/* <div className="p-8 rounded-4 border border-soft bg-white w-full pointer-events-none select-none">
         {selectedStyle === "standard" && (
           <InvoiceStyleStandard currentColor={currentColor} />
         )}
         {selectedStyle === "compact" && <InvoiceStyleCompact />}
-      </div>
+      </div>*/}
     </div>
   );
 };
