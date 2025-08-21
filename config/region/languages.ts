@@ -34,6 +34,10 @@ class Language {
     this.font = font ?? "inter";
     this.dateLocale = dateLocale ?? enUS;
   }
+
+  get isEnglish() {
+    return this.languageCode === "en";
+  }
 }
 
 const languages = {
