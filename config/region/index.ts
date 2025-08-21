@@ -28,6 +28,7 @@ class Region {
   enableMultiBusiness: boolean;
   enableMultiStaff: boolean;
   enableAccountDeletion: boolean;
+  pdfFontName: string;
 
   constructor({
     appName,
@@ -50,6 +51,7 @@ class Region {
     enableMultiBusiness,
     enableMultiStaff,
     enableAccountDeletion,
+    pdfFontName,
   }: {
     appName: string;
     appDescription: string;
@@ -71,6 +73,7 @@ class Region {
     enableMultiBusiness: boolean;
     enableMultiStaff: boolean;
     enableAccountDeletion: boolean;
+    pdfFontName: string;
   }) {
     this.appName = appName;
     this.appDescription = appDescription;
@@ -91,6 +94,7 @@ class Region {
     this.enableMultiBusiness = enableMultiBusiness;
     this.enableMultiStaff = enableMultiStaff;
     this.enableAccountDeletion = enableAccountDeletion;
+    this.pdfFontName = pdfFontName;
   }
 
   get hasMoreThanOneCountry() {
@@ -106,6 +110,7 @@ const REGIONS: Record<string, Region> = {
   nepal: new Region({
     appName: "Karobar",
     appDescription: "Nepali Digital Khata",
+    pdfFontName: "notoSans",
     defaultCountry: countries.nepal,
     countries: [countries.nepal],
     languages: [languages.english, languages.nepali],
@@ -127,6 +132,7 @@ const REGIONS: Record<string, Region> = {
 
   indonesia: new Region({
     appName: "myBisnis",
+    pdfFontName: "inter",
     appDescription: "Pembukuan Digital",
     defaultCountry: countries.indonesia,
     countries: [countries.indonesia],
@@ -150,6 +156,7 @@ const REGIONS: Record<string, Region> = {
   bangladesh: new Region({
     appName: "Karbar",
     appDescription: "ডিজিটাল খাতা",
+    pdfFontName: "notoSansBengali",
     defaultCountry: countries.bangladesh,
     countries: [countries.bangladesh],
     defaultLanguage: languages.english,

@@ -29,19 +29,9 @@ function SubscriptionExpiry() {
       <div className="space-y-4 text-default-secondary mt-4 mb-6">
         <p>{t("cannotAccessBusinessForFollowingReasons")}:</p>
         <ol className="space-y-2.5 list-decimal list-inside">
-          <li>
-            The business subscription has expired, and you need to ask the admin
-            to renew it .
-          </li>
-          <li>
-            Alternatively, the business is currently on the Gold plan, but the
-            Karobar web version requires a Diamond plan, so you need to request
-            the admin to upgrade.
-          </li>
-          <li>
-            Lastly, the web version trial has expired, and the business admin
-            needs to upgrade to a paid web version plan.
-          </li>
+          <li>{t("subscriptionExpiryInfo1")}</li>
+          <li>{t("subscriptionExpiryInfo2")}</li>
+          <li>{t("subscriptionExpiryInfo3")}</li>
         </ol>
       </div>
 
