@@ -1,14 +1,14 @@
 import Cookies from "js-cookie";
-import { i18n } from "next-i18next";
 import a, { CreateAxiosDefaults, InternalAxiosRequestConfig } from "axios";
 
 import { BUSINESS_HEADER_KEY, BUSINESS_IDX, TOKEN_KEY } from "@/data/constants";
+import { region } from "@/config/region";
 
 function attachLanguageCode(req: InternalAxiosRequestConfig<any>) {
-  // Resolved language will be in this format languageCode-countryCode
-  // we can split string using "-" seperator and access the first element in the array to get
-  // only the language code
-  const languageCode = i18n?.resolvedLanguage?.split("-")?.at(0);
+  // Access the language being selected using cookies and attach to request headers
+  const languageCode = (
+    Cookies.get("i18next") ?? region.defaultLanguage.languageCode
+  )?.split("-")?.[0];
 
   if (languageCode) {
     req.headers["Accept-Language"] = languageCode;
