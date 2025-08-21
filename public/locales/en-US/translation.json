@@ -1330,7 +1330,7 @@
   "dataSafety": "Data Safety",
   "freeTrialValidFor7DaysFromTheDateOfActivation": "The free trial of the web version is valid for 7 days from the date of activation",
   "startingFreeTrialYouAgreeToFollowingConditions": "By starting your free trial, you agree to the following terms and conditions",
-  "dataWillBeSecurelyStoredThrougoutTrial": "Your data will be securely stored throughout the trial period. If you decide not to upgrade after the trial, you will still have free access to all your data through the mobile app",
+  "dataWillBeSecurelyStoredThroughoutTrial": "Your data will be securely stored throughout the trial period. If you decide not to upgrade after the trial, you will still have free access to all your data through the mobile app",
   "fullAccessToPremiumFeaturesDuringTrialAppFill": "During the trial, you will have full access to all premium features in the {{app}} app. To continue using these features after the trial ends, you can upgrade to a premium subscription",
   "oneYearPlanFill": "{{ plan }} Plan - 1 Year",
   "businessUpgradeNeeded": "Business Upgrade Needed",
