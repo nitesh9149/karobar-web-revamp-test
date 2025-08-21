@@ -83,7 +83,6 @@ const InfoTextCompact = ({ label, value, showValue = false }) => {
 };
 
 const InfoTextThermal = ({ label, value, showValue = false }) => {
-  const { t } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   if (!value && !showValue) return null;
   return (
@@ -97,7 +96,7 @@ const InfoTextThermal = ({ label, value, showValue = false }) => {
         width: "100%",
       }}
     >
-      <PDFBodySmThermal>{t(label)}</PDFBodySmThermal>
+      <PDFBodySmThermal>{label}</PDFBodySmThermal>
       <View style={{ width: "70%", textAlign: "right" }}>
         <PDFBodyMdThermal>{value}</PDFBodyMdThermal>
       </View>
@@ -236,7 +235,7 @@ const InvoiceDetailsection = ({
             value={invoiceDetails?.manual_number || invoiceDetails?.number}
           />
           <InfoTextCompact
-            label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
+            label={`${t(INVOICE_TYPE_DATE[invoiceDetails?.type])}:`}
             value={
               invoiceDetails?.date
                 ? dateFormatter(new Date(invoiceDetails.date))
@@ -325,7 +324,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
         value={invoiceDetails?.manual_number || invoiceDetails?.number}
       />
       <InfoTextThermal
-        label={INVOICE_TYPE_DATE[invoiceDetails?.type]}
+        label={`${t(INVOICE_TYPE_DATE[invoiceDetails?.type])}:`}
         value={
           invoiceDetails?.date
             ? dateFormatter(new Date(invoiceDetails.date))
@@ -352,7 +351,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
       <DottedLine />
 
       <InfoTextThermal
-        label={PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type]}
+        label={`${t(PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type])}:`}
         value={
           capitalize(invoiceDetails?.party_details.name) ||
           t(INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type])
@@ -1415,13 +1414,13 @@ const BALANCE_LABEL_MAPPINGS_THERMAL = {
 };
 
 const PARTY_NAME_LABEL_MAPPINGS = {
-  "payment-in": "Received From:",
-  "payment-out": "Paid To:",
-  sale: "Party:",
-  "sale-return": "Party:",
-  estimate: "Party:",
-  purchase: "Party:",
-  "purchase-return": "Party:",
+  "payment-in": "receivedFrom",
+  "payment-out": "paidTo",
+  sale: "party",
+  "sale-return": "party",
+  estimate: "party",
+  purchase: "party",
+  "purchase-return": "party",
 };
 
 const TOTAL_AMOUNT_LABEL_MAPPINGS = {

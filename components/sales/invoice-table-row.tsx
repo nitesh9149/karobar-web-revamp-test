@@ -904,6 +904,12 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
   const translatedCurrencyCode = t(preferences.currency.translation);
 
   const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
+
+  const removeTrailingDot = translatedCurrencyCode.includes(".")
+    ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
+    : translatedCurrencyCode;
+
+  const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
   return (
     <>
       {name === "discountPercent" ? (
@@ -926,11 +932,16 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
           </span>
           <input
             className={cn(
-              "p-3 pl-10 w-[9rem] h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+              "p-3 w-[9rem] h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+              startIcon && "pl-10",
+              endIcon && "pr-10",
             )}
             {...props}
             onChange={handleChange}
           />
+          <span className="absolute right-3 inset-y-0 flex items-center">
+            {endIcon}
+          </span>
         </div>
       )}
     </>
