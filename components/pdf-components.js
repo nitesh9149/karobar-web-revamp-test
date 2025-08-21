@@ -320,7 +320,7 @@ const PDFCompactHeaderSection = () => {
 };
 
 const PDFThermalHeaderSection = () => {
-  const { business, invoiceSettings } = useBridgeContext();
+  const { t, business, invoiceSettings } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
@@ -369,7 +369,7 @@ const PDFThermalHeaderSection = () => {
           {invoiceSettings?.showPanNumberOnInvoice &&
             business?.meta?.registrationDetail.number && (
               <View style={{ ...pdfStyle.flexRow, gap: 1 * scale }}>
-                <PDFBodySmThermal>Reg. No:</PDFBodySmThermal>
+                <PDFBodySmThermal>{t("regNo")}:</PDFBodySmThermal>
                 <PDFBodySmThermal>
                   {business?.meta?.registrationDetail.number}
                 </PDFBodySmThermal>
@@ -865,6 +865,7 @@ const PDFRemarksTableCell = ({
   flexBasis,
   fontWeight = 400,
 }) => {
+  const { t } = useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   return (
     <View
@@ -897,7 +898,7 @@ const PDFRemarksTableCell = ({
             fontWeight: 500,
           }}
         >
-          Remarks:{" "}
+          {t("remarks")}:{" "}
         </Text>
         <Text
           style={{
