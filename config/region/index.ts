@@ -28,7 +28,6 @@ class Region {
   enableMultiBusiness: boolean;
   enableMultiStaff: boolean;
   enableAccountDeletion: boolean;
-
   pdfFontName: string;
 
   constructor({
