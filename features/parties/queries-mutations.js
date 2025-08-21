@@ -314,6 +314,7 @@ function useInvalidatePartyAdjustmentRelatedQueries() {
 
 function useCreatePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const invalidateQueriesRelatedtoPartyAdjustment =
     useInvalidatePartyAdjustmentRelatedQueries();
 
@@ -326,12 +327,12 @@ function useCreatePartyAdjustments({ onSuccess, ...rest }) {
 
       let toastOptions = {
         intent: "successOutline",
-        title: "partyBalanceAddedSuccessfully",
+        title: t("partyBalanceAddedSuccessfully"),
       };
 
       if (data.type === TRANSACTION_TYPE.reduceBalance) {
         toastOptions = {
-          title: "partyBalanceReducedSuccessfully",
+          title: t("partyBalanceReducedSuccessfully"),
           intent: "destructiveOutline",
         };
       }

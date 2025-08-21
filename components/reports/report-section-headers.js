@@ -228,6 +228,7 @@ const ReportSectionHeaders = ({
     }
   }, [
     t,
+    country,
     selectedLanguage,
     memoizedReports,
     downloadMode,

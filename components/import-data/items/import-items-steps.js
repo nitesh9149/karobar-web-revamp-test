@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ImportStep } from "../import-step";
 import { DownloadSampleButton } from "../download-sample-button";
 import { useTranslation } from "@/lib/next-i18next";
+import RegionImage from "@/components/region-image";
 
 function ImportItemsSteps() {
   const { t } = useTranslation();
@@ -13,7 +14,7 @@ function ImportItemsSteps() {
           description="downloadSampleExcelAndEnterYourData"
         >
           <figure className="relative aspect-[6.4]">
-            <Image alt="Import Sample" fill src={"/img/items-sample.png"} />
+            <RegionImage fill alt="Import Item Sample" src="items-sample.png" />
           </figure>
           <div className="flex md:flex-row flex-col gap-3 mt-4">
             <DownloadSampleButton sample="item">
