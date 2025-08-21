@@ -52,7 +52,7 @@ const usePDFStyle = () => {
     thermalPage: {
       display: "flex",
       flexDirection: "column",
-      fontFamily: selectedLanguage.font,
+      fontFamily: region.pdfFontName,
       gap: 2 * scale,
       paddingLeft: thermalPaddingX * scale,
       paddingRight: thermalPaddingX * scale,
