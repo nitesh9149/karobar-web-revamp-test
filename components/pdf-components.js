@@ -11,18 +11,16 @@ import {
   View,
 } from "@react-pdf/renderer";
 
-region.languages.forEach((language) => {
-  const weights = [400, 500, 600, 700];
+const weights = [400, 500, 600, 700];
 
-  Font.register({
-    family: language.font,
-    fonts: weights.map((weight) => {
-      return {
-        src: `/fonts/${language.font}/${weight}.ttf`,
-        fontWeight: weight,
-      };
-    }),
-  });
+Font.register({
+  family: region.pdfFontName,
+  fonts: weights.map((weight) => {
+    return {
+      src: `/fonts/${region.pdfFontName}/${weight}.ttf`,
+      fontWeight: weight,
+    };
+  }),
 });
 
 Font.registerEmojiSource({
@@ -33,13 +31,13 @@ Font.registerEmojiSource({
 Font.registerHyphenationCallback((word) => [word]);
 
 const usePDFStyle = () => {
-  const { invoiceSettings, selectedLanguage } = useBridgeContext();
+  const { invoiceSettings } = useBridgeContext();
   const pageSize = invoiceSettings?.printPageSize || "a4";
   const scale = PDF_SCALE_MAP[pageSize];
   const thermalPaddingX = pageSize === "inch2" ? 4 : 7;
   const pdfStyle = StyleSheet.create({
     page: {
-      fontFamily: selectedLanguage.font,
+      fontFamily: region.pdfFontName,
       display: "flex",
       flexDirection: "column",
       gap: 18.5 * scale,
