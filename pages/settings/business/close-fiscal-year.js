@@ -311,6 +311,7 @@ const InfoIcon = () => (
 );
 
 const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
+  const { t } = useTranslation();
   return (
     <AlertDialog
       open={isLoadingDialogOpen}
