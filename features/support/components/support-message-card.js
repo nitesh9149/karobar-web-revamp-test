@@ -6,9 +6,11 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { format } from "date-fns";
+import { useTranslation } from "@/lib/next-i18next";
 
 const SupportMessageCard = React.forwardRef(
   ({ id, number, title, status, desc, date, images, ...props }, ref) => {
+    const { t } = useTranslation();
     const dateFormatter = useDateFormatter();
     const { timeFormat } = useUserStore(
       useShallow((state) => ({
@@ -28,7 +30,7 @@ const SupportMessageCard = React.forwardRef(
             <span className="!text-12 material-symbols-outlined filled-icon">
               {status === "pending" ? "update" : "check_circle"}
             </span>{" "}
-            {getStatusTitle(status)}
+            {t(getStatusTitle(status))}
           </Badge>
         </div>
         <BodyLg className="text-left font-medium">{title}</BodyLg>
@@ -40,10 +42,10 @@ const SupportMessageCard = React.forwardRef(
             {images.map((image) => (
               <figure key={image} className="relative w-11 h-11">
                 <Image
+                  fill
                   alt="support message images"
                   className="rounded-2 object-contain"
                   src={image}
-                  fill
                 />
               </figure>
             ))}
@@ -72,7 +74,7 @@ const SupportMessageCard = React.forwardRef(
 SupportMessageCard.displayName = "SupportMessageCard";
 
 function getStatusTitle(status) {
-  const statusTitle = status === "solved" ? "Closed" : "Open";
+  const statusTitle = status === "solved" ? "closed" : "open";
   return statusTitle;
 }
 export { SupportMessageCard, getStatusTitle };

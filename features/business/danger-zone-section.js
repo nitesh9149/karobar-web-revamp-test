@@ -22,9 +22,10 @@ function DangerZoneSection() {
   const { t } = useTranslation();
   const country = useUserCountry();
   const [expanded, toggleExpanded] = useToggle(false);
-  const { role, isPersonalFinance } = useBusinessStore(
+
+  const { roleKey, isPersonalFinance } = useBusinessStore(
     useShallow((state) => ({
-      role: state.role,
+      roleKey: state.roleKey,
       isPersonalFinance: state.business.isPersonalFinance,
     })),
   );
@@ -47,7 +48,7 @@ function DangerZoneSection() {
 
       {expanded && (
         <Fragment>
-          {role === "Admin" &&
+          {roleKey === "admin" &&
             !isPersonalFinance &&
             country.enableBusinessArchiveAndFiscalYearClosing && (
               <div className="border-t border-soft">
@@ -81,7 +82,7 @@ function DangerZoneSection() {
                 </Link>
               </div>
             )}
-          {role === "Admin" &&
+          {roleKey === "admin" &&
             !isPersonalFinance &&
             country.enableBusinessArchiveAndFiscalYearClosing && (
               <div className="border-t border-soft">
@@ -113,7 +114,7 @@ function DangerZoneSection() {
             )}
 
           <div className="border-t border-soft">
-            {role === "Admin" && region.enableAccountDeletion && (
+            {roleKey === "admin" && region.enableAccountDeletion && (
               <Link
                 href="/settings/business/delete"
                 className="w-full text-left p-4 flex items-center gap-x-3"
@@ -153,7 +154,7 @@ function DangerZoneSection() {
               </Link>
             )}
 
-            {role !== "Admin" && region.enableAccountDeletion && (
+            {roleKey !== "admin" && region.enableAccountDeletion && (
               <LeaveBusinessAlertDialog />
             )}
           </div>
