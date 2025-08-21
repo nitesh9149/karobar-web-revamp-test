@@ -628,7 +628,7 @@
   "viewMoreVideos": "View More Videos",
   "needAssistanceForAnyIssue": "Need Assistance for any issue",
   "checkoutWhatsNew": "Check out what's new",
-  "wantToSuggestNewFeature": "Do you want to suggest new feature",
+  "wantToSuggestNewFeature": "Do you want to suggest new feature?",
   "submitRequest": "Submit Request",
   "notChangelogAvailable": "Not changelog available at the moment",
   "generalSettings": "General Settings",
@@ -1661,5 +1661,11 @@
   "editTax": "Edit Tax",
   "editDiscount": "Edit Discount",
   "updateDiscount": "Update Discount",
-  "updateTax": "Update Tax"
+  "updateTax": "Update Tax",
+  "netPayable": "Net Payable",
+  "netReceivable": "Net Receivable",
+  "lastYearsFill": "Last {{year}} Years",
+  "subscriptionExpiryInfo1": "The business subscription has expired, and you need to ask the admin\nto renew it.",
+  "subscriptionExpiryInfo2": "Alternatively, the business is currently on the Gold plan, but the Karobar web version requires a Diamond plan, so you need to request the admin to upgrade.",
+  "subscriptionExpiryInfo3": "Lastly, the web version trial has expired, and the business admin needs to upgrade to a paid web version plan."
 }
