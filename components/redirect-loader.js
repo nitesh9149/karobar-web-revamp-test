@@ -10,7 +10,7 @@ function RedirectLoader({ children, portal = true, className }) {
     <div className="fixed inset-0 z-50  bg-overlay-overlay  flex items-center justify-center">
       <div
         className={cn(
-          "max-w-xs shadow-5  rounded-5 border border-border w-full bg-secondary p-6",
+          "max-w-xs shadow-5 rounded-5 border border-border w-full bg-secondary p-6",
           className,
         )}
       >
@@ -44,9 +44,10 @@ function RedirectLoader({ children, portal = true, className }) {
 }
 
 function RedirectLoaderForChooseAccount() {
+  const { t } = useTranslation();
   return (
     <RedirectLoader className="max-w-[400px]">
-      Redirecting to Choose Account...
+      {t("redirectingToChooseAccount")}
     </RedirectLoader>
   );
 }

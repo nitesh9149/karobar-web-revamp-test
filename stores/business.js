@@ -7,7 +7,7 @@ import { getBusinessDetailWithRolesAndPermissions } from "@/features/business/se
 
 const useBusinessStore = create((set) => ({
   role: null,
-  role_key: null,
+  translatedRole: null,
   business: null,
   isBusinessInfoLoading: false,
   permissions: null,

@@ -702,8 +702,8 @@
   "deleteBusinessProfilePermanently": "Your business profile will be deleted permanently",
   "leaveThisBusiness": "Leave this Business",
   "noLongerAccessThisBusiness": "If you proceed with this, you will no longer be able to access this business",
-  "leaveBusiness": "Leave Business",
-  "leaveBusinessConfirm": "Are you sure you want to leave {{ name }} from {{ role }} role",
+  "leaveBusiness": "Leave Business?",
+  "leaveBusinessConfirm": "Are you sure you want to leave {{ name }} from {{ role }} role?",
   "yesLeave": "Yes, Leave",
   "bankAccount": "Bank Account",
   "businessNameIsRequired": "Business Name is required",
@@ -1302,7 +1302,7 @@
   "reject": "Reject",
   "byFill": "By {{ text }}",
   "onlyJoinBusinessYouKnow": "Only join the business you know",
-  "invitationToJoinAsRoleFill": "Invitation to join as {{ role }}",
+  "invitationToJoinAsRoleFill": "Invitation to Join as {{role}}",
   "invalidInvitationLinkRecieved": "The invitation link you received is invalid, please ask the business to send you the new link again",
   "trialCompleted": "Trial Completed",
   "trialCompletedDesc": "We hope you enjoyed your trial! Upgrade to our diamond plan to continue using the web version.",
@@ -1668,6 +1668,7 @@
   "subscriptionExpiryInfo1": "The business subscription has expired, and you need to ask the admin\nto renew it.",
   "subscriptionExpiryInfo2": "Alternatively, the business is currently on the Gold plan, but the Karobar web version requires a Diamond plan, so you need to request the admin to upgrade.",
   "subscriptionExpiryInfo3": "Lastly, the web version trial has expired, and the business admin needs to upgrade to a paid web version plan.",
+  "onlyJoinTheBusinessYouKnow": "Only join the business you know",
   "personalProfileCreatedSuccessfully": "Personal Profile Created Successfully!",
   "letsJumpRightInAndStartManagingYourFinance": "Let's jump right in and start managing your finance."
 }
