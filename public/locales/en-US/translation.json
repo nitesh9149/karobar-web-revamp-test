@@ -1670,5 +1670,6 @@
   "subscriptionExpiryInfo3": "Lastly, the web version trial has expired, and the business admin needs to upgrade to a paid web version plan.",
   "onlyJoinTheBusinessYouKnow": "Only join the business you know",
   "personalProfileCreatedSuccessfully": "Personal Profile Created Successfully!",
-  "letsJumpRightInAndStartManagingYourFinance": "Let's jump right in and start managing your finance."
+  "letsJumpRightInAndStartManagingYourFinance": "Let's jump right in and start managing your finance.",
+  "jSPrintManagerClientAppIsNotRunning": "JSPrintManager Client App is not running.\nPlease start it to enable printing."
 }
