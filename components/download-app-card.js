@@ -5,10 +5,9 @@ import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { DownloadIcon, LogoutIcon } from "@/components/icons";
 import { DarkAndClassicModeImage, LightModeImage } from "./image-mode";
 import Link from "next/link";
-import RegionImage from "./region-image";
-import { useTranslation } from "@/lib/next-i18next";
 import LogoImage from "./Logo-image";
 import { region } from "@/config/region";
+import { useTranslation } from "@/lib/next-i18next";
 
 function DownloadAppCard() {
   const { t } = useTranslation();

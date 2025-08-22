@@ -6,8 +6,10 @@ import { LightOrDarkModeLogo } from "./download-app-card";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { region } from "@/config/region";
+import { useTranslation } from "@/lib/next-i18next";
 
 function MobileInvitationCard() {
+  const { t } = useTranslation();
   const { role, name } = useBusinessStore(
     useShallow((state) => ({
       role: state.role,

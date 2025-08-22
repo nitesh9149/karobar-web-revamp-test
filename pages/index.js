@@ -23,7 +23,6 @@ import { useLanguage } from "@/hooks/use-language";
 
 function DashboardPage() {
   const router = useRouter();
-  const [language] = useLanguage();
   const { t } = useTranslation();
 
   const { privacyMode, userFullname } = useUserStore(
