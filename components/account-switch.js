@@ -361,8 +361,8 @@ function AddPersonalForm({ children, onSuccess }) {
       form.reset();
       onSuccess();
       toast({
-        title: "Personal Profile Created Successfully!",
-        description: "Let's jump right in and start managing your finance.",
+        title: t("personalProfileCreatedSuccessfully"),
+        description: t("letsJumpRightInAndStartManagingYourFinance"),
       });
     },
   });

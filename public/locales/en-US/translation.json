@@ -1667,5 +1667,7 @@
   "lastYearsFill": "Last {{year}} Years",
   "subscriptionExpiryInfo1": "The business subscription has expired, and you need to ask the admin\nto renew it.",
   "subscriptionExpiryInfo2": "Alternatively, the business is currently on the Gold plan, but the Karobar web version requires a Diamond plan, so you need to request the admin to upgrade.",
-  "subscriptionExpiryInfo3": "Lastly, the web version trial has expired, and the business admin needs to upgrade to a paid web version plan."
+  "subscriptionExpiryInfo3": "Lastly, the web version trial has expired, and the business admin needs to upgrade to a paid web version plan.",
+  "personalProfileCreatedSuccessfully": "Personal Profile Created Successfully!",
+  "letsJumpRightInAndStartManagingYourFinance": "Let's jump right in and start managing your finance."
 }

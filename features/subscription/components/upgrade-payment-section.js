@@ -31,6 +31,7 @@ import { cn } from "@/utils";
 import { useTranslation } from "next-i18next";
 import { region } from "@/config/region";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useLanguage } from "@/hooks/use-language";
 
 function UpgradePaymentSection({ proPlan }) {
   const { t } = useTranslation();
@@ -267,6 +268,24 @@ function ViewFeatureDialog({ features, children }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
+  const [language] = useLanguage();
+
+  const languageWiseFeatures = features.map((feature) => {
+    const translation = feature.translations?.find(
+      (t) => t.language_code === language.languageCode,
+    );
+
+    if (translation) {
+      return {
+        icon: feature.icon,
+        title: translation.title,
+        short_description: translation.short_description,
+      };
+    }
+
+    return feature;
+  });
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -275,7 +294,7 @@ function ViewFeatureDialog({ features, children }) {
         className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
       >
         <ul>
-          {features?.map((feature, index) => (
+          {languageWiseFeatures?.map((feature, index) => (
             <Fragment key={index}>
               <li className="flex items-center py-4 gap-4">
                 <figure className="relative h-9 aspect-square">
