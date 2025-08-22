@@ -619,7 +619,7 @@ const InvoiceTableThermal = ({
         }}
       >
         <PDFInvoiceTableHeadThermal flexBasis="35%" textAlign="left">
-          {t("itemName")}
+          {t("items")}
         </PDFInvoiceTableHeadThermal>
         <PDFInvoiceTableHeadThermal flexBasis="15%">
           {t("qty")}
