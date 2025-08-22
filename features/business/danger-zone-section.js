@@ -207,7 +207,7 @@ function LeaveBusinessAlertDialog() {
         </button>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title={`${t("leaveBusiness")}?`}
+        title="leaveBusiness"
         description={t("leaveBusinessConfirm", { name, role: translatedRole })}
       >
         <AlertDialogFooter>

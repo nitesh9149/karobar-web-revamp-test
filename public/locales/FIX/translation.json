@@ -1302,7 +1302,6 @@
   "reject": "",
   "byFill": "",
   "onlyJoinBusinessYouKnow": "",
-  "invitationToJoinAsRoleFill": "",
   "invalidInvitationLinkRecieved": "",
   "trialCompleted": "",
   "trialCompletedDesc": "",
@@ -1644,5 +1643,6 @@
   "vatNumberTerm": "",
   "reportVatNumberTerm": "",
   "enterNumber": "",
-  "enterName": ""
+  "enterName": "",
+  "percentOff": ""
 }
