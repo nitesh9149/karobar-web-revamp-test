@@ -5,20 +5,23 @@ import { TestimonialSlider } from "./testimonial-slider";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useProPlan, useTestimonials } from "../queries-mutations";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useTranslation } from "@/lib/next-i18next";
 
 function UpgradePlanSection() {
+  const { t } = useTranslation();
+  const userCountry = useUserCountry();
   const { data: proPlan, isLoading: isLoadingProPlan } = useProPlan();
   const { data: testimonials, isLoading: isLoadingTestimonials } =
     useTestimonials();
-
-  const userCountry = useUserCountry();
 
   const testimonialsCountryWise = testimonials?.filter(
     (testimonial) => testimonial.country === userCountry?.name,
   );
 
   if (isLoadingProPlan || isLoadingTestimonials) {
-    return <RedirectLoader portal={false}>Getting things Ready</RedirectLoader>;
+    return (
+      <RedirectLoader portal={false}>{t("gettingThingsReady")}</RedirectLoader>
+    );
   }
 
   return (
