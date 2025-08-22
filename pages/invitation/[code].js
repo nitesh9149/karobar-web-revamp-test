@@ -71,7 +71,7 @@ export default function JoinPage() {
       <NextSeo title="joinBusiness" />
 
       {isSuccess && (
-        <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>
+        <RedirectLoader>{t("redirectingToDashboard")}</RedirectLoader>
       )}
 
       <div className="bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto">
