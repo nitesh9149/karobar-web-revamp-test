@@ -116,7 +116,9 @@ function UpgradePaymentSection({ proPlan }) {
                   </svg>
                   <div>
                     <HeadingSm className="text-primary-on-bg-fill">
-                      {t("oneYearPlanFill", { plan: proPlan?.title })}
+                      {proPlan?.plans?.length > 0
+                        ? `${proPlan?.title} - ${proPlan?.plans[0]?.title}`
+                        : t("oneYearPlanFill", { plan: proPlan?.title })}
                     </HeadingSm>
                     <BodySm className="text-primary-on-bg-fill">
                       {t("mobilePlusWeb")}
