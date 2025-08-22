@@ -555,6 +555,7 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
         align="start"
         sideOffset={12}
         occupyAvailableHeight
+        sameAsTriggerWidth
       >
         {archivedBusinesses?.map(
           ({ business: { idx, name, photo, archivedOn } }) => (
@@ -600,7 +601,7 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
 
                   <div className="flex items-center gap-x-1">
                     <BodyXs>
-                      Archived on {dateFormatter(new Date(archivedOn))}
+                      {t("archivedOn")} {dateFormatter(new Date(archivedOn))}
                     </BodyXs>
                   </div>
                 </div>
