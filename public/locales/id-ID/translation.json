@@ -702,7 +702,7 @@
   "deleteBusinessProfilePermanently": "Profil bisnis Anda akan dihapus secara permanen",
   "leaveThisBusiness": "Tinggalkan Bisnis Ini",
   "noLongerAccessThisBusiness": "Jika Anda melanjutkan, Anda tidak akan dapat mengakses bisnis ini lagi",
-  "leaveBusiness": "Tinggalkan Bisnis",
+  "leaveBusiness": "Tinggalkan Bisnis?",
   "leaveBusinessConfirm": "Apakah Anda yakin ingin meninggalkan {{ name }} dari peran {{ role }}",
   "yesLeave": "Ya, Tinggalkan",
   "bankAccount": "Rekening Bank",
@@ -1302,7 +1302,6 @@
   "reject": "Tolak",
   "byFill": "Oleh {{ text }}",
   "onlyJoinBusinessYouKnow": "Hanya bergabung dengan bisnis yang Anda kenal",
-  "invitationToJoinAsRoleFill": "Undangan untuk bergabung sebagai {{ role }}",
   "invalidInvitationLinkRecieved": "Tautan undangan yang Anda terima tidak valid, silakan minta bisnis untuk mengirim Anda tautan baru lagi",
   "trialCompleted": "Percobaan Selesai",
   "trialCompletedDesc": "Kami harap Anda menikmati percobaan Anda! Upgrade ke paket diamond kami untuk terus menggunakan versi web.",
@@ -1644,5 +1643,6 @@
   "vatNumberTerm": "Nomor PPN",
   "reportVatNumberTerm": "No. PPN",
   "enterNumber": "Masukkan nomor",
-  "enterName": "Masukkan nama"
+  "enterName": "Masukkan nama",
+  "percentOff": "DISKON"
 }
