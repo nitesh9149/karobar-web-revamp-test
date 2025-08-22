@@ -1671,5 +1671,8 @@
   "onlyJoinTheBusinessYouKnow": "Only join the business you know",
   "personalProfileCreatedSuccessfully": "Personal Profile Created Successfully!",
   "letsJumpRightInAndStartManagingYourFinance": "Let's jump right in and start managing your finance.",
-  "jSPrintManagerClientAppIsNotRunning": "JSPrintManager Client App is not running.\nPlease start it to enable printing."
+  "jSPrintManagerClientAppIsNotRunning": "JSPrintManager Client App is not running.\nPlease start it to enable printing.",
+  "archivedOn": "Archived on",
+  "archivingYourBusiness": "Archiving your Business",
+  "pleaseWaitWhileWeLoadYourArchivedBusinessData": "Please wait while we load your archived business data in read-only mode."
 }
