@@ -632,7 +632,9 @@ const ConfirmSaleForm = ({
                 onSuccess?.();
                 toast({
                   intent: "successOutline",
-                  title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+                  title: t("addedSuccessfully", {
+                    text: t(INVOICE_TYPE_MESSAGE_TITLE["sale"]),
+                  }),
                 });
               }}
               setIsSaveAndPrint={setIsSaveAndPrint}

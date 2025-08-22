@@ -75,9 +75,9 @@ function CashFlowSection() {
   const selectOptions = [
     { label: t("daily"), value: DURATION.daily },
     { label: t("monthly"), value: DURATION.monthly },
-    ...(isCurrentBusinessArchived()
-      ? [{ label: t("yearly"), value: DURATION.yearly }]
-      : []),
+    // ...(isCurrentBusinessArchived()
+    //   ? [{ label: t("yearly"), value: DURATION.yearly }]
+    //   : []),
   ];
 
   return (
