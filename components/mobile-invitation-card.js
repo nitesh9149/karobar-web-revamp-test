@@ -6,12 +6,14 @@ import { LightOrDarkModeLogo } from "./download-app-card";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { region } from "@/config/region";
+import { useTranslation } from "@/lib/next-i18next";
 
 function MobileInvitationCard() {
-  const { role, name } = useBusinessStore(
+  const { t } = useTranslation();
+  const { translatedRole, name } = useBusinessStore(
     useShallow((state) => ({
-      role: state.role,
       name: state.business.name,
+      translatedRole: state.translatedRole,
     })),
   );
 
@@ -21,7 +23,12 @@ function MobileInvitationCard() {
       <HeadingLg className="mt-10">{t("businessInvitationAccepted")}</HeadingLg>
       <div className="space-y-4 text-default-secondary mt-5 mb-8">
         <p>
-          {t("joinedBusinessAsRoleFill", { name, role, app: region.appName })}.
+          {t("joinedBusinessAsRoleFill", {
+            name,
+            app: region.appName,
+            role: translatedRole,
+          })}
+          .
         </p>
       </div>
       <div className="flex flex-row justify-between gap-4">

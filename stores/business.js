@@ -46,8 +46,8 @@ const useBusinessStore = create((set) => ({
         set({
           isBusinessInfoLoading: false,
           permissions: formattedData.permissions,
-          role: formattedData.role,
-          roleKey: formattedData.roleKey,
+          role: formattedData.roleKey,
+          translatedRole: formattedData.role,
           business: {
             ...formattedData.business,
             isPersonalFinance:

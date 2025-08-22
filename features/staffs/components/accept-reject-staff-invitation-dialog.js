@@ -10,6 +10,7 @@ import { getFirstCharUpperCase } from "@/utils";
 import Avatar from "@/components/avatar";
 import { useHandleStaffInvitation } from "../queries-mutations";
 import { useRouter } from "next/router";
+import { useTranslation } from "@/lib/next-i18next";
 
 function AcceptRejectStaffInvitationDialog({
   logo,
@@ -18,6 +19,7 @@ function AcceptRejectStaffInvitationDialog({
   businessName,
 }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(true);
   const [status, setStatus] = useState(null);
 
@@ -42,8 +44,8 @@ function AcceptRejectStaffInvitationDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContentBasic
-        title={`Invitation to Join as ${role}`}
-        description="Only join the business you know"
+        title={t("invitationToJoinAsRoleFill", { role })}
+        description="onlyJoinTheBusinessYouKnow"
       >
         <div className="flex items-center  gap-x-2 border border-soft rounded-4 p-3 mt-4">
           <Avatar
@@ -66,7 +68,7 @@ function AcceptRejectStaffInvitationDialog({
             disabled={showLoaderInReject}
             onClick={() => handleInvitationStatus("accepted")}
           >
-            Accept
+            {t("accept")}
           </ButtonWithLoader>
           <ButtonWithLoader
             size="2"
@@ -76,7 +78,7 @@ function AcceptRejectStaffInvitationDialog({
             onClick={() => handleInvitationStatus("rejected")}
             className="-order-last"
           >
-            Reject
+            {t("reject")}
           </ButtonWithLoader>
         </DialogFooter>
       </DialogContentBasic>

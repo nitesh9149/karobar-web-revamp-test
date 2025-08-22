@@ -9,7 +9,6 @@ function RegionImage({
   ...rest
 }: ImageProps & { absolute: boolean }) {
   const region = process.env.NEXT_PUBLIC_REGION;
-  console.log({ path: `/region/${region}/img/${src}` });
   return (
     <Image
       src={absolute ? src : `/region/${region}/img/${src}`}

@@ -138,7 +138,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
             </div>
           </div>
 
-          {role === "Admin" && (
+          {role === "admin" && (
             <div className="flex flex-grow items-center justify-center">
               <div className="ml-20">
                 <GlobalSearch shortCuts={keyboardShortcuts} />

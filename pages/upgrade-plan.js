@@ -9,7 +9,7 @@ import { NextSeo } from "@/lib/next-seo";
 
 function UpgradePlanPage() {
   const role = useBusinessStore((state) => state.role);
-  const isAdmin = role === "Admin";
+  const isAdmin = role === "admin";
   return (
     <Fragment>
       <NextSeo title="upgradePlan" />

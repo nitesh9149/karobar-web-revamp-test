@@ -69,7 +69,7 @@ function Sidebar() {
           isPermissionEditTransactionSettings:
             isPermissionEditTransactionSettings,
           isShowFeatureSettings: isShowFeatureSettings,
-          isAdmin: role === "Admin",
+          isAdmin: role === "admin",
         }).map((props) =>
           props ? (
             <SettingSidebarItem

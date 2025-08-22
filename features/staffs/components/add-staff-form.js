@@ -97,6 +97,8 @@ const AddStaffForm = ({
     },
   });
 
+  console.log({ staffDetails });
+
   let selectedRole = roleTypes.find(
     (element) => element.value == form.watch().role,
   );
