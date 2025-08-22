@@ -34,8 +34,6 @@ function ChooseAccountPage() {
   const businesses = user.businesses;
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
 
-  console.log({ businesses });
-
   return (
     <Fragment>
       <NextSeo title="chooseAccount" />

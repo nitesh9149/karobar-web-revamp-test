@@ -80,8 +80,8 @@ function HeaderAndSidebar({ children, className }) {
         <AcceptRejectStaffInvitationDialog
           role={data.role}
           logo={data.logo}
-          businessName={data.business_name}
           sentBy={data.sent_by}
+          businessName={data.business_name}
         />
       )}
 
@@ -101,7 +101,7 @@ function HeaderAndSidebar({ children, className }) {
             ref={containerRef}
             className={cn(
               "min-w-0 min-h-0 scrollbar-thin flex-grow  overflow-y-auto",
-              className
+              className,
             )}
           >
             <ErrorBoundary>

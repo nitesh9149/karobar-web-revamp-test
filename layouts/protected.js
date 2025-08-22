@@ -320,7 +320,7 @@ function ProtectedLayout({ children }) {
 
   // Page check for other than business admin
   useEffect(() => {
-    if (role && role !== "Admin" && isPagesWithBusinessAdminRoleReq) {
+    if (role && role !== "admin" && isPagesWithBusinessAdminRoleReq) {
       router.replace("/");
     }
   }, [isPagesWithBusinessAdminRoleReq, role, router]);
@@ -347,7 +347,7 @@ function ProtectedLayout({ children }) {
         ? business && isPersonalFinanceRestrictedRoute
         : business && !hasAccess && permissionKey,
     ) ||
-    (role !== "Admin" && isPagesWithBusinessAdminRoleReq) ||
+    (role !== "admin" && isPagesWithBusinessAdminRoleReq) ||
     (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
     (!region.enableAccountDeletion && isAccountDeleteRoute);
 

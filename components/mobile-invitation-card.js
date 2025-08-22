@@ -10,10 +10,10 @@ import { useTranslation } from "@/lib/next-i18next";
 
 function MobileInvitationCard() {
   const { t } = useTranslation();
-  const { role, name } = useBusinessStore(
+  const { translatedRole, name } = useBusinessStore(
     useShallow((state) => ({
-      role: state.role,
       name: state.business.name,
+      translatedRole: state.translatedRole,
     })),
   );
 
@@ -23,7 +23,12 @@ function MobileInvitationCard() {
       <HeadingLg className="mt-10">{t("businessInvitationAccepted")}</HeadingLg>
       <div className="space-y-4 text-default-secondary mt-5 mb-8">
         <p>
-          {t("joinedBusinessAsRoleFill", { name, role, app: region.appName })}.
+          {t("joinedBusinessAsRoleFill", {
+            name,
+            app: region.appName,
+            role: translatedRole,
+          })}
+          .
         </p>
       </div>
       <div className="flex flex-row justify-between gap-4">
