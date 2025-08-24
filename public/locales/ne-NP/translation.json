@@ -440,7 +440,7 @@
   "done": "भयो",
   "staffDeletedSuccessfully": "स्टाफलाई सफलतापूर्वक हटाइयो",
   "removeStaff": "स्टाफ हटाउनुहोस्",
-  "removeStaffConfirm": "के तपाइँ {{name}} लाई {{role}} रोलबाट हटाउन निश्चित हुनुहुन्छ ",
+  "removeStaffConfirm": "के तपाइँ {{name}} लाई {{role}} रोलबाट हटाउन निश्चित हुनुहुन्छ ?",
   "staffAddedSuccessfully": "स्टाफलाई सफलतापूर्वक थपियो",
   "staffUpdatedSuccessfully": "स्टाफलाई सफलतापूर्वक अपडेट गरियो ",
   "selectRole": "Role छान्नुहोस्",

@@ -120,10 +120,10 @@ function AddEditReminderForm({
                 render={({ field }) => (
                   <FormItem>
                     <DatePicker
+                      prevDateDisabled
                       date={field.value}
                       format="MMMM dd, yyyy"
                       setDate={field.onChange}
-                      prevDateDisabled
                     />
                     <FormMessage />
                   </FormItem>

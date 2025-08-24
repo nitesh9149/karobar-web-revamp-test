@@ -440,7 +440,7 @@
   "done": "Selesai",
   "staffDeletedSuccessfully": "Staf Berhasil Dihapus",
   "removeStaff": "Hapus Staf",
-  "removeStaffConfirm": "Apakah Anda yakin ingin menghapus {{name}} dari peran {{role}}",
+  "removeStaffConfirm": "Apakah Anda yakin ingin menghapus {{name}} dari peran {{role}}?",
   "staffAddedSuccessfully": "Staf Berhasil Ditambahkan",
   "staffUpdatedSuccessfully": "Staf Berhasil Diperbarui",
   "selectRole": "Pilih Peran",
