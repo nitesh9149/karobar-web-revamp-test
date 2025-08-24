@@ -113,7 +113,7 @@ const REGIONS: Record<string, Region> = {
     pdfFontName: "notoSans",
     defaultCountry: countries.nepal,
     countries: [countries.nepal],
-    languages: [languages.english, languages.nepali],
+    languages: [languages.english],
     defaultLanguage: languages.english,
     currencies: [currencies.npr],
     defaultCurrency: currencies.npr,
@@ -124,10 +124,10 @@ const REGIONS: Record<string, Region> = {
     timeFormat: TimeFormatEnum.twelveHour,
     numberFormat: NumberFormatEnum.nepali,
     hasPhoneLogin: true,
-    hasSocialLogin: true,
+    hasSocialLogin: false,
     enableMultiBusiness: true,
     enableMultiStaff: true,
-    enableAccountDeletion: true,
+    enableAccountDeletion: false,
   }),
 
   indonesia: new Region({
