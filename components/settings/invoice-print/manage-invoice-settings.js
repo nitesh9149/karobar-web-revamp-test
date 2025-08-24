@@ -747,14 +747,14 @@ function getCustomizationOptions(country, printType) {
       mutateValue: "show_item_unit_on_invoice",
       trackingName: "showItemUnit",
     },
-    country.showHSCode
-      ? {
-          title: "hideHSCodeOnInvoice",
-          value: "hideHsCodeOnInvoice",
-          mutateValue: "hide_hs_code_on_invoice",
-          trackingName: "hideHsCodeOnInvoice",
-        }
-      : null,
+    // country.showHSCode
+    //   ? {
+    //       title: "hideHSCodeOnInvoice",
+    //       value: "hideHsCodeOnInvoice",
+    //       mutateValue: "hide_hs_code_on_invoice",
+    //       trackingName: "hideHsCodeOnInvoice",
+    //     }
+    //   : null,
 
     printType === "thermal"
       ? null
