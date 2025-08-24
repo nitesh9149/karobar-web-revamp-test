@@ -6,9 +6,11 @@ import { useLanguage } from "./use-language";
 import { convertNumberToWordsInNepaliSystem } from "nepali-number-system";
 import { ToWords } from "to-words";
 import { toBengaliWord } from "bengali-number";
+import { useTranslation } from "@/lib/next-i18next";
 
 // TODO: use a generic number to words library
 export function useNumberToWordFormatter() {
+  const { t } = useTranslation();
   const [language] = useLanguage();
   const country = useUserCountry();
   const decimalFormatter = useDecimalPlaceFormatter();
@@ -42,12 +44,15 @@ export function useNumberToWordFormatter() {
           return toBengaliWord(formattedNumber);
         }
       } else if (country.name === "Nepal") {
-        return convertNumberToWordsInNepaliSystem(
-          formattedNumber,
-          language.languageCode === "ne" ? "np" : "en",
+        // replace it with another lib which supports this or leave it as it is.
+        return (
+          convertNumberToWordsInNepaliSystem(
+            formattedNumber,
+            language.languageCode === "ne" ? "np" : "en",
+          ) + ` ${t("only")}`
         );
       }
     },
-    [country.name, decimalFormatter, language.languageCode],
+    [country.name, decimalFormatter, language.languageCode, t],
   );
 }
