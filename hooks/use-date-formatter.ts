@@ -21,6 +21,7 @@ export const NEPALI_DATE_FORMAT_MAPPING = {
   // for formatting date in charts
   MMM: "MMM",
   "MMM dd": "MMM DD",
+  "MMM yyyy": "MMM YYYY",
   "MMMM dd": "MMMM DD",
   "MMMM YYYY": "MMMM DD",
 };

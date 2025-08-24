@@ -62,9 +62,10 @@ const AddUpdateAccountForm = ({
     editMode,
     onSuccess() {
       form.reset();
+
       toast({
         title: t(
-          editMode ? "accountAddedSuccessfully" : "accountUpdatedSuccessfully",
+          editMode ? "accountUpdatedSuccessfully" : "accountAddedSuccessfully",
         ),
       });
       afterSuccess();

@@ -409,7 +409,7 @@ const DatePicker = React.forwardRef<
             }}
             disabled={
               prevDateDisabled
-                ? (date) => {
+                ? (date: Date) => {
                     return isBefore(
                       date,
                       new Date(new Date().setHours(0, 0, 0, 0)),

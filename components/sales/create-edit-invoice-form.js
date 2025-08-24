@@ -7,12 +7,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-  DatePicker,
-  Input,
-  // PositiveDecimalInputForDecimal,
-  PositiveDecimalInput,
-} from "@/components/ui/input";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { useFieldArray, useForm } from "react-hook-form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
@@ -1707,7 +1702,7 @@ function CreateEditInvoiceForm({
                     render={({ field: { value, onChange } }) => (
                       <FormItem className="flex-row gap-x-4 justify-between items-center w-full">
                         <FormLabel className="font-normal text-16 flex-shrink-0">
-                          {t(isQuotation ? "validUpTo" : "dueDate")}
+                          {t(isQuotation ? "validUpto" : "dueDate")}
                         </FormLabel>
                         <div
                           className={

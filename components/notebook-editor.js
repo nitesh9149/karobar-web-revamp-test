@@ -123,7 +123,7 @@ export function NotebookEditor({
                     <AlertDialogContentBasic
                       title={`${t("deleteNote")}?`}
                       className="max-w-md"
-                      description={`${t("deleteNoteConfirm")}?`}
+                      description={`${t("deleteNoteConfirm")}`}
                     >
                       <AlertDialogFooter>
                         <AlertDialogCancel asChild>

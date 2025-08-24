@@ -19,6 +19,7 @@ import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 import { QuickPosButton } from "@/components/quick-pos-button";
+import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 
 function DashboardPage() {
   const router = useRouter();
@@ -61,6 +62,7 @@ function DashboardPage() {
   return (
     <Page>
       <NextSeo title="dashboard" />
+
       <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
         <HeadingXl>
           {isCurrentBusinessArchived()

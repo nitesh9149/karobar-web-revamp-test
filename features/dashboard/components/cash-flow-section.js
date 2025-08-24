@@ -24,7 +24,7 @@ import {
   YAxis,
 } from "recharts";
 import { CalendarIcon } from "@/components/icons";
-import { formatNumberToMetricPrefix, isCurrentBusinessArchived } from "@/utils";
+import { formatNumberToMetricPrefix } from "@/utils";
 import { useCashFlow } from "../queries-mutations";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 import { useTranslation } from "next-i18next";

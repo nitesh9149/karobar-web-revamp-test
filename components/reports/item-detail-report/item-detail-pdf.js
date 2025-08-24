@@ -65,10 +65,9 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                       : ""}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="15%">
-                  {report?.party_name
-                    ? report.party_name
-                    : t(TRANSACTION_PARTY_NAME_MAP[report?.type]) ||
-                      PDF_FALLBACK_TEXT}
+                  {report?.party_name ||
+                    t(TRANSACTION_PARTY_NAME_MAP[report?.type]) ||
+                    PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {getItemQuantitySign(report?.quantity, report?.type)}{" "}

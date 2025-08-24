@@ -201,8 +201,9 @@ const StockDetailReportSection = ({ type }) => {
 };
 
 const TransactionRow = ({ transaction }) => {
-  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const quantityFormatter = useQuantityFormatter();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
+
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
