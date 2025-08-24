@@ -831,7 +831,7 @@
   "salesReturnPrefix": "Sales Return Prefix",
   "paymentInPrefix": "Payment In Prefix",
   "quotationPrefix": "Quotation Prefix",
-  "incomeCategoryDeleted": "Income Category Deleted Successfully",
+  "incomeCategoryDeleted": "Income category deleted successfully",
   "expenseCategoryDeleted": "Expense Category Deleted Successfully",
   "deleteIncomeCategory": "Delete Income Category",
   "deleteExpenseCategory": "Delete Expense Category",
@@ -1678,5 +1678,6 @@
   "archivingYourBusiness": "Archiving your Business",
   "pleaseWaitWhileWeLoadYourArchivedBusinessData": "Please wait while we load your archived business data in read-only mode.",
   "totalReceivable": "Total Receivable",
-  "totalPayable": "Total Payable"
+  "totalPayable": "Total Payable",
+  "only": "Only"
 }
