@@ -21,6 +21,7 @@ export const NEPALI_DATE_FORMAT_MAPPING = {
   // for formatting date in charts
   MMM: "MMM",
   "MMM dd": "MMM DD",
+  "MMM yyyy": "MMM YYYY",
   "MMMM dd": "MMMM DD",
   "MMMM YYYY": "MMMM DD",
 };
@@ -53,6 +54,7 @@ export function useDateFormatter() {
         : "";
 
       if (calendarType === CalendarTypeEnum.bs) {
+        console.log({ jsDate: date, nepaliDate: NepaliDate.fromAD(date) });
         return `${NepaliDate.fromAD(date).format(
           options.turnOffMapping
             ? dateFormatStr
