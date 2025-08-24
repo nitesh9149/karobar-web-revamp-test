@@ -121,7 +121,6 @@ const countries = {
     availablePaymentMethods: [
       PaymentMethodEnum.Esewa,
       PaymentMethodEnum.Khalti,
-      PaymentMethodEnum.Qr,
     ],
     enableBusinessLocation: true,
     amountLength: 8,
