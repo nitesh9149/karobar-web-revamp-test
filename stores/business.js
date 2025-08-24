@@ -7,6 +7,7 @@ import { getBusinessDetailWithRolesAndPermissions } from "@/features/business/se
 
 const useBusinessStore = create((set) => ({
   role: null,
+  translatedRole: null,
   business: null,
   isBusinessInfoLoading: false,
   permissions: null,
@@ -45,7 +46,8 @@ const useBusinessStore = create((set) => ({
         set({
           isBusinessInfoLoading: false,
           permissions: formattedData.permissions,
-          role: formattedData.role,
+          role: formattedData.roleKey,
+          translatedRole: formattedData.role,
           business: {
             ...formattedData.business,
             isPersonalFinance:
@@ -77,7 +79,8 @@ const useBusinessStore = create((set) => ({
       set({
         isBusinessInfoLoading: false,
         permissions: formattedData.permissions,
-        role: formattedData.role,
+        role: formattedData.roleKey,
+        translatedRole: formattedData.role,
         business: {
           ...formattedData.business,
           isPersonalFinance: formattedData.business.profileType === "personal",

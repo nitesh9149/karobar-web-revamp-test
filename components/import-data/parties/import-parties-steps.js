@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ImportStep } from "../import-step";
 import { DownloadSampleButton } from "../download-sample-button";
 import { useTranslation } from "@/lib/next-i18next";
+import RegionImage from "@/components/region-image";
 
 function ImportPartiesSteps() {
   const { t } = useTranslation();
@@ -13,11 +14,11 @@ function ImportPartiesSteps() {
           description="downloadSampleExcelAndEnterYourData"
         >
           <figure className="relative aspect-[4.8]">
-            <Image
-              alt="Import Sample"
+            <RegionImage
               fill
+              alt="Import Party Sample"
               className="object-cover"
-              src={"/img/party-sample.png"}
+              src="party-sample.png"
             />
           </figure>
 

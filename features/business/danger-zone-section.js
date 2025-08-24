@@ -22,6 +22,7 @@ function DangerZoneSection() {
   const { t } = useTranslation();
   const country = useUserCountry();
   const [expanded, toggleExpanded] = useToggle(false);
+
   const { role, isPersonalFinance } = useBusinessStore(
     useShallow((state) => ({
       role: state.role,
@@ -47,7 +48,7 @@ function DangerZoneSection() {
 
       {expanded && (
         <Fragment>
-          {role === "Admin" &&
+          {role === "admin" &&
             !isPersonalFinance &&
             country.enableBusinessArchiveAndFiscalYearClosing && (
               <div className="border-t border-soft">
@@ -81,7 +82,7 @@ function DangerZoneSection() {
                 </Link>
               </div>
             )}
-          {role === "Admin" &&
+          {role === "admin" &&
             !isPersonalFinance &&
             country.enableBusinessArchiveAndFiscalYearClosing && (
               <div className="border-t border-soft">
@@ -113,7 +114,7 @@ function DangerZoneSection() {
             )}
 
           <div className="border-t border-soft">
-            {role === "Admin" && region.enableAccountDeletion && (
+            {role === "admin" && region.enableAccountDeletion && (
               <Link
                 href="/settings/business/delete"
                 className="w-full text-left p-4 flex items-center gap-x-3"
@@ -153,7 +154,7 @@ function DangerZoneSection() {
               </Link>
             )}
 
-            {role !== "Admin" && region.enableAccountDeletion && (
+            {role !== "admin" && region.enableAccountDeletion && (
               <LeaveBusinessAlertDialog />
             )}
           </div>
@@ -165,10 +166,10 @@ function DangerZoneSection() {
 
 function LeaveBusinessAlertDialog() {
   const { t } = useTranslation();
-  const { role, name } = useBusinessStore(
+  const { translatedRole, name } = useBusinessStore(
     useShallow((state) => ({
-      role: state.role,
       name: state.business.name,
+      translatedRole: state.translatedRole,
     })),
   );
 
@@ -206,8 +207,8 @@ function LeaveBusinessAlertDialog() {
         </button>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title={`${t("leaveBusiness")}?`}
-        description={t("leaveBusinessConfirm", { name, role })}
+        title="leaveBusiness"
+        description={t("leaveBusinessConfirm", { name, role: translatedRole })}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>

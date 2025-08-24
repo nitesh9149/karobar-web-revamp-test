@@ -1302,7 +1302,6 @@
   "reject": "",
   "byFill": "",
   "onlyJoinBusinessYouKnow": "",
-  "invitationToJoinAsRoleFill": "",
   "invalidInvitationLinkRecieved": "",
   "trialCompleted": "",
   "trialCompletedDesc": "",
@@ -1330,7 +1329,7 @@
   "dataSafety": "",
   "freeTrialValidFor7DaysFromTheDateOfActivation": "ওয়েব ভার্সনের ফ্রি ট্রায়াল সক্রিয়তার তারিখ থেকে ৭ দিন পর্যন্ত",
   "startingFreeTrialYouAgreeToFollowingConditions": "আপনার ফ্রি ট্রায়াল শুরু করলে আপনি নিম্নলিখিত শর্তাবলীতে সম্মতি দিন",
-  "dataWillBeSecurelyStoredThrougoutTrial": "",
+  "dataWillBeSecurelyStoredThroughoutTrial": "",
   "fullAccessToPremiumFeaturesDuringTrialAppFill": "",
   "oneYearPlanFill": "",
   "businessUpgradeNeeded": "",
@@ -1644,5 +1643,6 @@
   "vatNumberTerm": "",
   "reportVatNumberTerm": "",
   "enterNumber": "",
-  "enterName": ""
+  "enterName": "",
+  "percentOff": ""
 }

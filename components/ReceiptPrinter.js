@@ -940,8 +940,7 @@ export default function ThermalPrinterButton({
     } else {
       toast({
         intent: "destructiveOutline",
-        title:
-          "JSPrintManager Client App is not running.\nPlease start it to enable printing.",
+        title: t("jSPrintManagerClientAppIsNotRunning"),
       });
     }
   };
@@ -1013,6 +1012,7 @@ export default function ThermalPrinterButton({
               onClick={() => {
                 if (JSPM.websocket_status !== WSStatus.Open && isUsbPrinter) {
                   printReceiptUsb();
+                  return;
                 }
                 setIsSaveAndPrint(true);
               }}

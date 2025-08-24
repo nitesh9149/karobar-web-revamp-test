@@ -13,9 +13,13 @@ function DownloadSampleButton({ sample, ...props }) {
 
     const link = document.createElement("a");
 
-    link.href = isPartySample
-      ? "/xlsx/import-parties-sample.xlsx"
-      : "/xlsx/import-items-sample.xlsx";
+    const region = process.env.NEXT_PUBLIC_REGION;
+
+    link.href =
+      `/region/${region}` +
+      (isPartySample
+        ? "/xlsx/import-parties-sample.xlsx"
+        : "/xlsx/import-items-sample.xlsx");
 
     link.download = isPartySample
       ? "Import Parties Sample.xlsx"

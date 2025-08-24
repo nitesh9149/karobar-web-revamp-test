@@ -34,12 +34,12 @@ function ChooseAccountPage() {
   const businesses = user.businesses;
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
 
-  console.log({ businesses });
-
   return (
     <Fragment>
       <NextSeo title="chooseAccount" />
-      {account && <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>}
+      {account && (
+        <RedirectLoader>{t("redirectingToDashboard")}</RedirectLoader>
+      )}
       <div
         className={cn(
           "items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto",
