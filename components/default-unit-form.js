@@ -273,7 +273,7 @@ const UnitsComboBox = forwardRef(function (
           >
             {displayValue
               ? `${displayValue?.name} (${displayValue?.short})`
-              : placeholder}
+              : t(placeholder)}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
