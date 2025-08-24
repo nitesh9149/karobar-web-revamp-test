@@ -119,7 +119,6 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
                 <InfoCircledIcon />
               </span>
               <span className="text-error-active">
-                {type}
                 {t("youHaveErrorOfType", { noOfErrors, type: t(type) })}
               </span>
             </div>

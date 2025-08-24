@@ -48,6 +48,7 @@ import {
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
 import { useTranslation } from "next-i18next";
+import { TextHoverCard } from "@/components/hover-cards";
 
 const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
   // value must be defined in order to emit a search event
@@ -119,7 +120,9 @@ export const PartiesCategories = () => {
                 ) : (
                   partyCategories?.map(({ total_parties, idx, name }) => (
                     <TableRow key={idx}>
-                      <TableCell>{name}</TableCell>
+                      <TableCell>
+                        <TextHoverCard text={name} />
+                      </TableCell>
                       <TableCell>{numberFormatter(total_parties)}</TableCell>
 
                       <TableCell action className="gap-3">
