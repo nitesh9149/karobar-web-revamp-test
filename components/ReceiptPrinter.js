@@ -167,11 +167,17 @@ export default function ThermalPrinterButton({
 
     const bengaliRegex = /[\u0980-\u09FF]/;
 
-    const currentRgex = { en: null, ne: devanagariRegex, bn: bengaliRegex };
+    const currentRgex = { en: "", ne: devanagariRegex, bn: bengaliRegex };
 
     const dottedLineValue = printPageSize === "inch2" ? 32 : 48;
 
     encoder.initialize();
+
+    console.log(
+      "cuurentrgx",
+      currentRgex[language.languageCode],
+      language.languageCode,
+    );
 
     const title = capitalize(business?.name);
     const businessNameCanvas = renderTextToCanvas(title, printPageSize, "bold");
@@ -322,26 +328,44 @@ export default function ThermalPrinterButton({
           ),
         );
 
+    const dueDateText = isQuotation ? `${t("validUpto")}:` : `${t("dueDate")}:`;
+
+    const dueDateCanvas = renderTwoColumnSeparateCanvasRightWrap(
+      dueDateText,
+      dateFormatter(new Date(invoiceDetails.due_date)).trim(),
+      printPageSize,
+    );
+
     if (
       invoiceDetails?.type !== "payment-in" &&
       invoiceDetails?.type !== "payment-out" &&
       invoiceDetails.due_date
     ) {
-      encoder.line(
-        formatTwoColumn(
-          isQuotation ? "Valid Upto:" : "Due Date:",
-          dateFormatter(new Date(invoiceDetails.due_date)).trim(),
-          printPageSize,
-        ),
-      );
+      currentRgex[language.languageCode].test(
+        dueDateText + dateFormatter(new Date(invoiceDetails.due_date)).trim(),
+      )
+        ? encoder.image(
+            dueDateCanvas,
+            dueDateCanvas.width,
+            dueDateCanvas.height,
+          )
+        : encoder.line(
+            formatTwoColumn(
+              isQuotation ? "Valid Upto:" : "Due Date:",
+              dateFormatter(new Date(invoiceDetails.due_date)).trim(),
+              printPageSize,
+            ),
+          );
     }
 
     const paymentModeCanvas = renderTwoColumnSeparateCanvasRightWrap(
-      "Payment Mode:",
+      `${t("paymentMode")}:`,
       invoiceDetails?.from_account_name,
       printPageSize,
     );
-    devanagariRegex.test(invoiceDetails?.from_account_name)
+    currentRgex[language.languageCode].test(
+      t("paymentMode") + invoiceDetails?.from_account_name,
+    )
       ? encoder.image(
           paymentModeCanvas,
           paymentModeCanvas.width,
@@ -509,6 +533,7 @@ export default function ThermalPrinterButton({
       const receiptHeaderCanvas = createSingleRowWithWrappingCanvas(
         headerItem,
         printPageSize,
+        t,
       );
       if (
         currentRgex[language.languageCode].test(t("items")) ||
@@ -577,6 +602,7 @@ export default function ThermalPrinterButton({
         const receiptCanvas = createSingleRowWithWrappingCanvas(
           modifiedItem,
           printPageSize,
+          t,
         );
 
         if (
@@ -793,19 +819,70 @@ export default function ThermalPrinterButton({
           "atkinson",
         );
 
+      const totalAmountCanvas = renderTwoColumnSeparateCanvasRightWrap(
+        `${t("totalAmount")}:`,
+        currencyPositionFormatter(totalAmount),
+        printPageSize,
+      );
+      currentRgex[language.languageCode].test(
+        t("totalAmount") + currencyPositionFormatter(totalAmount),
+      ) &&
+        encoder.image(
+          totalAmountCanvas,
+          totalAmountCanvas.width,
+          totalAmountCanvas.height,
+          "atkinson",
+        );
+
+      const receivedCanvas = renderTwoColumnSeparateCanvasRightWrap(
+        `${t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type])} ${t("amount")}:`,
+        currencyPositionFormatter(receivedAmount),
+        printPageSize,
+      );
+      currentRgex[language.languageCode].test(
+        t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type]) +
+          currencyPositionFormatter(receivedAmount),
+      ) &&
+        encoder.image(
+          receivedCanvas,
+          receivedCanvas.width,
+          receivedCanvas.height,
+          "atkinson",
+        );
+
+      const amountDueCanvas = renderTwoColumnSeparateCanvasRightWrap(
+        `${t("amountDue")}:`,
+        currencyPositionFormatter(amountDue),
+        printPageSize,
+      );
+      currentRgex[language.languageCode].test(
+        t("amountDue") + currencyPositionFormatter(amountDue),
+      ) &&
+        encoder.image(
+          amountDueCanvas,
+          amountDueCanvas.width,
+          amountDueCanvas.height,
+          "atkinson",
+        );
+
       encoder.table(
         [
           { width: printTypeWidthLeft, marginRight: 2, align: "left" },
           { width: printTypeWidthRight, align: "right" },
         ],
         [
-          Math.abs(roundOff) > 0
+          Math.abs(roundOff) > 0 &&
+          !currentRgex[language.languageCode].test(
+            t("roundOff") + currencyPositionFormatter(Math.abs(roundOff)),
+          )
             ? [
                 `Round Off ${Number(roundOff) > 0 ? "(+)" : "(-)"}:`,
                 currencyPositionFormatter(Math.abs(roundOff)),
               ]
             : [],
-          [
+          !currentRgex[language.languageCode].test(
+            t("totalAmount") + currencyPositionFormatter(totalAmount),
+          ) && [
             "Total Amount:",
             currencyPositionFormatter(
               totalAmount > 0
@@ -813,13 +890,21 @@ export default function ThermalPrinterButton({
                 : Number(invoiceDetails?.total_amount),
             ),
           ],
-          !isQuotation
+          !isQuotation &&
+          !currentRgex[language.languageCode].test(
+            t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type]) +
+              currencyPositionFormatter(receivedAmount),
+          )
             ? [
                 `${INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:`,
                 currencyPositionFormatter(receivedAmount),
               ]
             : [],
-          amountDue > 0 && !isQuotation
+          amountDue > 0 &&
+          !isQuotation &&
+          !currentRgex[language.languageCode].test(
+            t("amountDue") + currencyPositionFormatter(amountDue),
+          )
             ? [
                 (encoder) => encoder.bold().text("Amount Due"),
                 (encoder) =>
@@ -830,16 +915,46 @@ export default function ThermalPrinterButton({
       );
     }
 
-    encoder
-      .text("-".repeat(dottedLineValue))
-      .newline()
-      .bold(true)
-      .align("left")
-      .text("Amount in Words:")
-      .bold(false)
-      .newline()
-      .text(numberToWordFormatter(invoiceDetails?.total_amount ?? 0))
-      .text("-".repeat(dottedLineValue));
+    const amountInWordsCanvas = renderTextToCanvas(
+      `${t("amountInWords")}:`,
+      printPageSize,
+      "bold",
+      "left",
+    );
+
+    const numberToWordCanvas = renderTextToCanvas(
+      numberToWordFormatter(invoiceDetails?.total_amount ?? 0),
+      printPageSize,
+      "",
+      "left",
+    );
+
+    currentRgex[language.languageCode].test(
+      numberToWordFormatter(invoiceDetails?.total_amount ?? 0),
+    )
+      ? encoder
+          .text("-".repeat(dottedLineValue))
+          .image(
+            amountInWordsCanvas,
+            amountInWordsCanvas.width,
+            amountInWordsCanvas.height,
+          )
+          .image(
+            numberToWordCanvas,
+            numberToWordCanvas.width,
+            numberToWordCanvas.height,
+          )
+          .text("-".repeat(dottedLineValue))
+      : encoder
+          .text("-".repeat(dottedLineValue))
+          .newline()
+          .bold(true)
+          .align("left")
+          .text("Amount in Words:")
+          .bold(false)
+          .newline()
+          .text(numberToWordFormatter(invoiceDetails?.total_amount ?? 0))
+          .text("-".repeat(dottedLineValue));
 
     if (
       invoiceSettings?.termsAndConditions &&
@@ -865,13 +980,28 @@ export default function ThermalPrinterButton({
     }
 
     if (invoiceSettings?.showSignatureOnInvoice && business.signature) {
+      const sigTextcanvas = renderTextToCanvas(
+        t("authorizedSignature"),
+        printPageSize,
+        "bold",
+        "right",
+      );
+
       encoder
         .newline()
         .newline()
         .align("right")
-        .image(sigcanvas, sigcanvas.width, sigcanvas.height, "atkinson")
-        .align("right")
-        .text("Authorized Signature");
+        .image(sigcanvas, sigcanvas.width, sigcanvas.height, "atkinson");
+
+      currentRgex[language.languageCode].test(t("authorizedSignature"))
+        ? encoder.image(
+            sigTextcanvas,
+            sigTextcanvas.width,
+            sigTextcanvas.height,
+          )
+        : encoder
+            .text(t("authorizedSignature"))
+            .text("-".repeat(dottedLineValue));
     }
 
     encoder.newline().newline().newline().cut("full");
@@ -1297,7 +1427,7 @@ export default function ThermalPrinterButton({
     return text.padEnd(width);
   }
 
-  function createSingleRowWithWrappingCanvas(item, printPageSize) {
+  function createSingleRowWithWrappingCanvas(item, printPageSize, t) {
     const canvasWidth = printPageSize === "inch2" ? 384 : 576;
     const normalFontSize = 22;
     const smallFontSize = 18;
@@ -1361,8 +1491,8 @@ export default function ThermalPrinterButton({
 
     // 2️⃣ Add extra info only if present
     const extraLines = [];
-    if (item.discount) extraLines.push("Discount: " + item.discount);
-    if (item.hsCode) extraLines.push("HS Code: " + item.hsCode);
+    if (item.discount) extraLines.push(t("discount") + ": " + item.discount);
+    if (item.hsCode) extraLines.push(t("hsCode") + ": " + item.hsCode);
 
     // 3️⃣ Prepare other columns
     const columns = [
