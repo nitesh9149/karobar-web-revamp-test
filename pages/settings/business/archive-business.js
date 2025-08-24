@@ -238,6 +238,7 @@ function useLists() {
 }
 
 const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
+  const { t } = useTranslation();
   return (
     <AlertDialog
       open={isLoadingDialogOpen}
@@ -262,10 +263,9 @@ const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
             </svg>
           </span>
           <div>
-            <HeadingMd>Archiving your Business…</HeadingMd>
+            <HeadingMd>{t("archivingYourBusiness")}…</HeadingMd>
             <BodyMd>
-              Please wait while we load your archived business data in read-only
-              mode.
+              {t("pleaseWaitWhileWeLoadYourArchivedBusinessData")}
             </BodyMd>
           </div>
         </div>
