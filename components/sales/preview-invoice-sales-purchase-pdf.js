@@ -333,7 +333,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
       />
 
       <InfoTextThermal
-        label={`${isQuotation ? "validUpto" : "dueDate"}:`}
+        label={`${isQuotation ? t("validUpto") : t("dueDate")}:`}
         value={
           invoiceDetails?.due_date
             ? dateFormatter(new Date(invoiceDetails.due_date))
@@ -1275,7 +1275,7 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
             alignItems: "flex-start",
           }}
         >
-          <View style={{ minWidth: "90px", maxWidth: "120px" }}>
+          <View style={{ maxWidth: "120px" }}>
             <PDFBodySmThermal>{charge.title}:</PDFBodySmThermal>
           </View>
           <PDFBodyMdThermal>

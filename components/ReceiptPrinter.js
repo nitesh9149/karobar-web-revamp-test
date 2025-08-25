@@ -163,15 +163,15 @@ export default function ThermalPrinterButton({
 
     const defaultRegex = /[\u0900-\u097F\u0980-\u09FF]/;
 
-    const devanagariRegex = /[\u0900-\u097F]/;
+    // const devanagariRegex = /[\u0900-\u097F]/;
 
-    const bengaliRegex = /[\u0980-\u09FF]/;
+    // const bengaliRegex = /[\u0980-\u09FF]/;
 
-    const currentRgex = {
-      en: defaultRegex,
-      ne: devanagariRegex,
-      bn: bengaliRegex,
-    };
+    // const currentRgex = {
+    //   en: defaultRegex,
+    //   ne: devanagariRegex,
+    //   bn: bengaliRegex,
+    // };
 
     const dottedLineValue = printPageSize === "inch2" ? 32 : 48;
 
@@ -179,7 +179,7 @@ export default function ThermalPrinterButton({
 
     const title = capitalize(business?.name);
     const businessNameCanvas = renderTextToCanvas(title, printPageSize, "bold");
-    currentRgex[language.languageCode]?.test(title)
+    defaultRegex?.test(title)
       ? encoder
           .align("center")
           .image(
@@ -192,7 +192,7 @@ export default function ThermalPrinterButton({
     if (invoiceSettings?.showAddressOnInvoice && business?.address) {
       const address = business.address;
       const addressCanvas = renderTextToCanvas(address, printPageSize);
-      currentRgex[language.languageCode]?.test(address)
+      defaultRegex?.test(address)
         ? encoder
             .align("center")
             .image(addressCanvas, addressCanvas.width, addressCanvas.height)
@@ -213,7 +213,7 @@ export default function ThermalPrinterButton({
         printPageSize,
       );
 
-      currentRgex[language.languageCode]?.test(phoneNumberOrEmail)
+      defaultRegex?.test(phoneNumberOrEmail)
         ? encoder
             .align("center")
             .image(
@@ -232,7 +232,7 @@ export default function ThermalPrinterButton({
 
     if (regNo) {
       const regNoCanvas = renderTextToCanvas(regNo, printPageSize);
-      currentRgex[language.languageCode]?.test(regNo)
+      defaultRegex?.test(regNo)
         ? encoder
             .align("center")
             .image(regNoCanvas, regNoCanvas.width, regNoCanvas.height)
@@ -245,9 +245,7 @@ export default function ThermalPrinterButton({
       "bold",
     );
 
-    currentRgex[language.languageCode]?.test(
-      t(INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type]),
-    )
+    defaultRegex?.test(t(INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type]))
       ? encoder
           .image(
             invoiceNameCanvas,
@@ -284,7 +282,7 @@ export default function ThermalPrinterButton({
       printPageSize,
     );
 
-    currentRgex[language.languageCode]?.test(
+    defaultRegex?.test(
       invoiceNumber + t(INVOICE_TYPE_NUMBER_PRINT[invoiceDetails?.type]),
     )
       ? encoder.image(
@@ -308,7 +306,7 @@ export default function ThermalPrinterButton({
       printPageSize,
     );
 
-    currentRgex[language.languageCode]?.test(
+    defaultRegex?.test(
       t(INVOICE_TYPE_DATE[invoiceDetails?.type]) +
         dateFormatter(new Date(invoiceDetails.date)).trim(),
     )
@@ -339,7 +337,7 @@ export default function ThermalPrinterButton({
       invoiceDetails?.type !== "payment-out" &&
       invoiceDetails.due_date
     ) {
-      currentRgex[language.languageCode]?.test(
+      defaultRegex?.test(
         dueDateText + dateFormatter(new Date(invoiceDetails.due_date)).trim(),
       )
         ? encoder.image(
@@ -361,9 +359,7 @@ export default function ThermalPrinterButton({
       invoiceDetails?.from_account_name,
       printPageSize,
     );
-    currentRgex[language.languageCode]?.test(
-      t("paymentMode") + invoiceDetails?.from_account_name,
-    )
+    defaultRegex?.test(t("paymentMode") + invoiceDetails?.from_account_name)
       ? encoder.image(
           paymentModeCanvas,
           paymentModeCanvas.width,
@@ -388,7 +384,7 @@ export default function ThermalPrinterButton({
       partyname,
       printPageSize,
     );
-    currentRgex[language.languageCode]?.test(
+    defaultRegex?.test(
       t(PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type]) + partyname,
     )
       ? encoder.image(
@@ -413,9 +409,7 @@ export default function ThermalPrinterButton({
         partyAddress,
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
-        `${t("address")}:${partyAddress}`,
-      )
+      defaultRegex?.test(`${t("address")}:${partyAddress}`)
         ? encoder.image(
             partyAddressCanvas,
             partyAddressCanvas.width,
@@ -439,9 +433,7 @@ export default function ThermalPrinterButton({
         partyPhoneNumber,
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
-        `${t("phoneNo")}:${partyPhoneNumber}`,
-      )
+      defaultRegex?.test(`${t("phoneNo")}:${partyPhoneNumber}`)
         ? encoder.image(
             partyPhoneNumberCanvas,
             partyPhoneNumberCanvas.width,
@@ -460,9 +452,7 @@ export default function ThermalPrinterButton({
         panNumber,
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
-        `${t("reportPanNumberTerm")}:${panNumber}`,
-      )
+      defaultRegex?.test(`${t("reportPanNumberTerm")}:${panNumber}`)
         ? encoder.image(
             panNumberCanvas,
             panNumberCanvas.width,
@@ -485,7 +475,7 @@ export default function ThermalPrinterButton({
         partyBalance,
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(balanceLabel + partyBalance)
+      defaultRegex?.test(balanceLabel + partyBalance)
         ? encoder.image(
             partyBalanceCanvas,
             partyBalanceCanvas.width,
@@ -536,10 +526,10 @@ export default function ThermalPrinterButton({
         t,
       );
       if (
-        currentRgex[language.languageCode]?.test(t("items")) ||
-        currentRgex[language.languageCode]?.test(t("qty")) ||
-        currentRgex[language.languageCode]?.test(t("rate")) ||
-        currentRgex[language.languageCode]?.test(t("amount"))
+        defaultRegex?.test(t("items")) ||
+        defaultRegex?.test(t("qty")) ||
+        defaultRegex?.test(t("rate")) ||
+        defaultRegex?.test(t("amount"))
       ) {
         encoder
           .image(
@@ -606,9 +596,9 @@ export default function ThermalPrinterButton({
         );
 
         if (
-          currentRgex[language.languageCode]?.test(item.item_name) ||
-          currentRgex[language.languageCode]?.test(item.quantity) ||
-          currentRgex[language.languageCode]?.test(item.hs_code)
+          defaultRegex?.test(item.item_name) ||
+          defaultRegex?.test(item.quantity) ||
+          defaultRegex?.test(item.hs_code)
         ) {
           encoder
             .image(
@@ -701,9 +691,7 @@ export default function ThermalPrinterButton({
         currencyPositionFormatter(subtotal),
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
-        t("subTotal") + currencyPositionFormatter(subtotal),
-      ) &&
+      defaultRegex?.test(t("subTotal") + currencyPositionFormatter(subtotal)) &&
         encoder.image(
           subtotalCanvas,
           subtotalCanvas.width,
@@ -716,7 +704,7 @@ export default function ThermalPrinterButton({
         currencyPositionFormatter(discountAmount),
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
+      defaultRegex?.test(
         t("discount") + currencyPositionFormatter(discountAmount),
       ) &&
         encoder.image(
@@ -731,9 +719,7 @@ export default function ThermalPrinterButton({
         currencyPositionFormatter(taxAmount),
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
-        t("tax") + currencyPositionFormatter(taxAmount),
-      ) &&
+      defaultRegex?.test(t("tax") + currencyPositionFormatter(taxAmount)) &&
         encoder.image(taxCanvas, taxCanvas.width, taxCanvas.height, "atkinson");
 
       encoder.table(
@@ -743,13 +729,13 @@ export default function ThermalPrinterButton({
         ],
         [
           invoiceDetails?.billing_total > 0 &&
-          !currentRgex[language.languageCode]?.test(
+          !defaultRegex?.test(
             t("subTotal") + currencyPositionFormatter(subtotal),
           )
             ? ["Sub Total:", currencyPositionFormatter(subtotal)]
             : [],
           Number(invoiceDetails?.details.discount_amount) > 0 &&
-          !currentRgex[language.languageCode]?.test(
+          !defaultRegex?.test(
             t("discount") + currencyPositionFormatter(discountAmount),
           )
             ? [
@@ -760,9 +746,7 @@ export default function ThermalPrinterButton({
               ]
             : [],
           invoiceDetails?.details.tax_percent !== null &&
-          !currentRgex[language.languageCode]?.test(
-            t("tax") + currencyPositionFormatter(taxAmount),
-          )
+          !defaultRegex?.test(t("tax") + currencyPositionFormatter(taxAmount))
             ? [
                 `Tax (${Number(invoiceDetails?.details.tax_percent)}%):`,
                 currencyPositionFormatter(taxAmount),
@@ -781,7 +765,7 @@ export default function ThermalPrinterButton({
               { width: 20, align: "right" },
             ];
       chargesList.forEach((charge) => {
-        if (currentRgex[language.languageCode]?.test(charge[0])) {
+        if (defaultRegex?.test(charge[0])) {
           const chargeCanvas = renderTwoColumnSeparateCanvasRightWrap(
             charge[0],
             charge[1],
@@ -809,7 +793,7 @@ export default function ThermalPrinterButton({
         currencyPositionFormatter(Math.abs(roundOff)),
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
+      defaultRegex?.test(
         t("roundOff") + currencyPositionFormatter(Math.abs(roundOff)),
       ) &&
         encoder.image(
@@ -824,7 +808,7 @@ export default function ThermalPrinterButton({
         currencyPositionFormatter(totalAmount),
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
+      defaultRegex?.test(
         t("totalAmount") + currencyPositionFormatter(totalAmount),
       ) &&
         encoder.image(
@@ -839,7 +823,7 @@ export default function ThermalPrinterButton({
         currencyPositionFormatter(receivedAmount),
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
+      defaultRegex?.test(
         t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type]) +
           currencyPositionFormatter(receivedAmount),
       ) &&
@@ -855,7 +839,7 @@ export default function ThermalPrinterButton({
         currencyPositionFormatter(amountDue),
         printPageSize,
       );
-      currentRgex[language.languageCode]?.test(
+      defaultRegex?.test(
         t("amountDue") + currencyPositionFormatter(amountDue),
       ) &&
         encoder.image(
@@ -872,7 +856,7 @@ export default function ThermalPrinterButton({
         ],
         [
           Math.abs(roundOff) > 0 &&
-          !currentRgex[language.languageCode]?.test(
+          !defaultRegex?.test(
             t("roundOff") + currencyPositionFormatter(Math.abs(roundOff)),
           )
             ? [
@@ -880,7 +864,7 @@ export default function ThermalPrinterButton({
                 currencyPositionFormatter(Math.abs(roundOff)),
               ]
             : [],
-          !currentRgex[language.languageCode]?.test(
+          !defaultRegex?.test(
             t("totalAmount") + currencyPositionFormatter(totalAmount),
           ) && [
             "Total Amount:",
@@ -891,7 +875,7 @@ export default function ThermalPrinterButton({
             ),
           ],
           !isQuotation &&
-          !currentRgex[language.languageCode]?.test(
+          !defaultRegex?.test(
             t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type]) +
               currencyPositionFormatter(receivedAmount),
           )
@@ -902,7 +886,7 @@ export default function ThermalPrinterButton({
             : [],
           amountDue > 0 &&
           !isQuotation &&
-          !currentRgex[language.languageCode]?.test(
+          !defaultRegex?.test(
             t("amountDue") + currencyPositionFormatter(amountDue),
           )
             ? [
@@ -929,9 +913,7 @@ export default function ThermalPrinterButton({
       "left",
     );
 
-    currentRgex[language.languageCode]?.test(
-      numberToWordFormatter(invoiceDetails?.total_amount ?? 0),
-    )
+    defaultRegex?.test(numberToWordFormatter(invoiceDetails?.total_amount ?? 0))
       ? encoder
           .text("-".repeat(dottedLineValue))
           .image(
@@ -966,7 +948,7 @@ export default function ThermalPrinterButton({
         "",
         "left",
       );
-      devanagariRegex.test(invoiceSettings.termsAndConditions)
+      defaultRegex.test(invoiceSettings.termsAndConditions)
         ? encoder
             .image(
               termsAndConditionsCanvas,
@@ -993,7 +975,7 @@ export default function ThermalPrinterButton({
         .align("right")
         .image(sigcanvas, sigcanvas.width, sigcanvas.height, "atkinson");
 
-      currentRgex[language.languageCode]?.test(t("authorizedSignature"))
+      defaultRegex?.test(t("authorizedSignature"))
         ? encoder.image(
             sigTextcanvas,
             sigTextcanvas.width,
