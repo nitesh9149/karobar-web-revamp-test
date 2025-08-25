@@ -168,7 +168,6 @@ const countries = {
 
   bangladesh: new Country({
     name: "Bangladesh",
-
     code: "bd",
     flag: "bangladesh.webp",
     phoneNumberCode: "+88",
@@ -182,7 +181,7 @@ const countries = {
     enableBusinessLocation: true,
     amountLength: 10,
     showHSCode: false,
-    enableBusinessArchiveAndFiscalYearClosing: true,
+    enableBusinessArchiveAndFiscalYearClosing: false,
     defaultTaxRate: "15.00",
 
     provinceTerm: "division",

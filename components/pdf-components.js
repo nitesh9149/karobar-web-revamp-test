@@ -372,10 +372,19 @@ const PDFThermalHeaderSection = () => {
 
           {invoiceSettings?.showPanNumberOnInvoice &&
             business?.meta?.registrationDetail.number && (
-              <View style={{ ...pdfStyle.flexRow, gap: 1 * scale }}>
+              <View
+                style={{
+                  ...pdfStyle.flexRow,
+                  justifyContent: "center",
+                  flexWrap: "wrap",
+                  gap: 1 * scale,
+                }}
+              >
                 <PDFBodySmThermal>{t("regNo")}:</PDFBodySmThermal>
                 <PDFBodySmThermal>
-                  {business?.meta?.registrationDetail.number}
+                  {business?.meta?.registrationDetail.number
+                    .toString()
+                    .split("")}
                 </PDFBodySmThermal>
               </View>
             )}

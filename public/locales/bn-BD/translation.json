@@ -34,6 +34,7 @@
   "manageStaffs": "স্টাফ ম্যানেজ",
   "importData": "ডেটা ইমপোর্ট করুন",
   "importParties": "গ্রাহক/সরবরাহকারী ইমপোর্ট",
+  "importParties": "গ্রাহক/সরবরাহকারী ইমপোর্ট",
   "importItems": "আইটেম ইমপোর্ট করুন",
   "businessTools": "ব্যবসার টুল",
   "businessCards": "বিজনেস কার্ড",
@@ -1646,5 +1647,7 @@
   "enterNumber": "নম্বর লিখুন",
   "enterName": "নম্বর লিখুন",
   "balanceBF": "ব্যালেন্স B/F",
+  "netPayable": "নেট পেেবল",
+  "netReceivable": "নেট রিসিভেবল",
   "percentOff": "ছাড়"
 }
