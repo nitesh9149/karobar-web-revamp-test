@@ -126,15 +126,41 @@ const GalleryBillDialogContent = ({
                   {transaction?.type_name}
                 </BodyXs>
               </li>
-              <li className="flex gap-4">
-                <BodyXs className="w-[80px]">{t("invoiceID")}:</BodyXs>
-                <BodyXs className="text-default">
-                  #
-                  {transaction?.manual_number
-                    ? transaction?.manual_number
-                    : transaction?.number}
-                </BodyXs>
-              </li>
+              {transaction?.manual_number ||
+                (transaction?.number && (
+                  <li className="flex gap-4">
+                    <BodyXs className="w-[80px]">{t("invoiceID")}:</BodyXs>
+                    <BodyXs className="text-default">
+                      #
+                      {transaction?.manual_number
+                        ? transaction?.manual_number
+                        : transaction?.number}
+                    </BodyXs>
+                  </li>
+                ))}
+              {(transaction?.type === "transfer-balance" ||
+                transaction?.type === "add-money" ||
+                transaction?.type === "reduce-money") && (
+                <li className="flex gap-4">
+                  <BodyXs className="w-[80px]">
+                    {transaction?.type === "transfer-balance"
+                      ? t("from")
+                      : t("account")}
+                    :
+                  </BodyXs>
+                  <BodyXs className="text-default">
+                    {transaction?.from_account_name}
+                  </BodyXs>
+                </li>
+              )}
+              {transaction?.type === "transfer-balance" && (
+                <li className="flex gap-4">
+                  <BodyXs className="w-[80px]">{t("to")}:</BodyXs>
+                  <BodyXs className="text-default">
+                    {transaction?.to_account_name}
+                  </BodyXs>
+                </li>
+              )}
               {isPermissionViewPartyCustomer &&
                 isPermissionViewPartySupplier &&
                 transaction?.party_details?.name && (

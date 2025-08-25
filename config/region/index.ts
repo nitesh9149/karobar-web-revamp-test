@@ -127,7 +127,7 @@ const REGIONS: Record<string, Region> = {
     hasSocialLogin: false,
     enableMultiBusiness: true,
     enableMultiStaff: true,
-    enableAccountDeletion: false,
+    enableAccountDeletion: true,
   }),
 
   indonesia: new Region({

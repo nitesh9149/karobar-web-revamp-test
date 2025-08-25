@@ -44,6 +44,7 @@ export function useTranslatedType() {
         [TRANSACTION_TYPE.addStock]: "addStock",
         [TRANSACTION_TYPE.reduceStock]: "reduceStock",
         [TRANSACTION_TYPE.balanceBd]: "balanceBF",
+        [TRANSACTION_TYPE.openingStock]: "openingStock",
       };
 
       if (type === TRANSACTION_TYPE.addBalance && party) {

@@ -670,7 +670,7 @@ function useIncomeExpenseSchema({ type, isManualNumber }) {
         ctx.addIssue({
           path: ["number"],
           code: z.ZodIssueCode.custom,
-          message: `${type}NoIsRequired`,
+          message: t(`${type}NoIsRequired`),
         });
       }
     })
@@ -679,7 +679,7 @@ function useIncomeExpenseSchema({ type, isManualNumber }) {
         ctx.addIssue({
           path: ["manualNumber"],
           code: z.ZodIssueCode.custom,
-          message: `${type}NoIsRequired`,
+          message: t(`${type}NoIsRequired`),
         });
       }
     });

@@ -89,6 +89,7 @@ function StandardCalendar({
         IconLeft: () => <ChevronLeft />,
         IconRight: () => <ChevronLeft className="rotate-180" />,
       }}
+      disabled
       {...props}
     />
   );
@@ -100,7 +101,9 @@ function NepaliCalendar({
   today = true,
   onSelect,
   className,
+  disabled,
 }) {
+  console.log({ disabled });
   const nepaliCalendarLanguageCode = useNepaliCalendarLanguageCode();
 
   const [month, setMonth] = useState(() => {
@@ -336,15 +339,26 @@ function NepaliCalendar({
             ) : null}
 
             {dates.map((date, idx) => {
+              const disableDay =
+                typeof disabled === "function"
+                  ? disabled(date.toJsDate())
+                  : disabled;
+
+              console.log({ disableDay, date: date.getDate() });
+
               const rangePosition =
                 mode === "range" ? getRangeValue(date) : null;
 
               return (
                 <span
                   key={idx}
-                  onClick={() => handleDayClick(date)}
+                  disabled={disableDay}
+                  onClick={() => {
+                    if (disableDay) return;
+                    handleDayClick(date);
+                  }}
                   className={cn(
-                    "cursor-pointer rounded-3 flex items-center justify-center w-full aspect-square relative overflow-hidden p-0 font-normal text-center text-14",
+                    "cursor-pointer rounded-3 flex disabled:cursor-not-allowed items-center justify-center w-full aspect-square relative overflow-hidden p-0 font-normal text-center text-14",
                     !isSameMonth(month, date) && "text-disabled",
                     today && isToday(date)
                       ? "bg-surface-primary text-default"
@@ -355,6 +369,7 @@ function NepaliCalendar({
                     rangePosition === "rangeEnd" && "rounded-l-none",
                     rangePosition === "rangeMiddle" &&
                       "bg-surface-primary text-default rounded-none",
+                    disableDay && "text-disabled cursor-not-allowed",
                   )}
                 >
                   {date.format("D", nepaliCalendarLanguageCode)}

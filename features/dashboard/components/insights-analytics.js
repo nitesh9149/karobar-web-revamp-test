@@ -116,6 +116,8 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
   const difference = currentAmount - lastAmount;
   const increaseBy = (difference / Math.abs(lastAmount)) * 100;
 
+  // return null;
+
   return (
     <DashboardCard
       className="space-y-8"

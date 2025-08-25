@@ -415,6 +415,8 @@ function SubscriptionDialogContent({
   function onSubmit() {
     const { paymentMode } = form.getValues();
 
+    console.log("paymentMode", paymentMode);
+
     mixpanel.trackBuySubscriptionCTA({
       plan: proPlan.title,
       paymentMethod: paymentMode,
@@ -527,9 +529,9 @@ function SubscriptionDialogContent({
               showCouponCode && !applyCouponCode && "mt-0",
             )}
             onSubmit={(e) => {
+              e.preventDefault();
               if (hasQrOnly || (showCouponCode && !applyCouponCode)) {
                 handleCouponCode();
-                e.preventDefault();
               } else {
                 form.handleSubmit(onSubmit(e));
               }
