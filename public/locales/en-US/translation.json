@@ -1673,7 +1673,7 @@
   "letsJumpRightInAndStartManagingYourFinance": "Let's jump right in and start managing your finance.",
   "redirectingToChooseAccount": "Redirecting to Choose Account...",
   "gettingThingsReady": "Getting things Ready",
-  "jSPrintManagerClientAppIsNotRunning": "JSPrintManager Client App is not running.\\nPlease start it to enable printing.",
+  "jSPrintManagerClientAppIsNotRunning": "JSPrintManager Client App is not running.\nPlease start it to enable printing.",
   "archivedOn": "Archived on",
   "archivingYourBusiness": "Archiving your Business",
   "pleaseWaitWhileWeLoadYourArchivedBusinessData": "Please wait while we load your archived business data in read-only mode.",
