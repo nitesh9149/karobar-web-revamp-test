@@ -1082,7 +1082,7 @@
   "categoryLimitFill": "Kategori tidak boleh melebihi {{ limit }} karakter",
   "addItemFill": "Tambah Barang {{ text }}",
   "deleteItemFill": "Hapus Barang {{ text }}",
-  "deleteItemConfirmFill": "Apakah Anda yakin ingin menghapus Barang {{ text }}",
+  "deleteItemConfirmFill": "Apakah Anda yakin ingin menghapus Barang {{ text }}?",
   "manageCategories": "Kelola Kategori",
   "allCategory": "Semua Kategori",
   "createYourFirstFill": "Buat {{ text }} Pertama Anda",

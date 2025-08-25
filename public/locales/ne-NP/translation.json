@@ -1082,7 +1082,7 @@
   "categoryLimitFill": "क्याटेगरी {{ limit }} वर्णहरू भन्दा बढी हुनु हुँदैन",
   "addItemFill": "{{text}} सामान हाल्नुहोस् ",
   "deleteItemFill": "{{ text }} सामान हटाउनुहोस्",
-  "deleteItemConfirmFill": "के तपाइँ निश्चित रुपमा {{text}} सामान हटाउन चाहनुहुन्छ",
+  "deleteItemConfirmFill": "के तपाइँ निश्चित रुपमा {{text}} सामान हटाउन चाहनुहुन्छ?",
   "manageCategories": "क्याटेगरीहरु म्यानेज गर्नुहोस्",
   "allCategory": "सबै क्याटेगरी",
   "createYourFirstFill": "आफ्नो पहिलो {{ text }} बनाउनुहोस्",
