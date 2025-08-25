@@ -373,6 +373,7 @@ function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
 
 function useDeletePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const invalidateQueriesRelatedtoPartyAdjustment =
     useInvalidatePartyAdjustmentRelatedQueries();
 
@@ -381,7 +382,7 @@ function useDeletePartyAdjustments({ onSuccess, ...rest }) {
     onSuccess: (data) => {
       invalidateQueriesRelatedtoPartyAdjustment();
       onSuccess(data);
-      toast({ title: "partyBalanceDeletedSuccessfully" });
+      toast({ title: t("partyBalanceDeletedSuccessfully") });
     },
     ...rest,
   });

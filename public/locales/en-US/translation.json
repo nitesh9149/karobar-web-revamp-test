@@ -1083,7 +1083,7 @@
   "categoryLimitFill": "Category should not exceed {{ limit }} characters",
   "addItemFill": "Add {{ text }} Item",
   "deleteItemFill": "Delete {{ text }} Item",
-  "deleteItemConfirmFill": "Are you sure you want to delete the {{ text }} Item",
+  "deleteItemConfirmFill": "Are you sure you want to delete the {{ text }} Item?",
   "manageCategories": "Manage Categories",
   "allCategory": "All Category",
   "createYourFirstFill": "Create Your First {{ text }}",
