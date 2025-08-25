@@ -9,10 +9,13 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
-import { NextSeo } from "next-seo";
 import { useState } from "react";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
 export default function QuotationListPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [selectedDate, setSelectedDate] = useState({
@@ -46,11 +49,11 @@ export default function QuotationListPage() {
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   return (
     <>
-      <NextSeo title="Quotations" />
+      <NextSeo title="quotations" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Quotations ${
+            title={`${t("quotations")} ${
               quotationCount > 0 ? "(" + quotationCount + ")" : ""
             }`}
           >
@@ -77,9 +80,9 @@ export default function QuotationListPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.quotation}
-          title="Create Your First Quotation"
-          description="Click on the create new quotation button and start managing your quotations."
-          linkTitle="Create New Quotation"
+          title="createFirstQuotation"
+          description="clickToCreateQuotation"
+          linkTitle="createNewQuotation"
           link={isPermissionCreateSale ? "/quotations/create" : ""}
         />
       )}

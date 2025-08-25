@@ -74,11 +74,11 @@ export const PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS = {
 };
 
 export const DATE_FILTERS = {
-  allDate: "All Date",
-  today: "Today",
-  yesterday: "Yesterday",
-  thisWeek: "This Week",
-  thisMonth: "This Month",
-  lastMonth: "Last Month",
-  thisYear: "This Year",
+  allDate: "allDate",
+  today: "today",
+  yesterday: "yesterday",
+  thisWeek: "thisWeek",
+  thisMonth: "thisMonth",
+  lastMonth: "lastMonth",
+  thisYear: "thisYear",
 };

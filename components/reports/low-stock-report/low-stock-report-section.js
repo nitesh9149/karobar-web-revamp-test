@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -34,27 +33,29 @@ import { getReportsLowStock } from "@/features/reports/services";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 
 const LOW_STOCK_COLUMN_MAP = [
-  { column: "Item Name", accessor: (value) => value?.name },
+  { column: "itemName", accessor: (value) => value?.name },
   {
-    column: "Low Stock Level",
+    type: "quantity",
+    column: "lowStockLevel",
     accessor: (value) => value?.low_stock,
-    type: "quantity",
   },
   {
-    column: "Stock Quantity",
+    type: "quantity",
+    column: "stockQuantity",
     accessor: (value) => value?.net_quantity,
-    type: "quantity",
   },
   {
-    column: "Unit",
+    column: "unit",
     accessor: (value) => value?.primary_unit_title,
   },
 ];
 
 const LowStockReportSection = ({ type }) => {
   const router = useRouter();
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const debouncedSearch = useDebounce(search);
@@ -102,14 +103,14 @@ const LowStockReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title="Low Stock Report"
+          title="lowStockReport"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
             totalEntries: stockCount,
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
-              "All Category",
+              t("allCategory"),
           }}
           columnMap={LOW_STOCK_COLUMN_MAP}
           fetchFn={getReportsLowStock}
@@ -121,7 +122,7 @@ const LowStockReportSection = ({ type }) => {
             <SearchInput
               size="slim"
               value={search}
-              placeholder="Search..."
+              placeholder={`${t("search")}...`}
               onValueChange={(value) => setSearch(value)}
             />
           </div>
@@ -133,11 +134,11 @@ const LowStockReportSection = ({ type }) => {
             }}
           >
             <SelectTrigger intent="outline" className="max-w-[150px]">
-              <SelectValue placeholder="All Categories" />
+              <SelectValue placeholder={t("allCategories")} />
             </SelectTrigger>
             <SelectContent className="max-w-[200px]">
               <SelectItemWithItemText value="all">
-                All Categories
+                {t("allCategories")}
               </SelectItemWithItemText>
               {categories?.map(({ idx, name }) => (
                 <SelectItemWithItemText key={idx} value={idx}>
@@ -148,7 +149,7 @@ const LowStockReportSection = ({ type }) => {
           </Select>
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Item Found!" />
+          <NotFoundSection type="items" title="noItemsFound" />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -156,9 +157,9 @@ const LowStockReportSection = ({ type }) => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Item Name</TableHead>
-                <TableHead>Low Stock Level</TableHead>
-                <TableHead>Stock Quantity</TableHead>
+                <TableHead>{t("itemName")}</TableHead>
+                <TableHead>{t("lowStockLevel")}</TableHead>
+                <TableHead>{t("stockQuantity")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

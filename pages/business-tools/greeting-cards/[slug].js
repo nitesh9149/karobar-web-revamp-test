@@ -6,14 +6,17 @@ import { Button } from "@/components/ui/button";
 import { PageActions, PageHeader } from "@/components/ui/page";
 import { useRouter } from "next/router";
 import Error from "next/error";
-import { NextSeo } from "next-seo";
 import { SelectGreetingCard } from "@/features/greeting-cards/components/select-greeting-card";
 import { HeadingMd } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useGreetingCardsDetail } from "@/features/greeting-cards/queries-mutations";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
 export default function GreetingCardDetailpage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [isDownloading, setIsDownloading] = useState(false);
   const slug = router.query.slug;
   const selectGreetingCardRef = useRef();
@@ -63,13 +66,13 @@ export default function GreetingCardDetailpage() {
               onClick={() => downloadCard()}
               className="rounded-5 w-full sm:w-fit"
             >
-              Download Card
+              {t("downloadCard")}
             </Button>
           </PageActions>
         </header>
         <div className="pt-6 flex justify-between flex-wrap gap-8">
           <div className="w-full md:w-auto">
-            <HeadingMd className="pb-6">Your Details</HeadingMd>
+            <HeadingMd className="pb-6">{t("yourDetails")}</HeadingMd>
             <GreetingForm
               formValues={formValues}
               setFormValues={setFormValues}

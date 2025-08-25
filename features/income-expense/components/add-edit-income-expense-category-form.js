@@ -21,12 +21,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useTranslation } from "@/lib/next-i18next";
 
 const CategoryDialogContent = ({ title, leadingNode, children }) => {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
       className="max-w-[500px]"
-      title={title}
+      title={t(title)}
       leadingNode={leadingNode}
     >
       {children}
@@ -41,6 +43,7 @@ const AddEditCategoryForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const createOrUpdateExpenseCategoryMutation =
     useCreateOrUpdateIncomeExpenseCategory({
@@ -49,10 +52,11 @@ const AddEditCategoryForm = ({
         onCategoryCreate();
         toast({
           intent: "successOutline",
-          title:
+          title: t(
             mode == "add"
-              ? "Category added successfully!"
-              : "Category updated successfully!",
+              ? "categoryAddedSuccessfully"
+              : "categoryUpdatedSuccessfully",
+          ),
         });
       },
       onError: (error) => {
@@ -62,7 +66,7 @@ const AddEditCategoryForm = ({
             message: error?.response?.data?.detail?.name?.[0],
             type: "custom",
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       },
     });
@@ -89,11 +93,11 @@ const AddEditCategoryForm = ({
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Category Name</FormLabel>
+                <FormLabel>{t("categoryName")}</FormLabel>
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="Enter Category Name"
+                    placeholder="enterCategoryName"
                     maxLength="100"
                     autoFocus
                     {...field}
@@ -106,7 +110,7 @@ const AddEditCategoryForm = ({
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
             disabledAndLoading={
@@ -114,7 +118,7 @@ const AddEditCategoryForm = ({
             }
             type="submit"
           >
-            {mode === "edit" ? "Update" : "Save"}
+            {t(mode === "edit" ? "update" : "save")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>

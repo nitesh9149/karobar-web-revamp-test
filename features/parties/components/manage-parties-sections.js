@@ -15,8 +15,10 @@ import { useUpdatePartySettings } from "../queries-mutations";
 import { debounce } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ManagePartiesSections = () => {
+  const { t } = useTranslation();
   const { mutate } = useUpdatePartySettings();
 
   const {
@@ -58,9 +60,9 @@ const ManagePartiesSections = () => {
         <CardWrapper>
           <div className="w-full flex items-center justify-between">
             <CardBody>
-              <BodyMd className="font-medium">Party Category</BodyMd>
+              <BodyMd className="font-medium">{t("partyCategory")}</BodyMd>
               <BodySm className="text-12 font-medium">
-                Enable Party Category to effortlessly manage parties.
+                {t("enablePartyCategoryToManageParties")}
               </BodySm>
             </CardBody>
 
@@ -89,7 +91,7 @@ const ManagePartiesSections = () => {
                   className="p-0"
                   href="/settings/feature-settings/parties/categories"
                 >
-                  Manage Party Categories
+                  {t("managePartyCategories")}
                 </ButtonLink>
                 <IconButtonLink
                   size="3"
@@ -106,9 +108,11 @@ const ManagePartiesSections = () => {
 
       <Card className="flex-row items-center">
         <CardBody>
-          <BodyMd className="text-left font-medium">Upload Party Image</BodyMd>
+          <BodyMd className="text-left font-medium">
+            {t("uploadPartyImage")}
+          </BodyMd>
           <BodySm className="text-12 font-medium">
-            Enable party image uploads to recognize parties easily
+            {t("enablePartyImageUploadToRecognizeParties")}
           </BodySm>
         </CardBody>
 

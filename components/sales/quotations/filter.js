@@ -1,4 +1,3 @@
-"use client";
 import { UnfoldIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { SearchInputWithTransactionTracking } from "@/components/ui/input";
@@ -11,23 +10,24 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
 
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];
@@ -40,6 +40,7 @@ function Filter({
   selectedDate,
   setSelectedDate,
 }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-8">
       <div className="flex md:flex-row flex-col flex-wrap gap-3">
@@ -48,7 +49,7 @@ function Filter({
             value={searchTerm}
             size="slim"
             onValueChange={setSearchTerm}
-            placeholder="Search quotation..."
+            placeholder={`${t("searchQuotation")}...`}
           />
         </div>
         <div className="flex flex-wrap gap-3 flex-1">
@@ -64,7 +65,7 @@ function Filter({
                 intent="outline"
                 iconStart={UnfoldIcon}
               >
-                Sort By
+                {t("sortBy")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent className="min-w-52" align="end">
@@ -80,7 +81,7 @@ function Filter({
               >
                 {sortByOptions.map(({ label, value }) => (
                   <DropdownMenuRadioItem key={label} value={value}>
-                    {label}
+                    {t(label)}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>

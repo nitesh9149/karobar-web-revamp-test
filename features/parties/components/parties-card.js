@@ -9,22 +9,24 @@ import { BrowseCard } from "@/components/browse-card";
 import { getPartyStatus } from "../utils";
 import { BALANCE_CLASSNAME_MAPPINGS, PARTY_STATUS } from "../constants";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const BALANCE_LABEL_MAPPINGS = {
-  [PARTY_STATUS.give]: "To Give",
-  [PARTY_STATUS.receive]: "To Receive",
-  [PARTY_STATUS.settled]: "Settled",
+  [PARTY_STATUS.give]: "toGive",
+  [PARTY_STATUS.receive]: "toReceive",
+  [PARTY_STATUS.settled]: "settled",
 };
 
 function PartiesCard({ idx, name, image, balance, phoneNumber, address }) {
   const { query } = useRouter();
+  const { t } = useTranslation();
   const active = query.id === idx;
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const partyStatus = getPartyStatus(balance);
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
-  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const balanceLabel = t(BALANCE_LABEL_MAPPINGS[partyStatus]);
 
   return (
     <li className="flex flex-col">

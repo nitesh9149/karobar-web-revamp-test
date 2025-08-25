@@ -1,0 +1,198 @@
+import PaymentMethodEnum from "./payment-method";
+
+class Country {
+  name: string;
+  code: string;
+  flag: string;
+  phoneNumberCode: string;
+  phoneNumberHintText: string;
+  phoneNumberLength: number;
+  phoneNumberValidationRegex: RegExp;
+  whatsAppNumber: string;
+  enablePan: boolean;
+  panNumberLength?: number;
+  availablePaymentMethods: PaymentMethodEnum[];
+  enableBusinessLocation: boolean;
+  amountLength: number;
+  showHSCode: boolean;
+  intlCodeForNumberFormat: string;
+  enableBusinessArchiveAndFiscalYearClosing: boolean;
+  defaultTaxRate: string;
+
+  // facebookMessengerLink: string;
+  provinceTerm: string;
+  districtTerm: string;
+  municipalityTerm: string;
+
+  panNumberTerm: string;
+  reportPanNumberTerm: string;
+  userSubscriptionCount: string;
+
+  constructor({
+    name,
+    code,
+    flag,
+    phoneNumberCode,
+    phoneNumberHintText,
+    phoneNumberLength,
+    phoneNumberValidationRegex,
+    whatsAppNumber,
+    enablePan,
+    panNumberLength,
+    availablePaymentMethods,
+    enableBusinessLocation,
+    amountLength,
+    showHSCode,
+    intlCodeForNumberFormat,
+    enableBusinessArchiveAndFiscalYearClosing,
+    defaultTaxRate,
+    provinceTerm,
+    municipalityTerm,
+    districtTerm,
+    panNumberTerm,
+    reportPanNumberTerm,
+    userSubscriptionCount,
+  }: {
+    name: string;
+    code: string;
+    flag: string;
+    phoneNumberCode: string;
+    phoneNumberHintText: string;
+    phoneNumberLength: number;
+    phoneNumberValidationRegex: RegExp;
+    enablePan: boolean;
+    availablePaymentMethods?: PaymentMethodEnum[];
+    enableBusinessLocation: boolean;
+    whatsAppNumber: string;
+    amountLength: number;
+    showHSCode: boolean;
+    intlCodeForNumberFormat?: string;
+    enableBusinessArchiveAndFiscalYearClosing?: boolean;
+    defaultTaxRate: string;
+    provinceTerm: string;
+    districtTerm: string;
+    municipalityTerm: string;
+    panNumberTerm: string;
+    reportPanNumberTerm: string;
+    userSubscriptionCount: string;
+  } & (
+    | { enablePan: true; panNumberLength: number }
+    | { enablePan: false; panNumberLength?: number }
+  )) {
+    this.name = name;
+    this.code = code;
+    this.flag = `/img/flags/${flag}`;
+    this.phoneNumberCode = phoneNumberCode;
+    this.phoneNumberHintText = phoneNumberHintText;
+    this.phoneNumberLength = phoneNumberLength;
+    this.phoneNumberValidationRegex = phoneNumberValidationRegex;
+    this.whatsAppNumber = whatsAppNumber;
+    this.enablePan = enablePan;
+    this.panNumberLength = panNumberLength ?? 0;
+    this.availablePaymentMethods = availablePaymentMethods ?? [];
+    this.enableBusinessLocation = enableBusinessLocation;
+    this.amountLength = amountLength;
+    this.showHSCode = showHSCode;
+    this.enableBusinessArchiveAndFiscalYearClosing =
+      enableBusinessArchiveAndFiscalYearClosing ?? false;
+    this.intlCodeForNumberFormat = intlCodeForNumberFormat ?? "en";
+    this.defaultTaxRate = defaultTaxRate;
+    this.provinceTerm = provinceTerm;
+    this.districtTerm = districtTerm;
+    this.municipalityTerm = municipalityTerm;
+    this.panNumberTerm = panNumberTerm;
+    this.reportPanNumberTerm = reportPanNumberTerm;
+    this.userSubscriptionCount = userSubscriptionCount;
+  }
+}
+
+const countries = {
+  nepal: new Country({
+    code: "np",
+    name: "Nepal",
+    flag: "nepal.webp",
+    phoneNumberCode: "+977",
+    phoneNumberHintText: "9XXXXXXXXX",
+    phoneNumberLength: 10,
+    phoneNumberValidationRegex: /^9[6-9]\d{8}$/,
+    whatsAppNumber: "+9779761812176",
+    enablePan: true,
+    panNumberLength: 9,
+    availablePaymentMethods: [
+      PaymentMethodEnum.Esewa,
+      PaymentMethodEnum.Khalti,
+    ],
+    enableBusinessLocation: true,
+    amountLength: 8,
+    showHSCode: true,
+    enableBusinessArchiveAndFiscalYearClosing: true,
+    defaultTaxRate: "13.00",
+
+    districtTerm: "district",
+    provinceTerm: "province",
+    municipalityTerm: "municipality",
+
+    panNumberTerm: "panNumberTerm",
+    reportPanNumberTerm: "reportPanNumberTerm",
+
+    userSubscriptionCount: "2 Lakh+",
+  }),
+
+  indonesia: new Country({
+    name: "Indonesia",
+    code: "id",
+    flag: "indonesia.webp",
+    phoneNumberCode: "+62",
+    phoneNumberHintText: "8XXXXXXXXX",
+    phoneNumberLength: 13,
+    phoneNumberValidationRegex: /^8\d{9,12}$/,
+    whatsAppNumber: "",
+    enablePan: false,
+    enableBusinessLocation: false,
+
+    availablePaymentMethods: [],
+    amountLength: 10,
+    showHSCode: false,
+    intlCodeForNumberFormat: "id",
+    defaultTaxRate: "defaultTaxRate",
+
+    // change this to use actual term
+    districtTerm: "district",
+    provinceTerm: "province",
+    municipalityTerm: "municipality",
+    panNumberTerm: "panNumberTerm",
+    reportPanNumberTerm: "reportPanNumberTerm",
+
+    userSubscriptionCount: "30,000+",
+  }),
+
+  bangladesh: new Country({
+    name: "Bangladesh",
+    code: "bd",
+    flag: "bangladesh.webp",
+    phoneNumberCode: "+88",
+    phoneNumberHintText: "0XXXXXXXXXX",
+    phoneNumberLength: 11,
+    phoneNumberValidationRegex: /^0\d{10}$/,
+    whatsAppNumber: "+8801805115449",
+    enablePan: true,
+    panNumberLength: 13,
+    availablePaymentMethods: [PaymentMethodEnum.Qr],
+    enableBusinessLocation: true,
+    amountLength: 10,
+    showHSCode: false,
+    enableBusinessArchiveAndFiscalYearClosing: false,
+    defaultTaxRate: "15.00",
+
+    provinceTerm: "division",
+    districtTerm: "district",
+    municipalityTerm: "subDistrict",
+    panNumberTerm: "vatNumberTerm",
+    reportPanNumberTerm: "reportVatNumberTerm",
+
+    userSubscriptionCount: "১০,০০০+",
+  }),
+};
+
+export type { Country };
+export { countries };

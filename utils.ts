@@ -19,7 +19,7 @@ import {
   subDays,
   subMonths,
 } from "date-fns";
-import { calendarTypes } from "./config/region";
+import { CalendarTypeEnum, region } from "./config/region";
 import NepaliDate from "nepali-date-converter";
 import Cookies from "js-cookie";
 import _debounce from "lodash/debounce";
@@ -30,6 +30,8 @@ import {
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
 import { TRANSACTION_STATUS } from "./features/transaction/constants";
 import { type DebouncedFunc, type DebounceSettings } from "lodash";
+import { useUserCountry } from "./hooks/use-user-country";
+import { useUserStore } from "./stores/user";
 
 function debounce<T extends (...args: any[]) => any>(
   fn: T,
@@ -93,8 +95,6 @@ const convertToFloat = (num, size = 2) => {
   if (!num) return 0.0;
   return parseFloat(num).toFixed(size);
 };
-
-const isBrowser = typeof window !== "undefined";
 
 function scrollTo(
   position: "left" | "right",
@@ -169,7 +169,10 @@ function getDueDuration(date, dueDate) {
 }
 
 // returns status by comparing total amount and used amount
-function getTransactionStatus(totalAmount, usedAmount) {
+function getTransactionStatusTransKey(
+  totalAmount: number | string,
+  usedAmount: number | string,
+) {
   const status =
     Number(totalAmount) > 0 && Number(usedAmount) == 0
       ? TRANSACTION_STATUS.unpaid
@@ -350,7 +353,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
 
   const currentBsYear = currentBsDate.getYear();
   const currentBsMonth = currentBsDate.getMonth();
-  const isBikramSambatCalendar = calendarTypes.bs === calendarType;
+  const isBikramSambatCalendar = CalendarTypeEnum.bs === calendarType;
 
   switch (keyword) {
     case DATE_FILTERS.allDate: {
@@ -426,7 +429,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
     }
 
     case DATE_FILTERS.thisYear: {
-      if (calendarTypes.bs === calendarType) {
+      if (CalendarTypeEnum.bs === calendarType) {
         const bsYearStartDate = new NepaliDate(currentBsYear, 0, 1);
 
         const [bsLastDateInYear] =
@@ -456,7 +459,7 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
   }
 }
 
-function getFilterKeywordFromDateRange(range, calendarType) {
+function getFilterKeywordTransKeyFromDateRange(range, calendarType) {
   if (!range?.from && !range?.to) {
     return DATE_FILTERS.allDate;
   }
@@ -467,7 +470,7 @@ function getFilterKeywordFromDateRange(range, calendarType) {
   const weekStartDate = startOfWeek(currentDate);
   const weekEndDate = endOfWeek(currentDate);
 
-  const isBikramSambatCalendar = calendarTypes.bs === calendarType;
+  const isBikramSambatCalendar = CalendarTypeEnum.bs === calendarType;
 
   if (isBikramSambatCalendar) {
     const bsCurrentDate = NepaliDate.fromAD(currentDate);
@@ -730,6 +733,10 @@ function getIsHiddenInvoiceNumber(number) {
   return serialnum.prefix.toLowerCase() === firstFourLettersOfBusinessIdx;
 }
 
+function constructLocaleFromLang({ languageCode, countryCode }) {
+  return `${languageCode}-${countryCode}`;
+}
+
 function isOneOf<T>(value: T, list: T[]) {
   return list.includes(value);
 }
@@ -761,6 +768,30 @@ function sanitizeExcelValueOfObj(payload: object) {
   }, {});
 }
 
+function isGreaterThanGivenDigits(value: number | string): boolean {
+  const user = useUserStore.getState().user;
+  const country = region.countries.find(
+    (country) => country.code === user?.country?.code,
+  );
+  const amountLength = country?.amountLength || 8;
+  const digitsOnly =
+    typeof value === "number"
+      ? Math.floor(Math.abs(value)).toString()
+      : value.replace(/\D/g, ""); // remove non-digit characters
+
+  return digitsOnly.length > amountLength;
+}
+
+function getManualOrNumber(
+  manualNumber: string | number | null,
+  number: string | number | null,
+  withPrefix: boolean = true,
+) {
+  return manualNumber || number
+    ? `${withPrefix ? "#" : ""}${manualNumber || number}`
+    : "";
+}
+
 export {
   cn,
   debounce,
@@ -769,14 +800,13 @@ export {
   writeTextToClipboard,
   getYoutubeIdFromEmbedLink,
   capitalize,
-  isBrowser,
   scrollTo,
   getFirstLetter,
   getFirstLetterOfEveryWord,
   snakeToCamelCase,
   convertToFloat,
   getDueDuration,
-  getTransactionStatus,
+  getTransactionStatusTransKey,
   extractPrefixOptions,
   extractSerialNumber,
   incrementSerialNumber,
@@ -789,7 +819,7 @@ export {
   roundOffUptoTwoDecimalPlaces,
   formatNumberToMetricPrefix,
   getDateRangeFromFilterKeyword,
-  getFilterKeywordFromDateRange,
+  getFilterKeywordTransKeyFromDateRange,
   areDatesEqual,
   getDaysBetweenDates,
   generateTransactionUUID,
@@ -797,9 +827,12 @@ export {
   setBusinessCookieAndReload,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
+  constructLocaleFromLang,
   formatDateToISOWithTime,
   coerceToDate,
   isOneOf,
   isCurrentBusinessArchived,
   sanitizeExcelValueOfObj,
+  isGreaterThanGivenDigits,
+  getManualOrNumber,
 };

@@ -35,6 +35,7 @@ import { useInView } from "react-intersection-observer";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -43,6 +44,7 @@ function BillGalleryPage() {
   const [party, setParty] = useState("");
   const [billType, setBillType] = useState(ALL_TRANSACTIONS);
   const [range, setRange] = useDateRangeFilter();
+  const { t } = useTranslation();
   const [isIncomeExpenseOpen, setIncomeExpenseOpen] = useState(false);
   const [isSalesOpen, setSalesOpen] = useState(false);
   const [isPaymentOpen, setPaymentOpen] = useState(false);
@@ -88,13 +90,13 @@ function BillGalleryPage() {
   return (
     <Page>
       <PageHeader
-        title={`Bill Gallery ${galleryCount ? "(" + galleryCount + ")" : ""}`}
+        title={`${t("billGallery")} ${galleryCount ? "(" + galleryCount + ")" : ""}`}
       />
 
       <div className="flex items-center gap-x-3 my-6">
         <Select value={billType} onValueChange={setBillType}>
           <SelectTrigger intent="outline">
-            <SelectValue placeholder="Bill Types" />
+            <SelectValue placeholder={t("billTypes")} />
           </SelectTrigger>
           <SelectContent className="p-1">
             {transactionTypes.map(({ label, value }) => (
@@ -143,16 +145,16 @@ function BillGalleryPage() {
                               <span>
                                 <EyeIcon />
                               </span>
-                              <span>Preview</span>
+                              <span>{t("preview")}</span>
                             </BodySm>
                           </div>
                         </DialogTrigger>
 
                         <DialogContentBordered
+                          title="billPreview"
                           hidden={
                             isIncomeExpenseOpen || isSalesOpen || isPaymentOpen
                           }
-                          title="Bill Preview"
                           className="max-w-[700px]"
                         >
                           <GalleryBillDialogContent
@@ -203,6 +205,9 @@ function useTransactionTypes() {
   const hasViewIncomeExpensePerm = useStaffPermissionCheck(
     "view_income_expense",
   );
+
+  const { t } = useTranslation();
+
   const { business } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
@@ -212,32 +217,34 @@ function useTransactionTypes() {
   const isPersonalFinance = business?.isPersonalFinance;
 
   return [
-    { label: "All Transactions", value: ALL_TRANSACTIONS },
+    { label: t("allTransactions"), value: ALL_TRANSACTIONS },
     hasViewSalePerm && !isPersonalFinance
-      ? { label: "Sales", value: "sale" }
+      ? { label: t("sales"), value: "sale" }
       : null,
     hasViewPurchasePerm && !isPersonalFinance
-      ? { label: "Purchase", value: "purchase" }
+      ? { label: t("purchase"), value: "purchase" }
       : null,
-    hasViewSalePerm ? { label: "Payment In", value: "payment-in" } : null,
-    hasViewPurchasePerm ? { label: "Payment Out", value: "payment-out" } : null,
+    hasViewSalePerm ? { label: t("paymentIn"), value: "payment-in" } : null,
+    hasViewPurchasePerm
+      ? { label: t("paymentOut"), value: "payment-out" }
+      : null,
     hasViewSalePerm && !isPersonalFinance
-      ? { label: "Sales Return", value: "sale-return" }
+      ? { label: t("salesReturn"), value: "sale-return" }
       : null,
     hasViewPurchasePerm && !isPersonalFinance
-      ? { label: "Purchase Return", value: "purchase-return" }
+      ? { label: t("purchaseReturn"), value: "purchase-return" }
       : null,
     hasViewSalePerm && !isPersonalFinance
-      ? { label: "Quotation", value: "estimate" }
+      ? { label: t("quotation"), value: "estimate" }
       : null,
-    hasViewIncomeExpensePerm ? { label: "Expense", value: "expense" } : null,
-    hasViewIncomeExpensePerm ? { label: "Income", value: "income" } : null,
-    hasViewAccountPerm ? { label: "Add Money", value: "add-money" } : null,
+    hasViewIncomeExpensePerm ? { label: t("expense"), value: "expense" } : null,
+    hasViewIncomeExpensePerm ? { label: t("income"), value: "income" } : null,
+    hasViewAccountPerm ? { label: t("addMoney"), value: "add-money" } : null,
     hasViewAccountPerm
-      ? { label: "Reduce Money", value: "reduce-money" }
+      ? { label: t("reduceMoney"), value: "reduce-money" }
       : null,
     hasViewAccountPerm
-      ? { label: "Transfer Balance", value: "transfer-balance" }
+      ? { label: t("transferBalance"), value: "transfer-balance" }
       : null,
   ].filter(Boolean);
 }
@@ -251,6 +258,7 @@ function GallerySkeleton() {
 }
 
 function InitialEmptyGalleryState() {
+  const { t } = useTranslation();
   return (
     <section className="h-full grid place-content-center pt-20">
       <Empty className="max-w-[450px]">
@@ -264,10 +272,9 @@ function InitialEmptyGalleryState() {
           />
         </div>
         <EmptyHeader>
-          <EmptyTitle className="font-semibold">No Bills Yet!</EmptyTitle>
+          <EmptyTitle className="font-semibold">{t("noBillsYet")}</EmptyTitle>
           <EmptyDescription>
-            Start organizing your transactions by uploading bills and invoices.
-            You can add a bill while creating transaction.
+            {t("organizeTransactionsByUploadingBills")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -276,6 +283,7 @@ function InitialEmptyGalleryState() {
 }
 
 function EmptyGalleryState() {
+  const { t } = useTranslation();
   return (
     <section className="h-full grid place-content-center pt-20">
       <Empty className="max-w-[450px]">
@@ -289,7 +297,7 @@ function EmptyGalleryState() {
           />
         </div>
         <EmptyHeader>
-          <EmptyTitle className="font-semibold">No Bills Found</EmptyTitle>
+          <EmptyTitle className="font-semibold">{t("noBillsFound")}</EmptyTitle>
         </EmptyHeader>
       </Empty>
     </section>

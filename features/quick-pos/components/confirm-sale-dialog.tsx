@@ -1,4 +1,3 @@
-import { PrintIcon } from "@/components/icons";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import { PartiesCombobox } from "@/components/parties-combobox";
@@ -39,17 +38,19 @@ import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
 import { useCreateOrUpdateSales } from "@/query-mutations/sales";
 import { useBusinessStore } from "@/stores/business";
 import {
   extractImageFiles,
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
+  isGreaterThanGivenDigits,
 } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatISO } from "date-fns";
 import { useRouter } from "next/router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useShallow } from "zustand/react/shallow";
@@ -74,7 +75,13 @@ const ConfirmSaleDialog = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="Confirm Sale" className="max-w-[600px]">
+      <DialogContentBordered
+        title="confirmSale"
+        className="max-w-[600px]"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+        }}
+      >
         <div>
           <ConfirmSaleForm
             serialNumbers={serialNumbers}
@@ -104,6 +111,7 @@ const ConfirmSaleForm = ({
   totalAmount,
   onSuccess,
 }) => {
+  const { t } = useTranslation();
   const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(false);
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [transactionDetail, setTransactionDetail] = useState();
@@ -134,7 +142,7 @@ const ConfirmSaleForm = ({
       date: z.coerce.date(),
       receivedAmount: z.coerce.number().optional(),
       remarks: z.string().optional(),
-      paymentMethod: z.string().min(1, { message: `Payment mode is required` }),
+      paymentMethod: z.string().min(1, { message: t("paymentModeIsRequired") }),
       imageData: z.object({
         images: z.array(z.any()).optional(),
         deletedImagesId: z.array(z.any()).optional(),
@@ -145,28 +153,28 @@ const ConfirmSaleForm = ({
         ctx.addIssue({
           path: ["party"],
           code: z.ZodIssueCode.custom,
-          message: "Party name is required",
+          message: t("partyNameIsRequired"),
         });
       }
       if (!val.invoiceNumber.serialNumber && !isManualInvoiceNumber) {
         ctx.addIssue({
           path: ["invoiceNumber"],
           code: z.ZodIssueCode.custom,
-          message: "Invoice no. is required",
+          message: t("invoiceNoIsRequired"),
         });
       }
       if (!val.manualInvoiceNumber?.trim() && isManualInvoiceNumber) {
         ctx.addIssue({
           path: ["manualInvoiceNumber"],
           code: z.ZodIssueCode.custom,
-          message: "Invoice no. is required",
+          message: t("invoiceNoIsRequired"),
         });
       }
     });
 
   const defaultValues = {
     party: transactionSettings.setCashSaleByDefault
-      ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH["sale"] }
+      ? { idx: "cash", name: t(INVOICE_TYPE_TITLE_CASH["sale"]) }
       : "",
     invoiceNumber: prevSerialNumber,
     manualInvoiceNumber: "",
@@ -208,7 +216,9 @@ const ConfirmSaleForm = ({
       } else {
         toast({
           intent: "successOutline",
-          title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+          title: t("addedSuccessfully", {
+            text: t(INVOICE_TYPE_MESSAGE_TITLE["sale"]),
+          }),
         });
         form.reset(defaultValues);
         onSuccess?.();
@@ -224,7 +234,7 @@ const ConfirmSaleForm = ({
           response?.data?.detail?.meta?.[0].discount_amount?.[0];
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
-          ? "Invoice with this number already exists"
+          ? t("invoiceWithThisNumberAlreadyExist")
           : (null ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0]);
@@ -232,7 +242,8 @@ const ConfirmSaleForm = ({
 
       return toast({
         intent: "destructiveOutline",
-        title: errorMessage || response?.data?.detail || "Something went wrong",
+        title:
+          errorMessage || response?.data?.detail || t("somethingWentWrong"),
       });
     },
   });
@@ -315,7 +326,12 @@ const ConfirmSaleForm = ({
     if (totalAmountSum < 0) {
       toast({
         intent: "destructiveOutline",
-        title: "Please enter valid amount",
+        title: t("pleaseEnterValidAmount"),
+      });
+    } else if (isGreaterThanGivenDigits(totalAmount)) {
+      toast({
+        intent: "destructiveOutline",
+        title: "Total Amount must be less than 8 digits.",
       });
     } else {
       createOrUpdateSalesMutation.mutate(formData);
@@ -337,16 +353,14 @@ const ConfirmSaleForm = ({
                       className={!isManualInvoiceNumber ? "hidden" : ""}
                     >
                       <div className="flex items-center justify-between">
-                        <FormLabel>{INVOICE_TYPE_NUMBER["sale"]}</FormLabel>
+                        <FormLabel>{t(INVOICE_TYPE_NUMBER["sale"])}</FormLabel>
                         <Button
-                          onClick={() => {
-                            setIsManualInvoiceNumber(false);
-                          }}
-                          intent="plain"
                           size="2"
+                          intent="plain"
                           className="p-0 h-auto"
+                          onClick={() => setIsManualInvoiceNumber(false)}
                         >
-                          Auto-Generate
+                          {t("autoGenerate")}
                         </Button>
                       </div>
                       <FormControl>
@@ -363,16 +377,14 @@ const ConfirmSaleForm = ({
                   render={({ field }) => (
                     <FormItem className={isManualInvoiceNumber ? "hidden" : ""}>
                       <div className="flex items-center justify-between">
-                        <FormLabel>{INVOICE_TYPE_NUMBER["sale"]}</FormLabel>
+                        <FormLabel>{t(INVOICE_TYPE_NUMBER["sale"])}</FormLabel>
                         <Button
-                          onClick={() => {
-                            setIsManualInvoiceNumber(true);
-                          }}
-                          intent="plain"
                           size="2"
+                          intent="plain"
                           className="p-0 h-auto"
+                          onClick={() => setIsManualInvoiceNumber(true)}
                         >
-                          Manual
+                          {t("manual")}
                         </Button>
                       </div>
                       <FormControl>
@@ -391,7 +403,7 @@ const ConfirmSaleForm = ({
                   name="date"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Invoice Date</FormLabel>
+                      <FormLabel>{t("invoiceDate")}</FormLabel>
                       <DatePicker date={field.value} setDate={field.onChange} />
                     </FormItem>
                   )}
@@ -403,7 +415,7 @@ const ConfirmSaleForm = ({
                 render={({ field }) => (
                   <FormItem className="w-full sm:w-auto">
                     <div className="flex items-center justify-between">
-                      <FormLabel>Bill to </FormLabel>
+                      <FormLabel>{t("billTo")}</FormLabel>
                       {typeof field.value?.balance === "number" &&
                         !isNaN(field.value?.balance) && (
                           <AmountIndicator value={field.value?.balance} />
@@ -414,7 +426,7 @@ const ConfirmSaleForm = ({
                       autoFocus={!transactionSettings.setCashSaleByDefault}
                       viewOnCashItem={true}
                       type="sale"
-                      placeholder="Search for party"
+                      placeholder="searchForParty"
                     />
                     <FormMessage />
                   </FormItem>
@@ -422,7 +434,7 @@ const ConfirmSaleForm = ({
               />
               <FormSeparator className="border-dashed border-t-border" />
               <BodyMd className="text-default-secondary">
-                Total Amount:{" "}
+                {t("totalAmount")}:{" "}
                 <span className="text-default font-semibold">
                   {currencyFormatter(totalAmount)}
                 </span>
@@ -445,7 +457,7 @@ const ConfirmSaleForm = ({
                               }
                             }}
                           />
-                          Received Amount
+                          {t("receivedAmount")}
                         </Label>
                         <FormControl>
                           <FormItem>
@@ -465,7 +477,7 @@ const ConfirmSaleForm = ({
                     name="paymentMethod"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Payment Method</FormLabel>
+                        <FormLabel>{t("paymentMethod")}</FormLabel>
                         <PaymentSelect
                           value={field.value}
                           options={paymentMethods}
@@ -502,13 +514,12 @@ const ConfirmSaleForm = ({
                             </svg>
                           </span>
                           <span className="text-error">
-                            Received amount can&apos;t be greater than total
-                            amount
+                            {t("receivedAmountCannotBeGreaterThanTotalAmount")}
                           </span>
                         </BodyMd>
                         <div className="bg-surface-primary p-3 rounded-4 flex justify-between">
                           <BodyMd className="text-primary-hover">
-                            Change Amount:
+                            {t("changeAmount")}:
                           </BodyMd>
                           <BodyMd className="font-medium text-primary-hover">
                             {currencyFormatter(Math.abs(totalAmountSum))}
@@ -520,7 +531,7 @@ const ConfirmSaleForm = ({
                     {totalAmountSum > 0 && (
                       <div className="bg-surface-secondary p-3 rounded-4 flex justify-between">
                         <BodyMd className="text-secondary-hover">
-                          Balance Due:
+                          {t("balanceDue")}:
                         </BodyMd>
                         <BodyMd className="font-medium text-secondary-hover">
                           {currencyFormatter(totalAmountSum)}
@@ -537,12 +548,12 @@ const ConfirmSaleForm = ({
                 name="remarks"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Notes or Remarks</FormLabel>
+                    <FormLabel>{t("notesOrRemarks")}</FormLabel>
                     <FormControl>
                       <Textarea
                         rows={3}
                         intent="transparent"
-                        placeholder="Enter note or description ..."
+                        placeholder="enterNoteOrDescription"
                         maxLength={500}
                         {...field}
                       />
@@ -555,7 +566,7 @@ const ConfirmSaleForm = ({
                 name="imageData"
                 render={({ field: { value, onChange } }) => (
                   <FormItem className="w-fit">
-                    <FormLabel>Attach Images</FormLabel>
+                    <FormLabel>{t("attachImages")}</FormLabel>
                     <MultiImageUploadWithDeletedImagesId
                       imageCount={3}
                       value={value}
@@ -568,7 +579,7 @@ const ConfirmSaleForm = ({
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
             <DialogClose asChild>
-              <Button intent="ghost">Cancel </Button>
+              <Button intent="ghost">{t("cancel")}</Button>
             </DialogClose>
             <ButtonWithLoader
               disabledAndLoading={
@@ -578,7 +589,7 @@ const ConfirmSaleForm = ({
               iconStart={SaveIcon}
               intent="outline"
             >
-              Save Only
+              {t("saveOnly")}
             </ButtonWithLoader>
             {/* {invoiceSettings?.defaultPrintType === "thermal" ? (
                   <ThermalPrinterButton
@@ -621,7 +632,9 @@ const ConfirmSaleForm = ({
                 onSuccess?.();
                 toast({
                   intent: "successOutline",
-                  title: `${INVOICE_TYPE_MESSAGE_TITLE["sale"]} created successfully`,
+                  title: t("addedSuccessfully", {
+                    text: t(INVOICE_TYPE_MESSAGE_TITLE["sale"]),
+                  }),
                 });
               }}
               setIsSaveAndPrint={setIsSaveAndPrint}

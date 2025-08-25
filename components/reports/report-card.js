@@ -6,6 +6,7 @@ import { IconButton } from "../ui/icon-button";
 import { InfoIcon } from "../icons";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { Skeleton } from "../ui/skeleton";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ReportCard = ({
   amount,
@@ -15,6 +16,7 @@ const ReportCard = ({
   info,
   amountClassName,
 }) => {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="p-4 grow bg-secondary rounded-2 space-y-2 max-w-[250px]">
@@ -22,11 +24,11 @@ const ReportCard = ({
         {type === "cash"
           ? currencyFormatter(amount ?? 0)
           : type === "stock"
-          ? `${amount} ${primaryUnit ?? ""}`
-          : `${amount} Entries`}
+            ? `${amount} ${primaryUnit ?? ""}`
+            : `${amount} ${t("entries")}`}
       </HeadingSm>
       <div className="flex items-center gap-1.5">
-        <BodySm>{description}</BodySm>
+        <BodySm>{t(description)}</BodySm>
         {info && (
           <Tooltip>
             <TooltipTrigger asChild>

@@ -1,16 +1,19 @@
+import { cn } from "@/utils";
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { BusinessProfileSetUpCalloutCard } from "../../business/components/profile-setup-callout-card";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/utils";
 import { AddUserPhoneNumberCalloutCard } from "@/features/user/components/add-phone-number-callout-card";
 import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { region } from "@/config/region";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function PersonalCallOutCardSlider() {
   const containerRef = useRef();
+  const userCountry = useUserCountry();
   const [activeIndex, setActiveIndex] = useState(0);
   const business = useBusinessStore((state) => state.business);
   const userPhoneNumber = useUserStore((state) => state.user.phoneNumber);
@@ -23,6 +26,8 @@ function PersonalCallOutCardSlider() {
     "address",
   ].every((key) => business[key]);
 
+  const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
+
   useEffect(() => {
     const sliderItemNodes = containerRef.current?.childNodes;
     sliderItemNodes?.forEach((sliderItemNode) => {
@@ -34,11 +39,11 @@ function PersonalCallOutCardSlider() {
     });
   }, [activeIndex]);
 
-  const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
-
   if (!isPermissionEditBusiness && userPhoneNumber) return null;
 
-  return businessProfileSetupComplete && userPhoneNumber ? null : (
+  return (businessProfileSetupComplete ||
+    !userCountry.enableBusinessLocation) &&
+    userPhoneNumber ? null : (
     <div className="space-y-3">
       <div className="overflow-hidden rounded-6">
         <motion.div
@@ -50,12 +55,17 @@ function PersonalCallOutCardSlider() {
           ref={containerRef}
           animate={{ x: `${-activeIndex * 100}%` }}
         >
-          {!businessProfileSetupComplete && <BusinessProfileSetUpCalloutCard />}
+          {businessProfileSetupComplete ||
+          !userCountry.enableBusinessLocation ? null : (
+            <BusinessProfileSetUpCalloutCard />
+          )}
           {!userPhoneNumber && <AddUserPhoneNumberCalloutCard />}
         </motion.div>
       </div>
 
-      {businessProfileSetupComplete || userPhoneNumber ? null : (
+      {!userCountry.enableBusinessLocation ||
+      businessProfileSetupComplete ||
+      userPhoneNumber ? null : (
         <div className="flex gap-x-2">
           {[...Array(2).keys()].map((id, index) => {
             const isActive = index === activeIndex;
@@ -65,10 +75,10 @@ function PersonalCallOutCardSlider() {
                 onClick={() => setActiveIndex(index)}
                 className={cn(
                   "transition-all duration-200 w-2 h-2 rounded-full bg-surface",
-                  isActive && "bg-fill-primary-hover w-6"
+                  isActive && "bg-fill-primary-hover w-6",
                 )}
               >
-                <VisuallyHidden>Activate {id + 1} Slider</VisuallyHidden>
+                <VisuallyHidden>Go to Slider {id + 1}</VisuallyHidden>
               </button>
             );
           })}
@@ -83,7 +93,7 @@ function SliderItem({ className, ...props }) {
     <div
       className={cn(
         "bg-secondary flex-shrink-0 flex-grow-0 basis-full flex gap-x-4 p-4",
-        className
+        className,
       )}
       {...props}
     />
@@ -101,7 +111,7 @@ const PersonalCallOutCardCtaButton = forwardRef(
         {...props}
       />
     );
-  }
+  },
 );
 
 PersonalCallOutCardCtaButton.displayName = "PersonalCallOutCardCtaButton";

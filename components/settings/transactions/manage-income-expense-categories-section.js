@@ -4,6 +4,7 @@ import { ManageIncomeExpenseCategoriesTable } from "./manage-income-expense-cate
 import { useDebounce } from "@/hooks/use-debounce";
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
+import { useTranslation } from "next-i18next";
 
 const debouncedTrackSearchCategory = debounceMixpanelTracking(
   ({ type, value }) => {
@@ -13,10 +14,11 @@ const debouncedTrackSearchCategory = debounceMixpanelTracking(
         expenseCategory: type === "expense" ? true : null,
       });
     }
-  }
+  },
 );
 
 function ManageIncomeExpenseCategoriesSection({ type }) {
+  const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState("");
   const debouncedSearch = useDebounce(searchValue);
 
@@ -29,7 +31,7 @@ function ManageIncomeExpenseCategoriesSection({ type }) {
           setSearchValue(value);
           debouncedTrackSearchCategory({ value, type });
         }}
-        placeholder="Search category..."
+        placeholder={`${t("searchCategory")}...`}
       />
       <ManageIncomeExpenseCategoriesTable
         type={type}

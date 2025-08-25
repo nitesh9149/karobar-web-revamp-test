@@ -12,6 +12,7 @@ import {
   SelectContent,
   SelectItem,
   SelectItemText,
+  SelectItemWithItemText,
   SelectJustifyBetween,
   SelectTrigger,
 } from "@/components/ui/select";
@@ -48,12 +49,11 @@ import {
   PinDialogContent,
 } from "./pin-dialog";
 import {
-  REGION,
-  calendarTypes,
-  currencyPositions,
-  dateFormats,
-  numberFormats,
-  timeFormats,
+  region,
+  CurrencyPositionEnum,
+  DateFormatEnum,
+  TimeFormatEnum,
+  NumberFormatEnum,
 } from "@/config/region";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
@@ -61,12 +61,23 @@ import mixpanel from "@/lib/mixpanel";
 import { useUpdateUser } from "../queries-mutations";
 import { format } from "date-fns";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useLanguage } from "@/hooks/use-language";
+import { useTranslation } from "@/lib/next-i18next";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
+import { useUserCountry } from "@/hooks/use-user-country";
+import RegionImage from "@/components/region-image";
 
 const debouncedHandler = debounce((fn) => fn(), 300);
 
 const GeneralSettingsSection = () => {
-  const dateFormatter = useDateFormatter();
+  const { t } = useTranslation();
+  const timeFormatOptions = useTimeFormatOptions();
+  const dateFormatterOptions = useDateFormatOptions();
+  const numberFormatOptions = useNumberFormatOptions();
+  const currencyPositionOptions = useCurrencyPositionOptions();
   const [currencyPopoverOpen, setCurrencyPopoverOpen] = useState(false);
+
   const { user, preferences, updateUserPreferences, updateUserInfo } =
     useUserStore(
       useShallow((state) => ({
@@ -77,6 +88,7 @@ const GeneralSettingsSection = () => {
       })),
     );
 
+  const [selectedLanguage, setSelectedLanguage] = useLanguage();
   const { mutate: updateUserMutate } = useUpdateUser();
 
   const {
@@ -94,63 +106,53 @@ const GeneralSettingsSection = () => {
     <div className="space-y-4 w-full lg:max-w-[620px]">
       <CardWrapper className="flex-col gap-4">
         <CardBody>
-          <BodyMd className="font-semibold">Appearance</BodyMd>
-          <BodySm>
-            To adjust website theme, choose from three preset options
-          </BodySm>
+          <BodyMd className="font-semibold">{t("appearance")}</BodyMd>
+          <BodySm>{t("adjustWebsiteThemeFromOptions")}</BodySm>
         </CardBody>
         <ThemeItems />
       </CardWrapper>
 
       {/* Language Card */}
-
-      {/*<Card>
+      <Card>
         <CardBody>
-          <BodyMd className="font-semibold">Language</BodyMd>
-          <BodySm id="languages">
-            To adjust language, choose from four preset options
-          </BodySm>
+          <BodyMd className="font-semibold">{t("language")}</BodyMd>
+          <BodySm id="languages">{t("adjustLanguageFromOptions")}</BodySm>
         </CardBody>
 
-        <Select
-          value={language}
-          onValueChange={(language) => {
-            setLanguage(language.languageCode);
-          }}
-        >
+        <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
           <SelectTrigger
+            intent="ghost"
             aria-label="Language"
             aria-describedby="languages"
-            intent="ghost"
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="min-w-60" align="end">
-            {REGION.languages.map((language) => (
+            {region.languages.map((language) => (
               <SelectItemWithItemText
                 className="justify-between"
                 key={language.languageCode}
                 value={language}
               >
                 <div className="flex gap-2 items-center">
-                  <figure className="relative size-4 overflow-hidden">
+                  <figure className="relative w-4 h-3 overflow-hidden">
                     <Image src={language.flag} alt={`${language.name}`} fill />
                   </figure>
-                  <span>{language.name}</span>
+                  <span>{language.nativeName}</span>
                 </div>
               </SelectItemWithItemText>
             ))}
           </SelectContent>
         </Select>
-      </Card>*/}
+      </Card>
 
       {/* Currency Card */}
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">Currency</BodyMd>
+            <BodyMd className="font-semibold">{t("currency")}</BodyMd>
             <BodySm id="currencyType">
-              To adjust currency type, choose from four preset options
+              {t("adjustCurrencyTypeFromOptions")}
             </BodySm>
           </CardBody>
           <Popover
@@ -158,9 +160,9 @@ const GeneralSettingsSection = () => {
             onOpenChange={setCurrencyPopoverOpen}
           >
             <PopoverTrigger
+              asChild
               aria-label="Currency Type"
               aria-describedby="currencyType"
-              asChild
             >
               <Button
                 intent="outline"
@@ -169,18 +171,15 @@ const GeneralSettingsSection = () => {
                 iconEnd={ChevronDown}
                 className="justify-between border-none text-default font-normal text-14 h-11 px-3 bg-background"
               >
-                {currency?.code || "Select Currency"}
+                {t(currency?.translation) ?? t("selectCurrency")}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[310px] p-0">
               <Command>
-                <CommandInput
-                  placeholder="Search Currency"
-                  autoComplete="off"
-                />
-                <CommandEmpty>Currency not found.</CommandEmpty>
+                <CommandInput autoComplete="off" placeholder="searchCurrency" />
+                <CommandEmpty>{t("currencyNotFound")}</CommandEmpty>
                 <CommandList>
-                  {REGION.currencies.map((curr) => (
+                  {region.currencies.map((curr) => (
                     <CommandItem
                       key={curr.code}
                       value={curr}
@@ -190,7 +189,9 @@ const GeneralSettingsSection = () => {
                         updateUserPreferences({ currency: curr });
                       }}
                     >
-                      <CommandItemIndicator isSelected={curr === currency} />
+                      <CommandItemIndicator
+                        isSelected={curr.code === currency.code}
+                      />
                       <span className="pr-2 font-bold text-default text-20">
                         {curr.symbol}
                       </span>
@@ -206,10 +207,10 @@ const GeneralSettingsSection = () => {
         <CardBodyWrapper>
           <CardBody>
             <BodySm className="font-medium text-default">
-              Currency Position
+              {t("currencyPosition")}
             </BodySm>
             <BodySm className="sr-only" id="currencyPosition">
-              To adjust currency position, choose from two preset options{" "}
+              To adjust currency position, choose from two preset options
             </BodySm>
           </CardBody>
           <SettingsSelect
@@ -224,11 +225,7 @@ const GeneralSettingsSection = () => {
                 currencyPosition: selectedCurrencyPosition,
               });
             }}
-            options={Object.keys(currencyPositions).map((key) => ({
-              label: currencyPositions[key],
-              value: currencyPositions[key],
-              info: key === "start" ? "Rs 100" : "100 Rs",
-            }))}
+            options={currencyPositionOptions}
           />
         </CardBodyWrapper>
       </CardWrapper>
@@ -236,9 +233,9 @@ const GeneralSettingsSection = () => {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">Calendar</BodyMd>
+            <BodyMd className="font-semibold">{t("calendar")}</BodyMd>
             <BodySm id="calendarType">
-              To adjust calendar type, choose from two preset options
+              {t("adjustCalendarTypeFromOptions")}
             </BodySm>
           </CardBody>
 
@@ -251,18 +248,18 @@ const GeneralSettingsSection = () => {
               updateUserPreferences({ calendarType: selectedCalendarType });
             }}
           >
-            {Object.keys(calendarTypes).map((key) => (
+            {Object.keys(region.calendarTypes).map((key) => (
               <ButtonRadioItem
                 size="2"
                 key={key}
-                value={calendarTypes[key]}
+                value={region.calendarTypes[key]}
                 intent={
-                  calendarType === calendarTypes[key]
+                  calendarType === region.calendarTypes[key]
                     ? "primaryAccent"
                     : "neutralAccent"
                 }
               >
-                {calendarTypes[key]}
+                {region.calendarTypes[key]}
               </ButtonRadioItem>
             ))}
           </ButtonRadioGroup>
@@ -271,7 +268,9 @@ const GeneralSettingsSection = () => {
 
         <CardBodyWrapper>
           <CardBody>
-            <BodySm className="font-medium text-default">Date Format</BodySm>
+            <BodySm className="font-medium text-default">
+              {t("dateFormat")}
+            </BodySm>
             <BodySm className="sr-only" id="dateFormat">
               To adjust date format, choose from four preset options
             </BodySm>
@@ -285,32 +284,26 @@ const GeneralSettingsSection = () => {
                 mixpanel.trackAppSettings({ dateFormat: value });
                 updateUserPreferences({ dateFormat: value });
               }}
-              options={Object.keys(dateFormats).map((key) => ({
-                label: dateFormatter(new Date(), {
-                  formatStr: dateFormats[key],
-                }),
-                value: dateFormats[key],
-              }))}
+              options={dateFormatterOptions}
             />
           </div>
         </CardBodyWrapper>
 
         <CardBodyWrapper>
           <CardBody>
-            <BodySm className="font-medium text-default">Time Format</BodySm>
+            <BodySm className="font-medium text-default">
+              {t("timeFormat")}
+            </BodySm>
           </CardBody>
 
           <div>
             <SettingsSelect
               value={timeFormat}
+              options={timeFormatOptions}
               onChange={(value) => {
                 mixpanel.trackAppSettings({ timeFormat: value });
                 updateUserPreferences({ timeFormat: value });
               }}
-              options={Object.values(timeFormats).map((formatStr) => ({
-                label: format(new Date(), formatStr),
-                value: formatStr,
-              }))}
             />
           </div>
         </CardBodyWrapper>
@@ -319,19 +312,16 @@ const GeneralSettingsSection = () => {
       {/* Number Format Card */}
       <Card>
         <CardBody>
-          <BodyMd className="font-semibold">Number Format</BodyMd>
+          <BodyMd className="font-semibold">{t("numberFormat")}</BodyMd>
           <BodySm id="numberFormat">
-            To adjust number format, choose from two preset options
+            {t("adjustNumberFormatFromOptions")}
           </BodySm>
         </CardBody>
         <SettingsSelect
           aria-label="Number Format"
           aria-describedby="numberFormat"
           value={numberFormat}
-          options={Object.keys(numberFormats).map((key) => ({
-            label: numberFormats[key],
-            value: numberFormats[key],
-          }))}
+          options={numberFormatOptions}
           onChange={(selectedNumberFormat) => {
             mixpanel.trackAppSettings({ numberFormat: selectedNumberFormat });
             updateUserPreferences({ numberFormat: selectedNumberFormat });
@@ -341,10 +331,8 @@ const GeneralSettingsSection = () => {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">Privacy Mode</BodyMd>
-            <BodySm>
-              Hides business stats from homepage & item purchase price.
-            </BodySm>
+            <BodyMd className="font-semibold">{t("privacyMode")}</BodyMd>
+            <BodySm>{t("privacyModeDesc")}</BodySm>
           </CardBody>
           <Switch
             checked={privacyMode}
@@ -379,6 +367,7 @@ const GeneralSettingsSection = () => {
 };
 
 function AppLockSection() {
+  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
   const isAppLockEnabled = !!user.meta.userSettings.appLockEnabled;
   const [createPinDialog, setCreatePinDialog] = useState(false);
@@ -390,8 +379,8 @@ function AppLockSection() {
       <CardWrapper>
         <CardBodyWrapper>
           <CardBody>
-            <BodyMd className="font-semibold">App Lock</BodyMd>
-            <BodySm>Secure your business access with a lock screen</BodySm>
+            <BodyMd className="font-semibold">{t("appLock")}</BodyMd>
+            <BodySm>{t("secureBusinessWithLockScreen")}</BodySm>
           </CardBody>
           <Switch
             checked={isAppLockEnabled}
@@ -417,7 +406,7 @@ function AppLockSection() {
                       aria-describedby="pinDialog"
                       className="px-0 text-default"
                     >
-                      Change Pin
+                      {t("changePin")}
                     </Button>
                   </DialogTrigger>
                 </CardBody>
@@ -470,8 +459,12 @@ function AppLockSection() {
 }
 
 const ThemeItems = () => {
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const { theme, setTheme } = useTheme();
   const [isMounted, setMounted] = useState(false);
+
+  const isCountryNepal = country.code === "np";
 
   useEffect(() => {
     setMounted(true);
@@ -514,7 +507,12 @@ const ThemeItems = () => {
                 "ring-2 ring-offset-2 ring-offset-soft ring-focus",
             )}
           >
-            <Image src={src} alt={`preview of ${value} theme`} fill />
+            <RegionImage
+              fill
+              absolute={!isCountryNepal}
+              alt={`Preview of ${value} theme`}
+              src={isCountryNepal ? src : `/img/${src}`}
+            />
             <span
               aria-hidden
               className={cn(
@@ -526,7 +524,7 @@ const ThemeItems = () => {
             </span>
           </figure>
 
-          <BodyMd className="font-medium">{label}</BodyMd>
+          <BodyMd className="font-medium">{t(label)}</BodyMd>
         </ButtonRadioItem>
       ))}
     </ButtonRadioGroup>
@@ -554,9 +552,46 @@ const SettingsSelect = ({ value, onChange, options = [], ...props }) => {
 };
 
 const themes = [
-  { label: "Light Theme", value: "light", src: "/img/light-theme.png" },
-  { label: "Classic Theme", value: "classic", src: "/img/classic-theme.png" },
-  { label: "Dark Theme", value: "dark", src: "/img/dark-theme.png" },
+  { label: "lightTheme", value: "light", src: "light-theme.png" },
+  { label: "classicTheme", value: "classic", src: "classic-theme.png" },
+  { label: "darkTheme", value: "dark", src: "dark-theme.png" },
 ];
+
+function useCurrencyPositionOptions() {
+  const { t } = useTranslation();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  return Object.values(CurrencyPositionEnum).map((value) => {
+    return {
+      value,
+      label: t(value),
+      info: currencyPositionFormatter(100, {
+        currencyPosition: value,
+      }),
+    };
+  });
+}
+
+function useNumberFormatOptions() {
+  const numberFormatter = useNumberFormatter();
+  return Object.values(NumberFormatEnum).map((numberFormat) => ({
+    label: numberFormatter(1000000, { numberFormat }),
+    value: numberFormat,
+  }));
+}
+
+function useDateFormatOptions() {
+  const dateFormatter = useDateFormatter();
+  return Object.values(DateFormatEnum).map((value) => ({
+    value,
+    label: dateFormatter(new Date(), { formatStr: value }),
+  }));
+}
+
+function useTimeFormatOptions() {
+  return Object.values(TimeFormatEnum).map((formatStr) => ({
+    value: formatStr,
+    label: format(new Date(), formatStr),
+  }));
+}
 
 export { GeneralSettingsSection };

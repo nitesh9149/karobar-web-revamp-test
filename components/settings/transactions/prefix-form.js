@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useAddOrDeletePrefix } from "@/features/transaction/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
@@ -35,6 +36,9 @@ const PrefixDialogContent = ({ title, children }) => {
 
 const PrefixForm = ({ type, onClose, ...props }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
+
+  const prefixSchema = usePrefixSchema();
 
   const form = useForm({
     resolver: zodResolver(prefixSchema),
@@ -46,7 +50,7 @@ const PrefixForm = ({ type, onClose, ...props }) => {
   const createOrUpdatePrefixMutation = useAddOrDeletePrefix({
     onSuccess: () => {
       toast({
-        title: "Prefix added successfully.",
+        title: t("prefixAddedSuccessfully"),
       });
       onClose();
       return;
@@ -68,7 +72,7 @@ const PrefixForm = ({ type, onClose, ...props }) => {
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -104,11 +108,11 @@ const PrefixForm = ({ type, onClose, ...props }) => {
             name="prefix"
             render={({ field: { value, onChange, ...rest } }) => (
               <FormItem>
-                <FormLabel>Prefix</FormLabel>
+                <FormLabel>{t("prefix")}</FormLabel>
                 <FormControl>
                   <Input
                     intent="transparent"
-                    placeholder="eg. Inv"
+                    placeholder="egInv"
                     maxLength="120"
                     value={value}
                     onChange={(e) => {
@@ -127,13 +131,13 @@ const PrefixForm = ({ type, onClose, ...props }) => {
         </DialogContentBorderedScrollableArea>
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
-            disabledAndLoading={createOrUpdatePrefixMutation.isPending}
             type="submit"
+            disabledAndLoading={createOrUpdatePrefixMutation.isPending}
           >
-            Save
+            {t("save")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
@@ -141,28 +145,34 @@ const PrefixForm = ({ type, onClose, ...props }) => {
   );
 };
 
-const prefixSchema = z
-  .object({
-    prefix: z
-      .string()
-      .min(1, { message: "Prefix is required" })
-      .max(15, { message: "Prefix cannot exceed 15 characters" }),
-  })
-  .refine((data) => data.prefix.toLowerCase() !== "none", {
-    message: "None cannot be prefix",
-    path: ["prefix"], // path of error
-  });
+function usePrefixSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      prefix: z
+        .string()
+        .min(1, { message: t("prefixIsRequired") })
+        .max(15, {
+          message: t("prefixCannotExceedCharactersFill", { max: 15 }),
+        }),
+    })
+    .refine((data) => data.prefix.toLowerCase() !== "none", {
+      message: t("noneCannotBePrefix"),
+      path: ["prefix"], // path of error
+    });
+}
 
 const AddPrefixDialog = ({ type }) => {
+  const { t } = useTranslation();
   const [isPrefixDialogOpen, setPrefixDialogOpen] = useState(false);
   return (
     <Dialog open={isPrefixDialogOpen} onOpenChange={setPrefixDialogOpen}>
       <DialogTrigger asChild>
         <Button size="2" iconStart={PlusIcon}>
-          Add New Prefix
+          {t("addNewPrefix")}
         </Button>
       </DialogTrigger>
-      <PrefixDialogContent title="Create New Prefix">
+      <PrefixDialogContent title="createNewPrefix">
         <PrefixForm type={type} onClose={() => setPrefixDialogOpen(false)} />
       </PrefixDialogContent>
     </Dialog>

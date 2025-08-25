@@ -16,6 +16,6 @@ export const PARTY_OPENING_BALANCE_TYPE = {
 };
 
 export const PARTY_OPENING_BALANCE_TYPES = [
-  { label: "To Receive", value: PARTY_OPENING_BALANCE_TYPE.toReceive },
-  { label: "To Give", value: PARTY_OPENING_BALANCE_TYPE.toGive },
+  { label: "toReceive", value: PARTY_OPENING_BALANCE_TYPE.toReceive },
+  { label: "toGive", value: PARTY_OPENING_BALANCE_TYPE.toGive },
 ];

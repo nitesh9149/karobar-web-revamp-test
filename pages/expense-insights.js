@@ -21,14 +21,16 @@ import {
   InsightList,
 } from "@/features/dashboard/components/insight-item";
 import { useExpenseCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
-import { NextSeo } from "next-seo";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function ExpenseInsightsPage() {
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
   return (
     <Page>
-      <NextSeo title="Expense Insights" />
-      <PageHeader back title="Expense Insights">
+      <NextSeo title="expenseInsights" />
+      <PageHeader back title="expenseInsights">
         <InsightsPageActions
           value={duration}
           activeIntent="secondary"
@@ -46,7 +48,7 @@ export default function ExpenseInsightsPage() {
           <AccountsBreakDownCard
             type="expense"
             duration={duration}
-            title="Expense Breakdown"
+            title="expenseBreakdown"
           />
           <CategoriesBreakDownCard duration={duration} />
         </div>
@@ -56,6 +58,7 @@ export default function ExpenseInsightsPage() {
 }
 
 function CategoriesBreakDownCard({ duration }) {
+  const { t } = useTranslation();
   const { data, isLoading, isPlaceholderData } = useExpenseCategoriesBreakdown({
     duration,
   });
@@ -64,7 +67,7 @@ function CategoriesBreakDownCard({ duration }) {
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
-          Categories Breakdown ({DURATION_TITLE_MAPPING[duration]})
+          {t("categoriesBreakdown")} ({t(DURATION_TITLE_MAPPING[duration])})
         </HeadingMd>
       </DashboardHeader>
       <DashboardContent>
@@ -83,8 +86,8 @@ function CategoriesBreakDownCard({ duration }) {
           )}
           {data?.length === 5 ? (
             <InsightLink
+              label="viewAllCategoriesBreakdown"
               href={`/expense/top/categories-breakdown`}
-              label="View all Categories Breakdown"
             />
           ) : null}
         </InsightList>

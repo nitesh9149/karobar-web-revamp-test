@@ -7,65 +7,68 @@ import {
 import { TooltipTrigger } from "@/components/ui/tooltip";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useTranslation } from "@/lib/next-i18next";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const ItemDetailDialog = ({ children, item }) => {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
 
   const itemDetailList = [
-    { label: "Item Name", value: item?.name },
-    { label: "Item Type", value: item?.item_type_title },
+    { label: t("itemName"), value: item?.name },
+    { label: t("itemType"), value: item?.item_type_title },
     {
-      label: "Sales Price",
+      label: t("salesPrice"),
       value: Number(item?.sales_price)
         ? currencyFormatter(item?.sales_price)
         : "",
     },
     {
-      label: "Purchase Price",
+      label: t("purchasePrice"),
       value: Number(item?.purchase_price)
         ? currencyFormatter(item?.purchase_price)
         : "",
     },
     {
-      label: "MRP",
+      label: t("mrp"),
       value: Number(item?.market_price)
         ? currencyFormatter(item?.market_price)
         : "",
     },
     {
-      label: "Wholesale Price",
+      label: t("wholesalePrice"),
       value: Number(item?.wholesale_price)
         ? `${currencyFormatter(item?.wholesale_price)} for ${Number(item?.wholesale_quantity)} ${item?.primary_unit_title ? item?.primary_unit_title : "Units"}`
         : null,
     },
-    { label: "Primary Unit", value: item?.primary_unit_title },
+    { label: t("primaryUnit"), value: item?.primary_unit_title },
     {
-      label: "Low Stock",
+      label: t("lowStock"),
       value: Number(item?.low_stock)
         ? `${quantityFormatter(item?.low_stock)} ${item?.primary_unit_title}`
         : "",
     },
-    { label: "Secondary Unit", value: item?.secondary_unit_title },
+    { label: t("secondaryUnit"), value: item?.secondary_unit_title },
     {
-      label: "Conversion Rate",
+      label: t("conversionRate"),
       value: item?.secondary_unit_title
         ? `1 ${item?.primary_unit_title} = ${item?.conversion_rate} ${item?.secondary_unit_title}`
         : null,
     },
     {
-      label: "Secondary Unit Sale Price",
+      label: t("secondaryUnitSalePrice"),
       value: Number(item?.secondary_unit_sales_price)
         ? currencyFormatter(item?.secondary_unit_sales_price)
         : "",
     },
 
-    { label: "Item Code", value: item?.code },
-    { label: "HS Code", value: item?.hs_code },
-    { label: "Location", value: item?.location },
-    { label: "Description", value: item?.description },
+    { label: t("itemCode"), value: item?.code },
+    { label: t("HSCode"), value: item?.hs_code },
+    { label: t("location"), value: item?.location },
+    { label: t("description"), value: item?.description },
   ];
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -81,7 +84,7 @@ const ItemDetailDialog = ({ children, item }) => {
                 (item, index) =>
                   item?.value && (
                     <li key={index} className="flex items-center gap-2">
-                      <BodyMd className="text-default-secondary w-40">
+                      <BodyMd className="text-default-secondary w-52">
                         {item.label}:
                       </BodyMd>
                       <BodyMd>{item.value}</BodyMd>

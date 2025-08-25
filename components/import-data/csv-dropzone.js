@@ -12,31 +12,28 @@ import { useShallow } from "zustand/react/shallow";
 import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
-    title: "Incorrect File Format",
-    description:
-      "It seems like the file format is incorrect. Please make sure you are uploading a valid Excel file.",
+    title: "incorrectFileFormat",
+    description: "incorrectFileFormatDesc",
   },
   "file-invalid-columns": {
-    title: "Incorrect File Columns",
-    description:
-      "It seems like the columns in your uploaded Excel file do not match the expected format. Please ensure your file has the correct column names & try again.",
+    title: "incorrectFileColumns",
+    description: "incorrectFileColumnsDesc",
   },
   "file-too-large": {
-    title: "Import Limit Exceeded",
-    description:
-      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload a file smaller than 1MB or with 500 or less items for each upload & try again.",
+    title: "importLimitExceeded",
+    description: "importLimitExceededDesc",
   },
   "file-empty": {
-    title: "Empty File",
-    description:
-      " It seems like the file is empty. Please upload file with valid items & try again.",
+    title: "emptyFile",
+    description: "emptyFileDesc",
   },
   "server-error": {
-    title: "Server Error",
-    description: "It seems like there was an error in the server.",
+    title: "serverError",
+    description: "serverErrorDesc",
   },
 };
 
@@ -59,8 +56,8 @@ const formatNumber = (num, size = 2) => {
 
 //maxrows is 501 since header is counted as a row
 function CsvDropzone({ type, populate, maxRows = 501 }) {
+  const { t } = useTranslation();
   //for quantity related inputs, we access decimal places from inv settings
-
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
@@ -125,8 +122,6 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           blankrows: false,
         });
 
-        console.log({ sheetData });
-
         if (sheetData?.length < 2) {
           setLoading(false);
           return setError("file-empty");
@@ -138,6 +133,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
         }
 
         const [sheetColumns, ...sheetDataWithoutColumns] = sheetData;
+
         const columnMapping = sheetColumns.reduce((acc, column, index) => {
           acc[column] = index;
           return acc;
@@ -148,6 +144,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             setLoading(false);
             return setError("file-invalid-type");
           }
+
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = trimValue(
               data[columnMapping["Receivable/Payable"]]?.toLowerCase() || "",
@@ -181,6 +178,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             setLoading(false);
             return setError("file-invalid-type");
           }
+
           const payload = sheetDataWithoutColumns.map((data, index) => {
             return sanitizeExcelValueOfObj({
               local_id: index,
@@ -202,7 +200,6 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               description: trimValue(data[columnMapping["Description"]] || ""),
             });
           });
-
           setData(payload);
           createBulkItemMutation.mutate(payload);
         }
@@ -250,7 +247,9 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
                 ></path>
               </svg>
             </span>
-            <BodySm className="mt-[30px]">Uploading & Analyzing File...</BodySm>
+            <BodySm className="mt-[30px]">
+              {`${t("uploadingAndAnalyzingFile")}...`}
+            </BodySm>
           </div>
         ) : !!error ? (
           <div className="max-w-[90%] flex flex-col text-center items-center justify-center">
@@ -282,13 +281,13 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               </g>
             </svg>
             <BodyMd className="mt-4 font-semibold">
-              {customDropzoneMessage[error]?.title}
+              {t(customDropzoneMessage[error]?.title)}
             </BodyMd>
             <BodySm className="mt-1.5 mb-4">
-              {customDropzoneMessage[error]?.description}
+              {t(customDropzoneMessage[error]?.description)}
             </BodySm>
             <Button size="2" intent="outline">
-              Upload again
+              {t("uploadAgain")}
             </Button>
           </div>
         ) : (
@@ -310,13 +309,11 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             </svg>
             <BodyMd className="mb-2">
               <BodyMd as="span" className="font-medium">
-                Click to Upload
+                {t("clickToUpload")}
               </BodyMd>{" "}
-              or drag and drop
+              {t("orDragAndDrop")}
             </BodyMd>
-            <BodySm>
-              Only excel file upto 500 entries & 1MB is supported.
-            </BodySm>
+            <BodySm>{t("excelFileUploadDesc")}</BodySm>
           </>
         )}
       </div>

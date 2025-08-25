@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import mixpanel from "@/lib/mixpanel";
 import { BusinessCardClassic } from "./business-card-classic";
 import { BusinessCardDynamic } from "./business-card-dynamic";
+import { useTranslation } from "@/lib/next-i18next";
 
 const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
   const scrollRef = useRef(null);
@@ -20,6 +21,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
   const dynamicCardRef = useRef(null);
 
   const [index, setIndex] = useState(0);
+  const { t } = useTranslation();
   const [isColor, setIsColor] = useState(selectColorButtons[0].color);
   const [isDownloading, setIsDownloading] = useState(false);
 
@@ -136,7 +138,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
     <Fragment>
       <div className="w-full border border-soft bg-secondary rounded-6 p-3 sm:p-7">
         <header className="flex justify-between items-center pb-5">
-          <HeadingLg>Select Card Style</HeadingLg>
+          <HeadingLg>{t("selectCardStyle")}</HeadingLg>
           <div className="flex">
             <IconButton
               intent="neutralSoft"
@@ -183,7 +185,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
           </div>
         </MotionConfig>
         <div className="flex justify-between items-center pb-4">
-          <HeadingLg>Select Color</HeadingLg>
+          <HeadingLg>{t("selectColor")}</HeadingLg>
           <div>
             <IconButton
               onClick={() => scrollTo("left", scrollRef, 200)}
@@ -245,7 +247,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
           className="rounded-5 w-full sm:w-fit"
           intent="outline"
         >
-          Restore to Default
+          {t("restoreToDefault")}
         </Button>
         <Button
           iconStart={DownloadIcon}
@@ -256,7 +258,7 @@ const SelectBusinessCard = ({ formValues, restoreToDefaultForm }) => {
             mixpanel.trackViewBusinessCardAction({ download: true });
           }}
         >
-          Download Business Card
+          {t("downloadBusinessCard")}
         </Button>
       </div>
     </Fragment>

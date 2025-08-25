@@ -1,4 +1,3 @@
-"use client";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -35,18 +34,19 @@ import {
 import { getReportsStockSummary } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const STOCK_SUMMARY_COLUMN_MAP = [
-  { column: "Item Name", accessor: (value) => value?.name },
+  { column: "itemName", accessor: (value) => value?.name },
   {
-    column: "Stock Quantity",
+    column: "stockQuantity",
     accessor: (value) => value?.net_quantity,
   },
-  { column: "Stock Value", accessor: (value) => value?.stock_value },
+  { column: "stockValue", accessor: (value) => value?.stock_value },
 ];
 
 const StockSummaryReportSection = () => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const debouncedSearch = useDebounce(search);
@@ -87,14 +87,14 @@ const StockSummaryReportSection = () => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title="Stock Summary"
+          title={t("stockSummary")}
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
             totalEntries: stockCount,
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
-              "All Category",
+              t("allCategory"),
           }}
           columnMap={STOCK_SUMMARY_COLUMN_MAP}
           fetchFn={getReportsStockSummary}
@@ -107,16 +107,16 @@ const StockSummaryReportSection = () => {
               value={search}
               onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search...`}
+              placeholder={`${t("search")}...`}
             />
           </div>
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger intent="outline" className="max-w-[150px]">
-              <SelectValue placeholder="All Categories" />
+              <SelectValue placeholder={t("allCategories")} />
             </SelectTrigger>
             <SelectContent className="max-w-[200px]">
               <SelectItemWithItemText value="all">
-                All Categories
+                {t("allCategories")}
               </SelectItemWithItemText>
               {categories?.map(({ idx, name }) => (
                 <SelectItemWithItemText key={idx} value={idx}>
@@ -129,11 +129,11 @@ const StockSummaryReportSection = () => {
         <ReportCardWrapper count={stockCount}>
           <ReportCard
             amount={overview?.total}
-            description="Total Stock Value"
+            description={t("totalStockValue")}
           />
         </ReportCardWrapper>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Item Found!" />
+          <NotFoundSection type="items" title={t("noItemsFound")} />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -141,9 +141,9 @@ const StockSummaryReportSection = () => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Item Name</TableHead>
-                <TableHead>Stock Quantity</TableHead>
-                <TableHead>Stock Value</TableHead>
+                <TableHead>{t("itemName")}</TableHead>
+                <TableHead>{t("stockQuantity")}</TableHead>
+                <TableHead>{t("stockValue")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

@@ -21,7 +21,7 @@ function getPartyAdjustmentTitle(balanceType: PartyAdjustmentType) {
     return `${title} (-)`;
   }
 
-  throw new Error("Unknown balanceType was passed", balanceType);
+  return null;
 }
 
 function isPartyAdjustmentType(type: PartyAdjustmentType) {

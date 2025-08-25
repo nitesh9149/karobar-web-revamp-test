@@ -3,6 +3,7 @@ import * as React from "react";
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog";
 import VisuallyHidden from "./visually-hidden";
 import { BodyLg } from "./typography";
+import { useTranslation } from "@/lib/next-i18next";
 
 const AlertDialog = AlertDialogPrimitive.Root;
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
@@ -103,11 +104,12 @@ function AlertDialogContentBasic({
   hideCancel = false,
   ...props
 }) {
+  const { t } = useTranslation();
   return (
     <AlertDialogContentBase {...props}>
       {title && (
         <div className="flex gap-x-3 items-center">
-          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogTitle>{t(title)}</AlertDialogTitle>
           {!hideCancel && (
             <AlertDialogPrimitive.Cancel className="ml-auto flex items-center justify-center  rounded-sm opacity-70  transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft rounded-1 disabled:pointer-events-none">
               <span aria-hidden className="text-icon-icon">
@@ -134,10 +136,10 @@ function AlertDialogContentBasic({
 
       {description && (
         <AlertDialogDescription className={cn("mt-2", descriptionClassName)}>
-          {description}
+          {t(description)}
         </AlertDialogDescription>
       )}
-      {note && <AlertDialogDescription>{note}</AlertDialogDescription>}
+      {note && <AlertDialogDescription>{t(note)}</AlertDialogDescription>}
       {children}
     </AlertDialogContentBase>
   );

@@ -22,7 +22,8 @@ import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-trans
 
 export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { t, country, currencyPositionFormatter, dateFormatter } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -30,37 +31,37 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`Tax ${VAT_REPORT_TYPE_TITLE[pdfProps?.type]} Report`}
+            title={`${t("tax")} ${VAT_REPORT_TYPE_TITLE[pdfProps?.type]} ${t("report")}`}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
-              label="Taxable Amount"
+              label="taxableAmount"
               value={currencyPositionFormatter(pdfProps?.taxableAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Tax Amount"
+              label="taxAmount"
               value={currencyPositionFormatter(pdfProps?.vatAmount ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Total Amount"
+              label="totalAmount"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Transactions"
+            infoTitle="totalTransactions"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Invoice No.</PDFTableHead>
-              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
-              <PDFTableHead>PAN No.</PDFTableHead>
-              <PDFTableHead>Taxable Amt</PDFTableHead>
-              <PDFTableHead>Tax Amt</PDFTableHead>
-              <PDFTableHead>Total Amt</PDFTableHead>
+              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("invoiceNo")}.</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
+              <PDFTableHead>{t(country.reportPanNumberTerm)}.</PDFTableHead>
+              <PDFTableHead>{t("taxableAmt")}</PDFTableHead>
+              <PDFTableHead>{t("taxAmt")}</PDFTableHead>
+              <PDFTableHead>{t("totalAmt")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

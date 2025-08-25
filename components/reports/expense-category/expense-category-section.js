@@ -31,22 +31,24 @@ import {
 import { getReportsIncomeExpenseCategories } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const EXPENSE_CATEGORY_COLUMN_MAP = [
-  { column: "Category", accessor: (value) => value?.name },
+  { column: "category", accessor: (value) => value?.name },
   {
-    column: "Total Transactions",
-    accessor: (value) => value?.total_transactions,
     type: "amount",
+    column: "totalTransactions",
+    accessor: (value) => value?.total_transactions,
   },
   {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
     type: "amount",
+    column: "totalAmount",
+    accessor: (value) => value?.total_amount,
   },
 ];
 
 const IncomeExpenseCategorySection = ({ type = "income" }) => {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
@@ -97,9 +99,11 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
           <ReportSectionHeaders
             count={categoriesCount}
             type={type}
-            title={`${
-              type === "income" ? "Income" : "Expense"
-            } Category Report`}
+            title={
+              type === "income"
+                ? "incomeCategoryReport"
+                : "expenseCategoryReport"
+            }
             filterObj={filterObj}
             pdfProps={{
               totalAmount: overview?.total,
@@ -118,10 +122,10 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
-                value={search}
-                onValueChange={(value) => setSearch(value)}
                 size="slim"
-                placeholder={`Search...`}
+                value={search}
+                placeholder={`${t("search")}...`}
+                onValueChange={(value) => setSearch(value)}
               />
             </div>
             <DateRangeFilter
@@ -135,7 +139,7 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
           <ReportCardWrapper count={categoriesCount}>
             <ReportCard
               amount={overview?.total ?? 0}
-              description="Total Amount"
+              description="totalAmount"
             />
           </ReportCardWrapper>
           <div>
@@ -148,9 +152,9 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Total Transactions</TableHead>
-                    <TableHead>Total Amount</TableHead>
+                    <TableHead>{t("category")}</TableHead>
+                    <TableHead>{t("totalTransactions")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

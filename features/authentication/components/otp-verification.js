@@ -5,12 +5,9 @@ import {
   DarkModeImage,
   LightAndClassicModeImage,
 } from "@/components/image-mode";
-import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
-import { REGION } from "@/config/region";
-import { NextSeo } from "next-seo";
 import { Label } from "@/components/ui/label";
 import {
   InputOTP,
@@ -24,15 +21,20 @@ import { useUserStore } from "@/stores/user";
 import { useOtpLogin } from "../queries-mutations";
 import { useEncryptData } from "@/features/user/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
+import RegionImage from "@/components/region-image";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const maxOtpLength = 6;
 
 export function OtpVerification({ country, phoneNumber, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [otp, setOtp] = useState("");
-  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
   const encryptDataMutation = useEncryptData();
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   const {
     mutate: otpLoginFn,
@@ -68,9 +70,9 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
 
             updateUserInfo(data);
             setOtp("");
-            toast({ title: data.detail || "Otp verified Successfully" });
+            toast({ title: data.detail || t("otpVerifiedSuccessfully") });
           },
-        }
+        },
       );
     },
 
@@ -84,7 +86,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
             ? errorObj
             : errorObj.phone_number?.[0] ||
               errorObj?.otp?.[0] ||
-              "Something Went Wrong",
+              t("somethingWentWrong"),
       });
     },
   });
@@ -92,10 +94,10 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   function onSubmit(event) {
     event.preventDefault();
     const message = !otp
-      ? "Please enter OTP code."
+      ? t("pleaseEnterOtpCode")
       : otp.length !== maxOtpLength
-      ? "The OTP should be exactly 6 digits."
-      : null;
+        ? t("otpExactDigits")
+        : null;
 
     if (message) {
       toast({
@@ -118,45 +120,48 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
     mixpanel.trackPageView("otpVerification");
   }, []);
 
+  const maskedPhoneNumber =
+    phoneNumber.slice(0, 2) +
+    "*".repeat(phoneNumber.length - 4) +
+    phoneNumber.slice(-2);
+
   return (
     <>
-      <NextSeo title="Otp Verification" />
+      <NextSeo title="otpVerification" />
       {isSuccess && <RedirectLoader />}
       <div className="md:p-12 mx-auto  md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2  md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
-            <Image
+            <RegionImage
+              src="logo-light.png"
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={REGION.logo.light}
             />
           </LightAndClassicModeImage>
           <DarkModeImage>
-            <Image
+            <RegionImage
               alt="Logo for karobar"
               width={132}
               height={24}
-              src={REGION.logo.dark}
+              src="logo-dark.png"
             />
           </DarkModeImage>
         </div>
 
         <form onSubmit={onSubmit}>
           <div className="space-y-2">
-            <HeadingXl>OTP Verification</HeadingXl>
+            <HeadingXl>{t("otpVerification")}</HeadingXl>
             <BodyLg as="p" className="font-normal text-default-secondary">
-              We’ve sent you a 6-digit code at{" "}
-              {`${country.dialCode} ${
-                phoneNumber.slice(0, 2) +
-                "*".repeat(phoneNumber.length - 4) +
-                phoneNumber.slice(-2)
-              }`}
+              {t("enterVerificationCode", {
+                phone: maskedPhoneNumber,
+                code: country.phoneNumberCode,
+              })}
             </BodyLg>
           </div>
           <div className="mt-8 max-w-[324px]">
             <div className="space-y-1">
-              <Label htmlFor="otp-verification">Enter Code</Label>
+              <Label htmlFor="otp-verification">{t("enterOtpCode")}</Label>
               <InputOTP
                 id="otp-verification"
                 autoFocus
@@ -183,7 +188,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               onClick={stepBack}
               iconStart={ChevronRight}
             >
-              Back
+              {t("back")}
             </Button>
 
             <ButtonWithLoader
@@ -191,7 +196,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               type="submit"
               disabledAndLoading={isPending || encryptDataMutation.isPending}
             >
-              Verify Code
+              {t("verifyOTP")}
             </ButtonWithLoader>
           </div>
         </form>

@@ -24,9 +24,10 @@ import {
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import { useErrorBoundary } from "react-error-boundary";
+import { useTranslation } from "next-i18next";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function EditSalesPage() {
   const router = useRouter();
@@ -61,9 +62,9 @@ export default function EditSalesPage() {
 
   return (
     <>
-      <NextSeo title="Edit Sales Invoice" />
+      <NextSeo title="editSalesInvoice" />
       <Page className="bg-secondary">
-        <PageHeader back title="Edit Sales Invoice">
+        <PageHeader back title="editSalesInvoice">
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>
@@ -75,7 +76,7 @@ export default function EditSalesPage() {
                     <SettingsIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title="Transaction Settings" />
+                <TooltipContent title="transactionSettings" />
               </Tooltip>
             )}
           </PageActions>
@@ -111,6 +112,7 @@ export default function EditSalesPage() {
 }
 
 function InvoiceLoadingSkeleton() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="bg-background rounded-5 p-8 h-[calc(100vh-15rem)]">
@@ -126,10 +128,16 @@ function InvoiceLoadingSkeleton() {
           <Table containerClassName="border-none rounded-b-none">
             <TableHeader>
               <TableRow>
-                <TableHead className="border-r border-soft">Name</TableHead>
-                <TableHead className="border-r border-soft">Quantity</TableHead>
-                <TableHead className="border-r border-soft">Rate</TableHead>
-                <TableHead>Amount</TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("name")}
+                </TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("quantity")}
+                </TableHead>
+                <TableHead className="border-r border-soft">
+                  {t("rate")}
+                </TableHead>
+                <TableHead>{t("amount")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

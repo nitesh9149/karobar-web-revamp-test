@@ -4,6 +4,7 @@ import {
   ButtonRadioGroup,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
+import { useTranslation } from "next-i18next";
 
 const INSIGHT_DURATIONS = {
   daily: "daily",
@@ -12,26 +13,27 @@ const INSIGHT_DURATIONS = {
   quarterly: "quarterly",
 };
 
+// It maps duration with title translation key
 const DURATION_TITLE_MAPPING = {
-  [INSIGHT_DURATIONS.daily]: "Today",
-  [INSIGHT_DURATIONS.monthly]: "This Month",
-  [INSIGHT_DURATIONS.quarterly]: "This Quarter",
-  [INSIGHT_DURATIONS.weekly]: "This Week",
+  [INSIGHT_DURATIONS.daily]: "today",
+  [INSIGHT_DURATIONS.monthly]: "thisMonth",
+  [INSIGHT_DURATIONS.quarterly]: "thisQuarter",
+  [INSIGHT_DURATIONS.weekly]: "thisWeek",
 };
 
 const durations = [
   {
-    label: "Daily",
+    label: "daily",
     value: INSIGHT_DURATIONS.daily,
   },
 
   {
-    label: "Weekly",
+    label: "weekly",
     value: INSIGHT_DURATIONS.weekly,
   },
 
   {
-    label: "Monthly",
+    label: "monthly",
     value: INSIGHT_DURATIONS.monthly,
   },
 
@@ -47,6 +49,7 @@ const durations = [
 ];
 
 function InsightsPageActions({ value, onValueChange, activeIntent }) {
+  const { t } = useTranslation();
   return (
     <PageActions>
       <ButtonRadioGroup value={value} onValueChange={onValueChange}>
@@ -57,7 +60,7 @@ function InsightsPageActions({ value, onValueChange, activeIntent }) {
             value={duration.value}
             intent={duration.value === value ? activeIntent : "outline"}
           >
-            {duration.label}
+            {t(duration.label)}
           </ButtonRadioItem>
         ))}
       </ButtonRadioGroup>

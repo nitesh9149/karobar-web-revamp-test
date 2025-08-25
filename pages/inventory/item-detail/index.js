@@ -6,13 +6,16 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { NextSeo } from "next-seo";
 import { ItemsLayoutWrapper } from "@/layouts/inventory/items";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
 function ItemsDetailPage() {
+  const { t } = useTranslation();
   return (
     <Fragment>
-      <NextSeo title="Items Detail" />
+      <NextSeo title="itemsDetail" />
       <div className="h-full grid place-content-center">
         <Empty>
           <figure className="w-[226px] aspect-square  mx-auto relative">
@@ -24,9 +27,9 @@ function ItemsDetailPage() {
             />
           </figure>
           <EmptyHeader>
-            <EmptyTitle>Item Not Selected!</EmptyTitle>
+            <EmptyTitle>{t("itemNotSelected")}!</EmptyTitle>
             <EmptyDescription>
-              Click any item to view their transactions.
+              {t("clickToViewTheirTransactions")}.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

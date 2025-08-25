@@ -17,8 +17,10 @@ import Link from "next/link";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 export const ManageTransactionsSection = () => {
+  const { t } = useTranslation();
   const { mutate } = useUpdateTransactionSettings();
   const { isPersonalFinance, transactionSettings, updateTransactionSettings } =
     useBusinessStore(
@@ -41,8 +43,8 @@ export const ManageTransactionsSection = () => {
           .map(({ title, description, value, mutateValue, trackingName }) => (
             <Card key={value} className="flex-row items-center">
               <CardBody>
-                <BodyMd className="font-semibold">{title}</BodyMd>
-                <BodySm>{description}</BodySm>
+                <BodyMd className="font-semibold">{t(title)}</BodyMd>
+                <BodySm>{t(description)}</BodySm>
               </CardBody>
               <Switch
                 defaultChecked={transactionSettings?.[value] ?? false}
@@ -59,12 +61,12 @@ export const ManageTransactionsSection = () => {
         {transactionSettings.enableIncomeTransaction &&
           isPermissionViewIncomeExpense && (
             <Card
-              href="/settings/feature-settings/transactions/manage-income-categories"
               className="flex-row items-center"
+              href="/settings/feature-settings/transactions/manage-income-categories"
             >
               <CardBody>
                 <BodyMd className="font-semibold">
-                  Manage Income Categories
+                  {t("manageIncomeCategories")}
                 </BodyMd>
               </CardBody>
 
@@ -75,12 +77,12 @@ export const ManageTransactionsSection = () => {
           )}
         {isPermissionViewIncomeExpense && (
           <Card
-            href="/settings/feature-settings/transactions/manage-expense-categories"
             className="flex-row items-center"
+            href="/settings/feature-settings/transactions/manage-expense-categories"
           >
             <CardBody>
               <BodyMd className="font-semibold">
-                Manage Expense Categories
+                {t("manageExpenseCategories")}
               </BodyMd>
             </CardBody>
             <IconButton label="Manage Invoice Styles" intent="ghost">
@@ -95,12 +97,9 @@ export const ManageTransactionsSection = () => {
             <div className="w-full flex justify-between items-center">
               <div className="flex flex-col gap-1 justify-center">
                 <BodyMd className="font-semibold">
-                  Enable Transaction Prefixes
+                  {t("enableTransactionPrefixes")}
                 </BodyMd>
-                <BodySm>
-                  By enabling prefix, you can manage invoice with multiple
-                  number.
-                </BodySm>
+                <BodySm>{t("manageInvoiceWithMultipleNumber")}</BodySm>
               </div>
               <Switch
                 defaultChecked={
@@ -127,7 +126,7 @@ export const ManageTransactionsSection = () => {
                       href={href}
                       className="w-full flex items-center justify-between cursor-pointer"
                     >
-                      <BodyMd className="font-normal">{title}</BodyMd>
+                      <BodyMd className="font-normal">{t(title)}</BodyMd>
                       <IconButton
                         label={`Manage ${title} Prefix`}
                         intent="ghost"
@@ -146,18 +145,18 @@ export const ManageTransactionsSection = () => {
       {isPersonalFinance ? null : (
         <div className="space-y-2">
           <BodyMd className="font-medium text-default-tertiary">
-            Others Settings
+            {t("othersSettings")}
           </BodyMd>
           <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
             {getOtherSettings(isPersonalFinance)
               .filter(Boolean)
-              .map(({ title, info, value, mutateValue, trackingName }) => (
+              .map(({ title, value, mutateValue, trackingName }) => (
                 <div
                   key={value}
                   className="flex items-center justify-between py-4 space-y-4"
                 >
                   <div className="flex gap-2 items-center">
-                    <BodyMd className="font-normal">{title}</BodyMd>
+                    <BodyMd className="font-normal">{t(title)}</BodyMd>
                     {/* <Tooltip>
                       <TooltipTrigger asChild>
                         <IconButton intent="ghost" size="1" className="p-1.5">
@@ -201,9 +200,8 @@ const getTransactionSettingCards = (isPersonalFinance) => {
     isPersonalFinance
       ? null
       : {
-          title: "Set Cash Sale by Default",
-          description:
-            "By enabling this setting, every transaction will be recorded as cash transaction.",
+          title: "setCashSaleByDefault",
+          description: "setCashSaleByDefaultDesc",
           value: "setCashSaleByDefault",
           mutateValue: "set_cash_sale_by_default",
           trackingName: "defaultCashSale",
@@ -217,9 +215,8 @@ const getTransactionSettingCards = (isPersonalFinance) => {
     isPersonalFinance
       ? null
       : {
-          title: "Enable Due Date Reminder",
-          description:
-            "You can record the due collection date for unpaid invoices.",
+          title: "enableDueDateReminder",
+          description: "enableDueDateReminderDesc",
           value: "enableDueDateReminder",
           mutateValue: "enable_due_date_reminder",
           trackingName: "enableDueDate",
@@ -228,9 +225,8 @@ const getTransactionSettingCards = (isPersonalFinance) => {
     isPersonalFinance
       ? null
       : {
-          title: "Enable Other Income Transaction",
-          description:
-            "By enabling this you can enable other income transaction.",
+          title: "enableOtherIncomeTransaction",
+          description: "enableOtherIncomeTransactionDesc",
           value: "enableIncomeTransaction",
           mutateValue: "enable_income_transaction",
           trackingName: "incomeTransaction",
@@ -243,8 +239,7 @@ function getOtherSettings(isPersonalFinance) {
     isPersonalFinance
       ? null
       : {
-          title: "Enable Additional Charges",
-          info: "info",
+          title: "enableAdditionalCharges",
           value: "enableAdditionalCharges",
           mutateValue: "enable_additional_charges",
           trackingName: "additionalCharges",
@@ -252,8 +247,7 @@ function getOtherSettings(isPersonalFinance) {
     isPersonalFinance
       ? null
       : {
-          title: "Enable Round Off",
-          info: "info",
+          title: "enableRoundOff",
           value: "enableRoundOff",
           mutateValue: "enable_round_off",
           trackingName: "roundOff",
@@ -269,19 +263,19 @@ function getOtherSettings(isPersonalFinance) {
 
 const prefixLinks = [
   {
-    title: "Sales Prefix",
+    title: "salesPrefix",
     href: "/settings/feature-settings/transactions/prefix/sale",
   },
   {
-    title: "Sales Return Prefix",
+    title: "salesReturnPrefix",
     href: "/settings/feature-settings/transactions/prefix/sale-return",
   },
   {
-    title: "Payment In Prefix",
+    title: "paymentInPrefix",
     href: "/settings/feature-settings/transactions/prefix/payment-in",
   },
   {
-    title: "Quotation Prefix",
+    title: "quotationPrefix",
     href: "/settings/feature-settings/transactions/prefix/estimate",
   },
 ];

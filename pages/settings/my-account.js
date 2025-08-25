@@ -1,16 +1,16 @@
 import { MyAccountForm } from "@/features/user/components/my-account";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
-import { NextSeo } from "next-seo";
 import { Fragment } from "react";
-// import { SocialAccounts } from "@/features/user/components/social-accounts";
+
+import { NextSeo } from "@/lib/next-seo";
 
 const MyAccountPage = () => {
   return (
     <Fragment>
-      <NextSeo title="My Account" />
+      <NextSeo title="myAccount" />
       <Page className="px-8 space-y-6">
-        <PageHeader title="My Account" />
+        <PageHeader title="myAccount" />
         <div className="space-y-6 max-w-[620px]">
           <MyAccountForm />
           {/* <SocialAccounts /> */}

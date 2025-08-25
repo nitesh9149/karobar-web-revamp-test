@@ -16,6 +16,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdateBusinessInfo as useUpdateBusinessInfoMutation } from "@/features/business/queries-mutations";
 import { snakeToCamelCase } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 function camelToSnakeCase(obj) {
   if (Array.isArray(obj)) {
@@ -51,6 +52,7 @@ function UploadBankQRDialogForm({ className, afterSuccess }) {
     qr: bankQr ? { preview: bankQr } : null,
     showBankQr: invoiceSettings.showBankQrOnInvoice,
   });
+  const { t } = useTranslation();
 
   const { mutate, isPending } = useUpdateBusinessInfoMutation({
     onSuccess: (data) => {
@@ -105,17 +107,17 @@ function UploadBankQRDialogForm({ className, afterSuccess }) {
             }}
           />
           <Label htmlFor="showBankQR" className="text-16 font-normal">
-            Show Bank QR on Invoice
+            {t("showBankQROnInvoice")}
           </Label>
         </div>
       </DialogContentBorderedScrollableArea>
       <DialogFooterBordered>
         <DialogClose asChild>
-          <Button intent="outline">Cancel</Button>
+          <Button intent="outline">{t("cancel")}</Button>
         </DialogClose>
 
         <ButtonWithLoader type="submit" disabledAndLoading={isPending}>
-          Save
+          {t("save")}
         </ButtonWithLoader>
       </DialogFooterBordered>
     </form>
@@ -134,6 +136,8 @@ function UploadBankQRDropzone({ value, onChange }) {
     },
     [onChange],
   );
+
+  const { t } = useTranslation();
 
   const { getRootProps, getInputProps } = useImageDropzone({
     onDrop,
@@ -199,9 +203,7 @@ function UploadBankQRDropzone({ value, onChange }) {
               ></path>
             </svg>
 
-            <BodySm className="text-default">
-              Upload your business bank QR Code section only.
-            </BodySm>
+            <BodySm className="text-default">{t("uploadBankQrCode")}</BodySm>
           </div>
         )}
       </div>

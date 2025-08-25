@@ -13,10 +13,13 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
-import { NextSeo } from "next-seo";
 import { useState } from "react";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
 export default function PurchaseListPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
@@ -53,11 +56,11 @@ export default function PurchaseListPage() {
 
   return (
     <>
-      <NextSeo title="Purchase Bills" />
+      <NextSeo title="purchaseBills" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Purchase Bills ${
+            title={`${t("purchaseBills")} ${
               purchaseCount > 0 ? "(" + purchaseCount + ")" : ""
             }`}
           >
@@ -86,9 +89,9 @@ export default function PurchaseListPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.purchase}
-          title="Create Your First Purchase Bill"
-          description="Click on the create purchase bill button and start managing your purchases."
-          linkTitle="Create Purchase Bill"
+          title="createFirstPurchaseBill"
+          description="clickToCreatePurchaseBill"
+          linkTitle="createPurchaseBill"
           link={isPermissionCreatePurchase ? "/purchase/create" : ""}
         />
       )}
@@ -96,4 +99,4 @@ export default function PurchaseListPage() {
   );
 }
 
-DashboardLayoutWrapper(PurchaseListPage, "view_purchase");
+DashboardLayoutWrapper(PurchaseListPage);

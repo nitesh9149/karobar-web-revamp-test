@@ -66,36 +66,48 @@ import {
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 function StockDialogContent({ title, children, ...props }) {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered className="max-w-[34rem]" title={title} {...props}>
+    <DialogContentBordered
+      className="max-w-[34rem]"
+      title={t(title)}
+      {...props}
+    >
       {children}
     </DialogContentBordered>
   );
 }
 
 function SerialStockDialogContent({ title, children }) {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered className="max-w-[32rem]" title={title}>
+    <DialogContentBordered className="max-w-[32rem]" title={t(title)}>
       {children}
     </DialogContentBordered>
   );
 }
 
-const stockSchema = z
-  .object({
-    quantity: z.any(),
-    rate: z.coerce.number().optional(),
-    date: z.date(),
-    note: z.string().optional(),
-  })
+function useStockSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      quantity: z.any(),
+      rate: z.coerce.number().optional(),
+      date: z.date(),
+      note: z.string().optional(),
+    })
 
-  .refine((val) => val.quantity?.stock > 0, {
-    message: "Stock Quantity is required",
-    path: ["quantity"],
-  });
+    .refine((val) => val.quantity?.stock > 0, {
+      message: t("stockQuantityIsRequired"),
+      path: ["quantity"],
+    });
+}
 
 function StockForm({
   type,
@@ -108,6 +120,7 @@ function StockForm({
   onDeleteSuccess,
   ...props
 }) {
+  const { t } = useTranslation();
   const quantityFormatter = useQuantityFormatter();
 
   //for quantity related inputs, we access decimal places from inv settings
@@ -118,6 +131,7 @@ function StockForm({
   );
 
   const { toast } = useToast();
+  const stockSchema = useStockSchema();
   const [disableField, setDisableField] = useState(isEditMode);
 
   const form = useForm({
@@ -143,7 +157,7 @@ function StockForm({
     itemId: item.idx,
     onSuccess: () => {
       onDeleteSuccess();
-      toast({ title: "Transaction deleted successfully." });
+      toast({ title: t("transactionDeleted") });
     },
     onError: ({ response }) => {
       const message =
@@ -151,7 +165,7 @@ function StockForm({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -163,9 +177,11 @@ function StockForm({
     onSuccess: () => {
       toast({
         intent: type === "add" ? "successOutline" : "destructiveOutline",
-        title: `Stock ${
-          isEditMode ? "Updated" : type === "add" ? "added" : "reduced"
-        } successfully`,
+        title: t(
+          `stock${
+            isEditMode ? "Updated" : type === "add" ? "Added" : "Reduced"
+          }`,
+        ),
       });
       onClose();
     },
@@ -177,6 +193,7 @@ function StockForm({
           message: errorObj[key][0],
         });
       }
+
       const message =
         errorObj?.non_field_errors?.[0] ??
         errorObj?.field_errors?.[0] ??
@@ -184,7 +201,7 @@ function StockForm({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -230,6 +247,8 @@ function StockForm({
   const isPermissionEditStock = useStaffPermissionCheck("edit_adjustments");
   const isPermissionDeleteStock = useStaffPermissionCheck("delete_adjustments");
 
+  console.log({ type });
+
   return (
     <Form {...form}>
       <form
@@ -245,8 +264,14 @@ function StockForm({
                 name="quantity"
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
-                    <FormLabel className="capitalize">
-                      {isEditMode ? "Quantity" : `Quantity to ${type}`}
+                    <FormLabel>
+                      {t(
+                        isEditMode
+                          ? "quantity"
+                          : TRANSACTION_TYPE.addStock === type
+                            ? "quantityToAdd"
+                            : "quantityToReduce",
+                      )}
                     </FormLabel>
                     {item?.primary_unit &&
                     item?.secondary_unit &&
@@ -325,7 +350,7 @@ function StockForm({
               />
               <div className="flex items-center justify-between">
                 <p className="space-x-1">
-                  <BodySm as="span">Current Stock:</BodySm>
+                  <BodySm as="span">{t("currentStock")}:</BodySm>
                   <BodySm as="span" className="text-default font-medium">
                     {quantityFormatter(item?.net_quantity ?? 0)}{" "}
                     {item?.primary_unit_title}
@@ -333,7 +358,7 @@ function StockForm({
                 </p>
                 {!disableField && watchQuantity?.stock && isQuantityDirty && (
                   <p className="space-x-1">
-                    <BodySm as="span">New Stock:</BodySm>
+                    <BodySm as="span">{t("newStock")}:</BodySm>
                     <BodySm as="span" className="text-default font-medium">
                       {type === "add"
                         ? isEditMode
@@ -367,7 +392,7 @@ function StockForm({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {type === "add" ? "Purchase" : "Sales"} Price
+                      {t(type === "add" ? "purchasePrice" : "salesPrice")}
                     </FormLabel>
                     <FormControl>
                       <InputWithCurrencyPrefix
@@ -386,7 +411,7 @@ function StockForm({
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Adjusted Date</FormLabel>
+                    <FormLabel>{t("adjustedDate")}</FormLabel>
                     <DatePicker
                       date={field.value}
                       disabled={disableField}
@@ -402,12 +427,12 @@ function StockForm({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Remarks</FormLabel>
+                  <FormLabel>{t("remarks")}</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Write remarks here..."
                       intent="transparent"
                       disabled={disableField}
+                      placeholder={`${t("enterRemarks")}...`}
                       {...field}
                     />
                   </FormControl>
@@ -432,21 +457,25 @@ function StockForm({
                         iconStart={FilledTrashIcon}
                         intent="outline"
                       >
-                        Delete
+                        {t("delete")}
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContentBasic
-                      title={`Delete ${
-                        type === "add" ? "Added" : "Reduced"
-                      } Stock?`}
-                      description={`Are you sure you want to delete the ${
-                        type === "add" ? "added" : "reduced"
-                      } stock from this item?`}
+                      title={`${t(
+                        type === "add"
+                          ? "deleteAddedStock"
+                          : "deleteReducedStock",
+                      )}?`}
+                      description={t(
+                        type === "add"
+                          ? "deleteAddedStockConfirm"
+                          : "deleteReducedStockConfirm",
+                      )}
                     >
                       <AlertDialogFooter>
                         <AlertDialogCancel asChild>
                           <Button intent="outline" size="2">
-                            No, Keep
+                            {t("noKeep")}
                           </Button>
                         </AlertDialogCancel>
                         <ButtonWithLoader
@@ -459,7 +488,7 @@ function StockForm({
                             deleteTransactionMutation.isPending
                           }
                         >
-                          Yes, Delete
+                          {t("yesDelete")}
                         </ButtonWithLoader>
                       </AlertDialogFooter>
                     </AlertDialogContentBasic>
@@ -470,14 +499,14 @@ function StockForm({
                     iconStart={FilledEditIcon}
                     onClick={() => setDisableField(false)}
                   >
-                    Edit Stock
+                    {t("editStock")}
                   </Button>
                 )}
               </>
             ) : (
               <>
                 <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
+                  <Button intent="outline">{t("cancel")}</Button>
                 </DialogClose>
                 <ButtonWithLoader
                   disabledAndLoading={addReduceMutation.isPending}
@@ -485,7 +514,7 @@ function StockForm({
                   className="capitalize"
                   intent={type === "reduce" ? "secondary" : "primary"}
                 >
-                  {isEditMode ? "Update" : type} Stock
+                  {t(isEditMode ? "update" : `${type}Stock`)}
                 </ButtonWithLoader>
               </>
             )}
@@ -509,26 +538,27 @@ function getCurrentStock({
   return Number(netQuantity - totalChange);
 }
 
-function createBatchStockSchema(type) {
+function useBatchStockSchema(type) {
+  const { t } = useTranslation();
   return z.object({
-    batchName: z.string().min(1, { message: "Batch No is required" }),
+    batchName: z.string().min(1, { message: t("batchNoIsRequired") }),
     quantity: z.coerce
-      .number({ invalid_type_error: "Quantity must be a valid number" })
-      .min(1, { message: "Quantity is required" }),
+      .number({ invalid_type_error: t("quantityMustBeValidNo") })
+      .min(1, { message: t("quantityIsRequired") }),
     ...(type === "add"
       ? {
           purchasePrice: z.coerce
             .number({
-              invalid_type_error: "Purchase Price must be a valid number",
+              invalid_type_error: t("purchasePriceMustBeValidNo"),
             })
-            .min(1, { message: "Purchase Price is required" }),
+            .min(1, { message: t("purchasePriceIsRequired") }),
         }
       : {
           salesPrice: z.coerce
             .number({
-              invalid_type_error: "Sales Price must be a valid number",
+              invalid_type_error: t("salesPriceMustBeValidNo"),
             })
-            .min(1, { message: "Sales Price is required" }),
+            .min(1, { message: t("salesPriceIsRequired") }),
         }),
     description: z.string().optional(),
   });
@@ -536,8 +566,10 @@ function createBatchStockSchema(type) {
 
 function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
   const { toast } = useToast();
+  const batchStockSchema = useBatchStockSchema(type);
+
   const form = useForm({
-    resolver: zodResolver(createBatchStockSchema(type)),
+    resolver: zodResolver(batchStockSchema),
     defaultValues: {
       quantity: "0",
       purchasePrice: "0",
@@ -550,11 +582,10 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
     id: "9jDibgurHYNcCWCpRHxdEF",
     itemId,
     onSuccess: () => {
-      toast({
-        title: `Stock ${type === "add" ? "Added" : "Reduced"} Successfully`,
-      });
+      toast({ title: t(`stock${type === "add" ? "Added" : "Reduced"}`) });
       onClose();
     },
+
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
       const message =
@@ -562,7 +593,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -574,6 +605,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
       type === "add"
         ? quantity + parseInt(currentStock)
         : currentStock - quantity;
+
     updateBatchMutation.mutate({
       opening_stock: updatedQuantity,
       description,
@@ -596,7 +628,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Batch No.</FormLabel>
+                    <FormLabel>{t("batchNo")}.</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger size="2" intent="transparent">
@@ -621,7 +653,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
                 control={form.control}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Quantity</FormLabel>
+                    <FormLabel>{t("quantity")}</FormLabel>
                     <FormControl>
                       <InputwithIcons
                         intent="transparent"
@@ -639,7 +671,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
                   control={form.control}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Purchase Price</FormLabel>
+                      <FormLabel>{t("purchasePrice")}</FormLabel>
                       <FormControl>
                         <InputwithIcons
                           intent="transparent"
@@ -657,7 +689,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
                   control={form.control}
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Sales Price</FormLabel>
+                      <FormLabel>{t("salesPrice")}</FormLabel>
                       <FormControl>
                         <InputwithIcons
                           intent="transparent"
@@ -676,11 +708,11 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Textarea
                       intent="transparent"
-                      placeholder="Write Description here...."
+                      placeholder={`${t("enterDescription")}...`}
                       {...field}
                     />
                   </FormControl>
@@ -693,7 +725,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
 
         <DialogFooterBordered>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
             disabledAndLoading={updateBatchMutation.isPending}
@@ -701,7 +733,7 @@ function BatchStockForm({ type, onClose, itemId, currentStock, ...props }) {
             className="capitalize"
             intent={type === "add" ? "primary" : "secondary"}
           >
-            {type} Stock
+            {t(`${type}Stock`)}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
@@ -714,9 +746,7 @@ function SerialAddStock({ className }) {
   const [addManually, setAddManually] = useState(false);
 
   const form = useForm({
-    defaultValues: {
-      serialNumbers: [{ serialNo: "" }],
-    },
+    defaultValues: { serialNumbers: [{ serialNo: "" }] },
   });
 
   const { fields, append, remove } = useFieldArray({
@@ -734,19 +764,19 @@ function SerialAddStock({ className }) {
         <div className="flex pb-6 flex-col items-center">
           <figure className="w-[226px] aspect-square "></figure>
           <div className="text-center space-y-1.5">
-            <HeadingLg>Ready to Add Your Products?</HeadingLg>
-            <BodyMd>You can do it by typing it manually.</BodyMd>
+            <HeadingLg>{t("readyToAddProducts")}?</HeadingLg>
+            <BodyMd>{t("youCanDoItTypingManually")}.</BodyMd>
           </div>
           <div className="mt-6 flex gap-x-3 justify-center">
             <Button size="2" intent="outline">
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               size="2"
               iconStart={PlusIcon}
               onClick={() => setAddManually(true)}
             >
-              Add Manually
+              {t("addManually")}
             </Button>
           </div>
         </div>
@@ -754,12 +784,16 @@ function SerialAddStock({ className }) {
         <div>
           <div className="mb-4 rounded-4 px-4 py-3 space-y-4 bg-tertiary">
             <div className="flex items-center justify-between">
-              <BodyMd className="text-default-secondary">Current Stock</BodyMd>
+              <BodyMd className="text-default-secondary">
+                {t("currentStock")}
+              </BodyMd>
               <BodyMd className="font-medium">{currentStock} Pcs</BodyMd>
             </div>
             {currentStock !== currentStock + fields.length && (
               <div className="flex items-center justify-between">
-                <BodyMd className="text-default-secondary">New Stock</BodyMd>
+                <BodyMd className="text-default-secondary">
+                  {t("newStock")}
+                </BodyMd>
                 <BodyMd className="text-primary font-medium">
                   {currentStock + fields.length} Pcs
                 </BodyMd>
@@ -774,17 +808,19 @@ function SerialAddStock({ className }) {
                     <FormField
                       key={field.id}
                       control={form.control}
-                      rules={{ required: "Serial number cannot be empty" }}
+                      rules={{ required: t("serialNumberIsRequired") }}
                       name={`serialNumbers[${index}].serialNo`}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel hidden>Serial No {index + 1}</FormLabel>
+                          <FormLabel hidden>
+                            {t("serialNo")} {index + 1}
+                          </FormLabel>
                           <div className="flex gap-2">
                             <div className="flex-grow">
                               <FormControl>
                                 <Input
                                   intent="transparent"
-                                  placeholder="Enter Serial number"
+                                  placeholder={t("enterSerialNumber")}
                                   {...field}
                                 />
                               </FormControl>
@@ -809,15 +845,15 @@ function SerialAddStock({ className }) {
                     iconStart={PlusIcon}
                     onClick={() => append({ serialNo: "" })}
                   >
-                    Add More Serial No.
+                    {t("addMoreSerialNo")}
                   </Button>
                 </div>
               </DialogContentBorderedScrollableArea>
               <DialogFooterBordered>
                 <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
+                  <Button intent="outline">{t("cancel")}</Button>
                 </DialogClose>
-                <Button type="submit">Add Stock</Button>
+                <Button type="submit">{t("addStock")}</Button>
               </DialogFooterBordered>
             </form>
           </Form>
@@ -828,20 +864,23 @@ function SerialAddStock({ className }) {
 }
 
 function SerialReduceStock({ className, item, onClose }) {
-  const [search, setSearch] = useState("");
   const { toast } = useToast();
+  const { t } = useTranslation();
+  const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
+
   const { data: serialNums, isLoading } = useInventorySerialNumbers({
     search: debouncedSearch,
     item: item?.idx,
   });
+
   const [reduceNums, setReduceNums] = useState([]);
   const reduceSerialNumberMutation = useReduceSerialNumber({
     id: item?.idx,
     onSuccess: () => {
       toast({
         intent: "destructiveOutline",
-        title: "Stock reduced successfully",
+        title: t("stockReduced"),
       });
       onClose();
     },
@@ -852,7 +891,7 @@ function SerialReduceStock({ className, item, onClose }) {
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -866,7 +905,7 @@ function SerialReduceStock({ className, item, onClose }) {
   return (
     <form onSubmit={onsubmit} className={className}>
       <div className="flex bg-tertiary rounded-4 px-4 py-3 items-center justify-between">
-        <BodyMd className="text-default-secondary">Current Stock</BodyMd>
+        <BodyMd className="text-default-secondary">{t("currentStock")}</BodyMd>
         <BodyMd className="font-medium">7 Pcs</BodyMd>
       </div>
       <div className="mt-4">
@@ -874,19 +913,18 @@ function SerialReduceStock({ className, item, onClose }) {
           <div className="pt-10 px-6 rounded-5 border border-soft pb-16">
             <figure className="w-[226px] aspect-square mx-auto"></figure>
             <div className="space-y-1.5 text-center">
-              <HeadingLg>No Stock Available!</HeadingLg>
+              <HeadingLg>{t("noStockAvailable")}</HeadingLg>
               <BodyMd className="text-default-secondary">
-                Before reducing stock, ensure items have been added to
-                inventory.
+                {t("beforeReducingStockEnsureItemsInInventory")}.
               </BodyMd>
             </div>
             <div className="mt-4 flex items-center justify-center gap-x-3 ">
               <Button size="2" iconStart={PlusIcon}>
-                Add Stock
+                {t("addStock")}
               </Button>
               <DialogClose>
                 <Button size="2" intent="outline">
-                  Close
+                  {t("close")}
                 </Button>
               </DialogClose>
             </div>
@@ -897,7 +935,7 @@ function SerialReduceStock({ className, item, onClose }) {
               value={search}
               onValueChange={setSearch}
               className="bg-transparent"
-              placeholder="Search items..."
+              placeholder={`${t("searchItems")}...`}
             />
             <div className="mt-4">
               {serialNums?.count > 0 ? (
@@ -927,9 +965,9 @@ function SerialReduceStock({ className, item, onClose }) {
                 <div className="py-6 rounded-5 border border-soft">
                   <div className="space-y-1.5 text-center">
                     <figure className="w-[226px] aspect-square mx-auto"></figure>
-                    <HeadingLg>No Serial Number Found!</HeadingLg>
+                    <HeadingLg>{t("noSerialNumberFound")}!</HeadingLg>
                     <BodyMd className="text-default-secondary">
-                      Please search different serial number
+                      {t("searchDiffSerialNumber")}
                     </BodyMd>
                   </div>
                 </div>
@@ -937,14 +975,14 @@ function SerialReduceStock({ className, item, onClose }) {
             </div>
             <DialogFooterBordered>
               <DialogClose asChild>
-                <Button intent="outline">Cancel</Button>
+                <Button intent="outline">{t("cancel")}</Button>
               </DialogClose>
               <ButtonWithLoader
-                disabledAndLoading={reduceSerialNumberMutation.isPending}
                 type="submit"
                 intent="secondary"
+                disabledAndLoading={reduceSerialNumberMutation.isPending}
               >
-                Reduce Stock
+                {t("reduceStock")}
               </ButtonWithLoader>
             </DialogFooterBordered>
           </Fragment>

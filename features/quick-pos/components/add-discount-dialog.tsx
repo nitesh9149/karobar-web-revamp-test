@@ -18,6 +18,7 @@ import {
 import { PositiveDecimalInput } from "@/components/ui/input";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useTranslation } from "@/lib/next-i18next";
 import { cn } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -31,6 +32,7 @@ const AddDiscountDialog = ({
   action = ({}) => {},
   discount,
 }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -88,7 +90,7 @@ const AddDiscountDialog = ({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title={`${isEditMode ? "Edit" : "Apply"} Discount`}
+        title={`${isEditMode ? "editDiscount" : "applyDiscount"}`}
         className="max-w-[480px]"
       >
         <div>
@@ -101,7 +103,7 @@ const AddDiscountDialog = ({
               }}
             >
               <div className="flex justify-between items-center bg-tertiary p-3 rounded-4">
-                <BodyMd>Total Amount</BodyMd>
+                <BodyMd>{t("totalAmount")}</BodyMd>
                 <BodyMd className="font-medium">
                   {currencyFormatter(subtotal)}
                 </BodyMd>
@@ -112,7 +114,7 @@ const AddDiscountDialog = ({
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <FormLabel className="font-normal text-16 flex-shrink-0">
-                      Discount
+                      {t("discount")}
                     </FormLabel>
 
                     <div className="flex items-center gap-2">
@@ -178,16 +180,16 @@ const AddDiscountDialog = ({
                     intent="ghost"
                     className="text-error"
                   >
-                    Remove
+                    {t("remove")}
                   </Button>
                 )}
                 <div className="flex items-center gap-3">
                   <DialogClose asChild>
-                    <Button intent="outline">Cancel</Button>
+                    <Button intent="outline">{t("cancel")}</Button>
                   </DialogClose>
 
                   <Button type="submit">
-                    {isEditMode ? "Update" : "Apply"} Discount
+                    {isEditMode ? t("updateDiscount") : t("applyDiscount")}
                   </Button>
                 </div>
               </DialogFooterBordered>

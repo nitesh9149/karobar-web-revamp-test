@@ -13,12 +13,12 @@ import {
   useTransactionDetail,
 } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useErrorBoundary } from "react-error-boundary";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function EditQuotationPage() {
   const router = useRouter();
@@ -53,9 +53,9 @@ export default function EditQuotationPage() {
   }
   return (
     <>
-      <NextSeo title="Edit Quotation" />
+      <NextSeo title="editQuotation" />
       <Page className="bg-secondary">
-        <PageHeader back title="Edit Quotation">
+        <PageHeader back title="editQuotation">
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>
@@ -67,7 +67,7 @@ export default function EditQuotationPage() {
                     <SettingsIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title="Transaction Settings" />
+                <TooltipContent title="transactionSettings" />
               </Tooltip>
             )}
           </PageActions>

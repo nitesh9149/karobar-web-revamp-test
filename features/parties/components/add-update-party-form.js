@@ -7,7 +7,12 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, PhoneNumberInput } from "@/components/ui/input";
+import {
+  DatePicker,
+  Input,
+  PanNumberInput,
+  PhoneNumberInput,
+} from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import {
@@ -54,24 +59,29 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
 
 const partyTypes = [
-  { label: "Customer", value: CUSTOMER },
-  { label: "Supplier", value: SUPPLIER },
+  { label: "customer", value: CUSTOMER },
+  { label: "supplier", value: SUPPLIER },
 ];
 
-const partySchema = z
-  .object({
-    fullName: z.string().min(1, { message: "Full name is required" }),
-    partyEmail: z.union([
-      z.literal(""),
-      z.string().email({ message: "Please enter a valid email address" }),
-    ]),
-  })
-  .passthrough();
+function usePartySchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      fullName: z.string().min(1, { message: t("partyNameRequired") }),
+      partyEmail: z.union([
+        z.literal(""),
+        z.string().email({ message: t("enterValidEmailAddress") }),
+      ]),
+    })
+    .passthrough();
+}
 
 const AddEditPartyForm = ({
   saveAndAddNew = true,
@@ -85,9 +95,9 @@ const AddEditPartyForm = ({
   const router = useRouter();
   const { toast } = useToast();
   const partyId = router.query.id;
+  const { t } = useTranslation();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
-  const userCountryName = useUserStore((state) => state.user.country.name);
-  const isNepal = userCountryName === "Nepal";
+  const country = useUserCountry();
 
   const { isPersonalFinance, uploadPartyImage, partyCategory } =
     useBusinessStore(
@@ -113,6 +123,7 @@ const AddEditPartyForm = ({
   // const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
 
   const defaultPartyType = !isPermissionCreateCustomer ? SUPPLIER : CUSTOMER;
+  const partySchema = usePartySchema();
 
   const form = useForm({
     resolver: zodResolver(partySchema),
@@ -164,10 +175,11 @@ const AddEditPartyForm = ({
       }
 
       toast({
-        title: `Party ${editMode ? "updated" : "added"} successfully!`,
-        description: `${data.name} has been ${
-          editMode ? "updated successfully!" : `added as a ${data.party_type}`
-        }`,
+        title: t(`party${editMode ? "Updated" : "Added"}`),
+        description: t(`party${editMode ? "Updated" : "Added"}Desc`, {
+          name: data.name,
+          type: data.party_type,
+        }),
       });
 
       if (saveAndAddNewMode) {
@@ -244,7 +256,7 @@ const AddEditPartyForm = ({
     !editMode &&
       formData.append("opening_balance", debitOrCredit + (openingBalance || 0));
     asOfDate && formData.append("opening_date", formatISO(asOfDate));
-    isNepal && formData.append("pan_number", panNo);
+    country.enablePan && formData.append("pan_number", panNo);
     formData.append("share_link", true);
 
     // formData.append(
@@ -319,13 +331,13 @@ const AddEditPartyForm = ({
                   render={({ field }) => {
                     return (
                       <FormItem>
-                        <FormLabel>Full Name*</FormLabel>
+                        <FormLabel>{t("fullName")}*</FormLabel>
                         <FormControl>
                           <Input
                             autoFocus
                             maxLength="100"
                             intent="transparent"
-                            placeholder="Enter the name of party"
+                            placeholder="enterNameOfParty"
                             {...field}
                           />
                         </FormControl>
@@ -341,13 +353,13 @@ const AddEditPartyForm = ({
                   aria-required
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phone Number</FormLabel>
+                      <FormLabel>{t("phoneNumber")}</FormLabel>
                       <FormControl>
                         <PhoneNumberInput
-                          intent="transparent"
                           minLength={7}
                           maxLength={20}
-                          placeholder="Enter party phone no."
+                          intent="transparent"
+                          placeholder="enterPartyPhoneNumber"
                           {...field}
                         />
                       </FormControl>
@@ -362,7 +374,7 @@ const AddEditPartyForm = ({
                     name="partyCategory"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Party Category</FormLabel>
+                        <FormLabel>{t("partyCategory")}</FormLabel>
                         <PartyCategoryCombobox
                           value={field.value}
                           onChange={field.onChange}
@@ -379,7 +391,7 @@ const AddEditPartyForm = ({
                     name="partyType"
                     render={({ field }) => (
                       <FormItem>
-                        <Label>Party Type</Label>
+                        <Label>{t("partyType")}</Label>
                         <ButtonRadioGroup
                           value={field.value}
                           onValueChange={(value) => {
@@ -397,16 +409,16 @@ const AddEditPartyForm = ({
                         >
                           {partyTypesByPermissions.map(({ label, value }) => (
                             <ButtonRadioItem
+                              size="2"
+                              key={value}
+                              value={value}
                               intent={
                                 field.value === value
                                   ? "primaryAccentBordered"
                                   : "neutralAccent"
                               }
-                              size="2"
-                              key={value}
-                              value={value}
                             >
-                              {label}
+                              {t(label)}
                             </ButtonRadioItem>
                           ))}
                         </ButtonRadioGroup>
@@ -424,14 +436,14 @@ const AddEditPartyForm = ({
             >
               <TabsList className="mt-2 mb-8">
                 {!editMode && (
-                  <TabsTrigger value="credit">Credit Info</TabsTrigger>
+                  <TabsTrigger value="credit">{t("creditInfo")}</TabsTrigger>
                 )}
 
                 <TabsTrigger
                   value="additional"
                   error={Boolean(hasErrorInAdditionalFieldsTab)}
                 >
-                  Additional Info
+                  {t("additionalInfo")}
                 </TabsTrigger>
               </TabsList>
 
@@ -444,7 +456,7 @@ const AddEditPartyForm = ({
                         name="openingBalance"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Opening Balance</FormLabel>
+                            <FormLabel>{t("openingBalance")}</FormLabel>
                             <FormControl>
                               <InputWithCurrencyPrefix
                                 autoComplete="off"
@@ -480,7 +492,7 @@ const AddEditPartyForm = ({
                                           : "neutralAccent"
                                       }
                                     >
-                                      {label}
+                                      {t(label)}
                                     </ButtonRadioItem>
                                   ),
                                 )}
@@ -497,7 +509,7 @@ const AddEditPartyForm = ({
                       name="asOfDate"
                       render={({ field }) => (
                         <FormItem className="bg-sidebar-neutral-5">
-                          <FormLabel>As of Date</FormLabel>
+                          <FormLabel>{t("asOfDate")}</FormLabel>
                           <DatePicker
                             date={field.value}
                             setDate={field.onChange}
@@ -517,12 +529,12 @@ const AddEditPartyForm = ({
                     name="partyAddress"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Address</FormLabel>
+                        <FormLabel>{t("address")}</FormLabel>
                         <FormControl>
                           <Input
-                            intent="transparent"
                             maxLength="100"
-                            placeholder="Enter party's address"
+                            intent="transparent"
+                            placeholder="enterPartyAddress"
                             {...field}
                           />
                         </FormControl>
@@ -535,12 +547,12 @@ const AddEditPartyForm = ({
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email</FormLabel>
+                        <FormLabel>{t("email")}</FormLabel>
                         <FormControl>
                           <Input
                             maxLength="254"
                             intent="transparent"
-                            placeholder="Enter party's email"
+                            placeholder="enterPartyEmail"
                             {...field}
                           />
                         </FormControl>
@@ -549,23 +561,19 @@ const AddEditPartyForm = ({
                     )}
                   />
 
-                  {isNepal && (
+                  {country.enablePan && (
                     <FormField
                       name="panNo"
                       control={form.control}
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>PAN No</FormLabel>
+                          <FormLabel>{t(country.panNumberTerm)}</FormLabel>
                           <FormControl>
-                            <Input
-                              min="0"
-                              type="number"
+                            <PanNumberInput
                               intent="transparent"
-                              placeholder="Enter pan number"
+                              placeholder="enterNumber"
                               {...field}
-                              onChange={(e) =>
-                                field.onChange(e.target.value.slice(0, 9))
-                              }
+                              onChange={field.onChange}
                             />
                           </FormControl>
                           <FormMessage />
@@ -646,42 +654,38 @@ const AddEditPartyForm = ({
           {editMode ? (
             <Fragment>
               <DialogClose asChild>
-                <Button intent="outline">Cancel</Button>
+                <Button intent="outline">{t("cancel")}</Button>
               </DialogClose>
 
               <ButtonWithLoader
                 type="submit"
                 disabledAndLoading={createOrUpdateMutation.isPending}
               >
-                Update Details
+                {t("updateDetails")}
               </ButtonWithLoader>
             </Fragment>
           ) : (
             <Fragment>
               <ButtonWithLoader
                 type="submit"
-                onClick={() => {
-                  setSaveAndAddNewMode(false);
-                }}
+                onClick={() => setSaveAndAddNewMode(false)}
                 disabledAndLoading={
                   !saveAndAddNewMode && createOrUpdateMutation.isPending
                 }
               >
-                Save Party
+                {t("saveParty")}
               </ButtonWithLoader>
               {saveAndAddNew && (
                 <ButtonWithLoader
                   type="submit"
                   intent="outline"
                   className="-order-1"
-                  onClick={() => {
-                    setSaveAndAddNewMode(true);
-                  }}
+                  onClick={() => setSaveAndAddNewMode(true)}
                   disabledAndLoading={
                     saveAndAddNewMode && createOrUpdateMutation.isPending
                   }
                 >
-                  Save & New
+                  {t("saveAndNew")}
                 </ButtonWithLoader>
               )}
             </Fragment>
@@ -704,6 +708,7 @@ const PartyCategoryCombobox = forwardRef(function (
   inputRef,
 ) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
 
   const debouncedQuery = useDebounce(query);
@@ -718,7 +723,7 @@ const PartyCategoryCombobox = forwardRef(function (
       },
       onError: (error) => {
         const message =
-          error?.response?.data?.detail?.name?.[0] || "Something went wrong";
+          error?.response?.data?.detail?.name?.[0] || t("somethingWentWrong");
         toast({ title: message, intent: "destructiveOutline" });
       },
     });
@@ -734,7 +739,7 @@ const PartyCategoryCombobox = forwardRef(function (
 
         if (query.length > 100) {
           toast({
-            title: "Party Category Name cannot be more than 100 characters",
+            title: t("partyCategoryNameLimit"),
             intent: "destructiveOutline",
           });
 
@@ -756,13 +761,15 @@ const PartyCategoryCombobox = forwardRef(function (
           maxLength="100"
           isCreating={isPending}
           intent="transparent"
-          placeholder="Search party category..."
+          placeholder={`${t("searchPartyCategory")}...`}
           onChange={(event) => {
             const value = event.target.value;
             setQuery(value);
             debouncedTrackSearchCategory({ value });
           }}
-          displayValue={(value) => (isPending ? "Creating...." : value?.name)}
+          displayValue={(value) =>
+            isPending ? `${t("creating")}...` : value?.name
+          }
         />
       </FormControl>
 
@@ -781,7 +788,7 @@ const PartyCategoryCombobox = forwardRef(function (
               <PlusIcon />
             </span>
             <span className="flex items-center gap-x-0.5">
-              {`Add "${query}" to Categories`}
+              {t("addNewCategoryToCategories", { category: query })}
             </span>
           </ComboboxItem>
         ) : isLoading ? (

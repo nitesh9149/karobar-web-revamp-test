@@ -1,4 +1,3 @@
-import { NextSeo } from "next-seo";
 import { ManageStaffsDialogs } from "@/features/staffs/components/manage-staffs-dialogs";
 import { WatchVideo } from "@/features/staffs/components/watch-video";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
@@ -7,27 +6,35 @@ import { StaffsTable } from "@/features/staffs/components/staffs-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useInfiniteStaffs } from "@/features/staffs/queries-mutations";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+import { region } from "@/config/region";
+
 const ManageStaffsPage = () => {
+  const { t } = useTranslation();
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
     useInfiniteStaffs();
-  const staffList = data?.pages.flatMap((page) => page.results);
+
   const staffsCount = data?.pages?.[0]?.count ?? 0;
+  const staffList = data?.pages.flatMap((page) => page.results);
 
   return (
     <>
-      <NextSeo title="Manage Staffs" />
+      <NextSeo title="manageStaffs" />
       <Page>
         <PageHeader
-          title={`Manage Staffs ${
+          title={`${t("manageStaffs")} ${
             staffsCount > 0 ? "(" + staffsCount + ")" : ""
           }`}
         >
-          <PageActions>
-            <ManageStaffsDialogs
-              isEditMode={false}
-              rolePermissions={{ ...rolePermissions }}
-            />
-          </PageActions>
+          {region.enableMultiStaff && (
+            <PageActions>
+              <ManageStaffsDialogs
+                isEditMode={false}
+                rolePermissions={{ ...rolePermissions }}
+              />
+            </PageActions>
+          )}
         </PageHeader>
         <div className="pt-10">
           <WatchVideo />

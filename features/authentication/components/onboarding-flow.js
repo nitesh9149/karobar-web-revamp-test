@@ -6,17 +6,20 @@ import {
 import { LoginByPhoneNumberForm } from "@/features/authentication/components/login-by-phone-number";
 import { BodyLg, Heading2xl } from "@/components/ui/typography";
 import { cn } from "@/utils";
-import Image from "next/image";
-import { LoginViaGoogle } from "@/features/authentication/components/social-sign-in";
 import { LoginViaQrCode } from "@/features/authentication/components/login-via-qr-code";
 import { OtpVerification } from "@/features/authentication/components/otp-verification";
 import { LoginSlider } from "./login-slider";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
+import { useTranslation } from "next-i18next";
+import { LanguageSelect } from "@/components/language-select";
+import RegionImage from "@/components/region-image";
+import { LoginViaGoogle } from "./social-sign-in";
 
 function OnboardingFlow() {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [country, setCountry] = useState(REGION.defaultCountry);
+  const [country, setCountry] = useState(region.defaultCountry);
 
   return step === 0 ? (
     <div className="w-full max-w-7xl mx-auto">
@@ -31,52 +34,58 @@ function OnboardingFlow() {
               <div className="flex items-center justify-between">
                 <div className="flex">
                   <LightAndClassicModeImage>
-                    <Image
-                      alt="Logo for karobar"
+                    <RegionImage
                       width={132}
                       height={24}
-                      src={REGION.logo.light}
+                      src="logo-light.png"
+                      alt={`Logo for ${region.appName}`}
                     />
                   </LightAndClassicModeImage>
                   <DarkModeImage>
-                    <Image
-                      alt="Logo for karobar"
+                    <RegionImage
                       width={132}
                       height={24}
-                      src={REGION.logo.dark}
+                      src="logo-dark.png"
+                      alt={`Logo for ${region.appName}`}
                     />
                   </DarkModeImage>
                 </div>
+                <LanguageSelect />
               </div>
             </div>
 
             <div className="space-y-8">
               <div className="space-y-3">
-                <Heading2xl>Let’s Get Started</Heading2xl>
+                <Heading2xl>{t("letsGetStarted")}</Heading2xl>
                 <BodyLg className="text-default-secondary font-normal" as="p">
-                  Please Login to Continue
+                  {t("pleaseLoginToContinue")}
                 </BodyLg>
               </div>
               <div className="space-y-8">
-                <Fragment>
-                  <LoginByPhoneNumberForm
-                    country={country}
-                    setCountry={setCountry}
-                    afterSubmit={(phoneNumber) => {
-                      setStep(1);
-                      setPhoneNumber(phoneNumber);
-                    }}
-                  />
-                  <div className="after:top-1/2 after:-translate-y-1/2 text-center relative after:contents-[''] after:absolute after:inset-x-0 after:border after:border-soft ">
-                    <span className="px-2 bg-background font-medium text-16 text-default  relative z-10">
-                      or
-                    </span>
-                  </div>
-                </Fragment>
+                {region.hasPhoneLogin && (
+                  <Fragment>
+                    <LoginByPhoneNumberForm
+                      country={country}
+                      setCountry={setCountry}
+                      afterSubmit={(phoneNumber) => {
+                        setStep(1);
+                        setPhoneNumber(phoneNumber);
+                      }}
+                    />
+                    <div className="after:top-1/2 after:-translate-y-1/2 text-center relative after:contents-[''] after:absolute after:inset-x-0 after:border after:border-soft ">
+                      <span className="px-2 bg-background font-medium text-16 text-default  relative z-10">
+                        {t("or")}
+                      </span>
+                    </div>
+                  </Fragment>
+                )}
+
                 <ul className="[&>li>button]:w-full space-y-4">
-                  {/* <li>
-                    <LoginViaGoogle />
-                  </li> */}
+                  {region.hasSocialLogin && (
+                    <li>
+                      <LoginViaGoogle />
+                    </li>
+                  )}
                   <li>
                     <LoginViaQrCode />
                   </li>
@@ -86,7 +95,7 @@ function OnboardingFlow() {
           </div>
         </div>
         <div className="md:block hidden bg-tertiary rounded-5 p-12">
-          <LoginSlider />
+          <LoginSlider country={country} />
         </div>
       </section>
     </div>

@@ -9,15 +9,15 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { AccountsBreakDownCard } from "@/features/dashboard/components/accounts-breakdown-card";
 import { TopCustomerOrSupplierCard } from "@/features/dashboard/components/top-customer-or-supplier-card";
 import { TopSellingOrPurchasedItemCard } from "@/features/dashboard/components/top-selling-or-purchased-item-card";
-import { NextSeo } from "next-seo";
 import { InsightLink } from "@/features/dashboard/components/insight-item";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function PurchaseInsightsPage() {
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
   return (
     <Page>
-      <NextSeo title="Purchase Insights" />
-      <PageHeader back title="Purchase Insights">
+      <NextSeo title="purchaseInsights" />
+      <PageHeader back title="purchaseInsights">
         <InsightsPageActions
           value={duration}
           activeIntent="blue"
@@ -31,16 +31,16 @@ export default function PurchaseInsightsPage() {
             <AccountsBreakDownCard
               type="purchase"
               duration={duration}
-              title="Purchase Breakdown"
+              title="purchaseBreakdown"
             />
             <TopSellingOrPurchasedItemCard
               type="purchase"
               duration={duration}
-              title="Top Purchased Items"
+              title="topPurchasedItems"
             >
               <InsightLink
+                label="viewAllPurchasedItems"
                 href={`/purchase/top/purchased-items?duration=${duration}`}
-                label="View all Purchased Items"
               />
             </TopSellingOrPurchasedItemCard>
           </div>
@@ -48,11 +48,11 @@ export default function PurchaseInsightsPage() {
             <TopCustomerOrSupplierCard
               type="purchase"
               duration={duration}
-              title="Top Suppliers"
+              title="topSuppliers"
             >
               <InsightLink
+                label="viewAllSuppliers"
                 href={`/purchase/top/suppliers?duration=${duration}`}
-                label="View all Suppliers"
               />
             </TopCustomerOrSupplierCard>
           </div>

@@ -2,17 +2,18 @@ import React from "react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { Skeleton } from "@/components/ui/skeleton";
-import { NextSeo } from "next-seo";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { ManageInvoiceSettingsSection } from "@/components/settings/invoice-print/manage-invoice-settings";
+
+import { NextSeo } from "@/lib/next-seo";
 
 const InvoicePrintSettingsPage = () => {
   const { data: paymentMethods, isLoading } = usePaymentAccounts();
   return (
     <>
-      <NextSeo title="Invoice Settings" />
+      <NextSeo title="invoicePrintSettings" />
       <Page className="bg-secondary px-8 max-w-[620px] space-y-6">
-        <PageHeader title="Invoice Print Settings" />
+        <PageHeader title="invoicePrintSettings" />
         {isLoading ? (
           <InvoiceSettingsSkeleton />
         ) : (

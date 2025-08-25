@@ -1,20 +1,39 @@
 import { useUserStore } from "@/stores/user";
 import { PositiveDecimalInput } from "./ui/input";
 import { forwardRef } from "react";
-import { currencies } from "@/config/region";
+import { useTranslation } from "@/lib/next-i18next";
+import { CurrencyPositionEnum } from "@/config/region";
 
-const InputWithCurrencyPrefix = forwardRef((props, ref) => {
-  const { preferences } = useUserStore();
-  const isNepaliRupees = currencies.npr.code === preferences.currency.code;
+const InputWithCurrencyPrefix = forwardRef(
+  ({ currencyCodeAtStart, ...props }, ref) => {
+    const { t } = useTranslation();
+    const { preferences } = useUserStore();
 
-  return (
-    <PositiveDecimalInput
-      ref={ref}
-      {...props}
-      startIcon={`${preferences.currency.code}${isNepaliRupees ? "." : ""}`}
-    />
-  );
-});
+    const translatedCurrencyCode = t(preferences.currency.translation);
+
+    const isCurrencyPositionStart =
+      preferences.currencyPosition === CurrencyPositionEnum.start;
+
+    const removeTrailingDot = translatedCurrencyCode.includes(".")
+      ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
+      : translatedCurrencyCode;
+
+    return (
+      <PositiveDecimalInput
+        ref={ref}
+        startIcon={
+          currencyCodeAtStart
+            ? translatedCurrencyCode
+            : isCurrencyPositionStart
+              ? translatedCurrencyCode
+              : null
+        }
+        endIcon={isCurrencyPositionStart ? null : removeTrailingDot}
+        {...props}
+      />
+    );
+  },
+);
 
 InputWithCurrencyPrefix.displayName = "InputWithCurrencyPrefix";
 

@@ -24,9 +24,14 @@ import {
 } from "./preview-invoice-sales-purchase-pdf";
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
-import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
 import ThermalPrinterButton from "../ReceiptPrinter";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { useLanguage } from "@/hooks/use-language";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -34,7 +39,11 @@ const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
 
 const PreviewInvoice = () => {
   const router = useRouter();
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const { invoiceId, type } = router.query;
+  const [selectedLanguage] = useLanguage();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const { data: invoiceDetails, isLoading } = useTransactionDetail(invoiceId);
   const { data: paymentMethods, isPaymentMethodsLoading } =
     usePaymentAccounts();
@@ -74,6 +83,9 @@ const PreviewInvoice = () => {
   };
 
   const contextValues = {
+    t,
+    country,
+    selectedLanguage,
     isQuotation,
     permissions,
     preferences,
@@ -82,12 +94,14 @@ const PreviewInvoice = () => {
     dateFormatter,
     currencyPositionFormatter,
     numberToWordFormatter,
+    translateTypeWithNumber,
   };
 
-  const printText =
+  const printText = t(
     invoiceSettings?.defaultPrintType === "thermal"
-      ? "Print Receipt"
-      : "Print PDF";
+      ? "printReceipt"
+      : "printPDF",
+  );
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
   const printPageSize = invoiceSettings?.printPageSize;
@@ -119,9 +133,14 @@ const PreviewInvoice = () => {
       />
     );
 
+  const translatedInvoiceTypeTitle = t(
+    INVOICE_TYPE_TITLE[invoiceDetails?.type],
+  );
   return (
     <>
-      <NextSeo title={`Preview ${INVOICE_TYPE_TITLE[invoiceDetails?.type]}`} />
+      <NextSeo
+        title={t("previewTextFill", { text: translatedInvoiceTypeTitle })}
+      />
       <div className="flex flex-col md:flex-row gap-y-4 items-start justify-between md:items-center py-6 px-4 md:px-6 bg-background">
         <div className="flex gap-1 items-center">
           <GoBackButton />
@@ -129,7 +148,7 @@ const PreviewInvoice = () => {
             <Skeleton className="w-60 h-6 rounded-4" />
           ) : (
             <HeadingLg>
-              {INVOICE_TYPE_TITLE[invoiceDetails?.type]} #
+              {translatedInvoiceTypeTitle} #
               {invoiceDetails?.manual_number || invoiceDetails?.number}
             </HeadingLg>
           )}
@@ -142,8 +161,8 @@ const PreviewInvoice = () => {
                   {previewInvoiceStyle}
                 </BridgeContextProvider>
               }
-              fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-                INVOICE_TYPE_TITLE[invoiceDetails?.type]
+              fileName={`${invoiceDetails?.party_details?.name || t("cash")} ${
+                translatedInvoiceTypeTitle
               }.pdf`}
             >
               {({ loading, error }) => (
@@ -161,7 +180,7 @@ const PreviewInvoice = () => {
                   <span>
                     <DownloadIcon />
                   </span>
-                  Download PDF
+                  {t("downloadPDF")}
                 </button>
               )}
             </PDFDownloadLink>

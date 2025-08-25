@@ -19,7 +19,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const AllPartyPdf = ({ reports, pdfProps, partyCategory }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -30,33 +30,33 @@ export const AllPartyPdf = ({ reports, pdfProps, partyCategory }) => {
             style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
           >
             <View style={pdfStyle.reportsLabelValueWrapper}>
-              <Text style={pdfStyle.reportTitle}>All Party Report</Text>
+              <Text style={pdfStyle.reportTitle}>{t("allPartyReport")}</Text>
               <ReportPDFLabelValueDisplay
-                label="Party Type"
+                label="partyType"
                 value={pdfProps?.partyType}
               />
               <ReportPDFLabelValueDisplay
-                label="Due Type"
+                label="dueType"
                 value={pdfProps?.dueType}
               />
               {partyCategory && (
                 <ReportPDFLabelValueDisplay
-                  label="Party Category"
+                  label="partyCategory"
                   value={pdfProps?.partyCategoryName}
                 />
               )}
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
-                label="Receivable Amount"
                 width="75"
                 color="dark"
+                label={`${t("receivable")} ${t("amount")}`}
                 value={currencyPositionFormatter(pdfProps?.receivable ?? 0)}
               />
               <ReportPDFLabelValueDisplay
-                label="Payable Amount"
                 width="75"
                 color="dark"
+                label={`${t("payable")} ${t("amount")}`}
                 value={currencyPositionFormatter(
                   Math.abs(pdfProps?.payable ?? 0),
                 )}
@@ -65,15 +65,15 @@ export const AllPartyPdf = ({ reports, pdfProps, partyCategory }) => {
           </View>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Transactions"
+            infoTitle={t("totalTransactions")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead flexValue="1 1 28%">Party Name</PDFTableHead>
-              <PDFTableHead>Contact</PDFTableHead>
-              <PDFTableHead>Receivable</PDFTableHead>
-              <PDFTableHead>Payable</PDFTableHead>
+              <PDFTableHead flexValue="1 1 28%">{t("partyName")}</PDFTableHead>
+              <PDFTableHead>{t("contact")}</PDFTableHead>
+              <PDFTableHead>{t("receivable")}</PDFTableHead>
+              <PDFTableHead>{t("payable")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

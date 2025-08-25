@@ -1,11 +1,12 @@
+import mixpanel from "@/lib/mixpanel";
 import { PageActions } from "@/components/ui/page";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import { Button } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/dialog";
-import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "./add-edit-income-expense-form";
 import { PlusIcon } from "@/components/icons";
+import { useTranslation } from "next-i18next";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import mixpanel from "@/lib/mixpanel";
+import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
 function IncomeExpensePageAction({
   type,
@@ -13,8 +14,9 @@ function IncomeExpensePageAction({
   isSerialLoading,
   prevSerialNumber,
 }) {
+  const { t } = useTranslation();
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
-    "create_income_expense"
+    "create_income_expense",
   );
   return (
     <>
@@ -28,13 +30,15 @@ function IncomeExpensePageAction({
           >
             <DialogTrigger asChild>
               <Button
-                iconStart={PlusIcon}
                 size="2"
+                iconStart={PlusIcon}
                 onClick={() => {
                   mixpanel.trackTransactionCTA({ type, isBtn: true });
                 }}
               >
-                Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]}
+                {t("addNewFill", {
+                  text: t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]),
+                })}
               </Button>
             </DialogTrigger>
           </AddEditIncomeExpenseDialog>

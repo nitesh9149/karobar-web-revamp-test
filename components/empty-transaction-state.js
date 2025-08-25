@@ -10,6 +10,7 @@ import {
 import mixpanel from "@/lib/mixpanel";
 import Image from "next/image";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 
 function EmptyTransactionState({
@@ -20,6 +21,7 @@ function EmptyTransactionState({
   linkTitle,
   link,
 }) {
+  const { t } = useTranslation();
   return (
     <section className="h-full grid place-items-center">
       <Empty className="max-w-[400px]">
@@ -33,8 +35,8 @@ function EmptyTransactionState({
           />
         </div>
         <EmptyHeader>
-          <EmptyTitle className="font-semibold">{title}</EmptyTitle>
-          <EmptyDescription>{description}</EmptyDescription>
+          <EmptyTitle className="font-semibold">{t(title)}</EmptyTitle>
+          <EmptyDescription>{t(description)}</EmptyDescription>
         </EmptyHeader>
         {link && !isCurrentBusinessArchived() && (
           <EmptyFooter>
@@ -51,7 +53,7 @@ function EmptyTransactionState({
                 });
               }}
             >
-              {linkTitle}
+              {t(linkTitle)}
             </ButtonLink>
           </EmptyFooter>
         )}

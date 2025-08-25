@@ -3,8 +3,10 @@ import { ButtonLink } from "@/components/ui/button";
 import { PageActions } from "@/components/ui/page";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function QuotationsPageAction() {
+  const { t } = useTranslation();
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   return (
     <>
@@ -22,7 +24,7 @@ function QuotationsPageAction() {
               });
             }}
           >
-            Create New Quotation
+            {t("createNewQuotation")}
           </ButtonLink>
         )}
       </PageActions>

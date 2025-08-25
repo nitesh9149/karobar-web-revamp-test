@@ -24,6 +24,7 @@ import { INVOICE_TYPE_TITLE_CASH } from "./sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const PartiesCombobox = React.forwardRef(function (
   {
@@ -38,8 +39,9 @@ const PartiesCombobox = React.forwardRef(function (
     type,
     ...props
   },
-  ref
+  ref,
 ) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
 
@@ -88,12 +90,13 @@ const PartiesCombobox = React.forwardRef(function (
       onChange("");
       return toast({
         intent: "destructiveOutline",
-        title: errorMessage || "Something went wrong",
+        title: errorMessage || t("somethingWentWrong"),
       });
     },
   });
 
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
+  const translatedInvoiceTitle = t(INVOICE_TYPE_TITLE_CASH[type]);
 
   return (
     <Combobox
@@ -104,7 +107,7 @@ const PartiesCombobox = React.forwardRef(function (
       onChange={(value) => {
         if (query?.length > 100) {
           return toast({
-            title: "Party Name cannot be more than 100 characters",
+            title: t("partyName100Limit"),
             intent: "destructiveOutline",
           });
         }
@@ -124,7 +127,7 @@ const PartiesCombobox = React.forwardRef(function (
           ref={ref}
           intent="transparent"
           autoFocus={autoFocus}
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           disabled={disabled}
           displayValue={(val) => val?.name}
           className={cn("pr-8", className)}
@@ -133,11 +136,11 @@ const PartiesCombobox = React.forwardRef(function (
             if (
               viewOnCashItem &&
               typedValue?.toLowerCase() ===
-                INVOICE_TYPE_TITLE_CASH[type]?.toLowerCase()
+                translatedInvoiceTitle?.toLowerCase()
             ) {
               onChange({
                 idx: "cash",
-                name: INVOICE_TYPE_TITLE_CASH[type],
+                name: translatedInvoiceTitle,
               });
             }
             setQuery(event.target.value);
@@ -152,7 +155,7 @@ const PartiesCombobox = React.forwardRef(function (
         afterLeave={() => setQuery("")}
         className={cn(
           "max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
-          contentClassname
+          contentClassname,
         )}
       >
         {query.length > 0 && partiesCount < 1 ? (
@@ -172,7 +175,7 @@ const PartiesCombobox = React.forwardRef(function (
                 className="break-all"
                 value={{
                   idx: "cash",
-                  name: INVOICE_TYPE_TITLE_CASH[type],
+                  name: translatedInvoiceTitle,
                 }}
               >
                 <div className="flex justify-start gap-2 items-center">
@@ -184,7 +187,7 @@ const PartiesCombobox = React.forwardRef(function (
                     className="rounded-3"
                   />
                   <BodySm className="text-default">
-                    {INVOICE_TYPE_TITLE_CASH[type]}
+                    {translatedInvoiceTitle}
                   </BodySm>
                 </div>
               </ComboboxItem>
@@ -204,7 +207,7 @@ function PartiesListComboboxItem({ party }) {
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const isPermissionViewParty = useStaffPermissionCheck(
-    `view_${party?.party_type}`
+    `view_${party?.party_type}`,
   );
   return (
     <ComboboxItem
@@ -227,7 +230,7 @@ function PartiesListComboboxItem({ party }) {
           className={cn(
             "text-primary ml-auto text-nowrap",
             party.balance === 0 && "text-default",
-            party.balance < 0 && "text-error"
+            party.balance < 0 && "text-error",
           )}
         >
           {currencyFormatter(Math.abs(party?.balance ?? 0))}
@@ -240,6 +243,8 @@ function PartiesListComboboxItem({ party }) {
 }
 
 function ComboboxItemEmptyParties({ debouncedQuery, query, type }) {
+  const { t } = useTranslation();
+  const translatedInvoiceTitle = t(INVOICE_TYPE_TITLE_CASH[type]);
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
   const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
 
@@ -249,16 +254,15 @@ function ComboboxItemEmptyParties({ debouncedQuery, query, type }) {
         <ComboboxItem
           className="break-all"
           value={
-            query?.toLowerCase() ===
-            INVOICE_TYPE_TITLE_CASH[type]?.toLowerCase()
-              ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
+            query?.toLowerCase() === translatedInvoiceTitle?.toLowerCase()
+              ? { idx: "cash", name: translatedInvoiceTitle }
               : { idx: null, name: debouncedQuery, balance: 0 }
           }
         >
           <span className="mr-2">
             <PlusIcon />
           </span>
-          {`Add "${query}" to Parties`}
+          {t("addPartiesFill", { name: query })}
         </ComboboxItem>
       ) : (
         <ComboboxEmpty />

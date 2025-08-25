@@ -15,8 +15,10 @@ import {
 import { ItemDetailDialog } from "./item-detail-dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImagePreview } from "@/components/image-preview";
+import { useTranslation } from "@/lib/next-i18next";
 
 const SelectItemCard = ({ item, fields, append, update, remove }) => {
+  const { t } = useTranslation();
   const [count, setCount] = useState(1);
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const currentItem = fields?.find((field) => field.idx === item?.idx);
@@ -103,7 +105,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           </IconButton>
         </ItemDetailDialog>
 
-        <TooltipContent title="View Item Details" side="bottom" />
+        <TooltipContent title="viewItemDetails" side="bottom" />
       </Tooltip>
 
       {isItemSelected ? (
@@ -131,9 +133,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           </EditBillingItemDialog>
 
           <IconButton
-            onClick={() => {
-              remove(currentIndex);
-            }}
+            onClick={() => remove(currentIndex)}
             intent="ghost"
             className="text-icon-error bg-surface-secondary hover:text-icon-error  hover:bg-surface-secondary-hover active:bg-surface-error-hover"
           >
@@ -142,7 +142,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
         </div>
       ) : (
         <div className="text-default bg-surface text-14 rounded-4 h-9 font-medium px-3 py-2 text-center">
-          Click to Select
+          {t("clickToSelect")}
         </div>
       )}
     </div>

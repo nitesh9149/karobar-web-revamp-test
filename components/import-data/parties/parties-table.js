@@ -23,6 +23,7 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { useTranslation } from "@/lib/next-i18next";
 
 const partyColumnMap = {
   "Party Name": "name",
@@ -42,16 +43,28 @@ export const partyColumns = [
   "Address",
 ];
 
+const partyColumnsTransKeyMapping = {
+  "Party Name": "partyName",
+  "Phone Number": "phoneNumber",
+  "Customer/Supplier": "customerSlashSupplier",
+  "Opening Balance": "openingBalance",
+  "Receivable/Payable": "receivableSlashPayable",
+  Address: "address",
+};
+
 function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
+  const { t } = useTranslation();
   if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
       <TableHeader>
         <TableRow>
           {partyColumns.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
+            <TableHead key={column}>
+              {t(partyColumnsTransKeyMapping[column])}
+            </TableHead>
           ))}
-          <TableHead>Action</TableHead>
+          <TableHead>{t("action")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -70,10 +83,13 @@ function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
 }
 
 const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isModalOpen, setModalOpen] = useState(false);
+  const currencyFormatter = useCurrencyPositionFormatter();
+
   const rowId = row.local_id.toString();
   const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
+
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
@@ -141,7 +157,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Edit Party" />
+            <TooltipContent title="editParty" />
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -157,7 +173,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                 <TrashIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Delete Party" />
+            <TooltipContent title="deleteParty" />
           </Tooltip>
         </TableCell>
       </TableRow>

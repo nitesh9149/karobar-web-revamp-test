@@ -2,7 +2,6 @@ import React from "react";
 import { Text, View } from "@react-pdf/renderer";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
-  getFontFamily,
   PDFBodyMd,
   PDFBodySm,
   PDFEllipsis,
@@ -13,8 +12,6 @@ import { format } from "date-fns";
 
 export const ReportPDFInfoSection = ({
   title,
-  leadingTitleText,
-  trailingTitleText,
   fromDate,
   toDate,
   partyName,
@@ -23,7 +20,7 @@ export const ReportPDFInfoSection = ({
   children,
 }) => {
   const { pdfStyle } = usePDFStyle();
-  const { dateFormatter } = useBridgeContext();
+  const { t, dateFormatter } = useBridgeContext();
   const showSingleDate = areDatesEqual(fromDate, toDate);
   return (
     <View
@@ -41,15 +38,13 @@ export const ReportPDFInfoSection = ({
             flexWrap: "wrap",
           }}
         >
-          {leadingTitleText && <PDFBodyMd>{leadingTitleText}</PDFBodyMd>}
-          <PDFBodyMd>{title}</PDFBodyMd>
-          {trailingTitleText && <PDFBodyMd>{trailingTitleText}</PDFBodyMd>}
+          <PDFBodyMd>{t(title)}</PDFBodyMd>
         </View>
 
         {partyName && (
           <ReportPDFLabelValueDisplay
             width={35}
-            label="Party"
+            label="party"
             value={partyName}
           />
         )}
@@ -57,7 +52,7 @@ export const ReportPDFInfoSection = ({
         {partyAddress && (
           <ReportPDFLabelValueDisplay
             width={35}
-            label="Address"
+            label="address"
             value={partyAddress}
           />
         )}
@@ -65,19 +60,19 @@ export const ReportPDFInfoSection = ({
         {partyPhoneNumber && (
           <ReportPDFLabelValueDisplay
             width={35}
-            label="Phone No"
+            label="phoneNo"
             value={partyPhoneNumber}
           />
         )}
 
         <ReportPDFLabelValueDisplay
-          label={showSingleDate || !toDate ? "Date" : "From"}
+          label={showSingleDate || !toDate ? "date" : "from"}
           type="date"
           value={fromDate ? dateFormatter(fromDate) : null}
         />
         {!showSingleDate && (
           <ReportPDFLabelValueDisplay
-            label="To"
+            label="to"
             type="date"
             value={toDate ? dateFormatter(toDate) : null}
           />
@@ -99,8 +94,7 @@ export const ReportPDFLabelValueDisplay = ({
   type,
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const labelFontFamily = getFontFamily(label);
-  const valueFontFamily = getFontFamily(value);
+  const { t } = useBridgeContext();
 
   if (value === null || value === undefined || value === "") return null;
   return (
@@ -112,10 +106,9 @@ export const ReportPDFLabelValueDisplay = ({
             fontSize: 6.4 * scale,
             weight,
             color: color === "light" ? "#65636d" : "#211f26",
-            fontFamily: labelFontFamily,
           }}
         >
-          {label}:
+          {t(label)}:
         </Text>
       </View>
       <Text
@@ -125,7 +118,6 @@ export const ReportPDFLabelValueDisplay = ({
           weight,
           color: color === "light" ? "#65636d" : "#211f26",
           maxWidth: 100 * scale,
-          fontFamily: valueFontFamily,
         }}
       >
         {value}
@@ -151,14 +143,14 @@ export const ReportPDFSeparator = () => {
 
 export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const { dateFormatter, preferences } = useBridgeContext();
+  const { dateFormatter, preferences, t } = useBridgeContext();
   return (
     <View style={{ ...pdfStyle.justifyBetween, marginBottom: 8 }}>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
         <Text
           style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
         >
-          {infoTitle}:
+          {t(infoTitle)}:
         </Text>
         <PDFBodySm>{infoValue}</PDFBodySm>
       </View>
@@ -166,7 +158,7 @@ export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
         <Text
           style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
         >
-          Report Generated on
+          {t("reportGeneratedOn")}
         </Text>
         <>
           <PDFBodySm>{dateFormatter(new Date())}</PDFBodySm>

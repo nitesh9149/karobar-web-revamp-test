@@ -13,12 +13,12 @@ import {
   useTransactionDetail,
 } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import { InvoiceLoadingSkeleton } from "../sales-invoices/[id]";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useErrorBoundary } from "react-error-boundary";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function EditPurchaseReturnPage() {
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
@@ -58,9 +58,9 @@ export default function EditPurchaseReturnPage() {
   }
   return (
     <>
-      <NextSeo title="Edit Purchase Return" />
+      <NextSeo title="editPurchaseReturn" />
       <Page className="bg-secondary">
-        <PageHeader back title="Edit Purchase Return">
+        <PageHeader back title="editPurchaseReturn">
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>

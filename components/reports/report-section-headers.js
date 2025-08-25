@@ -26,6 +26,10 @@ import { areDatesEqual, sanitizeExcelValueOfObj } from "@/utils";
 import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { useLanguage } from "@/hooks/use-language";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -65,14 +69,17 @@ const ReportSectionHeaders = ({
   fileName = "",
   pdfComponent: PDFComponent = () => {},
 }) => {
-  const [downloadMode, setDownloadMode] = useState("");
-  const [pdfReady, setPdfReady] = useState(false); // Track if PDF is ready
   const targetRef = useRef(null);
-  const preferences = useUserStore((state) => state.preferences);
+  const { t } = useTranslation();
+  const country = useUserCountry();
+  const [selectedLanguage] = useLanguage();
+  const [pdfReady, setPdfReady] = useState(false); // Track if PDF is ready
+  const [downloadMode, setDownloadMode] = useState("");
   const dateFormatter = useDateFormatter();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const numberToWordFormatter = useNumberToWordFormatter();
   const quantityFormatter = useQuantityFormatter();
+  const numberToWordFormatter = useNumberToWordFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const preferences = useUserStore((state) => state.preferences);
   const { business, invoiceSettings, partyCategory } = useBusinessStore(
     (state) => ({
       business: state.business,
@@ -117,6 +124,8 @@ const ReportSectionHeaders = ({
     gcTime: 0,
   });
 
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
+
   const memoizedReports = useMemo(() => {
     return !hasReportNextPage && !isReportsLoading && !isFetchingReports
       ? (reportsData?.pages.flatMap((page) => page.results) ?? [])
@@ -131,15 +140,18 @@ const ReportSectionHeaders = ({
   const memoizedFilterObj = useMemo(() => filterObj, [filterObj]);
   const memoizedPDFProps = useMemo(() => pdfProps, [pdfProps]);
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);
-  console.log({ pdfProps, memoizedPDFProps });
 
   const [instance, updateInstance] = usePDF({
     document: (
       <BridgeContextProvider
         value={{
-          preferences,
+          t,
+          country,
           business,
+          preferences,
+          selectedLanguage,
           invoiceSettings,
+          translateTypeWithNumber,
           numberToWordFormatter,
           currencyPositionFormatter,
           dateFormatter,
@@ -191,7 +203,11 @@ const ReportSectionHeaders = ({
       updateInstance(
         <BridgeContextProvider
           value={{
+            t,
+            country,
+            translateTypeWithNumber,
             preferences,
+            selectedLanguage,
             business,
             invoiceSettings,
             numberToWordFormatter,
@@ -211,6 +227,9 @@ const ReportSectionHeaders = ({
       setPdfReady(true); // Mark PDF as ready after updating instance
     }
   }, [
+    t,
+    country,
+    selectedLanguage,
     memoizedReports,
     downloadMode,
     isReportsLoading,
@@ -227,6 +246,7 @@ const ReportSectionHeaders = ({
     memoizedFilterObj,
     memoizedPDFProps,
     partyCategory,
+    translateTypeWithNumber,
   ]);
 
   // Handle download and print modes
@@ -245,7 +265,7 @@ const ReportSectionHeaders = ({
         link.setAttribute(
           "download",
           `${getReportTitle({
-            title: fileName ? fileName : title,
+            title: fileName ? fileName : t(title),
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
             calendarType: preferences?.calendarType,
@@ -262,11 +282,17 @@ const ReportSectionHeaders = ({
           iframe.contentWindow.print();
         };
       } else if (downloadMode === "excel") {
-        const columns = memoizedColumnMap.map((column) => column.column);
-        // Transform the data, format cells, and determine types
+        const translatedColumnMap = memoizedColumnMap.map((columnMap) => ({
+          ...columnMap,
+          column: t(columnMap.column),
+        }));
+
+        const columns = translatedColumnMap.map((column) => column.column);
+
         const transformedReports = memoizedReports.map((report) => {
           const transformedReport = {};
-          memoizedColumnMap.forEach((column) => {
+
+          translatedColumnMap.forEach((column) => {
             const accessedValue = column.accessor(report);
             const formattedValue =
               column.type === "amount" || column.type === "quantity"
@@ -288,13 +314,14 @@ const ReportSectionHeaders = ({
           header: columns,
           dateNF: 'dd"/"mm"/"yyyy',
         });
+
         worksheet["!cols"] = columns.map(() => ({ wch: 25 })); // 50 characters wide
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
         XLSX.writeFile(
           workbook,
           `${getReportTitle({
-            title: fileName ? fileName : title,
+            title: fileName || t(title),
             fromDate: memoizedFilterObj?.start_date,
             toDate: memoizedFilterObj?.end_date,
             calendarType: preferences?.calendarType,
@@ -327,8 +354,11 @@ const ReportSectionHeaders = ({
         isFetchingReports ||
         downloadMode !== "") && (
         <RedirectLoader className="max-w-sm">
-          Preparing {downloadMode === "excel" ? "excel file" : "pdf"}. Please
-          Wait...
+          {t(
+            downloadMode === "excel"
+              ? "prepareForExcelDownload"
+              : "prepareForPDFDownload",
+          )}
         </RedirectLoader>
       )}
       <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2">
@@ -347,14 +377,13 @@ const ReportSectionHeaders = ({
               } else {
                 toast({
                   intent: "destructiveOutline",
-                  title: "Report Too Large",
-                  description:
-                    "This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                  title: t("reportTooLarge"),
+                  description: t("reportTooLargeDesc"),
                 });
               }
             }}
           >
-            Print PDF
+            {t("printPDF")}
           </Button>
           <div className="flex">
             <Button
@@ -369,14 +398,13 @@ const ReportSectionHeaders = ({
                 } else {
                   toast({
                     intent: "destructiveOutline",
-                    title: "Report Too Large",
-                    description:
-                      "This report contains too many records to generate an Excel. Please select a shorter date range and try again to perform this action.",
+                    title: t("reportTooLarge"),
+                    description: t("reportTooLargeDesc"),
                   });
                 }
               }}
             >
-              Download Excel
+              {t("downloadExcel")}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -401,9 +429,8 @@ const ReportSectionHeaders = ({
                     } else {
                       toast({
                         intent: "destructiveOutline",
-                        title: "Report Too Large",
-                        description:
-                          "This report contains too many records to generate a PDF. Please select a shorter date range and try again to perform this action.",
+                        title: t("reportTooLarge"),
+                        description: t("reportTooLargeDesc"),
                       });
                     }
                   }}
@@ -411,7 +438,7 @@ const ReportSectionHeaders = ({
                   <DropdownMenuIcon>
                     <DownloadIcon />
                   </DropdownMenuIcon>
-                  Download PDF
+                  {t("downloadPDF")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

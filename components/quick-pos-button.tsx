@@ -1,8 +1,10 @@
 import { Badge } from "./ui/badge";
 import { ButtonLink } from "./ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
+import { useTranslation } from "@/lib/next-i18next";
 
 const QuickPosButton = () => {
+  const { t } = useTranslation();
   return (
     <Tooltip>
       <TooltipTrigger>
@@ -17,9 +19,9 @@ const QuickPosButton = () => {
             intent="secondarySolid"
             className="text-[10px] px-1 py-[2px] absolute -top-[10px] right-3"
           >
-            New
+            {t("new")}
           </Badge>
-          Quick POS
+          {t("quickPOS")}
         </ButtonLink>
       </TooltipTrigger>
       <TooltipContent side="bottom" title="Shift + Q" />

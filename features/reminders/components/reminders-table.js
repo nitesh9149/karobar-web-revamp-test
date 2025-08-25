@@ -31,6 +31,7 @@ import { useDeleteReminder } from "../queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { format } from "date-fns";
+import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 
 function RemindersTable({
@@ -41,6 +42,7 @@ function RemindersTable({
   isFetchingNextPage,
   remindersCount,
 }) {
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
   const { timeFormat } = useUserStore(
     useShallow((state) => ({
@@ -55,6 +57,7 @@ function RemindersTable({
       totalFetchedCount: remindersList?.length,
       totalDbRowCount: remindersCount,
     });
+
   return (
     <Table
       ref={tableContainerRef}
@@ -62,11 +65,11 @@ function RemindersTable({
     >
       <TableHeader>
         <TableRow>
-          <TableHead>Type</TableHead>
-          <TableHead>Title</TableHead>
-          <TableHead>Date</TableHead>
+          <TableHead>{t("type")}</TableHead>
+          <TableHead>{t("title")}</TableHead>
+          <TableHead>{t("date")}</TableHead>
           {/* <TableHead>Reminder Period</TableHead> */}
-          {!isCurrentBusinessArchived() && <TableHead>Action</TableHead>}
+          {!isCurrentBusinessArchived() && <TableHead>{t("action")}</TableHead>}
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -147,11 +150,12 @@ function RemindersTable({
 }
 function DeleteReminderModal({ idx }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { isPending, mutate } = useDeleteReminder({
     onSuccess() {
       toast({
         intent: "successOutline",
-        title: "Reminder Deleted Successfullly!",
+        title: t("deletedSuccessfully", { text: t("reminder") }),
       });
     },
   });
@@ -168,27 +172,27 @@ function DeleteReminderModal({ idx }) {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Reminder" />
+        <TooltipContent title={t("deleteFill", { text: t("reminder") })} />
       </Tooltip>
       <AlertDialogContentBasic
-        title="Delete Reminder?"
-        description="Are you sure you want to delete this reminder? This action cannot be undone."
         className="max-w-[432px]"
+        title={`${t("deleteFill", { text: t("reminder") })}?`}
+        description="deleteReminderConfirm"
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              No, Keep
+              {t("noKeep")}
             </Button>
           </AlertDialogCancel>
           <AlertDialogCancel asChild>
             <ButtonWithLoader
-              onClick={removeReminder}
-              disabledAndLoading={isPending}
               size="2"
               intent="secondary"
+              onClick={removeReminder}
+              disabledAndLoading={isPending}
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           </AlertDialogCancel>
         </AlertDialogFooter>

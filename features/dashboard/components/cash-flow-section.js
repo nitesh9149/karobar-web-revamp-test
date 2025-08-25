@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import {
   DashboardCard,
@@ -24,9 +24,11 @@ import {
   YAxis,
 } from "recharts";
 import { CalendarIcon } from "@/components/icons";
-import { formatNumberToMetricPrefix, isCurrentBusinessArchived } from "@/utils";
+import { formatNumberToMetricPrefix } from "@/utils";
 import { useCashFlow } from "../queries-mutations";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { useTranslation } from "next-i18next";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
 
 const DURATION = {
   monthly: "monthly",
@@ -35,49 +37,61 @@ const DURATION = {
 };
 
 function CashFlowSection() {
+  const { t } = useTranslation();
+  const dateFormatter = useDateFormatter();
   const [duration, setDuration] = useState(DURATION.daily);
   const { data, isPlaceholderData } = useCashFlow({ duration });
 
-  const transformedChartData = data?.labels_list?.map((label, index) => {
-    let displayLabel =
-      duration === DURATION.yearly && !isPlaceholderData
-        ? label
-        : `${String(label).slice(0, 3)} ${String(label).slice(-2)}`;
+  const transformedChartData = useMemo(
+    () =>
+      data?.dates_list?.map((date, index) => {
+        let dateFormat = "MMM dd";
 
-    if (duration === DURATION.monthly && !isPlaceholderData) {
-      displayLabel = label.slice(0, 3);
-    }
+        if (duration === DURATION.yearly && !isPlaceholderData) {
+          dateFormat = "MMMM dd";
+        } else if (duration === DURATION.monthly && !isPlaceholderData) {
+          dateFormat = "MMM";
+        }
 
-    return {
-      label: displayLabel,
-      moneyIn: data?.money_in_list[index],
-      moneyOut: data?.money_out_list[index],
-    };
-  });
+        return {
+          label: dateFormatter(date, { formatStr: dateFormat }),
+          moneyIn: data?.money_in_list[index],
+          moneyOut: data?.money_out_list[index],
+        };
+      }),
+    [
+      data?.dates_list,
+      data?.money_in_list,
+      data?.money_out_list,
+      dateFormatter,
+      duration,
+      isPlaceholderData,
+    ],
+  );
 
   const totalMoneyIn = data?.total_money_in ?? 0;
   const totalMoneyOut = data?.total_money_out ?? 0;
 
   const selectOptions = [
-    { label: "Daily", value: DURATION.daily },
-    { label: "Monthly", value: DURATION.monthly },
-    ...(isCurrentBusinessArchived()
-      ? [{ label: "Yearly", value: DURATION.yearly }]
-      : []),
+    { label: t("daily"), value: DURATION.daily },
+    { label: t("monthly"), value: DURATION.monthly },
+    // ...(isCurrentBusinessArchived()
+    //   ? [{ label: t("yearly"), value: DURATION.yearly }]
+    //   : []),
   ];
 
   return (
     <DashboardCard>
       <DashboardHeader>
         <div className="flex items-center gap-x-2">
-          <HeadingMd>Cashflow</HeadingMd>
+          <HeadingMd>{t("cashflow")}</HeadingMd>
 
           <BodyMd className="text-default-secondary">
             {duration === DURATION.yearly && !isPlaceholderData
-              ? `(Last ${data?.years_list?.length} Years)`
+              ? ("lastYearsFill", { year: data?.years_list?.length })
               : duration === DURATION.monthly && !isPlaceholderData
-                ? "(Last 12 months)"
-                : "(Last 7 days)"}
+                ? `(${t("last12Months")})`
+                : `(${t("last7Days")})`}
           </BodyMd>
         </div>
 
@@ -112,6 +126,7 @@ function CashFlowSection() {
                 axisLine={false}
                 tickLine={false}
                 className="text-14"
+                interval={0}
                 stroke="var(--neutral-10)"
               />
               <Tooltip cursor={false} content={<CustomCashFlowTooltip />} />
@@ -132,7 +147,7 @@ function CashFlowSection() {
                 }
               />
               <Bar
-                name="Total Money In"
+                name={t("totalMoneyIn")}
                 radius={2}
                 barSize={8}
                 dataKey="moneyIn"
@@ -141,7 +156,7 @@ function CashFlowSection() {
                 minPointSize={(value) => (value > 0 ? 1 : 0)}
               />
               <Bar
-                name="Total Money Out"
+                name={t("totalMoneyOut")}
                 radius={2}
                 barSize={8}
                 activeBar={false}
@@ -158,6 +173,7 @@ function CashFlowSection() {
 }
 
 const CustomCashFlowTooltip = ({ payload, active, label }) => {
+  const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
   const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
 
@@ -166,7 +182,7 @@ const CustomCashFlowTooltip = ({ payload, active, label }) => {
       <div className="bg-background rounded-4 shadow-3">
         <div className="px-4 border-b border-soft pt-4 pb-3">{label}</div>
         <div className="space-y-3 pt-3 px-4 pb-4">
-          {payload.map(({ name, dataKey, color, payload }) => (
+          {payload.map(({ dataKey, color, payload }) => (
             <div key={dataKey} className="flex items-center gap-x-1">
               <div className="flex items-center gap-x-2">
                 <span
@@ -174,7 +190,7 @@ const CustomCashFlowTooltip = ({ payload, active, label }) => {
                   className="w-3 h-3 rounded-2 "
                 />
                 <span className="text-default-secondary text-14 font-normal leading-5">
-                  {dataKey === "moneyIn" ? "Money In" : "Money Out"}
+                  {t(dataKey === "moneyIn" ? "moneyIn" : "moneyOut")}
                 </span>
               </div>
               <p className="text-14 font-medium leading-5 text-default">
@@ -186,6 +202,7 @@ const CustomCashFlowTooltip = ({ payload, active, label }) => {
       </div>
     );
   }
+
   return null;
 };
 

@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "@/lib/next-i18next";
 import { cn } from "@/utils";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -36,6 +37,7 @@ const AddTaxDialog = ({
   removeField = () => {},
   discountAmount = 0,
 }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const formTax = useForm({
@@ -86,7 +88,7 @@ const AddTaxDialog = ({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title={`${isEditMode ? "Edit" : "Apply"} Tax`}
+        title={`${isEditMode ? "editTax" : "applyTax"}`}
         className="max-w-[480px]"
       >
         <div>
@@ -104,7 +106,7 @@ const AddTaxDialog = ({
                 render={({ field: { value, onChange } }) => (
                   <FormItem>
                     <FormLabel className="font-normal text-16 flex-shrink-0">
-                      Tax
+                      {t("tax")}
                     </FormLabel>
 
                     <div className="flex items-center gap-2">
@@ -146,7 +148,7 @@ const AddTaxDialog = ({
                               size="2"
                               intent="transparent"
                             >
-                              <SelectValue placeholder="Select Tax" />
+                              <SelectValue placeholder={t("selectTax")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -184,16 +186,16 @@ const AddTaxDialog = ({
                     intent="ghost"
                     className="text-error"
                   >
-                    Remove
+                    {t("remove")}
                   </Button>
                 )}
                 <div className="flex items-center gap-3">
                   <DialogClose asChild>
-                    <Button intent="outline">Cancel</Button>
+                    <Button intent="outline">{t("cancel")}</Button>
                   </DialogClose>
 
                   <Button type="submit">
-                    {isEditMode ? "Update" : "Apply"} Tax
+                    {isEditMode ? t("updateTax") : t("applyTax")}
                   </Button>
                 </div>
               </DialogFooterBordered>

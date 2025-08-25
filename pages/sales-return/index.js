@@ -14,10 +14,13 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
-import { NextSeo } from "next-seo";
 import { useState } from "react";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
 export default function SalesReturnPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
@@ -51,11 +54,11 @@ export default function SalesReturnPage() {
 
   return (
     <>
-      <NextSeo title="Sales Return" />
+      <NextSeo title="salesReturn" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Sales Return ${
+            title={`${t("salesReturn")} ${
               salesReturnCount > 0 ? "(" + salesReturnCount + ")" : ""
             }`}
           >
@@ -84,9 +87,9 @@ export default function SalesReturnPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.saleReturn}
-          title="Create Your First Sales Return"
-          description="Click on the create sales return button and start managing your sales returns."
-          linkTitle="Create Sales Return"
+          title="createFirstSalesReturn"
+          description="clickToCreateSalesReturn"
+          linkTitle="createSalesReturn"
           link={isPermissionCreateSale ? "/sales-return/create" : ""}
         />
       )}

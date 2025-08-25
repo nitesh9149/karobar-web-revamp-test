@@ -11,7 +11,10 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 
+import { useTranslation } from "@/lib/next-i18next";
+
 function SalesReturnPageAction() {
+  const { t } = useTranslation();
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
     "edit_transaction_settings",
@@ -30,7 +33,7 @@ function SalesReturnPageAction() {
                 <SettingsIcon />
               </IconButtonLink>
             </TooltipTrigger>
-            <TooltipContent title="Transaction Settings" />
+            <TooltipContent title="transactionSettings" />
           </Tooltip>
         )}
         {isPermissionCreateSale && (
@@ -46,7 +49,7 @@ function SalesReturnPageAction() {
               });
             }}
           >
-            Create Sales Return
+            {t("createSalesReturn")}
           </ButtonLink>
         )}
       </PageActions>

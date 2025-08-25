@@ -1,18 +1,17 @@
 import { cn } from "@/utils";
 import { BodyLg } from "./ui/typography";
 import { createPortal } from "react-dom";
+import { useTranslation } from "@/lib/next-i18next";
 
-function RedirectLoader({
-  children = "Redirecting...",
-  portal = true,
-  className,
-}) {
+function RedirectLoader({ children, portal = true, className }) {
+  const { t } = useTranslation();
+
   const content = (
     <div className="fixed inset-0 z-50  bg-overlay-overlay  flex items-center justify-center">
       <div
         className={cn(
-          "max-w-xs shadow-5  rounded-5 border border-border w-full bg-secondary p-6",
-          className
+          "max-w-xs shadow-5 rounded-5 border border-border w-full bg-secondary p-6",
+          className,
         )}
       >
         <div className="flex gap-3 items-center">
@@ -34,7 +33,9 @@ function RedirectLoader({
               ></path>
             </svg>
           </span>
-          <BodyLg className="font-normal">{children}</BodyLg>
+          <BodyLg className="font-normal">
+            {children ?? `${t("redirecting")}...`}
+          </BodyLg>
         </div>
       </div>
     </div>
@@ -43,9 +44,10 @@ function RedirectLoader({
 }
 
 function RedirectLoaderForChooseAccount() {
+  const { t } = useTranslation();
   return (
     <RedirectLoader className="max-w-[400px]">
-      Redirecting to Choose Account...
+      {t("redirectingToChooseAccount")}
     </RedirectLoader>
   );
 }

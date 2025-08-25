@@ -10,7 +10,7 @@ import {
 import { useForm } from "react-hook-form";
 import { ButtonWithLoader } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { PhoneNumberInput } from "@/components/ui/input";
@@ -30,18 +30,21 @@ import {
 } from "@/components/ui/command";
 import { sendOtpRequest } from "../services";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 
 function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const form = useForm({
     resolver: zodResolver(
       z.object({
         phoneNumber: z.string().regex(country.phoneNumberValidationRegex, {
-          message: "Invalid phone number format",
+          message: t("pleaseEnterValidPhone"),
         }),
-      })
+      }),
     ),
+
     defaultValues: {
       phoneNumber: "",
     },
@@ -63,7 +66,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
     } catch (error) {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data.detail || "Something Went Wrong",
+        title: error?.response?.data.detail || t("somethingWentWrong"),
       });
     }
   }
@@ -76,7 +79,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
           control={form.control}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Phone Number</FormLabel>
+              <FormLabel>{t("phoneNumber")}</FormLabel>
               <FormControl>
                 <PhoneNumberInput
                   autoComplete="off"
@@ -89,7 +92,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
                     />
                   }
                   startIconClassName={
-                    REGION.countries.length > 1 && "pointer-events-auto"
+                    region.countries.length > 1 && "pointer-events-auto"
                   }
                   placeholder={country.phoneNumberHintText}
                   {...field}
@@ -105,7 +108,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
           className="mt-5 w-full"
           disabledAndLoading={form.formState.isSubmitting}
         >
-          Continue
+          {t("continue")}
         </ButtonWithLoader>
       </form>
     </Form>
@@ -113,6 +116,7 @@ function LoginByPhoneNumberForm({ afterSubmit, country, setCountry }) {
 }
 
 function CountryDialCodeCombobox({ country, setCountry }) {
+  const { t } = useTranslation();
   const [countryPopoverOpen, setCountryPopoverOpen] = useState(false);
 
   return (
@@ -120,13 +124,13 @@ function CountryDialCodeCombobox({ country, setCountry }) {
       open={countryPopoverOpen}
       onOpenChange={(open) => {
         // Only show popover for more than one countries
-        if (REGION.countries.length > 1) {
+        if (region.countries.length > 1) {
           setCountryPopoverOpen(open);
         }
       }}
     >
       <PopoverTrigger className="flex items-center gap-x-2 text-default text-16 font-normal">
-        <figure className="relative w-4 h-4 flex items-center">
+        <figure className="relative w-4 h-3 flex items-center">
           <Image
             fill
             className="object-contain"
@@ -134,7 +138,7 @@ function CountryDialCodeCombobox({ country, setCountry }) {
             src={country.flag}
           />
         </figure>
-        <span>{country.dialCode}</span>
+        <span>{country.phoneNumberCode}</span>
       </PopoverTrigger>
 
       <PopoverContent
@@ -144,10 +148,10 @@ function CountryDialCodeCombobox({ country, setCountry }) {
         className="w-[310px] border border-border p-0"
       >
         <Command>
-          <CommandInput align="end" placeholder="Search Country" />
-          <CommandEmpty>Country not found.</CommandEmpty>
+          <CommandInput align="end" placeholder="searchCountry" />
+          <CommandEmpty>{t("countryNotFound")}.</CommandEmpty>
           <CommandList>
-            {REGION.countries.map((c) => {
+            {region.countries.map((c) => {
               return (
                 <CommandItem
                   key={c.name}
@@ -159,7 +163,7 @@ function CountryDialCodeCombobox({ country, setCountry }) {
                   }}
                 >
                   <CommandItemIndicator isSelected={c.name === country.name} />
-                  <figure className="relative w-4 h-4 flex items-center">
+                  <figure className="relative w-4 h-3 flex items-center">
                     <Image
                       fill
                       className="object-contain"
@@ -167,7 +171,7 @@ function CountryDialCodeCombobox({ country, setCountry }) {
                       src={c.flag}
                     />
                   </figure>
-                  {c.name}
+                  <span>{c.name}</span>
                 </CommandItem>
               );
             })}

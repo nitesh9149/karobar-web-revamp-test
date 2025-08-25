@@ -27,13 +27,14 @@ import { useRouter } from "next/router";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   PAYMENT_TYPE,
-  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,
 } from "./payment-form";
 import { useDeletePayment } from "@/features/payment/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 const PaymentActions = ({
   type = PAYMENT_TYPE.paymentIn,
@@ -41,6 +42,7 @@ const PaymentActions = ({
   isPdfActions = false,
   disabled = false,
 }) => {
+  const { t } = useTranslation();
   const [showPaymentDialog, setShowPaymentDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const {
@@ -62,6 +64,8 @@ const PaymentActions = ({
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
 
+  const translatedType = t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]);
+
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -79,7 +83,7 @@ const PaymentActions = ({
                 </IconButton>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent title="More Actions" />
+            <TooltipContent title="moreActions" />
           </Tooltip>
         )}
         <DropdownMenuContent align="end" hidden={dialogOpen}>
@@ -119,7 +123,7 @@ const PaymentActions = ({
                     <DropdownMenuIcon>
                       <EditIcon />
                     </DropdownMenuIcon>
-                    Edit {PAYMENT_TYPE_TITLE[type]}
+                    {t("editType", { type: translatedType })}
                   </>
                 </DropdownMenuItem>
               </DialogTrigger>
@@ -159,7 +163,7 @@ const PaymentActions = ({
                   <DropdownMenuIcon>
                     <TrashIcon />
                   </DropdownMenuIcon>
-                  Delete {PAYMENT_TYPE_TITLE[type]}
+                  {t("deleteType", { type: translatedType })}
                 </DropdownMenuItem>
               </DeletePaymentAlertDialog>
             </AlertDialog>
@@ -177,19 +181,15 @@ export function DeletePaymentAlertDialog({
   type,
   children,
 }) {
-  const { toast } = useToast();
   const router = useRouter();
+  const { toast } = useToast();
+  const { t } = useTranslation();
 
   const deletePaymentMutation = useDeletePayment(idx, {
     onSuccess: (response) => {
       isPdfActions && router.push(`/${type}`);
-      const message = response?.detail;
-      toast({
-        title:
-          message ||
-          `${PAYMENT_TYPE_TITLE[type]} moved to recycle bin successfully.`,
-      });
       afterSuccess();
+      toast({ title: response?.detail });
       mixpanel.trackViewTransactionAction({ type, del: true });
     },
 
@@ -200,7 +200,7 @@ export function DeletePaymentAlertDialog({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -211,9 +211,8 @@ export function DeletePaymentAlertDialog({
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogContentBasic
         className="max-w-md"
-        title="Delete Transaction?"
-        description="Are you sure you want to delete this transaction? The transaction
-          cannot be recovered once it has been deleted."
+        title={`${t("deleteTransaction")}?`}
+        description={t("deleteTransactionConfirm")}
       >
         <AlertDialogFooter>
           <ButtonWithLoader
@@ -222,11 +221,11 @@ export function DeletePaymentAlertDialog({
             onClick={() => deletePaymentMutation.mutate()}
             disabledAndLoading={deletePaymentMutation.isPending}
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button intent="danger" size="2">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>

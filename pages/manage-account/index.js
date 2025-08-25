@@ -7,12 +7,15 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { ManageAccountLayoutWrapper } from "@/layouts/manage-account";
-import { NextSeo } from "next-seo";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function ManageAccountPage() {
+  const { t } = useTranslation();
   return (
     <>
-      <NextSeo title="Manage Accounts" />
+      <NextSeo title="manageAccounts" />
       <div className="h-full grid place-content-center">
         <Empty>
           <figure className="w-[226px] aspect-square  mx-auto relative">
@@ -24,9 +27,9 @@ export default function ManageAccountPage() {
             />
           </figure>
           <EmptyHeader className="max-w-[400px] px-3">
-            <EmptyTitle>Account Not Selected!</EmptyTitle>
+            <EmptyTitle>{t("accountNotSelected")}</EmptyTitle>
             <EmptyDescription>
-              Click any account to view their transactions.{" "}
+              {t("clickAccountToViewTransactions")}
             </EmptyDescription>
           </EmptyHeader>
         </Empty>

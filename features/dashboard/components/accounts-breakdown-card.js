@@ -12,8 +12,10 @@ import { cn } from "@/utils";
 import { PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS } from "@/data/constants";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
 import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
 
 function AccountsBreakDownCard({ duration, title, type }) {
+  const { t } = useTranslation();
   const calendarType = useUserStore((state) => state.preferences.calendarType);
 
   const {
@@ -30,7 +32,7 @@ function AccountsBreakDownCard({ duration, title, type }) {
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
-          {title} ({DURATION_TITLE_MAPPING[duration]})
+          {t(title)} ({t(DURATION_TITLE_MAPPING[duration])})
         </HeadingMd>
       </DashboardHeader>
 
@@ -61,14 +63,14 @@ function AccountsBreakDownCard({ duration, title, type }) {
                     <figure
                       className={cn(
                         "flex items-center justify-center w-12 h-12 rounded-full",
-                        paymentAccountType.className
+                        paymentAccountType.className,
                       )}
                     >
                       {paymentAccountType.icon}
                     </figure>
                   </InsightItem>
                 );
-              }
+              },
             )
           )}
         </InsightList>

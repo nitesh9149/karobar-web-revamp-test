@@ -12,11 +12,13 @@ import {
 import { FormControl, FormMessage } from "./ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { forwardRef, useState } from "react";
+import { useTranslation } from "next-i18next";
 
 const BusinessCategoryComboBox = forwardRef(function (
   { value, onChange, startIcon },
-  ref
+  ref,
 ) {
+  const { t } = useTranslation();
   const { data } = useBusinessCategories();
   const [open, setOpen] = useState(false);
   const displayValue = data?.find((category) => category.idx === value)?.title;
@@ -30,7 +32,7 @@ const BusinessCategoryComboBox = forwardRef(function (
             startIcon={startIcon}
             displayValue={displayValue}
           >
-            {displayValue ?? "Select Category"}
+            {displayValue ?? t("selectCategory")}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
@@ -41,8 +43,8 @@ const BusinessCategoryComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder="Search Business Category" />
-          <CommandEmpty>No business category found.</CommandEmpty>
+          <CommandInput placeholder={t("searchBusinessCategory")} />
+          <CommandEmpty>{t("noCategoryFound")}</CommandEmpty>
           <CommandList>
             <CommandGroup>
               {data?.map((category) => (

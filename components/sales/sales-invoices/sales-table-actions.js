@@ -35,8 +35,10 @@ import {
 } from "../create-edit-invoice-form";
 import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 function SalesTableActions({ children, idx, type }) {
+  const { t } = useTranslation();
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const {
     dropdownOpen,
@@ -62,6 +64,8 @@ function SalesTableActions({ children, idx, type }) {
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
 
+  const translatedInvoiceTypeTitle = t(INVOICE_TYPE_TITLE[type]);
+
   return (
     <>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -71,9 +75,10 @@ function SalesTableActions({ children, idx, type }) {
             <DropdownMenuTrigger asChild>
               <TooltipTrigger asChild>{children}</TooltipTrigger>
             </DropdownMenuTrigger>
-            <TooltipContent title="More Actions" />
+            <TooltipContent title="moreActions" />
           </Tooltip>
         )}
+
         <DropdownMenuContent align="end" hidden={dialogOpen}>
           {isPermissionEditSaleOrPurchase && (
             <DropdownMenuItem
@@ -82,7 +87,7 @@ function SalesTableActions({ children, idx, type }) {
               <DropdownMenuIcon>
                 <EditIcon />
               </DropdownMenuIcon>
-              Edit {INVOICE_TYPE_TITLE[type]}
+              {t("editTextFill", { text: translatedInvoiceTypeTitle })}
             </DropdownMenuItem>
           )}
           {isPermissionDeleteSaleOrPurchase && (
@@ -109,33 +114,28 @@ const AlertDialogDeleteInvoice = ({
   setOpenDeleteModal,
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
+  const translatedInvoiceTypeTitle = t(INVOICE_TYPE_TITLE[type]);
+  const invoiceMessageTitle = t(INVOICE_TYPE_MESSAGE_TITLE[type]);
+  const toastTitle = t("deletedSuccessfully", { text: invoiceMessageTitle });
 
   const deleteSalesMutation = useDeleteSales({
     onSuccess() {
       setOpenDeleteModal(false);
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
+      toast({ intent: "successOutline", title: toastTitle });
     },
   });
 
   const deleteQuotationMutation = useDeleteQuotation({
     onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
+      toast({ intent: "successOutline", title: toastTitle });
       setOpenDeleteModal(false);
     },
   });
 
   const deletePurchaseMutation = useDeletePurchase({
     onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
+      toast({ intent: "successOutline", title: toastTitle });
       setOpenDeleteModal(false);
     },
   });
@@ -166,36 +166,30 @@ const AlertDialogDeleteInvoice = ({
   return (
     <AlertDialog open={openDeleteModal} onOpenChange={setOpenDeleteModal}>
       <AlertDialogTrigger asChild>
-        <DropdownMenuItem
-          onSelect={(e) => {
-            e.preventDefault();
-          }}
-          intent="error"
-        >
+        <DropdownMenuItem intent="error" onSelect={(e) => e.preventDefault()}>
           <DropdownMenuIcon>
             <TrashIcon />
           </DropdownMenuIcon>
-          Delete {INVOICE_TYPE_TITLE[type]}
+          {t("deleteTextFill", { text: translatedInvoiceTypeTitle })}
         </DropdownMenuItem>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
-        description="Are you sure you want to delete this transaction? The transaction
-    cannot be recovered once it has been deleted."
         className="max-w-[432px]"
+        description={`${t("deleteTransactionConfirm")}`}
+        title={`${t("deleteTextFill", { text: translatedInvoiceTypeTitle })}?`}
       >
         <AlertDialogFooter>
           <ButtonWithLoader
-            disabledAndLoading={isPending}
-            onClick={deleteInvoice}
             size="2"
             intent="outline"
+            onClick={deleteInvoice}
+            disabledAndLoading={isPending}
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button size="2" intent="danger">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>

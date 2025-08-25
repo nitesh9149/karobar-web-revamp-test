@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
 import { cn } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
@@ -25,11 +26,12 @@ const AdditionalChargesDialog = ({
   action = ({}) => {},
   charges,
 }) => {
+  const { t } = useTranslation();
+  const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [isFieldFocused, setIsFieldFocused] = useState(
     isEditMode ? false : true,
   );
-  const { toast } = useToast();
   const formCharges = useForm({
     resolver: zodResolver(
       z.object({
@@ -65,7 +67,7 @@ const AdditionalChargesDialog = ({
     if (isChargeError) {
       toast({
         intent: "destructiveOutline",
-        title: "Please enter charges detail",
+        title: t("pleaseEnterChargesDetails"),
       });
       return;
     }
@@ -107,7 +109,8 @@ const AdditionalChargesDialog = ({
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
-        title={`${isEditMode ? "Edit" : "Apply"} Additional Charges`}
+        title={isEditMode ? "editAdditionalCharges" : "applyAdditionalCharges"}
+        // title={`${isEditMode ? "Edit" : "Apply"} Additional Charges`}
         className="max-w-[480px]"
       >
         <div>
@@ -142,7 +145,7 @@ const AdditionalChargesDialog = ({
                                         title: event.target.value,
                                       })
                                     }
-                                    placeholder="Enter charge name"
+                                    placeholder="enterChargeName"
                                   />
                                   <div className="w-[130px] flex-shrink-0">
                                     <InputWithCurrencyPrefix
@@ -157,11 +160,9 @@ const AdditionalChargesDialog = ({
                                     />
                                   </div>
                                   <IconButton
-                                    onClick={() => {
-                                      remove(index);
-                                    }}
                                     size="1"
                                     intent="ghost"
+                                    onClick={() => remove(index)}
                                   >
                                     <TrashFillIcon />
                                   </IconButton>
@@ -176,15 +177,15 @@ const AdditionalChargesDialog = ({
                 )}
                 {!fields.length && (
                   <Button
-                    onClick={() => {
-                      append({ title: "", charge: "" });
-                      setIsFieldFocused(true);
-                    }}
+                    intent="plain"
                     iconStart={PlusIcon}
                     className="flex-shrink-0 p-0"
-                    intent="plain"
+                    onClick={() => {
+                      setIsFieldFocused(true);
+                      append({ title: "", charge: "" });
+                    }}
                   >
-                    Add Charges
+                    {t("addCharges")}
                   </Button>
                 )}
                 {fields.length > 0 && (
@@ -197,7 +198,7 @@ const AdditionalChargesDialog = ({
                     iconStart={PlusIcon}
                     intent="plain"
                   >
-                    Add More Charges
+                    {t("addMoreCharges")}
                   </Button>
                 )}
                 <DialogFooterBordered
@@ -205,21 +206,21 @@ const AdditionalChargesDialog = ({
                 >
                   {isEditMode && (
                     <Button
+                      intent="ghost"
                       onClick={removeField}
                       iconStart={TrashIconRed}
-                      intent="ghost"
                       className="text-error"
                     >
-                      Remove
+                      {t("remove")}
                     </Button>
                   )}
                   <div className="flex items-center gap-3">
                     <DialogClose asChild>
-                      <Button intent="outline">Cancel</Button>
+                      <Button intent="outline">{t("cancel")}</Button>
                     </DialogClose>
 
                     <Button type="submit">
-                      {isEditMode ? "Update" : "Apply"} Charges
+                      {t(isEditMode ? "updateCharges" : "applyCharges")}
                     </Button>
                   </div>
                 </DialogFooterBordered>

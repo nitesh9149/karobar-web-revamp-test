@@ -1,5 +1,6 @@
 import { AutoRenewIcon, TrashIcon, TrashIconRed } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/lib/next-i18next";
 import { cn } from "@/utils";
 import Image from "next/image";
 import React from "react";
@@ -13,8 +14,9 @@ const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
     placeholder = "Choose File",
     ...props
   },
-  ref
+  ref,
 ) {
+  const { t } = useTranslation();
   const [imgPreview, setImgPreview] = React.useState("");
   React.useEffect(() => {
     if (typeof value == "string") {
@@ -84,7 +86,7 @@ const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
             iconStart={AutoRenewIcon}
             intent="outline"
           >
-            Change
+            {t("change")}
           </Button>
           <Button
             onClick={removeImage}
@@ -93,7 +95,7 @@ const BusinessPhotoUpload = React.forwardRef(function ImageUpload(
             iconStart={TrashIconRed}
             intent="outline"
           >
-            Delete
+            {t("delete")}
           </Button>
         </div>
       )}

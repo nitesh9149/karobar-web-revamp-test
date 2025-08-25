@@ -17,6 +17,7 @@ import {
   EditPermissionsForm,
 } from "./edit-permissions-form";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 import PermissionCardForThreeColLayout from "./permission-card";
 
 const ViewPermissionsDialogContent = ({
@@ -25,10 +26,11 @@ const ViewPermissionsDialogContent = ({
   children,
   ...props
 }) => {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
       className="max-w-[1080px]"
-      title={title}
+      title={t(title)}
       leadingNode={leadingNode}
       {...props}
     >
@@ -46,6 +48,7 @@ const ViewPermissions = ({
   setShowEditPermissionsDialog,
   ...props
 }) => {
+  const { t } = useTranslation();
   useEffect(() => {
     mixpanel.trackViewPermissionsDialog();
   }, []);
@@ -155,11 +158,13 @@ const ViewPermissions = ({
         >
           <DialogTrigger asChild>
             <Button intent="outline" iconStart={EditIcon}>
-              Edit Permission
+              {t("editPermission")}
             </Button>
           </DialogTrigger>
           <EditPermissionsDialogContent
-            title={`${selectedRole.label}'s Permissions`}
+            title={t("rolePermissions", {
+              role: t(selectedRole.label),
+            })}
             leadingNode={
               <DialogBack
                 onClick={() => {
@@ -179,8 +184,8 @@ const ViewPermissions = ({
             />
           </EditPermissionsDialogContent>
         </Dialog>
-        <DialogClose asChild>
-          <Button iconStart={CheckIcon}>Done</Button>
+        <DialogClose>
+          <Button iconStart={CheckIcon}>{t("done")}</Button>
         </DialogClose>
       </DialogFooterBordered>
     </div>

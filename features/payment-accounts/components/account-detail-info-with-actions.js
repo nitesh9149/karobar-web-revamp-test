@@ -9,11 +9,14 @@ import { PdfIcon } from "@/components/icons";
 import { BodyMd, HeadingLg, HeadingXl } from "@/components/ui/typography";
 import { ButtonLink } from "@/components/ui/button";
 import { AccountType } from "./add-update-account-form";
-import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
 function AccountDetailInfoWithActions() {
+  const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
   const { data, isLoading } = usePaymentAccountDetail();
   const currencyFormatter = useCurrencyPositionFormatter({ privacyMode });
@@ -54,7 +57,9 @@ function AccountDetailInfoWithActions() {
         </div>
         <div className="w-full flex items-center justify-between">
           <div className="space-y-1.5">
-            <BodyMd className="text-default-secondary">Current Balance</BodyMd>
+            <BodyMd className="text-default-secondary">
+              {t("currentBalance")}
+            </BodyMd>
             <HeadingXl
               className={cn(
                 data?.net_amount < 0
@@ -82,7 +87,7 @@ function AccountDetailInfoWithActions() {
                   : `/reports/bank-statement?paymentAccountId=${data.idx}`
               }
             >
-              View Report
+              {t("viewReport")}
             </ButtonLink>
           )}
         </div>

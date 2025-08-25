@@ -20,7 +20,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, dateFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a4" ? "A4" : "A4"} style={pdfStyle.page}>
@@ -28,36 +28,36 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Expense Report"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
+            title={`${t(pdfProps.type)} ${t("report")}`}
           >
             <ReportPDFLabelValueDisplay
-              label="Category"
+              label="category"
               value={pdfProps?.category}
             />
             <ReportPDFLabelValueDisplay
-              label="Total Amount"
               color="dark"
               weight="500"
+              label="totalAmount"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Entries"
+            infoTitle={`${t("total")} ${t("entries")}`}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead>
-                {pdfProps?.type === "income" ? "Inc" : "Exp"} No.
+                {t(pdfProps?.type === "income" ? "incNo" : "expNo")} .
               </PDFTableHead>
-              <PDFTableHead>Category</PDFTableHead>
-              <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Payment Mode</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
-              <PDFTableHead>Notes / Remarks</PDFTableHead>
+              <PDFTableHead>{t("category")}</PDFTableHead>
+              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("paymentMode")}</PDFTableHead>
+              <PDFTableHead>{t("totalAmount")}</PDFTableHead>
+              <PDFTableHead>{t("notesSlashRemarks")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => (

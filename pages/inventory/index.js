@@ -2,12 +2,12 @@ import React from "react";
 import { Page } from "@/components/ui/page";
 import { ItemsTable } from "@/components/inventory/items-list/items-table";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function ItemsListPage() {
   return (
     <>
-      <NextSeo title="Items" />
+      <NextSeo title="items" />
       <Page className="h-full">
         <ItemsTable />
       </Page>
@@ -15,4 +15,4 @@ export default function ItemsListPage() {
   );
 }
 
-DashboardLayoutWrapper(ItemsListPage, "view_item");
+DashboardLayoutWrapper(ItemsListPage);

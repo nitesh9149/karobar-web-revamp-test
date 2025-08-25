@@ -6,8 +6,10 @@ import { UnfoldIcon } from "@/components/icons";
 import { cn } from "@/utils";
 import { PAYMENT_ACCOUNT_TYPE_ICON_CLASSNAME_MAPPINGS } from "@/data/constants";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
+import { useTranslation } from "@/lib/next-i18next";
 
 function TotalBalanceSection() {
+  const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
   const { data } = usePaymentAccounts();
 
@@ -21,12 +23,12 @@ function TotalBalanceSection() {
   return (
     <Accordion.Root className="space-y-6" type="multiple">
       <Accordion.Item
-        className="p-4 rounded-5 border border-border bg-background"
         value="item-1"
+        className="p-4 rounded-5 border border-border bg-background"
       >
         <Accordion.Trigger className="w-full flex items-center justify-between">
           <div className="flex text-left flex-col gap-1">
-            <BodySm as="h3">Total Balance (Cash + Bank)</BodySm>
+            <BodySm as="h3">{`${t("totalBalance")} (${t("cashAndBank")})`}</BodySm>
             <BodySm className="text-default text-18 font-semibold">
               {currencyPositionFormatter(totalBalance)}
             </BodySm>
@@ -49,7 +51,7 @@ function TotalBalanceSection() {
                   <div
                     className={cn(
                       "size-10 rounded-4 flex items-center justify-center",
-                      iconAndClassName.className
+                      iconAndClassName.className,
                     )}
                   >
                     {iconAndClassName.icon}

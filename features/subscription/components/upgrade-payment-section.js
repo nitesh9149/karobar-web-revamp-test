@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import Image from "next/image";
-import { useRouter } from "next/router";
 import { forwardRef, Fragment, useEffect, useState } from "react";
 import { useActivateTrial } from "../queries-mutations";
 import { useUserStore } from "@/stores/user";
@@ -29,12 +28,18 @@ import { useShallow } from "zustand/react/shallow";
 import { useLogout } from "@/features/authentication/queries-mutations";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { cn } from "@/utils";
+import { useTranslation } from "next-i18next";
+import { region } from "@/config/region";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { useLanguage } from "@/hooks/use-language";
 
 function UpgradePaymentSection({ proPlan }) {
-  const { mutate: logout, isSuccess, isPending } = useLogout();
-  const currencyFormatter = useCurrencyPositionFormatter();
-
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const user = useUserStore((state) => state.user);
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const { mutate: logout, isSuccess, isPending } = useLogout();
+  const [openSubscriptionDialog, setOpenSubscriptionDialog] = useState(false);
 
   const isPlanExpired =
     user?.subscription === "paid" &&
@@ -51,7 +56,7 @@ function UpgradePaymentSection({ proPlan }) {
   return (
     <Fragment>
       {(isPending || isSuccess) && (
-        <RedirectLoader>Logging out.</RedirectLoader>
+        <RedirectLoader>{t("loggingOut")}.</RedirectLoader>
       )}
       <div className="md:px-[34px] md:py-[20px] flex justify-center">
         <div className="max-w-[472px] w-full">
@@ -62,22 +67,29 @@ function UpgradePaymentSection({ proPlan }) {
               iconStart={ChevronLeft}
               className="p-0 -mb-2"
             >
-              Back
+              {t("back")}
             </Button>
             <div className="space-y-2">
               <Heading2Xl>
-                {isTrialExpired
-                  ? "Trial Completed"
-                  : isPlanExpired
-                  ? "Subscription Expired"
-                  : "Upgrade to Web Version"}
+                {t(
+                  isTrialExpired
+                    ? "trialCompleted"
+                    : isPlanExpired
+                      ? "subscriptionExpired"
+                      : "upgradeToWebVersion",
+                )}
               </Heading2Xl>
               <BodyLg className="text-default-secondary font-normal" as="p">
-                {isTrialExpired
-                  ? "We hope you enjoyed your trial! Upgrade to our diamond plan to continue using the web version."
-                  : isPlanExpired
-                  ? "Your subscription has expired. Renew now to use all the premium features of Karobar!"
-                  : "Karobar web is available on our diamond plan only."}
+                {t(
+                  isTrialExpired
+                    ? "trialCompletedDesc"
+                    : isPlanExpired
+                      ? "subscriptionExpiredDesc"
+                      : "upgradeToWebVersionDescAppFill",
+                  {
+                    app: region.appName,
+                  },
+                )}
               </BodyLg>
             </div>
             <div className="space-y-4">
@@ -105,10 +117,12 @@ function UpgradePaymentSection({ proPlan }) {
                   </svg>
                   <div>
                     <HeadingSm className="text-primary-on-bg-fill">
-                      {proPlan?.title} Plan - 1 Year
+                      {proPlan?.plans?.length > 0
+                        ? `${proPlan?.title} - ${proPlan?.plans[0]?.title}`
+                        : t("oneYearPlanFill", { plan: proPlan?.title })}
                     </HeadingSm>
                     <BodySm className="text-primary-on-bg-fill">
-                      Mobile + Web
+                      {t("mobilePlusWeb")}
                     </BodySm>
                   </div>
                 </div>
@@ -140,18 +154,18 @@ function UpgradePaymentSection({ proPlan }) {
             </div>
 
             <div className="space-y-3">
-              <HeadingSm>Included features</HeadingSm>
+              <HeadingSm>{t("includedFeatures")}</HeadingSm>
               <ul className="space-y-2">
                 {mainFeatures?.map((feature, index) => (
                   <li key={index} className="flex gap-2">
                     <CheckCircle />
-                    <BodyMd>{feature?.title}</BodyMd>
+                    <BodyMd>{t(feature?.title)}</BodyMd>
                   </li>
                 ))}
               </ul>
               <ViewFeatureDialog features={allFeatures}>
                 <Button intent="plain" iconEnd={ChevronDown} className="p-0">
-                  View All Features
+                  {t("viewAllFeatures")}
                 </Button>
               </ViewFeatureDialog>
             </div>
@@ -159,26 +173,32 @@ function UpgradePaymentSection({ proPlan }) {
             <div className="space-y-4">
               <div className="flex justify-center gap-4">
                 <div className="flex gap-1">
-                  <ShieldIcon /> <BodySm>100% Secure</BodySm>
+                  <ShieldIcon /> <BodySm>100% {t("secure")}</BodySm>
                 </div>
                 <div className="flex gap-1">
                   <EditorChoiceIcon />
-                  <BodySm>Trusted by 2 Lakhs+ Businesses </BodySm>
+                  <BodySm>
+                    {t("trustedByBusinessesFill", {
+                      count: country.userSubscriptionCount,
+                    })}
+                  </BodySm>
                 </div>
               </div>
               <SubscriptionDialog
                 proPlan={proPlan}
                 type={isPlanExpired ? "renewal" : "purchase"}
+                openSubscriptionDialog={openSubscriptionDialog}
+                setOpenSubscriptionDialog={setOpenSubscriptionDialog}
               >
                 <ShinyButton className="w-full rounded-5 h-12">
-                  Upgrade Now
+                  {t("upgradeNow")}
                 </ShinyButton>
               </SubscriptionDialog>
 
               {!isTrialExpired && !isPlanExpired && (
                 <FreeTrialDialog>
                   <Button intent="outline" className="w-full h-12 rounded-5">
-                    Start 7 Days Free Trial
+                    {t("start7DaysFreeTrial")}
                   </Button>
                 </FreeTrialDialog>
               )}
@@ -245,17 +265,36 @@ function EditorChoiceIcon() {
 }
 
 function ViewFeatureDialog({ features, children }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+
+  const [language] = useLanguage();
+
+  const languageWiseFeatures = features.map((feature) => {
+    const translation = feature.translations?.find(
+      (t) => t.language_code === language.languageCode,
+    );
+
+    if (translation) {
+      return {
+        icon: feature.icon,
+        title: translation.title,
+        short_description: translation.short_description,
+      };
+    }
+
+    return feature;
+  });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBasic
-        title="Premium Features"
+        title={t("premiumFeatures")}
         className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
       >
         <ul>
-          {features?.map((feature, index) => (
+          {languageWiseFeatures?.map((feature, index) => (
             <Fragment key={index}>
               <li className="flex items-center py-4 gap-4">
                 <figure className="relative h-9 aspect-square">
@@ -276,8 +315,8 @@ function ViewFeatureDialog({ features, children }) {
 }
 
 function FreeTrialDialog({ children }) {
-  const router = useRouter();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [openDialog, setOpenDialog] = useState(false);
   const [openActivatingDialog, setOpenActivatingDialog] = useState(false);
 
@@ -285,7 +324,7 @@ function FreeTrialDialog({ children }) {
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const useActivateTrialMutation = useActivateTrial({
@@ -305,7 +344,7 @@ function FreeTrialDialog({ children }) {
     onError: ({ response }) => {
       toast({
         intent: "destructiveOutline",
-        title: response?.data?.detail || "Something Went Wrong",
+        title: response?.data?.detail || t("somethingWentWrong"),
       });
     },
   });
@@ -321,47 +360,41 @@ function FreeTrialDialog({ children }) {
         <DialogTrigger asChild>{children}</DialogTrigger>
         <DialogContentBordered
           hidden={openActivatingDialog}
-          title="Activate Trial Version"
+          title={t("activateTrialVersion")}
           className="max-w-[500px] max-h-[calc(100vh-40px)] overflow-y-auto scrollbar-thin"
         >
           <div className="space-y-4">
             <BodyMd>
-              By starting your free trial, you agree to the following terms and
-              conditions:
+              {t("startingFreeTrialYouAgreeToFollowingConditions")} :
             </BodyMd>
             <ol className="list-decimal ml-4 space-y-1">
               <li>
-                <span className="font-medium">Duration 🕒: </span> The free
-                trial of the web version is valid for 7 days from the date of
-                activation.
+                <span className="font-medium">{t("duration")} 🕒: </span>
+                {t("freeTrialValidFor7DaysFromTheDateOfActivation")}
               </li>
               <li>
                 <span className="font-medium">
-                  Access to Premium Features 👑:{" "}
+                  {t("accessToPremiumFeatures")}👑 :{" "}
                 </span>
-                During the trial, you will have full access to all premium
-                features in the Karobar app. To continue using these features
-                after the trial ends, you can upgrade to a premium subscription.
+                {t("fullAccessToPremiumFeaturesDuringTrialAppFill", {
+                  app: region.appName,
+                })}
               </li>
               <li>
-                <span className="font-medium">Data Safety 🛡️: </span> Your data
-                will be securely stored throughout the trial period. If you
-                decide not to upgrade after the trial, you will still have free
-                access to all your data through the mobile app.
+                <span className="font-medium">{t("dataSafety")} 🛡️: </span>
+                {t("dataWillBeSecurelyStoredThroughoutTrial")}.
               </li>
             </ol>
             <DialogFooterBordered>
               <DialogClose asChild>
-                <Button intent="outline">Cancel</Button>
+                <Button intent="outline">{t("cancel")}</Button>
               </DialogClose>
               <ButtonWithLoader
-                disabledAndLoading={useActivateTrialMutation.isPending}
-                onClick={() => {
-                  activateTrial();
-                }}
                 autoFocus
+                onClick={() => activateTrial()}
+                disabledAndLoading={useActivateTrialMutation.isPending}
               >
-                Start Free Trial
+                {t("startFreeTrial")}
               </ButtonWithLoader>
             </DialogFooterBordered>
           </div>
@@ -379,6 +412,7 @@ function ActivatingTrialDialog({
   openActivatingDialog,
   setOpenActivatingDialog,
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog open={openActivatingDialog} onOpenChange={setOpenActivatingDialog}>
       <DialogContentBasic title={" "} className="max-w-[500px]" hideCross>
@@ -400,10 +434,9 @@ function ActivatingTrialDialog({
             </svg>
           </span>
           <div>
-            <HeadingMd>Activating your Trial</HeadingMd>
+            <HeadingMd>{t("activatingYourTrial")}</HeadingMd>
             <BodyMd className="text-default-secondary">
-              Please wait, we&apos;re setting up your account for the free
-              trial.
+              {t("settingUpAccForFreeTrial")}
             </BodyMd>
           </div>
         </div>
@@ -413,6 +446,7 @@ function ActivatingTrialDialog({
 }
 
 function OffersCard({ offerExpiryDate }) {
+  const { t } = useTranslation();
   const [timeLeft, setTimeLeft] = useState("");
   const targetDate = offerExpiryDate;
   const now = new Date();
@@ -453,21 +487,21 @@ function OffersCard({ offerExpiryDate }) {
 
   return (
     <div className="flex justify-between bg-surface-error rounded-4 p-3">
-      <BodySm className="text-error">Limited Time Offer 🔥</BodySm>
+      <BodySm className="text-error">{t("limitedTimeOffer")}</BodySm>
       <BodySm className="text-error font-medium">{timeLeft}</BodySm>
     </div>
   );
 }
 
 const mainFeatures = [
-  { title: "Unlimited Transactions & Inventory" },
-  { title: "5 Businesses + 5 Staffs" },
-  { title: "Use on Both Mobile & Web" },
+  { title: "unlimitedTransactionsAndInventory" },
+  { title: "fiveBusinessesAndStaffs" },
+  { title: "useOnBothMobileAndWeb" },
 ];
 
 const ShinyButton = forwardRef(function (
   { className, children, ...props },
-  ref
+  ref,
 ) {
   return (
     <Button

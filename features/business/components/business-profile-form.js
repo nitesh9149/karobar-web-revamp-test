@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/select";
 import { businessTypes } from "@/data/business";
 import { BusinessCategoryComboBox } from "@/components/business-category-combobox";
-import { capitalize } from "@/utils";
+import { capitalize, cn } from "@/utils";
 import { ImageUpload } from "@/components/image-upload";
 import { useUpdateBusinessInfo } from "@/features/business/queries-mutations";
 import { DistrictComboBox } from "./district-combobox";
@@ -35,45 +35,53 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DangerZoneSection } from "../danger-zone-section";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { region } from "@/config/region";
 
-const businessProfileSchema = z
-  .object({
-    businessLogo: z.any(),
-    businessName: z.string().min(1, { message: "Business Name is required" }),
-    businessEmail: z
-      .string()
-      .email("Please enter valid email address")
-      .optional()
-      .or(z.literal("")),
-    businessType: z.string().optional(),
-    businessContact: z.string().optional(),
-    businessCategory: z.string().optional(),
-    province: z.string().optional(),
-    municipality: z.string().optional(),
-    district: z.string().optional(),
-    street: z.string().optional(),
-    bankAccounts: z.string().optional(),
-    registrationNumber: z.string().optional(),
-  })
+function useBusinessProfileSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      businessLogo: z.any(),
+      businessName: z.string().min(1, { message: t("businessNameIsRequired") }),
+      businessEmail: z
+        .string()
+        .email(t("pleaseEnterEmailAddress"))
+        .optional()
+        .or(z.literal("")),
+      businessType: z.string().optional(),
+      businessContact: z.string().optional(),
+      businessCategory: z.string().optional(),
+      province: z.string().optional(),
+      municipality: z.string().optional(),
+      district: z.string().optional(),
+      street: z.string().optional(),
+      bankAccounts: z.string().optional(),
+      registrationNumber: z.string().optional(),
+    })
 
-  .superRefine((val, ctx) => {
-    const addressFields = ["province", "district", "municipality"];
-    if (addressFields.some((field) => val[field])) {
-      addressFields.forEach((field) => {
-        const value = val[field];
+    .superRefine((val, ctx) => {
+      const addressFields = ["province", "district", "municipality"];
+      if (addressFields.some((field) => val[field])) {
+        addressFields.forEach((field) => {
+          const value = val[field];
 
-        if (!value) {
-          ctx.addIssue({
-            path: [field],
-            code: z.ZodIssueCode.custom,
-            message: `Please Select ${capitalize(field)}`,
-          });
-        }
-      });
-    }
-  });
+          if (!value) {
+            ctx.addIssue({
+              path: [field],
+              code: z.ZodIssueCode.custom,
+              message: t(`pleaseSelect${capitalize(field)}`),
+            });
+          }
+        });
+      }
+    });
+}
 
 const BusinessProfileForm = () => {
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const business = useBusinessStore((state) => state.business);
 
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
@@ -97,6 +105,8 @@ const BusinessProfileForm = () => {
       }
     },
   });
+
+  const businessProfileSchema = useBusinessProfileSchema();
 
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
@@ -171,7 +181,7 @@ const BusinessProfileForm = () => {
           onSubmit={form.handleSubmit(onSubmit)}
           className="border border-soft px-6 bg-background rounded-4"
         >
-          <SectionTitle title="Basic Information" />
+          <SectionTitle title="basicInformation" />
           <div className="border-t border-soft -mx-6 p-6 space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_110px] gap-8">
               <div className="lg:order-last">
@@ -182,12 +192,11 @@ const BusinessProfileForm = () => {
                     <FormItem>
                       <FormControl>
                         <ImageUpload
-                          placeholder="Upload Logo"
-                          placeholderSource="/img/logo-placeholder.png"
-                          value={value}
-                          onChange={onChange}
                           type="file"
+                          value={value}
                           accept="image/*"
+                          onChange={onChange}
+                          placeholderSource="/img/logo-placeholder.png"
                         />
                       </FormControl>
                     </FormItem>
@@ -200,11 +209,11 @@ const BusinessProfileForm = () => {
                   name="businessName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Name</FormLabel>
+                      <FormLabel>{t("businessName")}</FormLabel>
                       <FormControl>
                         <Input
-                          maxLength="100"
-                          placeholder="Enter your Business Name"
+                          maxLength={100}
+                          placeholder="enterYourBusinessName"
                           {...field}
                         />
                       </FormControl>
@@ -217,10 +226,10 @@ const BusinessProfileForm = () => {
                   name="businessContact"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Contact Number</FormLabel>
+                      <FormLabel>{t("businessContactNumber")}</FormLabel>
                       <FormControl>
                         <PhoneNumberInput
-                          placeholder="Enter your Business Contact Number"
+                          placeholder="enterYourBusinessContactNumber"
                           {...field}
                         />
                       </FormControl>
@@ -235,9 +244,9 @@ const BusinessProfileForm = () => {
               name="businessEmail"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Business Email</FormLabel>
+                  <FormLabel>{t("businessEmail")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your Business Email" {...field} />
+                    <Input placeholder="enterYourBusinessEmail" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -249,7 +258,7 @@ const BusinessProfileForm = () => {
                 name="businessCategory"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Business Category</FormLabel>
+                    <FormLabel>{t("businessCategory")}</FormLabel>
                     <BusinessCategoryComboBox {...field} />
                     <FormMessage />
                   </FormItem>
@@ -260,17 +269,17 @@ const BusinessProfileForm = () => {
                 name="businessType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Business Type</FormLabel>
+                    <FormLabel>{t("businessType")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger intent="form" size="2">
-                          <SelectValue placeholder="Select Category" />
+                          <SelectValue placeholder={t("selectCategory")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent sameAsTriggerWidth>
-                        {businessTypes?.map(({ label, value }) => (
+                        {businessTypes.map(({ label, value }) => (
                           <SelectItemWithItemText key={value} value={value}>
-                            {label}
+                            {t(label)}
                           </SelectItemWithItemText>
                         ))}
                       </SelectContent>
@@ -281,102 +290,110 @@ const BusinessProfileForm = () => {
               />
             </div>
           </div>
-          <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
-            <SectionTitle title="Address Information" />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="province"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Province</FormLabel>
-                    <ProvinceComboBox
-                      {...field}
-                      onChange={(idx) => {
-                        field.onChange(idx);
-                        form.setValue("district", "");
-                        form.setValue("municipality", "");
-                      }}
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="district"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>District</FormLabel>
-                    <DistrictComboBox
-                      province={province}
-                      {...field}
-                      onChange={(idx) => {
-                        field.onChange(idx);
-                        form.setValue("municipality", "");
-                      }}
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
-              <FormField
-                control={form.control}
-                name="municipality"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Municipality</FormLabel>
-                    <MunicipalityComboBox district={district} {...field} />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="street"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Street Address</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Enter the name of the Street"
+          {country.enableBusinessLocation && (
+            <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
+              <SectionTitle title="addressInformation" />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="province"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t(country.provinceTerm)}</FormLabel>
+                      <ProvinceComboBox
                         {...field}
+                        onChange={(idx) => {
+                          field.onChange(idx);
+                          form.setValue("district", "");
+                          form.setValue("municipality", "");
+                        }}
                       />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="district"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t(country.districtTerm)}</FormLabel>
+                      <DistrictComboBox
+                        province={province}
+                        {...field}
+                        onChange={(idx) => {
+                          field.onChange(idx);
+                          form.setValue("municipality", "");
+                        }}
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="municipality"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t(country.municipalityTerm)}</FormLabel>
+                      <MunicipalityComboBox district={district} {...field} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="street"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("streetAddress")}</FormLabel>
+                      <FormControl>
+                        <Input placeholder="enterStreetName" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
-          </div>
+          )}
+
           <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
-            <SectionTitle title="Financial Information" />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="registrationNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Registration Number</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Enter registration number"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <SectionTitle title="financialInformation" />
+            <div
+              className={cn(
+                "grid grid-cols-1 gap-6",
+                country.enablePan && "lg:grid-cols-2",
+              )}
+            >
+              {country.enablePan && (
+                <FormField
+                  control={form.control}
+                  name="registrationNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("registrationNumber")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="enterRegistrationNumber"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               <TotalPaymentAccounts />
             </div>
           </div>
           {isPermissionEditBusiness && (
             <div className="flex items-center justify-end -mx-6 px-6 py-4 border-t border-soft">
               <ButtonWithLoader disabledAndLoading={isPending} type="submit">
-                Save Details
+                {t("saveDetails")}
               </ButtonWithLoader>
             </div>
           )}
@@ -388,6 +405,7 @@ const BusinessProfileForm = () => {
 };
 
 function TotalPaymentAccounts() {
+  const { t } = useTranslation();
   const { data: paymentAccountsCount, isLoading } = usePaymentAccounts({
     select: (data) => data.length,
   });
@@ -399,7 +417,7 @@ function TotalPaymentAccounts() {
 
   return (
     <div className="flex flex-col gap-1">
-      <Label>Bank Account</Label>
+      <Label>{t("bankAccount")}</Label>
       {isLoading ? (
         <Skeleton className="h-full rounded-4" />
       ) : (
@@ -409,8 +427,10 @@ function TotalPaymentAccounts() {
           href="/manage-account"
           className="pl-3 justify-between text-primary"
         >
-          {totalAccounts ? "Total" : ""} {totalAccounts || "Add"} Bank Account
-          {totalAccounts > 1 ? "s" : ""}
+          {t(totalAccounts ? "totalBankAccount" : "addFill", {
+            count: totalAccounts,
+            text: t("bankAccount"),
+          })}
         </ButtonLink>
       )}
     </div>
@@ -418,9 +438,10 @@ function TotalPaymentAccounts() {
 }
 
 const SectionTitle = ({ title }) => {
+  const { t } = useTranslation();
   return (
     <div className="py-4">
-      <BodyMd className="font-semibold">{title}</BodyMd>
+      <BodyMd className="font-semibold">{t(title)}</BodyMd>
     </div>
   );
 };

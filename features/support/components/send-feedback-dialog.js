@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Image from "next/image";
 import {
   Dialog,
@@ -6,11 +7,12 @@ import {
 } from "@/components/ui/dialog";
 import { BodyMd, HeadingLg } from "@/components/ui/typography";
 import { FeedbackForm } from "./feedback-form";
-import { useState } from "react";
+import { useTranslation } from "next-i18next";
 
 function SendFeedbackDialog({ children }) {
-  const [openDialog, setOpenDialog] = useState(false);
+  const { t } = useTranslation();
   const [hide, setHide] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false);
 
   function submitSuccess() {
     setOpenDialog(false);
@@ -39,9 +41,9 @@ function SendFeedbackDialog({ children }) {
             height={226}
             src="/img/feedback.png"
           />
-          <HeadingLg className="pb-1.5">Send us your feedback</HeadingLg>
+          <HeadingLg className="pb-1.5">{t("sendUsYourFeedback")}</HeadingLg>
           <BodyMd className="text-default-secondary">
-            Your suggestions will help us improve our app even more.
+            {t("suggestionsImproveOurApp")}
           </BodyMd>
         </div>
         <FeedbackForm

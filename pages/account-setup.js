@@ -2,21 +2,22 @@ import { Fragment, useState } from "react";
 import { AccountSetup } from "@/features/authentication/components/account-setup";
 import { SelectProfileType } from "@/features/authentication/components/select-profile-type";
 import { cn } from "@/utils";
-import { NextSeo } from "next-seo";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { PROFILE_TYPES } from "@/data/constants";
+import { region } from "@/config/region";
+import { NextSeo } from "@/lib/next-seo";
 
 function AccountSetupPage() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(region.enableMultiBusiness ? 0 : 1);
   const [profileType, setProfileType] = useState(PROFILE_TYPES.BUSINESS);
 
   return (
     <Fragment>
-      <NextSeo title="Account Setup" />
+      <NextSeo title="accountSetup" />
       <div
         className={cn(
           "2xl:grid place-items-center bg-background md:bg-secondary p-10  px-6 scrollbar-thin h-full overflow-y-auto ",
-          profileType === PROFILE_TYPES.PERSONAL && step === 1 && "md:grid"
+          profileType === PROFILE_TYPES.PERSONAL && step === 1 && "md:grid",
         )}
       >
         {step === 0 ? (

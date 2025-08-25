@@ -37,6 +37,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useUpdateBusinessInfo } from "../queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { useTranslation } from "@/lib/next-i18next";
 
 function BusinessProfileCompleteCicularProgressBar() {
   let progress = 0;
@@ -102,6 +104,7 @@ function BusinessProfileCompleteCicularProgressBar() {
 }
 
 function BusinessProfileSetUpCalloutCard() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   return (
@@ -112,10 +115,9 @@ function BusinessProfileSetUpCalloutCard() {
 
       <div className="space-y-3">
         <div className="space-y-1.5">
-          <HeadingMd>Complete your Profile</HeadingMd>
+          <HeadingMd>{t("completeYourProfile")}</HeadingMd>
           <BodyMd className="text-default-secondary">
-            You can use more app features after completing your business
-            profile.
+            {t("moreFeatureAfterProfileComplete")}
           </BodyMd>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -123,7 +125,7 @@ function BusinessProfileSetUpCalloutCard() {
             <PersonalCallOutCardCtaButton
               onClick={() => mixpanel.trackCompleteProfile()}
             >
-              Complete Profile
+              {t("completeProfile")}
             </PersonalCallOutCardCtaButton>
           </DialogTrigger>
           <DialogContentBase className="px-12 pt-8 pb-0 overflow-hidden">
@@ -135,20 +137,42 @@ function BusinessProfileSetUpCalloutCard() {
   );
 }
 
-const schema = z.object({
-  businessType: z.string(),
-  province: z.string().min(1, { message: "Province is required" }),
-  district: z.string().min(1, { message: "District is required" }),
-  municipality: z.string().min(1, { message: "Municipality is required" }),
-  streetAddress: z
-    .string()
-    .trim()
-    .min(1, { message: "Street address is required" }),
-});
+function useBusinessSchema() {
+  const { t } = useTranslation();
+  const country = useUserCountry();
+
+  return z.object({
+    businessType: z.string(),
+    province: z.string().min(1, {
+      message: t("isRequiredFill", {
+        term: t(country.provinceTerm),
+      }),
+    }),
+    district: z.string().min(1, {
+      message: t("isRequiredFill", {
+        term: t(country.districtTerm),
+      }),
+    }),
+    municipality: z.string().min(1, {
+      message: t("isRequiredFill", {
+        term: t(country.municipalityTerm),
+      }),
+    }),
+
+    streetAddress: z
+      .string()
+      .trim()
+      .min(1, { message: t("streetAddressIsRequired") }),
+  });
+}
 
 function MultiStepBusinessForm({ afterSuccess }) {
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const [step, setStep] = useState(0);
   const businessIdx = useBusinessStore((state) => state.business.idx);
+
+  const schema = useBusinessSchema();
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -163,9 +187,6 @@ function MultiStepBusinessForm({ afterSuccess }) {
 
   const updateBusinessMutation = useUpdateBusinessInfo({
     onSuccess: afterSuccess,
-    onError(error) {
-      console.log({ error });
-    },
   });
 
   async function onSubmit(values) {
@@ -197,10 +218,8 @@ function MultiStepBusinessForm({ afterSuccess }) {
             {step === 0 ? (
               <div>
                 <div className="space-y-2">
-                  <HeadingXl>What’s your Business Type?</HeadingXl>
-                  <BodyMd>
-                    Choose the type that best describes your business.
-                  </BodyMd>
+                  <HeadingXl>{`${t("whatsYourBusinessType")}?`}</HeadingXl>
+                  <BodyMd>{`${t("chooseTypeThatDescribeYourBusiness")}.`}</BodyMd>
                 </div>
                 <FormField
                   name="businessType"
@@ -222,7 +241,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                           <span className="size-4 rounded-full border border-hover">
                             <ButtonRadioIndicator />
                           </span>
-                          {label}
+                          {t(label)}
                         </ButtonRadioItem>
                       ))}
                     </ButtonRadioGroup>
@@ -232,8 +251,8 @@ function MultiStepBusinessForm({ afterSuccess }) {
             ) : step === 1 ? (
               <div>
                 <div className="space-y-2">
-                  <HeadingXl>Where is your Business Located?</HeadingXl>
-                  <BodyMd>Enter your business address below.</BodyMd>
+                  <HeadingXl>{t("whereIsBusinessLocated")}?</HeadingXl>
+                  <BodyMd>{t("enterYourBusinessAddressBelow")}.</BodyMd>
                 </div>
                 <div className="pt-6 space-y-6">
                   <FormField
@@ -241,7 +260,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Province</FormLabel>
+                        <FormLabel>{t(country.provinceTerm)}</FormLabel>
                         <ProvinceComboBox
                           triggerIntent="transparent"
                           {...field}
@@ -256,7 +275,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>District</FormLabel>
+                        <FormLabel>{t(country.districtTerm)}</FormLabel>
                         <DistrictComboBox
                           province={province}
                           triggerIntent="transparent"
@@ -272,7 +291,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Municipality</FormLabel>
+                        <FormLabel>{t(country.municipalityTerm)}</FormLabel>
                         <MunicipalityComboBox
                           district={district}
                           triggerIntent="transparent"
@@ -288,11 +307,11 @@ function MultiStepBusinessForm({ afterSuccess }) {
                     control={form.control}
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Street Address</FormLabel>
+                        <FormLabel>{t("streetAddress")}</FormLabel>
                         <FormControl>
                           <Input
                             intent="transparent"
-                            placeholder="Enter street address"
+                            placeholder="enterStreetAddress"
                             {...field}
                           />
                         </FormControl>
@@ -311,7 +330,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                 disabled={!businessType}
                 onClick={() => setStep(1)}
               >
-                Next Step
+                {t("nextStep")}
               </Button>
             )}
             {step === 1 && (
@@ -320,7 +339,7 @@ function MultiStepBusinessForm({ afterSuccess }) {
                 type="submit"
                 disabledAndLoading={updateBusinessMutation.isPending}
               >
-                Complete Profile
+                {t("completeProfile")}
               </ButtonWithLoader>
             )}
           </DialogFooter>

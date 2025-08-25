@@ -7,7 +7,6 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty-state";
 import Image from "next/image";
-import { NextSeo } from "next-seo";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -27,13 +26,17 @@ import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { DialogTrigger } from "@radix-ui/react-dialog";
 import { PlusIcon } from "@/components/icons";
-import { INCOME_EXPENSE_TYPE_TITLE_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
 export default function IncomesPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [category, setCategory] = useState("all");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
@@ -88,11 +91,11 @@ export default function IncomesPage() {
 
   return (
     <>
-      <NextSeo title="Incomes" />
+      <NextSeo title="income" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Incomes ${
+            title={`${t("income")} ${
               incomeExpenseCount > 0 ? "(" + incomeExpenseCount + ")" : ""
             }`}
           >
@@ -146,12 +149,9 @@ export default function IncomesPage() {
             </div>
             <EmptyHeader>
               <EmptyTitle className="font-semibold">
-                Create Your First Income
+                {t("createYourFirstFill", { text: t("income") })}
               </EmptyTitle>
-              <EmptyDescription>
-                Click on the create income button and start managing your
-                incomes.
-              </EmptyDescription>
+              <EmptyDescription>{t("clickToCreateIncome")}</EmptyDescription>
             </EmptyHeader>
             {isPermissionCreateIncomeExpense &&
               !isCurrentBusinessArchived() && (
@@ -173,7 +173,11 @@ export default function IncomesPage() {
                           });
                         }}
                       >
-                        Add New {INCOME_EXPENSE_TYPE_TITLE_MAPPING["income"]}
+                        {t("addNewFill", {
+                          text: t(
+                            INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["income"],
+                          ),
+                        })}
                       </Button>
                     </DialogTrigger>
                   </AddEditIncomeExpenseDialog>

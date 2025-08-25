@@ -10,6 +10,9 @@ import VisuallyHidden from "./visually-hidden";
 import { cva, VariantProps } from "class-variance-authority";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { region } from "@/config/region";
 
 const inputVariants = cva(
   "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
@@ -51,15 +54,18 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       size,
       disabled = false,
       error = false,
+      placeholder,
       ...props
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     return (
       <input
         ref={ref}
         type={type}
         disabled={disabled}
+        placeholder={placeholder ? t(placeholder) : undefined}
         className={cn(
           inputVariants({
             error: !!error,
@@ -175,45 +181,67 @@ SearchInputWithTransactionTracking.displayName =
 
 const PositiveDecimalInput = React.forwardRef<
   HTMLInputElement,
-  Omit<InputWithIconsProps, "onChange"> & {
-    onChange: (v: string) => void;
+  Omit<InputWithIconsProps, "onChange" | "value"> & {
+    value: string;
     decimalPlace?: number;
+    onChange: (v: string) => void;
   }
->(({ onChange, decimalPlace = 2, ...props }, ref) => {
+>(({ value, onChange, decimalPlace = 2, ...props }, ref) => {
+  const country = useUserCountry();
+
+  const parts = new Intl.NumberFormat(
+    country.intlCodeForNumberFormat,
+  ).formatToParts(123.23);
+
+  const decimalSeparator = parts.find((part) => {
+    if (part.type === "decimal") {
+      return part.value;
+    }
+  })!.value;
+
+  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let text = e.target.value;
-    // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+    let input = e.target.value;
 
-    // Extract the part before and after the decimal point
-    const parts = text.split(".");
+    input = input.replace(regex, "");
 
-    if (parts.length > 2) {
-      // If there's more than one dot, keep only the first part and the first dot
-      text = parts[0] + "." + parts[1];
+    const parts = input.split(decimalSeparator);
+
+    let output = "";
+
+    if (parts[0].length > country.amountLength) {
+      parts[0] = parts[0].substring(0, country.amountLength);
     }
 
-    // Ensure at most 8 digits before the decimal point
-    if (parts[0].length > 8) {
-      parts[0] = parts[0].substring(0, 8);
-    }
-
-    // Ensure exact decimalPlace after the decimal point
     if (parts.length > 1 && parts[1].length > decimalPlace) {
       parts[1] = parts[1].substring(0, decimalPlace);
     }
-    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
-    Number.isNaN(Number(text)) ? "" : onChange(text);
+
+    output =
+      parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
+
+    onChange(output.replace(decimalSeparator, "."));
   };
 
-  return <InputwithIcons ref={ref} {...props} onChange={handleChange} />;
+  return (
+    <InputwithIcons
+      ref={ref}
+      value={String(value).replace(".", decimalSeparator)}
+      onChange={handleChange}
+      {...props}
+    />
+  );
 });
+
 PositiveDecimalInput.displayName = "PositiveDecimalInput";
 
 const PhoneNumberInput = React.forwardRef<
   HTMLInputElement,
   Omit<InputWithIconsProps, "onChange"> & { onChange: (v: string) => void }
->(({ onChange, maxLength = 17, ...props }, ref) => {
+>(({ onChange, maxLength, ...props }, ref) => {
+  const country = useUserCountry();
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let text = e.target.value;
     // only accepts plus, dash and numbers and removes any other characters
@@ -226,7 +254,11 @@ const PhoneNumberInput = React.forwardRef<
       ref={ref}
       {...props}
       onChange={handleChange}
-      maxLength={maxLength}
+      maxLength={
+        country?.phoneNumberLength ||
+        region.defaultCountry.phoneNumberLength ||
+        maxLength
+      }
     />
   );
 });
@@ -377,7 +409,7 @@ const DatePicker = React.forwardRef<
             }}
             disabled={
               prevDateDisabled
-                ? (date) => {
+                ? (date: Date) => {
                     return isBefore(
                       date,
                       new Date(new Date().setHours(0, 0, 0, 0)),
@@ -419,6 +451,30 @@ const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
 
 TimePicker.displayName = "TimePicker";
 
+const PanNumberInput = React.forwardRef<
+  HTMLInputElement,
+  Omit<InputWithIconsProps, "onChange" | "min"> & {
+    onChange: (v: string) => void;
+  }
+>(({ onChange, ...rest }, ref) => {
+  const country = useUserCountry();
+
+  return (
+    <InputwithIcons
+      min="0"
+      ref={ref}
+      type="number"
+      onChange={(e) =>
+        onChange(e.target.value.slice(0, country.panNumberLength))
+      }
+      maxLength={country.panNumberLength}
+      {...rest}
+    />
+  );
+});
+
+PanNumberInput.displayName = "PanNumberInput";
+
 export type { InputVariantsOptions };
 export {
   Input,
@@ -430,4 +486,5 @@ export {
   TimePicker,
   PositiveDecimalInput,
   PhoneNumberInput,
+  PanNumberInput,
 };

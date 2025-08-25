@@ -36,9 +36,12 @@ import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { region } from "@/config/region";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useTranslation } from "@/lib/next-i18next";
 
 function AccountSwitch() {
+  const { t } = useTranslation();
   const business = useBusinessStore((state) => state.business);
   const { businesses, archivedBusinesses } = useUserStore((state) => {
     return {
@@ -61,6 +64,7 @@ function AccountSwitch() {
       <Select
         value={business}
         open={accountSwitchOpen}
+        disabled={!region.enableMultiBusiness}
         onValueChange={(idx) => {
           setBusinessCookieAndReload(idx);
           mixpanel.trackSwitchProfile();
@@ -159,7 +163,7 @@ function AccountSwitch() {
                     setAccountSwitchOpen(false);
                   }}
                 >
-                  Create New Profile
+                  {t("createNewProfile")}
                 </Button>
               </div>
             </div>
@@ -208,9 +212,7 @@ function AccountSwitch() {
                     </Tooltip>
 
                     <p className="flex items-center gap-x-1">
-                      <BodyXs as="span" className="capitalize">
-                        {profileType}
-                      </BodyXs>
+                      <BodyXs as="span">{t(profileType)}</BodyXs>
                       <span className="bg-fill size-1 rounded-full"></span>
                       <BodyXs as="span">{role}</BodyXs>
                     </p>
@@ -235,6 +237,7 @@ function CreateAccountFlow({
   setOpenProfileTypeDialog,
 }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [profileType, setProfileType] = useState(PROFILE_TYPES.BUSINESS);
   const [openPersonalAccountDialog, setOpenPersonalAccountDialog] =
     useState(false);
@@ -266,8 +269,8 @@ function CreateAccountFlow({
         onOpenChange={setOpenProfileTypeDialog}
       >
         <DialogContentBasic
-          title="Create New Profile"
-          description="Select profile which you want to create"
+          title="createNewProfile"
+          description="selectProfileWhichYouWantToCreate"
           className="pb-0 max-w-[550px]"
         >
           <form onSubmit={handleFormSubmit}>
@@ -278,7 +281,7 @@ function CreateAccountFlow({
               />
             </div>
             <DialogFooter stretch className="py-6 bg-tertiary">
-              <ButtonWithLoader type="submit">Continue</ButtonWithLoader>
+              <ButtonWithLoader type="submit">{t("continue")}</ButtonWithLoader>
             </DialogFooter>
           </form>
         </DialogContentBasic>
@@ -292,8 +295,8 @@ function CreateAccountFlow({
         <DialogContentBasic
           hideCross
           className="pb-0 px-12 max-w-[550px]"
-          title="Add Your Business Details"
-          description="Let’s fill up your business information."
+          title="addYourBusinessDetails"
+          description="letsFillUpYourBusinessInfo"
         >
           <AddBusinessForm
             onSuccess={() => setOpenBusinessAccountDialog(false)}
@@ -306,7 +309,7 @@ function CreateAccountFlow({
               intent="neutralAccent"
               iconStart={ArrowLeftIcon}
             >
-              Back
+              {t("back")}
             </Button>
           </AddBusinessForm>
         </DialogContentBasic>
@@ -320,8 +323,8 @@ function CreateAccountFlow({
         <DialogContentBasic
           hideCross
           className="pb-0 px-12 max-w-[550px]"
-          title="Add Your Personal Details"
-          description="Let’s fill up your personal information."
+          title="addYourPersonalDetails"
+          description="letsFillUpYourPersonalInfo"
         >
           <AddPersonalForm
             onSuccess={() => setOpenPersonalAccountDialog(false)}
@@ -334,7 +337,7 @@ function CreateAccountFlow({
               iconStart={ArrowLeftIcon}
               intent="neutralAccent"
             >
-              Back
+              {t("back")}
             </Button>
           </AddPersonalForm>
         </DialogContentBasic>
@@ -345,6 +348,7 @@ function CreateAccountFlow({
 
 function AddPersonalForm({ children, onSuccess }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const userCountry = useUserCountry();
 
   const form = useForm({
@@ -357,8 +361,8 @@ function AddPersonalForm({ children, onSuccess }) {
       form.reset();
       onSuccess();
       toast({
-        title: "Personal Profile Created Successfully!",
-        description: "Let's jump right in and start managing your finance.",
+        title: t("personalProfileCreatedSuccessfully"),
+        description: t("letsJumpRightInAndStartManagingYourFinance"),
       });
     },
   });
@@ -380,12 +384,12 @@ function AddPersonalForm({ children, onSuccess }) {
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Name</FormLabel>
+                <FormLabel>{t("name")}</FormLabel>
                 <FormControl>
                   <Input
                     maxLength="100"
                     intent="transparent"
-                    placeholder="eg. Ram Karki"
+                    placeholder="enterYourName"
                     {...field}
                   />
                 </FormControl>
@@ -401,7 +405,7 @@ function AddPersonalForm({ children, onSuccess }) {
         >
           {children}
           <ButtonWithLoader disabledAndLoading={isPending} type="submit">
-            Create Personal Profile
+            {t("createPersonalProfile")}
           </ButtonWithLoader>
         </DialogFooter>
       </form>
@@ -411,6 +415,7 @@ function AddPersonalForm({ children, onSuccess }) {
 
 function AddBusinessForm({ children, className, onSuccess }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const userCountry = useUserCountry();
 
   const { mutate, isPending } = useCreateBusiness({
@@ -452,7 +457,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Business Name</FormLabel>
+                  <FormLabel>{t("businessName")}</FormLabel>
                   <FormControl>
                     <InputwithIcons
                       maxLength="100"
@@ -471,7 +476,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
                           />
                         </svg>
                       }
-                      placeholder="Enter your business name"
+                      placeholder="enterYourBusinessName"
                       {...field}
                     />
                   </FormControl>
@@ -486,7 +491,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
               render={({ field }) => {
                 return (
                   <FormItem>
-                    <FormLabel>Business Category</FormLabel>
+                    <FormLabel>{t("businessCategory")}</FormLabel>
                     <BusinessCategoryComboBox
                       startIcon={
                         <svg
@@ -512,7 +517,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
           <DialogFooter className="py-6 -mx-12 px-12  bg-tertiary justify-between">
             {children}
             <ButtonWithLoader type="submit" disabledAndLoading={isPending}>
-              Add New Business
+              {t("addNewBusiness")}
             </ButtonWithLoader>
           </DialogFooter>
         </form>
@@ -522,6 +527,7 @@ function AddBusinessForm({ children, className, onSuccess }) {
 }
 
 function ArchivedBusinessSelect({ archivedBusinesses }) {
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
   return (
     <Select
@@ -537,8 +543,10 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
       >
         <div className="w-full text-14 flex items-center justify-between px-0">
           <div className="flex flex-col items-start gap-1">
-            <BodySm className="text-default">Archived Businesses</BodySm>
-            <BodyXs>{archivedBusinesses?.length} Profiles</BodyXs>
+            <BodySm className="text-default">{t("archivedBusinesses")}</BodySm>
+            <BodyXs>
+              {t("profilesFill", { number: archivedBusinesses?.length })}
+            </BodyXs>
           </div>
         </div>
       </SelectTrigger>
@@ -547,6 +555,7 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
         align="start"
         sideOffset={12}
         occupyAvailableHeight
+        sameAsTriggerWidth
       >
         {archivedBusinesses?.map(
           ({ business: { idx, name, photo, archivedOn } }) => (
@@ -592,7 +601,7 @@ function ArchivedBusinessSelect({ archivedBusinesses }) {
 
                   <div className="flex items-center gap-x-1">
                     <BodyXs>
-                      Archived on {dateFormatter(new Date(archivedOn))}
+                      {t("archivedOn")} {dateFormatter(new Date(archivedOn))}
                     </BodyXs>
                   </div>
                 </div>

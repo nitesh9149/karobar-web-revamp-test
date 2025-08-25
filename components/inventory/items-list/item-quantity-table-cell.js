@@ -33,7 +33,7 @@ export function ItemQuantityTableCell({
               <button
                 className={cn(
                   "text-nowrap",
-                  netQuantity > 0 ? "text-orange" : "text-error"
+                  netQuantity > 0 ? "text-orange" : "text-error",
                 )}
               >
                 {quantityFormatter(netQuantity ?? 0)} {primaryUnitTitle}
@@ -52,6 +52,6 @@ export function ItemQuantityTableCell({
 }
 
 const toolTipMessage = {
-  out: "Item is Out of Stocks",
-  low: "Item is on Low Stock",
+  out: "itemOutOfStocks",
+  low: "itemOnLowStock",
 };

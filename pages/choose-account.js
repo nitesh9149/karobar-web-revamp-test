@@ -1,5 +1,3 @@
-import { REGION } from "@/config/region";
-import Image from "next/image";
 import {
   DarkModeImage,
   LightAndClassicModeImage,
@@ -16,19 +14,20 @@ import { Button } from "@/components/ui/button";
 import { LogoutIcon } from "@/components/icons";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { Fragment, useState } from "react";
-import { NextSeo } from "next-seo";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
 import { RedirectLoader } from "@/components/redirect-loader";
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
+import RegionImage from "@/components/region-image";
+import { NextSeo } from "@/lib/next-seo";
 
 function ChooseAccountPage() {
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const { t } = useTranslation();
   const [account, setAccount] = useState(null);
 
   const user = useUserStore((state) => state.user);
@@ -37,8 +36,10 @@ function ChooseAccountPage() {
 
   return (
     <Fragment>
-      <NextSeo title="Choose Account" />
-      {account && <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>}
+      <NextSeo title="chooseAccount" />
+      {account && (
+        <RedirectLoader>{t("redirectingToDashboard")}</RedirectLoader>
+      )}
       <div
         className={cn(
           "items-center justify-center relative bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto",
@@ -47,27 +48,27 @@ function ChooseAccountPage() {
         <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
           <div className="mb-16">
             <LightAndClassicModeImage>
-              <Image
+              <RegionImage
                 alt="Logo for karobar"
                 width={132}
                 height={24}
-                src={REGION.logo.light}
+                src="logo-light.png"
               />
             </LightAndClassicModeImage>
             <DarkModeImage>
-              <Image
+              <RegionImage
                 alt="Logo for karobar"
                 width={132}
                 height={24}
-                src={REGION.logo.dark}
+                src="logo-dark.png"
               />
             </DarkModeImage>
           </div>
 
           <div className="space-y-2">
-            <HeadingXl>Select Profile </HeadingXl>
+            <HeadingXl>{t("selectProfile")}</HeadingXl>
             <BodyLg className="text-default-secondary">
-              Choose an account to continue
+              {t("chooseAccountToContinue")}
             </BodyLg>
           </div>
           <div className="md:pl-12 md:-ml-12 py-1.5 flex flex-col gap-y-4 mt-8 pr-1 max-h-[485px] overflow-y-auto scrollbar-thin ">
@@ -94,16 +95,16 @@ function ChooseAccountPage() {
                   }}
                 >
                   <Avatar
-                    src={business.business.photo}
                     size="2"
-                    fallback={getFirstLetter(business.business.name)}
                     className="rounded-full"
+                    src={business.business.photo}
+                    fallback={getFirstLetter(business.business.name)}
                   />
                   <div className="flex text-left flex-col gap-y-1">
                     <HeadingSm>{business.business.name}</HeadingSm>
                     <BodySm className="flex items-center gap-x-1">
                       <span className="capitalize">
-                        {business.business.profileType}
+                        {t(business.business.profileType)}
                       </span>
                       {PROFILE_TYPES.BUSINESS ===
                       business.business.profileType ? (
@@ -134,7 +135,7 @@ function ChooseAccountPage() {
               className="p-0 mt-14"
               intent="plainError"
             >
-              Logout
+              {t("logOut")}
             </Button>
           </LogoutAlertDialog>
         </div>

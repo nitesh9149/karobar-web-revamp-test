@@ -23,7 +23,7 @@ import { BodyMd, BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { useInfiniteNotifications } from "../queries-mutations";
-import { formatDistanceToNow } from "date-fns";
+import { addDays, formatDistanceToNow } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -41,9 +41,12 @@ import {
 import { useTicketsDetail } from "@/features/support/queries-mutations";
 import { useKeyPress } from "@/hooks/use-key-press";
 import mixpanel from "@/lib/mixpanel";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { useLanguage } from "@/hooks/use-language";
 
 const NotificationsPopover = () => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [isHidePopover, setIsHidePopover] = useState(false);
   const [notificationType, setNotificationType] = useState(
@@ -92,14 +95,14 @@ const NotificationsPopover = () => {
             </IconButton>
           </TooltipTrigger>
         </PopoverTrigger>
-        <TooltipContent title="Notifications" />
+        <TooltipContent title={t("notifications")} />
       </Tooltip>
 
       <PopoverContent
         align="start"
-        hidden={isHidePopover}
         sideOffset={30}
         collisionPadding={15}
+        hidden={isHidePopover}
         occupyAvailableHeight
         onScroll={fetchMoreOnBottomReached}
         ref={selectContainerRef}
@@ -107,7 +110,7 @@ const NotificationsPopover = () => {
       >
         <header className="flex justify-between border-b-[1px] border-border pb-4 mb-2">
           <div className="flex items-center gap-3">
-            <HeadingLg>Notifications</HeadingLg>
+            <HeadingLg>{t("notifications")}</HeadingLg>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <IconButton intent="ghost" size="2" label="Filter">
@@ -121,7 +124,7 @@ const NotificationsPopover = () => {
                 >
                   {notificationsTypes.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -146,7 +149,7 @@ const NotificationsPopover = () => {
             ))
           ) : (
             <div className="m-auto">
-              <HeadingLg>No new notifications</HeadingLg>
+              <HeadingLg>{t("noNewNotifications")}</HeadingLg>
             </div>
           )}
         </div>
@@ -203,12 +206,13 @@ function NotificationUnreadIcon() {
 }
 
 const notificationsTypes = [
-  { label: "All Notifications", value: "all" },
-  { label: "My Business", value: "business" },
-  { label: "App Notices", value: "app" },
+  { label: "allNotifications", value: "all" },
+  { label: "myBusiness", value: "business" },
+  { label: "appNotices", value: "app" },
 ];
 
 const NotificationCard = ({ card, hidePopover, closePopover }) => {
+  const [language] = useLanguage();
   const {
     notification_type,
     title,
@@ -221,7 +225,11 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
     created_on,
     meta,
   } = card;
-  const timeAgo = formatDistanceToNow(new Date(created_on));
+
+  const timeAgo = formatDistanceToNow(new Date(created_on), {
+    locale: language.dateLocale,
+  });
+
   // const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
   //   useState(false);
   return (
@@ -230,7 +238,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "ticket_response" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/ticket.png" alt={title} />
+            <Image fill src="/img/notification-icons/ticket.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -250,7 +258,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "offer" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/info.png" alt="info" />
+            <Image fill src="/img/notification-icons/info.png" alt="info" />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -287,7 +295,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "info" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/info.png" alt={title} />
+            <Image fill src="/img/notification-icons/info.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -314,7 +322,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             <Image
               fill
               alt={title}
-              src="/notificatiion-icons/staff-joined.png"
+              src="/img/notification-icons/staff-joined.png"
             />
           </figure>
           <div className="space-y-3">
@@ -331,7 +339,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <figure className="relative w-12 h-12 flex-shrink-0">
             <Image
               fill
-              src="/notificatiion-icons/staff-rejected.png"
+              src="/img/notification-icons/staff-rejected.png"
               alt={title}
             />
           </figure>
@@ -368,7 +376,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <figure className="relative w-12 h-12 flex-shrink-0">
             <Image
               fill
-              src="/notificatiion-icons/payment-reminder.png"
+              src="/img/notification-icons/payment-reminder.png"
               alt={title}
             />
           </figure>
@@ -410,7 +418,11 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "new_video" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/new-video.png" alt={title} />
+            <Image
+              fill
+              alt={title}
+              src="/img/notification-icons/new-video.png"
+            />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -459,7 +471,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "feature" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/feature.png" alt={title} />
+            <Image fill src="/img/notification-icons/feature.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -490,7 +502,11 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "feedback_response" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/feedback.png" alt={title} />
+            <Image
+              fill
+              src="/img/notification-icons/feedback.png"
+              alt={title}
+            />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
@@ -655,4 +671,5 @@ function SupportMessageDialogContent({
     </Fragment>
   );
 }
+
 export { NotificationsPopover };

@@ -1,4 +1,4 @@
-import { calendarTypes, countries, REGION } from "@/config/region";
+import { region } from "@/config/region";
 import { PREFERENCES_KEY, TOKEN_KEY } from "@/data/constants";
 import { getUser } from "@/features/user/services";
 import { snakeToCamelCase } from "@/utils";
@@ -11,21 +11,19 @@ const initialState = {
 
   // preferences which are meant to be used only on client side are stored here
   preferences: {
-    timeFormat: REGION.timeFormat,
-    dateFormat: REGION.dateFormat,
-    currency: REGION.defaultCurrency,
-    currencyPosition: REGION.currencyPosition,
+    timeFormat: region.timeFormat,
+    dateFormat: region.dateFormat,
+    currency: region.defaultCurrency,
+    currencyPosition: region.currencyPosition,
     // This is the actual privacyMode which will used for showing/hiding text
     // There is also a privacyMode field inside user -> meta -> userSettings,
     // The privacyMode stored in backend is used for showing/hiding the privacyMode
     // feature in the app. It is also something that shouldn't be frequently updated Since it
     // makes update request to the server
     privacyMode: false,
-    // calendarType will be initially null,
-    // Once user data loads we will figure out what calendar type to default to.
-    calendarType: null,
-    numberFormat: REGION.numberFormat,
-    decimalPlace: REGION.decimalPlace,
+    calendarType: region.defaultCalendarType,
+    numberFormat: region.numberFormat,
+    decimalPlace: region.decimalPlace,
   },
 };
 
@@ -40,14 +38,7 @@ const useUserStore = create(
         if (token) {
           const user = await getUser();
 
-          const isUserCountryNepal =
-            user?.country?.name === countries.nepal.name;
-
           set((state) => {
-            const hasPreferredCalendarType = Boolean(
-              state.preferences.calendarType,
-            );
-
             return {
               user: {
                 ...state.user,
@@ -55,17 +46,7 @@ const useUserStore = create(
                 // use empty string as a fallback for migrated user
                 fullName: user.full_name ?? "",
               },
-
-              ...(hasPreferredCalendarType
-                ? {}
-                : {
-                    preferences: {
-                      ...state.preferences,
-                      calendarType: isUserCountryNepal
-                        ? calendarTypes.bs
-                        : REGION.calendarType,
-                    },
-                  }),
+              preferences: { ...state.preferences },
             };
           });
         }
@@ -77,8 +58,6 @@ const useUserStore = create(
 
       async updateUserInfo(data) {
         const formattedData = snakeToCamelCase(data);
-        const isUserCountryNepal =
-          formattedData?.country?.name === countries.nepal.name;
 
         if (formattedData.token) {
           Cookies.set(TOKEN_KEY, data.token, {
@@ -88,25 +67,9 @@ const useUserStore = create(
         }
 
         set((state) => {
-          const hasPreferredCalendarType = Boolean(
-            state?.preferences?.calendarType,
-          );
-
           return {
-            user: {
-              ...state.user,
-              ...formattedData,
-            },
-            ...(hasPreferredCalendarType
-              ? {}
-              : {
-                  preferences: {
-                    ...state.preferences,
-                    calendarType: isUserCountryNepal
-                      ? calendarTypes.bs
-                      : REGION.calendarType,
-                  },
-                }),
+            user: { ...state.user, ...formattedData },
+            preferences: { ...state.preferences },
           };
         });
       },

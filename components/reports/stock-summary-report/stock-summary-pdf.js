@@ -20,7 +20,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const StockSummaryPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter, dateFormatter, quantityFormatter } =
+  const { t, currencyPositionFormatter, dateFormatter, quantityFormatter } =
     useBridgeContext();
   return (
     <Document>
@@ -32,36 +32,36 @@ export const StockSummaryPdf = ({ reports, pdfProps }) => {
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <Text style={pdfStyle.reportTitle}>Stock Summary</Text>
               <ReportPDFLabelValueDisplay
-                label="From"
                 type="date"
+                label={t("from")}
                 value={
                   pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null
                 }
               />
               <ReportPDFLabelValueDisplay
-                label="To"
                 type="date"
+                label={t("to")}
                 value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
               />
             </View>
             <View style={pdfStyle.reportsLabelValueWrapper}>
               <ReportPDFLabelValueDisplay
-                label="Category"
                 color="dark"
+                label={t("category")}
                 value={pdfProps?.category}
               />
             </View>
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Items"
+            infoTitle={t("totalItems")}
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Item Name</PDFTableHead>
-              <PDFTableHead>Stock Quantity</PDFTableHead>
-              <PDFTableHead>Stock Value</PDFTableHead>
+              <PDFTableHead>{t("itemName")}</PDFTableHead>
+              <PDFTableHead>{t("stockQuantity")}</PDFTableHead>
+              <PDFTableHead>{t("stockValue")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

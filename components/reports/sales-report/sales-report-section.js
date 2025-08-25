@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -37,7 +37,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
-import { formatDateToISOWithTime, getTransactionStatus } from "@/utils";
+import {
+  formatDateToISOWithTime,
+  getManualOrNumber,
+  getTransactionStatusTransKey,
+} from "@/utils";
 import {
   transactionKeys,
   useInfiniteTransactions,
@@ -50,59 +54,31 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
+import {
+  TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
+  TRANSACTION_TYPE,
+} from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 
 const SALES_TYPE_TITLE_MAP = {
-  sale: "Sales",
-  purchase: "Purchase",
-  "sale-return": "Sales Return",
-  "purchase-return": "Purchase Return",
+  sale: "sales",
+  purchase: "purchase",
+  "sale-return": "salesReturn",
+  "purchase-return": "purchaseReturn",
 };
 
-export function getTransactionTypeInvoiceHeader(type) {
-  return `${
-    type === "sale" ? "Invoice" : type === "purchase" ? "Bill" : "Return"
-  } No.`;
+export function getTransactionTypeInvoiceHeaderTransKey(type) {
+  if (type === "sale") {
+    return "invoiceNo";
+  } else if (type === "purchase") {
+    return "billNo";
+  } else {
+    return "returnNo";
+  }
 }
 
-const getSalesTypeColumns = (type) => [
-  {
-    column: getTransactionTypeInvoiceHeader(type),
-    accessor: (value) =>
-      value?.manual_number ? value?.manual_number : value?.number,
-  },
-  {
-    column: "Party Name",
-    accessor: (value) =>
-      value?.party_details?.name
-        ? value.party_details.name
-        : TRANSACTION_PARTY_NAME_MAP[value?.type],
-  },
-  {
-    column: "Date",
-    accessor: (value) => value?.date,
-    type: "date",
-  },
-  {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
-    type: "amount",
-  },
-  {
-    column:
-      type === "sale" || type === "purchase-retutn"
-        ? "Received Amount"
-        : "Paid Amount",
-    accessor: (value) => value?.used_amount,
-    type: "amount",
-  },
-  {
-    column: "Balance Amount",
-    accessor: (value) => value?.balance_amount,
-    type: "amount",
-  },
-];
-
 const SalesReportSection = ({ type = "sale" }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(salesStatusTypes[0].value);
   const [sortBy, setSortBy] = useState(salesReportSortOptions[0].value);
@@ -153,6 +129,44 @@ const SalesReportSection = ({ type = "sale" }) => {
     }
   }, [debouncedSearch, type]);
 
+  const getSalesTypeColumns = useCallback(
+    (type) => [
+      {
+        column: getTransactionTypeInvoiceHeaderTransKey(type),
+        accessor: (value) => value?.manual_number || value?.number,
+      },
+      {
+        column: "partyName",
+        accessor: (value) =>
+          value?.party_details?.name ||
+          t(TRANSACTION_PARTY_NAME_MAP[value?.type]),
+      },
+      {
+        type: "date",
+        column: "date",
+        accessor: (value) => value?.date,
+      },
+      {
+        type: "amount",
+        column: "totalAmount",
+        accessor: (value) => value?.total_amount,
+      },
+      {
+        column: ["sale", "purchase-return"].includes(type)
+          ? "receivedAmount"
+          : "paidAmount",
+        accessor: (value) => value?.used_amount,
+        type: "amount",
+      },
+      {
+        type: "amount",
+        column: "balanceAmount",
+        accessor: (value) => value?.balance_amount,
+      },
+    ],
+    [t],
+  );
+
   return (
     <>
       <div className="h-full mb-6">
@@ -160,7 +174,7 @@ const SalesReportSection = ({ type = "sale" }) => {
           <ReportSectionHeaders
             count={salesCount}
             type={type}
-            title={`${SALES_TYPE_TITLE_MAP[type]} Report`}
+            title={t("reportFill", { text: t(SALES_TYPE_TITLE_MAP[type]) })}
             filterObj={filterObj}
             pdfProps={{
               type,
@@ -174,16 +188,16 @@ const SalesReportSection = ({ type = "sale" }) => {
             }}
             disabled={isLoading || salesCount < 1}
             columnMap={getSalesTypeColumns(type)}
+            pdfComponent={SalesPdf}
             fetchFn={getTransactions}
             querykeyFn={transactionKeys.infiniteList}
-            pdfComponent={SalesPdf}
           />
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
                 size="slim"
                 value={search}
-                placeholder="Search..."
+                placeholder={`${t("search")}...`}
                 onValueChange={(value) => setSearch(value)}
               />
             </div>
@@ -196,12 +210,12 @@ const SalesReportSection = ({ type = "sale" }) => {
               }}
             >
               <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Status" />
+                <SelectValue placeholder={t("allStatus")} />
               </SelectTrigger>
               <SelectContent>
                 {salesStatusTypes?.map(({ label, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </SelectItemWithItemText>
                 ))}
               </SelectContent>
@@ -216,12 +230,12 @@ const SalesReportSection = ({ type = "sale" }) => {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  className="md:ml-auto"
                   size="2"
                   intent="outline"
+                  className="md:ml-auto"
                   iconStart={UnfoldIcon}
                 >
-                  Sort By
+                  {t("sortBy")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-52" align="end">
@@ -234,7 +248,7 @@ const SalesReportSection = ({ type = "sale" }) => {
                 >
                   {salesReportSortOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={label} value={value}>
-                      {label}
+                      {t(label)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -243,28 +257,28 @@ const SalesReportSection = ({ type = "sale" }) => {
           </div>
           <ReportCardWrapper count={salesCount}>
             <ReportCard
-              amount={overview?.count ?? 0}
               type="entries"
-              description={`Total ${SALES_TYPE_TITLE_MAP[type]}`}
+              amount={overview?.count ?? 0}
+              description={`${t("total")} ${t(SALES_TYPE_TITLE_MAP[type])}`}
             />
             <ReportCard
               amount={overview?.total_amount ?? 0}
-              description={`Total ${SALES_TYPE_TITLE_MAP[type]} Amount`}
+              description={`${t("total")} ${t(SALES_TYPE_TITLE_MAP[type])} ${t("amount")}`}
             />
-            {type === "sale" || type === "purchase-return" ? (
+            {["sale", "purchase-return"].includes(type) ? (
               <ReportCard
                 amount={overview?.received_amount ?? 0}
-                description="Received Amount"
+                description="receivedAmount"
               />
             ) : (
               <ReportCard
                 amount={overview?.paid_amount ?? 0}
-                description="Paid Amount"
+                description="paidAmount"
               />
             )}
             <ReportCard
               amount={overview?.unpaid_amount ?? 0}
-              description="Unpaid Amount"
+              description="unpaidAmount"
             />
           </ReportCardWrapper>
           <div>
@@ -278,23 +292,33 @@ const SalesReportSection = ({ type = "sale" }) => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>
-                      {getTransactionTypeInvoiceHeader(type)}
+                      {t(getTransactionTypeInvoiceHeaderTransKey(type))}
                     </TableHead>
-                    <TableHead>Party Name</TableHead>
+                    <TableHead>{t("partyName")}</TableHead>
                     <TableHead>
-                      {["sale", "purchase"].includes(type)
-                        ? "Date"
-                        : "Return Date"}
+                      {t(
+                        [
+                          TRANSACTION_TYPE.sale,
+                          TRANSACTION_TYPE.purchase,
+                        ].includes(type)
+                          ? "date"
+                          : "returnDate",
+                      )}
                     </TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Total Amount</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+
                     <TableHead>
-                      {type === "sale" || type === "purchase-return"
-                        ? "Received"
-                        : "Paid"}{" "}
-                      Amount
+                      {t(
+                        [
+                          TRANSACTION_TYPE.sale,
+                          TRANSACTION_TYPE.purchaseReturn,
+                        ].includes(type)
+                          ? "receivedAmount"
+                          : "paidAmount",
+                      )}
                     </TableHead>
-                    <TableHead>Balance Amount</TableHead>
+                    <TableHead>{t("balanceAmount")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -320,21 +344,22 @@ const SalesReportSection = ({ type = "sale" }) => {
 };
 
 const TransactionRow = ({ transaction }) => {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const statusTransKey = getTransactionStatusTransKey(
+    transaction?.total_amount,
+    transaction?.used_amount,
+  );
+  const badgeIntent = TRANSACTION_STATUS_BADGE_INTENT_MAPPING[statusTransKey];
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
-        {transaction?.number
-          ? transaction.manual_number
-            ? transaction.manual_number
-            : transaction.number
-          : TABLE_FALLBACK_TEXT}
+        {getManualOrNumber(transaction.manual_number, transaction.number)}
       </TableCell>
       <TableCell className="max-w-48">
-        {transaction?.party_details?.name
-          ? transaction.party_details.name
-          : TRANSACTION_PARTY_NAME_MAP[transaction?.type] ||
-            TABLE_FALLBACK_TEXT}
+        {transaction?.party_details?.name ||
+          t(TRANSACTION_PARTY_NAME_MAP[transaction?.type]) ||
+          TABLE_FALLBACK_TEXT}
       </TableCell>
       <TableCell>
         {transaction?.date ? (
@@ -344,26 +369,7 @@ const TransactionRow = ({ transaction }) => {
         )}
       </TableCell>
       <TableCell>
-        <Badge
-          intent={
-            getTransactionStatus(
-              transaction?.total_amount,
-              transaction?.used_amount,
-            ) === "PAID"
-              ? "primarySoft"
-              : getTransactionStatus(
-                    transaction?.total_amount,
-                    transaction?.used_amount,
-                  ) === "UNPAID"
-                ? "errorSoft"
-                : "cyanSoft"
-          }
-        >
-          {getTransactionStatus(
-            transaction?.total_amount,
-            transaction?.used_amount,
-          )}
-        </Badge>
+        <Badge intent={badgeIntent}>{t(statusTransKey)}</Badge>
       </TableCell>
       <TableCell>
         {Number(transaction?.total_amount)
@@ -385,28 +391,28 @@ const TransactionRow = ({ transaction }) => {
 };
 
 const salesStatusTypes = [
-  { label: "All Status", value: "all" },
-  { label: "Paid", value: "paid" },
-  { label: "Unpaid", value: "unpaid" },
-  { label: "Partially Paid", value: "partial" },
+  { label: "allStatus", value: "all" },
+  { label: "paid", value: "paid" },
+  { label: "unpaid", value: "unpaid" },
+  { label: "partiallyPaid", value: "partial" },
 ];
 
 const salesReportSortOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
 
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];

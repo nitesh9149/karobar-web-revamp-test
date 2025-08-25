@@ -3,7 +3,7 @@ import { authAxios } from "@/lib/axios";
 async function verifyCoupon(payload) {
   const response = await authAxios.post(
     "/subscription/payments/verify-coupon/",
-    payload
+    payload,
   );
   return response.data;
 }
@@ -62,7 +62,7 @@ async function createPayment(payload) {
 async function verifyKhalti(payload) {
   const response = await authAxios.post(
     `/subscription/payments/${payload.purchaseOrderId}/verify-khalti/`,
-    { pidx: payload.pidx }
+    { pidx: payload.pidx },
   );
   return response.data;
 }
@@ -70,7 +70,15 @@ async function verifyKhalti(payload) {
 async function verifyEsewa(payload) {
   const response = await authAxios.post(
     `/subscription/payments/${payload.paymentId}/verify-esewa/`,
-    { token: payload.paymentData }
+    { token: payload.paymentData },
+  );
+  return response.data;
+}
+
+async function verifyTazapay(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/${payload.paymentIdx}/verify-web-tazapay/`,
+    { payment_id: payload.paymentIdx },
   );
   return response.data;
 }
@@ -78,7 +86,7 @@ async function verifyEsewa(payload) {
 async function activateTrial(payload) {
   const response = await authAxios.post(
     `/subscription/payments/activate-trial/`,
-    payload
+    payload,
   );
   return response.data;
 }
@@ -95,4 +103,5 @@ export {
   getTestimonials,
   getOffers,
   getProPlan,
+  verifyTazapay,
 };

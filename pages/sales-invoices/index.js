@@ -12,12 +12,14 @@ import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import React, { useState } from "react";
 import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 import { useDebounce } from "@/hooks/use-debounce";
-import { NextSeo } from "next-seo";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function SalesListPage() {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [status, setStatus] = useState(statusOptions[0].value);
@@ -52,11 +54,11 @@ export default function SalesListPage() {
 
   return (
     <>
-      <NextSeo title="Sales Invoices" />
+      <NextSeo title="salesInvoices" />
       {!isInitialFetch ? (
         <Page>
           <ResponsivePageHeader
-            title={`Sales Invoices ${
+            title={`${t("salesInvoices")} ${
               salesCount > 0 ? "(" + salesCount + ")" : ""
             }`}
           >
@@ -85,9 +87,9 @@ export default function SalesListPage() {
       ) : (
         <EmptyTransactionState
           type={TRANSACTION_TYPE.sale}
-          title="Create Your First Sales Invoice"
-          description="Click on the create sales invoice button and start managing your sales invoices."
-          linkTitle="Create Sales Invoice"
+          title="createFirstSalesInvoice"
+          description="clickToCreateSalesInvoice"
+          linkTitle="createSalesInvoice"
           link={isPermissionCreateSale ? "/sales-invoices/create" : ""}
         />
       )}

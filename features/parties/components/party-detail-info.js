@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/tooltip";
 import { PdfIcon } from "@/components/icons";
 import { Fragment } from "react";
-import { NextSeo } from "next-seo";
 import { getInitialsOfFirstTwoWords, isCurrentBusinessArchived } from "@/utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { SendReminderDropdown } from "./send-reminder-dropdown";
@@ -21,20 +20,23 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { IconButtonLink } from "@/components/ui/icon-button";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
 const BALANCE_LABEL_MAPPINGS = {
-  [PARTY_STATUS.give]: "Payable",
-  [PARTY_STATUS.receive]: "Receivable",
-  [PARTY_STATUS.settled]: "Settled",
+  [PARTY_STATUS.give]: "payable",
+  [PARTY_STATUS.receive]: "receivable",
+  [PARTY_STATUS.settled]: "settled",
 };
 
 function PartyDetailInfo({ partyDetail, isLoading }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const partyId = router.query.id;
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const partyStatus = getPartyStatus(partyDetail?.balance);
-
-  const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
+  const balanceLabel = t(BALANCE_LABEL_MAPPINGS[partyStatus]);
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
 
   const isPermissionViewPartyReports =
@@ -57,7 +59,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
 
   return (
     <Fragment>
-      <NextSeo title={`${partyDetail?.name ?? ""} Party`} />
+      <NextSeo title={`${partyDetail?.name ?? ""} ${t("party")}`} />
       {isLoading ? (
         <div className="border-b border-border pb-6">
           <div className="flex gap-x-3">
@@ -84,11 +86,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
               <div className="space-y-1.5">
                 <HeadingLg as="h3">{partyDetail.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
-                  {partyDetail?.address
-                    ? partyDetail?.address
-                    : partyDetail?.phone_number
-                      ? partyDetail?.phone_number
-                      : "---"}
+                  {partyDetail?.address || partyDetail?.phone_number || "---"}
                 </BodyMd>
               </div>
             </div>
@@ -138,7 +136,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                     <PdfIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title="Party Report" />
+                <TooltipContent title="partyReport" />
               </Tooltip>
             )}
 

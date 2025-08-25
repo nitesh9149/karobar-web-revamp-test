@@ -9,7 +9,7 @@ import {
 import { Dialog, DialogTrigger } from "./ui/dialog";
 import {
   PAYMENT_TYPE,
-  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,
 } from "./sales/payment/payment-form";
@@ -18,7 +18,6 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
-import { capitalize } from "@/utils";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useRouter } from "next/router";
@@ -31,6 +30,7 @@ import {
   PartyAdjustBalanceDialogContent,
   PartyAdjustBalanceForm,
 } from "@/features/parties/components/party-adjust-balance";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function AddTransactionDropdownMenu({
   children,
@@ -41,6 +41,7 @@ export function AddTransactionDropdownMenu({
   hideExpense = false,
 }) {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const { isPersonalFinance, enableIncomeTransaction } = useBusinessStore(
     useShallow((state) => ({
@@ -139,7 +140,7 @@ export function AddTransactionDropdownMenu({
               </svg>
             }
           >
-            Sales Invoice
+            {t("salesInvoice")}
           </DropdownMenuItemLink>
         )}
 
@@ -178,7 +179,7 @@ export function AddTransactionDropdownMenu({
               </svg>
             }
           >
-            Purchase
+            {t("purchase")}
           </DropdownMenuItemLink>
         )}
 
@@ -237,7 +238,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/quotations/create"
           >
-            Quotation
+            {t("quotation")}
           </DropdownMenuItemLink>
         )}
 
@@ -267,7 +268,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/sales-return/create"
           >
-            Sales Return
+            {t("salesReturn")}
           </DropdownMenuItemLink>
         )}
 
@@ -301,7 +302,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/purchase-return/create"
           >
-            Purchase Return
+            {t("purchaseReturn")}
           </DropdownMenuItemLink>
         )}
 
@@ -372,6 +373,7 @@ function IncomeExpenseDropdownMenuItem({
   paymentAccounts,
   closeDropdownMenu,
 }) {
+  const { t } = useTranslation();
   const {
     data: serialNumbers,
     isLoading: isSerialLoading,
@@ -379,8 +381,8 @@ function IncomeExpenseDropdownMenuItem({
   } = useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
+    type,
     data: serialNumbers,
-    type: type,
   });
 
   return (
@@ -442,13 +444,12 @@ function IncomeExpenseDropdownMenuItem({
               </svg>
             )}
           </DropdownMenuIcon>
-          {capitalize(type)}
+          {t(type)}
         </DropdownMenuItem>
       </DialogTrigger>
 
       <IncomeExpenseDialogContent
         type={type}
-        title={`Add ${capitalize(type)}`}
         isSerialLoading={isSerialLoading || isSerialFetching}
       >
         <IncomeExpenseForm
@@ -472,6 +473,7 @@ function PaymentInOutDropdownMenuItem({
   onOpenChange,
   closeDropdownMenu,
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -547,7 +549,7 @@ function PaymentInOutDropdownMenuItem({
               </svg>
             )}
           </DropdownMenuIcon>
-          {PAYMENT_TYPE_TITLE[type]}
+          {t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type])}
         </DropdownMenuItem>
       </DialogTrigger>
 
@@ -572,6 +574,7 @@ function AdjustBalanceDropdownMenuItem({
   closeDropdownMenu,
 }) {
   const closeDialog = () => onOpenChange(false);
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -607,7 +610,7 @@ function AdjustBalanceDropdownMenuItem({
               ></path>
             </svg>
           </DropdownMenuIcon>
-          Adjust Balance
+          {t("adjustBalance")}
         </DropdownMenuItem>
       </DialogTrigger>
       <PartyAdjustBalanceDialogContent>

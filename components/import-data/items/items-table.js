@@ -21,6 +21,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { ImportEmptySection } from "../import-empty-section";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ImportDataHoverCard } from "../parties/parties-table";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const itemColumns = [
   "Item Name",
@@ -44,16 +45,30 @@ const itemColumnMap = {
   Description: "description",
 };
 
+const itemColumnTransKeyMapping = {
+  "Item Name": "itemName",
+  Category: "category",
+  "Sales Price": "salesPrice",
+  "Purchase Price": "purchasePrice",
+  "Opening Stock": "openingStock",
+  "Low Stock": "lowStock",
+  "Item Code": "itemCode",
+  Description: "description",
+};
+
 function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
+  const { t } = useTranslation();
   if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
       <TableHeader>
         <TableRow>
           {itemColumns.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
+            <TableHead key={column}>
+              {t(itemColumnTransKeyMapping[column])}
+            </TableHead>
           ))}
-          <TableHead>Action</TableHead>
+          <TableHead>{t("action")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -72,6 +87,7 @@ function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
 }
 
 const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
+  const { t } = useTranslation();
   const [isModalOpen, setModalOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
@@ -142,7 +158,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Edit Item" />
+            <TooltipContent title="editItem" />
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -158,7 +174,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                 <TrashIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Delete Item" />
+            <TooltipContent title="deleteItem" />
           </Tooltip>
         </TableCell>
       </TableRow>

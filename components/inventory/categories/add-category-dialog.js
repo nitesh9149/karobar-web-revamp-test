@@ -13,8 +13,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { IconButton } from "@/components/ui/icon-button";
+import { useTranslation } from "next-i18next";
 
 export const AddCategoryDialog = ({ isEditMode = false, category }) => {
+  const { t } = useTranslation();
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   return (
     <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
@@ -27,19 +29,19 @@ export const AddCategoryDialog = ({ isEditMode = false, category }) => {
               </IconButton>
             </DialogTrigger>
           </TooltipTrigger>
-          <TooltipContent title="Edit Category" />
+          <TooltipContent title={t("editCategory")} />
         </Tooltip>
       ) : (
         <DialogTrigger asChild>
           <Button intent="primary" size="2" iconStart={PlusIcon}>
-            Add Category
+            {t("addCategory")}
           </Button>
         </DialogTrigger>
       )}
 
       <DialogContentBordered
         className="max-w-[530px]"
-        title={isEditMode ? `Edit Category` : `Add New Category`}
+        title={t(isEditMode ? "editCategory" : "addNewCategory")}
       >
         <AddEditCategoryForm
           isEditMode={isEditMode}

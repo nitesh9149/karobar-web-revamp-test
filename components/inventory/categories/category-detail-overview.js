@@ -8,11 +8,13 @@ import { useInventoryCategoriesDetail } from "@/query-mutations/inventory-catego
 import Error from "next/error";
 import { Fragment } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { NextSeo } from "next-seo";
 import { ExpandableSearch } from "@/components/expandable-search";
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 function CategoryDetailOverview({ search, setSearch }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const inventoryCategoryId = router.query.id;
 
   const {
@@ -27,7 +29,7 @@ function CategoryDetailOverview({ search, setSearch }) {
   return (
     <Fragment>
       <NextSeo
-        title={`Item Categories
+        title={`${t("itemCategories")}
           ${categoryDetail?.name ? `(${categoryDetail?.name})` : ""}`}
       />
       <div className="pb-4">
@@ -39,7 +41,7 @@ function CategoryDetailOverview({ search, setSearch }) {
                   {categoryDetail?.name}
                 </HeadingLg>
                 <BodyMd className="text-default-secondary">
-                  {categoryDetail?.total_items} Items
+                  {categoryDetail?.total_items} {t("items")}
                 </BodyMd>
               </Fragment>
             ) : (
@@ -58,7 +60,7 @@ function CategoryDetailOverview({ search, setSearch }) {
               intent="outline"
               size="2"
             >
-              Add New Item
+              {t("addNewItem")}
             </ButtonLink>
             {categoryDetail?.name?.toLowerCase() != "general" && (
               <CategoryActions categoryDetail={categoryDetail}>

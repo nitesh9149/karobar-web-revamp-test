@@ -8,50 +8,46 @@ import {
   SelectValue,
 } from "./ui/select";
 import Image from "next/image";
-import { REGION } from "@/config/region";
 import { useLanguage } from "@/hooks/use-language";
+import { region } from "@/config/region";
 
 function LanguageSelect() {
   const [selectedLanguage, setSelectedLanguage] = useLanguage();
 
+  if (!region.hasMoreThanOneLanguage) return null;
+
   return (
-    <Select
-      value={selectedLanguage}
-      onValueChange={(language) => {
-        setSelectedLanguage(language.languageCode);
-      }}
-    >
+    <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
       <Tooltip>
         <TooltipTrigger asChild>
           <SelectTrigger>
             <SelectValue>
               {selectedLanguage && (
                 <div className="flex gap-x-2 items-center">
-                  {selectedLanguage.flag && (
-                    <figure className="w-4 h-4 relative">
-                      <Image
-                        fill
-                        alt={`${selectedLanguage.name} Flag`}
-                        src={selectedLanguage.flag}
-                        className="object-contain"
-                      />
-                    </figure>
-                  )}
-                  <span>{selectedLanguage.name}</span>
+                  <figure className="w-4 h-4 relative">
+                    <Image
+                      fill
+                      alt={`${selectedLanguage.name} Flag`}
+                      src={selectedLanguage.flag}
+                      className="object-contain"
+                    />
+                  </figure>
+
+                  <span>{selectedLanguage.nativeName}</span>
                 </div>
               )}
             </SelectValue>
           </SelectTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Language" />
+        <TooltipContent title="language" />
       </Tooltip>
 
       <SelectContent>
-        {REGION.languages.map((language) => (
+        {region.languages.map((language) => (
           <SelectItem key={language.name} value={language} className="px-2">
             <div className="flex gap-2 overflow-hidden items-center">
               {language.flag && (
-                <figure className="relative w-4 h-4">
+                <figure className="relative w-4 h-3">
                   <Image
                     fill
                     alt={`${language.name} Flag`}
@@ -59,7 +55,7 @@ function LanguageSelect() {
                   />
                 </figure>
               )}
-              <p>{language.name}</p>
+              <p>{language.nativeName}</p>
             </div>
           </SelectItem>
         ))}

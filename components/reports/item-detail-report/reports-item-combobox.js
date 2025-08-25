@@ -12,26 +12,28 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useInfiniteInventorySearchList } from "@/query-mutations/inventory";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useTranslation } from "next-i18next";
 
 const ReportsItemCombobox = React.forwardRef(function (
   {
     value,
     disabled = false,
     onChange,
-    placeholder = "Search items",
+    placeholder,
     contentClassname,
     autoFocus = false,
     ...props
   },
-  ref
+  ref,
 ) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteInventorySearchList(
       { search: debouncedQuery, ordering: "-created_on" },
-      { gcTime: 0 }
+      { gcTime: 0 },
     );
 
   const itemsCount = data?.pages?.[0]?.count ?? 0;
@@ -61,7 +63,7 @@ const ReportsItemCombobox = React.forwardRef(function (
         size="slim"
         className="w-[300px] pr-8"
         autoFocus={autoFocus}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("searchItems")}
         disabled={disabled}
         displayValue={(val) => val?.name}
         onChange={(event) => setQuery(event.target.value)}
@@ -74,7 +76,7 @@ const ReportsItemCombobox = React.forwardRef(function (
         afterLeave={() => setQuery("")}
         className={cn(
           "max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
-          contentClassname
+          contentClassname,
         )}
       >
         {isLoading ? (

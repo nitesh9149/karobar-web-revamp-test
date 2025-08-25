@@ -17,8 +17,11 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useLoginViaGoogle } from "@/features/authentication/queries-mutations";
 import { useUnlinkSocialAccount } from "../queries-mutations";
+import { useTranslation } from "next-i18next";
+import { region } from "@/config/region";
 
 export const SocialAccounts = () => {
+  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
   const availableSocialLinkOptions = useSocialLinkOptions();
   const connectedAccounts = user?.socialAccounts || [];
@@ -26,7 +29,7 @@ export const SocialAccounts = () => {
   return (
     <div className="w-full border border-soft rounded-4 bg-background overflow-hidden">
       <BodyMd className="font-semibold border-b border-soft py-4 px-6">
-        Link Account
+        {t("linkAccount")}
       </BodyMd>
 
       <ul className="[&>*:last-child]:border-none">
@@ -62,6 +65,7 @@ function SocialAccountStatus({ type, account }) {
 
 function UnableToUnLinkSocialAccountAlertDialog() {
   const triggerRef = useRef();
+  const { t } = useTranslation();
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
 
@@ -70,18 +74,20 @@ function UnableToUnLinkSocialAccountAlertDialog() {
       <AlertDialog open={isUnlinkDialogOpen} onOpenChange={setUnlinkDialogOpen}>
         <AlertDialogTrigger asChild>
           <Button ref={triggerRef} intent="plainError" iconStart={UnlinkIcon}>
-            Unlink
+            {t("unlink")}
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContentBasic
           className="max-w-[420px]"
-          title="Unable to Unlink Account"
-          description="To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from Karobar."
+          title={t("unableToLinkAccount")}
+          description={t("atLeastOneAccountToEnsureSecurityAppFill", {
+            app: region.appName,
+          })}
         >
           <AlertDialogFooter className="gap-4 p-0">
             <AlertDialogCancel asChild>
               <Button size="2" intent="outline">
-                Okay, Got It
+                {t("okayGotIt")}
               </Button>
             </AlertDialogCancel>
             <Button
@@ -92,7 +98,7 @@ function UnableToUnLinkSocialAccountAlertDialog() {
                 setPhoneDialogOpen(true);
               }}
             >
-              Add Phone Number
+              {t("addPhoneNumber")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContentBasic>
@@ -133,7 +139,7 @@ function UnlinkSocialAccountAlertDialog({ type }) {
       });
 
       toast({
-        title: "Unlinked Successfully",
+        title: t("unlinkedSuccessfully"),
       });
     },
     onError(error) {
@@ -142,7 +148,7 @@ function UnlinkSocialAccountAlertDialog({ type }) {
         title:
           error?.response?.data?.detail ||
           error?.response?.data?.message ||
-          "Something went wrong",
+          t("somethingWentWrong"),
       });
     },
   });
@@ -157,12 +163,15 @@ function UnlinkSocialAccountAlertDialog({ type }) {
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button intent="plainError" iconStart={UnlinkIcon}>
-          Unlink
+          {t("unlink")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title="Unlink Your Account"
-        description={`Are you sure you want to unlink your ${type} account from karobar`}
+        title={t("unlinkYourAccount")}
+        description={t("unlinkAccountConfirmFill", {
+          type,
+          app: region.appName,
+        })}
       >
         <AlertDialogFooter>
           <ButtonWithLoader
@@ -172,11 +181,11 @@ function UnlinkSocialAccountAlertDialog({ type }) {
             onClick={() => handleUnLink()}
             disabledAndLoading={unlinkSocialAccountMutation.isPending}
           >
-            Unlink Account
+            {t("unlinkAccount")}
           </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button intent="danger" size="2">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>
@@ -198,7 +207,7 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
       </span>
       <div className="flex grow flex-col justify-center items-start gap-1 self-stretch">
         <BodyMd className="capitalize font-medium">{type}</BodyMd>
-        <BodySm>{account ? account.email : "Not Connected"}</BodySm>
+        <BodySm>{account ? account.email : t("notConnected")}</BodySm>
       </div>
       {children}
     </li>
@@ -206,6 +215,7 @@ const SocialItem = ({ type, account, icon: Icon, children, className }) => {
 };
 
 function GoogleConnectBtn() {
+  const { t } = useTranslation();
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
       user: state.user,
@@ -222,13 +232,11 @@ function GoogleConnectBtn() {
         socialAccounts: user.socialAccounts.concat(socialAccount),
       });
 
-      toast({
-        title: "Account Linked Successfully",
-      });
+      toast({ title: t("accountLinkedSuccessfully") });
     },
 
     onError(error) {
-      const message = error?.response?.data?.detail || "Something went wrong";
+      const message = error?.response?.data?.detail || t("somethingWentWrong");
       toast({
         intent: "destructiveOutline",
         title: message,
@@ -252,7 +260,7 @@ function GoogleConnectBtn() {
       onClick={() => connectGoogle()}
       disabledAndLoading={loginViaGoogleMutation.isPending}
     >
-      Connect
+      {t("connect")}
     </ButtonWithLoader>
   );
 }

@@ -17,7 +17,6 @@ function AddEditPartyWithCustomField({
   const isControlledRef = useRef(
     typeof open === "boolean" && typeof onOpenChange === "function",
   );
-
   const [addEditPartyDialogOpen, setAddEditPartyDialogOpen] = useState(false);
   const [customFieldDialogOpen, setCustomFieldDialogOpen] = useState(false);
   return (
@@ -33,7 +32,7 @@ function AddEditPartyWithCustomField({
       {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContentBordered
         className="max-w-[850px]"
-        title={editMode ? "Update Party" : "Add New Party"}
+        title={editMode ? "updateParty" : "addNewParty"}
         hidden={customFieldDialogOpen}
       >
         <AddEditPartyForm

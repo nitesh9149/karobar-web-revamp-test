@@ -31,27 +31,28 @@ import { keepPreviousData } from "@tanstack/react-query";
 import { useRouter } from "next/router";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import { NextSeo } from "next-seo";
 import { useBusinessStore } from "@/stores/business";
 import { cn, formatDateToISOWithTime } from "@/utils";
-import {
-  getPartyAdjustmentTitle,
-  isPartyAdjustmentType,
-} from "@/features/parties/utils";
+import { isPartyAdjustmentType } from "@/features/parties/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const PartyStatementReportSection = () => {
   const [showItemsInPdf, setShowItemsInPdf] = useState(false);
   const [isSwitchActive, setIsSwitchActive] = useState(true);
   const router = useRouter();
+  const { t } = useTranslation();
   const initialId = router?.query?.partyId;
   const initialName = router?.query?.partyName;
   const initialAddress = router?.query?.partyAddress || "";
@@ -59,6 +60,8 @@ const PartyStatementReportSection = () => {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
+
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -76,22 +79,23 @@ const PartyStatementReportSection = () => {
   );
 
   const PARTY_STATEMENT_COLUMN_MAP = [
-    { column: "Date", accessor: (value) => value?.date, type: "date" },
+    { column: "date", accessor: (value) => value?.date, type: "date" },
     {
-      column: "Transaction",
-      accessor: (value) => {
-        if (isPartyAdjustmentType(value.type)) {
-          return getPartyAdjustmentTitle(value.type);
-        }
-        return `${value?.type_title}`;
-      },
+      column: "transaction",
+      accessor: (value) =>
+        translateTypeWithNumber({
+          type: value.type,
+          number: value.number,
+          manualNumber: value.manual_number,
+          balanceAmount: value.balance_amount,
+        }),
     },
     {
-      column: "Remarks",
+      column: "remarks",
       accessor: (value) => `${value?.note ?? ""}`,
     },
     {
-      column: "Bill No",
+      column: "billNo",
       accessor: (value) =>
         value?.manual_number
           ? `${value.manual_number}`
@@ -101,24 +105,24 @@ const PartyStatementReportSection = () => {
     },
     isSwitchActive
       ? {
-          column: "Debit",
+          column: "debit",
           accessor: (value) => Math.abs(value?.debit ?? 0),
           type: "amount",
         }
       : {
-          column: "Total",
+          column: "total",
           accessor: (value) => Math.abs(value?.total_amount ?? 0),
           type: "amount",
         },
 
     isSwitchActive
       ? {
-          column: "Credit",
+          column: "credit",
           accessor: (value) => Math.abs(value?.credit ?? 0),
           type: "amount",
         }
       : {
-          column: "Rec/Paid",
+          column: "recSlashPaid",
           accessor: (value) =>
             isPartyAdjustmentType(value?.type) ||
             value?.type === "party-opening-balance"
@@ -131,7 +135,7 @@ const PartyStatementReportSection = () => {
     ...(!isSwitchActive
       ? [
           {
-            column: "Due",
+            column: "due",
             accessor: (value) =>
               isPartyAdjustmentType(value?.type) ||
               value?.type === "payment-in" ||
@@ -143,7 +147,7 @@ const PartyStatementReportSection = () => {
         ]
       : []),
     {
-      column: "Running Balance",
+      column: "runningBalance",
       accessor: (value) => value?.running_total ?? 0,
       type: "amount",
     },
@@ -191,14 +195,17 @@ const PartyStatementReportSection = () => {
   return (
     <>
       <NextSeo
-        title={`Party Statement ${party?.name ? `of ${party.name}` : ""}`}
+        title={t(party?.name ? "partyStatementFill" : "partyStatement", {
+          partyName: party?.name,
+        })}
       />
+
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
             count={partiesCount}
-            title="Party Statement"
-            fileName={`${party?.name}_Statement`}
+            title="partyStatement"
+            fileName={t("partyStatementFilenameFill", { party: party?.name })}
             filterObj={filterObj}
             disabled={isLoading || partiesCount < 1}
             pdfProps={{
@@ -215,8 +222,8 @@ const PartyStatementReportSection = () => {
               totalDebit: overview?.total_debit,
               totalCredit: overview?.total_credit,
               balance: overview?.balance,
-              showItemsInPdf: showItemsInPdf ?? false,
-              isSwitchActive: isSwitchActive ?? false,
+              showItemsInPdf: Boolean(showItemsInPdf),
+              isSwitchActive: Boolean(isSwitchActive),
             }}
             columnMap={PARTY_STATEMENT_COLUMN_MAP}
             fetchFn={getReportsPdfPartyStatement}
@@ -240,7 +247,7 @@ const PartyStatementReportSection = () => {
                     checked={showItemsInPdf}
                     onCheckedChange={setShowItemsInPdf}
                   />
-                  PDF With Item
+                  {t("PDFWithItem")}
                 </Label>
               )}
             </div>
@@ -257,26 +264,26 @@ const PartyStatementReportSection = () => {
                 amountClassName={
                   overview?.balance >= 0 ? "text-primary" : "text-error"
                 }
-                description={
+                description={t(
                   isSwitchActive
-                    ? "Net Balance"
+                    ? "netBalance"
                     : overview?.balance >= 0
-                      ? "Total Receivable"
-                      : "Total Payable"
-                }
+                      ? "totalReceivable"
+                      : "totalPayable",
+                )}
               />
 
               {isPersonalFinance || isSwitchActive ? null : (
                 <Fragment>
                   <ReportCard
                     amount={overview?.total_sales ?? 0}
-                    description="Total Sales"
-                    info="Sales - Sales Return"
+                    description="totalSales"
+                    info={`${t("sales")} - ${t("salesReturn")}`}
                   />
                   <ReportCard
                     amount={overview?.total_purchases ?? 0}
-                    description="Total Purchases"
-                    info="Purchase - Purchase Return"
+                    description="totalPurchases"
+                    info={`${t("purchase")} - ${t("purchaseReturn")}`}
                   />
                 </Fragment>
               )}
@@ -287,7 +294,7 @@ const PartyStatementReportSection = () => {
                     ? (Math.abs(overview?.total_debit) ?? 0)
                     : (overview?.total_money_in ?? 0)
                 }
-                description={isSwitchActive ? "Total Debit" : "Money In"}
+                description={isSwitchActive ? "totalDebit" : "moneyIn"}
               />
               <ReportCard
                 amount={
@@ -295,21 +302,21 @@ const PartyStatementReportSection = () => {
                     ? (Math.abs(overview?.total_credit) ?? 0)
                     : (overview?.total_money_out ?? 0)
                 }
-                description={isSwitchActive ? "Total Credit" : "Money Out"}
+                description={isSwitchActive ? "totalCredit" : "moneyOut"}
               />
               {isSwitchActive && (
                 <ReportCard
                   amount={overview?.count ?? 0}
-                  description="Total Entries"
+                  description="totalEntries"
                   type="entries"
                 />
               )}
             </ReportCardWrapper>
           )}
           {!party?.idx ? (
-            <NotFoundSection title="Select Party to View Report" />
+            <NotFoundSection title="selectPartyToViewReport" />
           ) : !isLoading && partiesCount < 1 ? (
-            <NotFoundSection title="No Transactions Found!" />
+            <NotFoundSection />
           ) : (
             <Table
               ref={tableContainerRef}
@@ -317,15 +324,15 @@ const PartyStatementReportSection = () => {
             >
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Transaction</TableHead>
-                  {showRemarksColumn && <TableHead>Remarks</TableHead>}
-                  <TableHead>{isSwitchActive ? "Debit" : "Total"}</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("transaction")}</TableHead>
+                  {showRemarksColumn && <TableHead>{t("remarks")}</TableHead>}
+                  <TableHead>{t(isSwitchActive ? "debit" : "total")}</TableHead>
                   <TableHead>
-                    {isSwitchActive ? "Credit" : "Rec/Paid"}
+                    {t(isSwitchActive ? "credit" : "recSlashPaid")}
                   </TableHead>
-                  {!isSwitchActive && <TableHead>Due</TableHead>}
-                  <TableHead>Running Balance</TableHead>
+                  {!isSwitchActive && <TableHead>{t("due")}</TableHead>}
+                  <TableHead>{t("runningBalance")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -359,6 +366,7 @@ const TransactionRow = ({
   showRemarksColumn,
   paymentMethods,
 }) => {
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const isTransactionSaleOrPurchaseReturn =
@@ -366,6 +374,7 @@ const TransactionRow = ({
 
   const isTransactionPurchaseOrSaleReturn =
     transaction.type === "purchase" || transaction.type === "sale-return";
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -385,23 +394,13 @@ const TransactionRow = ({
         )}
       </TableCell>
       <TableCell className="max-w-44">
-        {isPartyAdjustmentType(transaction.type) ? (
-          getPartyAdjustmentTitle(transaction.type)
-        ) : (
-          <Fragment>
-            {transaction?.type_title
-              ? `${transaction.type_title} ${
-                  transaction?.number
-                    ? `#${
-                        transaction.manual_number
-                          ? transaction.manual_number
-                          : transaction.number
-                      }`
-                    : ""
-                }`
-              : TABLE_FALLBACK_TEXT}
-          </Fragment>
-        )}
+        {translateTypeWithNumber({
+          party: true,
+          type: transaction.type,
+          number: transaction.number,
+          manualNumber: transaction.manual_number,
+          balanceAmount: transaction.balance_amount,
+        })}
       </TableCell>
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>
@@ -499,7 +498,7 @@ const IconSwitch = ({ isSwitchActive, setIsSwitchActive }) => {
             <StacksIcon />
           </IconButton>
         </TooltipTrigger>
-        <TooltipContent title="Normal View" />
+        <TooltipContent title="normalView" />
       </Tooltip>
 
       {/* Button 2: Accounting View */}
@@ -517,7 +516,7 @@ const IconSwitch = ({ isSwitchActive, setIsSwitchActive }) => {
             <FinanceIcon />
           </IconButton>
         </TooltipTrigger>
-        <TooltipContent title="Accounting View" />
+        <TooltipContent title="accountingView" />
       </Tooltip>
     </div>
   );

@@ -48,7 +48,6 @@ import {
 } from "@/features/transaction/queries-mutations";
 import { ImageGridWithPreviews } from "@/components/image-preview";
 import {
-  PAYMENT_TYPE,
   PaymentDialogContent,
   PaymentForm,
 } from "@/components/sales/payment/payment-form";
@@ -58,8 +57,9 @@ import {
 } from "@/components/date-range-filter";
 import { Dialog, DialogContentBordered } from "@/components/ui/dialog";
 import { DateTooltip } from "@/components/date-tooltip";
-import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
+import { RemarkHoverCard } from "@/components/hover-cards";
 import {
+  INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING,
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
@@ -70,13 +70,16 @@ import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transaction
 import { usePaymentAccounts } from "../queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
 function Transactions() {
   const router = useRouter();
   const accountId = router.query.id;
+  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
@@ -253,23 +256,23 @@ function Transactions() {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>No Transaction Found Yet!</EmptyTitle>
-        <EmptyDescription>
-          There are no transactions to display for this period.
-        </EmptyDescription>
+        <EmptyTitle>{t("noTransactionsFound")}</EmptyTitle>
+        <EmptyDescription>{t("trySearchingForOtherKeywords")}</EmptyDescription>
       </div>
     </Empty>
   ) : (
     <Fragment>
       <div className="space-y-4">
-        <HeadingSm>Transactions Activity ({totalTransactionsCount})</HeadingSm>
+        <HeadingSm>
+          {t("transactionsActivity")} ({totalTransactionsCount})
+        </HeadingSm>
         <div className="flex flex-wrap gap-3">
           <div className="w-full sm:max-w-[220px]">
             <SearchInputWithTransactionTracking
               size="slim"
               value={search}
               onValueChange={setSearch}
-              placeholder="Search transaction..."
+              placeholder={`${t("searchTransaction")}...`}
             />
           </div>
 
@@ -281,12 +284,12 @@ function Transactions() {
             }}
           >
             <SelectTrigger intent="outline">
-              <SelectValue placeholder="Transactions" />
+              <SelectValue placeholder={t("transactions")} />
             </SelectTrigger>
             <SelectContent className="p-1">
               {transactionTypes.map(({ label, value }) => (
                 <SelectItemWithItemText key={value} value={value}>
-                  {label}
+                  {t(label)}
                 </SelectItemWithItemText>
               ))}
             </SelectContent>
@@ -301,19 +304,19 @@ function Transactions() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
-                aria-description="Sort List Based on Given Options"
                 size="2"
                 intent="outline"
                 iconStart={UnfoldIcon}
+                aria-description="Sort List Based on Given Options"
               >
-                Sort By
+                {t("sortBy")}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
                 {sortByOptions.map(({ label, value }) => (
                   <DropdownMenuRadioItem key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>
@@ -326,9 +329,9 @@ function Transactions() {
             <figure className="mb-2.5 mt-5">
               <NoResultsIcon />
             </figure>
-            <EmptyTitle>No Transactions Found</EmptyTitle>
+            <EmptyTitle>{t("noTransactionsFound")}</EmptyTitle>
             <EmptyDescription>
-              Try searching for other keywords
+              {t("trySearchingForOtherKeywords")}
             </EmptyDescription>
           </Empty>
         ) : (
@@ -338,11 +341,11 @@ function Transactions() {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Rec/Paid Amount</TableHead>
-                <TableHead>Balance</TableHead>
-                <TableHead>Remarks</TableHead>
+                <TableHead>{t("type")}</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("rec/paidAmount")}</TableHead>
+                <TableHead>{t("balance")}</TableHead>
+                <TableHead>{t("remarks")}</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -373,13 +376,19 @@ function Transactions() {
 }
 
 function TransactionRow({ transaction, showBalance, paymentAccounts }) {
-  // const { data } = useSerialNumbers();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+
+  const translatedTypeWithNo = useTranslatedTypeWithNumber()({
+    type: transaction.type,
+    number: transaction.number,
+    manualNumber: transaction.manual_number,
+  });
   const currencyFormatter = useCurrencyPositionFormatter();
 
   const transactionTypes = [
@@ -425,16 +434,11 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
       >
         <TableCell className="max-w-52 break-words">
           <div className="flex flex-col gap-1">
-            <BodySm className="text-default">
-              {transaction.type_name}{" "}
-              {transactionTypes.includes(transaction.type)
-                ? null
-                : `#${transaction.manual_number || transaction.number}`}
-            </BodySm>
+            <BodySm className="text-default">{translatedTypeWithNo}</BodySm>
             <p className="font-normal text-12 text-default-secondary">
               {transaction.party_details?.name ||
                 transaction?.category_name ||
-                TRANSACTION_PARTY_NAME_MAP[transaction.type] ||
+                t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) ||
                 ""}
             </p>
             <ImageGridWithPreviews
@@ -486,7 +490,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         isPermissionEditDeleteTransactionAdjustment && (
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
-              title="Transfer Balance"
+              title="transferBalance"
               hidden={deleteConfirmationDialogOpen}
             >
               <TransferBalanceForm
@@ -517,9 +521,11 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           <Dialog open={open} onOpenChange={setOpen}>
             <BalanceDialogContent
               hidden={deleteConfirmationDialogOpen}
-              title={`${
-                transaction.type === "add-money" ? "Added" : "Reduced"
-              } Money Detail`}
+              title={
+                transaction.type === "add-money"
+                  ? "addedMoneyDetail"
+                  : "reducedMoneyDetail"
+              }
             >
               <AddOrReduceBalanceForm
                 editMode
@@ -571,11 +577,13 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         isPermissionViewIncomeExpense && (
           <Dialog open={open} onOpenChange={setOpen}>
             <IncomeExpenseDialogContent
-              hidden={showPrefixDialog || deleteConfirmationDialogOpen}
-              title={`Edit ${
-                transaction.type === "income" ? "Income" : "Expense"
-              }`}
               type={transaction.type}
+              title={t("editFill", {
+                text: t(
+                  INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[transaction.type],
+                ),
+              })}
+              hidden={showPrefixDialog || deleteConfirmationDialogOpen}
             >
               <IncomeExpenseForm
                 editMode={true}
@@ -610,7 +618,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
               hidden={deleteConfirmationDialogOpen || hideSalesModal}
               className="max-w-[1100px] bg-background"
               title={
-                INVOICE_TYPE_TITLE[transaction.type] +
+                t(INVOICE_TYPE_TITLE[transaction.type]) +
                 " #" +
                 (transaction.manual_number || transaction.number)
               }
@@ -642,20 +650,20 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
 
 function getTransactionTypes(isPersonalFinance) {
   const transactionTypes = [
-    { label: "All Transactions", value: ALL_TRANSACTIONS },
-    isPersonalFinance ? null : { label: "Sales", value: "sale" },
-    isPersonalFinance ? null : { label: "Purchase", value: "purchase" },
-    { label: "Income", value: "income" },
-    { label: "Payment In", value: "payment-in" },
-    { label: "Payment Out", value: "payment-out" },
-    isPersonalFinance ? null : { label: "Sales Return", value: "sale-return" },
+    { label: "allTransactions", value: ALL_TRANSACTIONS },
+    isPersonalFinance ? null : { label: "sales", value: "sale" },
+    isPersonalFinance ? null : { label: "purchase", value: "purchase" },
+    { label: "income", value: "income" },
+    { label: "paymentIn", value: "payment-in" },
+    { label: "paymentOut", value: "payment-out" },
+    isPersonalFinance ? null : { label: "salesReturn", value: "sale-return" },
     isPersonalFinance
       ? null
-      : { label: "Purchase Return", value: "purchase-return" },
-    { label: "Expense", value: "expense" },
-    { label: "Add Money", value: "add-money" },
-    { label: "Reduce Money", value: "reduce-money" },
-    { label: "Transfer", value: "transfer-balance" },
+      : { label: "purchaseReturn", value: "purchase-return" },
+    { label: "expense", value: "expense" },
+    { label: "addMoney", value: "add-money" },
+    { label: "reduceMoney", value: "reduce-money" },
+    { label: "transferBalance", value: "transfer-balance" },
   ];
 
   if (isPersonalFinance) {
@@ -667,19 +675,19 @@ function getTransactionTypes(isPersonalFinance) {
 
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "total_amount",
   },
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-total_amount",
   },
 ];

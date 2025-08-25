@@ -30,7 +30,7 @@ import Lottie from "@/lib/lottie";
 import { useBusinessStore } from "@/stores/business";
 import { cn, formatDateToISOWithTime } from "@/utils";
 import { useRouter } from "next/router";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Page } from "@/components/ui/page";
 import {
@@ -42,15 +42,17 @@ import { z } from "zod";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
-import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
 
 function CloseFiscalYearPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [isSuccessFormOpen, setIsSuccessFormOpen] = useState(false);
   const [shouldPoll, setShouldPoll] = useState(false);
+  const lists = useLists();
 
   const business = useBusinessStore((state) => state.business);
 
@@ -82,6 +84,8 @@ function CloseFiscalYearPage() {
     10,
   );
   const profileName = `${business.name} FY ${currentYear}/${currentYear + 1}`;
+
+  const fiscalYearSchema = useFiscalYearSchema();
 
   const form = useForm({
     defaultValues: { profileName: profileName, closingDate: new Date() },
@@ -127,7 +131,7 @@ function CloseFiscalYearPage() {
       onClick={() => router.back()}
       disabled={isPending || isSuccess}
     >
-      Cancel
+      {t("cancel")}
     </Button>
   );
   return (
@@ -149,18 +153,19 @@ function CloseFiscalYearPage() {
               iconStart={ChevronLeft}
               onClick={handleBack}
             >
-              Back
+              {t("back")}
             </Button>
 
             {isFirstStep ? (
               <Fragment>
                 <hgroup className="space-y-8">
                   <HeadingXl>
-                    Are you sure you want to close fiscal year book for{" "}
-                    {business.name}?
+                    {t("areYouSureYouWantToCloseFiscalYearBookFill", {
+                      name: business.name,
+                    })}
                   </HeadingXl>
                   <BodyMd className="font-normal text-default-secondary">
-                    If you choose to close book:
+                    {t("ifYouChoseToCloseBook")}
                   </BodyMd>
                 </hgroup>
 
@@ -173,7 +178,7 @@ function CloseFiscalYearPage() {
                 </ul>
 
                 <BodySm className="pt-8">
-                  If you understand & agree, then please confirm:
+                  {t("IfUnderstandAndAgreePleaseConfirm")}
                 </BodySm>
 
                 <p
@@ -188,8 +193,7 @@ function CloseFiscalYearPage() {
                     onCheckedChange={setAccepted}
                   />
                   <Label className="font-normal" htmlFor="termsAndCondition">
-                    I understand that closing book will archive current business
-                    & new profile will be created for this fiscal year.
+                    {t("iUnderstandClosingBookWillCloseAndCreate")}
                   </Label>
                 </p>
 
@@ -201,24 +205,24 @@ function CloseFiscalYearPage() {
                     disabled={!accepted}
                     onClick={() => setStep(2)}
                   >
-                    Next
+                    {t("next")}
                   </Button>
                 </div>
               </Fragment>
             ) : (
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(handleFormSubmit)}>
-                  <HeadingXl>Create New Book</HeadingXl>
+                  <HeadingXl>{t("createNewBook")}</HeadingXl>
                   <FormField
                     name="profileName"
                     control={form.control}
                     render={({ field }) => (
                       <FormItem className="pt-8">
-                        <FormLabel>New Profile Name</FormLabel>
+                        <FormLabel>{t("newProfileName")}</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
-                            placeholder="Enter your new profile name"
+                            placeholder="enterYourNewProfileName"
                           />
                         </FormControl>
                         <FormMessage />
@@ -230,7 +234,7 @@ function CloseFiscalYearPage() {
                     name="closingDate"
                     render={({ field }) => (
                       <FormItem className="pt-6 pb-6">
-                        <FormLabel>Book Closing Date</FormLabel>
+                        <FormLabel>{t("bookClosingDate")}</FormLabel>
                         <DatePicker
                           date={field.value}
                           setDate={(value) => field.onChange(value)}
@@ -243,13 +247,10 @@ function CloseFiscalYearPage() {
                   <div className="p-4 rounded-4 bg-secondary">
                     <BodyMd className="flex items-center gap-[6px] pb-2">
                       <InfoIcon />
-                      Note
+                      {t("note")}
                     </BodyMd>
                     <BodySm>
-                      Choose a date before which you want to close book. Your
-                      ending balance before that date will be carried forward as
-                      opening balance in new profile & all transactions after
-                      that date will remain as it is.
+                      {t("chooseDateBeforeYouWantToCloseBookDesc")}
                     </BodySm>
                   </div>
                   <div className="flex items-center justify-end gap-x-3 pt-12">
@@ -261,7 +262,7 @@ function CloseFiscalYearPage() {
                       intent="primary"
                       type="submit"
                     >
-                      Create New Book
+                      {t("createNewBook")}
                     </ButtonWithLoader>
                   </div>
                 </form>
@@ -278,19 +279,21 @@ function CloseFiscalYearPage() {
   );
 }
 
-const lists = [
-  {
-    title:
-      "Current business profile will be archived & will only be available for read-only.",
-  },
-  {
-    title: "You won't be able to add / edit data in closed book.",
-  },
-  {
-    title:
-      "A new business profile will be created which will copy all parties closing balance & inventory closing quantity as opening balance on new profile.",
-  },
-];
+function useLists() {
+  const { t } = useTranslation();
+
+  return [
+    {
+      title: t("currentBusinessWillBeArchivedAndAvailableForReadOnly"),
+    },
+    {
+      title: t("youWontBeAbleToAddEditDataInClosedBook"),
+    },
+    {
+      title: t("newBusinessProfileWillBeCreatedForCopyingData"),
+    },
+  ];
+}
 
 const InfoIcon = () => (
   <svg
@@ -308,6 +311,7 @@ const InfoIcon = () => (
 );
 
 const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
+  const { t } = useTranslation();
   return (
     <AlertDialog
       open={isLoadingDialogOpen}
@@ -332,12 +336,8 @@ const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
             </svg>
           </span>
           <div>
-            <HeadingMd>Creating New Fiscal Year Book</HeadingMd>
-            <BodyMd>
-              Please wait while we close the old book & create new business
-              profile with balance carried forward. This may take some time,
-              please don&apos;t close the tab.
-            </BodyMd>
+            <HeadingMd>{t("creatingNewFiscalYearBook")}</HeadingMd>
+            <BodyMd>{t("pleaseWaitCreatingNewFiscalYearBook")}</BodyMd>
           </div>
         </div>
       </AlertDialogContentBase>
@@ -346,6 +346,7 @@ const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
 };
 
 const FiscalYearSuccessCard = ({ profileName }) => {
+  const { t } = useTranslation();
   return (
     <Card className="w-[600px] shadow-2 border-none p-8">
       <CardBody className="items-center text-center p-4">
@@ -354,11 +355,9 @@ const FiscalYearSuccessCard = ({ profileName }) => {
           animationData={paymentSuccessLottie}
           className="w-[220px] h-[220px] mx-auto -my-4"
         />
-        <HeadingLg>New Fiscal Year Book Created Successfully 🎉</HeadingLg>
+        <HeadingLg>{t("newFiscalYearBookCreatedSuccessfully")}</HeadingLg>
         <BodyMd className="text-default-secondary">
-          Your new book &quot;{profileName}&quot; is now ready to use. All your
-          parties & inventory data are carried forward with your ending
-          balances.
+          {t("yourNewBookIsNowReadyToUseFill", { name: profileName })}
         </BodyMd>
         <div className="flex flex-col items-center gap-4 pt-6">
           <Button
@@ -369,14 +368,14 @@ const FiscalYearSuccessCard = ({ profileName }) => {
               window.location.reload();
             }}
           >
-            Go to Home
+            {t("goToHome")}
           </Button>
           <Button
-            onClick={() => (window.location.href = "/")}
-            className="w-[346px]"
             intent="outline"
+            className="w-[346px]"
+            onClick={() => (window.location.href = "/")}
           >
-            View Archived Business
+            {t("viewArchivedBusiness")}
           </Button>
         </div>
       </CardBody>
@@ -384,17 +383,20 @@ const FiscalYearSuccessCard = ({ profileName }) => {
   );
 };
 
-const fiscalYearSchema = z.object({
-  profileName: z
-    .string()
-    .trim()
-    .min(1, { message: "Please enter new profile name" })
-    .max(100, { message: "Profile name must be less than 100 characters." }),
-  closingDate: z.coerce
-    .date()
-    .optional()
-    .default(() => new Date()),
-});
+function useFiscalYearSchema() {
+  const { t } = useTranslation();
+  return z.object({
+    profileName: z
+      .string()
+      .trim()
+      .min(1, { message: t("pleaseEnterNewProfileName") })
+      .max(100, { message: t("profileNameMustBeLessThan100Chars") }),
+    closingDate: z.coerce
+      .date()
+      .optional()
+      .default(() => new Date()),
+  });
+}
 
 ProtectedLayoutWrapper(CloseFiscalYearPage);
 export default CloseFiscalYearPage;

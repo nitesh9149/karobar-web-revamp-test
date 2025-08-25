@@ -41,6 +41,7 @@ import { useAllInventoryCategories } from "@/query-mutations/inventory";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
+import { useTranslation } from "next-i18next";
 
 const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
   // value must be defined in order to emit a search event
@@ -50,6 +51,7 @@ const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
 });
 
 export function CategoriesTableSection() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
   const { data, isLoading } = useAllInventoryCategories({
@@ -59,7 +61,7 @@ export function CategoriesTableSection() {
   const categoriesList = data || [];
 
   const isPermissionDeleteItemCategory = useStaffPermissionCheck(
-    "edit_delete_item_category"
+    "edit_delete_item_category",
   );
 
   return (
@@ -73,7 +75,7 @@ export function CategoriesTableSection() {
               setSearch(value);
               debouncedTrackSearchCategory({ value });
             }}
-            placeholder="Search category..."
+            placeholder={`${t("searchCategory")}...`}
           />
         </div>
       </div>
@@ -82,9 +84,9 @@ export function CategoriesTableSection() {
           <Table containerClassName="max-h-[450px]">
             <TableHeader>
               <TableRow>
-                <TableHead>Category Name</TableHead>
-                <TableHead>Total Items</TableHead>
-                <TableHead action>Action</TableHead>
+                <TableHead>{t("categoryName")}</TableHead>
+                <TableHead>{t("totalItems")}</TableHead>
+                <TableHead action>{t("action")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -139,14 +141,13 @@ export function CategoriesTableSection() {
 }
 
 function DeleteCategoryDialog({ idx, totalItems }) {
+  const { t } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const { toast } = useToast();
   const { mutate, isPending } = useDeleteInventoryCategory({
     onSuccess: () => {
-      toast({
-        title: "Inventory category deleted successfully",
-      });
       setShowDeleteDialog(false);
+      toast({ title: t("categoryDeletedSuccessfully") });
     },
     onError: (error) => {
       toast({
@@ -173,34 +174,34 @@ function DeleteCategoryDialog({ idx, totalItems }) {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Category" />
+        <TooltipContent title={t("deleteCategory")} />
       </Tooltip>
 
       <AlertDialogContentBasic
-        title={
-          totalItems ? "Cannot Delete This Category" : "Delete Item Category?"
-        }
-        description={
-          totalItems
-            ? "This category cannot be deleted as it still contains items. Please remove all items from this category before attempting to delete it."
-            : "Are you sure you want to delete this item category? This action cannot be undone."
-        }
         className="max-w-[432px]"
+        title={
+          totalItems ? t("cannotDeleteCategory") : `${t("deleteCategory")}?`
+        }
+        description={t(
+          totalItems
+            ? "cannotDeleteItemCategoryDesc"
+            : "deleteItemCategoryConfirm",
+        )}
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              {totalItems ? "Okay, Got It" : "No, Keep"}
+              {t(totalItems ? "okayGotIt" : "noKeep")}
             </Button>
           </AlertDialogCancel>
           {!totalItems && (
             <ButtonWithLoader
-              onClick={deleteCategory}
-              disabledAndLoading={isPending}
               size="2"
               intent="secondary"
+              onClick={deleteCategory}
+              disabledAndLoading={isPending}
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           )}
         </AlertDialogFooter>
@@ -210,6 +211,7 @@ function DeleteCategoryDialog({ idx, totalItems }) {
 }
 
 function CategoriesEmptySection() {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -222,9 +224,9 @@ function CategoriesEmptySection() {
           />
         </figure>
         <EmptyHeader className="max-w-[400px] px-3">
-          <EmptyTitle>No Category Found</EmptyTitle>
+          <EmptyTitle>{t("noCategoryFound")}</EmptyTitle>
           <EmptyDescription>
-            Please search different category name or create new category.
+            {t("trySearchWithDiffCategoryName")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>

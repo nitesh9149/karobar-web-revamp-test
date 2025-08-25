@@ -9,6 +9,7 @@ import { INVOICE_TYPE_TITLE } from "./sales/create-edit-invoice-form";
 import { TableRow } from "./ui/table";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 import {
   PartyAdjustBalanceDialogContent,
   PartyAdjustBalanceForm,
@@ -42,6 +43,7 @@ const TransactionRowWrapper = ({
   getPartyBalance = (transaction) => transaction.current_party_balance,
   disableDialogTransactionTypes = [],
 }) => {
+  const { t } = useTranslation();
   const [isSalesOpen, _setSalesOpen] = useState(false);
   const [isPaymentOpen, _setPaymentOpen] = useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
@@ -196,7 +198,7 @@ const TransactionRowWrapper = ({
             hidden={deleteConfirmationDialogOpen || hideSalesModal}
             className="max-w-[1100px] bg-background"
             title={
-              INVOICE_TYPE_TITLE[transaction?.type] +
+              t(INVOICE_TYPE_TITLE[transaction?.type]) +
               " #" +
               (transaction.manual_number || transaction?.number)
             }

@@ -9,6 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import VisuallyHidden from "./ui/visually-hidden";
+import { useTranslation } from "@/lib/next-i18next";
 
 function WatchVideoDialog({
   linkEmbed,
@@ -20,7 +21,8 @@ function WatchVideoDialog({
   intent = "link",
   onClick,
 }) {
-  let link = "https://www.youtube.com/embed/" + linkEmbed;
+  const { t } = useTranslation();
+  const link = "https://www.youtube.com/embed/" + linkEmbed;
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -32,7 +34,7 @@ function WatchVideoDialog({
           className={cn("px-0 pb-0", className)}
           onClick={onClick}
         >
-          {videoLabel}
+          {t(videoLabel)}
         </Button>
       </DialogTrigger>
       <DialogContentBasic
