@@ -880,7 +880,7 @@ export default function ThermalPrinterButton({
               currencyPositionFormatter(receivedAmount),
           )
             ? [
-                `${INVOICE_TYPE_AMOUNT[invoiceDetails?.type]} Amount:`,
+                `${t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type])} Amount:`,
                 currencyPositionFormatter(receivedAmount),
               ]
             : [],

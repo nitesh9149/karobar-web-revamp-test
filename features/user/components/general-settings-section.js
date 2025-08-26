@@ -100,6 +100,8 @@ const GeneralSettingsSection = () => {
     currencyPosition,
   } = preferences;
 
+  console.log("User Preferences:", preferences);
+
   const privacyMode = Boolean(user?.meta?.userSettings?.privacyMode);
 
   return (
@@ -171,7 +173,7 @@ const GeneralSettingsSection = () => {
                 iconEnd={ChevronDown}
                 className="justify-between border-none text-default font-normal text-14 h-11 px-3 bg-background"
               >
-                {t(currency?.translation) ?? t("selectCurrency")}
+                {t(currency?.translation || "npr") ?? t("selectCurrency")}
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-[310px] p-0">
@@ -216,7 +218,7 @@ const GeneralSettingsSection = () => {
           <SettingsSelect
             aria-label="Currency Position"
             aria-describedby="currencyPosition"
-            value={currencyPosition}
+            value={currencyPosition.toLowerCase()}
             onChange={(selectedCurrencyPosition) => {
               mixpanel.trackAppSettings({
                 currencyPosition: selectedCurrencyPosition,

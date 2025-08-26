@@ -684,9 +684,9 @@ const InvoiceInputCell = React.forwardRef(
     const { preferences } = useUserStore();
 
     const isCurrencyPositionStart =
-      preferences.currencyPosition === CurrencyPositionEnum.start;
+      preferences.currencyPosition.toLowerCase() === CurrencyPositionEnum.start;
     const { t } = useTranslation();
-    const translatedCurrencyCode = t(preferences.currency.translation);
+    const translatedCurrencyCode = t(preferences.currency.translation || "npr");
     const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
 
     const removeTrailingDot = translatedCurrencyCode.includes(".")
@@ -899,9 +899,9 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
   const { preferences } = useUserStore();
 
   const isCurrencyPositionStart =
-    preferences.currencyPosition === CurrencyPositionEnum.start;
+    preferences.currencyPosition.toLowerCase() === CurrencyPositionEnum.start;
   const { t } = useTranslation();
-  const translatedCurrencyCode = t(preferences.currency.translation);
+  const translatedCurrencyCode = t(preferences.currency.translation || "npr");
 
   const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
 
