@@ -44,6 +44,7 @@ const usePDFStyle = () => {
       padding: 16 * scale,
     },
     compactPage: {
+      fontFamily: region.pdfFontName,
       display: "flex",
       flexDirection: "column",
       gap: 12.5 * scale,
