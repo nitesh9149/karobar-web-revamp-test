@@ -16,7 +16,7 @@ function useCurrencyPositionFormatter(
   const { currency, currencyPosition } = useUserStore(
     useShallow((state) => ({
       currency: state.preferences.currency,
-      currencyPosition: state.preferences.currencyPosition,
+      currencyPosition: state.preferences.currencyPosition.toLowerCase(),
     })),
   );
 
@@ -42,7 +42,7 @@ function useCurrencyPositionFormatter(
         ? "X".repeat(6)
         : numberFormatter(decimalFormatter(+number));
 
-      const translatedCurrencyCode = t(currency.translation);
+      const translatedCurrencyCode = t(currency.translation || "npr");
 
       if (CurrencyPositionEnum.start === currencyPos) {
         formattedStr = translatedCurrencyCode + " " + formattedStr;

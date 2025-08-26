@@ -9,10 +9,10 @@ const InputWithCurrencyPrefix = forwardRef(
     const { t } = useTranslation();
     const { preferences } = useUserStore();
 
-    const translatedCurrencyCode = t(preferences.currency.translation);
+    const translatedCurrencyCode = t(preferences.currency.translation || "npr");
 
     const isCurrencyPositionStart =
-      preferences.currencyPosition === CurrencyPositionEnum.start;
+      preferences.currencyPosition.toLowerCase() === CurrencyPositionEnum.start;
 
     const removeTrailingDot = translatedCurrencyCode.includes(".")
       ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
