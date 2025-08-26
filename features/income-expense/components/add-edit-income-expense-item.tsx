@@ -168,8 +168,8 @@ const IncomeExpenseInputCell = ({
   const { t } = useTranslation();
   const { preferences } = useUserStore();
   const isCurrencyPositionStart =
-    preferences.currencyPosition === CurrencyPositionEnum.start;
-  const translatedCurrencyCode = t(preferences.currency.translation);
+    preferences.currencyPosition.toLowerCase() === CurrencyPositionEnum.start;
+  const translatedCurrencyCode = t(preferences.currency.translation || "npr");
 
   const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
 

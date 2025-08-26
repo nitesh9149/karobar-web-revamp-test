@@ -298,7 +298,7 @@ const AddnewItemForm = ({
                           value={value.price}
                           intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon={t(currency.translation)}
+                          startIcon={t(currency.translation || "npr")}
                           endIcon={primaryShort && `/${primaryShort}`}
                           {...rest}
                         />
@@ -318,7 +318,7 @@ const AddnewItemForm = ({
                           value={value?.price}
                           intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon={t(currency.translation)}
+                          startIcon={t(currency.translation || "npr")}
                           endIcon={primaryShort && `/${primaryShort}`}
                           {...rest}
                         />
