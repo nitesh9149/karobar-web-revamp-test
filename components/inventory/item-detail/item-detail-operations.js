@@ -111,6 +111,13 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
   )
     return null;
 
+  if (
+    !isPermissionEditItem &&
+    !isPermissionDeleteItem &&
+    item?.item_type === "service"
+  )
+    return null;
+
   // if (!isPermissionEditItem && !isPermissionDeleteItem) {
   //   type = null;
   // }

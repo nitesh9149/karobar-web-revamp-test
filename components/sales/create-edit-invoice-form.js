@@ -388,10 +388,9 @@ function CreateEditInvoiceForm({
       setDueDays("none");
       setValue("dueDate", "");
     }
-    setValue(
-      "receivedAmount",
-      receiveChecked || isOnCash ? watchTotalAmount : watchreceivedAmount,
-    );
+    if (receiveChecked || isOnCash) {
+      setValue("receivedAmount", watchTotalAmount);
+    }
   }, [
     charges,
     subtotal,
@@ -487,7 +486,6 @@ function CreateEditInvoiceForm({
       }
 
       if (saveAndAddNewMode) {
-        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -500,6 +498,7 @@ function CreateEditInvoiceForm({
           }
         }
       }
+      form.reset(defaultValues);
 
       toast({
         intent: "successOutline",
@@ -509,6 +508,7 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
+      setSaveAndAddNewMode(false);
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
         errorMessage =
@@ -585,6 +585,7 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
+      setSaveAndAddNewMode(false);
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
         errorMessage =
@@ -667,6 +668,7 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
+      setSaveAndAddNewMode(false);
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
         errorMessage =
@@ -710,6 +712,7 @@ function CreateEditInvoiceForm({
     });
 
     if (billingItemsError) {
+      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("plzFillAllBillingItemDetails"),
@@ -725,6 +728,7 @@ function CreateEditInvoiceForm({
     });
 
     if (isItemError) {
+      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("pleaseEnterValidItem"),
@@ -762,6 +766,7 @@ function CreateEditInvoiceForm({
     });
 
     if (isChargeError) {
+      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("plzEnterAdditionalChargeDetail"),
@@ -773,6 +778,7 @@ function CreateEditInvoiceForm({
       new Date(data.dueDate).getTime() < new Date(data.date).getTime();
 
     if (isOverdue) {
+      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("dueDateNotOlderThanInvoiceDate"),
@@ -863,8 +869,10 @@ function CreateEditInvoiceForm({
     }
 
     if (data.receivedAmount > data.totalAmount) {
+      setSaveAndAddNewMode(false);
       toast({ intent: "destructiveOutline", title: t("pleaseEnterValidAmt") });
     } else if (isGreaterThanGivenDigits(data.totalAmount)) {
+      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("totalAmountMustBeLessThanDigitsFill", {
@@ -921,17 +929,16 @@ function CreateEditInvoiceForm({
             <FormField
               control={form.control}
               name="party"
-              render={({ field }) => (
+              render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem className="w-full sm:w-auto">
                   <div className="flex items-center justify-between">
                     <FormLabel>{t("billTo")}</FormLabel>
-                    {typeof field.value?.balance === "number" &&
-                      !isNaN(field.value?.balance) && (
-                        <AmountIndicator value={field.value?.balance} />
+                    {typeof value?.balance === "number" &&
+                      !isNaN(value?.balance) && (
+                        <AmountIndicator value={value?.balance} />
                       )}
                   </div>
                   <PartiesCombobox
-                    {...field}
                     autoFocus={
                       !editMode &&
                       !transactionSettings.setCashSaleByDefault &&
@@ -939,9 +946,17 @@ function CreateEditInvoiceForm({
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}
+                    value={value}
+                    onChange={(partyValue) => {
+                      if (partyValue?.idx !== "cash") {
+                        setValue("receivedAmount", "");
+                      }
+                      onChange(partyValue);
+                    }}
                     className="min-w-[300px]"
                     contentClassname="min-w-[400px]"
                     placeholder="searchForParty"
+                    {...rest}
                   />
                   <FormMessage />
                 </FormItem>
@@ -1576,8 +1591,8 @@ function CreateEditInvoiceForm({
                                   checked={receiveChecked}
                                   onCheckedChange={(checked) => {
                                     setReceiveChecked(checked);
-                                    if (checked) {
-                                      field.onChange(watchTotalAmount);
+                                    if (!checked) {
+                                      field.onChange("");
                                     }
                                   }}
                                 />

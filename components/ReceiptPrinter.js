@@ -161,7 +161,11 @@ export default function ThermalPrinterButton({
       language: "esc-pos",
     });
 
-    const defaultRegex = /[\u0900-\u097F\u0980-\u09FF]/;
+    // const defaultRegex = /[\u0900-\u097F\u0980-\u09FF]/;
+
+    // This regex checks for bangla, nepali and emoji characters
+
+    const defaultRegex = /[\u0900-\u097F\u0980-\u09FF\u{1F000}-\u{1FAFF}]/u;
 
     // const devanagariRegex = /[\u0900-\u097F]/;
 

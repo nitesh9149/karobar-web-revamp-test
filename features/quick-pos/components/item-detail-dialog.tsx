@@ -76,7 +76,12 @@ const ItemDetailDialog = ({ children, item }) => {
           {children}
         </TooltipTrigger>
       </DialogTrigger>
-      <DialogContentBordered title="Item Details">
+      <DialogContentBordered
+        title="Item Details"
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+      >
         <div>
           <DialogContentBorderedScrollableArea>
             <ul className="space-y-4">
