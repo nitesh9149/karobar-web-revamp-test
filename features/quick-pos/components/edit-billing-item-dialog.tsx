@@ -39,7 +39,12 @@ const EditBillingItemDialog = ({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title="editBillingItemDetails">
+      <DialogContentBordered
+        title="editBillingItemDetails"
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+      >
         <div>
           <EditBillingItemForm
             item={item}

@@ -101,9 +101,7 @@ const InvoiceTableRow = ({
 
       if (!isDiscountAmountFocused) {
         const calculatedDiscountAmount =
-          Number(discountPercent) >= 100
-            ? 0
-            : (Number(discountPercent) / 100) * normalAmount;
+          (Number(discountPercent) / 100) * normalAmount;
         setValue(
           `invoiceItems.${index}.discountAmount`,
           Number(calculatedDiscountAmount.toFixed(2)) || "",
