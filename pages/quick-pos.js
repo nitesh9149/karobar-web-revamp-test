@@ -241,7 +241,10 @@ const BillingItemsSection = ({
     if (subtotal) {
       const discountedAmount = subtotal - discountAmount;
 
-      const taxAmount = discountedAmount * (Number(taxPercentage) / 100);
+      const taxAmount =
+        discountPercent === 100
+          ? 0
+          : discountedAmount * (Number(taxPercentage) / 100);
 
       if (taxPercentage) {
         setValue("tax.taxAmount", Number(taxAmount.toFixed(2)));
@@ -257,9 +260,14 @@ const BillingItemsSection = ({
     }
   }, [billingItems.length, form]);
 
-  const totalAmount = Number(
-    (subtotal - discountAmount + taxAmount + chargesTotal).toFixed(2),
-  );
+  const totalAmount =
+    discountPercent === 100
+      ? Number(chargesTotal.toFixed(2))
+      : Number(
+          (subtotal - discountAmount + taxAmount + chargesTotal).toFixed(2),
+        );
+
+  const disableContinueBilling = totalAmount === 0;
 
   return (
     <section className="bg-secondary h-[calc(100dvh-64px)] w-[432px] flex-shrink-0 flex flex-col gap-3 justify-between py-5 px-4">
@@ -470,7 +478,7 @@ const BillingItemsSection = ({
               remove={remove}
               defaultValues={defaultValues}
             >
-              <Button disabled={!totalAmount} className="w-full">
+              <Button disabled={disableContinueBilling} className="w-full">
                 {t("continueBilling")}
               </Button>
             </ConfirmSaleDialog>
