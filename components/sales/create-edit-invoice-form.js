@@ -508,7 +508,6 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      setSaveAndAddNewMode(false);
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
         errorMessage =
@@ -563,7 +562,6 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
-        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -576,6 +574,7 @@ function CreateEditInvoiceForm({
           }
         }
       }
+      form.reset(defaultValues);
 
       toast({
         intent: "successOutline",
@@ -585,7 +584,6 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      setSaveAndAddNewMode(false);
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
         errorMessage =
@@ -639,7 +637,6 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
-        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -652,13 +649,8 @@ function CreateEditInvoiceForm({
           }
         }
       }
+      form.reset(defaultValues);
 
-      // toast({
-      //   intent: "successOutline",
-      //   title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
-      //     editMode ? "updated" : "created"
-      //   } successfully`,
-      // });
       toast({
         intent: "successOutline",
 
@@ -668,7 +660,6 @@ function CreateEditInvoiceForm({
       });
     },
     onError: ({ response }) => {
-      setSaveAndAddNewMode(false);
       let errorMessage = "";
       if (response?.data?.detail?.meta) {
         errorMessage =
@@ -712,7 +703,6 @@ function CreateEditInvoiceForm({
     });
 
     if (billingItemsError) {
-      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("plzFillAllBillingItemDetails"),
@@ -728,7 +718,6 @@ function CreateEditInvoiceForm({
     });
 
     if (isItemError) {
-      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("pleaseEnterValidItem"),
@@ -766,7 +755,6 @@ function CreateEditInvoiceForm({
     });
 
     if (isChargeError) {
-      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("plzEnterAdditionalChargeDetail"),
@@ -778,7 +766,6 @@ function CreateEditInvoiceForm({
       new Date(data.dueDate).getTime() < new Date(data.date).getTime();
 
     if (isOverdue) {
-      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("dueDateNotOlderThanInvoiceDate"),
@@ -869,10 +856,8 @@ function CreateEditInvoiceForm({
     }
 
     if (data.receivedAmount > data.totalAmount) {
-      setSaveAndAddNewMode(false);
       toast({ intent: "destructiveOutline", title: t("pleaseEnterValidAmt") });
     } else if (isGreaterThanGivenDigits(data.totalAmount)) {
-      setSaveAndAddNewMode(false);
       toast({
         intent: "destructiveOutline",
         title: t("totalAmountMustBeLessThanDigitsFill", {
@@ -1799,6 +1784,7 @@ function CreateEditInvoiceForm({
                 <ButtonWithLoader
                   disabledAndLoading={!saveAndAddNewMode && invoicePending}
                   onClick={() => {
+                    setSaveAndAddNewMode(false);
                     setGenerateInvoice(true);
                   }}
                   className="rounded-tr-none rounded-br-none"
@@ -1820,6 +1806,7 @@ function CreateEditInvoiceForm({
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem
                       onSelect={() => {
+                        setSaveAndAddNewMode(false);
                         formRef.current.requestSubmit();
                       }}
                     >
@@ -1836,6 +1823,9 @@ function CreateEditInvoiceForm({
                 <ButtonWithLoader
                   disabledAndLoading={!saveAndAddNewMode && invoicePending}
                   ref={submitBtnRef}
+                  onClick={() => {
+                    setSaveAndAddNewMode(false);
+                  }}
                   className={!editMode && "rounded-tr-none rounded-br-none"}
                   intent="primary"
                   type="submit"
@@ -1863,6 +1853,7 @@ function CreateEditInvoiceForm({
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem
                         onSelect={() => {
+                          setSaveAndAddNewMode(false);
                           setGenerateInvoice(true);
                           submitBtnRef.current.click();
                         }}
