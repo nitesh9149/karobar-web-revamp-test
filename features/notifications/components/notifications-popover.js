@@ -22,8 +22,11 @@ import {
 import { BodyMd, BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { useInfiniteNotifications } from "../queries-mutations";
-import { addDays, formatDistanceToNow } from "date-fns";
+import {
+  useInfiniteNotifications,
+  useNotificationsCount,
+} from "../queries-mutations";
+import { addDays, formatDistanceToNow, formatISO } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -44,8 +47,10 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useLanguage } from "@/hooks/use-language";
+import { Badge } from "@/components/ui/badge";
+import { useNotificationStore } from "@/stores/notification";
 
-const NotificationsPopover = () => {
+const NotificationsPopover = ({ businessIdx }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [isHidePopover, setIsHidePopover] = useState(false);
@@ -62,6 +67,19 @@ const NotificationsPopover = () => {
 
   const notificationsCount = data?.pages?.[0]?.count ?? 0;
   const notifications = data?.pages.flatMap((page) => page.results);
+
+  const setLastSeen = useNotificationStore((s) => s.setLastSeen);
+  const getLastSeen = useNotificationStore((s) => s.getLastSeen);
+
+  const lastSeen = getLastSeen(businessIdx);
+
+  const { data: unreadNotificationCount } = useNotificationsCount({
+    params: { from_timestamp: formatISO(new Date(lastSeen)) },
+  });
+
+  const handleClick = () => {
+    setLastSeen(businessIdx, Date.now());
+  };
 
   const [selectContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
@@ -90,7 +108,16 @@ const NotificationsPopover = () => {
       <Tooltip>
         <PopoverTrigger asChild>
           <TooltipTrigger asChild>
-            <IconButton className="bg-transparent" intent="neutralSoft">
+            <IconButton
+              onClick={handleClick}
+              className="bg-transparent relative"
+              intent="neutralSoft"
+            >
+              {unreadNotificationCount?.total_notifications > 0 && (
+                <Badge className="rounded-full text-[10px] w-4 h-4 font-medium absolute top-[3px] right-[3px] !bg-fill-error-hover">
+                  {unreadNotificationCount?.total_notifications}
+                </Badge>
+              )}
               <NotificationIcon />
             </IconButton>
           </TooltipTrigger>
