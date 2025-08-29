@@ -18,10 +18,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { useUserStore } from "@/stores/user";
-import { setBusinessCookieAndReload } from "@/utils";
 import { useBusinessStore } from "@/stores/business";
-import { getOS } from "@/hooks/use-os";
 import mixpanel from "@/lib/mixpanel";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -109,11 +106,9 @@ function useHandleStaffInvitation(
 ) {
   const router = useRouter();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   const invitationCode = router.query.code || router.query.invitationCode;
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
-  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
 
   return useMutation({
     mutationFn: (data) =>
@@ -126,23 +121,8 @@ function useHandleStaffInvitation(
         const businesses = userDetails.businesses;
 
         // The first business will always be newly created one
-        const newlyCreatedBusiness = businesses[0];
-        updateUserInfo(userDetails);
-
-        if (router.route === "/invitation/[code]") {
-          const os = getOS();
-
-          switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
-            if (os === "android" || os === "ios") {
-              router.replace("/mobile-invitation");
-            } else {
-              router.replace("/");
-            }
-            queryClient.removeQueries({ queryKey: ["business"] });
-          });
-        } else {
-          setBusinessCookieAndReload(newlyCreatedBusiness?.business?.idx);
-        }
+        const [newlyCreatedBusiness] = businesses;
+        switchBusiness(newlyCreatedBusiness?.business?.idx);
       }
       onSuccess?.(data);
     },
