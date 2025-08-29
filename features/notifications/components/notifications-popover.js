@@ -121,7 +121,7 @@ const NotificationsPopover = ({ businessIdx }) => {
                     unreadNotificationCount?.total_notifications >= 9 && "w-5",
                   )}
                 >
-                  {unreadNotificationCount?.total_notifications >= 9
+                  {unreadNotificationCount?.total_notifications > 9
                     ? "9+"
                     : unreadNotificationCount?.total_notifications}
                 </Badge>
