@@ -1,4 +1,4 @@
-import { LAST_SEEN_KEY } from "@/data/constants";
+import { LAST_SEEN_NOTIFICATION_KEY } from "@/data/constants";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -32,7 +32,7 @@ export const useNotificationStore = create<NotificationStore>()(
       },
     }),
     {
-      name: LAST_SEEN_KEY, // saves in localStorage
+      name: LAST_SEEN_NOTIFICATION_KEY, // saves in localStorage
     },
   ),
 );

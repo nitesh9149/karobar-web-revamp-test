@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { InviteLink } from "@/features/staffs/components/invite-link-dialog";
 import { IFrameWithFallback } from "@/components/iframe";
-import { getYoutubeIdFromEmbedLink } from "@/utils";
+import { cn, getYoutubeIdFromEmbedLink } from "@/utils";
 import {
   SupportImageDialog,
   SupportMessageContent,
@@ -49,6 +49,7 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { useLanguage } from "@/hooks/use-language";
 import { Badge } from "@/components/ui/badge";
 import { useNotificationStore } from "@/stores/notification";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 const NotificationsPopover = ({ businessIdx }) => {
   const { t } = useTranslation();
@@ -114,8 +115,15 @@ const NotificationsPopover = ({ businessIdx }) => {
               intent="neutralSoft"
             >
               {unreadNotificationCount?.total_notifications > 0 && (
-                <Badge className="rounded-full text-[10px] w-4 h-4 font-medium absolute top-[3px] right-[3px] !bg-fill-error-hover">
-                  {unreadNotificationCount?.total_notifications}
+                <Badge
+                  className={cn(
+                    "rounded-full text-[10px] w-4 h-4 font-medium absolute top-[3px] left-[16px] !bg-fill-error-hover",
+                    unreadNotificationCount?.total_notifications >= 9 && "w-5",
+                  )}
+                >
+                  {unreadNotificationCount?.total_notifications >= 9
+                    ? "9+"
+                    : unreadNotificationCount?.total_notifications}
                 </Badge>
               )}
               <NotificationIcon />
@@ -240,6 +248,7 @@ const notificationsTypes = [
 
 const NotificationCard = ({ card, hidePopover, closePopover }) => {
   const [language] = useLanguage();
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
   const {
     notification_type,
     title,
@@ -538,6 +547,76 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            <BodyXs>{timeAgo} ago</BodyXs>
+          </div>
+        </div>
+      )}
+
+      {/* Low Stock */}
+      {notification_type === "low_stock" && (
+        <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
+          <figure className="relative w-12 h-12 flex-shrink-0">
+            <Image
+              fill
+              src="/img/notification-icons/low-stock.png"
+              alt={title}
+            />
+          </figure>
+          <div className="space-y-3">
+            <BodyMd className="font-medium">{title}</BodyMd>
+            <ReadMoreParagraph body={body} />
+            {object_idx && isPermissionViewItem && (
+              <ButtonLink
+                size="2"
+                intent="outline"
+                href={`/inventory/item-detail/${object_idx}`}
+                onClick={() => {
+                  closePopover();
+                  mixpanel.trackNotificationAction({
+                    idx,
+                    viewItemDetails: true,
+                    type: notification_type,
+                  });
+                }}
+              >
+                View Item Details
+              </ButtonLink>
+            )}
+            <BodyXs>{timeAgo} ago</BodyXs>
+          </div>
+        </div>
+      )}
+
+      {/* Out of Stock */}
+      {notification_type === "out_of_stock" && (
+        <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
+          <figure className="relative w-12 h-12 flex-shrink-0">
+            <Image
+              fill
+              src="/img/notification-icons/out-of-stock.png"
+              alt={title}
+            />
+          </figure>
+          <div className="space-y-3">
+            <BodyMd className="font-medium">{title}</BodyMd>
+            <ReadMoreParagraph body={body} />
+            {object_idx && isPermissionViewItem && (
+              <ButtonLink
+                size="2"
+                intent="outline"
+                href={`/inventory/item-detail/${object_idx}`}
+                onClick={() => {
+                  closePopover();
+                  mixpanel.trackNotificationAction({
+                    idx,
+                    viewItemDetails: true,
+                    type: notification_type,
+                  });
+                }}
+              >
+                View Item Details
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
