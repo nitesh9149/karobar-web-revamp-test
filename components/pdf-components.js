@@ -789,14 +789,14 @@ const PDFTableCell = ({
   charWidth = 18,
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const character = Array.isArray(children)
-    ? children.join("")
-    : String(children);
-  const devanagariRegex = /[\u0900-\u097F]/;
+  // const character = Array.isArray(children)
+  //   ? children.join("")
+  //   : String(children);
+  // const devanagariRegex = /[\u0900-\u097F]/;
 
-  const text = devanagariRegex.test(character)
-    ? insertSpacesEvery(character, charWidth)
-    : character?.split("");
+  // const text = devanagariRegex.test(character)
+  //   ? insertSpacesEvery(character, charWidth)
+  //   : character?.split("");
   return (
     <View
       style={{
@@ -822,7 +822,7 @@ const PDFTableCell = ({
           paddingLeft: textPaddingLeft,
         }}
       >
-        {text}
+        {children}
       </Text>
     </View>
   );
