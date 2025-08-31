@@ -10,8 +10,6 @@ import { TotalBalanceSection } from "@/features/dashboard/components/total-balan
 import { PersonalCallOutCardSlider } from "@/features/dashboard/components/personal-call-out-card-slider";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardQuickActions } from "@/features/dashboard/components/dashboard-quick-actions";
-import { useEffect } from "react";
-import { useRouter } from "next/router";
 import { TogglePrivacyMode } from "@/features/dashboard/components/toggle-privacy-mode";
 import { useShallow } from "zustand/react/shallow";
 import { useUserStore } from "@/stores/user";
@@ -19,10 +17,8 @@ import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 import { QuickPosButton } from "@/components/quick-pos-button";
-import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 
 function DashboardPage() {
-  const router = useRouter();
   const { t } = useTranslation();
 
   const { privacyMode, userFullname } = useUserStore(
@@ -52,12 +48,6 @@ function DashboardPage() {
     isPermissionCreateSale &&
     !isPersonalFinance &&
     !isCurrentBusinessArchived();
-
-  useEffect(() => {
-    if (router.query.profile) {
-      router.replace("/");
-    }
-  }, [router]);
 
   return (
     <Page>

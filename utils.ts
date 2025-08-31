@@ -661,11 +661,6 @@ function generateSignature(
   return hashInBase64;
 }
 
-function setBusinessCookieAndReload(idx: string) {
-  Cookies.set(BUSINESS_IDX, idx, { expires: 30 });
-  window.location.href = "/";
-}
-
 function getHiddenInvoiceNumber() {
   // Get current time in seconds since epoch
   const secondsSinceEpoch = Math.floor(Date.now() / 1000);
@@ -824,7 +819,6 @@ export {
   getDaysBetweenDates,
   generateTransactionUUID,
   generateSignature,
-  setBusinessCookieAndReload,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   constructLocaleFromLang,

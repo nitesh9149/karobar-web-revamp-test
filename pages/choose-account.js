@@ -18,7 +18,6 @@ import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useUserStore } from "@/stores/user";
 import { RedirectLoader } from "@/components/redirect-loader";
-import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
@@ -26,7 +25,6 @@ import RegionImage from "@/components/region-image";
 import { NextSeo } from "@/lib/next-seo";
 
 function ChooseAccountPage() {
-  const router = useRouter();
   const { t } = useTranslation();
   const [account, setAccount] = useState(null);
 
@@ -82,16 +80,7 @@ function ChooseAccountPage() {
                   onClick={() => {
                     setAccount(business);
                     mixpanel.trackSwitchProfile();
-                    switchBusiness(business.business.idx, () => {
-                      // // Next.js caches the response so that we don't make further request
-                      // // for the same source but we want our middleware logic to run for further
-                      // // request to the same resource. In order to do that we will request for
-                      // // new resource everytime by providing a params which will change every time
-                      // // the following code is invoked
-                      // router.replace(`/?profile=${Date.now() + Math.random()}`);
-                      // queryClient.removeQueries({ queryKey: ["business"] });
-                      router.reload();
-                    });
+                    switchBusiness(business.business.idx);
                   }}
                 >
                   <Avatar
