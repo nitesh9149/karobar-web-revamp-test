@@ -15,6 +15,7 @@ import { toast, useToast } from "@/hooks/use-toast";
 import { snakeToCamelCase } from "@/utils";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { useNotificationStore } from "@/stores/notification";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -90,6 +91,7 @@ function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
 
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
+  const setLastSeen = useNotificationStore((s) => s.setLastSeen);
 
   return useMutation({
     mutationFn: createBusiness,
@@ -103,7 +105,8 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
         category: newlyCreatedBusiness.business.category_title,
         profileType: newlyCreatedBusiness.business.profile_type,
       });
-
+      
+      setLastSeen(newlyCreatedBusiness?.business?.idx, Date.now());
       onSuccess?.(data);
       switchBusiness(newlyCreatedBusiness?.business?.idx);
     },
