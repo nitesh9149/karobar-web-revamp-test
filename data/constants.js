@@ -11,6 +11,7 @@ export const INVENTORY_SETTINGS_KEY = "__inventory_settings__";
 export const STAFF_ROLES = "__staff_roles__";
 export const APPLOCK_STATUS = "__applock__status__";
 export const LAST_USED_PREFIX_KEY = "__last_used_prefix__";
+export const LAST_SEEN_NOTIFICATION_KEY = "__last_seen_notification__";
 
 export const PROFILE_TYPES = {
   PERSONAL: "personal",

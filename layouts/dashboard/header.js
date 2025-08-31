@@ -94,7 +94,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
   const { t } = useTranslation();
 
-  const { role, isPersonalFinance } = useBusinessStore(
+  const { role, isPersonalFinance, business } = useBusinessStore(
     useShallow((state) => ({
       role: state.role,
       isPersonalFinance: state.business.isPersonalFinance,
@@ -152,7 +152,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
               shortCuts={keyboardShortcuts}
               handleToggleSidebar={handleToggleSidebar}
             />
-            <NotificationsPopover />
+            <NotificationsPopover businessIdx={business?.idx} />
             <ThemeSwitchButton />
             <UserProfileDropdown />
           </div>

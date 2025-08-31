@@ -22,8 +22,11 @@ import {
 import { BodyMd, BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { useInfiniteNotifications } from "../queries-mutations";
-import { addDays, formatDistanceToNow } from "date-fns";
+import {
+  useInfiniteNotifications,
+  useNotificationsCount,
+} from "../queries-mutations";
+import { addDays, formatDistanceToNow, formatISO } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -33,7 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { InviteLink } from "@/features/staffs/components/invite-link-dialog";
 import { IFrameWithFallback } from "@/components/iframe";
-import { getYoutubeIdFromEmbedLink } from "@/utils";
+import { cn, getYoutubeIdFromEmbedLink } from "@/utils";
 import {
   SupportImageDialog,
   SupportMessageContent,
@@ -44,8 +47,11 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useLanguage } from "@/hooks/use-language";
+import { Badge } from "@/components/ui/badge";
+import { useNotificationStore } from "@/stores/notification";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
-const NotificationsPopover = () => {
+const NotificationsPopover = ({ businessIdx }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [isHidePopover, setIsHidePopover] = useState(false);
@@ -62,6 +68,19 @@ const NotificationsPopover = () => {
 
   const notificationsCount = data?.pages?.[0]?.count ?? 0;
   const notifications = data?.pages.flatMap((page) => page.results);
+
+  const setLastSeen = useNotificationStore((s) => s.setLastSeen);
+  const getLastSeen = useNotificationStore((s) => s.getLastSeen);
+
+  const lastSeen = getLastSeen(businessIdx);
+
+  const { data: unreadNotificationCount } = useNotificationsCount({
+    params: { from_timestamp: formatISO(new Date(lastSeen)) },
+  });
+
+  const handleClick = () => {
+    setLastSeen(businessIdx, Date.now());
+  };
 
   const [selectContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
@@ -90,7 +109,23 @@ const NotificationsPopover = () => {
       <Tooltip>
         <PopoverTrigger asChild>
           <TooltipTrigger asChild>
-            <IconButton className="bg-transparent" intent="neutralSoft">
+            <IconButton
+              onClick={handleClick}
+              className="bg-transparent relative"
+              intent="neutralSoft"
+            >
+              {unreadNotificationCount?.total_notifications > 0 && (
+                <Badge
+                  className={cn(
+                    "rounded-full text-[10px] w-4 h-4 font-medium absolute top-[3px] left-[16px] !bg-fill-error-hover",
+                    unreadNotificationCount?.total_notifications >= 9 && "w-5",
+                  )}
+                >
+                  {unreadNotificationCount?.total_notifications > 9
+                    ? "9+"
+                    : unreadNotificationCount?.total_notifications}
+                </Badge>
+              )}
               <NotificationIcon />
             </IconButton>
           </TooltipTrigger>
@@ -213,6 +248,7 @@ const notificationsTypes = [
 
 const NotificationCard = ({ card, hidePopover, closePopover }) => {
   const [language] = useLanguage();
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
   const {
     notification_type,
     title,
@@ -511,6 +547,76 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            <BodyXs>{timeAgo} ago</BodyXs>
+          </div>
+        </div>
+      )}
+
+      {/* Low Stock */}
+      {notification_type === "low_stock" && (
+        <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
+          <figure className="relative w-12 h-12 flex-shrink-0">
+            <Image
+              fill
+              src="/img/notification-icons/low-stock.png"
+              alt={title}
+            />
+          </figure>
+          <div className="space-y-3">
+            <BodyMd className="font-medium">{title}</BodyMd>
+            <ReadMoreParagraph body={body} />
+            {object_idx && isPermissionViewItem && (
+              <ButtonLink
+                size="2"
+                intent="outline"
+                href={`/inventory/item-detail/${object_idx}`}
+                onClick={() => {
+                  closePopover();
+                  mixpanel.trackNotificationAction({
+                    idx,
+                    viewItemDetails: true,
+                    type: notification_type,
+                  });
+                }}
+              >
+                View Item Details
+              </ButtonLink>
+            )}
+            <BodyXs>{timeAgo} ago</BodyXs>
+          </div>
+        </div>
+      )}
+
+      {/* Out of Stock */}
+      {notification_type === "out_of_stock" && (
+        <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
+          <figure className="relative w-12 h-12 flex-shrink-0">
+            <Image
+              fill
+              src="/img/notification-icons/out-of-stock.png"
+              alt={title}
+            />
+          </figure>
+          <div className="space-y-3">
+            <BodyMd className="font-medium">{title}</BodyMd>
+            <ReadMoreParagraph body={body} />
+            {object_idx && isPermissionViewItem && (
+              <ButtonLink
+                size="2"
+                intent="outline"
+                href={`/inventory/item-detail/${object_idx}`}
+                onClick={() => {
+                  closePopover();
+                  mixpanel.trackNotificationAction({
+                    idx,
+                    viewItemDetails: true,
+                    type: notification_type,
+                  });
+                }}
+              >
+                View Item Details
+              </ButtonLink>
+            )}
             <BodyXs>{timeAgo} ago</BodyXs>
           </div>
         </div>
