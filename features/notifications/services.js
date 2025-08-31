@@ -16,9 +16,11 @@ function getNotificationsMarkAsRead() {
   };
 }
 
-function getNotificationsCount() {
+function getNotificationsCount(params) {
   return async () => {
-    const response = await authAxios.get("/notifications/count/");
+    const response = await authAxios.get("/notifications/count/", {
+      params: { ...params },
+    });
     return response.data;
   };
 }

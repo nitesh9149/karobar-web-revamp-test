@@ -16,6 +16,7 @@ import { useRouter } from "next/router";
 import { snakeToCamelCase, setBusinessCookieAndReload } from "@/utils";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { useNotificationStore } from "@/stores/notification";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -94,6 +95,7 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
   const queryClient = useQueryClient();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
+  const setLastSeen = useNotificationStore((s) => s.setLastSeen);
 
   return useMutation({
     mutationFn: createBusiness,
@@ -118,6 +120,7 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
       } else {
         setBusinessCookieAndReload(newlyCreatedBusiness?.business?.idx);
       }
+      setLastSeen(newlyCreatedBusiness?.business?.idx, Date.now());
       onSuccess?.(data);
     },
     onError(error) {
