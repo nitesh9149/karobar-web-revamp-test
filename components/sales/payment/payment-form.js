@@ -677,6 +677,9 @@ const PaymentForm = ({
                     <ButtonWithLoader
                       type="submit"
                       intent="primary"
+                      onClick={() => {
+                        setSaveAndNewMode(false);
+                      }}
                       disabledAndLoading={
                         !isSaveAndNewMode &&
                         createOrUpdatePaymentMutation.isPending

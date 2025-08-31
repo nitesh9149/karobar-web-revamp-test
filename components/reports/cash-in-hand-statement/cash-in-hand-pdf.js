@@ -1,4 +1,5 @@
 import {
+  lineBreakForNonSpacedCharacter,
   PDF_FALLBACK_TEXT,
   PDFHeaderSection,
   PDFTable,
@@ -70,16 +71,18 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
-                  {report?.type === TRANSACTION_TYPE.transferBalance
-                    ? getTransferBalanceMssg(
-                        report.from_account_name,
-                        report.to_account_name,
-                      )
-                    : translateTypeWithNumber({
-                        type: report.type,
-                        number: report.number,
-                        manualNumber: report.manual_number,
-                      })}
+                  {lineBreakForNonSpacedCharacter(
+                    report?.type === TRANSACTION_TYPE.transferBalance
+                      ? getTransferBalanceMssg(
+                          report.from_account_name,
+                          report.to_account_name,
+                        )
+                      : translateTypeWithNumber({
+                          type: report.type,
+                          number: report.number,
+                          manualNumber: report.manual_number,
+                        }),
+                  )}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
