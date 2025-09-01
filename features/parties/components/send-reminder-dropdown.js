@@ -87,7 +87,7 @@ function SendReminderDropdown({
     reminderTitle = "";
   } else if (balanceType === PARTY_STATUS.receive) {
     reminderTitle = `Collect ${formattedBalance} from ${partyName}`;
-    composedMessage = t("partyBalanceRecieveWhatsAppMessage", {
+    composedMessage = t("partyBalanceReceiveWhatsAppMessage", {
       businessName,
       businessAddress,
       date: currentDate,
