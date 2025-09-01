@@ -355,10 +355,10 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                       mutate({ meta: { default_account: value } });
                     }, 300)}
                   >
-                    <SelectTrigger intent="ghost">
+                    <SelectTrigger className="max-w-60" intent="ghost">
                       <SelectValue placeholder={t("none")} />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-w-60">
                       {paymentMethods?.length > 0 ? (
                         paymentMethods.map(({ idx, account_name }) => {
                           return (

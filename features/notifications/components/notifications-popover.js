@@ -265,6 +265,8 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
   const timeAgo = formatDistanceToNow(new Date(created_on), {
     locale: language.dateLocale,
   });
+  const { t } = useTranslation();
+  const agoText = t("ago");
 
   // const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
   //   useState(false);
@@ -285,7 +287,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
               }}
               ticketIdx={object_idx}
             />
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -322,7 +326,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 Open Link
               </ButtonLink>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -346,7 +352,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 Open Link
               </ButtonLink>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -364,7 +372,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -401,7 +411,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 </DialogContentBasic>
               </Dialog>
             )} */}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -445,7 +457,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 />
               </DialogContentBordered>
             </Dialog> */}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -498,7 +512,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 </DialogContentBasic>
               </Dialog>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -529,7 +545,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 Try Now
               </ButtonLink>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -547,7 +565,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -568,21 +588,22 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             {object_idx && isPermissionViewItem && (
               <ButtonLink
                 size="2"
-                intent="outline"
                 href={`/inventory/item-detail/${object_idx}`}
                 onClick={() => {
                   closePopover();
                   mixpanel.trackNotificationAction({
                     idx,
-                    viewItemDetails: true,
+                    viewStockDetails: true,
                     type: notification_type,
                   });
                 }}
               >
-                View Item Details
+                View Stock Details
               </ButtonLink>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -603,7 +624,6 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             {object_idx && isPermissionViewItem && (
               <ButtonLink
                 size="2"
-                intent="outline"
                 href={`/inventory/item-detail/${object_idx}`}
                 onClick={() => {
                   closePopover();
@@ -614,10 +634,12 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                View Item Details
+                Add Stock
               </ButtonLink>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}

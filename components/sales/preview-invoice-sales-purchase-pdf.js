@@ -874,7 +874,7 @@ const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
             : "bankDetails",
         )}
       </PDFHeadingMd>
-      <View style={pdfStyle.flexRow}>
+      <View style={{ ...pdfStyle.flexRow, alignItems: "start" }}>
         <PDFBodySm>
           {t(
             accountDetail?.account_type === "wallet"
@@ -883,12 +883,16 @@ const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
           )}
           :
         </PDFBodySm>
-        <PDFBodyNormal>{accountDetail?.account_name}</PDFBodyNormal>
+        <View style={{ maxWidth: "50%" }}>
+          <PDFBodyNormal>{accountDetail?.account_name}</PDFBodyNormal>
+        </View>
       </View>
       {accountDetail?.account_type !== "wallet" && (
-        <View style={pdfStyle.flexRow}>
+        <View style={{ ...pdfStyle.flexRow, alignItems: "start" }}>
           <PDFBodySm>{t("accountName")}:</PDFBodySm>
-          <PDFBodyNormal>{accountDetail?.account_holder}</PDFBodyNormal>
+          <View style={{ maxWidth: "50%" }}>
+            <PDFBodyNormal>{accountDetail?.account_holder}</PDFBodyNormal>
+          </View>
         </View>
       )}
 

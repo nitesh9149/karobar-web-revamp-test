@@ -789,14 +789,14 @@ const PDFTableCell = ({
   charWidth = 18,
 }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const character = Array.isArray(children)
-    ? children.join("")
-    : String(children);
-  const devanagariRegex = /[\u0900-\u097F]/;
+  // const character = Array.isArray(children)
+  //   ? children.join("")
+  //   : String(children);
+  // const devanagariRegex = /[\u0900-\u097F]/;
 
-  const text = devanagariRegex.test(character)
-    ? insertSpacesEvery(character, charWidth)
-    : character?.split("");
+  // const text = devanagariRegex.test(character)
+  //   ? insertSpacesEvery(character, charWidth)
+  //   : character?.split("");
   return (
     <View
       style={{
@@ -822,11 +822,22 @@ const PDFTableCell = ({
           paddingLeft: textPaddingLeft,
         }}
       >
-        {text}
+        {children}
       </Text>
     </View>
   );
 };
+
+function lineBreakForNonSpacedCharacter(character, charWidth = 15) {
+  console.log(character);
+  // This regex checks for bangla, nepali and emoji characters
+  const regex = /[\u0900-\u097F\u0980-\u09FF\u{1F000}-\u{1FAFF}]/u;
+
+  const text = regex.test(character)
+    ? insertSpacesEvery(character, charWidth)
+    : character?.split("");
+  return text;
+}
 
 // insert space in character every interval given, for solving overflow  issue
 function insertSpacesEvery(character, interval = 15) {
@@ -1123,4 +1134,5 @@ export {
   PDFRemarksTableCell,
   PDFTableCellItem,
   insertSpacesEvery,
+  lineBreakForNonSpacedCharacter,
 };

@@ -1,4 +1,5 @@
 import {
+  lineBreakForNonSpacedCharacter,
   PDF_FALLBACK_TEXT,
   PDFHeaderSection,
   PDFTable,
@@ -63,9 +64,11 @@ export const ExpenseTransactionPdf = ({ reports, pdfProps }) => {
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell charWidth={22}>
-                    {report?.manual_number
-                      ? report?.manual_number
-                      : report?.number || PDF_FALLBACK_TEXT}
+                    {lineBreakForNonSpacedCharacter(
+                      report?.manual_number
+                        ? report?.manual_number
+                        : report?.number || PDF_FALLBACK_TEXT,
+                    )}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.category_title || PDF_FALLBACK_TEXT}
