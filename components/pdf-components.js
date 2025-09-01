@@ -828,6 +828,17 @@ const PDFTableCell = ({
   );
 };
 
+function lineBreakForNonSpacedCharacter(character, charWidth = 15) {
+  console.log(character);
+  // This regex checks for bangla, nepali and emoji characters
+  const regex = /[\u0900-\u097F\u0980-\u09FF\u{1F000}-\u{1FAFF}]/u;
+
+  const text = regex.test(character)
+    ? insertSpacesEvery(character, charWidth)
+    : character?.split("");
+  return text;
+}
+
 // insert space in character every interval given, for solving overflow  issue
 function insertSpacesEvery(character, interval = 15) {
   return character?.match(new RegExp(`.{1,${interval}}`, "g")).join("\n");
@@ -1123,4 +1134,5 @@ export {
   PDFRemarksTableCell,
   PDFTableCellItem,
   insertSpacesEvery,
+  lineBreakForNonSpacedCharacter,
 };
