@@ -284,10 +284,10 @@ const getReportCards = (
     value: "incomeExpense",
     cards: [
       {
-        label: "expenseTransaction",
+        label: "incomeExpenseReport",
         value: "expenseTransaction",
-        href: "expense-transaction",
-        description: "checkExpenseMadeByBusiness",
+        href: "income-expense-transaction",
+        description: "checkIncomeExpenseReport",
       },
       {
         label: "expenseCategory",
@@ -295,12 +295,12 @@ const getReportCards = (
         href: "expense-category",
         description: "checkCategorizedExpenseReport",
       },
-      {
-        label: "incomeTransaction",
-        value: "incomeTransaction",
-        href: "income-transaction",
-        description: "checkIncomeMadeByBusiness",
-      },
+      // {
+      //   label: "incomeTransaction",
+      //   value: "incomeTransaction",
+      //   href: "income-transaction",
+      //   description: "checkIncomeMadeByBusiness",
+      // },
       {
         label: "incomeCategory",
         value: "incomeCategory",

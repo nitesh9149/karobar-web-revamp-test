@@ -1680,5 +1680,8 @@
   "totalReceivable": "Total Receivable",
   "totalPayable": "Total Payable",
   "only": "Only",
-  "ago": "ago"
+  "ago": "ago",
+  "checkIncomeExpenseReport": "Check all the income expense report",
+  "both": "Both",
+  "reportType": "Report Type"
 }

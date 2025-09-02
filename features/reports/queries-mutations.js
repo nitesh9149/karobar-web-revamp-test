@@ -30,6 +30,8 @@ import {
   getReportsProfitAndLoss,
   getReportsStockDetail,
   getReportsPdfPartyStatement,
+  getCombinedIncomeExpenseOverview,
+  getReportsCombinedIncomeExpenseTransactions,
 } from "./services";
 
 export const reportKeys = {
@@ -63,6 +65,17 @@ export const transactionRelatedKeys = {
     ...transactionRelatedKeys.all,
     "income-expense-category",
     "overview",
+    { ...params },
+  ],
+  combinedIncomeExpenseOverview: (params) => [
+    ...transactionRelatedKeys.all,
+    "combined-income-expense",
+    "overview",
+    { ...params },
+  ],
+  combinedIncomeExpenseInfiniteList: (params) => [
+    ...transactionRelatedKeys.all,
+    "combined-income-expense",
     { ...params },
   ],
 };
@@ -467,6 +480,28 @@ function useReportsIncomeExpenseCategoriesOverview(params, options) {
   });
 }
 
+function useReportsCombinedIncomeExpenseOverview(params, options) {
+  return useQuery({
+    initialPageParam: 1,
+    queryKey: transactionRelatedKeys.combinedIncomeExpenseOverview(params),
+    queryFn: getCombinedIncomeExpenseOverview(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
+function useReportsCombinedIncomeExpenseList(params, options) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: transactionRelatedKeys.combinedIncomeExpenseInfiniteList(params),
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    queryFn: getReportsCombinedIncomeExpenseTransactions(params),
+    ...options,
+  });
+}
+
 export {
   useReportsIncomeExpenseList,
   useReportsIncomeExpenseCategories,
@@ -493,4 +528,6 @@ export {
   useReportsIncomeExpenseOverview,
   useReportsIncomeExpenseCategoriesOverview,
   useReportsStockDetail,
+  useReportsCombinedIncomeExpenseOverview,
+  useReportsCombinedIncomeExpenseList,
 };

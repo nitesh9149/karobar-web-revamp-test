@@ -104,7 +104,7 @@ export const ReportPDFLabelValueDisplay = ({
           style={{
             ...pdfStyle.bodySm,
             fontSize: 6.4 * scale,
-            weight,
+            fontWeight: weight,
             color: color === "light" ? "#65636d" : "#211f26",
           }}
         >
@@ -115,7 +115,7 @@ export const ReportPDFLabelValueDisplay = ({
         style={{
           ...pdfStyle.bodySm,
           fontSize: 6.4 * scale,
-          weight,
+          fontWeight: weight,
           color: color === "light" ? "#65636d" : "#211f26",
           maxWidth: 100 * scale,
         }}
