@@ -17,12 +17,14 @@ const ItemDetailDialog = ({ children, item }) => {
 
   const itemDetailList = [
     { label: t("itemName"), value: item?.name },
+    {
+      label: t("quantity"),
+      value: `${item?.net_quantity} ${item?.primary_unit_title}`,
+    },
     { label: t("itemType"), value: item?.item_type_title },
     {
       label: t("salesPrice"),
-      value: Number(item?.sales_price)
-        ? currencyFormatter(item?.sales_price)
-        : "",
+      value: currencyFormatter(item?.sales_price),
     },
     {
       label: t("purchasePrice"),
