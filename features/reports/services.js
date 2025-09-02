@@ -245,6 +245,27 @@ function getIncomeExpenseCategoriesOverview(params) {
   };
 }
 
+function getCombinedIncomeExpenseOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(
+      "/reports/combined-income-expense-overview/",
+      {
+        params: { page: pageParam, ...params },
+      },
+    );
+    return response.data;
+  };
+}
+
+function getReportsCombinedIncomeExpenseTransactions(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/combined-income-expense/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
 export {
   getReportsIncomeExpenseTransactions,
   getReportsIncomeExpenseCategories,
@@ -272,4 +293,6 @@ export {
   getDiscountOverview,
   getIncomeExpenseOverview,
   getIncomeExpenseCategoriesOverview,
+  getCombinedIncomeExpenseOverview,
+  getReportsCombinedIncomeExpenseTransactions,
 };
