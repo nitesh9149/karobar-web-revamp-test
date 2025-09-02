@@ -31,6 +31,7 @@ export const itemColumns = [
   "Opening Stock",
   "Low Stock",
   "Item Code",
+  "HS Code",
   "Description",
 ];
 
@@ -42,6 +43,7 @@ const itemColumnMap = {
   "Opening Stock": "opening_stock",
   "Low Stock": "low_stock",
   "Item Code": "code",
+  "HS Code": "hs_code",
   Description: "description",
 };
 
@@ -53,6 +55,7 @@ const itemColumnTransKeyMapping = {
   "Opening Stock": "openingStock",
   "Low Stock": "lowStock",
   "Item Code": "itemCode",
+  "HS Code": "hsCode",
   Description: "description",
 };
 
