@@ -44,11 +44,13 @@ export const IncomeExpenseTransactionPdf = ({ reports, pdfProps }) => {
               color="dark"
               value={t(pdfProps?.type)}
             />
-            <ReportPDFLabelValueDisplay
-              label="category"
-              color="dark"
-              value={pdfProps?.category}
-            />
+            {pdfProps?.type !== "both" && (
+              <ReportPDFLabelValueDisplay
+                label="category"
+                color="dark"
+                value={pdfProps?.category}
+              />
+            )}
             {(pdfProps?.type === "income" || pdfProps?.type === "both") && (
               <ReportPDFLabelValueDisplay
                 label="totalIncome"

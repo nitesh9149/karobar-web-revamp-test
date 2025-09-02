@@ -92,7 +92,12 @@ const IncomeExpenseTransactionSection = () => {
   const debouncedSearch = useDebounce(search);
   const { data: paymentMethods } = usePaymentAccounts();
 
-  const { data: categories } = useAllIncomeExpenseCategories();
+  const { data: categories } = useAllIncomeExpenseCategories({
+    params: {
+      type: selectedType,
+    },
+    enabled: selectedType !== "both",
+  });
 
   const filterObj = {
     type: selectedType === "both" ? "" : selectedType,
@@ -187,30 +192,32 @@ const IncomeExpenseTransactionSection = () => {
                 ))}
               </SelectContent>
             </Select>
-            <Select
-              value={category}
-              onValueChange={(value) => {
-                setCategory(value);
-                mixpanel.trackViewReportFilters({
-                  selectedType,
-                  incomeExpenseCategory: category,
-                });
-              }}
-            >
-              <SelectTrigger intent="outline" className="max-w-[150px]">
-                <SelectValue placeholder={t("allCategory")} />
-              </SelectTrigger>
-              <SelectContent className="max-w-[200px]">
-                <SelectItemWithItemText value="all">
-                  {t("allCategory")}
-                </SelectItemWithItemText>
-                {categories?.map(({ name, idx }) => (
-                  <SelectItemWithItemText key={idx} value={idx}>
-                    {name}
+            {selectedType !== "both" && (
+              <Select
+                value={category}
+                onValueChange={(value) => {
+                  setCategory(value);
+                  mixpanel.trackViewReportFilters({
+                    selectedType,
+                    incomeExpenseCategory: category,
+                  });
+                }}
+              >
+                <SelectTrigger intent="outline" className="max-w-[150px]">
+                  <SelectValue placeholder={t("allCategory")} />
+                </SelectTrigger>
+                <SelectContent className="max-w-[200px]">
+                  <SelectItemWithItemText value="all">
+                    {t("allCategory")}
                   </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
+                  {categories?.map(({ name, idx }) => (
+                    <SelectItemWithItemText key={idx} value={idx}>
+                      {name}
+                    </SelectItemWithItemText>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
             <DateRangeFilter
               selected={selectedDate}
               onSelect={(range) => {
@@ -326,7 +333,6 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               : ""
         }
       >
-        {transaction?.type === "income" ? "+" : "-"}
         {currencyFormatter(transaction?.total_amount ?? 0)}
       </TableCell>
       <TableCell>
@@ -342,8 +348,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
 
 const reportTransactionTypes = [
   { label: "both", value: "both" },
-  { label: "expense", value: "expense" },
   { label: "income", value: "income" },
+  { label: "expense", value: "expense" },
 ];
 
 export { IncomeExpenseTransactionSection };
