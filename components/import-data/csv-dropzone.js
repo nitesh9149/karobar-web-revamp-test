@@ -36,6 +36,7 @@ const customDropzoneMessage = {
     description: "serverErrorDesc",
   },
 };
+const optionalColumns = ["HS Code"];
 
 const trimValue = (value) => {
   if (!value) return "";
@@ -174,7 +175,12 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           setData(payload);
           createBulkPartyMutation.mutate(payload);
         } else {
-          if (!itemColumns.every((column) => column in columnMapping)) {
+          const isValidColumns = itemColumns.every(
+            (column) =>
+              optionalColumns.includes(column) || column in columnMapping,
+          );
+
+          if (!isValidColumns) {
             setLoading(false);
             return setError("file-invalid-type");
           }
@@ -197,6 +203,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
                 inventorySettings.decimalPlaces,
               ),
               code: trimValue(data[columnMapping["Item Code"]]) || "",
+              hs_code: trimValue(data[columnMapping["HS Code"]]) || "",
               description: trimValue(data[columnMapping["Description"]] || ""),
             });
           });
