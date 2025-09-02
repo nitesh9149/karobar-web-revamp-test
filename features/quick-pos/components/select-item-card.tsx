@@ -2,7 +2,7 @@ import { EditIcon, InfoIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd } from "@/components/ui/typography";
-import { getInitialsOfFirstTwoWords } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input";
@@ -56,7 +56,10 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           setCount((prevCount) => prevCount + 1);
         }
       }}
-      className="border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px] cursor-pointer select-none"
+      className={cn(
+        "border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px] cursor-pointer select-none",
+        isItemSelected && "bg-secondary",
+      )}
     >
       <div className="flex flex-col gap-3">
         <div
@@ -83,8 +86,11 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-[12px]">
           <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
+          <BodyMd className="text-default-secondary">
+            {t("qty")}: {item?.net_quantity} {item?.primary_unit_title}
+          </BodyMd>
           <BodyMd className="text-default-secondary">
             {currencyFormatter(item?.sales_price)}
             {""}
