@@ -88,9 +88,11 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
 
         <div className="space-y-[12px]">
           <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
-          <BodyMd className="text-default-secondary">
-            {t("qty")}: {item?.net_quantity} {item?.primary_unit_title}
-          </BodyMd>
+          {item?.item_type === "product" && (
+            <BodyMd className="text-default-secondary">
+              {t("qty")}: {item?.net_quantity} {item?.primary_unit_title}
+            </BodyMd>
+          )}
           <BodyMd className="text-default-secondary">
             {currencyFormatter(item?.sales_price)}
             {""}
@@ -98,24 +100,29 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           </BodyMd>
         </div>
       </div>
-      <Tooltip>
-        <ItemDetailDialog item={item}>
-          <IconButton
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-            size="1"
-            intent="ghost"
-          >
-            <InfoIcon />
-          </IconButton>
-        </ItemDetailDialog>
+      <div
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+      >
+        <Tooltip>
+          <ItemDetailDialog item={item}>
+            <IconButton size="1" intent="ghost">
+              <InfoIcon />
+            </IconButton>
+          </ItemDetailDialog>
 
-        <TooltipContent title="viewItemDetails" side="bottom" />
-      </Tooltip>
+          <TooltipContent title="viewItemDetails" side="bottom" />
+        </Tooltip>
+      </div>
 
       {isItemSelected ? (
-        <div className="flex gap-2 justify-between">
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          className="flex gap-2 justify-between"
+        >
           <IncreaseOrDecreaseNumberInput
             count={currentItem?.quantity}
             setCount={setCount}
@@ -128,12 +135,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
             index={currentIndex}
             remove={remove}
           >
-            <IconButton
-              onClick={(e) => {
-                e.stopPropagation();
-              }}
-              intent="neutralOutline"
-            >
+            <IconButton intent="neutralOutline">
               <EditIcon />
             </IconButton>
           </EditBillingItemDialog>
