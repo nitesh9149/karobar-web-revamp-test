@@ -136,7 +136,8 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
         const [sheetColumns, ...sheetDataWithoutColumns] = sheetData;
 
         const columnMapping = sheetColumns.reduce((acc, column, index) => {
-          acc[column] = index;
+          const trimColumn = trimValue(column);
+          acc[trimColumn] = index;
           return acc;
         }, {});
 

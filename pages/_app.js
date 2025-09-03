@@ -1,6 +1,6 @@
 import { Toaster } from "@/components/toaster";
 import { GlobalProviders } from "@/context/global";
-import { Fragment, useEffect } from "react";
+import { Fragment } from "react";
 import nextI18nextConfig from "../next-i18next.config";
 import { appWithTranslation } from "next-i18next";
 import { NextSeo } from "@/lib/next-seo";
@@ -11,6 +11,7 @@ import "../styles/globals.css";
 import "../styles/icons.css";
 import { region } from "@/config/region";
 import { usePageViewTrack } from "@/hooks/use-page-view-track";
+import { useSyncBusinessAcrossTab } from "@/hooks/use-sync-business-across-tab";
 
 function MyApp({ Component, pageProps }) {
   const languageCode = pageProps?.fontName;
@@ -21,6 +22,7 @@ function MyApp({ Component, pageProps }) {
   }
 
   usePageViewTrack();
+  useSyncBusinessAcrossTab();
 
   const getLayout = Component.getLayout ?? ((page) => page);
   return (

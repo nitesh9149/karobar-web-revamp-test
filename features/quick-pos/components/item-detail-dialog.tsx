@@ -19,7 +19,9 @@ const ItemDetailDialog = ({ children, item }) => {
     { label: t("itemName"), value: item?.name },
     {
       label: t("quantity"),
-      value: `${item?.net_quantity} ${item?.primary_unit_title}`,
+      value:
+        item?.item_type === "product" &&
+        `${quantityFormatter(item?.net_quantity ?? 0)} ${item?.primary_unit_title}`,
     },
     { label: t("itemType"), value: item?.item_type_title },
     {
@@ -78,12 +80,7 @@ const ItemDetailDialog = ({ children, item }) => {
           {children}
         </TooltipTrigger>
       </DialogTrigger>
-      <DialogContentBordered
-        title="Item Details"
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
-      >
+      <DialogContentBordered title="Item Details">
         <div>
           <DialogContentBorderedScrollableArea>
             <ul className="space-y-4">
