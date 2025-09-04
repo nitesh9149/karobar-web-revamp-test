@@ -264,6 +264,10 @@ const InvoiceDetailsection = ({
             }
           />
           <InfoTextCompact
+            label={`${t("phoneNo")}`}
+            value={invoiceDetails?.party_details?.phone_number}
+          />
+          <InfoTextCompact
             label={t("address")}
             value={invoiceDetails?.party_details?.address}
           />
