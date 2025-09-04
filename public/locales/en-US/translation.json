@@ -1683,5 +1683,7 @@
   "ago": "ago",
   "checkIncomeExpenseReport": "Check all the income expense report",
   "both": "Both",
-  "reportType": "Report Type"
+  "reportType": "Report Type",
+  "copyMessage": "Copy Message",
+  "reminderMesssageCopied": "Reminder Messsage Copied!"
 }

@@ -16,6 +16,7 @@ import { ItemDetailDialog } from "./item-detail-dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImagePreview } from "@/components/image-preview";
 import { useTranslation } from "@/lib/next-i18next";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const { t } = useTranslation();
@@ -26,6 +27,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const isItemSelected = currentItem?.idx === item?.idx;
 
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
 
   useEffect(() => {
     update(currentIndex, { ...currentItem, quantity: count });
@@ -90,7 +92,8 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
           {item?.item_type === "product" && (
             <BodyMd className="text-default-secondary">
-              {t("qty")}: {item?.net_quantity} {item?.primary_unit_title}
+              {t("qty")}: {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+              {item?.primary_unit_title}
             </BodyMd>
           )}
           <BodyMd className="text-default-secondary">
