@@ -2437,6 +2437,27 @@ const BikasBankLogo = () => (
     </defs>
   </svg>
 );
+const CopyIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    fill="none"
+    viewBox="0 0 16 16"
+  >
+    <g clipPath="url(#clip0_496_1716)">
+      <path
+        fill="#65636D"
+        d="M10 .667H2.667c-.734 0-1.334.6-1.334 1.333v8.667c0 .366.3.666.667.666s.667-.3.667-.666v-8c0-.367.3-.667.666-.667H10c.367 0 .667-.3.667-.667 0-.366-.3-.666-.667-.666m2.667 2.666H5.333C4.6 3.333 4 3.933 4 4.667V14c0 .733.6 1.333 1.333 1.333h7.334c.733 0 1.333-.6 1.333-1.333V4.667c0-.734-.6-1.334-1.333-1.334M12 14H6a.67.67 0 0 1-.667-.667v-8c0-.366.3-.666.667-.666h6c.367 0 .667.3.667.666v8c0 .367-.3.667-.667.667"
+      ></path>
+    </g>
+    <defs>
+      <clipPath id="clip0_496_1716">
+        <path fill="#fff" d="M0 0h16v16H0z"></path>
+      </clipPath>
+    </defs>
+  </svg>
+);
 
 export {
   MenuIcon,
@@ -2453,4 +2474,5 @@ export {
   SafeBadge,
   TazapayFull,
   BikasBankLogo,
+  CopyIcon,
 };
