@@ -1685,5 +1685,6 @@
   "both": "Both",
   "reportType": "Report Type",
   "copyMessage": "Copy Message",
-  "reminderMesssageCopied": "Reminder Messsage Copied!"
+  "reminderMesssageCopied": "Reminder Messsage Copied!",
+  "selectParty": "Select Party"
 }
