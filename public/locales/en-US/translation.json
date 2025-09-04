@@ -1679,5 +1679,6 @@
   "pleaseWaitWhileWeLoadYourArchivedBusinessData": "Please wait while we load your archived business data in read-only mode.",
   "totalReceivable": "Total Receivable",
   "totalPayable": "Total Payable",
-  "only": "Only"
+  "only": "Only",
+  "selectParty": "Select Party"
 }
