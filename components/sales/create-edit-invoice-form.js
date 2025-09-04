@@ -917,7 +917,7 @@ function CreateEditInvoiceForm({
               render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem className="w-full sm:w-auto">
                   <div className="flex items-center justify-between">
-                    <FormLabel>{t("billTo")}</FormLabel>
+                    <FormLabel>{t("selectParty")}</FormLabel>
                     {typeof value?.balance === "number" &&
                       !isNaN(value?.balance) && (
                         <AmountIndicator value={value?.balance} />
