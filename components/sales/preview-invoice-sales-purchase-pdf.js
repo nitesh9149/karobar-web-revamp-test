@@ -1524,17 +1524,19 @@ const StandardPreviewInvoicePdf = ({
               <View></View>
             )}
 
-            <Text
-              style={{
-                fontWeight: 400,
-                color: "#211f26",
-                fontSize: 8 * scale,
-                // fontStyle: "italic",
-                marginTop: 18.5 * scale,
-              }}
-            >
-              *{t("proformaInvoice")}
-            </Text>
+            {invoiceDetails?.type !== "estimate" && (
+              <Text
+                style={{
+                  fontWeight: 400,
+                  color: "#211f26",
+                  fontSize: 8 * scale,
+                  // fontStyle: "italic",
+                  marginTop: 18.5 * scale,
+                }}
+              >
+                *{t("proformaInvoice")}
+              </Text>
+            )}
           </View>
 
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
@@ -1603,16 +1605,19 @@ const CompactPreviewInvoicePdf = ({
               </View>
             )}
 
-            <Text
-              style={{
-                fontWeight: 400,
-                color: "#211f26",
-                fontSize: 7 * scale,
-                // fontStyle: "italic",
-              }}
-            >
-              *{t("proformaInvoice")}
-            </Text>
+            {invoiceDetails?.type !== "estimate" && (
+              <Text
+                style={{
+                  fontWeight: 400,
+                  color: "#211f26",
+                  fontSize: 8 * scale,
+                  // fontStyle: "italic",
+                  marginTop: 18.5 * scale,
+                }}
+              >
+                *{t("proformaInvoice")}
+              </Text>
+            )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />
