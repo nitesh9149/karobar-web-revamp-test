@@ -1406,6 +1406,14 @@ const INVOICE_PDF_TYPE_TITLE = {
   // "payment-out": "PAYMENT OUT",
 };
 
+const INVOICE_PDF_TYPE_TITLE_PDF = {
+  sale: "sales",
+  "sale-return": "salesReturn",
+  estimate: "quotation",
+  purchase: "purchase",
+  "purchase-return": "purchaseReturn",
+};
+
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "toGive",
   [PARTY_STATUS.receive]: "toReceive",
@@ -1465,7 +1473,8 @@ const StandardPreviewInvoicePdf = ({
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <PDFHeaderSection />
         <PDFTitle style={{ textTransform: "uppercase" }}>
-          {t(INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type])}
+          {t(INVOICE_PDF_TYPE_TITLE_PDF[invoiceDetails?.type])}{" "}
+          {invoiceDetails?.type != "estimate" && t("details")}
         </PDFTitle>
         <InvoiceDetailsection
           type="standard"
@@ -1512,22 +1521,22 @@ const StandardPreviewInvoicePdf = ({
               </View>
             ) : invoiceDetails?.type === "sale" &&
               invoiceDetails?.details.tax_percent !== null ? null : (
-              <View style={pdfStyle.qr}></View>
+              <View></View>
             )}
-            {invoiceDetails?.type === "sale" &&
-              invoiceDetails?.details.tax_percent !== null && (
-                <Text
-                  style={{
-                    fontWeight: 400,
-                    color: "#211f26",
-                    fontSize: 8 * scale,
-                    // fontStyle: "italic",
-                    marginTop: 18.5 * scale,
-                  }}
-                >
-                  *{t("proformaInvoice")}
-                </Text>
-              )}
+
+            {invoiceDetails?.type !== "estimate" && (
+              <Text
+                style={{
+                  fontWeight: 400,
+                  color: "#211f26",
+                  fontSize: 8 * scale,
+                  // fontStyle: "italic",
+                  marginTop: 18.5 * scale,
+                }}
+              >
+                *{t("proformaInvoice")}
+              </Text>
+            )}
           </View>
 
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
@@ -1555,7 +1564,8 @@ const CompactPreviewInvoicePdf = ({
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.compactPage}>
         <PDFCompactHeaderSection />
         <PDFTitle fontSize={10 * scale} style={{ textTransform: "uppercase" }}>
-          {t(INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type])}
+          {t(INVOICE_PDF_TYPE_TITLE_PDF[invoiceDetails?.type])}{" "}
+          {invoiceDetails?.type != "estimate" && t("details")}
         </PDFTitle>
         <InvoiceDetailsection
           type="compact"
@@ -1594,19 +1604,20 @@ const CompactPreviewInvoicePdf = ({
                 />
               </View>
             )}
-            {invoiceDetails?.type === "sale" &&
-              invoiceDetails?.details.tax_percent !== null && (
-                <Text
-                  style={{
-                    fontWeight: 400,
-                    color: "#211f26",
-                    fontSize: 7 * scale,
-                    // fontStyle: "italic",
-                  }}
-                >
-                  *{t("proformaInvoice")}
-                </Text>
-              )}
+
+            {invoiceDetails?.type !== "estimate" && (
+              <Text
+                style={{
+                  fontWeight: 400,
+                  color: "#211f26",
+                  fontSize: 8 * scale,
+                  // fontStyle: "italic",
+                  marginTop: 18.5 * scale,
+                }}
+              >
+                *{t("proformaInvoice")}
+              </Text>
+            )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />
@@ -1639,7 +1650,8 @@ const ThermalPreviewInvoicePdf = ({
       <Page size={pdfPageSize} style={pdfStyle.thermalPage} wrap={false}>
         <PDFThermalHeaderSection />
         <PDFTitle fontSize={6 * scale} color="black">
-          {t(INVOICE_PDF_TYPE_TITLE[invoiceDetails?.type])}
+          {t(INVOICE_PDF_TYPE_TITLE_PDF[invoiceDetails?.type])}{" "}
+          {invoiceDetails?.type != "estimate" && t("details")}
         </PDFTitle>
         <DottedLine />
         <InvoiceDetailsectionThermal
