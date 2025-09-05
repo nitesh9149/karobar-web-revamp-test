@@ -1680,5 +1680,6 @@
   "totalReceivable": "Total Receivable",
   "totalPayable": "Total Payable",
   "only": "Only",
-  "selectParty": "Select Party"
+  "selectParty": "Select Party",
+  "details": "Details"
 }
