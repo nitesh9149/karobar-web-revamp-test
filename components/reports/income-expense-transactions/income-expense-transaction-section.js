@@ -94,9 +94,8 @@ const IncomeExpenseTransactionSection = () => {
 
   const { data: categories } = useAllIncomeExpenseCategories({
     params: {
-      type: selectedType,
+      type: selectedType === "both" ? "" : selectedType,
     },
-    enabled: selectedType !== "both",
   });
 
   const filterObj = {
@@ -175,6 +174,7 @@ const IncomeExpenseTransactionSection = () => {
               value={selectedType}
               onValueChange={(transactionType) => {
                 setSelectedType(transactionType);
+                setCategory("all");
                 mixpanel.trackViewReportFilters({
                   selectedType,
                   transactionType,
