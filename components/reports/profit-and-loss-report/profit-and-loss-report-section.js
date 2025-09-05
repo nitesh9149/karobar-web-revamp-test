@@ -15,6 +15,7 @@ import {
   ChevronRight,
   DownloadIcon,
   ExcelIcon,
+  InfoIconBlueFilled,
   PrintIcon,
 } from "@/components/icons";
 import {
@@ -46,6 +47,7 @@ import { HeadingSm } from "@/components/ui/typography";
 import { Switch } from "@/components/ui/switch";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { useLanguage } from "@/hooks/use-language";
+import Link from "next/link";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
@@ -53,32 +55,10 @@ export const PROFIT_LOSS_DATA_MAP = [
     column: "netSale",
     symbol: "+",
   },
-  {
-    accessor: "sale",
-    column: "sales",
-    level: 2,
-  },
-  {
-    accessor: "sale_return",
-    column: "salesReturn",
-    symbol: "-",
-    level: 2,
-  },
-  {
-    accessor: "sale_tax",
-    column: "taxPayable",
-    symbol: "-",
-    level: 2,
-  },
   { accessor: "net_purchase", column: "netPurchase", symbol: "-" },
-  { accessor: "purchase", column: "purchase", level: 2 },
-  {
-    accessor: "purchase_return",
-    column: "purchaseReturn",
-    symbol: "-",
-    level: 2,
-  },
-  { accessor: "purchase_tax", column: "taxReceivable", symbol: "-", level: 2 },
+  { accessor: "cogs_value", column: "costOfGoodsSold", symbol: "-" },
+  { accessor: "stock_addition", column: "stockAdditions", symbol: "-" },
+  { accessor: "stock_reduction", column: "stockReductions", symbol: "+" },
   { accessor: "opening_stock", column: "openingStock", symbol: "-" },
   { accessor: "closing_stock", column: "closingStock", symbol: "+" },
   { accessor: "gross_profit_loss", column: "grossProfit" },
@@ -109,7 +89,7 @@ const ProfitAndLossReportSection = ({ type }) => {
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
-  const [isHideStock, setIsHideStock] = useState(false);
+  const [showStockBasedProfit, setShowStockBasedProfit] = useState(false);
   const preferences = useUserStore((state) => state.preferences);
   const { business, invoiceSettings } = useBusinessStore((state) => ({
     business: state.business,
@@ -119,7 +99,6 @@ const ProfitAndLossReportSection = ({ type }) => {
   const { data, isLoading } = useReportsProfitAndLoss({
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
-    hide_stock_value: isHideStock,
   });
 
   const [instance, updateInstance] = usePDF({
@@ -140,7 +119,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           reports={data}
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
-          isHideStock={isHideStock}
+          showStockBasedProfit={showStockBasedProfit}
         />
       </BridgeContextProvider>
     ),
@@ -169,7 +148,7 @@ const ProfitAndLossReportSection = ({ type }) => {
     const translatedColumns = ["particulars", "amount"].map(t);
     const modifiedProfitLossData = filterStockData(
       PROFIT_LOSS_DATA_MAP,
-      isHideStock,
+      showStockBasedProfit,
     );
 
     const transformedReports = modifiedProfitLossData.map(
@@ -219,7 +198,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           reports={data}
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
-          isHideStock={isHideStock}
+          showStockBasedProfit={showStockBasedProfit}
         />
       </BridgeContextProvider>,
     );
@@ -235,7 +214,7 @@ const ProfitAndLossReportSection = ({ type }) => {
     currencyPositionFormatter,
     selectedDate?.from,
     selectedDate?.to,
-    isHideStock,
+    showStockBasedProfit,
     translateTypeWithNo,
   ]);
 
@@ -307,18 +286,18 @@ const ProfitAndLossReportSection = ({ type }) => {
       </div>
       <div
         onClick={() => {
-          setIsHideStock((prev) => !prev);
+          setShowStockBasedProfit((prev) => !prev);
         }}
         className="w-full border border-border mb-6 rounded-4 flex justify-between items-center p-4 cursor-pointer"
       >
-        <HeadingSm>{t("hideStockValue")}</HeadingSm>
+        <HeadingSm>{t("showStockBasedProfit")}</HeadingSm>
         <Switch
           aria-label="Hide Stock Value"
-          checked={isHideStock}
+          checked={showStockBasedProfit}
           onClick={(e) => {
             e.stopPropagation();
           }}
-          onCheckedChange={setIsHideStock}
+          onCheckedChange={setShowStockBasedProfit}
         />
       </div>
       <iframe ref={targetRef} style={{ display: "none" }} />
@@ -333,10 +312,34 @@ const ProfitAndLossReportSection = ({ type }) => {
               <TableSkeleton col={2} />
             ) : (
               <>
-                <SaleRowSection data={data} />
-                <PurchaseRowSection data={data} />
-                {!isHideStock && (
+                <TableRow>
+                  <TableCell>{t("netSales")} (+)</TableCell>
+                  <TableCell className="flex gap-3 justify-end pr-10">
+                    {currencyPositionFormatter(data?.net_sale ?? 0)}
+                  </TableCell>
+                </TableRow>
+                {showStockBasedProfit && (
+                  <TableRow>
+                    <TableCell>{t("netPurchase")} (-)</TableCell>
+                    <TableCell className="flex gap-3 justify-end pr-10">
+                      {currencyPositionFormatter(data?.net_purchase ?? 0)}
+                    </TableCell>
+                  </TableRow>
+                )}
+                {showStockBasedProfit ? (
                   <>
+                    <TableRow>
+                      <TableCell>{t("stockAdditions")} (-)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.stock_addition ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>{t("stockReductions")} (+)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.stock_reduction ?? 0)}
+                      </TableCell>
+                    </TableRow>
                     <TableRow>
                       <TableCell>{t("openingStock")} (-)</TableCell>
                       <TableCell className="text-right pr-10">
@@ -350,6 +353,13 @@ const ProfitAndLossReportSection = ({ type }) => {
                       </TableCell>
                     </TableRow>
                   </>
+                ) : (
+                  <TableRow>
+                    <TableCell>{t("costOfGoodsSold")} (-)</TableCell>
+                    <TableCell className="flex gap-3 justify-end pr-10">
+                      {currencyPositionFormatter(data?.cogs_value ?? 0)}
+                    </TableCell>
+                  </TableRow>
                 )}
 
                 <TableRow
@@ -378,6 +388,7 @@ const ProfitAndLossReportSection = ({ type }) => {
                     )}
                   </TableCell>
                 </TableRow>
+
                 <IncomeRowSection
                   income={data.income}
                   netIncome={data.net_income}
@@ -417,6 +428,20 @@ const ProfitAndLossReportSection = ({ type }) => {
           </TableBody>
         </Table>
       </div>
+      {data?.transactions_without_items > 0 && (
+        <Link
+          href="/reports/transactions-without-items"
+          className="bg-surface-info p-3 rounded-4 text-info-hover font-medium flex items-center gap-2 cursor-pointer"
+        >
+          <InfoIconBlueFilled />{" "}
+          <span>
+            {t("transactionsWithoutItemsDescription", {
+              count: data?.transactions_without_items,
+            })}
+          </span>
+          <ChevronRight />
+        </Link>
+      )}
     </div>
   );
 };
@@ -576,14 +601,20 @@ const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
     </>
   );
 };
-function filterStockData(data, isHideStock) {
-  if (isHideStock) {
+
+function filterStockData(data, showStockBasedProfit) {
+  if (!showStockBasedProfit) {
     return data.filter(
       (item) =>
-        item.accessor !== "opening_stock" && item.accessor !== "closing_stock",
+        item.accessor !== "stock_addition" &&
+        item.accessor !== "stock_reduction" &&
+        item.accessor !== "opening_stock" &&
+        item.accessor !== "closing_stock" &&
+        item.accessor !== "net_purchase",
     );
+  } else {
+    return data.filter((item) => item.accessor !== "cogs_value");
   }
-  return data;
 }
 
 export { ProfitAndLossReportSection, filterStockData };
