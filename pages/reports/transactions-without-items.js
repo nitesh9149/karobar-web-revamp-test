@@ -28,9 +28,16 @@ import { NextSeo } from "@/lib/next-seo";
 
 const TransactionWithoutItemsPage = () => {
   const { t } = useTranslation();
+  const startDate = new URLSearchParams(window.location.search).get(
+    "start_date",
+  );
+  const endDate = new URLSearchParams(window.location.search).get("end_date");
+
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteTransactions({
       transactions_without_items: true,
+      start_date: startDate,
+      end_date: endDate,
     });
 
   const transactionCount = data?.pages?.[0]?.count ?? 0;
@@ -100,8 +107,6 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     number: transaction.number,
     manualNumber: transaction.manual_number,
   });
-
-  console.log({ transaction });
 
   return (
     <TransactionRowWrapper

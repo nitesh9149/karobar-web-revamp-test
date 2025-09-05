@@ -96,9 +96,17 @@ const ProfitAndLossReportSection = ({ type }) => {
     invoiceSettings: state.settings.invoiceSettings,
   }));
 
+  const startDate = formatDateToISOWithTime(selectedDate.from);
+  const endDate = formatDateToISOWithTime(selectedDate.to, false);
+
+  const query = {
+    ...(startDate ? { start_date: startDate } : {}),
+    ...(endDate ? { end_date: endDate } : {}),
+  };
+
   const { data, isLoading } = useReportsProfitAndLoss({
-    start_date: formatDateToISOWithTime(selectedDate.from),
-    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    start_date: startDate,
+    end_date: endDate,
   });
 
   const [instance, updateInstance] = usePDF({
@@ -430,7 +438,10 @@ const ProfitAndLossReportSection = ({ type }) => {
       </div>
       {data?.transactions_without_items > 0 && (
         <Link
-          href="/reports/transactions-without-items"
+          href={{
+            pathname: "/reports/transactions-without-items",
+            query,
+          }}
           className="bg-surface-info p-3 rounded-4 text-info-hover font-medium flex items-center gap-2 cursor-pointer"
         >
           <InfoIconBlueFilled />{" "}
