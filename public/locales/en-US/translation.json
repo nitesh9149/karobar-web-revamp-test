@@ -1686,5 +1686,11 @@
   "reportType": "Report Type",
   "copyMessage": "Copy Message",
   "reminderMesssageCopied": "Reminder Messsage Copied!",
-  "selectParty": "Select Party"
+  "selectParty": "Select Party",
+  "showStockBasedProfit": "Show Stock-Based Profit",
+  "costOfGoodsSold": "Cost of Goods Sold",
+  "stockAdditions": "Stock Additions",
+  "stockReductions": "Stock Reductions",
+  "transactionsWithoutItems": "Transactions without Items",
+  "transactionsWithoutItemsDescription": "{{count}} of your transactions has no billing items and isn't included in the profit & loss calculation. Click to view."
 }

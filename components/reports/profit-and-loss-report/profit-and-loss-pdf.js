@@ -22,13 +22,13 @@ export const ProfitAndLossPdf = ({
   reports,
   fromDate,
   toDate,
-  isHideStock,
+  showStockBasedProfit,
 }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, currencyPositionFormatter } = useBridgeContext();
   const modifiedProfitLossData = filterStockData(
     PROFIT_LOSS_DATA_MAP,
-    isHideStock,
+    showStockBasedProfit,
   );
   return (
     <Document key={modifiedProfitLossData.length}>
@@ -52,12 +52,7 @@ export const ProfitAndLossPdf = ({
                 <PDFTableCell
                   textPaddingLeft={profitLoss.level === 2 ? 24 : 0}
                   fontWeight={
-                    [
-                      "grossProfit",
-                      "netLoss",
-                      "netSale",
-                      "netPurchase",
-                    ].includes(profitLoss.column)
+                    ["grossProfit", "netLoss"].includes(profitLoss.column)
                       ? "600"
                       : "400"
                   }
@@ -75,12 +70,7 @@ export const ProfitAndLossPdf = ({
                 </PDFTableCell>
                 <PDFTableCell
                   fontWeight={
-                    [
-                      "grossProfit",
-                      "netLoss",
-                      "netSale",
-                      "netPurchase",
-                    ].includes(profitLoss.column)
+                    ["grossProfit", "netLoss"].includes(profitLoss.column)
                       ? "600"
                       : "400"
                   }
