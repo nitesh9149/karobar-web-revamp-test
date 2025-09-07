@@ -88,7 +88,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           )}
         </div>
 
-        <div className="space-y-[12px]">
+        <div className="space-y-2">
           <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
           {item?.item_type === "product" && (
             <BodyMd className="text-default-secondary">
