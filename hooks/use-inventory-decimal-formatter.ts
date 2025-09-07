@@ -9,7 +9,10 @@ export function useInventoryDecimalFormatter() {
 
   const formatter = useCallback(
     (number: number) => {
-      return Number(number.toFixed(decimalPlace));
+      console.log("Inside InventoryDecimalFormatter formatter before", number);
+      const output = Number(number.toFixed(decimalPlace));
+      console.log("Inside InventoryDecimalFormatter formatter", output);
+      return output;
     },
     [decimalPlace],
   );
