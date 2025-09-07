@@ -148,8 +148,8 @@ const REGIONS: Record<string, Region> = {
     numberFormat: NumberFormatEnum.international,
     hasPhoneLogin: true,
     hasSocialLogin: true,
-    enableMultiBusiness: false,
-    enableMultiStaff: false,
+    enableMultiBusiness: true,
+    enableMultiStaff: true,
     enableAccountDeletion: true,
   }),
 
