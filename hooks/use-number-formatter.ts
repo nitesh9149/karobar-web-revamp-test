@@ -91,10 +91,10 @@ class NumberFormat {
       integerPart = valueStr;
     }
 
-    return [integerPart, decimalPart]
-      .map(this.removeLeadingAndTrailingZero)
-      .map(Math.abs)
-      .map(String);
+    return [
+      String(Math.abs(this.removeLeadingAndTrailingZero(integerPart))),
+      decimalPart,
+    ];
   }
 
   static removeLeadingAndTrailingZero(value: string) {
