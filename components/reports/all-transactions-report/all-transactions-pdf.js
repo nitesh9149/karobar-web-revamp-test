@@ -115,7 +115,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                         : ""}*/}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {getNameFromTransactionType(report)}
+                    {getNameFromTransactionType(report, t)}
                   </PDFTableCell>
                   <PDFTableCell>
                     {Number(report?.total_amount)

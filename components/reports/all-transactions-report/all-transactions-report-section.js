@@ -64,15 +64,18 @@ export const TRANSACTION_TYPES = [
   "purchase-return",
 ];
 
-export function getNameFromTransactionType({
-  type,
-  category_title,
-  category_name,
-  party_name,
-  party_details,
-  from_account_name,
-  to_account_name,
-}) {
+export function getNameFromTransactionType(
+  {
+    type,
+    category_title,
+    category_name,
+    party_name,
+    party_details,
+    from_account_name,
+    to_account_name,
+  },
+  t,
+) {
   if (
     (type === "income" || type === "expense") &&
     (category_title || category_name)
@@ -169,7 +172,7 @@ const AllTransactionsReportSection = ({ type }) => {
     },
     {
       column: "name",
-      accessor: (value) => getNameFromTransactionType(value),
+      accessor: (value) => getNameFromTransactionType(value, t),
     },
     {
       type: "amount",
@@ -399,6 +402,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     number: transaction.number,
     manualNumber: transaction.manual_number,
   });
+  const { t } = useTranslation();
 
   // console.log({
   //   type: transaction.type,
@@ -421,7 +425,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         {translatedTypeWithNo || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
-        {getNameFromTransactionType(transaction)}
+        {getNameFromTransactionType(transaction, t)}
       </TableCell>
       <TableCell>
         {Number(transaction?.total_amount)

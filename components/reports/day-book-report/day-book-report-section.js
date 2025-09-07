@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -42,46 +42,46 @@ import { formatDateToISOWithTime } from "@/utils";
 import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
-const DAY_BOOK_COLUMN_MAP = [
-  {
-    column: "transactionType",
-    accessor: (value) => `${value?.type_title}`,
-  },
-  {
-    column: "billNo",
-    accessor: (value) =>
-      value?.manual_number
-        ? `${value.manual_number}`
-        : value?.number
-          ? `${value.number}`
-          : "",
-  },
-  {
-    column: "name",
-    accessor: (value) => getNameFromTransactionType(value),
-  },
-  {
-    type: "amount",
-    column: "totalAmount",
-    accessor: (value) => value?.total_amount,
-  },
-  {
-    type: "amount",
-    column: "moneyIn",
-    accessor: (value) => value?.money_in,
-  },
-  {
-    type: "amount",
-    column: "moneyOut",
-    accessor: (value) => value?.money_out,
-  },
-];
-
 const DayBookReportSection = ({ type }) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const debouncedSearch = useDebounce(search);
+
+  const DAY_BOOK_COLUMN_MAP = [
+    {
+      column: "transactionType",
+      accessor: (value) => `${value?.type_title}`,
+    },
+    {
+      column: "billNo",
+      accessor: (value) =>
+        value?.manual_number
+          ? `${value.manual_number}`
+          : value?.number
+            ? `${value.number}`
+            : "",
+    },
+    {
+      column: "name",
+      accessor: (value) => getNameFromTransactionType(value, t),
+    },
+    {
+      type: "amount",
+      column: "totalAmount",
+      accessor: (value) => value?.total_amount,
+    },
+    {
+      type: "amount",
+      column: "moneyIn",
+      accessor: (value) => value?.money_in,
+    },
+    {
+      type: "amount",
+      column: "moneyOut",
+      accessor: (value) => value?.money_out,
+    },
+  ];
 
   const filterObj = {
     page_size: 10,
@@ -234,6 +234,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     number: transaction.number,
     manualNumber: transaction.manual_number,
   });
+  const { t } = useTranslation();
 
   return (
     <TransactionRowWrapper
@@ -244,7 +245,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         {translatedTypeWithNumber || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
-        {getNameFromTransactionType(transaction)}
+        {getNameFromTransactionType(transaction, t)}
       </TableCell>
       <TableCell>
         {transaction?.total_amount
