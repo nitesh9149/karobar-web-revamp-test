@@ -107,6 +107,7 @@ const ProfitAndLossReportSection = ({ type }) => {
   const { data, isLoading } = useReportsProfitAndLoss({
     start_date: startDate,
     end_date: endDate,
+    show_stock_based_profit: showStockBasedProfit,
   });
 
   const [instance, updateInstance] = usePDF({
