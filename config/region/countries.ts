@@ -150,9 +150,10 @@ const countries = {
     enablePan: false,
     enableBusinessLocation: false,
 
-    availablePaymentMethods: [],
+    availablePaymentMethods: [PaymentMethodEnum.Tazapay],
     amountLength: 10,
     showHSCode: false,
+    enableBusinessArchiveAndFiscalYearClosing: false,
     intlCodeForNumberFormat: "id",
     defaultTaxRate: "defaultTaxRate",
 
