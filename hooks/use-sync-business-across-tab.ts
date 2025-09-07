@@ -9,7 +9,7 @@ export function useSyncBusinessAcrossTab() {
   useEffect(() => {
     function reloadOnTrigger(event: StorageEvent) {
       if (event.key === TRIGGER_RELOAD_KEY) {
-        window.location.reload();
+        window.location.href = "/";
       }
     }
     window.addEventListener("storage", reloadOnTrigger);
