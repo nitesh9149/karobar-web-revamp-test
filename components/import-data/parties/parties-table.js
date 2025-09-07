@@ -26,30 +26,30 @@ import {
 import { useTranslation } from "@/lib/next-i18next";
 
 const partyColumnMap = {
-  "Party Name": "name",
-  "Phone Number": "phone_number",
-  "Customer/Supplier": "party_type",
-  "Opening Balance": "opening_balance",
-  Address: "address",
-  "Receivable/Payable": "balance_type",
+  "party name": "name",
+  "phone number": "phone_number",
+  "customer/supplier": "party_type",
+  "opening balance": "opening_balance",
+  address: "address",
+  "receivable/payable": "balance_type",
 };
 
 export const partyColumns = [
-  "Party Name",
-  "Phone Number",
-  "Customer/Supplier",
-  "Opening Balance",
-  "Receivable/Payable",
-  "Address",
+  "party name",
+  "phone number",
+  "customer/supplier",
+  "opening balance",
+  "receivable/payable",
+  "address",
 ];
 
 const partyColumnsTransKeyMapping = {
-  "Party Name": "partyName",
-  "Phone Number": "phoneNumber",
-  "Customer/Supplier": "customerSlashSupplier",
-  "Opening Balance": "openingBalance",
-  "Receivable/Payable": "receivableSlashPayable",
-  Address: "address",
+  "party name": "partyName",
+  "phone number": "phoneNumber",
+  "customer/supplier": "customerSlashSupplier",
+  "opening balance": "openingBalance",
+  "receivable/payable": "receivableSlashPayable",
+  address: "address",
 };
 
 function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
