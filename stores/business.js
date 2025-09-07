@@ -65,7 +65,7 @@ const useBusinessStore = create((set) => ({
     // This allows us to communicate across tab in same origin
     localStorage.setItem(TRIGGER_RELOAD_KEY, Math.random());
 
-    window.location.reload();
+    window.location.href = "/";
   },
 
   updatePartySettings(updatedInfo) {
