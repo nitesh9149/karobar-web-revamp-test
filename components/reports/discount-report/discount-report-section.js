@@ -120,6 +120,7 @@ const DiscountReportSection = ({ type }) => {
             />
           </div>
           <DateRangeFilter
+            showFiscalYear
             selected={selectedDate}
             onSelect={(range) => {
               setSelectedDate(range);

@@ -1692,5 +1692,7 @@
   "stockAdditions": "Stock Additions",
   "stockReductions": "Stock Reductions",
   "transactionsWithoutItems": "Transactions without Items",
-  "transactionsWithoutItemsDescription": "{{count}} of your transactions has no billing items and isn't included in the profit & loss calculation. Click to view."
+  "transactionsWithoutItemsDescription": "{{count}} of your transactions has no billing items and isn't included in the profit & loss calculation. Click to view.",
+  "details": "Details",
+  "thisFiscalYear": "This Fiscal Year"
 }

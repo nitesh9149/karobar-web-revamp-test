@@ -221,6 +221,7 @@ const SalesReportSection = ({ type = "sale" }) => {
               </SelectContent>
             </Select>
             <DateRangeFilter
+              showFiscalYear
               selected={selectedDate}
               onSelect={(range) => {
                 setSelectedDate(range);

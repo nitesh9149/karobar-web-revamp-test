@@ -183,6 +183,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               </SelectContent>
             </Select>
             <DateRangeFilter
+              showFiscalYear
               selected={selectedDate}
               onSelect={(range) => {
                 setSelectedDate(range);

@@ -89,7 +89,6 @@ function StandardCalendar({
         IconLeft: () => <ChevronLeft />,
         IconRight: () => <ChevronLeft className="rotate-180" />,
       }}
-      disabled
       {...props}
     />
   );
