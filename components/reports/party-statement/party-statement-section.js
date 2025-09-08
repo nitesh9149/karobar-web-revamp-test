@@ -238,6 +238,7 @@ const PartyStatementReportSection = () => {
                 autoFocus={!party?.idx}
               />
               <DateRangeFilter
+                showFiscalYear
                 selected={selectedDate}
                 onSelect={setSelectedDate}
               />

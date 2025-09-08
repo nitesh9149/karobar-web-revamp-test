@@ -129,6 +129,7 @@ const IncomeExpenseCategorySection = ({ type = "income" }) => {
               />
             </div>
             <DateRangeFilter
+              showFiscalYear
               selected={selectedDate}
               onSelect={(range) => {
                 setSelectedDate(range);
