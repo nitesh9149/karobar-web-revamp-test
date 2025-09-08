@@ -17,7 +17,11 @@ import { useTranslation } from "@/lib/next-i18next";
 import { useDateRangeFromKeyword } from "@/hooks/use-date-range-from-keyword";
 import { useKeywordFromDateRange } from "@/hooks/use-keyword-from-date-range";
 
-function CalendarRangeWithKeywords({ selected, onSelect }) {
+function CalendarRangeWithKeywords({
+  selected,
+  onSelect,
+  removeAllDateOption = false,
+}) {
   const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
   const [selectedRange, setSelectedRange] = useState(selected);
@@ -161,6 +165,7 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
           <CalendarRangeKeywords
             selectedKeyword={filter}
             onKeywordSelect={updateCalendarFilterWithRange}
+            removeAllDateOption={removeAllDateOption}
           />
         </div>
 
@@ -242,11 +247,19 @@ function CalendarRangeWithKeywords({ selected, onSelect }) {
   );
 }
 
-function CalendarRangeKeywords({ selectedKeyword, onKeywordSelect }) {
+function CalendarRangeKeywords({
+  selectedKeyword,
+  onKeywordSelect,
+  removeAllDateOption = false,
+}) {
   const { t } = useTranslation();
+  const dateFilters = { ...DATE_FILTERS };
+  if (removeAllDateOption) {
+    delete dateFilters.allDate;
+  }
   return (
     <ul>
-      {Object.values(DATE_FILTERS).map((rangeKeyword) => {
+      {Object.values(dateFilters).map((rangeKeyword) => {
         const active = rangeKeyword === selectedKeyword;
         return (
           <li key={rangeKeyword}>

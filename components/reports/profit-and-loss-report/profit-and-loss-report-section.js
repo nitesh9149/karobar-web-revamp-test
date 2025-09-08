@@ -233,6 +233,7 @@ const ProfitAndLossReportSection = ({ type }) => {
         <PageHeader back title="profitAndLossReport" />
         <PageActions>
           <DateRangeFilter
+            removeAllDateOption
             selected={selectedDate}
             onSelect={(range) => {
               setSelectedDate(range);
