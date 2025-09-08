@@ -170,6 +170,7 @@ const StockQuantityReportSection = ({ type }) => {
             </SelectContent>
           </Select>
           <DateRangeFilter
+            showFiscalYear
             selected={selectedDate}
             onSelect={(range) => {
               setSelectedDate(range);

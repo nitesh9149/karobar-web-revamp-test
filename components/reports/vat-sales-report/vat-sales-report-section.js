@@ -158,6 +158,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
             />
           </div>
           <DateRangeFilter
+            showFiscalYear
             selected={selectedDate}
             onSelect={(range) => {
               setSelectedDate(range);

@@ -29,7 +29,13 @@ function useDateRangeFilter({
   return [selected, setSelected];
 }
 
-function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
+function DateRangeFilter({
+  side,
+  selected,
+  onSelect,
+  showFiscalYear,
+  disabled = false,
+}) {
   const dateFormatter = useDateFormatter();
   const calendarType = useUserStore((state) => state.preferences.calendarType);
   const filterVal = useTranslatedKeywordFromDateRange(selected);
@@ -74,7 +80,11 @@ function DateRangeFilter({ side, selected, onSelect, disabled = false }) {
         </Button>
       </PopoverTrigger>
       <PopoverContent side={side} className="shadow-none p-0">
-        <CalendarRangeWithKeywords selected={selected} onSelect={onSelect} />
+        <CalendarRangeWithKeywords
+          selected={selected}
+          onSelect={onSelect}
+          showFiscalYear={showFiscalYear}
+        />
       </PopoverContent>
     </Popover>
   );
@@ -84,11 +94,13 @@ function DateRangeFilterWithTransactionTracking({
   side,
   selected,
   onSelect,
+  showFiscalYear,
   disabled = false,
 }) {
   return (
     <DateRangeFilter
       side={side}
+      showFiscalYear={showFiscalYear}
       selected={selected}
       onSelect={(dateRange) => {
         onSelect(dateRange);
