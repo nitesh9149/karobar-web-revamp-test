@@ -33,8 +33,8 @@ function DateRangeFilter({
   side,
   selected,
   onSelect,
-  showFiscalYear,
   disabled = false,
+  removeAllDateOption = false,
 }) {
   const dateFormatter = useDateFormatter();
   const calendarType = useUserStore((state) => state.preferences.calendarType);
@@ -83,7 +83,7 @@ function DateRangeFilter({
         <CalendarRangeWithKeywords
           selected={selected}
           onSelect={onSelect}
-          showFiscalYear={showFiscalYear}
+          removeAllDateOption={removeAllDateOption}
         />
       </PopoverContent>
     </Popover>
@@ -94,13 +94,11 @@ function DateRangeFilterWithTransactionTracking({
   side,
   selected,
   onSelect,
-  showFiscalYear,
   disabled = false,
 }) {
   return (
     <DateRangeFilter
       side={side}
-      showFiscalYear={showFiscalYear}
       selected={selected}
       onSelect={(dateRange) => {
         onSelect(dateRange);

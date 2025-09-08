@@ -283,7 +283,6 @@ const AllTransactionsReportSection = ({ type }) => {
             />
 
             <DateRangeFilter
-              showFiscalYear
               selected={selectedDate}
               onSelect={(range) => {
                 setSelectedDate(range);
