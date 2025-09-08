@@ -22,7 +22,6 @@ import FiscalYearTypeEnum from "@/config/region/fiscal-year-type";
 function CalendarRangeWithKeywords({
   selected,
   onSelect,
-  showFiscalYear,
   removeAllDateOption = false,
 }) {
   const { t } = useTranslation();
@@ -38,12 +37,7 @@ function CalendarRangeWithKeywords({
 
   const getDateRangeFromKeyword = useDateRangeFromKeyword();
 
-  const _filter = useKeywordFromDateRange(selectedRange);
-
-  const filter =
-    _filter === DATE_FILTERS.thisFiscalYear && !showFiscalYear
-      ? undefined
-      : _filter;
+  const filter = useKeywordFromDateRange(selectedRange);
 
   const [month, setMonth] = useState(() => {
     const { from, to } = selectedRange;
@@ -169,11 +163,10 @@ function CalendarRangeWithKeywords({
 
   return (
     <div className="rounded-4 bg-background border border-soft ">
-      <div className="grid grid-cols-[154px_1fr]">
-        <div className="p-2 border-r basis-[154px] border-soft">
+      <div className="grid grid-cols-[160px_1fr]">
+        <div className="p-2 border-r border-soft">
           <CalendarRangeKeywords
             selectedKeyword={filter}
-            showFiscalYear={showFiscalYear}
             onKeywordSelect={updateCalendarFilterWithRange}
             removeAllDateOption={removeAllDateOption}
           />
@@ -260,33 +253,23 @@ function CalendarRangeWithKeywords({
 function CalendarRangeKeywords({
   selectedKeyword,
   onKeywordSelect,
-  showFiscalYear,
   removeAllDateOption = false,
 }) {
   const { t } = useTranslation();
 
   const country = useUserCountry();
 
-  const dateFilters = Object.values(DATE_FILTERS).filter((keyword) => {
-    if (keyword === DATE_FILTERS.thisFiscalYear) {
-      return showFiscalYear;
-    } else if (
-      keyword === DATE_FILTERS.thisYear &&
-      country.fiscalYearType === FiscalYearTypeEnum.calendarYear
-    ) {
-      return !showFiscalYear;
-    }
-    return true;
-  });
-
-  const modifiedDateFilters = { ...dateFilters };
+  const dateFilters = { ...DATE_FILTERS };
   if (removeAllDateOption) {
-    delete modifiedDateFilters.allDate;
+    delete dateFilters.allDate;
+  }
+  if (country.fiscalYearType === FiscalYearTypeEnum.calendarYear) {
+    delete dateFilters.thisFiscalYear;
   }
 
   return (
     <ul>
-      {modifiedDateFilters.map((rangeKeyword) => {
+      {Object.values(dateFilters).map((rangeKeyword) => {
         const active = rangeKeyword === selectedKeyword;
         return (
           <li key={rangeKeyword}>

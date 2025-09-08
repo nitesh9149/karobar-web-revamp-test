@@ -233,7 +233,6 @@ const ProfitAndLossReportSection = ({ type }) => {
         <PageHeader back title="profitAndLossReport" />
         <PageActions>
           <DateRangeFilter
-            showFiscalYear
             removeAllDateOption
             selected={selectedDate}
             onSelect={(range) => {
