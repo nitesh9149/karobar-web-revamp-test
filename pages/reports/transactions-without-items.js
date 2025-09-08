@@ -102,6 +102,8 @@ const TransactionWithoutItemsPage = () => {
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
 
+  const { t } = useTranslation();
+
   const translatedTypeWithNo = useTranslatedTypeWithNumber()({
     type: transaction.type,
     number: transaction.number,
@@ -124,7 +126,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         {translatedTypeWithNo || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
-        {getNameFromTransactionType(transaction)}
+        {getNameFromTransactionType(transaction, t)}
       </TableCell>
       <TableCell>
         {Number(transaction?.total_amount)

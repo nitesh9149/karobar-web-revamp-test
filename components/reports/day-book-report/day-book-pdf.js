@@ -97,7 +97,7 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                       : PDF_FALLBACK_TEXT}*/}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="15%">
-                    {getNameFromTransactionType(report)}
+                    {getNameFromTransactionType(report, t)}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.total_amount
