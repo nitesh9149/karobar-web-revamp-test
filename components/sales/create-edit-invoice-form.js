@@ -1150,45 +1150,45 @@ function CreateEditInvoiceForm({
                                   onChange={(value) => {
                                     setIsDiscountAmountFocused(true);
 
-                                    if (!subtotal) return;
+                                    // if (!subtotal) return;
 
-                                    let discountPercent = 0;
+                                    // let discountPercent = 0;
 
-                                    if (value) {
-                                      discountPercent = (
-                                        (value / subtotal) *
-                                        100
-                                      ).toFixed(2);
-                                    }
-
-                                    onChange({
-                                      discountPercent: Math.min(
-                                        100,
-                                        discountPercent,
-                                      ),
-                                      discountAmount: Math.min(
-                                        +value,
-                                        subtotal,
-                                      ),
-                                    });
-
-                                    // if (subtotal) {
-                                    //   let discountPercentValue = value
-                                    //     ? Number(
-                                    //         ((value / subtotal) * 100).toFixed(
-                                    //           2,
-                                    //         ),
-                                    //       )
-                                    //     : "";
-                                    //   if (discountPercentValue >= 100) {
-                                    //     discountPercentValue = 100;
-                                    //     value = subtotal;
-                                    //   }
-                                    //   onChange({
-                                    //     discountPercent: discountPercentValue,
-                                    //     discountAmount: value,
-                                    //   });
+                                    // if (value) {
+                                    //   discountPercent = (
+                                    //     (value / subtotal) *
+                                    //     100
+                                    //   ).toFixed(2);
                                     // }
+
+                                    // onChange({
+                                    //   discountPercent: Math.min(
+                                    //     100,
+                                    //     discountPercent,
+                                    //   ),
+                                    //   discountAmount: Math.min(
+                                    //     +value,
+                                    //     subtotal,
+                                    //   ),
+                                    // });
+
+                                    if (subtotal) {
+                                      let discountPercentValue = value
+                                        ? Number(
+                                            ((value / subtotal) * 100).toFixed(
+                                              2,
+                                            ),
+                                          )
+                                        : "";
+                                      if (discountPercentValue >= 100) {
+                                        discountPercentValue = 100;
+                                        value = subtotal;
+                                      }
+                                      onChange({
+                                        discountPercent: discountPercentValue,
+                                        discountAmount: value,
+                                      });
+                                    }
                                   }}
                                 />
                               </FormControl>
