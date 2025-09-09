@@ -82,6 +82,6 @@ export const DATE_FILTERS = {
   thisWeek: "thisWeek",
   thisMonth: "thisMonth",
   lastMonth: "lastMonth",
-  thisYear: "thisYear",
   thisFiscalYear: "thisFiscalYear",
+  thisYear: "thisYear",
 };
