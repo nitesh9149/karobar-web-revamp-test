@@ -1,4 +1,5 @@
 import {
+  lineBreakForNonSpacedCharacter,
   PDF_FALLBACK_TEXT,
   PDFBodyMd,
   PDFHeaderSection,
@@ -23,7 +24,8 @@ import { getItemQuantitySign } from "./item-detail-report-section";
 
 export const ItemDetailPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, quantityFormatter, dateFormatter } = useBridgeContext();
+  const { t, quantityFormatter, dateFormatter, translateTypeWithNumber } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -55,14 +57,14 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date, "MMM dd, yyyy")
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell charWidth={25}>
-                  {report?.type_title ? report?.type_title : ""}{" "}
-                  {report?.number || report.manual_number ? "#" : ""}
-                  {report?.manual_number
-                    ? report?.manual_number
-                    : report?.number
-                      ? report?.number
-                      : ""}
+                <PDFTableCell>
+                  {lineBreakForNonSpacedCharacter(
+                    translateTypeWithNumber({
+                      type: report.type,
+                      number: report.number,
+                      manualNumber: report.manual_number,
+                    }),
+                  )}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="15%">
                   {report?.party_name ||

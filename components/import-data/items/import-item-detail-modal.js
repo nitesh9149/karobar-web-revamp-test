@@ -48,6 +48,7 @@ const backendToFrontEndItemsMap = {
   purchase_price: "purchasePrice",
   opening_stock: "openingStock",
   low_stock: "lowStock",
+  hs_code: "hsCode",
   code: "itemCode",
 };
 
@@ -89,6 +90,7 @@ function ImportItemDetailForm({
       lowStock: initialValues?.low_stock || 0,
       description: initialValues?.description?.toString() || "",
       itemCode: initialValues?.code?.toString() || "",
+      hsCode: initialValues?.hs_code?.toString() || "",
     },
   });
 
@@ -117,6 +119,7 @@ function ImportItemDetailForm({
           low_stock: form.getValues().lowStock || 0,
           opening_stock: form.getValues().openingStock || 0,
           code: form.getValues().itemCode,
+          hs_code: form.getValues().hsCode,
           description: form.getValues().description,
         };
         updateRow(rowId, modifiedValues);
@@ -132,6 +135,7 @@ function ImportItemDetailForm({
         purchase_price: "purchasePrice",
         low_stock: "lowStock",
         opening_stock: "openingStock",
+        hs_code: "hsCode",
       };
       for (let key of Object.keys(errorObj)) {
         form.setError(
@@ -164,7 +168,9 @@ function ImportItemDetailForm({
       salesPrice,
       purchasePrice,
       itemCode,
+      hsCode,
     } = values;
+
     checkItemMutation.mutate([
       {
         meta: { serial: null, batch: null },
@@ -175,6 +181,7 @@ function ImportItemDetailForm({
         purchase_price: purchasePrice,
         low_stock: lowStock,
         category: itemCategory,
+        hs_code: hsCode,
         code: itemCode,
       },
     ]);
@@ -340,12 +347,33 @@ function ImportItemDetailForm({
                 </FormItem>
               )}
             />
+            <FormField
+              name="hsCode"
+              control={form.control}
+              render={({ field: { onChange, ...rest } }) => (
+                <FormItem>
+                  <FormLabel>{t("hsCode")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      intent="transparent"
+                      placeholder="enterHSCode"
+                      onChange={(e) => {
+                        onChange(e.target.value);
+                        form.clearErrors("hsCode");
+                      }}
+                      {...rest}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <FormField
               name="description"
               control={form.control}
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="col-span-full">
                   <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Input
@@ -394,6 +422,7 @@ function useSchema() {
       .max(100, { message: t("itemNameLimit") }),
     itemCategory: z.string().min(1, { message: t("itemCategoryIsRequired") }),
     itemCode: z.coerce.string().optional(),
+    hsCode: z.coerce.string().optional(),
     salesPrice: z.coerce
       .number({
         invalid_type_error: t("salesPriceMustBeValidNumber"),

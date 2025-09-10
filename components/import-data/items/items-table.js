@@ -24,36 +24,39 @@ import { ImportDataHoverCard } from "../parties/parties-table";
 import { useTranslation } from "@/lib/next-i18next";
 
 export const itemColumns = [
-  "Item Name",
-  "Category",
-  "Sales Price",
-  "Purchase Price",
-  "Opening Stock",
-  "Low Stock",
-  "Item Code",
-  "Description",
+  "item name",
+  "category",
+  "sales price",
+  "purchase price",
+  "opening stock",
+  "low stock",
+  "item code",
+  "hs code",
+  "description",
 ];
 
 const itemColumnMap = {
-  "Item Name": "name",
-  Category: "category",
-  "Sales Price": "sales_price",
-  "Purchase Price": "purchase_price",
-  "Opening Stock": "opening_stock",
-  "Low Stock": "low_stock",
-  "Item Code": "code",
-  Description: "description",
+  "item name": "name",
+  category: "category",
+  "sales price": "sales_price",
+  "purchase price": "purchase_price",
+  "opening stock": "opening_stock",
+  "low stock": "low_stock",
+  "item code": "code",
+  "hs code": "hs_code",
+  description: "description",
 };
 
 const itemColumnTransKeyMapping = {
-  "Item Name": "itemName",
-  Category: "category",
-  "Sales Price": "salesPrice",
-  "Purchase Price": "purchasePrice",
-  "Opening Stock": "openingStock",
-  "Low Stock": "lowStock",
-  "Item Code": "itemCode",
-  Description: "description",
+  "item name": "itemName",
+  category: "category",
+  "sales price": "salesPrice",
+  "purchase price": "purchasePrice",
+  "opening stock": "openingStock",
+  "low stock": "lowStock",
+  "item code": "itemCode",
+  "hs code": "hsCode",
+  description: "description",
 };
 
 function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {

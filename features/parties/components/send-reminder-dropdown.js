@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
+  CopyIcon,
   ReminderIcon,
   SendNotificationIcon,
   ShareIcon,
@@ -105,6 +106,13 @@ function SendReminderDropdown({
     });
   }
 
+  const decodedMessage = decodeURIComponent(composedMessage);
+
+  async function handleCopyMessage(message) {
+    await writeTextToClipboard(message);
+    toast({ title: t("reminderMesssageCopied") });
+  }
+
   return (
     <Fragment>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -116,6 +124,12 @@ function SendReminderDropdown({
         <DropdownMenuContent
           hidden={reminderDialogOpen || shareTransactionLinkDialogOpen}
         >
+          <DropdownMenuItem onSelect={() => handleCopyMessage(decodedMessage)}>
+            <DropdownMenuIcon>
+              <CopyIcon />
+            </DropdownMenuIcon>
+            {t("copyMessage")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
               mixpanel.trackViewPartyAction({

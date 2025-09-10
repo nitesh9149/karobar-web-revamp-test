@@ -1,4 +1,5 @@
 import {
+  lineBreakForNonSpacedCharacter,
   PDF_FALLBACK_TEXT,
   PDFHeaderSection,
   PDFTable,
@@ -71,9 +72,11 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell charWidth={15}>
-                  {report?.manual_number
-                    ? report?.manual_number
-                    : report?.number || PDF_FALLBACK_TEXT}
+                  {lineBreakForNonSpacedCharacter(
+                    report?.manual_number
+                      ? report?.manual_number
+                      : report?.number || PDF_FALLBACK_TEXT,
+                  )}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="15%">
                   {report?.party_name

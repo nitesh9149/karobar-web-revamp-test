@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { getFirstCharUpperCase, setBusinessCookieAndReload } from "@/utils";
+import { getFirstCharUpperCase } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useCreateBusiness } from "@/features/business/queries-mutations";
@@ -39,10 +39,18 @@ import mixpanel from "@/lib/mixpanel";
 import { region } from "@/config/region";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useTranslation } from "@/lib/next-i18next";
+import { useShallow } from "zustand/react/shallow";
 
 function AccountSwitch() {
   const { t } = useTranslation();
-  const business = useBusinessStore((state) => state.business);
+
+  const { business, switchBusiness } = useBusinessStore(
+    useShallow((state) => ({
+      business: state.business,
+      switchBusiness: state.switchBusiness,
+    })),
+  );
+
   const { businesses, archivedBusinesses } = useUserStore((state) => {
     return {
       businesses: state.user?.businesses,
@@ -66,8 +74,8 @@ function AccountSwitch() {
         open={accountSwitchOpen}
         disabled={!region.enableMultiBusiness}
         onValueChange={(idx) => {
-          setBusinessCookieAndReload(idx);
           mixpanel.trackSwitchProfile();
+          switchBusiness(idx);
         }}
         onOpenChange={setAccountSwitchOpen}
       >
@@ -529,11 +537,12 @@ function AddBusinessForm({ children, className, onSuccess }) {
 function ArchivedBusinessSelect({ archivedBusinesses }) {
   const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
+  const switchBusiness = useBusinessStore((state) => state.switchBusiness);
   return (
     <Select
       onValueChange={(idx) => {
-        setBusinessCookieAndReload(idx);
         mixpanel.trackSwitchProfile();
+        switchBusiness(idx);
       }}
     >
       <SelectTrigger

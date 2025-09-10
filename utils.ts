@@ -1,11 +1,7 @@
 import clsx, { ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
-import { formatDistance, isEqual } from "date-fns";
-import {
-  DATE_FILTERS,
-  LAST_USED_PREFIX_KEY,
-  BUSINESS_IDX,
-} from "./data/constants";
+import { formatDistance, getDaysInMonth, isEqual } from "date-fns";
+import { DATE_FILTERS, LAST_USED_PREFIX_KEY } from "./data/constants";
 import {
   endOfMonth,
   endOfWeek,
@@ -19,9 +15,8 @@ import {
   subDays,
   subMonths,
 } from "date-fns";
-import { CalendarTypeEnum, region } from "./config/region";
+import { CalendarTypeEnum, Country, countries, region } from "./config/region";
 import NepaliDate from "nepali-date-converter";
-import Cookies from "js-cookie";
 import _debounce from "lodash/debounce";
 import { useBusinessStore } from "./stores/business";
 import {
@@ -30,8 +25,9 @@ import {
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
 import { TRANSACTION_STATUS } from "./features/transaction/constants";
 import { type DebouncedFunc, type DebounceSettings } from "lodash";
-import { useUserCountry } from "./hooks/use-user-country";
 import { useUserStore } from "./stores/user";
+import { ValueOf } from "./types";
+import FiscalYearTypeEnum from "./config/region/fiscal-year-type";
 
 function debounce<T extends (...args: any[]) => any>(
   fn: T,
@@ -347,7 +343,11 @@ function formatNumberToMetricPrefix(value) {
   return value < 0 ? `-${formattedValue}` : formattedValue;
 }
 
-function getDateRangeFromFilterKeyword(keyword, calendarType) {
+function getDateRangeFromFilterKeyword(
+  keyword: ValueOf<typeof DATE_FILTERS>,
+  calendarType: CalendarTypeEnum,
+  country: Country,
+) {
   const currentDate = new Date();
   const currentBsDate = NepaliDate.fromAD(currentDate);
 
@@ -453,13 +453,21 @@ function getDateRangeFromFilterKeyword(keyword, calendarType) {
       return { from: yearStartDate, to: yearEndDate };
     }
 
+    case DATE_FILTERS.thisFiscalYear: {
+      return getFiscalYear(country);
+    }
+
     default: {
       throw new Error("Unsupported keyword");
     }
   }
 }
 
-function getFilterKeywordTransKeyFromDateRange(range, calendarType) {
+function getFilterKeywordTransKeyFromDateRange(
+  range: { from?: Date; to?: Date },
+  calendarType: CalendarTypeEnum,
+  country: Country,
+) {
   if (!range?.from && !range?.to) {
     return DATE_FILTERS.allDate;
   }
@@ -599,14 +607,18 @@ function getFilterKeywordTransKeyFromDateRange(range, calendarType) {
       isSameDay(range.to, yearEndDate)
     ) {
       return DATE_FILTERS.thisYear;
+    } else if (
+      isSameDay(range.from, getFiscalYear(country).from) &&
+      isSameDay(range.to, getFiscalYear(country).to)
+    ) {
+      return DATE_FILTERS.thisFiscalYear;
     }
   }
 }
 
-function areDatesEqual(date1, date2) {
-  if (!date1 || !date2) {
-    return false;
-  }
+function areDatesEqual(date1: Date, date2: Date) {
+  if (!date1 || !date2) return false;
+
   const d1 = new Date(date1);
   const d2 = new Date(date2);
 
@@ -659,11 +671,6 @@ function generateSignature(
   );
   const hashInBase64 = CryptoJS.enc.Base64.stringify(hash);
   return hashInBase64;
-}
-
-function setBusinessCookieAndReload(idx: string) {
-  Cookies.set(BUSINESS_IDX, idx, { expires: 30 });
-  window.location.href = "/";
 }
 
 function getHiddenInvoiceNumber() {
@@ -792,6 +799,68 @@ function getManualOrNumber(
     : "";
 }
 
+function getFiscalYear(country: Country) {
+  const fiscalYearType = country.fiscalYearType;
+
+  switch (fiscalYearType) {
+    case FiscalYearTypeEnum.shrawanToAsad: {
+      const fiscalStartMonth = 3;
+      const fiscalEndMonth = 2;
+      const nepaliDate = new NepaliDate();
+      const month = nepaliDate.getMonth();
+
+      let year = nepaliDate.getYear();
+
+      if (month < fiscalStartMonth) {
+        year = year - 1;
+      }
+
+      const startDate = new NepaliDate(year, fiscalStartMonth, 1);
+
+      const endYear = year + 1;
+      const endYearIndex = getYearIndex(endYear);
+
+      const [totalDaysInFiscalEndMonth] =
+        monthDaysMappings[endYearIndex][fiscalEndMonth];
+
+      const endDate = new NepaliDate(
+        endYear,
+        fiscalEndMonth,
+        totalDaysInFiscalEndMonth,
+      );
+
+      return { from: startDate.toJsDate(), to: endDate.toJsDate() };
+    }
+
+    case FiscalYearTypeEnum.julyToJune: {
+      const date = new Date();
+
+      const monthIndex = date.getMonth();
+
+      let fiscalStartMonth = 6;
+      let fiscalEndMonth = 5;
+      let startYear = date.getFullYear();
+
+      if (monthIndex < fiscalStartMonth) {
+        startYear--;
+      }
+
+      const startDate = new Date(startYear, fiscalStartMonth, 1);
+      const endDate = new Date(
+        startYear + 1,
+        fiscalEndMonth,
+        getDaysInMonth(new Date(date.getFullYear(), fiscalEndMonth)),
+      );
+
+      return { from: startDate, to: endDate };
+    }
+    default: {
+      const date = new Date();
+      return { from: startOfYear(date), to: endOfYear(date) };
+    }
+  }
+}
+
 export {
   cn,
   debounce,
@@ -824,7 +893,6 @@ export {
   getDaysBetweenDates,
   generateTransactionUUID,
   generateSignature,
-  setBusinessCookieAndReload,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   constructLocaleFromLang,
@@ -835,4 +903,5 @@ export {
   sanitizeExcelValueOfObj,
   isGreaterThanGivenDigits,
   getManualOrNumber,
+  getFiscalYear,
 };

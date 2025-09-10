@@ -2,7 +2,7 @@ import { EditIcon, InfoIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd } from "@/components/ui/typography";
-import { getInitialsOfFirstTwoWords } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords } from "@/utils";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input";
@@ -16,6 +16,7 @@ import { ItemDetailDialog } from "./item-detail-dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ImagePreview } from "@/components/image-preview";
 import { useTranslation } from "@/lib/next-i18next";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const { t } = useTranslation();
@@ -26,6 +27,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const isItemSelected = currentItem?.idx === item?.idx;
 
   const currencyFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
 
   useEffect(() => {
     update(currentIndex, { ...currentItem, quantity: count });
@@ -56,7 +58,10 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           setCount((prevCount) => prevCount + 1);
         }
       }}
-      className="border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px] cursor-pointer select-none"
+      className={cn(
+        "border border-border rounded-4 p-4 flex flex-col justify-between gap-3 relative max-w-[300px] cursor-pointer select-none",
+        isItemSelected && "bg-secondary",
+      )}
     >
       <div className="flex flex-col gap-3">
         <div
@@ -83,8 +88,14 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <BodyMd className="font-medium line-clamp-2">{item?.name}</BodyMd>
+          {item?.item_type === "product" && (
+            <BodyMd className="text-default-secondary">
+              {t("qty")}: {quantityFormatter(item?.net_quantity ?? 0)}{" "}
+              {item?.primary_unit_title}
+            </BodyMd>
+          )}
           <BodyMd className="text-default-secondary">
             {currencyFormatter(item?.sales_price)}
             {""}
@@ -92,24 +103,29 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           </BodyMd>
         </div>
       </div>
-      <Tooltip>
-        <ItemDetailDialog item={item}>
-          <IconButton
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-            size="1"
-            intent="ghost"
-          >
-            <InfoIcon />
-          </IconButton>
-        </ItemDetailDialog>
+      <div
+        onClick={(e) => {
+          e.stopPropagation();
+        }}
+      >
+        <Tooltip>
+          <ItemDetailDialog item={item}>
+            <IconButton size="1" intent="ghost">
+              <InfoIcon />
+            </IconButton>
+          </ItemDetailDialog>
 
-        <TooltipContent title="viewItemDetails" side="bottom" />
-      </Tooltip>
+          <TooltipContent title="viewItemDetails" side="bottom" />
+        </Tooltip>
+      </div>
 
       {isItemSelected ? (
-        <div className="flex gap-2 justify-between">
+        <div
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          className="flex gap-2 justify-between"
+        >
           <IncreaseOrDecreaseNumberInput
             count={currentItem?.quantity}
             setCount={setCount}
@@ -122,12 +138,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
             index={currentIndex}
             remove={remove}
           >
-            <IconButton
-              onClick={(e) => {
-                e.stopPropagation();
-              }}
-              intent="neutralOutline"
-            >
+            <IconButton intent="neutralOutline">
               <EditIcon />
             </IconButton>
           </EditBillingItemDialog>

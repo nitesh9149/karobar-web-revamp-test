@@ -52,11 +52,12 @@ function useIncomeExpenseCategories({ params, options } = {}) {
   });
 }
 
-function useAllIncomeExpenseCategories({ params } = {}) {
+function useAllIncomeExpenseCategories({ params, ...options } = {}) {
   return useQuery({
     queryKey: incomeExpenseKeys.categoryList(params),
     placeholderData: keepPreviousData,
     queryFn: getAllIncomeExpenseCategories(params),
+    ...options,
   });
 }
 

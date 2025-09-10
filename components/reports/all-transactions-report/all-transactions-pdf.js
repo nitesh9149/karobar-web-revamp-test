@@ -1,4 +1,5 @@
 import {
+  lineBreakForNonSpacedCharacter,
   PDF_FALLBACK_TEXT,
   PDFHeaderSection,
   PDFTable,
@@ -98,11 +99,13 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                       : null}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {translateTypeWithNumber({
-                      type: report.type,
-                      number: report.number,
-                      manualNumber: report.manual_number,
-                    })}
+                    {lineBreakForNonSpacedCharacter(
+                      translateTypeWithNumber({
+                        type: report.type,
+                        number: report.number,
+                        manualNumber: report.manual_number,
+                      }),
+                    )}
                     {/* {report?.type_name ? report?.type_name : ""}{" "}
                     {report?.number || report.manual_number ? "#" : ""}
                     {report?.manual_number
@@ -112,7 +115,7 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
                         : ""}*/}
                   </PDFTableCell>
                   <PDFTableCell>
-                    {getNameFromTransactionType(report)}
+                    {getNameFromTransactionType(report, t)}
                   </PDFTableCell>
                   <PDFTableCell>
                     {Number(report?.total_amount)

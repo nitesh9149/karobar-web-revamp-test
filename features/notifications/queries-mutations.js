@@ -35,10 +35,11 @@ function useNotificationsMarkAsRead() {
   });
 }
 
-function useNotificationsCount() {
+function useNotificationsCount({ params, ...options } = {}) {
   return useQuery({
-    queryKey: ["business", "notifications", "list", "count"],
-    queryFn: getNotificationsCount(),
+    queryKey: ["business", "notifications", "list", "count", params],
+    queryFn: getNotificationsCount(params),
+    ...options,
   });
 }
 

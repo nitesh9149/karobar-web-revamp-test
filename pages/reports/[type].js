@@ -6,6 +6,7 @@ import { DayBookReportSection } from "@/components/reports/day-book-report/day-b
 import { DiscountReportSection } from "@/components/reports/discount-report/discount-report-section";
 import { IncomeExpenseCategorySection } from "@/components/reports/expense-category/expense-category-section";
 import { ExpenseTransactionSection } from "@/components/reports/expense-transaction/expense-transaction-section";
+import { IncomeExpenseTransactionSection } from "@/components/reports/income-expense-transactions/income-expense-transaction-section";
 import { StockDetailReportSection } from "@/components/reports/item-detail-report/item-detail-report-section";
 import { StockRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
 import { LowStockReportSection } from "@/components/reports/low-stock-report/low-stock-report-section";
@@ -88,6 +89,9 @@ const ReportTypePage = () => {
     case "income-transaction":
       Comp = ExpenseTransactionSection;
       type = "income";
+      break;
+    case "income-expense-transaction":
+      Comp = IncomeExpenseTransactionSection;
       break;
     case "cash-in-hand-statement":
       Comp = CashInHandReportSection;

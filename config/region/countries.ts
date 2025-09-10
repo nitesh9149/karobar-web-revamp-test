@@ -1,5 +1,11 @@
+import NepaliDate from "nepali-date-converter";
 import PaymentMethodEnum from "./payment-method";
-
+import { endOfYear, getDaysInMonth, startOfYear } from "date-fns";
+import {
+  getYearIndex,
+  monthDaysMappings,
+} from "nepali-date-converter/dist/lib/nepali-date-helper";
+import FiscalYearTypeEnum from "./fiscal-year-type";
 class Country {
   name: string;
   code: string;
@@ -12,6 +18,7 @@ class Country {
   enablePan: boolean;
   panNumberLength?: number;
   availablePaymentMethods: PaymentMethodEnum[];
+  fiscalYearType: FiscalYearTypeEnum;
   enableBusinessLocation: boolean;
   amountLength: number;
   showHSCode: boolean;
@@ -19,7 +26,6 @@ class Country {
   enableBusinessArchiveAndFiscalYearClosing: boolean;
   defaultTaxRate: string;
 
-  // facebookMessengerLink: string;
   provinceTerm: string;
   districtTerm: string;
   municipalityTerm: string;
@@ -52,6 +58,7 @@ class Country {
     panNumberTerm,
     reportPanNumberTerm,
     userSubscriptionCount,
+    fiscalYearType,
   }: {
     name: string;
     code: string;
@@ -75,6 +82,7 @@ class Country {
     panNumberTerm: string;
     reportPanNumberTerm: string;
     userSubscriptionCount: string;
+    fiscalYearType?: FiscalYearTypeEnum;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -103,6 +111,7 @@ class Country {
     this.panNumberTerm = panNumberTerm;
     this.reportPanNumberTerm = reportPanNumberTerm;
     this.userSubscriptionCount = userSubscriptionCount;
+    this.fiscalYearType = fiscalYearType ?? FiscalYearTypeEnum.calendarYear;
   }
 }
 
@@ -122,6 +131,7 @@ const countries = {
       PaymentMethodEnum.Esewa,
       PaymentMethodEnum.Khalti,
     ],
+    fiscalYearType: FiscalYearTypeEnum.shrawanToAsad,
     enableBusinessLocation: true,
     amountLength: 8,
     showHSCode: true,
@@ -150,9 +160,10 @@ const countries = {
     enablePan: false,
     enableBusinessLocation: false,
 
-    availablePaymentMethods: [],
+    availablePaymentMethods: [PaymentMethodEnum.Tazapay],
     amountLength: 10,
     showHSCode: false,
+    enableBusinessArchiveAndFiscalYearClosing: false,
     intlCodeForNumberFormat: "id",
     defaultTaxRate: "defaultTaxRate",
 
@@ -183,7 +194,7 @@ const countries = {
     showHSCode: false,
     enableBusinessArchiveAndFiscalYearClosing: false,
     defaultTaxRate: "15.00",
-
+    fiscalYearType: FiscalYearTypeEnum.julyToJune,
     provinceTerm: "division",
     districtTerm: "district",
     municipalityTerm: "subDistrict",

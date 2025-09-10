@@ -36,6 +36,7 @@ const customDropzoneMessage = {
     description: "serverErrorDesc",
   },
 };
+const optionalColumns = ["hs code"];
 
 const trimValue = (value) => {
   if (!value) return "";
@@ -135,7 +136,8 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
         const [sheetColumns, ...sheetDataWithoutColumns] = sheetData;
 
         const columnMapping = sheetColumns.reduce((acc, column, index) => {
-          acc[column] = index;
+          const trimColumn = trimValue(column).toLowerCase();
+          acc[trimColumn] = index;
           return acc;
         }, {});
 
@@ -147,13 +149,13 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = trimValue(
-              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || "",
+              data[columnMapping["receivable/payable"]]?.toLowerCase() || "",
             );
 
             const partyType =
-              data[columnMapping["Customer/Supplier"]] || "customer";
+              data[columnMapping["customer/supplier"]] || "customer";
 
-            const openingBalance = data[columnMapping["Opening Balance"]];
+            const openingBalance = data[columnMapping["opening balance"]];
 
             const adjustedOpeningBalance =
               balanceType === "payable"
@@ -162,11 +164,11 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
             return sanitizeExcelValueOfObj({
               local_id: index,
-              name: trimValue(data[columnMapping["Party Name"]]),
-              phone_number: trimValue(data[columnMapping["Phone Number"]]),
+              name: trimValue(data[columnMapping["party name"]]),
+              phone_number: trimValue(data[columnMapping["phone number"]]),
               opening_balance: formatNumber(adjustedOpeningBalance),
               party_type: trimValue(partyType?.toLowerCase()),
-              address: trimValue(data[columnMapping["Address"]]) || "",
+              address: trimValue(data[columnMapping["address"]]) || "",
               balance_type: balanceType,
             });
           });
@@ -174,7 +176,12 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           setData(payload);
           createBulkPartyMutation.mutate(payload);
         } else {
-          if (!itemColumns.every((column) => column in columnMapping)) {
+          const isValidColumns = itemColumns.every(
+            (column) =>
+              optionalColumns.includes(column) || column in columnMapping,
+          );
+
+          if (!isValidColumns) {
             setLoading(false);
             return setError("file-invalid-type");
           }
@@ -182,22 +189,23 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           const payload = sheetDataWithoutColumns.map((data, index) => {
             return sanitizeExcelValueOfObj({
               local_id: index,
-              name: trimValue(data[columnMapping["Item Name"]]) || "",
-              category: trimValue(data[columnMapping["Category"]]) || "General",
-              sales_price: formatNumber(data[columnMapping["Sales Price"]]),
+              name: trimValue(data[columnMapping["item name"]]) || "",
+              category: trimValue(data[columnMapping["category"]]) || "General",
+              sales_price: formatNumber(data[columnMapping["sales price"]]),
               purchase_price: formatNumber(
-                data[columnMapping["Purchase Price"]],
+                data[columnMapping["purchase price"]],
               ),
               opening_stock: formatNumber(
-                data[columnMapping["Opening Stock"]],
+                data[columnMapping["opening stock"]],
                 inventorySettings.decimalPlaces,
               ),
               low_stock: formatNumber(
-                data[columnMapping["Low Stock"]],
+                data[columnMapping["low stock"]],
                 inventorySettings.decimalPlaces,
               ),
-              code: trimValue(data[columnMapping["Item Code"]]) || "",
-              description: trimValue(data[columnMapping["Description"]] || ""),
+              code: trimValue(data[columnMapping["item code"]]) || "",
+              hs_code: trimValue(data[columnMapping["hs code"]]) || "",
+              description: trimValue(data[columnMapping["description"]] || ""),
             });
           });
           setData(payload);
