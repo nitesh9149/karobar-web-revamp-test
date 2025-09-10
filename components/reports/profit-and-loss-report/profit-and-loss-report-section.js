@@ -438,7 +438,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           </TableBody>
         </Table>
       </div>
-      {data?.transactions_without_items > 0 && (
+      {data?.transactions_without_items > 0 && !showStockBasedProfit && (
         <Link
           href={{
             pathname: "/reports/transactions-without-items",
