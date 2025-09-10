@@ -643,6 +643,40 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           </div>
         </div>
       )}
+
+      {/* Renewable Reminder */}
+      {notification_type === "renewal_reminder" && (
+        <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
+          <figure className="relative w-12 h-12 flex-shrink-0">
+            <Image
+              fill
+              src="/img/notification-icons/renewal-reminder.png"
+              alt={title}
+            />
+          </figure>
+          <div className="space-y-3">
+            <BodyMd className="font-medium">{title}</BodyMd>
+            <ReadMoreParagraph body={body} />
+            <ButtonLink
+              size="2"
+              href="/settings/subscription"
+              onClick={() => {
+                closePopover();
+                mixpanel.trackNotificationAction({
+                  idx,
+                  renewSubscription: true,
+                  type: notification_type,
+                });
+              }}
+            >
+              Renew Subscription
+            </ButtonLink>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
+          </div>
+        </div>
+      )}
     </>
   );
 };
