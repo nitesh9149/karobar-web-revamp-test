@@ -323,7 +323,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                Open Link
+                {t("openLink")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -349,7 +349,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             )}
             {link && (
               <ButtonLink href={link} target="_blank" size="2">
-                Open Link
+                {t("openLink")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -494,7 +494,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                       });
                     }}
                   >
-                    Watch Video
+                    {t("watchVideo")}
                   </Button>
                 </DialogTrigger>
 
@@ -542,7 +542,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                Try Now
+                {t("tryNow")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -598,7 +598,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                View Stock Details
+                {t("viewStockDetails")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -634,7 +634,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                Add Stock
+                {t("addStock")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -669,7 +669,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 });
               }}
             >
-              Renew Subscription
+              {t("renewSubscription")}
             </ButtonLink>
             <BodyXs>
               {timeAgo} {agoText}
@@ -731,6 +731,7 @@ function ReadMoreParagraph({ body }) {
 
 function NotificationSupportMessageDialog({ onOpenChange, ticketIdx }) {
   const [supportMessageModalOpen, setSupportMessageModalOpen] = useState(false);
+  const { t } = useTranslation();
   return (
     <Fragment>
       <Dialog
@@ -742,7 +743,7 @@ function NotificationSupportMessageDialog({ onOpenChange, ticketIdx }) {
       >
         <DialogTrigger asChild>
           <Button intent="outline" size="2">
-            View Support Ticket
+            {t("viewSupportTicket")}
           </Button>
         </DialogTrigger>
         <SupportMessageDialogContent
