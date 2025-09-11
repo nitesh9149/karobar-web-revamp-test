@@ -415,8 +415,6 @@ function SubscriptionDialogContent({
   function onSubmit() {
     const { paymentMode } = form.getValues();
 
-    console.log("paymentMode", paymentMode);
-
     mixpanel.trackBuySubscriptionCTA({
       plan: proPlan.title,
       paymentMethod: paymentMode,
@@ -429,6 +427,9 @@ function SubscriptionDialogContent({
       payment_method: paymentMode,
       payment_type: type,
       package: proPlan.idx,
+      ...(currentPlan && {
+        package_plan: currentPlan.idx,
+      }),
       coupon: couponIdx || "",
     });
   }
