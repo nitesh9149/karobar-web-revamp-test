@@ -52,9 +52,16 @@ export const ProfitAndLossPdf = ({
                 <PDFTableCell
                   textPaddingLeft={profitLoss.level === 2 ? 24 : 0}
                   fontWeight={
-                    ["grossProfit", "netLoss"].includes(profitLoss.column)
-                      ? "600"
-                      : "400"
+                    !showStockBasedProfit && profitLoss.column === "netSale"
+                      ? "400"
+                      : [
+                            "grossProfit",
+                            "netLoss",
+                            "netSale",
+                            "netPurchase",
+                          ].includes(profitLoss.column)
+                        ? "600"
+                        : "400"
                   }
                 >
                   {profitLoss.column === "grossProfit"
@@ -70,9 +77,16 @@ export const ProfitAndLossPdf = ({
                 </PDFTableCell>
                 <PDFTableCell
                   fontWeight={
-                    ["grossProfit", "netLoss"].includes(profitLoss.column)
-                      ? "600"
-                      : "400"
+                    !showStockBasedProfit && profitLoss.column === "netSale"
+                      ? "400"
+                      : [
+                            "grossProfit",
+                            "netLoss",
+                            "netSale",
+                            "netPurchase",
+                          ].includes(profitLoss.column)
+                        ? "600"
+                        : "400"
                   }
                 >
                   {currencyPositionFormatter(
