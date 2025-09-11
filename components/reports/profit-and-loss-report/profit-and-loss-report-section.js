@@ -55,7 +55,32 @@ export const PROFIT_LOSS_DATA_MAP = [
     column: "netSale",
     symbol: "+",
   },
+  {
+    accessor: "sale",
+    column: "sales",
+    level: 2,
+  },
+  {
+    accessor: "sale_return",
+    column: "salesReturn",
+    symbol: "-",
+    level: 2,
+  },
+  {
+    accessor: "sale_tax",
+    column: "taxPayable",
+    symbol: "-",
+    level: 2,
+  },
   { accessor: "net_purchase", column: "netPurchase", symbol: "-" },
+  { accessor: "purchase", column: "purchase", level: 2 },
+  {
+    accessor: "purchase_return",
+    column: "purchaseReturn",
+    symbol: "-",
+    level: 2,
+  },
+  { accessor: "purchase_tax", column: "taxReceivable", symbol: "-", level: 2 },
   { accessor: "cogs_value", column: "costOfGoodsSold", symbol: "-" },
   { accessor: "stock_addition", column: "stockAdditions", symbol: "-" },
   { accessor: "stock_reduction", column: "stockReductions", symbol: "+" },
@@ -322,20 +347,18 @@ const ProfitAndLossReportSection = ({ type }) => {
               <TableSkeleton col={2} />
             ) : (
               <>
-                <TableRow>
-                  <TableCell>{t("netSales")} (+)</TableCell>
-                  <TableCell className="flex gap-3 justify-end pr-10">
-                    {currencyPositionFormatter(data?.net_sale ?? 0)}
-                  </TableCell>
-                </TableRow>
-                {showStockBasedProfit && (
+                {showStockBasedProfit ? (
+                  <SaleRowSection data={data} />
+                ) : (
                   <TableRow>
-                    <TableCell>{t("netPurchase")} (-)</TableCell>
+                    <TableCell>{t("netSales")} (+)</TableCell>
                     <TableCell className="flex gap-3 justify-end pr-10">
-                      {currencyPositionFormatter(data?.net_purchase ?? 0)}
+                      {currencyPositionFormatter(data?.net_sale ?? 0)}
                     </TableCell>
                   </TableRow>
                 )}
+
+                {showStockBasedProfit && <PurchaseRowSection data={data} />}
                 {showStockBasedProfit ? (
                   <>
                     <TableRow>
@@ -616,18 +639,23 @@ const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
 };
 
 function filterStockData(data, showStockBasedProfit) {
-  if (!showStockBasedProfit) {
-    return data.filter(
-      (item) =>
-        item.accessor !== "stock_addition" &&
-        item.accessor !== "stock_reduction" &&
-        item.accessor !== "opening_stock" &&
-        item.accessor !== "closing_stock" &&
-        item.accessor !== "net_purchase",
-    );
-  } else {
-    return data.filter((item) => item.accessor !== "cogs_value");
-  }
+  const excluded = showStockBasedProfit
+    ? ["cogs_value"]
+    : [
+        "stock_addition",
+        "stock_reduction",
+        "opening_stock",
+        "closing_stock",
+        "net_purchase",
+        "sale",
+        "sale_return",
+        "sale_tax",
+        "purchase",
+        "purchase_return",
+        "purchase_tax",
+      ];
+
+  return data.filter((item) => !excluded.includes(item.accessor));
 }
 
 export { ProfitAndLossReportSection, filterStockData };

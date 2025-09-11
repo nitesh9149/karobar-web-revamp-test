@@ -281,6 +281,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             <NotificationSupportMessageDialog
               onOpenChange={(event) => {
                 hidePopover(event);
@@ -304,8 +315,14 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
             {image && (
-              <figure className="relative w-full h-[150px]">
-                <Image fill src={image} className="object-cover" alt={title} />
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
               </figure>
             )}
 
@@ -323,7 +340,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                Open Link
+                {t("openLink")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -343,13 +360,19 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
             {image && (
-              <figure className="relative w-full h-[150px]">
-                <Image fill src={image} className="object-cover" alt={title} />
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
               </figure>
             )}
             {link && (
               <ButtonLink href={link} target="_blank" size="2">
-                Open Link
+                {t("openLink")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -372,6 +395,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             <BodyXs>
               {timeAgo} {agoText}
             </BodyXs>
@@ -392,6 +426,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {/* {meta?.staff_name && meta?.invitation_code && (
               <Dialog
                 onOpenChange={(event) => {
@@ -431,6 +476,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {/* <Dialog
               open={addEditReminderModalOpen}
               onOpenChange={(event) => {
@@ -477,6 +533,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {link && (
               <Dialog
                 onOpenChange={(event) => {
@@ -494,7 +561,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                       });
                     }}
                   >
-                    Watch Video
+                    {t("watchVideo")}
                   </Button>
                 </DialogTrigger>
 
@@ -528,6 +595,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {web_redirect_url && (
               <ButtonLink
                 size="2"
@@ -542,7 +620,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                Try Now
+                {t("tryNow")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -565,6 +643,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             <BodyXs>
               {timeAgo} {agoText}
             </BodyXs>
@@ -585,6 +674,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {object_idx && isPermissionViewItem && (
               <ButtonLink
                 size="2"
@@ -598,7 +698,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                View Stock Details
+                {t("viewStockDetails")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -621,6 +721,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {object_idx && isPermissionViewItem && (
               <ButtonLink
                 size="2"
@@ -634,7 +745,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                Add Stock
+                {t("addStock")}
               </ButtonLink>
             )}
             <BodyXs>
@@ -657,6 +768,17 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             <ButtonLink
               size="2"
               href="/settings/subscription"
@@ -669,7 +791,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 });
               }}
             >
-              Renew Subscription
+              {t("renewSubscription")}
             </ButtonLink>
             <BodyXs>
               {timeAgo} {agoText}
@@ -731,6 +853,7 @@ function ReadMoreParagraph({ body }) {
 
 function NotificationSupportMessageDialog({ onOpenChange, ticketIdx }) {
   const [supportMessageModalOpen, setSupportMessageModalOpen] = useState(false);
+  const { t } = useTranslation();
   return (
     <Fragment>
       <Dialog
@@ -742,7 +865,7 @@ function NotificationSupportMessageDialog({ onOpenChange, ticketIdx }) {
       >
         <DialogTrigger asChild>
           <Button intent="outline" size="2">
-            View Support Ticket
+            {t("viewSupportTicket")}
           </Button>
         </DialogTrigger>
         <SupportMessageDialogContent

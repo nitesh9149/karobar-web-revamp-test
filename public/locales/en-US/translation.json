@@ -1695,5 +1695,9 @@
   "transactionsWithoutItems": "Transactions without Items",
   "transactionsWithoutItemsDescription": "{{count}} of your transactions has no billing items and isn't included in the profit & loss calculation. Click to view.",
   "details": "Details",
-  "thisFiscalYear": "This Fiscal Year"
+  "thisFiscalYear": "This Fiscal Year",
+  "openLink": "Open Link",
+  "tryNow": "Try Now",
+  "viewStockDetails": "View Stock Details",
+  "renewSubscription": "Renew Subscription"
 }
