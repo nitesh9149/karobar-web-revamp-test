@@ -270,7 +270,7 @@ function ViewFeatureDialog({ features, children }) {
 
   const [language] = useLanguage();
 
-  const languageWiseFeatures = features.map((feature) => {
+  const languageWiseFeatures = features?.map((feature) => {
     const translation = feature.translations?.find(
       (t) => t.language_code === language.languageCode,
     );
