@@ -165,7 +165,7 @@ const countries = {
     showHSCode: false,
     enableBusinessArchiveAndFiscalYearClosing: false,
     intlCodeForNumberFormat: "id",
-    defaultTaxRate: "defaultTaxRate",
+    defaultTaxRate: "11.00",
 
     // change this to use actual term
     districtTerm: "district",
