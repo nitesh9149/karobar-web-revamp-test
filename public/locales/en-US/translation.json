@@ -1699,5 +1699,12 @@
   "openLink": "Open Link",
   "tryNow": "Try Now",
   "viewStockDetails": "View Stock Details",
-  "renewSubscription": "Renew Subscription"
+  "renewSubscription": "Renew Subscription",
+  "unsupportedPaymentMethod": "Unsupported Payment Method",
+  "yourSubscriptionBeingProcessed": "Your subscription is being processed",
+  "verifyPayment.": "Please wait for a moment while we verify the payment.",
+  "successfullySubscribedToOurPremiumPlan": "You have successfully subscribed to our premium plan. Now you are able to use more features to manage your business. Thank you for choosing & supporting us.",
+  "paymentFailed": "Payment Failed",
+  "technicalProblemOccurred": "There's a technical problem occurred which resulted to your failed payment. Please try again or contact our support center.",
+  "tryAgain": "Try Again"
 }
