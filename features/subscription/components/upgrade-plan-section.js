@@ -33,7 +33,7 @@ function UpgradePlanSection() {
       >
         <UpgradePaymentSection proPlan={proPlan} />
         <div className="md:block hidden bg-tertiary rounded-5 p-12">
-          <TestimonialSlider testimonials={testimonialsCountryWise} />
+          <TestimonialSlider testimonials={testimonialsCountryWise ?? []} />
         </div>
       </section>
       <FaqsSection />

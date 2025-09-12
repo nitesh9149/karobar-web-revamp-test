@@ -39,13 +39,14 @@ function getSearchParamsObjFromMalformedAsPath(malformedAsPath, method) {
 function PaymentProcessPage() {
   const router = useRouter();
   const { method } = router.query;
+  const { t } = useTranslation();
 
   return (
     <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
       {method === "khalti" || method === "esewa" || method === "tazapay" ? (
         <PaymentProcess />
       ) : (
-        <HeadingLg>Unsupported Payment Method</HeadingLg>
+        <HeadingLg>{t("unsupportedPaymentMethod")}</HeadingLg>
       )}
     </Page>
   );
@@ -144,6 +145,8 @@ const PaymentProcess = () => {
 
   const { mutate, isSuccess, isError, error } = mutation;
 
+  const { t } = useTranslation();
+
   useEffect(() => {
     localStorage.setItem(SIDEBAR_KEY, true);
   }, []);
@@ -195,10 +198,8 @@ const PaymentProcess = () => {
               </svg>
             </span>
             <div>
-              <HeadingMd>Your subscription is being processed</HeadingMd>
-              <BodyMd>
-                Please wait for a moment while we verify the payment.
-              </BodyMd>
+              <HeadingMd>{t("yourSubscriptionBeingProcessed")}</HeadingMd>
+              <BodyMd>{t("verifyPayment")}</BodyMd>
             </div>
           </CardBody>
         )}
@@ -225,11 +226,9 @@ function SubscriptionSuccessCard({ plan, coupon, paymentMethod }) {
         animationData={paymentSuccessLottie}
         className="w-[220px] h-[220px] mx-auto -my-4"
       />
-      <HeadingLg>Congratulations! 🎉</HeadingLg>
+      <HeadingLg>{t("congratulations")}! 🎉</HeadingLg>
       <BodyMd className="text-default-secondary">
-        You have successfully subscribed to our premium plan. Now you are able
-        to use more features to manage your business. Thank you for choosing &
-        supporting us.
+        {t("successfullySubscribedToOurPremiumPlan")}
       </BodyMd>
       <div className="flex items-center gap-3 p-4">
         <span className="animate-spin">
@@ -265,6 +264,7 @@ function SubscriptionErrorCard({ error, plan, coupon, paymentMethod }) {
       error,
     });
   }, [coupon, error, paymentMethod, plan]);
+  const { t } = useTranslation();
 
   return (
     <CardBody className="items-center text-center p-4">
@@ -273,15 +273,14 @@ function SubscriptionErrorCard({ error, plan, coupon, paymentMethod }) {
         animationData={paymentFailedLottie}
         loop={true}
       />
-      <HeadingLg>Payment Failed!</HeadingLg>
+      <HeadingLg>{t("paymentFailed")}!</HeadingLg>
       <BodyMd className="text-default-secondary">
-        There&apos;s a technical problem occurred which resulted to your failed
-        payment. Please try again or contact our support center.
+        {t("technicalProblemOccurred")}
       </BodyMd>
       <div className="flex items-center gap-3 pt-2">
-        <ButtonLink href="/">Try Again</ButtonLink>
+        <ButtonLink href="/">{t("tryAgain")}</ButtonLink>
         <ContactSupportDialog>
-          <Button intent="outline">Contact Support</Button>
+          <Button intent="outline">{t("contactSupport")}</Button>
         </ContactSupportDialog>
       </div>
     </CardBody>
