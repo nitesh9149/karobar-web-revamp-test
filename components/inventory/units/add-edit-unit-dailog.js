@@ -35,7 +35,7 @@ const AddEditUnitDailog = ({ isEditMode = false, unitDetails }) => {
           </Button>
         </DialogTrigger>
       )}
-      <UnitFormContent title={isEditMode ? "editUnit " : "addNewUnit"}>
+      <UnitFormContent title={isEditMode ? "editUnit" : "addNewUnit"}>
         <UnitForm
           isEditMode={isEditMode}
           unitDetails={unitDetails}
