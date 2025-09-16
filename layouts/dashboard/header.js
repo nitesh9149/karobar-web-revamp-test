@@ -147,7 +147,8 @@ export function Header({ handleToggleSidebar, isOpen }) {
           )}
 
           <div className="flex gap-x-3 ml-auto items-center">
-            {region.hasMoreThanOneLanguage && <LanguageSwitch />}
+            <LanguageSwitch />
+            {/* {region.hasMoreThanOneLanguage && <LanguageSwitch />} */}
             <KeyboardShortCutsPopover
               shortCuts={keyboardShortcuts}
               handleToggleSidebar={handleToggleSidebar}
@@ -1104,6 +1105,12 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
 
 function LanguageSwitch() {
   const [selectedLanguage, setSelectedLanguage] = useLanguage();
+
+  // Note: The font's className must be applied to <body>.
+  // If useLanguage() is not called anywhere, pages will fall back to system fonts.
+  // To prevent this, we ensure useLanguage() is always invoked here.
+  if (!region.hasMoreThanOneLanguage) return;
+
   return (
     <Select
       value={selectedLanguage}

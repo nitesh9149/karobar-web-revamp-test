@@ -589,7 +589,7 @@ export default function ThermalPrinterButton({
           qty: quantity,
           rate: `${Number(item.rate)}`,
           amount: `${Number(itemTotal.toFixed(2))}`,
-          hsCode: item.hs_code,
+          hsCode: invoiceSettings?.hideHsCodeOnInvoice ? "" : item.hs_code,
           discount: discountDisplay,
         };
 
@@ -632,6 +632,7 @@ export default function ThermalPrinterButton({
             );
 
           item.hs_code &&
+            !invoiceSettings?.hideHsCodeOnInvoice &&
             encoder.line(
               pad(`HS Code: ${item.hs_code}`, printTypePadding, "left"),
             );
