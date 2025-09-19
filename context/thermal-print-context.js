@@ -15,6 +15,7 @@ export const ThermalPrintProvider = ({ children }) => {
     if (
       invoiceSettings?.printMode != "usb" &&
       invoiceSettings?.defaultPrintType === "thermal" &&
+      typeof BluetoothDevice !== "undefined" &&
       device instanceof BluetoothDevice
     ) {
       //  if Bluetooth gets disconnected
