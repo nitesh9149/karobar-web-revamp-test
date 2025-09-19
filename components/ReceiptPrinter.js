@@ -69,6 +69,14 @@ export default function ThermalPrinterButton({
   const printPageSize = invoiceSettings?.printPageSize || "inch2";
 
   const connectToDevice = async () => {
+    // Check if Web Bluetooth API is available
+    if (!navigator.bluetooth) {
+      toast({
+        intent: "destructiveOutline",
+        title: t("webBluetoothNotSupported"),
+      });
+      return;
+    }
     try {
       setIsConnecting(true);
 
@@ -589,7 +597,7 @@ export default function ThermalPrinterButton({
           qty: quantity,
           rate: `${Number(item.rate)}`,
           amount: `${Number(itemTotal.toFixed(2))}`,
-          hsCode: item.hs_code,
+          hsCode: invoiceSettings?.hideHsCodeOnInvoice ? "" : item.hs_code,
           discount: discountDisplay,
         };
 
@@ -632,6 +640,7 @@ export default function ThermalPrinterButton({
             );
 
           item.hs_code &&
+            !invoiceSettings?.hideHsCodeOnInvoice &&
             encoder.line(
               pad(`HS Code: ${item.hs_code}`, printTypePadding, "left"),
             );

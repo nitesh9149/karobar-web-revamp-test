@@ -401,15 +401,14 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="6%">
           S.N
         </PDFInvoiceTableHead>
-        {user?.country?.code === "np" &&
-          !invoiceSettings?.hideHsCodeOnInvoice && (
-            <PDFInvoiceTableHead
-              backgroundColor={backgroundColor}
-              flexBasis="13%"
-            >
-              {t("HSCode")}
-            </PDFInvoiceTableHead>
-          )}
+        {!invoiceSettings?.hideHsCodeOnInvoice && (
+          <PDFInvoiceTableHead
+            backgroundColor={backgroundColor}
+            flexBasis="13%"
+          >
+            {t("HSCode")}
+          </PDFInvoiceTableHead>
+        )}
         <PDFInvoiceTableHead
           backgroundColor={backgroundColor}
           textAlign="left"
@@ -458,12 +457,11 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
-            {user?.country?.code === "np" &&
-              !invoiceSettings?.hideHsCodeOnInvoice && (
-                <PDFInvoiceTableCell flexBasis="13%">
-                  {item.hs_code}
-                </PDFInvoiceTableCell>
-              )}
+            {!invoiceSettings?.hideHsCodeOnInvoice && (
+              <PDFInvoiceTableCell flexBasis="13%">
+                {item.hs_code.toString().split("")}
+              </PDFInvoiceTableCell>
+            )}
             <PDFInvoiceTableCell textAlign="left" flexBasis="22%">
               {item.item_name}
             </PDFInvoiceTableCell>
@@ -514,12 +512,11 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
         <PDFInvoiceTableHeadCompact flexBasis="6%">
           S.N
         </PDFInvoiceTableHeadCompact>
-        {user?.country?.code === "np" &&
-          !invoiceSettings?.hideHsCodeOnInvoice && (
-            <PDFInvoiceTableHeadCompact flexBasis="12%">
-              {t("HSCode")}
-            </PDFInvoiceTableHeadCompact>
-          )}
+        {!invoiceSettings?.hideHsCodeOnInvoice && (
+          <PDFInvoiceTableHeadCompact flexBasis="13%">
+            {t("HSCode")}
+          </PDFInvoiceTableHeadCompact>
+        )}
         <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="22%">
           {t("name")}
         </PDFInvoiceTableHeadCompact>
@@ -556,12 +553,11 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
             <PDFInvoiceTableCellCompact flexBasis="6%">
               {i + 1}
             </PDFInvoiceTableCellCompact>
-            {user?.country?.code === "np" &&
-              !invoiceSettings?.hideHsCodeOnInvoice && (
-                <PDFInvoiceTableCellCompact flexBasis="12%">
-                  {item.hs_code}
-                </PDFInvoiceTableCellCompact>
-              )}
+            {!invoiceSettings?.hideHsCodeOnInvoice && (
+              <PDFInvoiceTableCellCompact flexBasis="13%">
+                {item.hs_code.toString().split("")}
+              </PDFInvoiceTableCellCompact>
+            )}
             <PDFInvoiceTableCellCompact textAlign="left" flexBasis="22%">
               {item.item_name}
             </PDFInvoiceTableCellCompact>
@@ -689,32 +685,30 @@ const InvoiceTableThermal = ({
                     </PDFInvoiceTableSubcellThermal>
                   </View>
                 )}
-                {user?.country?.code === "np" &&
-                  !invoiceSettings?.hideHsCodeOnInvoice &&
-                  item.hs_code && (
-                    <View
+                {!invoiceSettings?.hideHsCodeOnInvoice && item.hs_code && (
+                  <View
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      justifyContent: "flex-start",
+                      gap: 1 * scale,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <Text
                       style={{
-                        display: "flex",
-                        flexDirection: "row",
-                        justifyContent: "flex-start",
-                        gap: 1 * scale,
-                        flexWrap: "wrap",
+                        color: "black",
+                        fontSize: 4 * scale,
                       }}
                     >
-                      <Text
-                        style={{
-                          color: "black",
-                          fontSize: 4 * scale,
-                        }}
-                      >
-                        {t("HSCode")}:
-                      </Text>
+                      {t("HSCode")}:
+                    </Text>
 
-                      <PDFInvoiceTableSubcellThermal>
-                        {item.hs_code}
-                      </PDFInvoiceTableSubcellThermal>
-                    </View>
-                  )}
+                    <PDFInvoiceTableSubcellThermal>
+                      {item.hs_code}
+                    </PDFInvoiceTableSubcellThermal>
+                  </View>
+                )}
               </View>
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="15%">
