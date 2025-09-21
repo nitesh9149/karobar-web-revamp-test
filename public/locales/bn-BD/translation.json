@@ -1706,5 +1706,11 @@
   "successfullySubscribedToOurPremiumPlan": "আপনি সফলভাবে আমাদের প্রিমিয়াম প্ল্যানে সাবস্ক্রাইব করেছেন। এখন আপনি আরও বেশি ফিচার ব্যবহার করে আপনার ব্যবসা ম্যানেজ করতে পারবেন। আমাদের বেছে নেওয়ার জন্য ও সাপোর্ট করার জন্য ধন্যবাদ।",
   "paymentFailed": "পেমেন্ট ব্যর্থ হয়েছে",
   "technicalProblemOccurred": "একটি টেকনিক্যাল সমস্যার কারণে আপনার পেমেন্ট ব্যর্থ হয়েছে। আবার চেষ্টা করুন অথবা আমাদের সাপোর্ট সেন্টারে যোগাযোগ করুন।",
-  "tryAgain": "আবার চেষ্টা করুন"
+  "tryAgain": "আবার চেষ্টা করুন",
+  "stockCalculationMethod": "",
+  "weightedAverage": "",
+  "fifo": "",
+  "webBluetoothNotSupported": "",
+  "lowStockWarningDialog": "",
+  "lowStockWarningDialogDescription": ""
 }
