@@ -1781,13 +1781,6 @@ function CreateEditInvoiceForm({
           )}
 
           <div className="flex">
-            <Button
-              onClick={() => {
-                setOpenConfirmSaleDialog(true);
-              }}
-            >
-              pop up dialog
-            </Button>
             {isQuotation && !editMode ? (
               <Fragment>
                 <ButtonWithLoader
