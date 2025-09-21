@@ -81,6 +81,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { ConfirmTransactionDialog } from "./confirm-transaction-diloag";
 
 function CreateEditInvoiceForm({
   type,
@@ -118,6 +119,7 @@ function CreateEditInvoiceForm({
   const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(
     transactionDetail?.manual_number && !isConvertToSale ? true : false,
   );
+  const [openConfirmSaleDialog, setOpenConfirmSaleDialog] = useState(false);
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
@@ -1884,6 +1886,10 @@ function CreateEditInvoiceForm({
             </ButtonWithLoader>
           )}
         </div>
+        <ConfirmTransactionDialog
+          openConfirmSaleDialog={openConfirmSaleDialog}
+          setOpenConfirmSaleDialog={setOpenConfirmSaleDialog}
+        />
       </form>
     </Form>
   );

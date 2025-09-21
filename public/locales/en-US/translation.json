@@ -1707,5 +1707,10 @@
   "paymentFailed": "Payment Failed",
   "technicalProblemOccurred": "There's a technical problem occurred which resulted to your failed payment. Please try again or contact our support center.",
   "tryAgain": "Try Again",
-  "webBluetoothNotSupported": "Web Bluetooth is not supported on this device/OS."
+  "stockCalculationMethod": "Stock Calculation Method",
+  "weightedAverage": "Weighted Average",
+  "fifo": "FIFO",
+  "webBluetoothNotSupported": "Web Bluetooth is not supported on this device/OS.",
+  "lowStockWarningDialog": "Low Stock Warning Dialog",
+  "lowStockWarningDialogDescription": "Before completing the sale, if any of the selected items will result in low stock or go out of stock, a warning message will appear."
 }
