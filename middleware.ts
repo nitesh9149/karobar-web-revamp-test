@@ -118,16 +118,16 @@ export async function middleware(req: NextRequest) {
   // At this point of code business will always be defined
   const isMobileDevice = isIOS(userAgent) || isAndroid(userAgent);
 
-  // if (isMobileDevice) {
-  //   const isDownloadMobileAppPage = isPage(req, "/download-app");
-  //   const isMobileInvitationPage = isPage(req, "/mobile-invitation");
+  if (isMobileDevice) {
+    const isDownloadMobileAppPage = isPage(req, "/download-app");
+    const isMobileInvitationPage = isPage(req, "/mobile-invitation");
 
-  //   if (isDownloadMobileAppPage || isMobileInvitationPage) {
-  //     return null;
-  //   } else {
-  //     return NextResponse.redirect(new URL("/download-app", req.url));
-  //   }
-  // }
+    if (isDownloadMobileAppPage || isMobileInvitationPage) {
+      return null;
+    } else {
+      return NextResponse.redirect(new URL("/download-app", req.url));
+    }
+  }
 
   // Handle subscription related redirects
   const subscriptionData = business.subscription_data;
