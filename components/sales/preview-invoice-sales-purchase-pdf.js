@@ -459,7 +459,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
             {!invoiceSettings?.hideHsCodeOnInvoice && (
               <PDFInvoiceTableCell flexBasis="13%">
-                {item.hs_code.toString().split("")}
+                {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCell>
             )}
             <PDFInvoiceTableCell textAlign="left" flexBasis="22%">
@@ -555,7 +555,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
             </PDFInvoiceTableCellCompact>
             {!invoiceSettings?.hideHsCodeOnInvoice && (
               <PDFInvoiceTableCellCompact flexBasis="13%">
-                {item.hs_code.toString().split("")}
+                {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCellCompact>
             )}
             <PDFInvoiceTableCellCompact textAlign="left" flexBasis="22%">
