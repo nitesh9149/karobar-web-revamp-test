@@ -1703,5 +1703,11 @@
   "successfullySubscribedToOurPremiumPlan": "",
   "paymentFailed": "",
   "technicalProblemOccurred": "",
-  "tryAgain": ""
+  "tryAgain": "",
+  "stockCalculationMethod": "",
+  "weightedAverage": "",
+  "fifo": "",
+  "webBluetoothNotSupported": "",
+  "lowStockWarningDialog": "",
+  "lowStockWarningDialogDescription": ""
 }
