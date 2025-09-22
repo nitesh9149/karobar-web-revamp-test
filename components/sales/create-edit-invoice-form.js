@@ -82,6 +82,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { ConfirmTransactionDialog } from "./confirm-transaction-diloag";
+import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 
 function CreateEditInvoiceForm({
   type,
@@ -124,6 +125,7 @@ function CreateEditInvoiceForm({
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const { mutate } = useUpdateInventorySettings();
 
   const submitBtnRef = useRef();
   const formRef = useRef();
@@ -135,7 +137,12 @@ function CreateEditInvoiceForm({
   const showPerfixSelect =
     type === "sale" || type === "sale-return" || type === "estimate";
 
-  const { inventorySettings, taxRate, transactionSettings } = useBusinessStore(
+  const {
+    inventorySettings,
+    taxRate,
+    transactionSettings,
+    updateInventorySettings,
+  } = useBusinessStore(
     useShallow((state) => {
       const settings = state.settings;
       const inventorySettings = settings.inventorySettings;
@@ -146,7 +153,9 @@ function CreateEditInvoiceForm({
         inventorySettings: {
           itemWiseDiscount: inventorySettings.itemWiseDiscount,
           itemWiseTax: inventorySettings.itemWiseTax,
+          lowStockWarning: inventorySettings.lowStockWarning ?? false,
         },
+        updateInventorySettings: state.updateInventorySettings,
 
         transactionSettings: {
           enableAdditionalCharges: transactionSettings.enableAdditionalCharges,
@@ -284,6 +293,7 @@ function CreateEditInvoiceForm({
       images: transactionDetail?.images ?? [],
       deletedImagesId: [],
     },
+    lowStockWarningSetting: false,
   };
 
   const form = useForm({
@@ -873,6 +883,18 @@ function CreateEditInvoiceForm({
             createOrUpdateQuotationMutation.mutate(formData);
           } else {
             createOrUpdateSalesMutation.mutate(formData);
+            if (inventorySettings.lowStockWarning && !editMode) {
+              setOpenConfirmSaleDialog(false);
+              mixpanel.trackInventorySettings({
+                ["lowStockWarning"]: !data?.lowStockWarningSetting,
+              });
+              updateInventorySettings({
+                ["lowStockWarning"]: !data?.lowStockWarningSetting,
+              });
+              mutate({
+                meta: { ["low_stock_warning"]: !data?.lowStockWarningSetting },
+              });
+            }
           }
           break;
         case "sale-return":
@@ -900,18 +922,16 @@ function CreateEditInvoiceForm({
 
   const translatedInvoiceTypeNumber = t(INVOICE_TYPE_NUMBER[type]);
 
+  const billingItemsWithLowStock = invoiceItems.filter(
+    (item) =>
+      Number(item?.name?.net_quantity) - Number(item?.quantity) <=
+      Number(item?.name?.low_stock),
+  );
+
   return (
     <Form {...form}>
       <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
         <section className="bg-background rounded-5 p-8">
-          {/* <Button
-            onClick={() => {
-              const values = form.getValues();
-              console.log({ values });
-            }}
-          >
-            Get Form Values
-          </Button>*/}
           <div className="flex items-center justify-between flex-wrap gap-6">
             <FormField
               control={form.control}
@@ -1827,10 +1847,25 @@ function CreateEditInvoiceForm({
                   ref={submitBtnRef}
                   onClick={() => {
                     setSaveAndAddNewMode(false);
+                    if (
+                      inventorySettings?.lowStockWarning &&
+                      billingItemsWithLowStock?.length > 0 &&
+                      type === "sale" &&
+                      !editMode
+                    ) {
+                      setOpenConfirmSaleDialog(true);
+                    }
                   }}
                   className={!editMode && "rounded-tr-none rounded-br-none"}
                   intent="primary"
-                  type="submit"
+                  type={
+                    inventorySettings?.lowStockWarning &&
+                    billingItemsWithLowStock?.length > 0 &&
+                    type === "sale" &&
+                    !editMode
+                      ? "button"
+                      : "submit"
+                  }
                 >
                   {t(
                     isConvertToSale
@@ -1879,8 +1914,23 @@ function CreateEditInvoiceForm({
               intent="outline"
               onClick={() => {
                 setSaveAndAddNewMode(true);
+                if (
+                  inventorySettings?.lowStockWarning &&
+                  billingItemsWithLowStock?.length > 0 &&
+                  type === "sale" &&
+                  !editMode
+                ) {
+                  setOpenConfirmSaleDialog(true);
+                }
               }}
-              type="submit"
+              type={
+                inventorySettings?.lowStockWarning &&
+                billingItemsWithLowStock?.length > 0 &&
+                type === "sale" &&
+                !editMode
+                  ? "button"
+                  : "submit"
+              }
             >
               {t("saveAndNew")}
             </ButtonWithLoader>
@@ -1889,6 +1939,11 @@ function CreateEditInvoiceForm({
         <ConfirmTransactionDialog
           openConfirmSaleDialog={openConfirmSaleDialog}
           setOpenConfirmSaleDialog={setOpenConfirmSaleDialog}
+          billingItemsWithLowStock={billingItemsWithLowStock}
+          onSubmit={(accepted) => {
+            form.setValue("lowStockWarningSetting", accepted);
+            form.handleSubmit(onSubmit)();
+          }}
         />
       </form>
     </Form>
@@ -2057,6 +2112,7 @@ function useInvoiceSchema({ isManualInvoiceNumber }) {
         images: z.array(z.any()).optional(),
         deletedImagesId: z.array(z.any()).optional(),
       }),
+      lowStockWarningSetting: z.boolean().optional(),
     })
     .superRefine((val, ctx) => {
       if (!val.party) {
