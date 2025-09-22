@@ -533,13 +533,13 @@ const pricingOptions = [
     mutateValue: "item_location",
     info: "enableToStoreLocationOfItem",
   },
-  // {
-  //   title: "lowStockWarningDialog",
-  //   value: "lowStockWarningDialog",
-  //   trackingName: "lowStockWarningDialog",
-  //   mutateValue: "low_stock_warning",
-  //   info: "lowStockWarningDialogDescription",
-  // },
+  {
+    title: "lowStockWarningDialog",
+    value: "lowStockWarning",
+    trackingName: "lowStockWarning",
+    mutateValue: "low_stock_warning",
+    info: "lowStockWarningDialogDescription",
+  },
 
   // {
   //   title: "Party Wise Item Rate Location",
