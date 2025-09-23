@@ -1715,6 +1715,5 @@
   "lowStockWarningDialogDescription": "Before completing the sale, if any of the selected items will result in low stock or go out of stock, a warning message will appear.",
   "lowStockWarningDialogConfirmationDescription": "Following items will be low or out of stock. Are you sure you want to record this sale?",
   "newSales": "New Sales",
-  "adjustedStock": "Adjusted Stock",
   "dontShowNextTime": "Don't Show Next Time"
 }

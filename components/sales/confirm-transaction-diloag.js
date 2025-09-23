@@ -45,6 +45,10 @@ const ConfirmTransactionDialogContent = ({
 }) => {
   const [accepted, setAccepted] = useState(false);
   const { t } = useTranslation();
+
+  const adjustedBillingItems = adjustNetQuantitiesItems(
+    billingItemsWithLowStock,
+  );
   return (
     <>
       <DialogContentBorderedScrollableArea className="space-y-6">
@@ -52,7 +56,7 @@ const ConfirmTransactionDialogContent = ({
           {t("lowStockWarningDialogConfirmationDescription")}
         </BodyMd>
         <div className="space-y-3">
-          {billingItemsWithLowStock?.map((item, index) => (
+          {adjustedBillingItems?.map((item, index) => (
             <ConfirmSaleItemCard key={index} item={item} />
           ))}
         </div>
@@ -87,41 +91,40 @@ const ConfirmTransactionDialogContent = ({
 
 const ConfirmSaleItemCard = ({ item }) => {
   const quantityFormatter = useQuantityFormatter();
-  const remainedQuantity =
-    Number(item?.name?.net_quantity) - Number(item?.quantity);
+
+  const remainedQuantity = Number(item?.netQuantity) - Number(item?.quantity);
 
   const islowStock =
-    remainedQuantity <= Number(item?.name?.low_stock) && remainedQuantity > 0;
+    remainedQuantity <= Number(item?.lowStock) && remainedQuantity > 0;
   const isOutOfStock = remainedQuantity <= 0;
 
   const { t } = useTranslation();
   return (
     <div className="bg-tertiary p-3 rounded-4 space-y-3">
       <HeadingSm>
-        {item?.name?.name} (
+        {item?.title} (
         {isOutOfStock ? t("outOfStock") : islowStock ? t("lowStock") : ""})
       </HeadingSm>
       <div className="grid grid-cols-3">
         <div className="space-y-1">
           <BodySm>{t("currentStock")}:</BodySm>
           <BodySm className="text-default font-medium">
-            {quantityFormatter(item?.name?.net_quantity)}{" "}
-            {item?.secondaryUnit
-              ? item?.name?.secondary_unit_title
-              : item?.name?.primary_unit_title}
+            {quantityFormatter(item?.netQuantity)} {item?.primaryUnit}
           </BodySm>
         </div>
         <div className="space-y-1">
           <BodySm>{t("newSales")}:</BodySm>
           <BodySm className="text-default font-medium">
-            {quantityFormatter(item?.quantity)}{" "}
-            {item?.secondaryUnit
-              ? item?.name?.secondary_unit_title
-              : item?.name?.primary_unit_title}
+            {quantityFormatter(
+              item?.isSecondaryUnit
+                ? item?.secondaryUnitQuantity
+                : item?.quantity,
+            )}{" "}
+            {item?.isSecondaryUnit ? item?.secondaryUnit : item?.primaryUnit}
           </BodySm>
         </div>
         <div className="space-y-1">
-          <BodySm>{t("adjustedStock")}:</BodySm>
+          <BodySm>{t("newStock")}:</BodySm>
           <BodySm
             className={cn(
               "font-medium",
@@ -129,14 +132,45 @@ const ConfirmSaleItemCard = ({ item }) => {
               isOutOfStock && "text-secondary",
             )}
           >
-            {quantityFormatter(remainedQuantity)}{" "}
-            {item?.secondaryUnit
-              ? item?.name?.secondary_unit_title
-              : item?.name?.primary_unit_title}
+            {quantityFormatter(remainedQuantity)} {item?.primaryUnit}
           </BodySm>
         </div>
       </div>
     </div>
   );
 };
+
+function adjustNetQuantitiesItems(data) {
+  const updated = [];
+  const usedQuantities = {}; // track per item idx
+
+  for (const item of data) {
+    const key = item.idx;
+    if (!usedQuantities[key]) usedQuantities[key] = 0;
+
+    const newItem = JSON.parse(JSON.stringify(item));
+    let effectiveQty = Number(newItem.quantity);
+
+    // ✅ handle secondary unit conversion
+    if (newItem.isSecondaryUnit && newItem.conversionRate) {
+      newItem.secondaryUnitQuantity = Number(newItem.quantity); // original
+      effectiveQty = Number(newItem.quantity) / Number(newItem.conversionRate);
+      newItem.quantity = effectiveQty; // converted replaces original
+    }
+
+    if (usedQuantities[key] === 0) {
+      // first occurrence: unchanged
+      newItem.netQuantity = item.netQuantity;
+    } else {
+      // later: subtract cumulative
+      newItem.netQuantity = item.netQuantity - usedQuantities[key];
+    }
+
+    usedQuantities[key] += effectiveQty;
+    updated.push(newItem);
+  }
+
+  return updated;
+}
+
 export { ConfirmTransactionDialog };
