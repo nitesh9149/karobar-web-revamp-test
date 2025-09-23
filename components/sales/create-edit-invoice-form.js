@@ -922,11 +922,25 @@ function CreateEditInvoiceForm({
 
   const translatedInvoiceTypeNumber = t(INVOICE_TYPE_NUMBER[type]);
 
-  const billingItemsWithLowStock = invoiceItems.filter(
+  const billingItemsWithLowStockRaw = invoiceItems.filter(
     (item) =>
       Number(item?.name?.net_quantity) - Number(item?.quantity) <=
-      Number(item?.name?.low_stock),
+        Number(item?.name?.low_stock) && item?.name?.item_type === "product",
   );
+
+  const billingItemsWithLowStock = billingItemsWithLowStockRaw.map((item) => {
+    return {
+      idx: item?.name?.idx,
+      title: item?.name?.name,
+      quantity: item?.quantity,
+      isSecondaryUnit: item?.secondaryUnit,
+      conversionRate: item?.name?.conversion_rate,
+      primaryUnit: item?.name?.primary_unit_title,
+      secondaryUnit: item?.name?.secondary_unit_title,
+      netQuantity: item?.name?.net_quantity,
+      lowStock: item?.name?.low_stock,
+    };
+  });
 
   return (
     <Form {...form}>
