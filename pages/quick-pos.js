@@ -4,6 +4,7 @@ import {
   AddnewItemForm,
 } from "@/components/sales/add-new-item-form";
 import { ConfirmTransactionDialog } from "@/components/sales/confirm-transaction-diloag";
+import { adjustNetQuantitiesItemsWithSecondaryUnit } from "@/components/sales/create-edit-invoice-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardSeparator } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -278,10 +279,14 @@ const BillingItemsSection = ({
 
   const disableContinueBilling = totalAmount === 0;
 
-  const billingItemsWithLowStock = billingItems.filter(
+  const adjustedBillingItems =
+    adjustNetQuantitiesItemsWithSecondaryUnit(billingItems);
+
+  const billingItemsWithLowStock = adjustedBillingItems.filter(
     (item) =>
-      Number(item?.netQuantity) - Number(item?.quantity) <=
-        Number(item?.lowStock) && item?.itemType === "product",
+      Number((Number(item?.netQuantity) - Number(item?.quantity)).toFixed(2)) <=
+        Number(Number(item?.lowStock).toFixed(2)) &&
+      item?.itemType === "product",
   );
 
   function handleSubmit(accepted) {

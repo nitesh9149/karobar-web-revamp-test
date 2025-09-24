@@ -45,10 +45,6 @@ const ConfirmTransactionDialogContent = ({
 }) => {
   const [accepted, setAccepted] = useState(false);
   const { t } = useTranslation();
-
-  const adjustedBillingItems = adjustNetQuantitiesItems(
-    billingItemsWithLowStock,
-  );
   return (
     <>
       <DialogContentBorderedScrollableArea className="space-y-6">
@@ -56,7 +52,7 @@ const ConfirmTransactionDialogContent = ({
           {t("lowStockWarningDialogConfirmationDescription")}
         </BodyMd>
         <div className="space-y-3">
-          {adjustedBillingItems?.map((item, index) => (
+          {billingItemsWithLowStock?.map((item, index) => (
             <ConfirmSaleItemCard key={index} item={item} />
           ))}
         </div>
@@ -92,10 +88,13 @@ const ConfirmTransactionDialogContent = ({
 const ConfirmSaleItemCard = ({ item }) => {
   const quantityFormatter = useQuantityFormatter();
 
-  const remainedQuantity = Number(item?.netQuantity) - Number(item?.quantity);
+  const remainedQuantity = Number(
+    (Number(item?.netQuantity) - Number(item?.quantity)).toFixed(2),
+  );
 
   const islowStock =
-    remainedQuantity <= Number(item?.lowStock) && remainedQuantity > 0;
+    remainedQuantity <= Number(Number(item?.lowStock).toFixed(2)) &&
+    remainedQuantity > 0;
   const isOutOfStock = remainedQuantity <= 0;
 
   const { t } = useTranslation();
@@ -139,38 +138,5 @@ const ConfirmSaleItemCard = ({ item }) => {
     </div>
   );
 };
-
-function adjustNetQuantitiesItems(data) {
-  const updated = [];
-  const usedQuantities = {}; // track per item idx
-
-  for (const item of data) {
-    const key = item.idx;
-    if (!usedQuantities[key]) usedQuantities[key] = 0;
-
-    const newItem = JSON.parse(JSON.stringify(item));
-    let effectiveQty = Number(newItem.quantity);
-
-    // ✅ handle secondary unit conversion
-    if (newItem.isSecondaryUnit && newItem.conversionRate) {
-      newItem.secondaryUnitQuantity = Number(newItem.quantity); // original
-      effectiveQty = Number(newItem.quantity) / Number(newItem.conversionRate);
-      newItem.quantity = effectiveQty; // converted replaces original
-    }
-
-    if (usedQuantities[key] === 0) {
-      // first occurrence: unchanged
-      newItem.netQuantity = item.netQuantity;
-    } else {
-      // later: subtract cumulative
-      newItem.netQuantity = item.netQuantity - usedQuantities[key];
-    }
-
-    usedQuantities[key] += effectiveQty;
-    updated.push(newItem);
-  }
-
-  return updated;
-}
 
 export { ConfirmTransactionDialog };
