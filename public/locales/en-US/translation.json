@@ -1715,5 +1715,8 @@
   "lowStockWarningDialogDescription": "Before completing the sale, if any of the selected items will result in low stock or go out of stock, a warning message will appear.",
   "lowStockWarningDialogConfirmationDescription": "Following items will be low or out of stock. Are you sure you want to record this sale?",
   "newSales": "New Sales",
-  "dontShowNextTime": "Don't Show Next Time"
+  "dontShowNextTime": "Don't Show Next Time",
+  "partyWiseItemRate": "Party Wise Item Rate",
+  "partyWiseItemRateDescription": "If you want to sell items at different prices to different parties then you can enable this feature. With it, the app will remember different sales & purchase price of the same item for different parties and it will show you the last sale/purchase price of the item to the selected party while doing transactions with that party.",
+  "partyWiseItemRateApplied.": "Party wise item rate applied."
 }
