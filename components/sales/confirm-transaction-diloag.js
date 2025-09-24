@@ -88,10 +88,13 @@ const ConfirmTransactionDialogContent = ({
 const ConfirmSaleItemCard = ({ item }) => {
   const quantityFormatter = useQuantityFormatter();
 
-  const remainedQuantity = Number(item?.netQuantity) - Number(item?.quantity);
+  const remainedQuantity = Number(
+    (Number(item?.netQuantity) - Number(item?.quantity)).toFixed(2),
+  );
 
   const islowStock =
-    remainedQuantity <= Number(item?.lowStock) && remainedQuantity > 0;
+    remainedQuantity <= Number(Number(item?.lowStock).toFixed(2)) &&
+    remainedQuantity > 0;
   const isOutOfStock = remainedQuantity <= 0;
 
   const { t } = useTranslation();
