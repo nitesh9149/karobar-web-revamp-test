@@ -937,15 +937,24 @@ function CreateEditInvoiceForm({
       itemType: item?.name?.item_type,
     }));
 
+  console.log("modifiedBillingItems", modifiedBillingItems);
+
   const adjustedBillingItems =
     adjustNetQuantitiesItemsWithSecondaryUnit(modifiedBillingItems);
 
-  const billingItemsWithLowStock = adjustedBillingItems.filter(
+  console.log("adjustedBillingItems", adjustedBillingItems);
+
+  const billingItemsCombined = combineBillingItems(adjustedBillingItems);
+
+  const billingItemsWithLowStock = billingItemsCombined.filter(
     (item) =>
-      Number((Number(item?.netQuantity) - Number(item?.quantity)).toFixed(2)) <=
-        Number(Number(item?.lowStock).toFixed(2)) &&
+      Number(
+        (Number(item?.currentStock) - Number(item?.quantity)).toFixed(2),
+      ) <= Number(Number(item?.lowStock).toFixed(2)) &&
       item?.itemType === "product",
   );
+
+  console.log("billingItemsWithLowStock", billingItemsWithLowStock);
 
   return (
     <Form {...form}>
@@ -2275,6 +2284,28 @@ function adjustNetQuantitiesItemsWithSecondaryUnit(data) {
 
   return updated;
 }
+function combineBillingItems(items) {
+  const grouped = {};
+
+  for (const item of items) {
+    const key = item.idx;
+
+    if (!grouped[key]) {
+      // first time seeing this idx
+      grouped[key] = {
+        ...item,
+        quantity: Number(item.quantity) || 0,
+        currentStock: item.netQuantity, // store first netQuantity as currentStock
+      };
+    } else {
+      // merge into existing group
+      grouped[key].quantity += Number(item.quantity) || 0;
+      grouped[key].netQuantity = item.netQuantity; // overwrite with latest
+    }
+  }
+
+  return Object.values(grouped);
+}
 
 export {
   CreateEditInvoiceForm,
@@ -2287,4 +2318,5 @@ export {
   INVOICE_TYPE_TITLE_CASH,
   INVOICE_TYPE_DATE,
   adjustNetQuantitiesItemsWithSecondaryUnit,
+  combineBillingItems,
 };
