@@ -89,7 +89,7 @@ const ConfirmSaleItemCard = ({ item }) => {
   const quantityFormatter = useQuantityFormatter();
 
   const remainedQuantity = Number(
-    (Number(item?.netQuantity) - Number(item?.quantity)).toFixed(2),
+    (Number(item?.currentStock) - Number(item?.quantity)).toFixed(2),
   );
 
   const islowStock =
@@ -108,18 +108,13 @@ const ConfirmSaleItemCard = ({ item }) => {
         <div className="space-y-1">
           <BodySm>{t("currentStock")}:</BodySm>
           <BodySm className="text-default font-medium">
-            {quantityFormatter(item?.netQuantity)} {item?.primaryUnit}
+            {quantityFormatter(item?.currentStock)} {item?.primaryUnit}
           </BodySm>
         </div>
         <div className="space-y-1">
           <BodySm>{t("newSales")}:</BodySm>
           <BodySm className="text-default font-medium">
-            {quantityFormatter(
-              item?.isSecondaryUnit
-                ? item?.secondaryUnitQuantity
-                : item?.quantity,
-            )}{" "}
-            {item?.isSecondaryUnit ? item?.secondaryUnit : item?.primaryUnit}
+            {quantityFormatter(item?.quantity)} {item?.primaryUnit}
           </BodySm>
         </div>
         <div className="space-y-1">
