@@ -389,7 +389,7 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
 };
 
 const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, country } = useBridgeContext();
   const backgroundColor = styleColor;
   const showDiscountColumn = billingItems?.some(
     (item) => Number(item.discount_amount) > 0,
@@ -401,7 +401,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="6%">
           S.N
         </PDFInvoiceTableHead>
-        {!invoiceSettings?.hideHsCodeOnInvoice && (
+        {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
           <PDFInvoiceTableHead
             backgroundColor={backgroundColor}
             flexBasis="13%"
@@ -457,7 +457,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
-            {!invoiceSettings?.hideHsCodeOnInvoice && (
+            {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
               <PDFInvoiceTableCell flexBasis="13%">
                 {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCell>
@@ -502,7 +502,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
   );
 };
 const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, country } = useBridgeContext();
   const showDiscountColumn = billingItems?.some(
     (item) => Number(item.discount_amount) > 0,
   );
@@ -512,7 +512,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
         <PDFInvoiceTableHeadCompact flexBasis="6%">
           S.N
         </PDFInvoiceTableHeadCompact>
-        {!invoiceSettings?.hideHsCodeOnInvoice && (
+        {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
           <PDFInvoiceTableHeadCompact flexBasis="13%">
             {t("HSCode")}
           </PDFInvoiceTableHeadCompact>
@@ -553,7 +553,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
             <PDFInvoiceTableCellCompact flexBasis="6%">
               {i + 1}
             </PDFInvoiceTableCellCompact>
-            {!invoiceSettings?.hideHsCodeOnInvoice && (
+            {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
               <PDFInvoiceTableCellCompact flexBasis="13%">
                 {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCellCompact>

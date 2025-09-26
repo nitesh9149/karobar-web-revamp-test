@@ -291,75 +291,77 @@ const BusinessProfileForm = () => {
             </div>
           </div>
 
-          {country.enableBusinessLocation && (
-            <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
-              <SectionTitle title="addressInformation" />
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <FormField
-                  control={form.control}
-                  name="province"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t(country.provinceTerm)}</FormLabel>
-                      <ProvinceComboBox
-                        {...field}
-                        onChange={(idx) => {
-                          field.onChange(idx);
-                          form.setValue("district", "");
-                          form.setValue("municipality", "");
-                        }}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="district"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t(country.districtTerm)}</FormLabel>
-                      <DistrictComboBox
-                        province={province}
-                        {...field}
-                        onChange={(idx) => {
-                          field.onChange(idx);
-                          form.setValue("municipality", "");
-                        }}
-                      />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+          <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
+            <SectionTitle title="addressInformation" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {country.enableBusinessLocation && (
+                <>
+                  <FormField
+                    control={form.control}
+                    name="province"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t(country.provinceTerm)}</FormLabel>
+                        <ProvinceComboBox
+                          {...field}
+                          onChange={(idx) => {
+                            field.onChange(idx);
+                            form.setValue("district", "");
+                            form.setValue("municipality", "");
+                          }}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="district"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t(country.districtTerm)}</FormLabel>
+                        <DistrictComboBox
+                          province={province}
+                          {...field}
+                          onChange={(idx) => {
+                            field.onChange(idx);
+                            form.setValue("municipality", "");
+                          }}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="municipality"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t(country.municipalityTerm)}</FormLabel>
-                      <MunicipalityComboBox district={district} {...field} />
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={form.control}
+                    name="municipality"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t(country.municipalityTerm)}</FormLabel>
+                        <MunicipalityComboBox district={district} {...field} />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </>
+              )}
 
-                <FormField
-                  control={form.control}
-                  name="street"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("streetAddress")}</FormLabel>
-                      <FormControl>
-                        <Input placeholder="enterStreetName" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              <FormField
+                control={form.control}
+                name="street"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("streetAddress")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder="enterStreetName" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
             </div>
-          )}
+          </div>
 
           <div className="border-t border-soft pt-2 pb-6 -mx-6 px-6">
             <SectionTitle title="financialInformation" />
