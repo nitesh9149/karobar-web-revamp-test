@@ -912,6 +912,19 @@ function CreateEditInvoiceForm({
     }
   }
 
+  function onSubmitWithConfirmation(data) {
+    if (
+      inventorySettings?.lowStockWarning &&
+      billingItemsWithLowStock?.length > 0 &&
+      type === "sale" &&
+      !editMode
+    ) {
+      setOpenConfirmSaleDialog(true);
+      return;
+    }
+    onSubmit(data);
+  }
+
   const isShowDueDate =
     editMode && transactionDetail?.due_date
       ? true
@@ -937,12 +950,8 @@ function CreateEditInvoiceForm({
       itemType: item?.name?.item_type,
     }));
 
-  console.log("modifiedBillingItems", modifiedBillingItems);
-
   const adjustedBillingItems =
     adjustNetQuantitiesItemsWithSecondaryUnit(modifiedBillingItems);
-
-  console.log("adjustedBillingItems", adjustedBillingItems);
 
   const billingItemsCombined = combineBillingItems(adjustedBillingItems);
 
@@ -954,11 +963,12 @@ function CreateEditInvoiceForm({
       item?.itemType === "product",
   );
 
-  console.log("billingItemsWithLowStock", billingItemsWithLowStock);
-
   return (
     <Form {...form}>
-      <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        ref={formRef}
+        onSubmit={form.handleSubmit(onSubmitWithConfirmation)}
+      >
         <section className="bg-background rounded-5 p-8">
           <div className="flex items-center justify-between flex-wrap gap-6">
             <FormField
@@ -1875,25 +1885,10 @@ function CreateEditInvoiceForm({
                   ref={submitBtnRef}
                   onClick={() => {
                     setSaveAndAddNewMode(false);
-                    if (
-                      inventorySettings?.lowStockWarning &&
-                      billingItemsWithLowStock?.length > 0 &&
-                      type === "sale" &&
-                      !editMode
-                    ) {
-                      setOpenConfirmSaleDialog(true);
-                    }
                   }}
                   className={!editMode && "rounded-tr-none rounded-br-none"}
                   intent="primary"
-                  type={
-                    inventorySettings?.lowStockWarning &&
-                    billingItemsWithLowStock?.length > 0 &&
-                    type === "sale" &&
-                    !editMode
-                      ? "button"
-                      : "submit"
-                  }
+                  type="submit"
                 >
                   {t(
                     isConvertToSale
@@ -1942,23 +1937,8 @@ function CreateEditInvoiceForm({
               intent="outline"
               onClick={() => {
                 setSaveAndAddNewMode(true);
-                if (
-                  inventorySettings?.lowStockWarning &&
-                  billingItemsWithLowStock?.length > 0 &&
-                  type === "sale" &&
-                  !editMode
-                ) {
-                  setOpenConfirmSaleDialog(true);
-                }
               }}
-              type={
-                inventorySettings?.lowStockWarning &&
-                billingItemsWithLowStock?.length > 0 &&
-                type === "sale" &&
-                !editMode
-                  ? "button"
-                  : "submit"
-              }
+              type="submit"
             >
               {t("saveAndNew")}
             </ButtonWithLoader>
