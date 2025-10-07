@@ -53,6 +53,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING = {
   income: "income",
@@ -140,6 +141,7 @@ const IncomeExpenseForm = ({
   const [isManualNumber, setIsManualNumber] = useState(
     expenseDetail?.manual_number ? true : false,
   );
+  const userCountry = useUserCountry();
 
   const {
     data: expenseTransactionDetail,
@@ -314,7 +316,9 @@ const IncomeExpenseForm = ({
     if (isGreaterThanGivenDigits(data.totalAmount)) {
       toast({
         intent: "destructiveOutline",
-        title: "Total Amount must be less than 8 digits.",
+        title: t("totalAmountMustBeLessThanDigitsFill", {
+          digits: userCountry.amountLength,
+        }),
       });
       return;
     }
