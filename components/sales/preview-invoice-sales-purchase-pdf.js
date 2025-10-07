@@ -38,6 +38,7 @@ import {
 } from "./create-edit-invoice-form";
 import { getPartyStatus } from "@/features/parties/utils";
 import { PARTY_STATUS } from "@/features/parties/constants";
+import { countries } from "@/config/region";
 
 const InfoText = ({ label, value, showValue = false }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -1460,7 +1461,7 @@ const StandardPreviewInvoicePdf = ({
   accountDetail,
   isLoading,
 }) => {
-  const { t, business } = useBridgeContext();
+  const { t, business, country } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
   const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
 
@@ -1522,19 +1523,20 @@ const StandardPreviewInvoicePdf = ({
               <View></View>
             )}
 
-            {invoiceDetails?.type !== "estimate" && (
-              <Text
-                style={{
-                  fontWeight: 400,
-                  color: "#211f26",
-                  fontSize: 8 * scale,
-                  // fontStyle: "italic",
-                  marginTop: 18.5 * scale,
-                }}
-              >
-                *{t("proformaInvoice")}
-              </Text>
-            )}
+            {invoiceDetails?.type !== "estimate" &&
+              country.code === countries.nepal.code && (
+                <Text
+                  style={{
+                    fontWeight: 400,
+                    color: "#211f26",
+                    fontSize: 8 * scale,
+                    // fontStyle: "italic",
+                    marginTop: 18.5 * scale,
+                  }}
+                >
+                  *{t("proformaInvoice")}
+                </Text>
+              )}
           </View>
 
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
@@ -1553,7 +1555,7 @@ const CompactPreviewInvoicePdf = ({
   accountDetail,
   isLoading,
 }) => {
-  const { t, business } = useBridgeContext();
+  const { t, business, country } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
 
   if (isLoading) return <Document></Document>;
@@ -1603,19 +1605,20 @@ const CompactPreviewInvoicePdf = ({
               </View>
             )}
 
-            {invoiceDetails?.type !== "estimate" && (
-              <Text
-                style={{
-                  fontWeight: 400,
-                  color: "#211f26",
-                  fontSize: 8 * scale,
-                  // fontStyle: "italic",
-                  marginTop: 18.5 * scale,
-                }}
-              >
-                *{t("proformaInvoice")}
-              </Text>
-            )}
+            {invoiceDetails?.type !== "estimate" &&
+              country.code === countries.nepal.code && (
+                <Text
+                  style={{
+                    fontWeight: 400,
+                    color: "#211f26",
+                    fontSize: 8 * scale,
+                    // fontStyle: "italic",
+                    marginTop: 18.5 * scale,
+                  }}
+                >
+                  *{t("proformaInvoice")}
+                </Text>
+              )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />
