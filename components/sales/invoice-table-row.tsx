@@ -680,6 +680,8 @@ const InvoiceInputCell = React.forwardRef(
       onChange(output.replace(decimalSeparator, "."));
     };
 
+    console.log("value table", value);
+
     const { preferences } = useUserStore();
 
     const isCurrencyPositionStart =

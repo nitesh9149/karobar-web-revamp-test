@@ -53,6 +53,9 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
             wholesalePrice: item?.wholesale_price,
             wholesaleQuantity: item?.wholesale_quantity,
             totalAmount: 0,
+            itemType: item?.item_type,
+            netQuantity: item?.net_quantity,
+            lowStock: item?.low_stock,
           });
         } else if (count < 99999999) {
           setCount((prevCount) => prevCount + 1);

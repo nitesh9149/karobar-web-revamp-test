@@ -3,6 +3,11 @@ import {
   AddNewItemDialogContent,
   AddnewItemForm,
 } from "@/components/sales/add-new-item-form";
+import { ConfirmTransactionDialog } from "@/components/sales/confirm-transaction-diloag";
+import {
+  adjustNetQuantitiesItemsWithSecondaryUnit,
+  combineBillingItems,
+} from "@/components/sales/create-edit-invoice-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardSeparator } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -30,11 +35,13 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import {
   useAllInventoryCategories,
   useInfiniteInventoryList,
 } from "@/query-mutations/inventory";
+import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 import { useBusinessStore } from "@/stores/business";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -171,6 +178,8 @@ const BillingItemsSection = ({
   remove,
   update,
 }) => {
+  const [openConfirmSale, setOpenConfirmSale] = useState(false);
+  const [openConfirmSaleItems, setOpenConfirmSaleItems] = useState(false);
   const { t } = useTranslation();
   const userCountry = useUserCountry();
   const discountPercent = form.watch("discount").discountPercent || 0;
@@ -187,11 +196,15 @@ const BillingItemsSection = ({
     0,
   );
 
-  const { transactionSettings } = useBusinessStore(
-    useShallow((state) => ({
-      transactionSettings: state.settings.transactionSettings,
-    })),
-  );
+  const { transactionSettings, inventorySettings, updateInventorySettings } =
+    useBusinessStore(
+      useShallow((state) => ({
+        transactionSettings: state.settings.transactionSettings,
+        inventorySettings: state.settings.inventorySettings,
+        updateInventorySettings: state.updateInventorySettings,
+      })),
+    );
+  const { mutate } = useUpdateInventorySettings();
 
   const { taxRate } = useBusinessStore(
     useShallow((state) => {
@@ -268,6 +281,46 @@ const BillingItemsSection = ({
         );
 
   const disableContinueBilling = totalAmount === 0;
+
+  const adjustedBillingItems =
+    adjustNetQuantitiesItemsWithSecondaryUnit(billingItems);
+
+  const billingItemsCombined = combineBillingItems(adjustedBillingItems);
+
+  const billingItemsWithLowStock = billingItemsCombined.filter(
+    (item) =>
+      Number(
+        (Number(item?.currentStock) - Number(item?.quantity)).toFixed(2),
+      ) <= Number(Number(item?.lowStock).toFixed(2)) &&
+      item?.itemType === "product",
+  );
+
+  function handleSubmit(accepted) {
+    setOpenConfirmSaleItems(false);
+    if (inventorySettings.lowStockWarning) {
+      mixpanel.trackInventorySettings({
+        ["lowStockWarning"]: !accepted,
+      });
+      updateInventorySettings({
+        ["lowStockWarning"]: !accepted,
+      });
+      mutate({
+        meta: { ["low_stock_warning"]: !accepted },
+      });
+    }
+    setOpenConfirmSale(true);
+  }
+
+  function handleContinueBilling() {
+    if (
+      inventorySettings?.lowStockWarning &&
+      billingItemsWithLowStock?.length > 0
+    ) {
+      setOpenConfirmSaleItems(true);
+    } else {
+      setOpenConfirmSale(true);
+    }
+  }
 
   return (
     <section className="bg-secondary h-[calc(100dvh-64px)] w-[432px] flex-shrink-0 flex flex-col gap-3 justify-between py-5 px-4">
@@ -471,18 +524,31 @@ const BillingItemsSection = ({
                 </div>
               </CardBody>
             </Card>
-            <ConfirmSaleDialog
-              form={form}
-              subtotal={subtotal}
-              totalAmount={totalAmount}
-              remove={remove}
-              defaultValues={defaultValues}
+            <Button
+              onClick={handleContinueBilling}
+              disabled={disableContinueBilling}
+              className="w-full"
             >
-              <Button disabled={disableContinueBilling} className="w-full">
-                {t("continueBilling")}
-              </Button>
-            </ConfirmSaleDialog>
+              {t("continueBilling")}
+            </Button>
           </div>
+          <ConfirmSaleDialog
+            form={form}
+            subtotal={subtotal}
+            totalAmount={totalAmount}
+            remove={remove}
+            defaultValues={defaultValues}
+            open={openConfirmSale}
+            setOpen={setOpenConfirmSale}
+          />
+          <ConfirmTransactionDialog
+            openConfirmSaleDialog={openConfirmSaleItems}
+            setOpenConfirmSaleDialog={setOpenConfirmSaleItems}
+            billingItemsWithLowStock={billingItemsWithLowStock}
+            onSubmit={(accepted) => {
+              handleSubmit(accepted);
+            }}
+          />
         </>
       ) : (
         <EmptyBillingItems />
