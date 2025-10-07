@@ -639,6 +639,7 @@ const InvoiceInputCell = React.forwardRef(
       discAmount,
       taxAmount,
       onChange,
+      value,
       ...props
     },
     ref,
@@ -678,6 +679,8 @@ const InvoiceInputCell = React.forwardRef(
         parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
       onChange(output.replace(decimalSeparator, "."));
     };
+
+    console.log("value table", value);
 
     const { preferences } = useUserStore();
 
@@ -741,6 +744,7 @@ const InvoiceInputCell = React.forwardRef(
         ) : name == "quantity" ? (
           <div className="relative h-full">
             <input
+              value={String(value).replace(".", decimalSeparator)}
               onChange={handleChange}
               ref={ref}
               className={cn(
@@ -778,6 +782,7 @@ const InvoiceInputCell = React.forwardRef(
               className={cn(
                 "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
               )}
+              value={String(value).replace(".", decimalSeparator)}
               onChange={handleChange}
             />
             <span className="absolute right-2 inset-y-0 flex items-center">
@@ -793,8 +798,9 @@ const InvoiceInputCell = React.forwardRef(
               className={cn(
                 "p-3 pl-10 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
               )}
-              {...props}
+              value={String(value).replace(".", decimalSeparator)}
               onChange={handleChange}
+              {...props}
             />
           </div>
         ) : (
@@ -806,6 +812,7 @@ const InvoiceInputCell = React.forwardRef(
               name === "rate" && startIcon && "pl-10",
               name === "rate" && endIcon && "pr-10",
             )}
+            value={String(value).replace(".", decimalSeparator)}
             onChange={handleChange}
             {...props}
           />
@@ -841,58 +848,71 @@ const InvoiceInputCell = React.forwardRef(
 );
 InvoiceInputCell.displayName = "InvoiceInputCell";
 
-const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
-  const handleChange = (e) => {
-    let text = e.target.value;
-    // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
+const DiscountCell = ({
+  name,
+  onChange,
+  value,
+  decimalPlace = 2,
+  ...props
+}) => {
+  const country = useUserCountry();
 
-    // Extract the part before and after the decimal point
-    const parts = text.split(".");
+  const parts = new Intl.NumberFormat(
+    country.intlCodeForNumberFormat,
+  ).formatToParts(123.23);
 
-    if (parts.length > 2) {
-      // If there's more than one dot, keep only the first part and the first dot
-      text = parts[0] + "." + parts[1];
+  const decimalSeparator = parts.find((part) => {
+    if (part.type === "decimal") {
+      return part.value;
+    }
+  })!.value;
+
+  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let input = e.target.value;
+
+    input = input.replace(regex, "");
+
+    const parts = input.split(decimalSeparator);
+
+    let output = "";
+
+    if (parts[0].length > country.amountLength) {
+      parts[0] = parts[0].substring(0, country.amountLength);
     }
 
-    // Ensure at most 8 digits before the decimal point
-    if (parts[0].length > 8) {
-      parts[0] = parts[0].substring(0, 8);
-    }
-
-    // Ensure exact decimalPlace after the decimal point
     if (parts.length > 1 && parts[1].length > decimalPlace) {
       parts[1] = parts[1].substring(0, decimalPlace);
     }
-    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
 
-    Number.isNaN(Number(text)) ? "" : onChange(text);
+    output =
+      parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
+    onChange(output.replace(decimalSeparator, "."));
   };
-  const handleChangeDiscountPercent = (e) => {
-    let text = e.target.value;
-    // Remove any non-digit or non-decimal characters, except the first decimal point
-    text = text.replace(decimalPlace === 0 ? /[^\d]/g : /[^\d.]/g, "");
 
-    // Extract the part before and after the decimal point
-    const parts = text.split(".");
+  const handleChangeDiscountPercent = (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    let input = e.target.value;
 
-    if (parts.length > 2) {
-      // If there's more than one dot, keep only the first part and the first dot
-      text = parts[0] + "." + parts[1];
-    }
+    input = input.replace(regex, "");
 
-    // Ensure at most 8 digits before the decimal point
-    if (parts[0].length > 3) {
+    const parts = input.split(decimalSeparator);
+
+    let output = "";
+
+    if (parts[0].length > country.amountLength) {
       parts[0] = parts[0].substring(0, 3);
     }
 
-    // Ensure exact decimalPlace after the decimal point
     if (parts.length > 1 && parts[1].length > decimalPlace) {
       parts[1] = parts[1].substring(0, decimalPlace);
     }
-    text = parts.length > 1 ? parts[0] + "." + parts[1] : parts[0];
 
-    Number.isNaN(Number(text)) ? "" : onChange(text);
+    output =
+      parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
+    onChange(output.replace(decimalSeparator, "."));
   };
   const { preferences } = useUserStore();
 
@@ -916,6 +936,7 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
             className={cn(
               "p-3 pr-[25px] w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
             )}
+            value={String(value).replace(".", decimalSeparator)}
             onChange={handleChangeDiscountPercent}
             {...props}
           />
@@ -934,8 +955,9 @@ const DiscountCell = ({ name, onChange, decimalPlace = 2, ...props }) => {
               startIcon && "pl-10",
               endIcon && "pr-10",
             )}
-            {...props}
+            value={String(value).replace(".", decimalSeparator)}
             onChange={handleChange}
+            {...props}
           />
           <span className="absolute right-3 inset-y-0 flex items-center">
             {endIcon}
