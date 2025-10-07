@@ -22,7 +22,7 @@ export function useNumberToWordFormatter() {
       const formattedNumber = decimalFormatter(parseFloat(String(number)));
 
       if (country.name === "Indonesia") {
-        return numberToWords(formattedNumber);
+        return numberToRupiahWords(formattedNumber);
       } else if (country.name === "Bangladesh") {
         if (language.languageCode === "en") {
           return new ToWords({ localeCode: "en-BD" }).convert(formattedNumber, {
@@ -55,4 +55,22 @@ export function useNumberToWordFormatter() {
     },
     [country.name, decimalFormatter, language.languageCode, t],
   );
+}
+
+function numberToRupiahWords(value, decimalDigits = 2) {
+  if (value === null || value === undefined || value === "") return "";
+
+  const num = Number(value);
+  if (isNaN(num)) return "";
+
+  const [integerPart, decimalPart] = num.toFixed(decimalDigits).split(".");
+
+  let words = numberToWords(Number(integerPart)).trim() + " rupiah";
+
+  if (decimalPart && Number(decimalPart) !== 0) {
+    const senWords = numberToWords(Number(decimalPart)).trim();
+    words += " dan " + senWords + " sen";
+  }
+
+  return words;
 }
