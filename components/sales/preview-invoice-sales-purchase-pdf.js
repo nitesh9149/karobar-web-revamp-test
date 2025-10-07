@@ -389,7 +389,14 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
 };
 
 const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
-  const { t, currencyPositionFormatter, country } = useBridgeContext();
+  const {
+    t,
+    currencyPositionFormatter,
+    quantityFormatter,
+    numberFormatter,
+    decimalFormatter,
+    country,
+  } = useBridgeContext();
   const backgroundColor = styleColor;
   const showDiscountColumn = billingItems?.some(
     (item) => Number(item.discount_amount) > 0,
@@ -466,7 +473,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
               {item.item_name}
             </PDFInvoiceTableCell>
             <PDFInvoiceTableCell flexBasis="15%">
-              {Number(item.quantity)}{" "}
+              {quantityFormatter(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
                   {item?.secondary_unit
@@ -482,7 +489,11 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
               <PDFInvoiceTableCell flexBasis="17%">
                 {currencyPositionFormatter(discountAmount)}{" "}
                 <PDFInvoiceTableSubcell>
-                  ({Number(discountPercent.toFixed(2))}%)
+                  (
+                  {numberFormatter(
+                    decimalFormatter(Number(discountPercent.toFixed(2))),
+                  )}
+                  %)
                 </PDFInvoiceTableSubcell>
               </PDFInvoiceTableCell>
             )}
@@ -502,7 +513,14 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
   );
 };
 const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
-  const { t, currencyPositionFormatter, country } = useBridgeContext();
+  const {
+    t,
+    currencyPositionFormatter,
+    quantityFormatter,
+    numberFormatter,
+    decimalFormatter,
+    country,
+  } = useBridgeContext();
   const showDiscountColumn = billingItems?.some(
     (item) => Number(item.discount_amount) > 0,
   );
@@ -562,7 +580,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
               {item.item_name}
             </PDFInvoiceTableCellCompact>
             <PDFInvoiceTableCellCompact flexBasis="15%">
-              {Number(item.quantity)}{" "}
+              {quantityFormatter(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
                   {item?.secondary_unit
@@ -578,7 +596,11 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
               <PDFInvoiceTableCellCompact flexBasis="17%">
                 {currencyPositionFormatter(discountAmount)}{" "}
                 <PDFInvoiceTableSubcell>
-                  ({Number(discountPercent.toFixed(2))}%)
+                  (
+                  {numberFormatter(
+                    decimalFormatter(Number(discountPercent.toFixed(2))),
+                  )}
+                  %)
                 </PDFInvoiceTableSubcell>
               </PDFInvoiceTableCellCompact>
             )}
@@ -604,7 +626,8 @@ const InvoiceTableThermal = ({
   user,
   pageSize,
 }) => {
-  const { t } = useBridgeContext();
+  const { t, numberFormatter, decimalFormatter, quantityFormatter } =
+    useBridgeContext();
   const { scale } = usePDFStyle();
   const charWidth = pageSize === "inch2" ? 6 : 8;
   return (
@@ -681,7 +704,11 @@ const InvoiceTableThermal = ({
                     </Text>
 
                     <PDFInvoiceTableSubcellThermal>
-                      {discountAmount} ({Number(discountPercent.toFixed(2))}%)
+                      {numberFormatter(decimalFormatter(discountAmount))} (
+                      {numberFormatter(
+                        decimalFormatter(Number(discountPercent.toFixed(2))),
+                      )}
+                      %)
                     </PDFInvoiceTableSubcellThermal>
                   </View>
                 )}
@@ -712,7 +739,10 @@ const InvoiceTableThermal = ({
               </View>
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="15%">
-              {insertSpacesEvery(String(Number(item.quantity)), charWidth)}{" "}
+              {quantityFormatter(
+                insertSpacesEvery(String(Number(item.quantity))),
+                charWidth,
+              )}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text style={{ color: "black", fontSize: 5.5 * scale }}>
                   {item?.secondary_unit
@@ -722,11 +752,18 @@ const InvoiceTableThermal = ({
               )}
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="25%" textAlign="right">
-              {insertSpacesEvery(String(Number(item.rate)), charWidth)}{" "}
+              {insertSpacesEvery(
+                String(numberFormatter(decimalFormatter(Number(item.rate)))),
+                charWidth,
+              )}{" "}
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="25%" textAlign="right">
               {insertSpacesEvery(
-                String(Number(itemTotal.toFixed(2))),
+                String(
+                  numberFormatter(
+                    decimalFormatter(Number(itemTotal.toFixed(2))),
+                  ),
+                ),
                 charWidth,
               )}
             </PDFInvoiceTableCellThermal>
@@ -979,7 +1016,8 @@ const BillingDetailSection = ({ invoiceDetails }) => {
     paddingBottom: 4,
   };
 
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, numberFormatter, decimalFormatter } =
+    useBridgeContext();
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
 
   const totalCharges = additionalCharges?.reduce(
@@ -1012,7 +1050,11 @@ const BillingDetailSection = ({ invoiceDetails }) => {
       {Number(invoiceDetails?.details.discount_amount) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySm>
-            {t("discount")} ({Number(discountPercent.toFixed(2))}%):
+            {t("discount")} (
+            {numberFormatter(
+              decimalFormatter(Number(discountPercent.toFixed(2))),
+            )}
+            %):
           </PDFBodySm>
           <PDFBodyNormal>
             {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
@@ -1129,7 +1171,11 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
       {Number(invoiceDetails?.details.discount_amount) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmCompact>
-            {t("discount")} ({Number(discountPercent.toFixed(2))}%):
+            {t("discount")} (
+            {numberFormatter(
+              decimalFormatter(Number(discountPercent.toFixed(2))),
+            )}
+            %):
           </PDFBodySmCompact>
           <PDFBodyNormalCompact>
             {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
@@ -1212,7 +1258,8 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
     ...pdfStyle.justifyBetween,
   };
 
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, numberFormatter, decimalFormatter } =
+    useBridgeContext();
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
 
   const totalCharges = additionalCharges?.reduce(
@@ -1251,7 +1298,11 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
       {Number(invoiceDetails?.details.discount_amount) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmThermal>
-            {t("discount")} ({Number(discountPercent.toFixed(2))}%):
+            {t("discount")} (
+            {numberFormatter(
+              decimalFormatter(Number(discountPercent.toFixed(2))),
+            )}
+            %):
           </PDFBodySmThermal>
           <PDFBodyMdThermal>
             {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}

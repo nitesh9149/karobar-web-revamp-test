@@ -30,6 +30,8 @@ import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { useLanguage } from "@/hooks/use-language";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
+import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
@@ -79,6 +81,8 @@ const ReportSectionHeaders = ({
   const quantityFormatter = useQuantityFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const numberFormatter = useNumberFormatter();
+  const decimalFormatter = useDecimalPlaceFormatter();
   const preferences = useUserStore((state) => state.preferences);
   const { business, invoiceSettings, partyCategory } = useBusinessStore(
     (state) => ({
@@ -156,6 +160,8 @@ const ReportSectionHeaders = ({
           currencyPositionFormatter,
           dateFormatter,
           quantityFormatter,
+          numberFormatter,
+          decimalFormatter,
         }}
       >
         <PDFComponent
@@ -214,6 +220,8 @@ const ReportSectionHeaders = ({
             currencyPositionFormatter,
             dateFormatter,
             quantityFormatter,
+            numberFormatter,
+            decimalFormatter,
           }}
         >
           <PDFComponent
@@ -247,6 +255,8 @@ const ReportSectionHeaders = ({
     memoizedPDFProps,
     partyCategory,
     translateTypeWithNumber,
+    decimalFormatter,
+    numberFormatter,
   ]);
 
   // Handle download and print modes
