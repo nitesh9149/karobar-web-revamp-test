@@ -231,7 +231,13 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 };
 
 const BillingItemsRow = ({ items, pdfStyle, scale }) => {
-  const { currencyPositionFormatter, t } = useBridgeContext();
+  const {
+    currencyPositionFormatter,
+    t,
+    quantityFormatter,
+    decimalFormatter,
+    numberFormatter,
+  } = useBridgeContext();
 
   if (!items || items.length === 0) return null;
 
@@ -239,11 +245,13 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
     return {
       itemName: item.item_name,
       total: currencyPositionFormatter(item.total),
-      quantity: `${Number(item.quantity)} ${item.unit}`,
+      quantity: `${quantityFormatter(item.quantity)} ${item.unit}`,
       rate: currencyPositionFormatter(item.rate),
       discount:
         Number(item.discount_amount) > 0
-          ? `${currencyPositionFormatter(item.discount_amount)} (${item.discount_percent}%)`
+          ? `${currencyPositionFormatter(item.discount_amount)} (${numberFormatter(
+              decimalFormatter(Number(item.discount_percent)),
+            )}%)`
           : "--",
     };
   });

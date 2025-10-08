@@ -161,6 +161,7 @@ const IncomeExpenseInputCell = ({
   name,
   onDeleteClick,
   decimalPlace = 2,
+  value,
   onChange,
   placeholder = "",
   ...props
@@ -231,6 +232,7 @@ const IncomeExpenseInputCell = ({
 
       <input
         disabled={disabled}
+        value={String(value).replace(".", decimalSeparator)}
         onChange={
           name === "rate" || name === "quantity" ? handleChange : onChange
         }

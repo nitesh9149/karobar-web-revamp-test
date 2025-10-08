@@ -107,6 +107,8 @@ import { useTranslation } from "@/lib/next-i18next";
 import { TRANSACTION_STATUS_BADGE_INTENT_MAPPING } from "@/features/transaction/constants";
 import { useLanguage } from "@/hooks/use-language";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
+import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 function SalesTable({
   type,
@@ -394,6 +396,8 @@ const SalesDialogContent = ({
       permissions: state.permissions,
     })),
   );
+  const numberFormatter = useNumberFormatter();
+  const decimalFormatter = useDecimalPlaceFormatter();
 
   const isQuotation = type === "estimate";
 
@@ -461,8 +465,11 @@ const SalesDialogContent = ({
     business,
     invoiceSettings,
     dateFormatter,
+    quantityFormatter,
     currencyPositionFormatter,
     numberToWordFormatter,
+    numberFormatter,
+    decimalFormatter,
   };
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
@@ -635,7 +642,7 @@ const SalesDialogContent = ({
                     <TableHeader>
                       <TableRow>
                         <TableHead className="border-r border-soft">
-                          S.N
+                          {t("sn")}
                         </TableHead>
                         <TableHead className="border-r border-soft">
                           {t("name")}
@@ -686,8 +693,10 @@ const SalesDialogContent = ({
                               <TableCell className="border-r border-soft max-w-[5rem]">
                                 {currencyFormatter(item?.discount_amount)}{" "}
                                 {"  "}
-                                <span className="text-default-secondary text-12">{`(${Number(
-                                  discountPercent.toFixed(2),
+                                <span className="text-default-secondary text-12">{`(${numberFormatter(
+                                  decimalFormatter(
+                                    Number(discountPercent.toFixed(2)),
+                                  ),
                                 )}%)`}</span>
                               </TableCell>
                             )}
@@ -744,7 +753,12 @@ const SalesDialogContent = ({
                     {Number(invoiceDetails?.details.discount_amount) > 0 && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
-                          {t("discount")} ({Number(discountPercent.toFixed(2))}
+                          {t("discount")} (
+                          {numberFormatter(
+                            decimalFormatter(
+                              Number(discountPercent.toFixed(2)),
+                            ),
+                          )}
                           %):
                         </BodyMd>
                         <BodyMd className="font-medium">

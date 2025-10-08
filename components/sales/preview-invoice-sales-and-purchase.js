@@ -32,6 +32,9 @@ import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { useLanguage } from "@/hooks/use-language";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
+import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
   ssr: false,
@@ -41,6 +44,7 @@ const PreviewInvoice = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const country = useUserCountry();
+
   const { invoiceId, type } = router.query;
   const [selectedLanguage] = useLanguage();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
@@ -56,7 +60,10 @@ const PreviewInvoice = () => {
   const { preferences, user } = useUserStore();
   const dateFormatter = useDateFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
+  const numberFormatter = useNumberFormatter();
+  const decimalFormatter = useDecimalPlaceFormatter();
   const { business, invoiceSettings, permissions } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
@@ -93,8 +100,11 @@ const PreviewInvoice = () => {
     invoiceSettings,
     dateFormatter,
     currencyPositionFormatter,
+    quantityFormatter,
     numberToWordFormatter,
     translateTypeWithNumber,
+    numberFormatter,
+    decimalFormatter,
   };
 
   const printText = t(

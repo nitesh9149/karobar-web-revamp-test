@@ -90,7 +90,7 @@ function InvoiceTable({
           <TableHeader>
             <TableRow>
               <TableHead className="border-r border-border text-center w-4">
-                S.N
+                {t("sn")}
               </TableHead>
               <TableHead className="border-r border-border">
                 {t("name")}
