@@ -23,7 +23,10 @@ function DownloadAppCard() {
           <p>{t("manageYourBusinessFromMobileAppEasily")}</p>
         </div>
         <div className="flex flex-row gap-4">
-          <ButtonLink href="https://qwik.one/karobar" iconStart={DownloadIcon}>
+          <ButtonLink
+            href={`https://qwik.one/${region.appName.toLocaleLowerCase()}`}
+            iconStart={DownloadIcon}
+          >
             {t("downloadApp")}
           </ButtonLink>
 
