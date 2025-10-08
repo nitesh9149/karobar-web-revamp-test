@@ -38,12 +38,12 @@ const durations = [
   },
 
   {
-    label: "Quarterly",
+    label: "quarterly",
     value: INSIGHT_DURATIONS.quarterly,
   },
 
   // {
-  //   label: "Yearly",
+  //   label: "yearly",
   //   value: INSIGHT_DURATIONS.yearly,
   // },
 ];
