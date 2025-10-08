@@ -406,7 +406,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
     <PDFInvoiceTable>
       <PDFTableRow>
         <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="6%">
-          S.N
+          {t("sn")}
         </PDFInvoiceTableHead>
         {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
           <PDFInvoiceTableHead
@@ -528,7 +528,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
     <PDFInvoiceTable>
       <PDFTableRow>
         <PDFInvoiceTableHeadCompact flexBasis="6%">
-          S.N
+          {t("sn")}
         </PDFInvoiceTableHeadCompact>
         {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
           <PDFInvoiceTableHeadCompact flexBasis="13%">

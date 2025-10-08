@@ -642,7 +642,7 @@ const SalesDialogContent = ({
                     <TableHeader>
                       <TableRow>
                         <TableHead className="border-r border-soft">
-                          S.N
+                          {t("sn")}
                         </TableHead>
                         <TableHead className="border-r border-soft">
                           {t("name")}
