@@ -1057,7 +1057,7 @@
   "regNo": "No Reg",
   "credit": "Kredit",
   "HSCode": "Kode HS",
-  "qty": "Qty",
+  "qty": "Kuantitas",
   "walletDetails": "Detail Dompet",
   "bankDetails": "Detail Bank",
   "accountName": "Nama Akun",
@@ -1709,5 +1709,7 @@
   "fifo": "FIFO",
   "webBluetoothNotSupported": "Web Bluetooth tidak didukung pada perangkat/OS ini.",
   "lowStockWarningDialog": "Dialog Peringatan Stok Rendah",
-  "lowStockWarningDialogDescription": "Sebelum menyelesaikan penjualan, jika ada barang yang dipilih yang akan membuat stok jadi rendah atau habis, pesan peringatan akan muncul."
+  "lowStockWarningDialogDescription": "Sebelum menyelesaikan penjualan, jika ada barang yang dipilih yang akan membuat stok jadi rendah atau habis, pesan peringatan akan muncul.",
+  "sn": "No. Urut",
+  "quarterly": "Triwulanan"
 }
