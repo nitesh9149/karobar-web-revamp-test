@@ -38,6 +38,7 @@ import {
 } from "./create-edit-invoice-form";
 import { getPartyStatus } from "@/features/parties/utils";
 import { PARTY_STATUS } from "@/features/parties/constants";
+import { countries } from "@/config/region";
 
 const InfoText = ({ label, value, showValue = false }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -389,7 +390,14 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
 };
 
 const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const {
+    t,
+    currencyPositionFormatter,
+    quantityFormatter,
+    numberFormatter,
+    decimalFormatter,
+    country,
+  } = useBridgeContext();
   const backgroundColor = styleColor;
   const showDiscountColumn = billingItems?.some(
     (item) => Number(item.discount_amount) > 0,
@@ -399,9 +407,9 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
     <PDFInvoiceTable>
       <PDFTableRow>
         <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="6%">
-          S.N
+          {t("sn")}
         </PDFInvoiceTableHead>
-        {!invoiceSettings?.hideHsCodeOnInvoice && (
+        {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
           <PDFInvoiceTableHead
             backgroundColor={backgroundColor}
             flexBasis="13%"
@@ -457,7 +465,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
-            {!invoiceSettings?.hideHsCodeOnInvoice && (
+            {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
               <PDFInvoiceTableCell flexBasis="13%">
                 {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCell>
@@ -466,7 +474,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
               {item.item_name}
             </PDFInvoiceTableCell>
             <PDFInvoiceTableCell flexBasis="15%">
-              {Number(item.quantity)}{" "}
+              {quantityFormatter(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
                   {item?.secondary_unit
@@ -482,7 +490,11 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
               <PDFInvoiceTableCell flexBasis="17%">
                 {currencyPositionFormatter(discountAmount)}{" "}
                 <PDFInvoiceTableSubcell>
-                  ({Number(discountPercent.toFixed(2))}%)
+                  (
+                  {numberFormatter(
+                    decimalFormatter(Number(discountPercent.toFixed(2))),
+                  )}
+                  %)
                 </PDFInvoiceTableSubcell>
               </PDFInvoiceTableCell>
             )}
@@ -502,7 +514,14 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
   );
 };
 const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const {
+    t,
+    currencyPositionFormatter,
+    quantityFormatter,
+    numberFormatter,
+    decimalFormatter,
+    country,
+  } = useBridgeContext();
   const showDiscountColumn = billingItems?.some(
     (item) => Number(item.discount_amount) > 0,
   );
@@ -510,9 +529,9 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
     <PDFInvoiceTable>
       <PDFTableRow>
         <PDFInvoiceTableHeadCompact flexBasis="6%">
-          S.N
+          {t("sn")}
         </PDFInvoiceTableHeadCompact>
-        {!invoiceSettings?.hideHsCodeOnInvoice && (
+        {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
           <PDFInvoiceTableHeadCompact flexBasis="13%">
             {t("HSCode")}
           </PDFInvoiceTableHeadCompact>
@@ -553,7 +572,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
             <PDFInvoiceTableCellCompact flexBasis="6%">
               {i + 1}
             </PDFInvoiceTableCellCompact>
-            {!invoiceSettings?.hideHsCodeOnInvoice && (
+            {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
               <PDFInvoiceTableCellCompact flexBasis="13%">
                 {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCellCompact>
@@ -562,7 +581,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
               {item.item_name}
             </PDFInvoiceTableCellCompact>
             <PDFInvoiceTableCellCompact flexBasis="15%">
-              {Number(item.quantity)}{" "}
+              {quantityFormatter(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
                   {item?.secondary_unit
@@ -578,7 +597,11 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
               <PDFInvoiceTableCellCompact flexBasis="17%">
                 {currencyPositionFormatter(discountAmount)}{" "}
                 <PDFInvoiceTableSubcell>
-                  ({Number(discountPercent.toFixed(2))}%)
+                  (
+                  {numberFormatter(
+                    decimalFormatter(Number(discountPercent.toFixed(2))),
+                  )}
+                  %)
                 </PDFInvoiceTableSubcell>
               </PDFInvoiceTableCellCompact>
             )}
@@ -604,7 +627,8 @@ const InvoiceTableThermal = ({
   user,
   pageSize,
 }) => {
-  const { t } = useBridgeContext();
+  const { t, numberFormatter, decimalFormatter, quantityFormatter } =
+    useBridgeContext();
   const { scale } = usePDFStyle();
   const charWidth = pageSize === "inch2" ? 6 : 8;
   return (
@@ -681,7 +705,11 @@ const InvoiceTableThermal = ({
                     </Text>
 
                     <PDFInvoiceTableSubcellThermal>
-                      {discountAmount} ({Number(discountPercent.toFixed(2))}%)
+                      {numberFormatter(decimalFormatter(discountAmount))} (
+                      {numberFormatter(
+                        decimalFormatter(Number(discountPercent.toFixed(2))),
+                      )}
+                      %)
                     </PDFInvoiceTableSubcellThermal>
                   </View>
                 )}
@@ -712,7 +740,10 @@ const InvoiceTableThermal = ({
               </View>
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="15%">
-              {insertSpacesEvery(String(Number(item.quantity)), charWidth)}{" "}
+              {quantityFormatter(
+                insertSpacesEvery(String(Number(item.quantity))),
+                charWidth,
+              )}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text style={{ color: "black", fontSize: 5.5 * scale }}>
                   {item?.secondary_unit
@@ -722,11 +753,18 @@ const InvoiceTableThermal = ({
               )}
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="25%" textAlign="right">
-              {insertSpacesEvery(String(Number(item.rate)), charWidth)}{" "}
+              {insertSpacesEvery(
+                String(numberFormatter(decimalFormatter(Number(item.rate)))),
+                charWidth,
+              )}{" "}
             </PDFInvoiceTableCellThermal>
             <PDFInvoiceTableCellThermal flexBasis="25%" textAlign="right">
               {insertSpacesEvery(
-                String(Number(itemTotal.toFixed(2))),
+                String(
+                  numberFormatter(
+                    decimalFormatter(Number(itemTotal.toFixed(2))),
+                  ),
+                ),
                 charWidth,
               )}
             </PDFInvoiceTableCellThermal>
@@ -979,7 +1017,8 @@ const BillingDetailSection = ({ invoiceDetails }) => {
     paddingBottom: 4,
   };
 
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, numberFormatter, decimalFormatter } =
+    useBridgeContext();
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
 
   const totalCharges = additionalCharges?.reduce(
@@ -1012,7 +1051,11 @@ const BillingDetailSection = ({ invoiceDetails }) => {
       {Number(invoiceDetails?.details.discount_amount) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySm>
-            {t("discount")} ({Number(discountPercent.toFixed(2))}%):
+            {t("discount")} (
+            {numberFormatter(
+              decimalFormatter(Number(discountPercent.toFixed(2))),
+            )}
+            %):
           </PDFBodySm>
           <PDFBodyNormal>
             {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
@@ -1129,7 +1172,11 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
       {Number(invoiceDetails?.details.discount_amount) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmCompact>
-            {t("discount")} ({Number(discountPercent.toFixed(2))}%):
+            {t("discount")} (
+            {numberFormatter(
+              decimalFormatter(Number(discountPercent.toFixed(2))),
+            )}
+            %):
           </PDFBodySmCompact>
           <PDFBodyNormalCompact>
             {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
@@ -1212,7 +1259,8 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
     ...pdfStyle.justifyBetween,
   };
 
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, numberFormatter, decimalFormatter } =
+    useBridgeContext();
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
 
   const totalCharges = additionalCharges?.reduce(
@@ -1251,7 +1299,11 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
       {Number(invoiceDetails?.details.discount_amount) > 0 && (
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmThermal>
-            {t("discount")} ({Number(discountPercent.toFixed(2))}%):
+            {t("discount")} (
+            {numberFormatter(
+              decimalFormatter(Number(discountPercent.toFixed(2))),
+            )}
+            %):
           </PDFBodySmThermal>
           <PDFBodyMdThermal>
             {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
@@ -1460,7 +1512,7 @@ const StandardPreviewInvoicePdf = ({
   accountDetail,
   isLoading,
 }) => {
-  const { t, business } = useBridgeContext();
+  const { t, business, country } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
   const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
 
@@ -1522,19 +1574,20 @@ const StandardPreviewInvoicePdf = ({
               <View></View>
             )}
 
-            {invoiceDetails?.type !== "estimate" && (
-              <Text
-                style={{
-                  fontWeight: 400,
-                  color: "#211f26",
-                  fontSize: 8 * scale,
-                  // fontStyle: "italic",
-                  marginTop: 18.5 * scale,
-                }}
-              >
-                *{t("proformaInvoice")}
-              </Text>
-            )}
+            {invoiceDetails?.type !== "estimate" &&
+              country.code === countries.nepal.code && (
+                <Text
+                  style={{
+                    fontWeight: 400,
+                    color: "#211f26",
+                    fontSize: 8 * scale,
+                    // fontStyle: "italic",
+                    marginTop: 18.5 * scale,
+                  }}
+                >
+                  *{t("proformaInvoice")}
+                </Text>
+              )}
           </View>
 
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
@@ -1553,7 +1606,7 @@ const CompactPreviewInvoicePdf = ({
   accountDetail,
   isLoading,
 }) => {
-  const { t, business } = useBridgeContext();
+  const { t, business, country } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
 
   if (isLoading) return <Document></Document>;
@@ -1603,19 +1656,20 @@ const CompactPreviewInvoicePdf = ({
               </View>
             )}
 
-            {invoiceDetails?.type !== "estimate" && (
-              <Text
-                style={{
-                  fontWeight: 400,
-                  color: "#211f26",
-                  fontSize: 8 * scale,
-                  // fontStyle: "italic",
-                  marginTop: 18.5 * scale,
-                }}
-              >
-                *{t("proformaInvoice")}
-              </Text>
-            )}
+            {invoiceDetails?.type !== "estimate" &&
+              country.code === countries.nepal.code && (
+                <Text
+                  style={{
+                    fontWeight: 400,
+                    color: "#211f26",
+                    fontSize: 8 * scale,
+                    // fontStyle: "italic",
+                    marginTop: 18.5 * scale,
+                  }}
+                >
+                  *{t("proformaInvoice")}
+                </Text>
+              )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />

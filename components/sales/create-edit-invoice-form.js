@@ -912,6 +912,19 @@ function CreateEditInvoiceForm({
     }
   }
 
+  function onSubmitWithConfirmation(data) {
+    if (
+      inventorySettings?.lowStockWarning &&
+      billingItemsWithLowStock?.length > 0 &&
+      type === "sale" &&
+      !editMode
+    ) {
+      setOpenConfirmSaleDialog(true);
+      return;
+    }
+    onSubmit(data);
+  }
+
   const isShowDueDate =
     editMode && transactionDetail?.due_date
       ? true
@@ -940,16 +953,22 @@ function CreateEditInvoiceForm({
   const adjustedBillingItems =
     adjustNetQuantitiesItemsWithSecondaryUnit(modifiedBillingItems);
 
-  const billingItemsWithLowStock = adjustedBillingItems.filter(
+  const billingItemsCombined = combineBillingItems(adjustedBillingItems);
+
+  const billingItemsWithLowStock = billingItemsCombined.filter(
     (item) =>
-      Number((Number(item?.netQuantity) - Number(item?.quantity)).toFixed(2)) <=
-        Number(Number(item?.lowStock).toFixed(2)) &&
+      Number(
+        (Number(item?.currentStock) - Number(item?.quantity)).toFixed(2),
+      ) <= Number(Number(item?.lowStock).toFixed(2)) &&
       item?.itemType === "product",
   );
 
   return (
     <Form {...form}>
-      <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        ref={formRef}
+        onSubmit={form.handleSubmit(onSubmitWithConfirmation)}
+      >
         <section className="bg-background rounded-5 p-8">
           <div className="flex items-center justify-between flex-wrap gap-6">
             <FormField
@@ -1866,25 +1885,10 @@ function CreateEditInvoiceForm({
                   ref={submitBtnRef}
                   onClick={() => {
                     setSaveAndAddNewMode(false);
-                    if (
-                      inventorySettings?.lowStockWarning &&
-                      billingItemsWithLowStock?.length > 0 &&
-                      type === "sale" &&
-                      !editMode
-                    ) {
-                      setOpenConfirmSaleDialog(true);
-                    }
                   }}
                   className={!editMode && "rounded-tr-none rounded-br-none"}
                   intent="primary"
-                  type={
-                    inventorySettings?.lowStockWarning &&
-                    billingItemsWithLowStock?.length > 0 &&
-                    type === "sale" &&
-                    !editMode
-                      ? "button"
-                      : "submit"
-                  }
+                  type="submit"
                 >
                   {t(
                     isConvertToSale
@@ -1933,23 +1937,8 @@ function CreateEditInvoiceForm({
               intent="outline"
               onClick={() => {
                 setSaveAndAddNewMode(true);
-                if (
-                  inventorySettings?.lowStockWarning &&
-                  billingItemsWithLowStock?.length > 0 &&
-                  type === "sale" &&
-                  !editMode
-                ) {
-                  setOpenConfirmSaleDialog(true);
-                }
               }}
-              type={
-                inventorySettings?.lowStockWarning &&
-                billingItemsWithLowStock?.length > 0 &&
-                type === "sale" &&
-                !editMode
-                  ? "button"
-                  : "submit"
-              }
+              type="submit"
             >
               {t("saveAndNew")}
             </ButtonWithLoader>
@@ -2275,6 +2264,28 @@ function adjustNetQuantitiesItemsWithSecondaryUnit(data) {
 
   return updated;
 }
+function combineBillingItems(items) {
+  const grouped = {};
+
+  for (const item of items) {
+    const key = item.idx;
+
+    if (!grouped[key]) {
+      // first time seeing this idx
+      grouped[key] = {
+        ...item,
+        quantity: Number(item.quantity) || 0,
+        currentStock: item.netQuantity, // store first netQuantity as currentStock
+      };
+    } else {
+      // merge into existing group
+      grouped[key].quantity += Number(item.quantity) || 0;
+      grouped[key].netQuantity = item.netQuantity; // overwrite with latest
+    }
+  }
+
+  return Object.values(grouped);
+}
 
 export {
   CreateEditInvoiceForm,
@@ -2287,4 +2298,5 @@ export {
   INVOICE_TYPE_TITLE_CASH,
   INVOICE_TYPE_DATE,
   adjustNetQuantitiesItemsWithSecondaryUnit,
+  combineBillingItems,
 };

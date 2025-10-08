@@ -38,6 +38,9 @@ import {
 import { useThermalPrint } from "@/context/thermal-print-context";
 import { useTranslation } from "@/lib/next-i18next";
 import { useLanguage } from "@/hooks/use-language";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
+import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 export default function ThermalPrinterButton({
   isLoading,
@@ -142,6 +145,9 @@ export default function ThermalPrinterButton({
 
   const dateFormatter = useDateFormatter();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const quantityFormatter = useQuantityFormatter();
+  const numberFormatter = useNumberFormatter();
+  const decimalFormatter = useDecimalPlaceFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
   const isQuotation = invoiceDetails?.type === "estimate";
   const isPaymentCredit = !isQuotation
@@ -586,17 +592,17 @@ export default function ThermalPrinterButton({
         const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
         const itemTotal = normalAmount - discountAmount + taxAmount;
 
-        const quantity = `${Number(item.quantity)} ${invoiceSettings?.showItemUnitOnInvoice && item?.secondary_unit ? item?.secondary_unit_title : invoiceSettings?.showItemUnitOnInvoice ? item.primary_unit_title : ""}`;
+        const quantity = `${quantityFormatter(item.quantity)} ${invoiceSettings?.showItemUnitOnInvoice && item?.secondary_unit ? item?.secondary_unit_title : invoiceSettings?.showItemUnitOnInvoice ? item.primary_unit_title : ""}`;
         const discountDisplay =
           discountAmount > 0
-            ? `${discountAmount}(${Number(discountPercent.toFixed(2))}%)`
+            ? `${numberFormatter(decimalFormatter(discountAmount))}(${numberFormatter(decimalFormatter(Number(discountPercent.toFixed(2))))}%)`
             : "";
 
         const modifiedItem = {
           name: item.item_name,
           qty: quantity,
-          rate: `${Number(item.rate)}`,
-          amount: `${Number(itemTotal.toFixed(2))}`,
+          rate: `${numberFormatter(decimalFormatter(Number(item.rate)))}`,
+          amount: `${numberFormatter(decimalFormatter(Number(itemTotal.toFixed(2))))}`,
           hsCode: invoiceSettings?.hideHsCodeOnInvoice ? "" : item.hs_code,
           discount: discountDisplay,
         };
@@ -713,7 +719,9 @@ export default function ThermalPrinterButton({
         );
 
       const discountCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        `${t("discount")} (${Number(discountPercent.toFixed(2))}%)`,
+        `${t("discount")} (${numberFormatter(
+          decimalFormatter(Number(discountPercent.toFixed(2))),
+        )}%)`,
         currencyPositionFormatter(discountAmount),
         printPageSize,
       );
@@ -752,7 +760,9 @@ export default function ThermalPrinterButton({
             t("discount") + currencyPositionFormatter(discountAmount),
           )
             ? [
-                `Discount (${Number(discountPercent.toFixed(2))}%):`,
+                `Discount (${numberFormatter(
+                  decimalFormatter(Number(discountPercent.toFixed(2))),
+                )}%):`,
                 currencyPositionFormatter(
                   invoiceDetails?.details.discount_amount,
                 ),
@@ -1002,6 +1012,11 @@ export default function ThermalPrinterButton({
     encoder.newline().newline().newline().cut("full");
     return encoder.encode();
   }, [invoiceDetails, business, invoiceSettings, language, t]);
+
+  // const decoder = new TextDecoder();
+  // const text = decoder.decode(generateInvoice());
+
+  // console.log("generateInvoice", text);
 
   const printReceiptBluetooth = async () => {
     const data = generateInvoice();

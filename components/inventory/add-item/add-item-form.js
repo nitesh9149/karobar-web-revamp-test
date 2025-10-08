@@ -42,6 +42,7 @@ import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix
 import { useUserStore } from "@/stores/user";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 export const AddItemForm = ({
   isEditMode = false,
@@ -65,6 +66,7 @@ export const AddItemForm = ({
       inventorySettings: state.settings.inventorySettings,
     })),
   );
+  const quantityFormatter = useQuantityFormatter();
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     idx: isEditMode ? initialvalues?.idx : null,
@@ -758,7 +760,7 @@ export const AddItemForm = ({
                     </span>
                     <span>
                       {t("itemsBilledAtWholesalePriceForUnits", {
-                        quantity: watchWholesaleQuantity,
+                        quantity: quantityFormatter(watchWholesaleQuantity),
                       })}
                       .
                     </span>
