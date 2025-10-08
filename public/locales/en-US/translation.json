@@ -1713,6 +1713,7 @@
   "webBluetoothNotSupported": "Web Bluetooth is not supported on this device/OS.",
   "lowStockWarningDialog": "Low Stock Warning Dialog",
   "lowStockWarningDialogDescription": "Before completing the sale, if any of the selected items will result in low stock or go out of stock, a warning message will appear.",
+  "sn": "S.N.",
   "lowStockWarningDialogConfirmationDescription": "Following items will be low or out of stock. Are you sure you want to record this sale?",
   "newSales": "New Sales",
   "dontShowNextTime": "Don't Show Next Time"
