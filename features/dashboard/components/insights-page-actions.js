@@ -37,10 +37,10 @@ const durations = [
     value: INSIGHT_DURATIONS.monthly,
   },
 
-  // {
-  //   label: "Quarterly",
-  //   value: INSIGHT_DURATIONS.quarterly,
-  // },
+  {
+    label: "Quarterly",
+    value: INSIGHT_DURATIONS.quarterly,
+  },
 
   // {
   //   label: "Yearly",
