@@ -1523,7 +1523,7 @@ const StandardPreviewInvoicePdf = ({
               <View></View>
             )}
 
-            {invoiceDetails?.type !== "estimate" &&
+            {invoiceDetails?.type == "sale" &&
               country.code === countries.nepal.code && (
                 <Text
                   style={{
@@ -1605,7 +1605,7 @@ const CompactPreviewInvoicePdf = ({
               </View>
             )}
 
-            {invoiceDetails?.type !== "estimate" &&
+            {invoiceDetails?.type == "sale" &&
               country.code === countries.nepal.code && (
                 <Text
                   style={{
