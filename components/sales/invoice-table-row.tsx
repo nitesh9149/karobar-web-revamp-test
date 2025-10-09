@@ -70,7 +70,7 @@ const InvoiceTableRow = ({
   );
 
   const partyIdx = form.getValues("party")?.idx;
-  const itemIdx = itemField?.name?.idx;
+  const itemIdx = form.getValues(`invoiceItems.${index}.name.idx`);
 
   const { data: partyWiseItemRate } = usePartyWiseItemRate(
     itemIdx,
@@ -96,9 +96,11 @@ const InvoiceTableRow = ({
 
   const quantity = invoiceItems[index]?.quantity;
 
-  const SaleOrPurchasePrice = isPurchase
-    ? invoiceItems[index]?.name?.purchase_price
-    : invoiceItems[index]?.name?.sales_price;
+  const SaleOrPurchasePrice = partyWiseItemRate
+    ? partyWiseItemRate?.rate
+    : isPurchase
+      ? invoiceItems[index]?.name?.purchase_price
+      : invoiceItems[index]?.name?.sales_price;
 
   const transactionSaleOrPurchasePrice = isPurchase
     ? transactionItem?.purchase_price
@@ -347,9 +349,11 @@ const InvoiceTableRow = ({
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
-                  const SaleOrPurchasePriceForUnit = isPurchase
-                    ? invoiceItems[index]?.name?.purchase_price
-                    : invoiceItems[index]?.name?.sales_price;
+                  const SaleOrPurchasePriceForUnit = partyWiseItemRate
+                    ? Number(partyWiseItemRate.rate)
+                    : isPurchase
+                      ? invoiceItems[index]?.name?.purchase_price
+                      : invoiceItems[index]?.name?.sales_price;
 
                   const wholesalePriceOrSalePrice =
                     Number(quantity) >= wholeSale.wholesaleQuantity &&
@@ -728,8 +732,6 @@ const InvoiceInputCell = React.forwardRef(
         parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
       onChange(output.replace(decimalSeparator, "."));
     };
-
-    console.log("value table", value);
 
     const { preferences } = useUserStore();
 

@@ -30,6 +30,8 @@ import {
   transactionRelatedKeys,
 } from "../reports/queries-mutations";
 import { inventoryKeys } from "@/query-mutations/inventory";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 // queries
 const transactionKeys = {
@@ -219,6 +221,11 @@ function useInvalidateAllQueriesRelatedToTransaction({
   invalidateSerialNumbers = true,
 } = {}) {
   const queryClient = useQueryClient();
+  const { inventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+    })),
+  );
   return () => {
     queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
 
@@ -243,6 +250,12 @@ function useInvalidateAllQueriesRelatedToTransaction({
     queryClient.invalidateQueries({
       queryKey: ["bill-gallery", "list", "infinite"],
     });
+
+    if (inventorySettings?.partyWiseItemRate) {
+      queryClient.invalidateQueries({
+        queryKey: ["inventory", "party-wise-item-rate"],
+      });
+    }
 
     if (invalidateSerialNumbers) {
       queryClient.invalidateQueries({
