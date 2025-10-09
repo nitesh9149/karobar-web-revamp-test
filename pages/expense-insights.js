@@ -38,13 +38,13 @@ export default function ExpenseInsightsPage() {
         />
       </PageHeader>
 
-      <div className="space-y-6 mt-6">
+      <div className="mt-6 space-y-6">
         <InsightsAnalytics
           type="expense"
           intent="secondary"
           duration={duration}
         />
-        <div className="items-start grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid items-start grid-cols-1 gap-6 md:grid-cols-2">
           <AccountsBreakDownCard
             type="expense"
             duration={duration}
@@ -87,7 +87,7 @@ function CategoriesBreakDownCard({ duration }) {
           {data?.length === 5 ? (
             <InsightLink
               label="viewAllCategoriesBreakdown"
-              href={`/expense/top/categories-breakdown`}
+              href={`/expense/top/categories-breakdown?duration=${duration}`}
             />
           ) : null}
         </InsightList>
