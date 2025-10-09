@@ -22,6 +22,7 @@ import {
   updateSerialNumber,
   getInventoryReportsOverview,
   getInventoryItemSearchList,
+  getPartyWiseItemRate,
 } from "@/services/inventory";
 import {
   keepPreviousData,
@@ -69,7 +70,7 @@ export const inventoryKeys = {
 // queries
 function useInfiniteInventoryList(
   { isDefaultParams, ...params } = {},
-  options
+  options,
 ) {
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -93,7 +94,7 @@ function useInfiniteInventoryList(
 
 function useInfiniteInventorySearchList(
   { isDefaultParams, ...params } = {},
-  options
+  options,
 ) {
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -209,7 +210,7 @@ function useAllInventoryUnits() {
 //inventory item transaction
 function useInfiniteInventoryTransactionList(
   { isDefaultParams, ...params } = {},
-  options
+  options,
 ) {
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -420,7 +421,7 @@ function useReduceSerialNumber({ id, onSuccess, onError }) {
 
 function useDeleteInventorySerialNumber(
   id,
-  { itemId, onSuccess, onError } = {}
+  { itemId, onSuccess, onError } = {},
 ) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -434,6 +435,14 @@ function useDeleteInventorySerialNumber(
     onError(errorResponse) {
       onError?.(errorResponse);
     },
+  });
+}
+
+function usePartyWiseItemRate(idx, params, options) {
+  return useQuery({
+    queryKey: ["inventory", "party-wise-item-rate", idx, params],
+    queryFn: getPartyWiseItemRate(idx, params),
+    ...options,
   });
 }
 
@@ -460,4 +469,5 @@ export {
   useDeleteItemPermanently,
   useDeleteItemTransaction,
   useInfiniteInventorySearchList,
+  usePartyWiseItemRate,
 };

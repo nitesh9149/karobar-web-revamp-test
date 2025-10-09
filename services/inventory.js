@@ -44,7 +44,7 @@ function updateInventoryItem(idx) {
     const response = await authAxios.patch(
       `/inventory-items/${idx}/`,
       formData,
-      { params }
+      { params },
     );
     return response.data;
   };
@@ -61,7 +61,7 @@ function getAllInventoryCategories(params) {
       "/inventory-categories/search-categories/",
       {
         params,
-      }
+      },
     );
     return response.data;
   };
@@ -80,7 +80,7 @@ function getInventoryTransactionList({ itemId, ...params }) {
       `/inventory-items/${itemId}/transactions/`,
       {
         params: { ...params, page: pageParam },
-      }
+      },
     );
     return response.data;
   };
@@ -111,7 +111,7 @@ function addReduceStock(id) {
   return async (formData) => {
     const response = await authAxios.post(
       `/inventory-items/${id}/add-reduce-stock/`,
-      formData
+      formData,
     );
     return response.data;
   };
@@ -120,14 +120,14 @@ function addReduceStock(id) {
 async function updateItemStock({ id, ...payload }) {
   const response = await authAxios.patch(
     `/inventory-items/transactions/${id}/`,
-    payload
+    payload,
   );
   return response.data;
 }
 
 async function deleteItemTransaction(idx) {
   const response = await authAxios.delete(
-    `/inventory-items/transactions/${idx}/`
+    `/inventory-items/transactions/${idx}/`,
   );
   return response.data;
 }
@@ -146,7 +146,7 @@ function updateSerialNumber(id) {
   return async (formData) => {
     const response = await authAxios.patch(
       `/inventory-serial-numbers/${id}/`,
-      formData
+      formData,
     );
     return response.data;
   };
@@ -162,7 +162,7 @@ function reduceSerialNumber() {
   return async (formData) => {
     const response = await authAxios.post(
       `/inventory-serial-numbers/reduce-stock/`,
-      formData
+      formData,
     );
     return response.data;
   };
@@ -173,7 +173,7 @@ function updateInventoryBatches(id) {
   return async (formData) => {
     const response = await authAxios.patch(
       `/inventory-batches/${id}/`,
-      formData
+      formData,
     );
     return response.data;
   };
@@ -195,9 +195,21 @@ async function restoreItem(idx) {
 async function deleteItemPermanently(params) {
   const response = await authAxios.post(
     `/inventory-items/delete-permanently/`,
-    { ...params }
+    { ...params },
   );
   return response.data;
+}
+
+function getPartyWiseItemRate(idx, params) {
+  return async () => {
+    const response = await authAxios.get(
+      `/inventory-items/${idx}/party-wise-item-rate/`,
+      {
+        params,
+      },
+    );
+    return response.data;
+  };
 }
 
 export {
@@ -225,4 +237,5 @@ export {
   deleteItemTransaction,
   updateItemStock,
   getInventoryItemSearchList,
+  getPartyWiseItemRate,
 };
