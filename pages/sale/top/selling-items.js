@@ -20,8 +20,11 @@ import {
 } from "@/features/dashboard/components/insights-page-actions";
 import useValidateParams from "@/hooks/use-validate-params";
 import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 function TopSellingItems() {
+  const { t } = useTranslation();
+
   const duration = useValidateParams({
     name: "duration",
     obj: INSIGHT_DURATIONS,
@@ -48,7 +51,7 @@ function TopSellingItems() {
     [data?.pages],
   );
 
-  const pageTitle = `Top Selling Items (${DURATION_TITLE_MAPPING[duration]})`;
+  const pageTitle = `${t("topSellingItems")} (${t(DURATION_TITLE_MAPPING[duration])})`;
   return (
     <Page>
       <NextSeo title={pageTitle} />

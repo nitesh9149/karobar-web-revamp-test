@@ -22,6 +22,8 @@ import useValidateParams from "@/hooks/use-validate-params";
 import { NextSeo } from "@/lib/next-seo";
 
 function TopCustomers() {
+  const { t } = useTranslation();
+
   const duration = useValidateParams({
     name: "duration",
     obj: INSIGHT_DURATIONS,
@@ -51,7 +53,7 @@ function TopCustomers() {
     [data?.pages],
   );
 
-  const pageTitle = `Top Customers (${DURATION_TITLE_MAPPING[duration]})`;
+  const pageTitle = `${t("topSuppliers")} (${t(DURATION_TITLE_MAPPING[duration])})`;
 
   return (
     <Page>

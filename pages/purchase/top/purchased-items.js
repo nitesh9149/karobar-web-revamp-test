@@ -22,6 +22,8 @@ import React, { useMemo, useRef } from "react";
 import { useInView } from "react-intersection-observer";
 
 function TopPurchasedItemsPage() {
+  const { t } = useTranslation();
+
   const duration = useValidateParams({
     name: "duration",
     obj: INSIGHT_DURATIONS,
@@ -51,7 +53,7 @@ function TopPurchasedItemsPage() {
     [data?.pages],
   );
 
-  const pageTitle = `Top Purchased Items (${DURATION_TITLE_MAPPING[duration]})`;
+  const pageTitle = `${t("topPurchasedItems")} (${t(DURATION_TITLE_MAPPING[duration])})`;
 
   return (
     <Page>

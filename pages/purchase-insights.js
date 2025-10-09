@@ -26,7 +26,7 @@ export default function PurchaseInsightsPage() {
       </PageHeader>
       <div className="mt-6 space-y-6">
         <InsightsAnalytics type="purchase" duration={duration} intent="blue" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+        <div className="grid items-start grid-cols-1 gap-6 md:grid-cols-2">
           <div className="space-y-6">
             <AccountsBreakDownCard
               type="purchase"
