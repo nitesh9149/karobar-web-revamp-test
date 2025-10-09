@@ -100,10 +100,7 @@ const ConfirmSaleItemCard = ({ item }) => {
   const { t } = useTranslation();
   return (
     <div className="bg-tertiary p-3 rounded-4 space-y-3">
-      <HeadingSm>
-        {item?.title} (
-        {isOutOfStock ? t("outOfStock") : islowStock ? t("lowStock") : ""})
-      </HeadingSm>
+      <HeadingSm>{item?.title}</HeadingSm>
       <div className="grid grid-cols-3">
         <div className="space-y-1">
           <BodySm>{t("currentStock")}:</BodySm>
