@@ -1139,7 +1139,8 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
     ...pdfStyle.justifyBetween,
   };
 
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, numberFormatter, decimalFormatter } =
+    useBridgeContext();
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
 
   const totalCharges = additionalCharges?.reduce(
