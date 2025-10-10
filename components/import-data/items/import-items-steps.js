@@ -14,14 +14,9 @@ function ImportItemsSteps() {
           description="downloadSampleExcelAndEnterYourData"
         >
           <figure className="relative aspect-[6.4]">
-            <RegionImage
-              fill
-              alt="Import Item Sample"
-              src="items-sample.png"
-              className="object-cover object-top"
-            />
+            <RegionImage fill alt="Import Item Sample" src="items-sample.png" />
           </figure>
-          <div className="flex md:flex-row flex-col gap-3 mt-4">
+          <div className="flex flex-col gap-3 mt-4 md:flex-row">
             <DownloadSampleButton sample="item">
               {t("downloadSampleFile")}
             </DownloadSampleButton>

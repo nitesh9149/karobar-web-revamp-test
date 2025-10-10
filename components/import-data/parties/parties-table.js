@@ -25,13 +25,31 @@ import {
 } from "@/components/ui/hover-card";
 import { useTranslation } from "@/lib/next-i18next";
 
-const partyColumnMap = {
-  "party name": "name",
-  "phone number": "phone_number",
-  "customer/supplier": "party_type",
-  "opening balance": "opening_balance",
-  address: "address",
-  "receivable/payable": "balance_type",
+export const partyRegionHeaderMap = {
+  indonesia: {
+    "nama pihak": "party name",
+    "nomor telepon": "phone number",
+    "pelanggan/pemasok": "customer/supplier",
+    "saldo awal": "opening balance",
+    "terima/bayar": "receivable/payable",
+    alamat: "address",
+  },
+  bangladesh: {
+    "party name": "party name",
+    "phone number": "phone number",
+    "customer/supplier": "customer/supplier",
+    "opening balance": "opening balance",
+    "receivable/payable": "receivable/payable",
+    address: "address",
+  },
+  nepal: {
+    "party name": "party name",
+    "phone number": "phone number",
+    "customer/supplier": "customer/supplier",
+    "opening balance": "opening balance",
+    "receivable/payable": "receivable/payable",
+    address: "address",
+  },
 };
 
 export const partyColumns = [
@@ -42,6 +60,15 @@ export const partyColumns = [
   "receivable/payable",
   "address",
 ];
+
+const partyColumnMap = {
+  "party name": "name",
+  "phone number": "phone_number",
+  "customer/supplier": "party_type",
+  "opening balance": "opening_balance",
+  address: "address",
+  "receivable/payable": "balance_type",
+};
 
 const partyColumnsTransKeyMapping = {
   "party name": "partyName",
@@ -101,7 +128,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
               {typeof cell === "object" ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <button className="flex gap-2 items-center text-icon-error">
+                    <button className="flex items-center gap-2 text-icon-error">
                       <span>
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
