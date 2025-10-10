@@ -168,21 +168,21 @@ export const ManageInventorySections = () => {
         </div>
       </div>
       {/* others section removed for now */}
-      <div className="space-y-2">
+      {/* <div className="space-y-2">
         <BodyMd className="font-medium text-default-tertiary">Others</BodyMd>
         <Card className="lg:flex-col lg:items-start">
           <div className="flex items-center gap-2">
             <BodyMd className="font-medium">
               {t("stockCalculationMethod")}
             </BodyMd>
-            {/* <Tooltip>
+            <Tooltip>
               <TooltipTrigger asChild>
                 <IconButton intent="ghost" size="1">
                   <InfoIcon />
                 </IconButton>
               </TooltipTrigger>
               <TooltipContent className="max-w-40" title="Stock info" />
-            </Tooltip> */}
+            </Tooltip>
           </div>
           <ButtonRadioGroup
             defaultValue={inventorySettings?.stockCalculationMethod || "wacc"}
@@ -216,7 +216,7 @@ export const ManageInventorySections = () => {
             </ButtonRadioItem>
           </ButtonRadioGroup>
         </Card>
-      </div>
+      </div> */}
     </>
   );
 };
