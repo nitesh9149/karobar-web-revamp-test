@@ -28,6 +28,8 @@ import { type DebouncedFunc, type DebounceSettings } from "lodash";
 import { useUserStore } from "./stores/user";
 import { ValueOf } from "./types";
 import FiscalYearTypeEnum from "./config/region/fiscal-year-type";
+import { itemRegionHeaderMap } from "./components/import-data/items/items-table";
+import { partyRegionHeaderMap } from "./components/import-data/parties/parties-table";
 
 function debounce<T extends (...args: any[]) => any>(
   fn: T,
@@ -775,6 +777,15 @@ function sanitizeExcelValueOfObj(payload: object) {
   }, {});
 }
 
+function sheetHeaderMapper(title: string, type: "parties" | "items"): string {
+  const country = process.env.NEXT_PUBLIC_REGION;
+  const currentMapper =
+    type === "parties"
+      ? partyRegionHeaderMap[country]
+      : itemRegionHeaderMap[country] || {};
+  return currentMapper[title] || title;
+}
+
 function isGreaterThanGivenDigits(value: number | string): boolean {
   const user = useUserStore.getState().user;
   const country = region.countries.find(
@@ -904,4 +915,5 @@ export {
   isGreaterThanGivenDigits,
   getManualOrNumber,
   getFiscalYear,
+  sheetHeaderMapper,
 };

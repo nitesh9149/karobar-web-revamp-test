@@ -22,6 +22,40 @@ import { ImportEmptySection } from "../import-empty-section";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ImportDataHoverCard } from "../parties/parties-table";
 import { useTranslation } from "@/lib/next-i18next";
+import { countries } from "@/config/region";
+
+export const itemRegionHeaderMap = {
+  indonesia: {
+    "nama barang": "item name",
+    kategori: "category",
+    "harga jual": "sales price",
+    "harga beli": "purchase price",
+    "stok awal": "opening stock",
+    "jumlah stok menipis": "low stock",
+    "kode barang": "item code",
+    deskripsi: "description",
+  },
+  bangladesh: {
+    "item name": "item name",
+    category: "category",
+    "sales price": "sales price",
+    "purchase price": "purchase price",
+    "opening stock": "opening stock",
+    "low stock": "low stock",
+    "item code": "item code",
+    description: "description",
+  },
+  nepal: {
+    "item name": "item name",
+    category: "category",
+    "sales price": "sales price",
+    "purchase price": "purchase price",
+    "opening stock": "opening stock",
+    "low stock": "low stock",
+    "item code": "item code",
+    description: "description",
+  },
+};
 
 export const itemColumns = [
   "item name",
@@ -107,7 +141,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
               {typeof cell === "object" ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <button className="flex gap-2 items-center text-icon-error">
+                    <button className="flex items-center gap-2 text-icon-error">
                       <span>
                         <svg
                           xmlns="http://www.w3.org/2000/svg"

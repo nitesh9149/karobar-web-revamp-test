@@ -16,6 +16,11 @@ import { useTranslation } from "@/lib/next-i18next";
 export const balanceTypes = ["receivable", "payable"];
 export const partyTypes = ["customer", "supplier"];
 
+if (process.env.NEXT_PUBLIC_REGION === "indonesia") {
+  balanceTypes.push("terima", "bayar");
+  partyTypes.push("pelanggan", "pemasok");
+}
+
 const tabOptions = [
   {
     label: "partiesToImport",
@@ -188,7 +193,7 @@ export default function ImportPartiesPage() {
       <Page>
         {!!data.length ? (
           <Fragment>
-            <div className="gap-x-3 flex items-center">
+            <div className="flex items-center gap-x-3">
               <CancelEditDialog
                 onBack={() => {
                   setData([]);
@@ -218,7 +223,7 @@ export default function ImportPartiesPage() {
                   </TabsTrigger>
                 ))}
               </TabsList>
-              <div className="mt-6 w-full">
+              <div className="w-full mt-6">
                 <TabsContent value={tabOptions[0].value}>
                   <PartiesTable
                     deleteRow={deleteRow}
@@ -241,7 +246,7 @@ export default function ImportPartiesPage() {
         ) : (
           <Fragment>
             <PageHeader title="importPartiesIn3Steps" />
-            <div className="mt-6 grid md:grid-cols-2 gap-8">
+            <div className="grid gap-8 mt-6 md:grid-cols-2">
               <ImportPartiesSteps />
               <CsvDropzone type={PARTIES} populate={populate} />
             </div>
