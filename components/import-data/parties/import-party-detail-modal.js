@@ -97,26 +97,38 @@ function ImportPartyDetailForm({
 
   const schema = useSchema();
 
+  const getPartyType = () => {
+    if (initialValues?.party_type === "customer") return "customer";
+    if (initialValues?.party_type === "supplier") return "supplier";
+    //indonesian
+    if (initialValues?.party_type === "pelanggan") return "customer";
+    if (initialValues?.party_type === "pemasok") return "supplier";
+    //fallback
+    return partyTypes[0].value;
+  };
+
+  const getBalanceType = () => {
+    if (initialValues?.balance_type === "receivable") return "receivable";
+    if (initialValues?.balance_type === "payable") return "payable";
+    //indonesian
+    if (initialValues?.balance_type === "terima") return "receivable";
+    if (initialValues?.balance_type === "bayar") return "payable";
+    //fallback
+    return balanceTypes[0].value;
+  };
+
   const form = useForm({
     errors: memoizedErrors,
     resolver: zodResolver(schema),
     defaultValues: {
       name: initialValues?.name?.toString() || "",
       phoneNumber: initialValues?.phone_number?.toString() || "",
-      partyType:
-        initialValues?.party_type === "customer" ||
-        initialValues.party_type === "supplier"
-          ? initialValues.party_type
-          : partyTypes[0].value,
+      partyType: getPartyType(),
       partyAddress: initialValues?.address?.toString() || "",
       openingBalance: initialValues?.opening_balance
         ? Math.abs(initialValues.opening_balance)
         : 0,
-      openingBalanceType:
-        initialValues?.balance_type === "receivable" ||
-        initialValues.balance_type === "payable"
-          ? initialValues.balance_type
-          : balanceTypes[0].value,
+      openingBalanceType: getBalanceType(),
     },
   });
 
@@ -165,12 +177,13 @@ function ImportPartyDetailForm({
   });
 
   async function onSubmit(values) {
-    const { name, phoneNumber, openingBalance } = values;
+    const { name, phoneNumber, openingBalance, partyType } = values;
     const payload = {
       name,
       //should pass "" instead of 0 to the backend
       phone_number: !phoneNumber ? "" : phoneNumber,
       opening_balance: openingBalance,
+      party_type: partyType,
     };
     //check if the party phone number or name already exists in database
     checkPartyMutation.mutate({
@@ -187,7 +200,7 @@ function ImportPartyDetailForm({
         onSubmit={form.handleSubmit(onSubmit)}
       >
         <DialogContentBorderedScrollableArea>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <FormField
               control={form.control}
               name="name"
