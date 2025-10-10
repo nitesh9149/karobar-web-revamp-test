@@ -53,7 +53,7 @@ function TopCustomers() {
     [data?.pages],
   );
 
-  const pageTitle = `${t("topSuppliers")} (${t(DURATION_TITLE_MAPPING[duration])})`;
+  const pageTitle = `${t("topCustomers")} (${t(DURATION_TITLE_MAPPING[duration])})`;
 
   return (
     <Page>
