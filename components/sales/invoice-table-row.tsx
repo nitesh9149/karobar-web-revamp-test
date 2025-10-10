@@ -96,11 +96,12 @@ const InvoiceTableRow = ({
 
   const quantity = invoiceItems[index]?.quantity;
 
-  const SaleOrPurchasePrice = partyWiseItemRate
-    ? partyWiseItemRate?.rate
-    : isPurchase
-      ? invoiceItems[index]?.name?.purchase_price
-      : invoiceItems[index]?.name?.sales_price;
+  const SaleOrPurchasePrice =
+    partyWiseItemRate && !partyWiseItemRate?.secondary_unit
+      ? partyWiseItemRate?.rate
+      : isPurchase
+        ? invoiceItems[index]?.name?.purchase_price
+        : invoiceItems[index]?.name?.sales_price;
 
   const transactionSaleOrPurchasePrice = isPurchase
     ? transactionItem?.purchase_price
@@ -189,13 +190,14 @@ const InvoiceTableRow = ({
 
   useEffect(() => {
     if (inventorySettings?.partyWiseItemRate && partyWiseItemRate) {
-      setValue(`invoiceItems.${index}.rate`, Number(partyWiseItemRate.rate));
+      setValue(`invoiceItems.${index}.rate`, Number(SaleOrPurchasePrice));
     }
   }, [
     partyWiseItemRate,
     index,
     setValue,
     inventorySettings?.partyWiseItemRate,
+    SaleOrPurchasePrice,
   ]);
 
   return (
@@ -236,7 +238,6 @@ const InvoiceTableRow = ({
                             : Number(data?.sales_price),
                         );
                       }
-
                       form.setValue(
                         `invoiceItems.${index}.secondaryUnit`,
                         false,
@@ -349,34 +350,48 @@ const InvoiceTableRow = ({
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
-                  const SaleOrPurchasePriceForUnit = partyWiseItemRate
-                    ? Number(partyWiseItemRate.rate)
-                    : isPurchase
-                      ? invoiceItems[index]?.name?.purchase_price
-                      : invoiceItems[index]?.name?.sales_price;
+                  const SaleOrPurchasePriceForUnit =
+                    partyWiseItemRate && !partyWiseItemRate?.secondary_unit
+                      ? Number(partyWiseItemRate.rate)
+                      : isPurchase
+                        ? invoiceItems[index]?.name?.purchase_price
+                        : invoiceItems[index]?.name?.sales_price;
 
                   const wholesalePriceOrSalePrice =
                     Number(quantity) >= wholeSale.wholesaleQuantity &&
                     wholeSale.wholesaleQuantity
                       ? wholeSale.wholesalePrice
                       : SaleOrPurchasePriceForUnit;
-                  const salesPrice =
-                    secondaryUnitSalesPrice && conversionRate && !isPurchase
-                      ? secondaryUnitSalesPrice
-                      : conversionRate
-                        ? Number(
-                            (
-                              Number(SaleOrPurchasePriceForUnit) /
-                              conversionRate
-                            ).toFixed(2),
-                          )
-                        : Number(
-                            editMode && transactionItem
-                              ? transactionSaleOrPurchasePrice
-                              : wholesalePriceOrSalePrice,
-                          );
 
-                  form.setValue(`invoiceItems.${index}.rate`, salesPrice);
+                  if (partyWiseItemRate?.secondary_unit) {
+                    const salesPrice = conversionRate
+                      ? partyWiseItemRate?.rate
+                      : Number(
+                          editMode && transactionItem
+                            ? transactionSaleOrPurchasePrice
+                            : wholesalePriceOrSalePrice,
+                        );
+                    form.setValue(`invoiceItems.${index}.rate`, salesPrice);
+                  } else {
+                    const salesPrice =
+                      secondaryUnitSalesPrice && conversionRate && !isPurchase
+                        ? secondaryUnitSalesPrice
+                        : conversionRate
+                          ? Number(
+                              (
+                                Number(SaleOrPurchasePriceForUnit) /
+                                conversionRate
+                              ).toFixed(2),
+                            )
+                          : Number(
+                              editMode && transactionItem
+                                ? transactionSaleOrPurchasePrice
+                                : wholesalePriceOrSalePrice,
+                            );
+
+                    form.setValue(`invoiceItems.${index}.rate`, salesPrice);
+                  }
+
                   form.setValue(
                     `invoiceItems.${index}.secondaryUnit`,
                     conversionRate ? true : false,
@@ -424,7 +439,15 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="rate"
+                wholeSaleApplied={
+                  !!(
+                    Number(quantity) >= wholeSale?.wholesaleQuantity &&
+                    wholeSale?.wholesaleQuantity &&
+                    !isSecondaryUnitEnabled
+                  )
+                }
                 partyWiseItemRate={partyWiseItemRate}
+                isSecondaryUnitEnabled={isSecondaryUnitEnabled}
                 onChange={(value) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
@@ -688,6 +711,8 @@ const InvoiceInputCell = React.forwardRef(
       onChange,
       partyWiseItemRate = null,
       value,
+      isSecondaryUnitEnabled = false,
+      wholeSaleApplied = false,
       ...props
     },
     ref,
@@ -748,9 +773,12 @@ const InvoiceInputCell = React.forwardRef(
     const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
 
     const showInfoIcon =
-      inventorySettings?.partyWiseItemRate &&
-      partyWiseItemRate &&
-      partyWiseItemRate?.changed;
+      !!(
+        inventorySettings?.partyWiseItemRate &&
+        partyWiseItemRate?.changed &&
+        ((isSecondaryUnitEnabled && partyWiseItemRate?.secondary_unit) ||
+          (!isSecondaryUnitEnabled && !partyWiseItemRate?.secondary_unit))
+      ) && !wholeSaleApplied;
 
     return (
       <td className={cn("relative p-0 h-12 border-border border", className)}>
@@ -891,7 +919,7 @@ const InvoiceInputCell = React.forwardRef(
         )}
         {name === "rate" && showInfoIcon && (
           <Tooltip>
-            <TooltipTrigger>
+            <TooltipTrigger type="button">
               <span className="absolute text-default inset-y-0 right-2 flex items-center">
                 <InfoIconBlueFilled />
               </span>
