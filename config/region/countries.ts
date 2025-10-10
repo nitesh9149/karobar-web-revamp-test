@@ -34,6 +34,8 @@ class Country {
   reportPanNumberTerm: string;
   userSubscriptionCount: string;
 
+  showProformaInvoice: boolean;
+
   constructor({
     name,
     code,
@@ -59,6 +61,7 @@ class Country {
     reportPanNumberTerm,
     userSubscriptionCount,
     fiscalYearType,
+    showProformaInvoice,
   }: {
     name: string;
     code: string;
@@ -83,6 +86,7 @@ class Country {
     reportPanNumberTerm: string;
     userSubscriptionCount: string;
     fiscalYearType?: FiscalYearTypeEnum;
+    showProformaInvoice?: boolean;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -112,6 +116,7 @@ class Country {
     this.reportPanNumberTerm = reportPanNumberTerm;
     this.userSubscriptionCount = userSubscriptionCount;
     this.fiscalYearType = fiscalYearType ?? FiscalYearTypeEnum.calendarYear;
+    this.showProformaInvoice = showProformaInvoice ?? false;
   }
 }
 
@@ -146,6 +151,7 @@ const countries = {
     reportPanNumberTerm: "reportPanNumberTerm",
 
     userSubscriptionCount: "2 Lakh+",
+    showProformaInvoice: true,
   }),
 
   indonesia: new Country({
@@ -175,6 +181,7 @@ const countries = {
     reportPanNumberTerm: "reportPanNumberTerm",
 
     userSubscriptionCount: "30,000+",
+    showProformaInvoice: false,
   }),
 
   bangladesh: new Country({
@@ -202,6 +209,7 @@ const countries = {
     reportPanNumberTerm: "reportVatNumberTerm",
 
     userSubscriptionCount: "১০,০০০+",
+    showProformaInvoice: false,
   }),
 };
 

@@ -1523,20 +1523,19 @@ const StandardPreviewInvoicePdf = ({
               <View></View>
             )}
 
-            {invoiceDetails?.type == "sale" &&
-              country.code === countries.nepal.code && (
-                <Text
-                  style={{
-                    fontWeight: 400,
-                    color: "#211f26",
-                    fontSize: 8 * scale,
-                    // fontStyle: "italic",
-                    marginTop: 18.5 * scale,
-                  }}
-                >
-                  *{t("proformaInvoice")}
-                </Text>
-              )}
+            {invoiceDetails?.type == "sale" && country.showProformaInvoice && (
+              <Text
+                style={{
+                  fontWeight: 400,
+                  color: "#211f26",
+                  fontSize: 8 * scale,
+                  // fontStyle: "italic",
+                  marginTop: 18.5 * scale,
+                }}
+              >
+                *{t("proformaInvoice")}
+              </Text>
+            )}
           </View>
 
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
@@ -1605,20 +1604,19 @@ const CompactPreviewInvoicePdf = ({
               </View>
             )}
 
-            {invoiceDetails?.type == "sale" &&
-              country.code === countries.nepal.code && (
-                <Text
-                  style={{
-                    fontWeight: 400,
-                    color: "#211f26",
-                    fontSize: 8 * scale,
-                    // fontStyle: "italic",
-                    marginTop: 18.5 * scale,
-                  }}
-                >
-                  *{t("proformaInvoice")}
-                </Text>
-              )}
+            {invoiceDetails?.type == "sale" && country.showProformaInvoice && (
+              <Text
+                style={{
+                  fontWeight: 400,
+                  color: "#211f26",
+                  fontSize: 8 * scale,
+                  // fontStyle: "italic",
+                  marginTop: 18.5 * scale,
+                }}
+              >
+                *{t("proformaInvoice")}
+              </Text>
+            )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
             <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />
