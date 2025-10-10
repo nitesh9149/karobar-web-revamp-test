@@ -17,12 +17,11 @@ function ImportPartiesSteps() {
             <RegionImage
               fill
               alt="Import Party Sample"
-              className="object-cover"
               src="party-sample.png"
             />
           </figure>
 
-          <div className="flex md:flex-row flex-col gap-3 mt-4">
+          <div className="flex flex-col gap-3 mt-4 md:flex-row">
             <DownloadSampleButton sample="party">
               {t("downloadSampleFile")}
             </DownloadSampleButton>
