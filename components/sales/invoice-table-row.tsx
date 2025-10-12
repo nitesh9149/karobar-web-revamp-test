@@ -63,6 +63,8 @@ const InvoiceTableRow = ({
 
   const [isInitialMount, setIsInitialMount] = useState(true);
 
+  const [isSecondaryUnitSelected, setIsSecondaryUnitSelected] = useState(false);
+
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
@@ -95,6 +97,8 @@ const InvoiceTableRow = ({
   const invoiceItems = form.watch("invoiceItems");
 
   const quantity = invoiceItems[index]?.quantity;
+
+  const getConversionRate = invoiceItems[index]?.name?.conversion_rate ?? null;
 
   const SaleOrPurchasePrice =
     partyWiseItemRate && !partyWiseItemRate?.secondary_unit
@@ -190,7 +194,13 @@ const InvoiceTableRow = ({
 
   useEffect(() => {
     if (inventorySettings?.partyWiseItemRate && partyWiseItemRate) {
-      setValue(`invoiceItems.${index}.rate`, Number(SaleOrPurchasePrice));
+      if (partyWiseItemRate?.secondary_unit) {
+        onUnitChange(getConversionRate);
+        setValue(`invoiceItems.${index}.secondaryUnit`, true);
+        setValue(`invoiceItems.${index}.rate`, Number(partyWiseItemRate?.rate));
+      } else {
+        setValue(`invoiceItems.${index}.rate`, Number(SaleOrPurchasePrice));
+      }
     }
   }, [
     partyWiseItemRate,
@@ -198,6 +208,7 @@ const InvoiceTableRow = ({
     setValue,
     inventorySettings?.partyWiseItemRate,
     SaleOrPurchasePrice,
+    getConversionRate,
   ]);
 
   return (
@@ -346,16 +357,14 @@ const InvoiceTableRow = ({
                 value={field.value}
                 units={units}
                 ref={inputRef}
+                partyWiseItemRate={partyWiseItemRate}
                 currentUnitValue={currentUnitValue}
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
-                  const SaleOrPurchasePriceForUnit =
-                    partyWiseItemRate && !partyWiseItemRate?.secondary_unit
-                      ? Number(partyWiseItemRate.rate)
-                      : isPurchase
-                        ? invoiceItems[index]?.name?.purchase_price
-                        : invoiceItems[index]?.name?.sales_price;
+                  const SaleOrPurchasePriceForUnit = isPurchase
+                    ? invoiceItems[index]?.name?.purchase_price
+                    : invoiceItems[index]?.name?.sales_price;
 
                   const wholesalePriceOrSalePrice =
                     Number(quantity) >= wholeSale.wholesaleQuantity &&
@@ -363,40 +372,33 @@ const InvoiceTableRow = ({
                       ? wholeSale.wholesalePrice
                       : SaleOrPurchasePriceForUnit;
 
-                  if (partyWiseItemRate?.secondary_unit) {
-                    const salesPrice = conversionRate
-                      ? partyWiseItemRate?.rate
-                      : Number(
-                          editMode && transactionItem
-                            ? transactionSaleOrPurchasePrice
-                            : wholesalePriceOrSalePrice,
-                        );
-                    form.setValue(`invoiceItems.${index}.rate`, salesPrice);
-                  } else {
-                    const salesPrice =
-                      secondaryUnitSalesPrice && conversionRate && !isPurchase
-                        ? secondaryUnitSalesPrice
-                        : conversionRate
-                          ? Number(
-                              (
-                                Number(SaleOrPurchasePriceForUnit) /
-                                conversionRate
-                              ).toFixed(2),
-                            )
-                          : Number(
-                              editMode && transactionItem
-                                ? transactionSaleOrPurchasePrice
-                                : wholesalePriceOrSalePrice,
-                            );
+                  const salesPrice =
+                    secondaryUnitSalesPrice && conversionRate && !isPurchase
+                      ? secondaryUnitSalesPrice
+                      : conversionRate
+                        ? Number(
+                            (
+                              Number(SaleOrPurchasePriceForUnit) /
+                              conversionRate
+                            ).toFixed(2),
+                          )
+                        : Number(
+                            editMode && transactionItem
+                              ? transactionSaleOrPurchasePrice
+                              : wholesalePriceOrSalePrice,
+                          );
 
-                    form.setValue(`invoiceItems.${index}.rate`, salesPrice);
-                  }
+                  form.setValue(`invoiceItems.${index}.rate`, salesPrice);
 
                   form.setValue(
                     `invoiceItems.${index}.secondaryUnit`,
                     conversionRate ? true : false,
                   );
                   onUnitChange(conversionRate);
+
+                  if (Number(conversionRate) > 0) {
+                    setIsSecondaryUnitSelected(true);
+                  }
                 }}
                 name="quantity"
                 onChange={(value) => {
@@ -446,8 +448,9 @@ const InvoiceTableRow = ({
                     !isSecondaryUnitEnabled
                   )
                 }
-                partyWiseItemRate={partyWiseItemRate}
                 isSecondaryUnitEnabled={isSecondaryUnitEnabled}
+                partyWiseItemRate={partyWiseItemRate}
+                isSecondaryUnitSelected={isSecondaryUnitSelected}
                 onChange={(value) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
@@ -712,6 +715,7 @@ const InvoiceInputCell = React.forwardRef(
       partyWiseItemRate = null,
       value,
       isSecondaryUnitEnabled = false,
+      isSecondaryUnitSelected = false,
       wholeSaleApplied = false,
       ...props
     },
@@ -722,6 +726,9 @@ const InvoiceInputCell = React.forwardRef(
       useShallow((state) => ({
         inventorySettings: state.settings.inventorySettings,
       })),
+    );
+    const [showUnitsSelect, setShowUnitSelect] = useState(
+      !inventorySettings?.partyWiseItemRate,
     );
 
     const parts = new Intl.NumberFormat(
@@ -778,7 +785,15 @@ const InvoiceInputCell = React.forwardRef(
         partyWiseItemRate?.changed &&
         ((isSecondaryUnitEnabled && partyWiseItemRate?.secondary_unit) ||
           (!isSecondaryUnitEnabled && !partyWiseItemRate?.secondary_unit))
-      ) && !wholeSaleApplied;
+      ) &&
+      !wholeSaleApplied &&
+      !isSecondaryUnitSelected;
+
+    useEffect(() => {
+      if (partyWiseItemRate) {
+        setShowUnitSelect(true);
+      }
+    }, [partyWiseItemRate]);
 
     return (
       <td className={cn("relative p-0 h-12 border-border border", className)}>
@@ -837,7 +852,7 @@ const InvoiceInputCell = React.forwardRef(
               )}
               {...props}
             />
-            {units.length > 0 && (
+            {showUnitsSelect && units?.length > 0 && (
               <Select
                 value={currentUnitValue}
                 onValueChange={(unit) => {
