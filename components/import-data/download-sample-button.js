@@ -9,19 +9,21 @@ function DownloadSampleButton({ sample, ...props }) {
 
   async function handleDownloadSample() {
     setDownloading(true);
-
     const isPartySample = sample === "party";
-
     const link = document.createElement("a");
-
     const region = process.env.NEXT_PUBLIC_REGION;
 
-    link.href =
+    const fileUrl =
       `/region/${region}` +
       (isPartySample
         ? "/xlsx/import-parties-sample.xlsx"
         : "/xlsx/import-items-sample.xlsx");
 
+    const response = await fetch(fileUrl);
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    link.href = url;
     link.download = isPartySample
       ? `${countries[region].importPartiesSampleName}.xlsx`
       : `${countries[region].importItemsSampleName}.xlsx`;
