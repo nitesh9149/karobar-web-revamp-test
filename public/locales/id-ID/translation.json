@@ -1717,7 +1717,5 @@
   "partyWiseItemRateDescription": "Jika Anda ingin menjual barang dengan harga berbeda kepada pelanggan yang berbeda, aktifkan fitur ini. Dengan fitur ini, aplikasi akan mengingat harga jual dan beli terakhir dari barang yang sama untuk setiap pelanggan, dan akan menampilkan harga jual/beli terakhir saat Anda melakukan transaksi dengan pelanggan tersebut.",
   "partyWiseItemRateApplied": "Harga barang per pihak diterapkan.",
   "sn": "No. Urut",
-  "quarterly": "Triwulanan",
-  "importItemsSample": "Sampel Impor Barang",
-  "importPartiesSample": "Sampel Import Pihak"
+  "quarterly": "Triwulanan"
 }

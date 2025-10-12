@@ -36,6 +36,9 @@ class Country {
 
   showProformaInvoice: boolean;
 
+  importItemsSampleName: string;
+  importPartiesSampleName: string;
+
   constructor({
     name,
     code,
@@ -62,6 +65,8 @@ class Country {
     userSubscriptionCount,
     fiscalYearType,
     showProformaInvoice,
+    importItemsSampleName,
+    importPartiesSampleName,
   }: {
     name: string;
     code: string;
@@ -87,6 +92,8 @@ class Country {
     userSubscriptionCount: string;
     fiscalYearType?: FiscalYearTypeEnum;
     showProformaInvoice?: boolean;
+    importItemsSampleName?: string;
+    importPartiesSampleName?: string;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -117,6 +124,9 @@ class Country {
     this.userSubscriptionCount = userSubscriptionCount;
     this.fiscalYearType = fiscalYearType ?? FiscalYearTypeEnum.calendarYear;
     this.showProformaInvoice = showProformaInvoice ?? false;
+    this.importItemsSampleName = importItemsSampleName ?? "Import Items Sample";
+    this.importPartiesSampleName =
+      importPartiesSampleName ?? "Import Parties Sample";
   }
 }
 
@@ -152,6 +162,9 @@ const countries = {
 
     userSubscriptionCount: "2 Lakh+",
     showProformaInvoice: true,
+
+    importItemsSampleName: "Import Items Sample",
+    importPartiesSampleName: "Import Parties Sample",
   }),
 
   indonesia: new Country({
@@ -182,6 +195,9 @@ const countries = {
 
     userSubscriptionCount: "30,000+",
     showProformaInvoice: false,
+
+    importItemsSampleName: "Sample Impor Barang",
+    importPartiesSampleName: "Sample Impor Pihak",
   }),
 
   bangladesh: new Country({
@@ -210,6 +226,9 @@ const countries = {
 
     userSubscriptionCount: "১০,০০০+",
     showProformaInvoice: false,
+
+    importItemsSampleName: "Import Items Sample",
+    importPartiesSampleName: "Import Parties Sample",
   }),
 };
 
