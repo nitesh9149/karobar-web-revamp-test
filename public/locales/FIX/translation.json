@@ -1710,6 +1710,12 @@
   "webBluetoothNotSupported": "",
   "lowStockWarningDialog": "",
   "lowStockWarningDialogDescription": "",
+  "lowStockWarningDialogConfirmationDescription": "",
+  "newSales": "",
+  "dontShowNextTime": "",
+  "partyWiseItemRate": "",
+  "partyWiseItemRateDescription": "",
+  "partyWiseItemRateApplied": "",
   "sn": "No. Urut",
   "quarterly": "Triwulanan"
 }

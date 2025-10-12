@@ -36,7 +36,6 @@ const customDropzoneMessage = {
     description: "serverErrorDesc",
   },
 };
-const optionalColumns = ["hs code"];
 
 const trimValue = (value) => {
   if (!value) return "";
@@ -178,8 +177,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           createBulkPartyMutation.mutate(payload);
         } else {
           const isValidColumns = itemColumns.every(
-            (column) =>
-              optionalColumns.includes(column) || column in columnMapping,
+            (column) => column in columnMapping,
           );
 
           if (!isValidColumns) {

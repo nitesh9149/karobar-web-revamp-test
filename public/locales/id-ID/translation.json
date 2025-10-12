@@ -1710,6 +1710,12 @@
   "webBluetoothNotSupported": "Web Bluetooth tidak didukung pada perangkat/OS ini.",
   "lowStockWarningDialog": "Dialog Peringatan Stok Rendah",
   "lowStockWarningDialogDescription": "Sebelum menyelesaikan penjualan, jika ada barang yang dipilih yang akan membuat stok jadi rendah atau habis, pesan peringatan akan muncul.",
+  "lowStockWarningDialogConfirmationDescription": "Beberapa barang akan habis atau stoknya menipis. Apakah Anda yakin ingin mencatat penjualan ini?",
+  "newSales": "Penjualan Baru",
+  "dontShowNextTime": "Jangan Tampilkan Lagi",
+  "partyWiseItemRate": "Harga Barang per Pelanggan",
+  "partyWiseItemRateDescription": "Jika Anda ingin menjual barang dengan harga berbeda kepada pelanggan yang berbeda, aktifkan fitur ini. Dengan fitur ini, aplikasi akan mengingat harga jual dan beli terakhir dari barang yang sama untuk setiap pelanggan, dan akan menampilkan harga jual/beli terakhir saat Anda melakukan transaksi dengan pelanggan tersebut.",
+  "partyWiseItemRateApplied": "Harga barang per pihak diterapkan.",
   "sn": "No. Urut",
   "quarterly": "Triwulanan"
 }
