@@ -24,7 +24,7 @@ import { ImportDataHoverCard } from "../parties/parties-table";
 import { useTranslation } from "@/lib/next-i18next";
 import { countries } from "@/config/region";
 
-export const itemRegionHeaderMap = {
+const itemRegionHeaderMap = {
   indonesia: {
     "nama barang": "item name",
     kategori: "category",
@@ -53,11 +53,12 @@ export const itemRegionHeaderMap = {
     "opening stock": "opening stock",
     "low stock": "low stock",
     "item code": "item code",
+    "hs code": "hs code",
     description: "description",
   },
 };
 
-export const itemColumns = [
+let itemColumns = [
   "item name",
   "category",
   "sales price",
@@ -68,6 +69,10 @@ export const itemColumns = [
   "hs code",
   "description",
 ];
+
+if (!countries[process.env.NEXT_PUBLIC_REGION]?.showHSCode) {
+  itemColumns = itemColumns.filter((col) => col !== "hs code");
+}
 
 const itemColumnMap = {
   "item name": "name",
@@ -95,6 +100,7 @@ const itemColumnTransKeyMapping = {
 
 function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
   const { t } = useTranslation();
+
   if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
@@ -231,4 +237,4 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
   );
 };
 
-export { ItemsTable };
+export { ItemsTable, itemRegionHeaderMap, itemColumns };

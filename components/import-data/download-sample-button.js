@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ButtonWithLoader } from "../ui/button";
 import { DownloadIcon } from "../icons";
 import mixpanel from "@/lib/mixpanel";
+import { countries } from "@/config/region";
 
 function DownloadSampleButton({ sample, ...props }) {
   const [downloading, setDownloading] = useState(false);
@@ -22,8 +23,8 @@ function DownloadSampleButton({ sample, ...props }) {
         : "/xlsx/import-items-sample.xlsx");
 
     link.download = isPartySample
-      ? "Import Parties Sample.xlsx"
-      : "Import Items Sample.xlsx";
+      ? `${countries[region].importPartiesSampleName}.xlsx`
+      : `${countries[region].importItemsSampleName}.xlsx`;
 
     mixpanel.trackImportAction({
       isParty: isPartySample,
