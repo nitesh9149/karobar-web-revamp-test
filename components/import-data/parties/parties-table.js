@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/hover-card";
 import { useTranslation } from "@/lib/next-i18next";
 
-export const partyRegionHeaderMap = {
+const partyRegionHeaderMap = {
   indonesia: {
     "nama pihak": "party name",
     "nomor telepon": "phone number",
@@ -52,7 +52,7 @@ export const partyRegionHeaderMap = {
   },
 };
 
-export const partyColumns = [
+const partyColumns = [
   "party name",
   "phone number",
   "customer/supplier",
@@ -220,7 +220,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
   );
 };
 
-export const ImportDataHoverCard = ({ name }) => {
+const ImportDataHoverCard = ({ name }) => {
   return (
     <HoverCard>
       <HoverCardTrigger className="inline-block max-w-[200px] truncate cursor-pointer">
@@ -236,4 +236,9 @@ export const ImportDataHoverCard = ({ name }) => {
   );
 };
 
-export { PartiesTable };
+export {
+  PartiesTable,
+  partyRegionHeaderMap,
+  partyColumns,
+  ImportDataHoverCard,
+};

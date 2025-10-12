@@ -13,9 +13,8 @@ import { CancelEditDialog } from "@/components/import-data/cancel-edit-dialog";
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
 
-export const balanceTypes = ["receivable", "payable"];
-export const partyTypes = ["customer", "supplier"];
-
+const balanceTypes = ["receivable", "payable"];
+const partyTypes = ["customer", "supplier"];
 if (process.env.NEXT_PUBLIC_REGION === "indonesia") {
   balanceTypes.push("terima", "bayar");
   partyTypes.push("pelanggan", "pemasok");
