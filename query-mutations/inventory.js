@@ -442,6 +442,8 @@ function usePartyWiseItemRate(idx, params, options) {
   return useQuery({
     queryKey: ["inventory", "party-wise-item-rate", idx, params],
     queryFn: getPartyWiseItemRate(idx, params),
+    keepPreviousData: false,
+    placeholderData: undefined,
     ...options,
   });
 }

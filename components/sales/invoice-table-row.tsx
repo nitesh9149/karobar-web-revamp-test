@@ -25,6 +25,7 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { usePartyWiseItemRate } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { authAxios } from "@/lib/axios";
 
 const InvoiceTableRow = ({
   settings,
@@ -64,6 +65,7 @@ const InvoiceTableRow = ({
   const [isInitialMount, setIsInitialMount] = useState(true);
 
   const [isSecondaryUnitSelected, setIsSecondaryUnitSelected] = useState(false);
+  const [partyWiseItemRate, setPartyWiseItemRate] = useState(null);
 
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
@@ -72,23 +74,6 @@ const InvoiceTableRow = ({
   );
 
   const partyIdx = form.getValues("party")?.idx;
-  const itemIdx = form.getValues(`invoiceItems.${index}.name.idx`);
-
-  const { data: partyWiseItemRate } = usePartyWiseItemRate(
-    itemIdx,
-    {
-      party: partyIdx,
-      transaction_type: type,
-    },
-    {
-      enabled: !!(
-        partyIdx &&
-        itemIdx &&
-        inventorySettings?.partyWiseItemRate &&
-        partyIdx !== "cash"
-      ),
-    },
-  );
 
   const inputRef = useRef();
 
@@ -100,12 +85,9 @@ const InvoiceTableRow = ({
 
   const getConversionRate = invoiceItems[index]?.name?.conversion_rate ?? null;
 
-  const SaleOrPurchasePrice =
-    partyWiseItemRate && !partyWiseItemRate?.secondary_unit
-      ? partyWiseItemRate?.rate
-      : isPurchase
-        ? invoiceItems[index]?.name?.purchase_price
-        : invoiceItems[index]?.name?.sales_price;
+  const SaleOrPurchasePrice = isPurchase
+    ? invoiceItems[index]?.name?.purchase_price
+    : invoiceItems[index]?.name?.sales_price;
 
   const transactionSaleOrPurchasePrice = isPurchase
     ? transactionItem?.purchase_price
@@ -177,6 +159,15 @@ const InvoiceTableRow = ({
           value: itemField?.name?.conversion_rate,
         });
       }
+      if (transactionItem && inventorySettings?.partyWiseItemRate) {
+        let editPartyWiseItem = {
+          rate: itemField?.rate,
+          changed: false,
+          secondary_unit: itemField?.secondaryUnit,
+        };
+        setPartyWiseItemRate(editPartyWiseItem);
+      }
+
       setUnits(units);
       if (isSecondaryUnitEnabled) {
         onUnitChange(itemField?.name?.conversion_rate);
@@ -185,12 +176,29 @@ const InvoiceTableRow = ({
     }
   }, [
     editMode,
-    itemField?.name?.conversion_rate,
-    itemField?.name?.primary_unit_title,
-    itemField?.name?.secondary_unit_title,
+    itemField,
     isSecondaryUnitEnabled,
     isInitialMount,
+    transactionSaleOrPurchasePrice,
+    transactionItem,
+    inventorySettings?.partyWiseItemRate,
   ]);
+
+  const getPartyWiseItemRate = async (idx: string) => {
+    const params = { party: partyIdx, transaction_type: type };
+
+    try {
+      const response = await authAxios.get(
+        `/inventory-items/${idx}/party-wise-item-rate/`,
+        {
+          params,
+        },
+      );
+      const partyWiseItemRateRes = response?.data;
+
+      setPartyWiseItemRate(partyWiseItemRateRes);
+    } catch (error) {}
+  };
 
   useEffect(() => {
     if (inventorySettings?.partyWiseItemRate && partyWiseItemRate) {
@@ -199,6 +207,8 @@ const InvoiceTableRow = ({
         setValue(`invoiceItems.${index}.secondaryUnit`, true);
         setValue(`invoiceItems.${index}.rate`, Number(partyWiseItemRate?.rate));
       } else {
+        onUnitChange(0);
+        setValue(`invoiceItems.${index}.secondaryUnit`, false);
         setValue(`invoiceItems.${index}.rate`, Number(SaleOrPurchasePrice));
       }
     }
@@ -230,7 +240,7 @@ const InvoiceTableRow = ({
                   //   transactionSettings.setCashSaleByDefault && !editMode
                   // }
                   className={cn("relative xl:min-w-[17rem] 2xl:min-w-[25rem]")}
-                  onChange={(data) => {
+                  onChange={async (data) => {
                     onChange(data);
                     setIsTotalDiscountFocused(false);
                     setIsDiscountAmountFocused(false);
@@ -248,6 +258,8 @@ const InvoiceTableRow = ({
                             ? Number(data?.purchase_price)
                             : Number(data?.sales_price),
                         );
+                      } else {
+                        await getPartyWiseItemRate(data?.idx);
                       }
                       form.setValue(
                         `invoiceItems.${index}.secondaryUnit`,

@@ -179,8 +179,8 @@ function CreateEditInvoiceForm({
       name: {
         idx: item.item,
         name: item.item_name,
-        sales_price: item.rate,
-        purchase_price: item.rate,
+        sales_price: item.sales_price,
+        purchase_price: item.purchase_price,
         primary_unit_title: item.primary_unit_title,
         secondary_unit_title: item.secondary_unit_title,
         conversion_rate: item.conversion_rate,
