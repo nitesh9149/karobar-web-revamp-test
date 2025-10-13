@@ -196,8 +196,8 @@ const countries = {
     userSubscriptionCount: "30,000+",
     showProformaInvoice: false,
 
-    importItemsSampleName: "Sample Impor Barang",
-    importPartiesSampleName: "Sample Impor Pihak",
+    importItemsSampleName: "Sampel Impor Barang",
+    importPartiesSampleName: "Sampel Impor Pihak",
   }),
 
   bangladesh: new Country({
