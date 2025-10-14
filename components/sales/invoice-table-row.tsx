@@ -216,7 +216,6 @@ const InvoiceTableRow = ({
     }
   }, [
     partyWiseItemRate,
-    index,
     setValue,
     inventorySettings?.partyWiseItemRate,
     getConversionRate,
@@ -436,6 +435,7 @@ const InvoiceTableRow = ({
                       `invoiceItems.${index}.rate`,
                       Number(SaleOrPurchasePrice),
                     );
+                    setIsSecondaryUnitSelected(false);
                   }
                   if (!value) {
                     setValue(`invoiceItems.${index}.amount`, "");
