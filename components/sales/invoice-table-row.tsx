@@ -85,9 +85,12 @@ const InvoiceTableRow = ({
 
   const getConversionRate = invoiceItems[index]?.name?.conversion_rate ?? null;
 
-  const SaleOrPurchasePrice = isPurchase
-    ? invoiceItems[index]?.name?.purchase_price
-    : invoiceItems[index]?.name?.sales_price;
+  const SaleOrPurchasePrice =
+    partyWiseItemRate && !partyWiseItemRate?.secondary_unit
+      ? partyWiseItemRate?.rate
+      : isPurchase
+        ? invoiceItems[index]?.name?.purchase_price
+        : invoiceItems[index]?.name?.sales_price;
 
   const transactionSaleOrPurchasePrice = isPurchase
     ? transactionItem?.purchase_price
