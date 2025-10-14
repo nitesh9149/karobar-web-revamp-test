@@ -205,19 +205,17 @@ const InvoiceTableRow = ({
       if (partyWiseItemRate?.secondary_unit) {
         onUnitChange(getConversionRate);
         setValue(`invoiceItems.${index}.secondaryUnit`, true);
-        setValue(`invoiceItems.${index}.rate`, Number(partyWiseItemRate?.rate));
       } else {
         onUnitChange(0);
         setValue(`invoiceItems.${index}.secondaryUnit`, false);
-        setValue(`invoiceItems.${index}.rate`, Number(SaleOrPurchasePrice));
       }
+      setValue(`invoiceItems.${index}.rate`, Number(partyWiseItemRate?.rate));
     }
   }, [
     partyWiseItemRate,
     index,
     setValue,
     inventorySettings?.partyWiseItemRate,
-    SaleOrPurchasePrice,
     getConversionRate,
   ]);
 
