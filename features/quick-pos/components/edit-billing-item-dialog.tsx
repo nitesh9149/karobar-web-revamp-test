@@ -94,15 +94,15 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 
   const subtotal = form.watch("subtotal");
 
-  useEffect(() => {
-    if (discountPercent) {
-      const disAmount = totalAMmount * (Number(discountPercent) / 100);
-      setValue("discount", {
-        discountPercent: discountPercent,
-        discountAmount: Number(disAmount.toFixed(2)),
-      });
-    }
-  }, [totalAMmount, setValue]);
+  // useEffect(() => {
+  //   if (discountPercent) {
+  //     const disAmount = totalAMmount * (Number(discountPercent) / 100);
+  //     setValue("discount", {
+  //       discountPercent: discountPercent,
+  //       discountAmount: Number(disAmount.toFixed(2)),
+  //     });
+  //   }
+  // }, [totalAMmount, setValue]);
 
   useEffect(() => {
     const subTotal = Number(totalAMmount || 0) - Number(discountAmount || 0);

@@ -234,7 +234,7 @@ const BillingItemsSection = ({
       setValue("discount.discountAmount", 0);
       setValue("tax.taxAmount", 0);
     }
-  }, [subtotal, setValue, discountPercent, taxPercentage]);
+  }, [subtotal, setValue, taxPercentage]);
 
   // if discount changes then only tax calculation and changes is done
   useEffect(() => {

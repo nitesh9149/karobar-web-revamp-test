@@ -10,26 +10,28 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 const BillingItemCard = ({ item, remove, update, index }) => {
   const [count, setCount] = useState(item?.quantity);
   const [openEditDialog, setOpenEditDialog] = useState(false);
+  const [discountAmount, setDiscountAmount] = useState(0);
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
   useEffect(() => {
+    const discountAmount =
+      count * Number(item?.rate) * (Number(item?.discountPercent) / 100);
+    setDiscountAmount(discountAmount);
     update(index, {
       ...item,
       quantity: count,
     });
   }, [count, index]);
 
-  const discountAmount =
-    item?.quantity * Number(item?.rate) * (Number(item?.discountPercent) / 100);
-
-  const totalAmount = item?.quantity * Number(item?.rate) - discountAmount;
+  const totalAmount =
+    item?.quantity * Number(item?.rate) - Number(discountAmount);
 
   useEffect(() => {
     update(index, {
       ...item,
       totalAmount: totalAmount,
-      discountAmount: discountAmount,
+      discountAmount: Number(Number(discountAmount.toFixed(2))),
     });
   }, [totalAmount, discountAmount, index]);
 
@@ -77,10 +79,10 @@ const BillingItemCard = ({ item, remove, update, index }) => {
         {item?.isSecondaryUnit ? item?.secondaryUnit : item?.primaryUnit} X{" "}
         {currencyFormatter(item?.rate)}
       </BodySm>
-      {discountAmount > 0 && (
+      {Number(item?.discountAmount) > 0 && (
         <BodySm>
           {Number(item?.discountPercent)}% Discount ={" "}
-          {currencyFormatter(discountAmount)}
+          {currencyFormatter(item?.discountAmount)}
         </BodySm>
       )}
       <div className="flex justify-between items-center gap-2 w-full">
