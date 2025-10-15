@@ -955,7 +955,7 @@
   "partyUpdatedDesc": "{{name}} सफलतापूर्वक अपडेट भयो ",
   "partyAddedDesc": "{{name}} {{type}} को रूपमा थपिएको छ",
   "partyBalanceSettledWhatsAppMessage": "नमस्कार {{partyName }} जि, हाम्रो {{date}} सम्मको सबै खाता क्लिअर भएको छ है, धन्यवाद!%0A{{ businessName }}%0A{{ businessAddress }}",
-  "partyBalanceReceiveWhatsAppMessage": "नमस्कार {{partyName }} जि, हजुरले {{businessName}} लाई  {{date}} मा {{ balance}} तिर्न बाँकी छ।%0 धन्यवाद!%0A{{ businessName }}%0A{{ businessAddress }}",
+  "partyBalanceReceiveWhatsAppMessage": "नमस्कार {{partyName }} जि, हजुरले {{businessName}} लाई  {{date}} मा {{ balance}} तिर्न बाँकी छ।%0A धन्यवाद!%0A{{ businessName }}%0A{{ businessAddress }}",
   "partyBalanceGiveWhatsAppMessage": "नमस्कार {{partyName }} जि, मैले हजुरलाई {{date}} मा {{ balance}} तिर्न बाँकी छ।%0Aधन्यवाद!%0A{{ businessName }}%0A{{ businessAddress }}",
   "whatsapp": "Whatsapp",
   "addYourFirstItem": "तपाईंको पहिलो सामान हाल्नुहोस्",
