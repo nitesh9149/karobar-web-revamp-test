@@ -136,6 +136,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
   const quantityFormatter = useQuantityFormatter();
   const rowId = row.local_id.toString();
   const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
+
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
@@ -173,15 +174,15 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                     title={cell.message}
                   />
                 </Tooltip>
-              ) : column === "Item Name" || column === "Description" ? (
+              ) : column === "item name" || column === "description" ? (
                 cell ? (
                   <ImportDataHoverCard name={cell} />
                 ) : (
                   TABLE_FALLBACK_TEXT
                 )
-              ) : column === "Sales Price" || column === "Purchase Price" ? (
+              ) : column === "sales price" || column === "purchase price" ? (
                 currencyFormatter(cell)
-              ) : column === "Opening Stock" || column === "Low Stock" ? (
+              ) : column === "opening stock" || column === "low stock" ? (
                 quantityFormatter(cell)
               ) : (
                 cell || TABLE_FALLBACK_TEXT
