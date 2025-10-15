@@ -20,6 +20,7 @@ import {
 } from "@/features/dashboard/components/insights-page-actions";
 import useValidateParams from "@/hooks/use-validate-params";
 import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 function TopCustomers() {
   const { t } = useTranslation();
