@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn, sanitizeExcelValueOfObj } from "@/utils";
+import { cn, sanitizeExcelValueOfObj, sheetHeaderMapper } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 import { useItemBulkCreate } from "@/query-mutations/items";
@@ -36,7 +36,6 @@ const customDropzoneMessage = {
     description: "serverErrorDesc",
   },
 };
-const optionalColumns = ["hs code"];
 
 const trimValue = (value) => {
   if (!value) return "";
@@ -137,7 +136,8 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
         const columnMapping = sheetColumns.reduce((acc, column, index) => {
           const trimColumn = trimValue(column).toLowerCase();
-          acc[trimColumn] = index;
+          const mappedTitle = sheetHeaderMapper(trimColumn, type);
+          acc[mappedTitle] = index;
           return acc;
         }, {});
 
@@ -177,8 +177,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           createBulkPartyMutation.mutate(payload);
         } else {
           const isValidColumns = itemColumns.every(
-            (column) =>
-              optionalColumns.includes(column) || column in columnMapping,
+            (column) => column in columnMapping,
           );
 
           if (!isValidColumns) {
@@ -215,7 +214,13 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
       reader.readAsArrayBuffer(file);
     },
-    [maxRows, createBulkPartyMutation, createBulkItemMutation, type],
+    [
+      type,
+      maxRows,
+      createBulkPartyMutation,
+      createBulkItemMutation,
+      inventorySettings.decimalPlaces,
+    ],
   );
 
   const { getRootProps, getInputProps } = useDropzone({

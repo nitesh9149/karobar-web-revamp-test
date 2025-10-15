@@ -57,41 +57,50 @@ const INTENT_MAPPINGS_WITH_CSS_VARIABLE = {
 // };
 //
 
-function useTransformedChartData({ amounts, duration, dates = [] } = {}) {
+function useTransformedChartData(data = {}) {
+  const { dates_list: dates = [], amounts_list: amounts = [], duration } = data;
+
   const dateFormatter = useDateFormatter();
-  const transformedChartData = useMemo(
-    () =>
-      dates.map((date, index) => {
-        let formattedDate;
 
-        switch (duration) {
-          case INSIGHT_DURATIONS.daily:
-            formattedDate = dateFormatter(date, { formatStr: "MMM dd" });
-            break;
+  const transformedChartData = useMemo(() => {
+    // if (INSIGHT_DURATIONS.quarterly === data.duration) {
+    //   return labels.map((label, index) => ({
+    //     label: QUARTERLY_MAPPING_WITH_MONTH[label][calendarType],
+    //     amount: amounts[index],
+    //   }));
+    // }
 
-          case INSIGHT_DURATIONS.monthly:
-            formattedDate = dateFormatter(date, { formatStr: "MMM yyyy" });
-            break;
+    return dates.map((date, index) => {
+      let formattedDate;
 
-          case INSIGHT_DURATIONS.weekly:
-            const [startDate, endDate] = date;
-            const formatStr = "MMM dd";
-            formattedDate = `${dateFormatter(startDate, { formatStr })} - ${dateFormatter(endDate, { formatStr })}`;
-            break;
-        }
+      switch (duration) {
+        case INSIGHT_DURATIONS.daily:
+          formattedDate = dateFormatter(date, { formatStr: "MMM dd" });
+          break;
 
-        // if (INSIGHT_DURATIONS.quarterly === data.duration) {
-        //   displayLabel = QUARTERLY_MAPPING_WITH_MONTH[label][calendarType];
-        // }
-        //
+        case INSIGHT_DURATIONS.monthly:
+          formattedDate = dateFormatter(date, { formatStr: "MMM yyyy" });
+          break;
 
-        return {
-          label: formattedDate,
-          amount: amounts[index],
-        };
-      }),
-    [amounts, dateFormatter, dates, duration],
-  );
+        case INSIGHT_DURATIONS.weekly:
+          const [startDate, endDate] = date;
+          const formatStr = "MMM dd";
+          formattedDate = `${dateFormatter(startDate, { formatStr })} - ${dateFormatter(endDate, { formatStr })}`;
+          break;
+
+        case INSIGHT_DURATIONS.quarterly:
+          const [startQuarter, endQuarter] = date;
+          const formatStrQuarter = "MMM";
+          formattedDate = `${dateFormatter(startQuarter, { formatStr: formatStrQuarter })} - ${dateFormatter(endQuarter, { formatStr: formatStrQuarter })}`;
+          break;
+      }
+
+      return {
+        label: formattedDate,
+        amount: amounts[index],
+      };
+    });
+  }, [amounts, dateFormatter, dates, duration]);
 
   return transformedChartData;
 }
@@ -101,11 +110,7 @@ export function InsightsAnalytics({ duration, type, intent = "primary" }) {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const { data, isPlaceholderData } = useInsightsChart({ type, duration });
 
-  const transformedChartData = useTransformedChartData({
-    duration: data?.duration,
-    dates: data?.dates_list,
-    amounts: data?.amounts_list,
-  });
+  const transformedChartData = useTransformedChartData(data);
 
   const total = data?.current_amount ?? 0;
   const cssVariable = INTENT_MAPPINGS_WITH_CSS_VARIABLE[intent];
@@ -224,9 +229,9 @@ function CustomToolTip({ active, payload, label }) {
 
   if (payload.length && active) {
     return (
-      <div className="shadow-3 rounded-3 bg-background p-2 flex flex-col gap-1">
+      <div className="flex flex-col gap-1 p-2 shadow-3 rounded-3 bg-background">
         <BodyXs className="text-default-tertiary">{label}</BodyXs>
-        <BodySm className="text-default font-medium">
+        <BodySm className="font-medium text-default">
           {currencyPositionFormatter(payload[0].value)}
         </BodySm>
       </div>

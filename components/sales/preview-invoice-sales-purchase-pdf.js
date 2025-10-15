@@ -38,6 +38,7 @@ import {
 } from "./create-edit-invoice-form";
 import { getPartyStatus } from "@/features/parties/utils";
 import { PARTY_STATUS } from "@/features/parties/constants";
+import { countries } from "@/config/region";
 
 const InfoText = ({ label, value, showValue = false }) => {
   const { scale, pdfStyle } = usePDFStyle();
@@ -395,6 +396,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
     quantityFormatter,
     numberFormatter,
     decimalFormatter,
+    country,
   } = useBridgeContext();
   const backgroundColor = styleColor;
   const showDiscountColumn = billingItems?.some(
@@ -407,7 +409,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="6%">
           {t("sn")}
         </PDFInvoiceTableHead>
-        {!invoiceSettings?.hideHsCodeOnInvoice && (
+        {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
           <PDFInvoiceTableHead
             backgroundColor={backgroundColor}
             flexBasis="13%"
@@ -463,7 +465,7 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         return (
           <PDFTableRow key={item.idx}>
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
-            {!invoiceSettings?.hideHsCodeOnInvoice && (
+            {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
               <PDFInvoiceTableCell flexBasis="13%">
                 {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCell>
@@ -518,6 +520,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
     quantityFormatter,
     numberFormatter,
     decimalFormatter,
+    country,
   } = useBridgeContext();
   const showDiscountColumn = billingItems?.some(
     (item) => Number(item.discount_amount) > 0,
@@ -528,7 +531,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
         <PDFInvoiceTableHeadCompact flexBasis="6%">
           {t("sn")}
         </PDFInvoiceTableHeadCompact>
-        {!invoiceSettings?.hideHsCodeOnInvoice && (
+        {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
           <PDFInvoiceTableHeadCompact flexBasis="13%">
             {t("HSCode")}
           </PDFInvoiceTableHeadCompact>
@@ -569,7 +572,7 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
             <PDFInvoiceTableCellCompact flexBasis="6%">
               {i + 1}
             </PDFInvoiceTableCellCompact>
-            {!invoiceSettings?.hideHsCodeOnInvoice && (
+            {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
               <PDFInvoiceTableCellCompact flexBasis="13%">
                 {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCellCompact>
@@ -1510,7 +1513,7 @@ const StandardPreviewInvoicePdf = ({
   accountDetail,
   isLoading,
 }) => {
-  const { t, business } = useBridgeContext();
+  const { t, business, country } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
   const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
 
@@ -1572,7 +1575,7 @@ const StandardPreviewInvoicePdf = ({
               <View></View>
             )}
 
-            {invoiceDetails?.type !== "estimate" && (
+            {invoiceDetails?.type == "sale" && country.showProformaInvoice && (
               <Text
                 style={{
                   fontWeight: 400,
@@ -1603,7 +1606,7 @@ const CompactPreviewInvoicePdf = ({
   accountDetail,
   isLoading,
 }) => {
-  const { t, business } = useBridgeContext();
+  const { t, business, country } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
 
   if (isLoading) return <Document></Document>;
@@ -1653,7 +1656,7 @@ const CompactPreviewInvoicePdf = ({
               </View>
             )}
 
-            {invoiceDetails?.type !== "estimate" && (
+            {invoiceDetails?.type == "sale" && country.showProformaInvoice && (
               <Text
                 style={{
                   fontWeight: 400,

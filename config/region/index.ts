@@ -113,7 +113,7 @@ const REGIONS: Record<string, Region> = {
     pdfFontName: "notoSans",
     defaultCountry: countries.nepal,
     countries: [countries.nepal],
-    languages: [languages.english],
+    languages: [languages.english, languages.nepali],
     defaultLanguage: languages.english,
     currencies: [currencies.npr],
     defaultCurrency: currencies.npr,

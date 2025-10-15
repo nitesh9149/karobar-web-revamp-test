@@ -28,6 +28,7 @@ import { useMemo } from "react";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -63,6 +64,7 @@ function ImportItemDetailForm({
 }) {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const country = useUserCountry();
 
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useBusinessStore(
@@ -195,7 +197,7 @@ function ImportItemDetailForm({
         className={className}
       >
         <DialogContentBorderedScrollableArea>
-          <div className="grid md:grid-cols-2 grid-cols-1 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <FormField
               name="name"
               control={form.control}
@@ -347,27 +349,30 @@ function ImportItemDetailForm({
                 </FormItem>
               )}
             />
-            <FormField
-              name="hsCode"
-              control={form.control}
-              render={({ field: { onChange, ...rest } }) => (
-                <FormItem>
-                  <FormLabel>{t("hsCode")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      intent="transparent"
-                      placeholder="enterHSCode"
-                      onChange={(e) => {
-                        onChange(e.target.value);
-                        form.clearErrors("hsCode");
-                      }}
-                      {...rest}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+
+            {country.showHSCode && (
+              <FormField
+                name="hsCode"
+                control={form.control}
+                render={({ field: { onChange, ...rest } }) => (
+                  <FormItem>
+                    <FormLabel>{t("hsCode")}</FormLabel>
+                    <FormControl>
+                      <Input
+                        intent="transparent"
+                        placeholder="enterHSCode"
+                        onChange={(e) => {
+                          onChange(e.target.value);
+                          form.clearErrors("hsCode");
+                        }}
+                        {...rest}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
 
             <FormField
               name="description"

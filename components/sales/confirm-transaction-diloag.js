@@ -11,13 +11,15 @@ import { BodyMd, BodySm, HeadingSm } from "../ui/typography";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { useState } from "react";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { cn } from "@/utils";
 
 const ConfirmTransactionDialog = ({
   openConfirmSaleDialog,
   setOpenConfirmSaleDialog,
+  billingItemsWithLowStock,
+  onSubmit,
 }) => {
-  const [accepted, setAccepted] = useState(false);
-  const { t } = useTranslation();
   return (
     <Dialog
       open={openConfirmSaleDialog}
@@ -28,61 +30,105 @@ const ConfirmTransactionDialog = ({
         className="max-w-[600px]"
         headerClassName="border-b-0"
       >
-        <>
-          <DialogContentBorderedScrollableArea className="space-y-6">
-            <BodyMd className="text-default-secondary">
-              Following items will be low or out of stock. Are you sure you want
-              to record this sale?
-            </BodyMd>
-            <div className="space-y-3">
-              <ConfirmSaleItemCard />
-              <ConfirmSaleItemCard />
-              <ConfirmSaleItemCard />
-            </div>
-          </DialogContentBorderedScrollableArea>
-          <DialogFooterBordered className="justify-between">
-            <div className="flex items-center justify-start gap-2">
-              <Checkbox
-                id="lowStockCheckbox"
-                checked={accepted}
-                onCheckedChange={setAccepted}
-              />
-              <Label className="font-normal text-16" htmlFor="lowStockCheckbox">
-                Don’t Show Next Time
-              </Label>
-            </div>
-            <div className="flex gap-2">
-              <DialogClose asChild>
-                <Button intent="outline">{t("cancel")}</Button>
-              </DialogClose>
-              <Button>Confirm Sale</Button>
-            </div>
-          </DialogFooterBordered>
-        </>
+        <ConfirmTransactionDialogContent
+          billingItemsWithLowStock={billingItemsWithLowStock}
+          onSubmit={onSubmit}
+        />
       </DialogContentBordered>
     </Dialog>
   );
 };
 
-const ConfirmSaleItemCard = () => {
+const ConfirmTransactionDialogContent = ({
+  billingItemsWithLowStock,
+  onSubmit,
+}) => {
+  const [accepted, setAccepted] = useState(false);
+  const { t } = useTranslation();
+  return (
+    <>
+      <DialogContentBorderedScrollableArea className="space-y-6">
+        <BodyMd className="text-default-secondary">
+          {t("lowStockWarningDialogConfirmationDescription")}
+        </BodyMd>
+        <div className="space-y-3">
+          {billingItemsWithLowStock?.map((item, index) => (
+            <ConfirmSaleItemCard key={index} item={item} />
+          ))}
+        </div>
+      </DialogContentBorderedScrollableArea>
+      <DialogFooterBordered className="justify-between">
+        <div className="flex items-center justify-start gap-2">
+          <Checkbox
+            id="lowStockCheckbox"
+            checked={accepted}
+            onCheckedChange={setAccepted}
+          />
+          <Label className="font-normal text-16" htmlFor="lowStockCheckbox">
+            {t("dontShowNextTime")}
+          </Label>
+        </div>
+        <div className="flex gap-2">
+          <DialogClose asChild>
+            <Button intent="outline">{t("cancel")}</Button>
+          </DialogClose>
+          <Button
+            onClick={() => {
+              onSubmit(accepted);
+            }}
+          >
+            {t("confirmSale")}
+          </Button>
+        </div>
+      </DialogFooterBordered>
+    </>
+  );
+};
+
+const ConfirmSaleItemCard = ({ item }) => {
+  const quantityFormatter = useQuantityFormatter();
+
+  const remainedQuantity = Number(
+    (Number(item?.currentStock) - Number(item?.quantity)).toFixed(2),
+  );
+
+  const islowStock =
+    remainedQuantity <= Number(Number(item?.lowStock).toFixed(2)) &&
+    remainedQuantity > 0;
+  const isOutOfStock = remainedQuantity <= 0;
+
+  const { t } = useTranslation();
   return (
     <div className="bg-tertiary p-3 rounded-4 space-y-3">
-      <HeadingSm>Item Name (eg. Low Stock)</HeadingSm>
+      <HeadingSm>{item?.title}</HeadingSm>
       <div className="grid grid-cols-3">
         <div className="space-y-1">
-          <BodySm>Current Stock:</BodySm>
-          <BodySm className="text-default font-medium">10 BOX</BodySm>
+          <BodySm>{t("currentStock")}:</BodySm>
+          <BodySm className="text-default font-medium">
+            {quantityFormatter(item?.currentStock)} {item?.primaryUnit}
+          </BodySm>
         </div>
         <div className="space-y-1">
-          <BodySm>New Sales:</BodySm>
-          <BodySm className="text-default font-medium">10 BOX</BodySm>
+          <BodySm>{t("newSales")}:</BodySm>
+          <BodySm className="text-default font-medium">
+            {quantityFormatter(item?.quantity)} {item?.primaryUnit}
+          </BodySm>
         </div>
         <div className="space-y-1">
-          <BodySm>Adjusted Stock:</BodySm>
-          <BodySm className="font-medium text-secondary">10 BOX</BodySm>
+          <BodySm>{t("newStock")}:</BodySm>
+          <BodySm
+            className={cn(
+              "font-medium",
+              islowStock && "text-orange",
+              isOutOfStock && "text-secondary",
+            )}
+          >
+            {quantityFormatter(remainedQuantity)} {item?.primaryUnit}
+          </BodySm>
         </div>
       </div>
     </div>
   );
 };
+
 export { ConfirmTransactionDialog };

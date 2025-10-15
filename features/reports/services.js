@@ -176,7 +176,7 @@ function getReportsDiscount(params) {
 }
 function getReportsProfitAndLoss(params) {
   return async ({ pageParam }) => {
-    const response = await authAxios.get("/reports/cogs-profit-loss-report/", {
+    const response = await authAxios.get("/reports/wacc-profit-loss-report/", {
       params: { page: pageParam, ...params },
     });
     return response.data;

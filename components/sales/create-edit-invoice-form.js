@@ -82,6 +82,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { ConfirmTransactionDialog } from "./confirm-transaction-diloag";
+import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 
 function CreateEditInvoiceForm({
   type,
@@ -124,6 +125,7 @@ function CreateEditInvoiceForm({
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const { mutate } = useUpdateInventorySettings();
 
   const submitBtnRef = useRef();
   const formRef = useRef();
@@ -135,7 +137,12 @@ function CreateEditInvoiceForm({
   const showPerfixSelect =
     type === "sale" || type === "sale-return" || type === "estimate";
 
-  const { inventorySettings, taxRate, transactionSettings } = useBusinessStore(
+  const {
+    inventorySettings,
+    taxRate,
+    transactionSettings,
+    updateInventorySettings,
+  } = useBusinessStore(
     useShallow((state) => {
       const settings = state.settings;
       const inventorySettings = settings.inventorySettings;
@@ -146,7 +153,9 @@ function CreateEditInvoiceForm({
         inventorySettings: {
           itemWiseDiscount: inventorySettings.itemWiseDiscount,
           itemWiseTax: inventorySettings.itemWiseTax,
+          lowStockWarning: inventorySettings.lowStockWarning ?? false,
         },
+        updateInventorySettings: state.updateInventorySettings,
 
         transactionSettings: {
           enableAdditionalCharges: transactionSettings.enableAdditionalCharges,
@@ -170,8 +179,8 @@ function CreateEditInvoiceForm({
       name: {
         idx: item.item,
         name: item.item_name,
-        sales_price: item.rate,
-        purchase_price: item.rate,
+        sales_price: item.sales_price,
+        purchase_price: item.purchase_price,
         primary_unit_title: item.primary_unit_title,
         secondary_unit_title: item.secondary_unit_title,
         conversion_rate: item.conversion_rate,
@@ -284,6 +293,7 @@ function CreateEditInvoiceForm({
       images: transactionDetail?.images ?? [],
       deletedImagesId: [],
     },
+    lowStockWarningSetting: false,
   };
 
   const form = useForm({
@@ -873,6 +883,18 @@ function CreateEditInvoiceForm({
             createOrUpdateQuotationMutation.mutate(formData);
           } else {
             createOrUpdateSalesMutation.mutate(formData);
+            if (inventorySettings.lowStockWarning && !editMode) {
+              setOpenConfirmSaleDialog(false);
+              mixpanel.trackInventorySettings({
+                ["lowStockWarning"]: !data?.lowStockWarningSetting,
+              });
+              updateInventorySettings({
+                ["lowStockWarning"]: !data?.lowStockWarningSetting,
+              });
+              mutate({
+                meta: { ["low_stock_warning"]: !data?.lowStockWarningSetting },
+              });
+            }
           }
           break;
         case "sale-return":
@@ -890,6 +912,19 @@ function CreateEditInvoiceForm({
     }
   }
 
+  function onSubmitWithConfirmation(data) {
+    if (
+      inventorySettings?.lowStockWarning &&
+      billingItemsWithLowStock?.length > 0 &&
+      type === "sale" &&
+      !editMode
+    ) {
+      setOpenConfirmSaleDialog(true);
+      return;
+    }
+    onSubmit(data);
+  }
+
   const isShowDueDate =
     editMode && transactionDetail?.due_date
       ? true
@@ -900,18 +935,41 @@ function CreateEditInvoiceForm({
 
   const translatedInvoiceTypeNumber = t(INVOICE_TYPE_NUMBER[type]);
 
+  const modifiedBillingItems = invoiceItems
+    ?.filter((item) => item?.name && item?.quantity)
+    .map((item) => ({
+      idx: item?.name?.idx,
+      title: item?.name?.name,
+      quantity: item?.quantity,
+      isSecondaryUnit: item?.secondaryUnit,
+      conversionRate: item?.name?.conversion_rate,
+      primaryUnit: item?.name?.primary_unit_title,
+      secondaryUnit: item?.name?.secondary_unit_title,
+      netQuantity: item?.name?.net_quantity,
+      lowStock: item?.name?.low_stock,
+      itemType: item?.name?.item_type,
+    }));
+
+  const adjustedBillingItems =
+    adjustNetQuantitiesItemsWithSecondaryUnit(modifiedBillingItems);
+
+  const billingItemsCombined = combineBillingItems(adjustedBillingItems);
+
+  const billingItemsWithLowStock = billingItemsCombined.filter(
+    (item) =>
+      Number(
+        (Number(item?.currentStock) - Number(item?.quantity)).toFixed(2),
+      ) <= Number(Number(item?.lowStock).toFixed(2)) &&
+      item?.itemType === "product",
+  );
+
   return (
     <Form {...form}>
-      <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        ref={formRef}
+        onSubmit={form.handleSubmit(onSubmitWithConfirmation)}
+      >
         <section className="bg-background rounded-5 p-8">
-          {/* <Button
-            onClick={() => {
-              const values = form.getValues();
-              console.log({ values });
-            }}
-          >
-            Get Form Values
-          </Button>*/}
           <div className="flex items-center justify-between flex-wrap gap-6">
             <FormField
               control={form.control}
@@ -1889,6 +1947,11 @@ function CreateEditInvoiceForm({
         <ConfirmTransactionDialog
           openConfirmSaleDialog={openConfirmSaleDialog}
           setOpenConfirmSaleDialog={setOpenConfirmSaleDialog}
+          billingItemsWithLowStock={billingItemsWithLowStock}
+          onSubmit={(accepted) => {
+            form.setValue("lowStockWarningSetting", accepted);
+            form.handleSubmit(onSubmit)();
+          }}
         />
       </form>
     </Form>
@@ -2057,6 +2120,7 @@ function useInvoiceSchema({ isManualInvoiceNumber }) {
         images: z.array(z.any()).optional(),
         deletedImagesId: z.array(z.any()).optional(),
       }),
+      lowStockWarningSetting: z.boolean().optional(),
     })
     .superRefine((val, ctx) => {
       if (!val.party) {
@@ -2168,6 +2232,61 @@ const INVOICE_TYPE_AMOUNT = {
   "purchase-return": "received",
 };
 
+function adjustNetQuantitiesItemsWithSecondaryUnit(data) {
+  const updated = [];
+  const usedQuantities = {}; // track per item idx
+
+  for (const item of data) {
+    const key = item.idx;
+    if (!usedQuantities[key]) usedQuantities[key] = 0;
+
+    const newItem = JSON.parse(JSON.stringify(item));
+    let effectiveQty = Number(newItem.quantity);
+
+    // ✅ handle secondary unit conversion
+    if (newItem.isSecondaryUnit && newItem.conversionRate) {
+      newItem.secondaryUnitQuantity = Number(newItem.quantity); // original
+      effectiveQty = Number(newItem.quantity) / Number(newItem.conversionRate);
+      newItem.quantity = effectiveQty; // converted replaces original
+    }
+
+    if (usedQuantities[key] === 0) {
+      // first occurrence: unchanged
+      newItem.netQuantity = item.netQuantity;
+    } else {
+      // later: subtract cumulative
+      newItem.netQuantity = item.netQuantity - usedQuantities[key];
+    }
+
+    usedQuantities[key] += effectiveQty;
+    updated.push(newItem);
+  }
+
+  return updated;
+}
+function combineBillingItems(items) {
+  const grouped = {};
+
+  for (const item of items) {
+    const key = item.idx;
+
+    if (!grouped[key]) {
+      // first time seeing this idx
+      grouped[key] = {
+        ...item,
+        quantity: Number(item.quantity) || 0,
+        currentStock: item.netQuantity, // store first netQuantity as currentStock
+      };
+    } else {
+      // merge into existing group
+      grouped[key].quantity += Number(item.quantity) || 0;
+      grouped[key].netQuantity = item.netQuantity; // overwrite with latest
+    }
+  }
+
+  return Object.values(grouped);
+}
+
 export {
   CreateEditInvoiceForm,
   AmountIndicator,
@@ -2178,4 +2297,6 @@ export {
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_TITLE_CASH,
   INVOICE_TYPE_DATE,
+  adjustNetQuantitiesItemsWithSecondaryUnit,
+  combineBillingItems,
 };

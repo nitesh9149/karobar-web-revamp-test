@@ -1,7 +1,7 @@
 import { FormField, FormItem } from "@/components/ui/form";
 import { ItemsComboBox } from "@/components/items-combo-box";
 import { TableRow } from "@/components/ui/table";
-import { TrashFillIcon } from "@/components/icons";
+import { InfoIconBlueFilled, TrashFillIcon } from "@/components/icons";
 import {
   Select,
   SelectContent,
@@ -22,6 +22,10 @@ import { AddNewItemDialog } from "./add-new-item-dialog";
 import { currencies, CurrencyPositionEnum } from "@/config/region";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { usePartyWiseItemRate } from "@/query-mutations/inventory";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+import { authAxios } from "@/lib/axios";
 
 const InvoiceTableRow = ({
   settings,
@@ -60,6 +64,17 @@ const InvoiceTableRow = ({
 
   const [isInitialMount, setIsInitialMount] = useState(true);
 
+  const [isSecondaryUnitSelected, setIsSecondaryUnitSelected] = useState(false);
+  const [partyWiseItemRate, setPartyWiseItemRate] = useState(null);
+
+  const { inventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+    })),
+  );
+
+  const partyIdx = form.getValues("party")?.idx;
+
   const inputRef = useRef();
 
   const isPurchase = type === "purchase" || type === "purchase-return";
@@ -68,9 +83,14 @@ const InvoiceTableRow = ({
 
   const quantity = invoiceItems[index]?.quantity;
 
-  const SaleOrPurchasePrice = isPurchase
-    ? invoiceItems[index]?.name?.purchase_price
-    : invoiceItems[index]?.name?.sales_price;
+  const getConversionRate = invoiceItems[index]?.name?.conversion_rate ?? null;
+
+  const SaleOrPurchasePrice =
+    partyWiseItemRate && !partyWiseItemRate?.secondary_unit
+      ? partyWiseItemRate?.rate
+      : isPurchase
+        ? invoiceItems[index]?.name?.purchase_price
+        : invoiceItems[index]?.name?.sales_price;
 
   const transactionSaleOrPurchasePrice = isPurchase
     ? transactionItem?.purchase_price
@@ -142,6 +162,15 @@ const InvoiceTableRow = ({
           value: itemField?.name?.conversion_rate,
         });
       }
+      if (transactionItem && inventorySettings?.partyWiseItemRate) {
+        let editPartyWiseItem = {
+          rate: itemField?.rate,
+          changed: false,
+          secondary_unit: itemField?.secondaryUnit,
+        };
+        setPartyWiseItemRate(editPartyWiseItem);
+      }
+
       setUnits(units);
       if (isSecondaryUnitEnabled) {
         onUnitChange(itemField?.name?.conversion_rate);
@@ -150,11 +179,46 @@ const InvoiceTableRow = ({
     }
   }, [
     editMode,
-    itemField?.name?.conversion_rate,
-    itemField?.name?.primary_unit_title,
-    itemField?.name?.secondary_unit_title,
+    itemField,
     isSecondaryUnitEnabled,
     isInitialMount,
+    transactionSaleOrPurchasePrice,
+    transactionItem,
+    inventorySettings?.partyWiseItemRate,
+  ]);
+
+  const getPartyWiseItemRate = async (idx: string) => {
+    const params = { party: partyIdx, transaction_type: type };
+
+    try {
+      const response = await authAxios.get(
+        `/inventory-items/${idx}/party-wise-item-rate/`,
+        {
+          params,
+        },
+      );
+      const partyWiseItemRateRes = response?.data;
+
+      setPartyWiseItemRate(partyWiseItemRateRes);
+    } catch (error) {}
+  };
+
+  useEffect(() => {
+    if (inventorySettings?.partyWiseItemRate && partyWiseItemRate) {
+      if (partyWiseItemRate?.secondary_unit) {
+        onUnitChange(getConversionRate);
+        setValue(`invoiceItems.${index}.secondaryUnit`, true);
+      } else {
+        onUnitChange(0);
+        setValue(`invoiceItems.${index}.secondaryUnit`, false);
+      }
+      setValue(`invoiceItems.${index}.rate`, Number(partyWiseItemRate?.rate));
+    }
+  }, [
+    partyWiseItemRate,
+    setValue,
+    inventorySettings?.partyWiseItemRate,
+    getConversionRate,
   ]);
 
   return (
@@ -176,7 +240,7 @@ const InvoiceTableRow = ({
                   //   transactionSettings.setCashSaleByDefault && !editMode
                   // }
                   className={cn("relative xl:min-w-[17rem] 2xl:min-w-[25rem]")}
-                  onChange={(data) => {
+                  onChange={async (data) => {
                     onChange(data);
                     setIsTotalDiscountFocused(false);
                     setIsDiscountAmountFocused(false);
@@ -187,12 +251,16 @@ const InvoiceTableRow = ({
                       form.setValue(`invoiceItems.${index}.idx`, "");
                       form.setValue(`invoiceItems.${index}.name`, data);
                       form.setValue(`invoiceItems.${index}.quantity`, 1);
-                      form.setValue(
-                        `invoiceItems.${index}.rate`,
-                        isPurchase
-                          ? Number(data?.purchase_price)
-                          : Number(data?.sales_price),
-                      );
+                      if (!inventorySettings?.partyWiseItemRate) {
+                        form.setValue(
+                          `invoiceItems.${index}.rate`,
+                          isPurchase
+                            ? Number(data?.purchase_price)
+                            : Number(data?.sales_price),
+                        );
+                      } else {
+                        await getPartyWiseItemRate(data?.idx);
+                      }
                       form.setValue(
                         `invoiceItems.${index}.secondaryUnit`,
                         false,
@@ -301,6 +369,7 @@ const InvoiceTableRow = ({
                 value={field.value}
                 units={units}
                 ref={inputRef}
+                partyWiseItemRate={partyWiseItemRate}
                 currentUnitValue={currentUnitValue}
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
@@ -314,6 +383,7 @@ const InvoiceTableRow = ({
                     wholeSale.wholesaleQuantity
                       ? wholeSale.wholesalePrice
                       : SaleOrPurchasePriceForUnit;
+
                   const salesPrice =
                     secondaryUnitSalesPrice && conversionRate && !isPurchase
                       ? secondaryUnitSalesPrice
@@ -331,11 +401,16 @@ const InvoiceTableRow = ({
                           );
 
                   form.setValue(`invoiceItems.${index}.rate`, salesPrice);
+
                   form.setValue(
                     `invoiceItems.${index}.secondaryUnit`,
                     conversionRate ? true : false,
                   );
                   onUnitChange(conversionRate);
+
+                  if (Number(conversionRate) > 0) {
+                    setIsSecondaryUnitSelected(true);
+                  }
                 }}
                 name="quantity"
                 onChange={(value) => {
@@ -360,6 +435,7 @@ const InvoiceTableRow = ({
                       `invoiceItems.${index}.rate`,
                       Number(SaleOrPurchasePrice),
                     );
+                    setIsSecondaryUnitSelected(false);
                   }
                   if (!value) {
                     setValue(`invoiceItems.${index}.amount`, "");
@@ -378,6 +454,16 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="rate"
+                wholeSaleApplied={
+                  !!(
+                    Number(quantity) >= wholeSale?.wholesaleQuantity &&
+                    wholeSale?.wholesaleQuantity &&
+                    !isSecondaryUnitEnabled
+                  )
+                }
+                isSecondaryUnitEnabled={isSecondaryUnitEnabled}
+                partyWiseItemRate={partyWiseItemRate}
+                isSecondaryUnitSelected={isSecondaryUnitSelected}
                 onChange={(value) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
@@ -639,12 +725,24 @@ const InvoiceInputCell = React.forwardRef(
       discAmount,
       taxAmount,
       onChange,
+      partyWiseItemRate = null,
       value,
+      isSecondaryUnitEnabled = false,
+      isSecondaryUnitSelected = false,
+      wholeSaleApplied = false,
       ...props
     },
     ref,
   ) => {
     const country = useUserCountry();
+    const { inventorySettings } = useBusinessStore(
+      useShallow((state) => ({
+        inventorySettings: state.settings.inventorySettings,
+      })),
+    );
+    const [showUnitsSelect, setShowUnitSelect] = useState(
+      !inventorySettings?.partyWiseItemRate,
+    );
 
     const parts = new Intl.NumberFormat(
       country.intlCodeForNumberFormat,
@@ -693,6 +791,22 @@ const InvoiceInputCell = React.forwardRef(
       : translatedCurrencyCode;
 
     const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
+
+    const showInfoIcon =
+      !!(
+        inventorySettings?.partyWiseItemRate &&
+        partyWiseItemRate?.changed &&
+        ((isSecondaryUnitEnabled && partyWiseItemRate?.secondary_unit) ||
+          (!isSecondaryUnitEnabled && !partyWiseItemRate?.secondary_unit))
+      ) &&
+      !wholeSaleApplied &&
+      !isSecondaryUnitSelected;
+
+    useEffect(() => {
+      if (partyWiseItemRate) {
+        setShowUnitSelect(true);
+      }
+    }, [partyWiseItemRate]);
 
     return (
       <td className={cn("relative p-0 h-12 border-border border", className)}>
@@ -751,7 +865,7 @@ const InvoiceInputCell = React.forwardRef(
               )}
               {...props}
             />
-            {units.length > 0 && (
+            {showUnitsSelect && units?.length > 0 && (
               <Select
                 value={currentUnitValue}
                 onValueChange={(unit) => {
@@ -809,6 +923,7 @@ const InvoiceInputCell = React.forwardRef(
               name === "amount" && endIcon && "pr-16",
               name === "rate" && startIcon && "pl-10",
               name === "rate" && endIcon && "pr-10",
+              name === "rate" && endIcon && showInfoIcon && "pr-14",
             )}
             value={String(value).replace(".", decimalSeparator)}
             onChange={handleChange}
@@ -821,9 +936,27 @@ const InvoiceInputCell = React.forwardRef(
           </span>
         )}
         {name === "rate" && (
-          <span className="absolute text-default inset-y-0 right-3 flex items-center pointer-events-none">
+          <span
+            className={cn(
+              "absolute text-default inset-y-0 right-2 flex items-center pointer-events-none",
+              showInfoIcon && "right-8",
+            )}
+          >
             {endIcon}
           </span>
+        )}
+        {name === "rate" && showInfoIcon && (
+          <Tooltip>
+            <TooltipTrigger type="button">
+              <span className="absolute text-default inset-y-0 right-2 flex items-center">
+                <InfoIconBlueFilled />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent
+              side="bottom"
+              title={t("partyWiseItemRateApplied")}
+            />
+          </Tooltip>
         )}
         {name === "amount" && lastCell && (
           <span

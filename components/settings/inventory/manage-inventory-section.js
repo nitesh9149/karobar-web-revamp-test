@@ -44,6 +44,10 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 
 import { useTranslation } from "@/lib/next-i18next";
+import {
+  ButtonRadioGroup,
+  ButtonRadioItem,
+} from "@/components/ui/button-radio-group";
 
 export const ManageInventorySections = () => {
   const { t } = useTranslation();
@@ -169,7 +173,7 @@ export const ManageInventorySections = () => {
         <Card className="lg:flex-col lg:items-start">
           <div className="flex items-center gap-2">
             <BodyMd className="font-medium">
-              Stock Value Calculation Using
+              {t("stockCalculationMethod")}
             </BodyMd>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -181,36 +185,34 @@ export const ManageInventorySections = () => {
             </Tooltip>
           </div>
           <ButtonRadioGroup
-            defaultValue={
-              inventorySettings?.stockValueCalculationBy || "sales_price"
-            }
+            defaultValue={inventorySettings?.stockCalculationMethod || "wacc"}
             onValueChange={debounce((value) => {
-              updateInventorySetting({ stockValueCalculationBy: value });
-              mutate({ meta: { stock_value_calculation_by: value } });
+              updateInventorySettings({ stockCalculationMethod: value });
+              mutate({ meta: { stock_calculation_method: value } });
             })}
           >
             <ButtonRadioItem
               size="2"
               intent={
-                inventorySettings?.stockValueCalculationBy === "sales_price" ||
-                inventorySettings?.stockValueCalculationBy == ""
+                inventorySettings?.stockCalculationMethod === "wacc" ||
+                inventorySettings?.stockCalculationMethod == undefined
                   ? "primaryAccentBordered"
                   : "neutralAccent"
               }
-              value="sales_price"
+              value="wacc"
             >
-              Sales Price
+              {t("weightedAverage")}
             </ButtonRadioItem>
             <ButtonRadioItem
               size="2"
               intent={
-                inventorySettings?.stockValueCalculationBy === "purchase_price"
+                inventorySettings?.stockCalculationMethod === "fifo"
                   ? "primaryAccentBordered"
                   : "neutralAccent"
               }
-              value="purchase_price"
+              value="fifo"
             >
-              Purchase Price
+              {t("fifo")}
             </ButtonRadioItem>
           </ButtonRadioGroup>
         </Card>
@@ -533,13 +535,20 @@ const pricingOptions = [
     mutateValue: "item_location",
     info: "enableToStoreLocationOfItem",
   },
-  // {
-  //   title: "lowStockWarningDialog",
-  //   value: "lowStockWarningDialog",
-  //   trackingName: "lowStockWarningDialog",
-  //   mutateValue: "low_stock_warning",
-  //   info: "lowStockWarningDialogDescription",
-  // },
+  {
+    title: "partyWiseItemRate",
+    value: "partyWiseItemRate",
+    trackingName: "partyWiseItemRate",
+    mutateValue: "party_wise_item_rate",
+    info: "partyWiseItemRateDescription",
+  },
+  {
+    title: "lowStockWarningDialog",
+    value: "lowStockWarning",
+    trackingName: "lowStockWarning",
+    mutateValue: "low_stock_warning",
+    info: "lowStockWarningDialogDescription",
+  },
 
   // {
   //   title: "Party Wise Item Rate Location",

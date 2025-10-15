@@ -34,6 +34,11 @@ class Country {
   reportPanNumberTerm: string;
   userSubscriptionCount: string;
 
+  showProformaInvoice: boolean;
+
+  importItemsSampleName: string;
+  importPartiesSampleName: string;
+
   constructor({
     name,
     code,
@@ -59,6 +64,9 @@ class Country {
     reportPanNumberTerm,
     userSubscriptionCount,
     fiscalYearType,
+    showProformaInvoice,
+    importItemsSampleName,
+    importPartiesSampleName,
   }: {
     name: string;
     code: string;
@@ -83,6 +91,9 @@ class Country {
     reportPanNumberTerm: string;
     userSubscriptionCount: string;
     fiscalYearType?: FiscalYearTypeEnum;
+    showProformaInvoice?: boolean;
+    importItemsSampleName?: string;
+    importPartiesSampleName?: string;
   } & (
     | { enablePan: true; panNumberLength: number }
     | { enablePan: false; panNumberLength?: number }
@@ -112,6 +123,10 @@ class Country {
     this.reportPanNumberTerm = reportPanNumberTerm;
     this.userSubscriptionCount = userSubscriptionCount;
     this.fiscalYearType = fiscalYearType ?? FiscalYearTypeEnum.calendarYear;
+    this.showProformaInvoice = showProformaInvoice ?? false;
+    this.importItemsSampleName = importItemsSampleName ?? "Import Items Sample";
+    this.importPartiesSampleName =
+      importPartiesSampleName ?? "Import Parties Sample";
   }
 }
 
@@ -146,6 +161,10 @@ const countries = {
     reportPanNumberTerm: "reportPanNumberTerm",
 
     userSubscriptionCount: "2 Lakh+",
+    showProformaInvoice: true,
+
+    importItemsSampleName: "Import Items Sample",
+    importPartiesSampleName: "Import Parties Sample",
   }),
 
   indonesia: new Country({
@@ -175,6 +194,10 @@ const countries = {
     reportPanNumberTerm: "reportPanNumberTerm",
 
     userSubscriptionCount: "30,000+",
+    showProformaInvoice: false,
+
+    importItemsSampleName: "Sampel Impor Barang",
+    importPartiesSampleName: "Sampel Impor Pihak",
   }),
 
   bangladesh: new Country({
@@ -202,6 +225,10 @@ const countries = {
     reportPanNumberTerm: "reportVatNumberTerm",
 
     userSubscriptionCount: "১০,০০০+",
+    showProformaInvoice: false,
+
+    importItemsSampleName: "Import Items Sample",
+    importPartiesSampleName: "Import Parties Sample",
   }),
 };
 

@@ -1712,5 +1712,13 @@
   "fifo": "",
   "webBluetoothNotSupported": "",
   "lowStockWarningDialog": "",
-  "lowStockWarningDialogDescription": ""
+  "lowStockWarningDialogDescription": "",
+  "lowStockWarningDialogConfirmationDescription": "",
+  "newSales": "",
+  "dontShowNextTime": "",
+  "partyWiseItemRate": "",
+  "partyWiseItemRateDescription": "",
+  "partyWiseItemRateApplied": "",
+  "sn": "এস.এন.",
+  "quarterly": "ত্রৈমাসিক"
 }

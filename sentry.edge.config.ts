@@ -4,6 +4,7 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+import { region } from "./config/region";
 
 Sentry.init({
   dsn: "https://3870846abf9ab3f225aea91b57d64875@o4504654359953408.ingest.us.sentry.io/4510045709795328",
@@ -16,4 +17,6 @@ Sentry.init({
 
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: false,
+
+  environment: region.appName,
 });

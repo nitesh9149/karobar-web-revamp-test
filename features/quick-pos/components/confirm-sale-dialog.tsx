@@ -62,8 +62,9 @@ const ConfirmSaleDialog = ({
   totalAmount,
   remove,
   defaultValues,
+  open,
+  setOpen,
 }) => {
-  const [open, setOpen] = useState(false);
   const { data: serialNumbers } = useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
