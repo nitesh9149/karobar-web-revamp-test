@@ -154,16 +154,16 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                     title={cell.message}
                   />
                 </Tooltip>
-              ) : column === "Party Name" || column === "Address" ? (
+              ) : column === "party name" || column === "address" ? (
                 cell ? (
                   <ImportDataHoverCard name={cell} />
                 ) : (
                   TABLE_FALLBACK_TEXT
                 )
-              ) : column === "Opening Balance" ? (
+              ) : column === "opening balance" ? (
                 currencyFormatter(Math.abs(cell))
-              ) : column === "Receivable/Payable" ||
-                column === "Customer/Supplier" ? (
+              ) : column === "receivable/payable" ||
+                column === "customer/supplier" ? (
                 cell.charAt(0).toUpperCase() + cell.slice(1).toLowerCase() ||
                 TABLE_FALLBACK_TEXT
               ) : (

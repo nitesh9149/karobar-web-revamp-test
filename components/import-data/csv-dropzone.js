@@ -13,6 +13,7 @@ import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
+import { countries, region } from "@/config/region";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
@@ -47,11 +48,23 @@ const trimValue = (value) => {
 
 const formatNumber = (num, size = 2) => {
   if (!num) return 0;
-  return typeof num === "number"
-    ? parseFloat(parseFloat(num).toFixed(size))
-    : typeof num === "string"
-      ? num.trim()
-      : num;
+  let parsedNum =
+    typeof num === "number"
+      ? parseFloat(parseFloat(num).toFixed(size))
+      : typeof num === "string"
+        ? num.trim()
+        : num;
+
+  if (
+    countries[process.env.NEXT_PUBLIC_REGION]?.name === countries.indonesia.name
+  ) {
+    parsedNum =
+      typeof parsedNum === "string"
+        ? parsedNum.replace(/[.,]/g, "")
+        : parsedNum;
+  }
+
+  return parsedNum;
 };
 
 //maxrows is 501 since header is counted as a row
