@@ -1069,6 +1069,13 @@ function usePaymentTypes() {
       value: "qr-payment",
       image: <Image src="/img/qr-icon.png" width="24" height="24" alt="qr" />,
     },
+    {
+      label: "Connect IPS",
+      value: "connect-ips",
+      image: (
+        <Image src="/img/connect-ips.png" width="24" height="24" alt="qr" />
+      ),
+    },
   ];
 }
 export { ExtendPlanCard, SubscriptionDialog };
