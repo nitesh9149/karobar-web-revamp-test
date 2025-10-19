@@ -126,7 +126,9 @@ function ImportPartyDetailForm({
       partyType: getPartyType(),
       partyAddress: initialValues?.address?.toString() || "",
       openingBalance: initialValues?.opening_balance
-        ? Math.abs(initialValues.opening_balance)
+        ? typeof initialValues?.opening_balance === "string"
+          ? initialValues?.opening_balance
+          : Math.abs(initialValues.opening_balance)
         : 0,
       openingBalanceType: getBalanceType(),
     },

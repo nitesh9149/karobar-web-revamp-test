@@ -60,7 +60,7 @@ const formatNumber = (num, size = 2) => {
   ) {
     parsedNum =
       typeof parsedNum === "string"
-        ? parsedNum.replace(/[.,]/g, "")
+        ? parsedNum.replace(/[,]/g, ".")
         : parsedNum;
   }
 

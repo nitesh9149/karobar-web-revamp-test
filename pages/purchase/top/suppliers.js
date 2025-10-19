@@ -16,6 +16,7 @@ import {
 import { useInfinitePartiesBreakdown } from "@/features/dashboard/queries-mutations";
 import useValidateParams from "@/hooks/use-validate-params";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useTranslation } from "@/lib/next-i18next";
 import { NextSeo } from "@/lib/next-seo";
 import { getFirstCharUpperCase } from "@/utils";
 import React, { useMemo, useRef } from "react";
