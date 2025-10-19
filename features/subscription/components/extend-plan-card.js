@@ -408,6 +408,24 @@ function SubscriptionDialogContent({
         form.submit();
       } else if (data.payment_method === "tazapay") {
         window.open(data.tazapay_data?.url, "_self");
+      } else if (data?.payment_method === "connect_ips") {
+        const path = process.env.NEXT_PUBLIC_CONNECT_IPS_PAYMENT_PATH;
+        const form = document.createElement("form");
+
+        form.setAttribute("method", "POST");
+        form.setAttribute("action", path);
+
+        const params = data?.connect_ips_data;
+
+        for (let key in params) {
+          var hiddenField = document.createElement("input");
+          hiddenField.setAttribute("type", "hidden");
+          hiddenField.setAttribute("name", key);
+          hiddenField.setAttribute("value", params[key]);
+          form.appendChild(hiddenField);
+        }
+        document.body.appendChild(form);
+        form.submit();
       }
     },
   });
@@ -1068,6 +1086,13 @@ function usePaymentTypes() {
       label: t("qrPayment"),
       value: "qr-payment",
       image: <Image src="/img/qr-icon.png" width="24" height="24" alt="qr" />,
+    },
+    {
+      label: "Connect IPS",
+      value: "connect_ips",
+      image: (
+        <Image src="/img/connect-ips.png" width="24" height="24" alt="qr" />
+      ),
     },
   ];
 }

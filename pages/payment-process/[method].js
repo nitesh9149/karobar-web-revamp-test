@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Page } from "@/components/ui/page";
 import {
+  useVerifyConnectIps,
   useVerifyEsewa,
   useVerifyKhalti,
   useVerifyTazapay,
@@ -43,7 +44,10 @@ function PaymentProcessPage() {
 
   return (
     <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
-      {method === "khalti" || method === "esewa" || method === "tazapay" ? (
+      {method === "khalti" ||
+      method === "esewa" ||
+      method === "tazapay" ||
+      method === "connect-ips" ? (
         <PaymentProcess />
       ) : (
         <HeadingLg>{t("unsupportedPaymentMethod")}</HeadingLg>
@@ -118,6 +122,24 @@ const PaymentProcess = () => {
     },
   });
 
+  const verifyConnectIpsMutation = useVerifyConnectIps({
+    onSuccess: (connectIpsData) => {
+      const data = {
+        subscription_expiry: connectIpsData?.subscription_expiry,
+        package: connectIpsData?.package,
+        subscription: connectIpsData?.subscription,
+        package_detail: {
+          platform: connectIpsData?.platform,
+        },
+      };
+
+      updateUserInfo(data);
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+    },
+  });
+
   const searchParamsObj = getSearchParamsObjFromMalformedAsPath(
     router.asPath,
     method,
@@ -132,16 +154,21 @@ const PaymentProcess = () => {
   // for Tazapay
   const paymentIdxTazapay = searchParamsObj.payment_idx;
 
+  // for Connect Ips
+  const TXNID = router?.query?.TXNID;
+
   // based on the payment method, we will consider the
   // mutation to be used.
   // Since hook can't be conditionally rendered, we need to conditionally render
   // the value returned by the hook
   const mutation =
-    method === "tazapay"
-      ? verifyTazapayMutation
-      : method === "khalti"
-        ? verifyKhaltiMutation
-        : verifyEsewaMutation;
+    method === "connect-ips"
+      ? verifyConnectIpsMutation
+      : method === "tazapay"
+        ? verifyTazapayMutation
+        : method === "khalti"
+          ? verifyKhaltiMutation
+          : verifyEsewaMutation;
 
   const { mutate, isSuccess, isError, error } = mutation;
 
@@ -158,6 +185,8 @@ const PaymentProcess = () => {
       mutate({ pidx: paymentId, purchaseOrderId: purchaseOrderId });
     } else if (method === "tazapay" && paymentIdxTazapay) {
       mutate({ paymentIdx: paymentIdxTazapay });
+    } else if (method === "connect-ips" && TXNID) {
+      mutate({ txnid: TXNID });
     } else {
       setShowError(true);
     }
@@ -168,6 +197,7 @@ const PaymentProcess = () => {
     mutate,
     purchaseOrderId,
     paymentIdxTazapay,
+    TXNID,
   ]);
 
   const sharedProperties = { coupon, plan, paymentMethod: method };
