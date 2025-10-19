@@ -8,6 +8,7 @@ import {
   getPayments,
   getProPlan,
   getTestimonials,
+  verifyConnectIps,
   verifyCoupon,
   verifyEsewa,
   verifyKhalti,
@@ -72,7 +73,7 @@ function useProPlan(params = {}) {
   });
 }
 
-function useCreatePayment({ onSuccess, onError }) {
+function useCreatePayment({ onSuccess, onError, params = {} }) {
   return useMutation({
     mutationFn: createPayment,
     onSuccess(data) {
@@ -132,6 +133,18 @@ function useVerifyTazapay({ onSuccess, onError }) {
   });
 }
 
+function useVerifyConnectIps({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyConnectIps,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 function useActivateTrial({ onSuccess, onError }) {
   return useMutation({
     mutationFn: activateTrial,
@@ -157,4 +170,5 @@ export {
   useOffers,
   useProPlan,
   useVerifyTazapay,
+  useVerifyConnectIps,
 };
