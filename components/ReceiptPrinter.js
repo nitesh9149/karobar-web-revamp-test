@@ -72,54 +72,39 @@ export default function ThermalPrinterButton({
   const printPageSize = invoiceSettings?.printPageSize || "inch2";
 
   const connectToDevice = async () => {
-    // Check if Web Bluetooth API is available
-    if (!navigator.bluetooth) {
+    // Check if Web Serial API is available
+    if (!("serial" in navigator)) {
       toast({
         intent: "destructiveOutline",
         title: t("webBluetoothNotSupported"),
       });
       return;
     }
+
+    if (device) {
+      try {
+        await device.close();
+      } catch (err) {
+        console.warn("Port was already closed or unavailable:", err);
+      }
+      setDevice(null);
+    }
+
     try {
       setIsConnecting(true);
 
-      const btDevice = await navigator.bluetooth.requestDevice({
-        optionalServices: ["generic_access", ...thermalPrinterServices],
-        filters: [
-          { services: thermalPrinterServices }, // Ensure this matches the printer's advertised services
-        ],
-      });
+      // Ask user to select the paired COM port for the printer
+      const port = await navigator.serial.requestPort();
 
-      const server = await btDevice.gatt?.connect();
-      const btServices = await server.getPrimaryServices();
+      // Open the serial port
+      await port.open({ baudRate: 9600 }); // most thermal printers use 9600, sometimes 19200 or 115200
 
-      const serviceData = [];
-      for (const service of btServices) {
-        try {
-          const characteristics = await service.getCharacteristics();
-          serviceData.push({
-            uuid: service.uuid,
-            characteristics: characteristics.map((char) => ({
-              uuid: char.uuid,
-              writable:
-                char.properties.write || char.properties.writeWithoutResponse,
-            })),
-          });
-        } catch (err) {
-          toast({
-            intent: "destructiveOutline",
-            title: t("errorReadingCharacteristics"),
-          });
-        }
-      }
       toast({
-        title: t("connectedToFill", {
-          deviceName: btDevice.name || "Unknown",
-        }),
+        title: t("connectedToFill"),
       });
 
-      setDevice(btDevice);
-      setServices(serviceData);
+      // Save the port so you can write to it later
+      setDevice(port);
     } catch (err) {
       if (isConfirmSale) {
         printerAction?.();
@@ -135,11 +120,14 @@ export default function ThermalPrinterButton({
     }
   };
 
-  const disconnectDevice = () => {
-    if (device?.gatt?.connected) {
-      device.gatt.disconnect();
+  const disconnectDevice = async () => {
+    if (device?.readable || device?.writable) {
+      try {
+        await device?.close();
+      } catch (err) {
+        console.error("Error closing serial port:", err);
+      }
       setDevice(null);
-      setServices([]);
     }
   };
 
@@ -1013,40 +1001,39 @@ export default function ThermalPrinterButton({
     return encoder.encode();
   }, [invoiceDetails, business, invoiceSettings, language, t]);
 
-  // const decoder = new TextDecoder();
-  // const text = decoder.decode(generateInvoice());
-
-  // console.log("generateInvoice", text);
-
   const printReceiptBluetooth = async () => {
-    const data = generateInvoice();
+    const data = generateInvoice(); // Should return Uint8Array or ArrayBuffer
 
     try {
-      if (!device?.gatt?.connected || services.length === 0) {
+      // Check if Web Serial API is supported
+      if (!("serial" in navigator)) {
         toast({
           intent: "destructiveOutline",
-          title: t("noDeviceDetectedPleaseConnectToPrinter"),
+          title: t("webSerialNotSupported"),
         });
         return;
       }
 
-      const serviceUUID = services[0].uuid;
-      const charUUID = services[0].characteristics.find(
-        (c) => c.writable,
-      )?.uuid;
+      // If no serial port is stored, prompt user to select one
+      if (!device) {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 }); // Most thermal printers use 9600
+        setDevice(port);
+      }
 
-      const server = device.gatt;
-      const service = await server.getPrimaryService(serviceUUID);
-      const characteristic = await service.getCharacteristic(charUUID);
+      // Get writable stream
+      const writer = device.writable.getWriter();
 
       // Chunked write
       const chunkSize = 512;
       for (let i = 0; i < data.length; i += chunkSize) {
         const chunk = data.slice(i, i + chunkSize);
-        await characteristic.writeValue(chunk);
-        await new Promise((r) => setTimeout(r, 50)); // slight delay to ensure processing
+        await writer.write(chunk);
       }
+
+      writer.releaseLock();
     } catch (err) {
+      disconnectDevice();
       toast({
         intent: "destructiveOutline",
         title: t("unableToPrint"),

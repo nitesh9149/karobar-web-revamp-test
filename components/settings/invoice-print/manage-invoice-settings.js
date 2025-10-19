@@ -71,15 +71,22 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       JSPM.stop();
       setDevice(null);
       setServices([]);
-    } else if (
-      device?.gatt?.connected &&
-      invoiceSettings?.printMode === "usb"
-    ) {
-      device?.gatt?.disconnect();
+    } else if (invoiceSettings?.printMode === "usb" && device) {
+      disconnectDevice();
+    }
+  }, [invoiceSettings?.printMode, device, setDevice, setServices]);
+
+  const disconnectDevice = async () => {
+    if (device?.readable || device?.writable) {
+      try {
+        await device?.close();
+      } catch (err) {
+        console.error("Error closing serial port:", err);
+      }
       setDevice(null);
       setServices([]);
     }
-  }, [invoiceSettings?.printMode, device, setDevice, setServices]);
+  };
 
   function handlePrintType(type) {
     setPrintType(type);

@@ -1510,7 +1510,7 @@
   "pleaseEnterValidAmount": "দয়া করে সঠিক পরিমাণ লিখুন",
   "receivedAmountCannotBeGreaterThanTotalAmount": "গ্রহণকৃত পরিমাণ মোট টাকার চেয়ে বেশি হতে পারবে না",
   "saveOnly": "শুধুমাত্র সেভ করুন",
-  "connectedToFill": "{{ deviceName }} এর সাথে সংযুক্ত",
+  "connectedToFill": "প্রিন্টার সংযুক্ত করা হয়েছে।",
   "errorReadingCharacteristics": "বৈশিষ্ট্য পড়তে সমস্যা হয়েছে",
   "failedToConnectToThePrinter": "প্রিন্টারের সাথে সংযোগ করতে ব্যর্থ হয়েছে",
   "ensurePrinterAndBluetoothIsTurnedOn": "দয়া করে নিশ্চিত করুন প্রিন্টার চালু আছে, ব্লুটুথ চালু আছে এবং অন্য কোনো অ্যাপে ব্যবহৃত হচ্ছে না।",
