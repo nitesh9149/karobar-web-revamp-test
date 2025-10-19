@@ -1510,7 +1510,7 @@
   "pleaseEnterValidAmount": "Silakan masukkan jumlah yang valid",
   "receivedAmountCannotBeGreaterThanTotalAmount": "Jumlah yang diterima tidak boleh lebih besar dari total jumlah",
   "saveOnly": "Hanya Simpan",
-  "connectedToFill": "Terhubung ke {{ deviceName }}",
+  "connectedToFill": "Printer berhasil terhubung.",
   "errorReadingCharacteristics": "Error membaca karakteristik",
   "failedToConnectToThePrinter": "Kesalahan membaca karakteristik",
   "ensurePrinterAndBluetoothIsTurnedOn": "Pastikan printer menyala, bluetooth aktif, dan tidak digunakan aplikasi lain.",

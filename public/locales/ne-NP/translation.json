@@ -1510,7 +1510,7 @@
   "pleaseEnterValidAmount": "कृपया सहि रकम हाल्नुहोस्",
   "receivedAmountCannotBeGreaterThanTotalAmount": "प्राप्त रकम जम्मा रकमभन्दा बढी हुन सक्दैन",
   "saveOnly": "सेभ",
-  "connectedToFill": "{{ deviceName }} सँग जोडिएको छ",
+  "connectedToFill": "प्रिन्टर connect भएको छ। ",
   "errorReadingCharacteristics": "विशेषताहरू पढ्दा त्रुटि",
   "failedToConnectToThePrinter": "प्रिन्टरसँग जोड्न असफल भयो",
   "ensurePrinterAndBluetoothIsTurnedOn": "कृपया प्रिन्टर अन भको छ कि छैन सुनिश्चित गर्नुहोस् र Bluetooth पनि अन गरिएको छ कि छैन हेर्नुहोस्",
