@@ -1510,7 +1510,7 @@
   "pleaseEnterValidAmount": "Please enter valid amount",
   "receivedAmountCannotBeGreaterThanTotalAmount": "Received amount can't be greater than total amount",
   "saveOnly": "Save Only",
-  "connectedToFill": "Connected to {{ deviceName }}",
+  "connectedToFill": "Printer has been connected.",
   "errorReadingCharacteristics": "Error reading characteristics",
   "failedToConnectToThePrinter": "Failed to connect to the printer",
   "ensurePrinterAndBluetoothIsTurnedOn": "Please ensure the printer is powered on, bluetooth is turned on, and not in use by another application.",

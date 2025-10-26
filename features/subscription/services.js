@@ -55,7 +55,10 @@ function getProPlan(params) {
 }
 
 async function createPayment(payload) {
-  const response = await authAxios.post("/subscription/payments/", payload);
+  const response = await authAxios.post(
+    "/subscription/payments/?render_type=json/html",
+    payload,
+  );
   return response.data;
 }
 
@@ -83,6 +86,14 @@ async function verifyTazapay(payload) {
   return response.data;
 }
 
+async function verifyConnectIps(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/verify-connect-ips/`,
+    { txnid: payload.txnid },
+  );
+  return response.data;
+}
+
 async function activateTrial(payload) {
   const response = await authAxios.post(
     `/subscription/payments/activate-trial/`,
@@ -104,4 +115,5 @@ export {
   getOffers,
   getProPlan,
   verifyTazapay,
+  verifyConnectIps,
 };
