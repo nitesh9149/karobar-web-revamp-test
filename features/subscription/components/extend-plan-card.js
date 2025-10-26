@@ -4,6 +4,7 @@ import {
   BodySm,
   Heading2Xl,
   HeadingLg,
+  HeadingMd,
   HeadingSm,
 } from "@/components/ui/typography";
 import {
@@ -52,11 +53,20 @@ import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
 import Lottie from "@/lib/lottie";
 import { useTranslation } from "next-i18next";
-import { BikasBankLogo, SafeBadge, TazapayFull } from "@/components/icons";
+import {
+  BikasBankLogo,
+  SafeBadge,
+  TazapayFull,
+  TimerRedIcon,
+} from "@/components/icons";
 import { useUserCountry } from "@/hooks/use-user-country";
 import RegionImage from "@/components/region-image";
 import { region } from "@/config/region";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogContentBase,
+} from "@/components/ui/alert-dialog";
 
 function ExtendPlanCard() {
   const { t } = useTranslation();
@@ -160,6 +170,7 @@ function SubscriptionDialog({
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [duration, setDuration] = useState("");
   const [price, setPrice] = useState("");
+  const [paymentMode, setPaymentMode] = useState("");
 
   const [openQrDialog, setOpenQrDialog] = useState(false);
 
@@ -229,7 +240,8 @@ function SubscriptionDialog({
             setCongratulationsDialogOpen={setCongratulationsDialogOpen}
             applyCouponCode={applyCouponCode}
             setApplyCouponCode={setApplyCouponCode}
-            showQrContent={() => {
+            showQrContent={(mode) => {
+              setPaymentMode(mode);
               setOpenQrDialog(true);
             }}
             passDurationToParent={(duration) => {
@@ -249,6 +261,7 @@ function SubscriptionDialog({
         proPlan={proPlan}
         currentPlan={currentPlan}
         price={price}
+        paymentMode={paymentMode}
       />
     </>
   );
@@ -637,10 +650,18 @@ function SubscriptionDialogContent({
                   </DialogClose>
                   <ButtonWithLoader
                     autoFocus
-                    type={paymentMode === "qr-payment" ? "button" : "submit"}
+                    type={
+                      paymentMode === "qr-payment" ||
+                      paymentMode === "fonepay-qr"
+                        ? "button"
+                        : "submit"
+                    }
                     onClick={() => {
-                      if (paymentMode === "qr-payment") {
-                        showQrContent();
+                      if (
+                        paymentMode === "qr-payment" ||
+                        paymentMode === "fonepay-qr"
+                      ) {
+                        showQrContent(paymentMode);
                       }
                     }}
                     intent="primary"
@@ -659,7 +680,7 @@ function SubscriptionDialogContent({
                     intent="primary"
                     onClick={() => {
                       if (hasQrOnly) {
-                        showQrContent();
+                        showQrContent(paymentMode);
                       }
                     }}
                     disabled={verifyCouponMutaion?.isPending}
@@ -702,10 +723,13 @@ function QrDilaog({
   proPlan,
   price,
   currentPlan,
+  paymentMode = "qr-payment",
 }) {
   const { t } = useTranslation();
   const userCountry = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const [timeLeft, setTimeLeft] = useState(3 * 60); // 3 minutes in seconds
+  const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
 
   const qrPaymentInstructions = [
     t("openYourMobileBankingOrPaymentApp"),
@@ -717,48 +741,86 @@ function QrDilaog({
     }),
     t("ourTeamWillVerifyTransactionAndProcessYourOrder"),
   ];
+  useEffect(() => {
+    if (timeLeft === 0) {
+      setIsLoadingDialogOpen(true);
+      setTimeout(() => {
+        setIsLoadingDialogOpen(false);
+        setTimeLeft(3 * 60);
+      }, "5000");
+    }
+    if (!openQrDialog) {
+      setTimeLeft(3 * 60);
+    }
+  }, [timeLeft, openQrDialog]);
 
   return (
-    <Dialog open={openQrDialog} onOpenChange={setOpenQrDialog}>
-      <DialogContentBordered title="payViaQr" className="max-w-[700px]">
-        <div className="flex flex-col gap-4 pt-4">
-          <SubscriptionPlanCardBackground
-            proPlan={proPlan}
-            currentPlan={currentPlan}
-            price={price}
-            applyCouponCode={applyCouponCode}
-          />
-          <div className="grid grid-cols-2 gap-4">
-            <figure className="w-full aspect-square relative">
-              <RegionImage
-                fill
-                src="subscription-qr.png"
-                alt="subscription qr"
-                className="object-contain bg-background p-4"
-              />
-            </figure>
-            <div className="space-y-4 py-4">
-              <HeadingSm>{t("instructionForQrPayment")}</HeadingSm>
-              <ul className="space-y-4">
-                {qrPaymentInstructions?.map((item, index) => (
-                  <li key={index} className="flex gap-2">
-                    <BodySm className="flex-shrink-0 text-default font-medium">
-                      {t("stepFill", { step: index + 1 })}
-                    </BodySm>
-                    <div
-                      className="text-14 font-normal text-default-secondary"
-                      dangerouslySetInnerHTML={{
-                        __html: item,
-                      }}
+    <>
+      <Dialog open={openQrDialog} onOpenChange={setOpenQrDialog}>
+        <DialogContentBordered
+          title="payViaQr"
+          hidden={isLoadingDialogOpen}
+          className="max-w-[700px]"
+        >
+          <div className="flex flex-col gap-4 pt-4">
+            <SubscriptionPlanCardBackground
+              proPlan={proPlan}
+              currentPlan={currentPlan}
+              price={price}
+              applyCouponCode={applyCouponCode}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col items-center gap-2">
+                <figure className="w-full aspect-square relative">
+                  <RegionImage
+                    fill
+                    src="subscription-qr.png"
+                    alt="subscription qr"
+                    className="object-cover"
+                  />
+                </figure>
+                {paymentMode === "fonepay-qr" && (
+                  <div className="flex items-center gap-1">
+                    <TimerRedIcon />
+                    <BodyMd className="text-error">QR will expire in</BodyMd>
+                    <CountdownTimer
+                      timeLeft={timeLeft}
+                      setTimeLeft={setTimeLeft}
                     />
-                  </li>
-                ))}
-              </ul>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-4 py-4">
+                <HeadingSm>{t("instructionForQrPayment")}</HeadingSm>
+                <ul className="space-y-4">
+                  {qrPaymentInstructions?.map((item, index) => (
+                    <li key={index} className="flex gap-2">
+                      <BodySm className="flex-shrink-0 text-default font-medium">
+                        {t("stepFill", { step: index + 1 })}
+                      </BodySm>
+                      <div
+                        className="text-14 font-normal text-default-secondary"
+                        dangerouslySetInnerHTML={{
+                          __html: item,
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                {paymentMode === "fonepay-qr" && (
+                  <Button className="w-full !mt-8">Check Payment</Button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </DialogContentBordered>
-    </Dialog>
+        </DialogContentBordered>
+      </Dialog>
+      <LoadingDialog
+        isLoadingDialogOpen={isLoadingDialogOpen}
+        setIsLoadingDialogOpen={setIsLoadingDialogOpen}
+      />
+    </>
   );
 }
 
@@ -1094,6 +1156,70 @@ function usePaymentTypes() {
         <Image src="/img/connect-ips.png" width="24" height="24" alt="qr" />
       ),
     },
+    {
+      label: "Fonepay QR",
+      value: "fonepay-qr",
+      image: (
+        <Image src="/img/fonepay.png" width="24" height="24" alt="fonepay" />
+      ),
+    },
   ];
 }
+
+function CountdownTimer({ timeLeft, setTimeLeft }) {
+  useEffect(() => {
+    if (timeLeft <= 0) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeft]);
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  return (
+    <HeadingSm className="text-error-hover">{formatTime(timeLeft)}</HeadingSm>
+  );
+}
+
+const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
+  const { t } = useTranslation();
+  return (
+    <AlertDialog
+      open={isLoadingDialogOpen}
+      onOpenChange={setIsLoadingDialogOpen}
+    >
+      <AlertDialogContentBase className="max-w-[577px]">
+        <div className="flex gap-6 items-center">
+          <span className="animate-spin w-fit">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="42"
+              height="42"
+              fill="none"
+              viewBox="0 0 42 42"
+            >
+              <path
+                fill="#65636D"
+                fillRule="evenodd"
+                d="M16.781 1.048a1.5 1.5 0 01-.971 1.878 18.336 18.336 0 00-7.951 5.069 18.505 18.505 0 00-4.408 8.37 18.58 18.58 0 00.295 9.466 18.487 18.487 0 004.92 8.075 18.318 18.318 0 008.25 4.558c3.098.772 6.342.717 9.412-.158 3.07-.875 5.86-2.54 8.095-4.832a18.496 18.496 0 004.65-8.236 1.487 1.487 0 011.817-1.067c.795.21 1.27 1.03 1.06 1.83a21.494 21.494 0 01-5.403 9.57 21.299 21.299 0 01-9.408 5.616 21.196 21.196 0 01-10.937.184 21.288 21.288 0 01-9.59-5.297A21.485 21.485 0 01.896 26.69a21.593 21.593 0 01-.343-11.003 21.506 21.506 0 015.123-9.726A21.31 21.31 0 0114.915.07c.784-.249 1.62.189 1.866.978z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+          </span>
+          <div>
+            <HeadingMd>QR Expired!</HeadingMd>
+            <BodyMd>We are generating new QR for payment...</BodyMd>
+          </div>
+        </div>
+      </AlertDialogContentBase>
+    </AlertDialog>
+  );
+};
 export { ExtendPlanCard, SubscriptionDialog };
