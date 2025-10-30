@@ -102,6 +102,16 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         print_mode: "bluetooth",
       },
     });
+
+    if (
+      type === "regular" &&
+      device &&
+      invoiceSettings?.printMode === "bluetooth"
+    ) {
+      disconnectDevice();
+    }
+
+    console.log("type selected:", type);
   }
 
   return (
