@@ -103,6 +103,15 @@ export default function ThermalPrinterButton({
         title: t("connectedToFill"),
       });
 
+      const info = port.getInfo();
+
+      if (info.bluetoothServiceClassId) {
+        localStorage.setItem(
+          "lastPrinterServiceId",
+          info.bluetoothServiceClassId,
+        );
+      }
+
       // Save the port so you can write to it later
       setDevice(port);
     } catch (err) {
@@ -124,6 +133,7 @@ export default function ThermalPrinterButton({
     if (device?.readable || device?.writable) {
       try {
         await device?.close();
+        localStorage.removeItem("lastPrinterServiceId");
       } catch (err) {
         console.error("Error closing serial port:", err);
       }
@@ -384,7 +394,7 @@ export default function ThermalPrinterButton({
 
     const partyname =
       capitalize(invoiceDetails?.party_details.name) ||
-      INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type];
+      t(INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type]);
     const partynameCanvas = renderTwoColumnSeparateCanvasRightWrap(
       t(PARTY_NAME_LABEL_MAPPINGS[invoiceDetails?.type]),
       partyname,
