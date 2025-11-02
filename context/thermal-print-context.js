@@ -13,6 +13,7 @@ export const ThermalPrintProvider = ({ children }) => {
 
   useEffect(() => {
     const reconnectBluetoothPrinter = async () => {
+      await new Promise((r) => setTimeout(r, 1000)); // small delay
       const ports = await navigator.serial.getPorts();
       const serviceId = localStorage.getItem("lastPrinterServiceId");
 
