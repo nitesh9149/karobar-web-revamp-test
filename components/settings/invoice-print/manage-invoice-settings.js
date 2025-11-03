@@ -92,13 +92,13 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     setPrintType(type);
     updateInvoiceSettings({
       defaultPrintType: type,
-      printPageSize: type === "thermal" ? "inch3" : "a4",
+      printPageSize: type === "thermal" ? "inch2" : "a4",
       printMode: "bluetooth",
     });
     mutate({
       meta: {
         default_print_type: type,
-        print_page_size: type === "thermal" ? "inch3" : "a4",
+        print_page_size: type === "thermal" ? "inch2" : "a4",
         print_mode: "bluetooth",
       },
     });
@@ -110,8 +110,6 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     ) {
       disconnectDevice();
     }
-
-    console.log("type selected:", type);
   }
 
   return (
