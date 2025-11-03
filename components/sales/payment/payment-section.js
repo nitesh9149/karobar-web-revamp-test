@@ -25,7 +25,11 @@ import React, { useState } from "react";
 import { HeadingLg } from "@/components/ui/typography";
 import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-filter";
 import { TransactionNotFoundSection } from "../transaction-not-found";
-import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
+import {
+  formatDateToISOWithTime,
+  getManualOrNumber,
+  isCurrentBusinessArchived,
+} from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import {
   Table,
@@ -50,7 +54,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { Dialog } from "@/components/ui/dialog";
 import {
-  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,
 } from "./payment-form";
@@ -61,8 +65,10 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useDateRangeFilter } from "../../date-range-filter";
+import { useTranslation } from "@/lib/next-i18next";
 
 const PaymentSection = ({ type }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
 
@@ -109,7 +115,7 @@ const PaymentSection = ({ type }) => {
         <div className="h-full pb-6">
           <div className="flex flex-col sm:flex-row justify-start sm:justify-between items=start sm:items-center pb-6 gap-y-2">
             <HeadingLg>
-              {PAYMENT_TYPE_TITLE[type]} ({paymentsCount})
+              {t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type])} ({paymentsCount})
             </HeadingLg>
             {!isCurrentBusinessArchived() && <AddPaymentDialog type={type} />}
           </div>
@@ -120,9 +126,9 @@ const PaymentSection = ({ type }) => {
                   size="slim"
                   value={search}
                   onValueChange={setSearch}
-                  placeholder={`Search ${PAYMENT_TYPE_TITLE[
-                    type
-                  ].toLowerCase()} ...`}
+                  placeholder={`${t("searchFill", {
+                    text: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
+                  })}...`}
                 />
               </div>
               <Select
@@ -133,16 +139,16 @@ const PaymentSection = ({ type }) => {
                 }}
               >
                 <SelectTrigger
-                  aria-description="Filter List Based on Payment Mode"
-                  intent="outline"
                   size="1"
+                  intent="outline"
                   className="max-w-[200px]"
+                  aria-description="Filter List Based on Payment Mode"
                 >
-                  <SelectValue placeholder="Payment Methods" />
+                  <SelectValue placeholder={t("paymentMethods")} />
                 </SelectTrigger>
                 <SelectContent className="max-w-[250px]">
                   <SelectItemWithItemText value="all">
-                    All Payment Modes
+                    {t("allPaymentModes")}
                   </SelectItemWithItemText>
                   {paymentMethods?.map(({ idx, account_name }) => (
                     <SelectItemWithItemText key={idx} value={idx}>
@@ -165,9 +171,10 @@ const PaymentSection = ({ type }) => {
                       intent="outline"
                       iconStart={UnfoldIcon}
                     >
-                      Sort By
+                      {t("sortBy")}
                     </Button>
                   </DropdownMenuTrigger>
+
                   <DropdownMenuContent align="end">
                     <DropdownMenuRadioGroup
                       value={sortBy}
@@ -190,7 +197,7 @@ const PaymentSection = ({ type }) => {
                             });
                           }}
                         >
-                          {label}
+                          {t(label)}
                         </DropdownMenuRadioItem>
                       ))}
                     </DropdownMenuRadioGroup>
@@ -207,14 +214,14 @@ const PaymentSection = ({ type }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Receipt No.</TableHead>
-                    <TableHead>Party Name</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Payment Mode</TableHead>
-                    <TableHead>Amount</TableHead>
-                    <TableHead>Remarks</TableHead>
+                    <TableHead>{t("receiptNo")}</TableHead>
+                    <TableHead>{t("partyName")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("paymentMode")}</TableHead>
+                    <TableHead>{t("amount")}</TableHead>
+                    <TableHead>{t("remarks")}</TableHead>
                     {!isCurrentBusinessArchived() && (
-                      <TableHead>Action</TableHead>
+                      <TableHead>{t("action")}</TableHead>
                     )}
                   </TableRow>
                 </TableHeader>
@@ -265,11 +272,7 @@ const PaymentRow = ({ payment, type }) => {
         <TableCell>
           <div className="space-y-2">
             <span>
-              {payment?.manual_number
-                ? payment.manual_number
-                : payment?.number
-                  ? payment.number
-                  : TABLE_FALLBACK_TEXT}
+              {getManualOrNumber(payment.manual_number, payment.number, false)}
             </span>
             <ImageGridWithPreviews
               images={payment?.images?.map((data) => data?.image)}
@@ -277,9 +280,7 @@ const PaymentRow = ({ payment, type }) => {
           </div>
         </TableCell>
         <TableCell className="max-w-[15rem]">
-          {payment?.party_details?.name
-            ? payment.party_details.name
-            : TABLE_FALLBACK_TEXT}
+          {payment?.party_details?.name ?? TABLE_FALLBACK_TEXT}
         </TableCell>
         <TableCell>
           <DateTooltip date={payment.date} />
@@ -299,6 +300,7 @@ const PaymentRow = ({ payment, type }) => {
             TABLE_FALLBACK_TEXT
           )}
         </TableCell>
+
         {!isCurrentBusinessArchived() && (
           <TableCell
             className="flex gap-2"
@@ -320,7 +322,7 @@ const PaymentRow = ({ payment, type }) => {
                     <PdfIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title="Preview Receipt" />
+                <TooltipContent title="previewReceipt" />
               </Tooltip>
             )}
             <PaymentActions type={type} paymentDetails={payment} />
@@ -342,6 +344,7 @@ const PaymentRow = ({ payment, type }) => {
 };
 
 const PaymentEmptySection = ({ type }) => {
+  const { t } = useTranslation();
   return (
     <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-6">
       <span aria-hidden>
@@ -472,10 +475,15 @@ const PaymentEmptySection = ({ type }) => {
         </svg>
       </span>
       <div className="max-w-96">
-        <EmptyTitle>Record Your {PAYMENT_TYPE_TITLE[type]}</EmptyTitle>
+        <EmptyTitle>
+          {t("recordYourPaymentFill", {
+            text: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
+          })}
+        </EmptyTitle>
         <EmptyDescription>
-          Click on the Add {PAYMENT_TYPE_TITLE[type]} button and start managing
-          your transactions.
+          {t("clickToAddPaymentButtonFill", {
+            text: t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type]),
+          })}
         </EmptyDescription>
         {!isCurrentBusinessArchived() && (
           <EmptyFooter>
@@ -488,10 +496,10 @@ const PaymentEmptySection = ({ type }) => {
 };
 
 const sortByOptions = [
-  { label: "Latest", value: "-date" },
-  { label: "Oldest", value: "date" },
-  { label: "Amount: Low - High", value: "total_amount" },
-  { label: "Amount: High - Low", value: "-total_amount" },
+  { label: "latest", value: "-date" },
+  { label: "oldest", value: "date" },
+  { label: "amountLowToHigh", value: "total_amount" },
+  { label: "amountHighToLow", value: "-total_amount" },
 ];
 
 export { PaymentSection };

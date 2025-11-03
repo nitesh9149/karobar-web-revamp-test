@@ -1,14 +1,14 @@
 import { cn } from "@/utils";
 import { forwardRef } from "react";
 import { PhoneNumberInput } from "./ui/input";
-import Image from "next/image";
 import { useUserCountry } from "@/hooks/use-user-country";
+import Image from "next/image";
 
 function DialCodePreview() {
   const country = useUserCountry();
   return (
     <div className="flex items-center gap-x-2 text-default text-16 font-normal">
-      <figure className="relative w-4 h-4 flex items-center">
+      <figure className="relative w-4 h-3 flex items-center">
         <Image
           fill
           className="object-contain"
@@ -16,7 +16,7 @@ function DialCodePreview() {
           src={country.flag}
         />
       </figure>
-      <span>{country.dialCode}</span>
+      <span>{country.phoneNumberCode}</span>
     </div>
   );
 }
@@ -32,7 +32,7 @@ const PhoneNumberWithDialCode = forwardRef(
         {...props}
       />
     );
-  }
+  },
 );
 
 PhoneNumberWithDialCode.displayName = "PhoneNumberWithDialCode";

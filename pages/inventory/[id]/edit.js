@@ -15,15 +15,17 @@ import {
   useInventoryItemDetail,
 } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
-import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
 import { InventoryFormSkeleton, transformTaxOptions } from "../add";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const EditInventoryItemPage = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const itemId = router?.query?.id;
   const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId, {
     enabled: !!itemId,
@@ -49,12 +51,12 @@ const EditInventoryItemPage = () => {
 
   return (
     <>
-      <NextSeo title="Edit Item" />
+      <NextSeo title="editItem" />
       <div className="max-w-[600px] m-auto py-4 md:py-6">
         <div className="flex items-center justify-between pb-6">
           <div className="flex items-center gap-1">
             <GoBackButton />
-            <HeadingLg>Edit Item</HeadingLg>
+            <HeadingLg>{t("editItem")}</HeadingLg>
           </div>
           {isPermissionEditItemSettings && (
             <Tooltip>
@@ -68,7 +70,7 @@ const EditInventoryItemPage = () => {
                   <SettingsIcon />
                 </IconButtonLink>
               </TooltipTrigger>
-              <TooltipContent title="Inventory Settings" />
+              <TooltipContent title="inventorySettings" />
             </Tooltip>
           )}
         </div>

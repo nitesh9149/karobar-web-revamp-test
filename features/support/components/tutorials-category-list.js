@@ -7,22 +7,21 @@ import { Button } from "@/components/ui/button";
 import { useTutorialCategories } from "@/features/support/queries-mutations";
 
 function TutorialsCategoryList({ isActiveCategory, SetIsActiveCategory }) {
-
-  const tutorialCategories = useTutorialCategories();
   const scrollRef = useRef(null);
+  const tutorialCategories = useTutorialCategories();
   const { scrollXProgress, scrollX } = useScroll({ container: scrollRef });
   const prevBtnDisplay = useTransform(scrollX, (value) =>
-    value ? "inline-flex" : "none"
+    value ? "inline-flex" : "none",
   );
   const nextBtnDisplay = useTransform(scrollXProgress, (value) =>
-    value > 0.98 ? "none" : "inline-flex"
+    value > 0.98 ? "none" : "inline-flex",
   );
   return (
     <>
       <motion.div
         style={{ display: prevBtnDisplay }}
         className={cn(
-          "absolute z-10 pointer-events-none inset-y-0 w-[50px] md:w-[117px]  left-0   items-center"
+          "absolute z-10 pointer-events-none inset-y-0 w-[50px] md:w-[117px]  left-0   items-center",
         )}
       >
         <div
@@ -99,7 +98,7 @@ function TutorialsCategoryList({ isActiveCategory, SetIsActiveCategory }) {
       <motion.div
         style={{ display: nextBtnDisplay }}
         className={cn(
-          "z-10 absolute pointer-events-none inset-y-0 w-[50px] md:w-[117px]  right-0  justify-end items-center"
+          "z-10 absolute pointer-events-none inset-y-0 w-[50px] md:w-[117px]  right-0  justify-end items-center",
         )}
       >
         <div

@@ -10,8 +10,6 @@ import {
   HeadingMd,
   HeadingXl,
 } from "@/components/ui/typography";
-import { REGION } from "@/config/region";
-import { NextSeo } from "next-seo";
 import Image from "next/image";
 import Avatar from "@/components/avatar";
 import { useRouter } from "next/router";
@@ -31,9 +29,14 @@ import {
 } from "@/components/ui/empty-state";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
+import RegionImage from "@/components/region-image";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function JoinPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [status, setStatus] = useState(null);
   const { data, isError } = useInvitationDetail();
   const userBusinesses = useUserStore((state) => state.user.businesses);
@@ -65,10 +68,10 @@ export default function JoinPage() {
 
   return (
     <Fragment>
-      <NextSeo title="Join Business" />
+      <NextSeo title="joinBusiness" />
 
       {isSuccess && (
-        <RedirectLoader>Redirecting to Dashboard...</RedirectLoader>
+        <RedirectLoader>{t("redirectingToDashboard")}</RedirectLoader>
       )}
 
       <div className="bg-background md:bg-secondary py-10 px-6 scrollbar-thin h-full overflow-y-auto">
@@ -83,10 +86,9 @@ export default function JoinPage() {
               />
             </figure>
             <EmptyHeader>
-              <EmptyTitle>Invalid Join Link</EmptyTitle>
+              <EmptyTitle>{t("invalidJoinLink")}</EmptyTitle>
               <EmptyDescription>
-                The invitation link you received is invalid, please ask the
-                business to send you the new link again.
+                {t("invalidInvitationLinkRecieved")}
               </EmptyDescription>
             </EmptyHeader>
 
@@ -94,7 +96,7 @@ export default function JoinPage() {
               <ButtonLink
                 href={hasBusiness ? "/choose-account" : "/account-setup"}
               >
-                {hasBusiness ? "Go to Choose Account" : "Go to Account Setup "}
+                {t(hasBusiness ? "goToChooseAccount" : "goToAccountSetup")}
               </ButtonLink>
             </EmptyFooter>
           </Empty>
@@ -102,26 +104,28 @@ export default function JoinPage() {
           <div className="w-full md:max-w-[550px] md:p-12 bg-background rounded-5 md:absolute md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 md:shadow-3 ">
             <div className="mb-16">
               <LightAndClassicModeImage>
-                <Image
-                  alt="Logo for karobar"
+                <RegionImage
                   width={132}
                   height={24}
-                  src={REGION.logo.light}
+                  src="logo-light.png"
+                  alt="Logo for karobar"
                 />
               </LightAndClassicModeImage>
               <DarkModeImage>
-                <Image
-                  alt="Logo for karobar"
+                <RegionImage
                   width={132}
                   height={24}
-                  src={REGION.logo.dark}
+                  src="logo-dark.png"
+                  alt="Logo for karobar"
                 />
               </DarkModeImage>
             </div>
             <div className="space-y-2">
-              <HeadingXl>Invitation to join as {data.role}</HeadingXl>
+              <HeadingXl>
+                {t("invitationToJoinAsRoleFill", { role: data.role })}
+              </HeadingXl>
               <BodyLg className="font-normal">
-                Only join the business you know
+                {t("onlyJoinBusinessYouKnow")}
               </BodyLg>
             </div>
             <div className="mt-8 mb-16 flex items-center  gap-x-2 border border-soft rounded-4 p-3">
@@ -136,14 +140,14 @@ export default function JoinPage() {
               <div className="space-y-1">
                 <HeadingMd>{data.business_name}</HeadingMd>
                 <BodyMd className="text-default-secondary">
-                  By {data.sent_by}
+                  {t("byFill", { text: data.sent_by })}
                 </BodyMd>
               </div>
             </div>
             <div className="flex items-center gap-x-3 justify-between">
               <LogoutAlertDialog>
                 <Button size="2" intent="danger">
-                  Logout
+                  {t("logOut")}
                 </Button>
               </LogoutAlertDialog>
 
@@ -156,7 +160,7 @@ export default function JoinPage() {
                   disabledAndLoading={showLoaderInAccept}
                   onClick={() => handleInvitationStatus("accepted")}
                 >
-                  Accept
+                  {t("accept")}
                 </ButtonWithLoader>
                 <ButtonWithLoader
                   size="2"
@@ -166,7 +170,7 @@ export default function JoinPage() {
                   disabledAndLoading={showLoaderInReject}
                   onClick={() => handleInvitationStatus("rejected")}
                 >
-                  Reject
+                  {t("reject")}
                 </ButtonWithLoader>
               </div>
             </div>

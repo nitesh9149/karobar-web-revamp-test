@@ -1,5 +1,6 @@
-import { cn } from "@/utils";
 import * as React from "react";
+import { cn } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const Textarea = React.forwardRef<
   HTMLTextAreaElement,
@@ -9,11 +10,20 @@ const Textarea = React.forwardRef<
   }
 >(
   (
-    { className, error = false, readOnly, intent = "background", ...props },
+    {
+      className,
+      error = false,
+      readOnly,
+      intent = "background",
+      placeholder = "",
+      ...props
+    },
     ref,
   ) => {
+    const { t } = useTranslation();
     return (
       <textarea
+        ref={ref}
         readOnly={readOnly}
         className={cn(
           "flex resize-none scrollbar-thin max-h-[152px] self-stretch items-center w-full rounded-4 border border-border px-3 py-1.5 text-16 transition-colors  placeholder:text-16 placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled",
@@ -24,7 +34,7 @@ const Textarea = React.forwardRef<
           intent === "transparent" && !error && "bg-transparent",
           className,
         )}
-        ref={ref}
+        placeholder={placeholder ? t(placeholder) : undefined}
         {...props}
       />
     );

@@ -5,8 +5,10 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "../ui/empty-state";
+import { useTranslation } from "next-i18next";
 
 function TableEmptySection() {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -19,11 +21,8 @@ function TableEmptySection() {
           />
         </figure>
         <EmptyHeader className="max-w-[400px] px-3">
-          <EmptyTitle>No Items Found</EmptyTitle>
-          <EmptyDescription>
-            To add items to this category, click on the &apos;Add New Item&apos;
-            button.
-          </EmptyDescription>
+          <EmptyTitle>{t("noItemsFound")}</EmptyTitle>
+          <EmptyDescription>{t("addItemsToCategory")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </div>

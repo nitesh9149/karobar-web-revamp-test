@@ -41,34 +41,36 @@ import { getReportsIncomeExpenseTransactions } from "@/features/reports/services
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const EXPENSE_TRANSACTION_COLUMN_MAP = (type) => [
   {
-    column: `${type === "income" ? "Inc" : "Exp"} No.`,
+    column: type === "income" ? "incNo" : "expNo",
     accessor: (value) =>
       value?.manual_number ? value?.manual_number : value?.number,
   },
-  { column: "Category", accessor: (value) => value?.category_title },
+  { column: "category", accessor: (value) => value?.category_title },
   {
-    column: "Date",
-    accessor: (value) => value?.date,
     type: "date",
+    column: "date",
+    accessor: (value) => value?.date,
   },
-  { column: "Payment Mode", accessor: (value) => value?.from_account_name },
+  { column: "paymentMode", accessor: (value) => value?.from_account_name },
   {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
     type: "amount",
     showTotal: true,
+    accessor: (value) => value?.total_amount,
+    column: "totalAmount",
   },
   {
-    column: "Notes/Remarks",
-    accessor: (value) => value?.note,
     type: "remarks",
+    column: "notesSlashRemarks",
+    accessor: (value) => value?.note,
   },
 ];
 
 const ExpenseTransactionSection = ({ type = "income" }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
 
@@ -125,19 +127,22 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
             count={transactionCount}
-            title={`${
-              type === "income" ? "Income" : "Expense"
-            } Transaction Report`}
+            title={
+              type === "income"
+                ? "incomeTransactionReport"
+                : "expenseTransactionReport"
+            }
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
+              type,
               totalAmount: overview?.total ?? 0,
               totalEntries: transactionCount,
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
               category:
                 categories?.find((cat) => cat.idx === category)?.name ||
-                "All Category",
+                t("allCategory"),
             }}
             columnMap={EXPENSE_TRANSACTION_COLUMN_MAP(type)}
             fetchFn={getReportsIncomeExpenseTransactions}
@@ -147,10 +152,10 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
-                value={search}
-                onValueChange={(value) => setSearch(value)}
                 size="slim"
-                placeholder={`Search...`}
+                value={search}
+                placeholder={`${t("search")}...`}
+                onValueChange={(value) => setSearch(value)}
               />
             </div>
             <Select
@@ -164,11 +169,11 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
               }}
             >
               <SelectTrigger intent="outline" className="max-w-[150px]">
-                <SelectValue placeholder="All Category" />
+                <SelectValue placeholder={t("allCategory")} />
               </SelectTrigger>
               <SelectContent className="max-w-[200px]">
                 <SelectItemWithItemText value="all">
-                  All Category
+                  {t("allCategory")}
                 </SelectItemWithItemText>
                 {categories?.map(({ name, idx }) => (
                   <SelectItemWithItemText key={idx} value={idx}>
@@ -188,7 +193,7 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
           <ReportCardWrapper count={transactionCount}>
             <ReportCard
               amount={overview?.total ?? 0}
-              description="Total Amount"
+              description="totalAmount"
             />
           </ReportCardWrapper>
           <div>
@@ -202,13 +207,13 @@ const ExpenseTransactionSection = ({ type = "income" }) => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>
-                      {type === "income" ? "Inc" : "Exp"} No.
+                      {t(type === "income" ? "incNo" : "expNo")}
                     </TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Payment Mode</TableHead>
-                    <TableHead>Total Amount</TableHead>
-                    <TableHead>Notes/Remarks</TableHead>
+                    <TableHead>{t("category")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>{t("paymentMode")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+                    <TableHead>{t("notesSlashRemarks")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

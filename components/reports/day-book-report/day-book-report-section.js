@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -25,10 +25,7 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsDayBook } from "@/features/reports/services";
 import { keepPreviousData } from "@tanstack/react-query";
-import {
-  getNameFromTransactionType,
-  TRANSACTION_PARTY_NAME_MAP,
-} from "../all-transactions-report/all-transactions-report-section";
+import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 import {
   Popover,
   PopoverContent,
@@ -42,46 +39,49 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
-
-const DAY_BOOK_COLUMN_MAP = [
-  {
-    column: "Transaction Type",
-    accessor: (value) => `${value?.type_title}`,
-  },
-  {
-    column: "Bill No",
-    accessor: (value) =>
-      value?.manual_number
-        ? `${value.manual_number}`
-        : value?.number
-          ? `${value.number}`
-          : "",
-  },
-  {
-    column: "Name",
-    accessor: (value) => getNameFromTransactionType(value),
-  },
-  {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
-    type: "amount",
-  },
-  {
-    column: "Money In",
-    accessor: (value) => value?.money_in,
-    type: "amount",
-  },
-  {
-    column: "Money Out",
-    accessor: (value) => value?.money_out,
-    type: "amount",
-  },
-];
+import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const DayBookReportSection = ({ type }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const debouncedSearch = useDebounce(search);
+
+  const DAY_BOOK_COLUMN_MAP = [
+    {
+      column: "transactionType",
+      accessor: (value) => `${value?.type_title}`,
+    },
+    {
+      column: "billNo",
+      accessor: (value) =>
+        value?.manual_number
+          ? `${value.manual_number}`
+          : value?.number
+            ? `${value.number}`
+            : "",
+    },
+    {
+      column: "name",
+      accessor: (value) => getNameFromTransactionType(value, t),
+    },
+    {
+      type: "amount",
+      column: "totalAmount",
+      accessor: (value) => value?.total_amount,
+    },
+    {
+      type: "amount",
+      column: "moneyIn",
+      accessor: (value) => value?.money_in,
+    },
+    {
+      type: "amount",
+      column: "moneyOut",
+      accessor: (value) => value?.money_out,
+    },
+  ];
 
   const filterObj = {
     page_size: 10,
@@ -119,8 +119,8 @@ const DayBookReportSection = ({ type }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            title="dayBookReport"
             count={transactionCount}
-            title="Day Book Report"
             filterObj={filterObj}
             pdfProps={{
               moneyIn: overview?.money_in,
@@ -142,7 +142,7 @@ const DayBookReportSection = ({ type }) => {
               <SearchInput
                 size="slim"
                 value={search}
-                placeholder="Search entries..."
+                placeholder={`${t("searchEntries")}...`}
                 onValueChange={(value) => setSearch(value)}
               />
             </div>
@@ -156,34 +156,34 @@ const DayBookReportSection = ({ type }) => {
           </div>
           <ReportCardWrapper count={transactionCount}>
             <ReportCard
-              amount={overview?.count ?? 0}
               type="entries"
-              description="Total Entries"
+              amount={overview?.count ?? 0}
+              description="totalEntries"
             />
             <ReportCard
               amount={overview?.money_in ?? 0}
-              description="Money In"
+              description="moneyIn"
             />
             <ReportCard
               amount={overview?.money_out ?? 0}
-              description="Money Out"
+              description="moneyOut"
             />
             <ReportCard
               amount={overview?.total_amount ?? 0}
-              description="Net Amount"
-              info="Money In - Money Out"
+              description="netAmount"
+              info={`${t("moneyIn")} - ${t("moneyOut")}`}
             />
 
             <ReportCard
               amount={overview?.total_sales ?? 0}
-              description="Total Sales"
-              info="Sales - Sales Return"
+              description="totalSales"
+              info={`${t("sales")} -  ${t("salesReturn")}`}
             />
 
             <ReportCard
               amount={overview?.total_purchases ?? 0}
-              description="Total Purchases"
-              info="Purchase - Purchase Return"
+              description="totalPurchases"
+              info={`${t("purchase")} - ${t("purchaseReturn")}`}
             />
           </ReportCardWrapper>
           <div>
@@ -196,11 +196,11 @@ const DayBookReportSection = ({ type }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Transaction Type</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Total Amount</TableHead>
-                    <TableHead>Money In</TableHead>
-                    <TableHead>Money Out</TableHead>
+                    <TableHead>{t("transactionType")}</TableHead>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+                    <TableHead>{t("moneyIn")}</TableHead>
+                    <TableHead>{t("moneyOut")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -228,26 +228,24 @@ const DayBookReportSection = ({ type }) => {
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const translatedTypeWithNumber = useTranslatedTypeWithNumber()({
+    type: transaction.type,
+    number: transaction.number,
+    manualNumber: transaction.manual_number,
+  });
+  const { t } = useTranslation();
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
       paymentMethods={paymentMethods}
     >
       <TableCell className="max-w-52">
-        {transaction?.type_title
-          ? `${transaction.type_title} ${
-              transaction?.number
-                ? `#${
-                    transaction.manual_number
-                      ? transaction.manual_number
-                      : transaction.number
-                  }`
-                : ""
-            }`
-          : TABLE_FALLBACK_TEXT}{" "}
+        {translatedTypeWithNumber || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
-        {getNameFromTransactionType(transaction)}
+        {getNameFromTransactionType(transaction, t)}
       </TableCell>
       <TableCell>
         {transaction?.total_amount
@@ -269,16 +267,8 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
 };
 
 const DayBookDatePicker = React.forwardRef(
-  (
-    {
-      placeholder = "Pick a date",
-      date,
-      disabled,
-      setDate,
-      prevDateDisabled = false,
-    },
-    ref,
-  ) => {
+  ({ placeholder, date, disabled, setDate, prevDateDisabled = false }, ref) => {
+    const { t } = useTranslation();
     const dateFormatter = useDateFormatter();
     const [open, setOpen] = React.useState(false);
     return (
@@ -294,11 +284,11 @@ const DayBookDatePicker = React.forwardRef(
           >
             {date
               ? isToday(date)
-                ? "Today"
+                ? t("today")
                 : isYesterday(date)
-                  ? "Yesterday"
+                  ? t("yesterday")
                   : dateFormatter(date)
-              : placeholder}
+              : (placeholder ?? t("pickADate"))}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" sideOffset="1">

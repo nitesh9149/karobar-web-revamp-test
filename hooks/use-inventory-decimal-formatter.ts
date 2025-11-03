@@ -8,7 +8,9 @@ export function useInventoryDecimalFormatter() {
   const decimalPlace = decimalPlaces || 3;
 
   const formatter = useCallback(
-    (number: number) => Number(number.toFixed(decimalPlace)),
+    (number: number) => {
+      return Number(number.toFixed(decimalPlace));
+    },
     [decimalPlace],
   );
 

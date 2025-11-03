@@ -23,35 +23,75 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import { useTranslation } from "@/lib/next-i18next";
 
-const partyColumnMap = {
-  "Party Name": "name",
-  "Phone Number": "phone_number",
-  "Customer/Supplier": "party_type",
-  "Opening Balance": "opening_balance",
-  Address: "address",
-  "Receivable/Payable": "balance_type",
+const partyRegionHeaderMap = {
+  indonesia: {
+    "nama pihak": "party name",
+    "nomor telepon": "phone number",
+    "pelanggan/pemasok": "customer/supplier",
+    "saldo awal": "opening balance",
+    "terima/bayar": "receivable/payable",
+    alamat: "address",
+  },
+  bangladesh: {
+    "party name": "party name",
+    "phone number": "phone number",
+    "customer/supplier": "customer/supplier",
+    "opening balance": "opening balance",
+    "receivable/payable": "receivable/payable",
+    address: "address",
+  },
+  nepal: {
+    "party name": "party name",
+    "phone number": "phone number",
+    "customer/supplier": "customer/supplier",
+    "opening balance": "opening balance",
+    "receivable/payable": "receivable/payable",
+    address: "address",
+  },
 };
 
-export const partyColumns = [
-  "Party Name",
-  "Phone Number",
-  "Customer/Supplier",
-  "Opening Balance",
-  "Receivable/Payable",
-  "Address",
+const partyColumns = [
+  "party name",
+  "phone number",
+  "customer/supplier",
+  "opening balance",
+  "receivable/payable",
+  "address",
 ];
 
+const partyColumnMap = {
+  "party name": "name",
+  "phone number": "phone_number",
+  "customer/supplier": "party_type",
+  "opening balance": "opening_balance",
+  address: "address",
+  "receivable/payable": "balance_type",
+};
+
+const partyColumnsTransKeyMapping = {
+  "party name": "partyName",
+  "phone number": "phoneNumber",
+  "customer/supplier": "customerSlashSupplier",
+  "opening balance": "openingBalance",
+  "receivable/payable": "receivableSlashPayable",
+  address: "address",
+};
+
 function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
+  const { t } = useTranslation();
   if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
       <TableHeader>
         <TableRow>
           {partyColumns.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
+            <TableHead key={column}>
+              {t(partyColumnsTransKeyMapping[column])}
+            </TableHead>
           ))}
-          <TableHead>Action</TableHead>
+          <TableHead>{t("action")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -70,10 +110,13 @@ function PartiesTable({ data, deleteRow, updateRow, errors, isError = false }) {
 }
 
 const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isModalOpen, setModalOpen] = useState(false);
+  const currencyFormatter = useCurrencyPositionFormatter();
+
   const rowId = row.local_id.toString();
   const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
+
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
@@ -85,7 +128,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
               {typeof cell === "object" ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <button className="flex gap-2 items-center text-icon-error">
+                    <button className="flex items-center gap-2 text-icon-error">
                       <span>
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -111,16 +154,16 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                     title={cell.message}
                   />
                 </Tooltip>
-              ) : column === "Party Name" || column === "Address" ? (
+              ) : column === "party name" || column === "address" ? (
                 cell ? (
                   <ImportDataHoverCard name={cell} />
                 ) : (
                   TABLE_FALLBACK_TEXT
                 )
-              ) : column === "Opening Balance" ? (
+              ) : column === "opening balance" ? (
                 currencyFormatter(Math.abs(cell))
-              ) : column === "Receivable/Payable" ||
-                column === "Customer/Supplier" ? (
+              ) : column === "receivable/payable" ||
+                column === "customer/supplier" ? (
                 cell.charAt(0).toUpperCase() + cell.slice(1).toLowerCase() ||
                 TABLE_FALLBACK_TEXT
               ) : (
@@ -141,7 +184,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Edit Party" />
+            <TooltipContent title="editParty" />
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -157,7 +200,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
                 <TrashIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Delete Party" />
+            <TooltipContent title="deleteParty" />
           </Tooltip>
         </TableCell>
       </TableRow>
@@ -177,7 +220,7 @@ const PartyRow = ({ row, updateRow, deleteRow, errors }) => {
   );
 };
 
-export const ImportDataHoverCard = ({ name }) => {
+const ImportDataHoverCard = ({ name }) => {
   return (
     <HoverCard>
       <HoverCardTrigger className="inline-block max-w-[200px] truncate cursor-pointer">
@@ -193,4 +236,9 @@ export const ImportDataHoverCard = ({ name }) => {
   );
 };
 
-export { PartiesTable };
+export {
+  PartiesTable,
+  partyRegionHeaderMap,
+  partyColumns,
+  ImportDataHoverCard,
+};

@@ -5,6 +5,7 @@ import {
 } from "@/components/image-mode";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { RedirectLoader } from "@/components/redirect-loader";
+import RegionImage from "@/components/region-image";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   InputOTP,
@@ -12,15 +13,13 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { BodyLg, BodySm } from "@/components/ui/typography";
-import { REGION } from "@/config/region";
 import {
   useEncryptData,
   useUnlockAppLock,
 } from "@/features/user/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
-import { NextSeo } from "next-seo";
-import Image from "next/image";
+import { NextSeo } from "@/lib/next-seo";
 import { useRouter } from "next/router";
 import React, { Fragment, useEffect, useState } from "react";
 
@@ -74,25 +73,25 @@ function LockScreenPage() {
   return (
     <Fragment>
       {isSuccess && <RedirectLoader />}
-      <NextSeo title="App Lock" />
+      <NextSeo title="appLock" />
       <div className="p-4 bg-secondary h-full flex items-center justify-center scrollbar-thin overflow-y-auto">
         <div className="flex-grow max-w-md space-y-12">
           <div className="flex items-center justify-center">
             <LightAndClassicModeImage>
-              <Image
+              <RegionImage
                 alt="Logo for karobar"
                 width={132}
                 height={24}
-                src={REGION.logo.light}
+                src="logo-light.png"
               />
             </LightAndClassicModeImage>
 
             <DarkModeImage>
-              <Image
+              <RegionImage
                 alt="Logo for karobar"
                 width={132}
                 height={24}
-                src={REGION.logo.dark}
+                src="logo-dark.png"
               />
             </DarkModeImage>
           </div>

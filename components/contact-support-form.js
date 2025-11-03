@@ -31,7 +31,11 @@ import { EmptyResultState } from "./empty-result-state";
 import { MultiImageUploadOnDeletionOrder } from "./multi-image-upload";
 import { useToast } from "@/hooks/use-toast";
 import { useCreateTicket } from "@/features/support/queries-mutations";
+import { useTranslation } from "next-i18next";
+
 export const ContactSupportForm = ({ onImagePreview }) => {
+  const { t } = useTranslation();
+  const callbackSchema = useCallbackSchema();
   const form = useForm({
     resolver: zodResolver(callbackSchema),
     defaultValues: {
@@ -40,19 +44,21 @@ export const ContactSupportForm = ({ onImagePreview }) => {
       images: [null, null, null],
     },
   });
+
   const selectList = [
-    { title: "Inquiry About App", value: "app_inquiry" },
-    { title: "Report Problem", value: "problem" },
-    { title: "Provide Feedback", value: "feedback" },
-    { title: "New Feature Request", value: "feature_request" },
-    { title: "Others", value: "others" },
+    { title: "inquiryAboutApp", value: "app_inquiry" },
+    { title: "reportProblem", value: "problem" },
+    { title: "provideFeedback", value: "feedback" },
+    { title: "newFeatureRequest", value: "feature_request" },
+    { title: "others", value: "others" },
   ];
+
   const { toast } = useToast();
   const mutation = useCreateTicket({
     onSuccess: (data) => {
       toast({
         intent: "successOutline",
-        title: "Message Sent!",
+        title: t("messageSent"),
       });
     },
     onError: (error) => {
@@ -61,7 +67,7 @@ export const ContactSupportForm = ({ onImagePreview }) => {
         title:
           error?.response?.data?.detail ||
           error?.response?.data?.image ||
-          "Something Went Wrong",
+          t("somethingWentWrong"),
       });
     },
   });
@@ -79,6 +85,7 @@ export const ContactSupportForm = ({ onImagePreview }) => {
     }
     mutation.mutate(formData);
   }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -86,7 +93,7 @@ export const ContactSupportForm = ({ onImagePreview }) => {
           <Fragment>
             <div className="flex">
               {!mutation.isSuccess && (
-                <DialogTitle>Contact Support</DialogTitle>
+                <DialogTitle>{t("contactSupport")}</DialogTitle>
               )}
               <DialogCross className="block" />
             </div>
@@ -102,7 +109,7 @@ export const ContactSupportForm = ({ onImagePreview }) => {
                   name="subject"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Subject</FormLabel>
+                      <FormLabel>{t("subject")}</FormLabel>
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
@@ -112,14 +119,14 @@ export const ContactSupportForm = ({ onImagePreview }) => {
                             intent="outline"
                             className="text-16 w-full h-[44px]"
                           >
-                            <SelectValue placeholder="Select a subject" />
+                            <SelectValue placeholder={t("selectASubject")} />
                           </SelectTrigger>
                         </FormControl>
 
                         <SelectContent sameAsTriggerWidth>
                           {selectList.map(({ title, value }) => (
                             <SelectItemWithItemText key={value} value={value}>
-                              {title}
+                              {t(title)}
                             </SelectItemWithItemText>
                           ))}
                         </SelectContent>
@@ -135,13 +142,13 @@ export const ContactSupportForm = ({ onImagePreview }) => {
                   name="message"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Message</FormLabel>
+                      <FormLabel>{t("message")}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Write down about your issues or feedback..."
                           rows="5"
-                          intent="transparent"
                           maxLength="400"
+                          intent="transparent"
+                          placeholder={`${t("writeAboutIssuesOrFeedback")}...`}
                           {...field}
                         />
                       </FormControl>
@@ -177,27 +184,25 @@ export const ContactSupportForm = ({ onImagePreview }) => {
             <div>
               <EmptyResultState
                 imageSrc="/img/submission.png"
-                title="Thank you for contacting us!"
-                description={
-                  "Your support ticket id is " +
-                  `#${mutation?.data.number}` +
-                  " and we will update you soon in the support inbox."
-                }
-              ></EmptyResultState>
+                title="thankUForContacting"
+                description={t("yourSupportTicketId", {
+                  ticketId: mutation?.data.number,
+                })}
+              />
             </div>
           )}
         </DialogHeader>
         {!mutation.isSuccess ? (
           <DialogFooterBordered>
             <DialogClose asChild>
-              <Button intent="outline">Cancel</Button>
+              <Button intent="outline">{t("cancel")}</Button>
             </DialogClose>
             <ButtonWithLoader
               type="submit"
               intent="primary"
               disabledAndLoading={mutation.isPending}
             >
-              Submit
+              {t("submit")}
             </ButtonWithLoader>
           </DialogFooterBordered>
         ) : (
@@ -208,12 +213,12 @@ export const ContactSupportForm = ({ onImagePreview }) => {
                 size="2"
                 href="/help-and-supports/support-messages"
               >
-                <span>View Support Ticket</span>
+                <span>{t("viewSupportTicket")}</span>
               </ButtonLink>
             </DialogClose>
 
             <ButtonLink intent="outline" size="2" href="/">
-              <span>Back to Dashboard</span>
+              <span>{t("backToDashboard")}</span>
             </ButtonLink>
           </DialogFooter>
         )}
@@ -221,8 +226,12 @@ export const ContactSupportForm = ({ onImagePreview }) => {
     </Form>
   );
 };
-const callbackSchema = z.object({
-  subject: z.string().min(1, { message: "Subject is required" }),
-  message: z.string().min(1, { message: "Message is required" }),
-  images: z.array(z.any()).optional(),
-});
+
+function useCallbackSchema() {
+  const { t } = useTranslation();
+  return z.object({
+    subject: z.string().min(1, { message: t("subjectIsRequired") }),
+    message: z.string().min(1, { message: t("messageIsRequired") }),
+    images: z.array(z.any()).optional(),
+  });
+}

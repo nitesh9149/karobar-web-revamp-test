@@ -7,9 +7,11 @@ import { Fragment } from "react";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { sendOtpRequest } from "@/features/authentication/services";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 function ResendOtp({ country, phoneNumber }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const userCountry = useUserCountry();
   const [otpCount, resetOtpCount] = useOtpCount(30);
 
@@ -17,13 +19,13 @@ function ResendOtp({ country, phoneNumber }) {
     mutationFn: sendOtpRequest,
     onSuccess(data) {
       resetOtpCount();
-      toast({ title: data.detail || "Otp Sent Successfully!!" });
+      toast({ title: data.detail || t("otpSentSuccessfully") });
     },
 
     onError(error) {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail ?? "Something Went Wrong!!",
+        title: error?.response?.data?.detail ?? t("somethingWentWrong"),
       });
     },
   });
@@ -41,7 +43,7 @@ function ResendOtp({ country, phoneNumber }) {
   return (
     <Fragment>
       {otpCount > 0 ? (
-        <BodySm>Resend Code in {otpCount}s</BodySm>
+        <BodySm>{t("resendCode", { time: otpCount })}</BodySm>
       ) : (
         <ButtonWithLoader
           disabled={isPending}
@@ -49,7 +51,7 @@ function ResendOtp({ country, phoneNumber }) {
           onClick={handleResend}
           intent="plain"
         >
-          Resend Code
+          {t("resendOtpCode")}
         </ButtonWithLoader>
       )}
     </Fragment>

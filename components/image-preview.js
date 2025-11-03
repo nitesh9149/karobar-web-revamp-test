@@ -4,7 +4,7 @@ import Image from "next/image";
 import React, { useState } from "react";
 import { createPortal } from "react-dom";
 
-const ImagePreview = ({ src = [], children }) => {
+const ImagePreview = ({ src = [], children, className }) => {
   const [toggler, setToggler] = useState(false);
   return (
     <>
@@ -13,6 +13,7 @@ const ImagePreview = ({ src = [], children }) => {
           e.stopPropagation();
           setToggler(!toggler);
         }}
+        className={className}
       >
         {children}
       </div>

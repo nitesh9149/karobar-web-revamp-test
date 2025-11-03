@@ -30,14 +30,17 @@ import { useAddOrUpdatePaymentAccount } from "@/features/payment-accounts/querie
 import { useUserStore } from "@/stores/user";
 import { useEffect } from "react";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
+import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 
 const AccountType = z.enum(["cash", "wallet", "bank"]);
 
 const AddUpdateAccountDialogContent = ({ editMode = false, children }) => {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
       className="max-w-[500px]"
-      title={editMode ? "Edit Account" : "Add New Account"}
+      title={t(editMode ? "editAccount" : "addNewAccount")}
     >
       <Slot editMode={editMode}>{children}</Slot>
     </DialogContentBordered>
@@ -52,14 +55,18 @@ const AddUpdateAccountForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const user = useUserStore((state) => state.user);
 
   const { mutate, isPending } = useAddOrUpdatePaymentAccount({
     editMode,
     onSuccess() {
       form.reset();
+
       toast({
-        title: `Account ${editMode ? "updated" : "added"} successfully`,
+        title: t(
+          editMode ? "accountUpdatedSuccessfully" : "accountAddedSuccessfully",
+        ),
       });
       afterSuccess();
     },
@@ -83,11 +90,13 @@ const AddUpdateAccountForm = ({
       if (nonFieldErrors) {
         toast({
           intent: "destructiveOutline",
-          title: nonFieldErrors ?? "Something Went Wrong",
+          title: nonFieldErrors ?? t("somethingWentWrong"),
         });
       }
     },
   });
+
+  const addOrUpdateAccountSchema = useAddOrUpdateAccountSchema();
 
   const form = useForm({
     resolver: zodResolver(addOrUpdateAccountSchema),
@@ -142,7 +151,7 @@ const AddUpdateAccountForm = ({
                 name="accountType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Account Type</FormLabel>
+                    <FormLabel>{t("accountType")}</FormLabel>
                     <Select
                       value={field.value}
                       onValueChange={(value) => {
@@ -156,7 +165,7 @@ const AddUpdateAccountForm = ({
                     >
                       <FormControl>
                         <SelectTrigger size="2" intent="transparent">
-                          <SelectValue placeholder="Select Account Type" />
+                          <SelectValue placeholder={t("selectAccountType")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent sameAsTriggerWidth>
@@ -178,15 +187,13 @@ const AddUpdateAccountForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {isAccountTypeWallet ? "Wallet Name" : "Bank Name"}
+                      {t(isAccountTypeWallet ? "walletName" : "bankName")}
                     </FormLabel>
                     <FormControl>
                       <Input
                         maxLength="300"
                         intent="transparent"
-                        placeholder={
-                          isAccountTypeWallet ? "eg. eSewa" : "eg. NIC asia"
-                        }
+                        placeholder="enterName"
                         {...field}
                       />
                     </FormControl>
@@ -201,12 +208,12 @@ const AddUpdateAccountForm = ({
                   name="accountHolder"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Account Holder Name</FormLabel>
+                      <FormLabel>{t("accountHolderName")}</FormLabel>
                       <FormControl>
                         <Input
                           intent="transparent"
                           maxLength="300"
-                          placeholder="Enter account holder name"
+                          placeholder="enterAccountHolderName"
                           {...field}
                         />
                       </FormControl>
@@ -222,7 +229,7 @@ const AddUpdateAccountForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {isAccountTypeWallet ? "Wallet ID" : "Account Number"}
+                      {t(isAccountTypeWallet ? "walletID" : "accountNumber")}
                     </FormLabel>
                     <FormControl>
                       <Input
@@ -230,8 +237,8 @@ const AddUpdateAccountForm = ({
                         maxLength="300"
                         placeholder={
                           isAccountTypeWallet
-                            ? "Enter Wallet ID"
-                            : "Enter account number"
+                            ? "enterWalletID"
+                            : "enterAccountNumber"
                         }
                         {...field}
                       />
@@ -247,14 +254,15 @@ const AddUpdateAccountForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {isAccountTypeWallet
-                          ? "Current Wallet Balance"
-                          : "Current Account Balance"}
+                        {t(
+                          isAccountTypeWallet
+                            ? "currentWalletBalance"
+                            : "currentAccountBalance",
+                        )}
                       </FormLabel>
                       <FormControl>
-                        <PositiveDecimalInput
+                        <InputWithCurrencyPrefix
                           intent="transparent"
-                          startIcon="Rs."
                           {...field}
                         />
                       </FormControl>
@@ -268,14 +276,14 @@ const AddUpdateAccountForm = ({
 
           <DialogFooterBordered>
             <DialogClose asChild>
-              <Button intent="outline">Cancel</Button>
+              <Button intent="outline">{t("cancel")}</Button>
             </DialogClose>
             <ButtonWithLoader
               type="submit"
               intent="primary"
               disabledAndLoading={isPending}
             >
-              {editMode ? "Update" : "Add"} Account
+              {t(editMode ? "updateAccount" : "addAccount")}
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
@@ -284,45 +292,48 @@ const AddUpdateAccountForm = ({
   );
 };
 
-const addOrUpdateAccountSchema = z
-  .object({
-    accountType: z.string(),
-    accountName: z.string().optional(),
-    accountId: z.string().optional(),
-    balance: z.coerce.number().min(0, { message: "Please enter a balance" }),
-    accountHolder: z.string().optional(),
-  })
-  .superRefine((val, ctx) => {
-    const isAccountTypeWallet = val.accountType === "wallet";
+function useAddOrUpdateAccountSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      accountType: z.string(),
+      accountName: z.string().optional(),
+      accountId: z.string().optional(),
+      balance: z.coerce.number().min(0, { message: t("pleaseEnterBalance") }),
+      accountHolder: z.string().optional(),
+    })
+    .superRefine((val, ctx) => {
+      const isAccountTypeWallet = val.accountType === "wallet";
 
-    if (!val.accountName) {
-      ctx.addIssue({
-        path: ["accountName"],
-        code: z.ZodIssueCode.custom,
-        message: isAccountTypeWallet
-          ? "Wallet Name is required"
-          : "Bank Name is required",
-      });
-    }
+      if (!val.accountName) {
+        ctx.addIssue({
+          path: ["accountName"],
+          code: z.ZodIssueCode.custom,
+          message: isAccountTypeWallet
+            ? t("walletNameRequired")
+            : t("bankNameRequired"),
+        });
+      }
 
-    if (!val.accountId) {
-      ctx.addIssue({
-        path: ["accountId"],
-        code: z.ZodIssueCode.custom,
-        message: isAccountTypeWallet
-          ? "Wallet Id is required"
-          : "Account Number is required",
-      });
-    }
+      if (!val.accountId) {
+        ctx.addIssue({
+          path: ["accountId"],
+          code: z.ZodIssueCode.custom,
+          message: t(
+            isAccountTypeWallet ? "walletIDRequired" : "accountNumberRequired",
+          ),
+        });
+      }
 
-    if (val.accountType === "bank" && !val.accountHolder) {
-      ctx.addIssue({
-        path: ["accountHolder"],
-        code: z.ZodIssueCode.custom,
-        message: "Please enter an account holder name",
-      });
-    }
-  });
+      if (val.accountType === "bank" && !val.accountHolder) {
+        ctx.addIssue({
+          path: ["accountHolder"],
+          code: z.ZodIssueCode.custom,
+          message: t("pleaseEnterAccountHolderName"),
+        });
+      }
+    });
+}
 
 const accountTypes = [
   { label: "Wallet", value: AccountType.Enum.wallet },

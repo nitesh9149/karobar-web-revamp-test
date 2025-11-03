@@ -17,14 +17,12 @@ import {
   DarkModeImage,
   LightAndClassicModeImage,
 } from "@/components/image-mode";
-import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { businessTypes } from "@/data/business";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
-import { CountrySelect } from "./country-select";
 import { ArrowLeftIcon } from "@/components/icons";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
 import { BusinessCategoryComboBox } from "@/components/business-category-combobox";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX, PROFILE_TYPES } from "@/data/constants";
@@ -32,31 +30,35 @@ import { useCreateBusiness } from "@/features/business/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
-import mixpanel from "@/lib/mixpanel";
+import RegionImage from "@/components/region-image";
+import { useTranslation } from "next-i18next";
+import { CountrySelect } from "./country-select";
 
 function AccountSetup({ profileType, stepBack }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const updateBusinessInfo = useBusinessStore(
-    (state) => state.updateBusinessInfo
+    (state) => state.updateBusinessInfo,
   );
 
-  const countryCode = REGION.countries.find(
-    (country) => country.code === user.country?.code
-  )?.code;
+  const countryCode =
+    region.countries.find((country) => country.code === user.country?.code)
+      ?.code ?? region.defaultCountry?.code;
 
+  const createAccountSetupSchema = useCreateAccountSetupSchema();
   const { mutate: accountSetupFn, isSuccess, isPending } = useCreateBusiness();
 
   const form = useForm({
-    resolver: zodResolver(createAccountSetupSchema(user.country)),
+    resolver: zodResolver(createAccountSetupSchema),
     defaultValues: {
       profileType,
       name: user?.fullName || "",
@@ -70,17 +72,9 @@ function AccountSetup({ profileType, stepBack }) {
     const { name, businessName, businessCategory, country } = values;
 
     let payload = {
-      // If user already has a country configured
-      // then simply use that country.
-      // In that case the country coming from the
-      // select will always be a falsy value.
-      // So we are using countryIdx as a fallback
-      // value
       country: country || countryCode,
       profile_type: profileType,
-      meta: {
-        user_full_name: name,
-      },
+      meta: { user_full_name: name },
     };
 
     if (profileType === PROFILE_TYPES.BUSINESS) {
@@ -115,7 +109,7 @@ function AccountSetup({ profileType, stepBack }) {
           title:
             error?.response?.data?.name?.[0] ??
             error.message ??
-            "Something went wrong",
+            t("somethingWentWrong"),
         });
       },
     });
@@ -127,27 +121,27 @@ function AccountSetup({ profileType, stepBack }) {
       <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5 max-w-[550px] w-full">
         <div className="mb-16">
           <LightAndClassicModeImage>
-            <Image
-              alt="Logo for karobar"
+            <RegionImage
               width={132}
               height={24}
-              src={REGION.logo.light}
+              src="logo-light.png"
+              alt="Logo for karobar"
             />
           </LightAndClassicModeImage>
           <DarkModeImage>
-            <Image
-              alt="Logo for karobar"
+            <RegionImage
               width={132}
               height={24}
-              src={REGION.logo.dark}
+              src="logo-dark.png"
+              alt="Logo for karobar"
             />
           </DarkModeImage>
         </div>
 
         <div>
-          <HeadingXl>Create an Account</HeadingXl>
+          <HeadingXl>{t("createAnAccount")}</HeadingXl>
           <BodyLg as="p" className="font-normal text-default-secondary">
-            Please enter the following details to get started
+            {t("enterFollowingDetailsToGetStarted")}
           </BodyLg>
 
           <Form {...form}>
@@ -157,11 +151,11 @@ function AccountSetup({ profileType, stepBack }) {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Your Name</FormLabel>
+                      <FormLabel>{t("yourName")}</FormLabel>
                       <FormControl>
                         <Input
                           maxLength="50"
-                          placeholder="eg. Ram Karki"
+                          placeholder="enterYourName"
                           {...field}
                         />
                       </FormControl>
@@ -175,11 +169,11 @@ function AccountSetup({ profileType, stepBack }) {
                     name="businessName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Your Business Name</FormLabel>
+                        <FormLabel>{t("yourBusinessName")}</FormLabel>
                         <FormControl>
                           <Input
                             maxLength="100"
-                            placeholder="eg. Hamro Pasal"
+                            placeholder="enterYourBusinessName"
                             {...field}
                           />
                         </FormControl>
@@ -195,7 +189,7 @@ function AccountSetup({ profileType, stepBack }) {
                     render={({ field }) => {
                       return (
                         <FormItem>
-                          <FormLabel>Business Category</FormLabel>
+                          <FormLabel>{t("businessCategory")}</FormLabel>
                           <BusinessCategoryComboBox {...field} />
                         </FormItem>
                       );
@@ -203,7 +197,7 @@ function AccountSetup({ profileType, stepBack }) {
                   />
                 )}
 
-                {!user?.country && (
+                {region.hasMoreThanOneCountry && (
                   <FormField
                     name="country"
                     render={({ field }) => {
@@ -219,20 +213,26 @@ function AccountSetup({ profileType, stepBack }) {
                 )}
               </div>
               <div className="flex items-center justify-between mt-16">
-                <Button
-                  size="2"
-                  onClick={stepBack}
-                  intent="neutralAccent"
-                  iconStart={ArrowLeftIcon}
-                >
-                  Back
-                </Button>
+                {region.enableMultiBusiness ? (
+                  <Button
+                    size="2"
+                    onClick={stepBack}
+                    intent="neutralAccent"
+                    iconStart={ArrowLeftIcon}
+                  >
+                    {t("back")}
+                  </Button>
+                ) : (
+                  // using div make following button stick to the right
+                  <div />
+                )}
+
                 <ButtonWithLoader
                   size="2"
                   type="submit"
                   disabledAndLoading={isPending}
                 >
-                  Create an Account
+                  {t("createAnAccount")}
                 </ButtonWithLoader>
               </div>
             </form>
@@ -243,26 +243,28 @@ function AccountSetup({ profileType, stepBack }) {
   );
 }
 
-const createAccountSetupSchema = (country) => {
+function useCreateAccountSetupSchema() {
+  const { t } = useTranslation();
+
   const baseSchema = z.object({
-    name: z.string().trim().min(1, "Please enter name"),
-    country: country
-      ? z.literal("")
-      : z.string().min(1, "Please choose country"),
+    name: z.string().trim().min(1, t("pleaseEnterYourFullName")),
+    country: region.hasMoreThanOneCountry
+      ? z.string().min(1, t("pleaseChooseCountry"))
+      : z.any(),
   });
 
   return z.discriminatedUnion("profileType", [
     z.object({
       ...baseSchema.shape,
       profileType: z.literal(PROFILE_TYPES.BUSINESS),
-      businessName: z.string().trim().min(1, "Please enter business name"),
-      businessCategory: z.string().min(1, "Please choose business category"),
+      businessName: z.string().trim().min(1, t("enterBusinessName")),
+      businessCategory: z.string().min(1, t("chooseBusinessCategory")),
     }),
     z.object({
       ...baseSchema.shape,
       profileType: z.literal(PROFILE_TYPES.PERSONAL),
     }),
   ]);
-};
+}
 
 export { AccountSetup };

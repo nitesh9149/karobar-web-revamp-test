@@ -10,8 +10,10 @@ import Avatar from "@/components/avatar";
 import { getInitialsOfFirstTwoWords } from "@/utils";
 import { DURATION_TITLE_MAPPING } from "./insights-page-actions";
 import { useItemsBreakDown } from "../queries-mutations";
+import { useTranslation } from "next-i18next";
 
 function TopSellingOrPurchasedItemCard({ type, title, duration, children }) {
+  const { t } = useTranslation();
   const {
     data: topItems,
     isLoading,
@@ -25,7 +27,7 @@ function TopSellingOrPurchasedItemCard({ type, title, duration, children }) {
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
-          {title} ({DURATION_TITLE_MAPPING[duration]})
+          {t(title)} ({t(DURATION_TITLE_MAPPING[duration])})
         </HeadingMd>
       </DashboardHeader>
       <DashboardContent>

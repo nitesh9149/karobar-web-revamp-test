@@ -14,6 +14,7 @@ import { useCreateOrUpdateInventoryCategory } from "@/query-mutations/inventory-
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn, debounceMixpanelTracking } from "@/utils";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 
 const debouncedTrackSearchCategory = debounceMixpanelTracking(({ value }) => {
   // value must be defined in order to emit a search event
@@ -32,8 +33,9 @@ export const ItemCategoriesCombobox = forwardRef(function (
     className,
     ...props
   },
-  ref
+  ref,
 ) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
   const { data: categories, isLoading } = useAllInventoryCategories({
@@ -50,7 +52,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
     onError: (error) => {
       const message = error?.response?.data?.detail?.name?.[0];
       toast({
-        title: message || "An Error Occured",
+        title: message || t("somethingWentWrong"),
         intent: "destructiveOutline",
       });
     },
@@ -64,7 +66,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
         if (query?.length > 100) {
           return toast({
             intent: "destructiveOutline",
-            title: "Category should not exceed 100 characters.",
+            title: t("categoryShouldNotExceed100Chars"),
           });
         }
         onChange(val);
@@ -81,7 +83,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
         className={cn(
           "pr-8 break-all",
           type === "filter" && "max-w-[170px] hover:bg-transparent",
-          className
+          className,
         )}
         placeholder={placeholder}
         displayValue={(val) => val?.name}
@@ -98,7 +100,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
         portal={portal}
         className={cn(
           "!max-h-[280px] z-10",
-          type === "filter" && "max-w-[300px]"
+          type === "filter" && "max-w-[300px]",
         )}
         afterLeave={() => setQuery("")}
       >
@@ -121,7 +123,7 @@ export const ItemCategoriesCombobox = forwardRef(function (
             {type === "filter" &&
               (query === "" ||
                 "allcategories".includes(
-                  query.split(" ").join("").toLowerCase()
+                  query.split(" ").join("").toLowerCase(),
                 )) && <ComboboxItem value="all">All Categories</ComboboxItem>}
             {categories?.map((category) => (
               <ComboboxItem

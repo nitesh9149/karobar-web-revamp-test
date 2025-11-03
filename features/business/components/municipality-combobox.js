@@ -17,12 +17,19 @@ import { useToast } from "@/hooks/use-toast";
 import { getMunicipalities } from "@/services/country";
 import { useQuery } from "@tanstack/react-query";
 import React, { forwardRef, useState } from "react";
+import { useTranslation } from "next-i18next";
+import { region } from "@/config/region";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { useLanguage } from "@/hooks/use-language";
 
 const MunicipalityComboBox = forwardRef(function (
   { triggerIntent, district, value, onChange },
   ref,
 ) {
   const { toast } = useToast();
+  const { t } = useTranslation();
+  const country = useUserCountry();
+  const [language] = useLanguage();
   const [open, setOpen] = useState(false);
 
   const { data } = useQuery({
@@ -32,9 +39,13 @@ const MunicipalityComboBox = forwardRef(function (
     enabled: !!district,
   });
 
+  const nameKey = language.isEnglish ? "english_name" : "local_name";
+
   const displayValue = data?.find(
     (municipality) => municipality.idx === value,
-  )?.english_name;
+  )?.[nameKey];
+
+  const translatedMunicipality = t(country.municipalityTerm);
 
   return (
     <Popover
@@ -44,8 +55,10 @@ const MunicipalityComboBox = forwardRef(function (
           setOpen(open);
         } else {
           toast({
-            title: "Please Select District First",
             intent: "destructiveOutline",
+            title: t("pleaseSelectFirstFill", {
+              text: t(country.districtTerm),
+            }),
           });
         }
       }}
@@ -57,7 +70,7 @@ const MunicipalityComboBox = forwardRef(function (
             intent={triggerIntent}
             displayValue={displayValue}
           >
-            {displayValue ?? "Select Municipality"}
+            {displayValue ?? t("selectFill", { text: translatedMunicipality })}
           </ButtonAsInput>
         </FormControl>
       </PopoverTrigger>
@@ -67,22 +80,24 @@ const MunicipalityComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder="Search District" />
-          <CommandEmpty>No municipality found.</CommandEmpty>
+          <CommandInput placeholder="search" />
+          <CommandEmpty>
+            {t("noFoundFill", { term: translatedMunicipality })}
+          </CommandEmpty>
           <CommandList>
             {data?.map((municipality) => {
               const isSelectedMunicipality = municipality.idx === value;
               return (
                 <CommandItem
                   key={municipality.idx}
-                  value={municipality.english_name}
+                  value={municipality[nameKey]}
                   onSelect={() => {
                     setOpen(false);
                     onChange(isSelectedMunicipality ? "" : municipality.idx);
                   }}
                 >
                   <CommandItemIndicator isSelected={isSelectedMunicipality} />
-                  {municipality.english_name}
+                  {municipality[nameKey]}
                 </CommandItem>
               );
             })}

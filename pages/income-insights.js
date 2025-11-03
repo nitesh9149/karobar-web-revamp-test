@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Page, PageHeader } from "@/components/ui/page";
-import { NextSeo } from "next-seo";
 import {
   DURATION_TITLE_MAPPING,
   INSIGHT_DURATIONS,
@@ -22,14 +21,16 @@ import {
   InsightList,
 } from "@/features/dashboard/components/insight-item";
 import { useIncomeCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
+import { useTranslation } from "@/lib/next-i18next";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function IncomeInsightsPage() {
   const [duration, setDuration] = useState(INSIGHT_DURATIONS.monthly);
 
   return (
     <Page>
-      <NextSeo title="Income Insights" />
-      <PageHeader back title="Income Insights">
+      <NextSeo title="incomeInsights" />
+      <PageHeader back title="incomeInsights">
         <InsightsPageActions
           activeIntent="primary"
           value={duration}
@@ -43,7 +44,7 @@ export default function IncomeInsightsPage() {
           <AccountsBreakDownCard
             type="income"
             duration={duration}
-            title="Income Breakdown"
+            title="incomeBreakdown"
           />
         </div>
       </div>
@@ -52,6 +53,7 @@ export default function IncomeInsightsPage() {
 }
 
 function CategoriesBreakDownCard({ duration }) {
+  const { t } = useTranslation();
   const { data, isLoading, isPlaceholderData } = useIncomeCategoriesBreakdown({
     duration,
   });
@@ -60,7 +62,7 @@ function CategoriesBreakDownCard({ duration }) {
     <DashboardCard>
       <DashboardHeader>
         <HeadingMd>
-          Categories Breakdown ({DURATION_TITLE_MAPPING[duration]})
+          {t("categoriesBreakdown")} ({DURATION_TITLE_MAPPING[duration]})
         </HeadingMd>
       </DashboardHeader>
       <DashboardContent>
@@ -79,7 +81,7 @@ function CategoriesBreakDownCard({ duration }) {
           )}
           {data?.length === 5 ? (
             <InsightLink
-              label="View all categories breakdown"
+              label="viewAllCategoriesBreakdown"
               href={"/income/top/categories-breakdown"}
             />
           ) : null}

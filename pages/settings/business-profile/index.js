@@ -1,4 +1,3 @@
-import { NextSeo } from "next-seo";
 import React, { Fragment } from "react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
@@ -6,6 +5,7 @@ import { BusinessProfileForm } from "@/features/business/components/business-pro
 import { useBusinessStore } from "@/stores/business";
 import { DangerZoneSection } from "@/features/business/danger-zone-section";
 import { PersonalProfileForm } from "@/features/business/components/personal-profile-form";
+import { NextSeo } from "@/lib/next-seo";
 
 const BusinessProfilePage = () => {
   const isPersonalFinance = useBusinessStore(
@@ -15,11 +15,11 @@ const BusinessProfilePage = () => {
   return (
     <Fragment>
       <NextSeo
-        title={`${isPersonalFinance ? "Personal" : "Business"} Profile`}
+        title={isPersonalFinance ? "personalProfile" : "businessProfile"}
       />
       <Page className="space-y-6">
         <PageHeader
-          title={`${isPersonalFinance ? "Personal" : "Business"} Profile`}
+          title={isPersonalFinance ? "personalProfile" : "businessProfile"}
         />
         <div className="space-y-6 md:max-w-[620px]">
           {isPersonalFinance ? (

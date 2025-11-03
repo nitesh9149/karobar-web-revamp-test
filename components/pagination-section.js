@@ -6,6 +6,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+
 function PaginationSection({
   pageSize = 10,
   pagesCount,
@@ -54,4 +55,5 @@ function PaginationSection({
     </Pagination>
   );
 }
+
 export { PaginationSection };

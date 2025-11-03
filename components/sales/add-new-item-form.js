@@ -41,10 +41,17 @@ import { useShallow } from "zustand/react/shallow";
 import { PlusIcon } from "../icons";
 import { useUserStore } from "@/stores/user";
 import { Textarea } from "../ui/text-area";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const AddNewItemDialogContent = ({ title, children, ...props }) => {
+  const { t } = useTranslation();
   return (
-    <DialogContentBordered className="max-w-[600px]" title={title} {...props}>
+    <DialogContentBordered
+      className="max-w-[600px]"
+      title={t(title)}
+      {...props}
+    >
       {children}
     </DialogContentBordered>
   );
@@ -56,17 +63,21 @@ const AddnewItemForm = ({
   onSuccessForm,
   ...props
 }) => {
+  const { toast } = useToast();
+  const { t } = useTranslation();
+  const itemTypes = useItemTypes();
   const [showSecondaryUnit, setShowSecondaryUnit] = useState(false);
 
-  const { toast } = useToast();
-
-  const user = useUserStore((state) => state.user);
+  const country = useUserCountry();
+  const currency = useUserStore((state) => state.preferences.currency);
 
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
     })),
   );
+
+  const addInventoryFormSchema = useAddInventoryFormSchema();
 
   const form = useForm({
     resolver: zodResolver(addInventoryFormSchema),
@@ -110,9 +121,7 @@ const AddnewItemForm = ({
 
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     onSuccess: (data) => {
-      toast({
-        title: `Item added successfully`,
-      });
+      toast({ title: t("itemAddedSuccessfully") });
       form.reset();
       onSuccessForm(data);
     },
@@ -148,7 +157,7 @@ const AddnewItemForm = ({
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -182,7 +191,7 @@ const AddnewItemForm = ({
     formData.append("conversion_rate", conversionRate || "");
     formData.append("opening_stock", openingStock || "");
     formData.append("code", code);
-    formData.append("hs_code", hsCode);
+    country.showHSCode && formData.append("hs_code", hsCode);
     formData.append("description", description);
 
     createOrUpdateItemsMutation.mutate({
@@ -211,11 +220,11 @@ const AddnewItemForm = ({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Item Name</FormLabel>
+                    <FormLabel>{t("itemName")}</FormLabel>
                     <FormControl>
                       <Input
                         intent="transparent"
-                        placeholder="Enter item name"
+                        placeholder="enterItemName"
                         autoComplete="off"
                         {...field}
                       />
@@ -230,7 +239,7 @@ const AddnewItemForm = ({
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Item Category</FormLabel>
+                      <FormLabel>{t("itemCategory")}</FormLabel>
                       <ItemCategoriesCombobox portal={false} {...field} />
                       <FormMessage />
                     </FormItem>
@@ -241,36 +250,34 @@ const AddnewItemForm = ({
                   name="itemType"
                   render={({ field }) => (
                     <FormItem>
-                      <Label id="itemTypeDesc">Item Type</Label>
+                      <Label id="itemTypeDesc">{t("itemType")}</Label>
                       <ButtonRadioGroup
                         value={field.value}
                         aria-labelledby="itemTypeDesc"
                         onValueChange={field.onChange}
                       >
                         <ButtonRadioItem
+                          size="2"
+                          value="product"
                           intent={
                             field.value === "product"
                               ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
-                          size="2"
-                          value="product"
                         >
-                          Product
+                          {t("product")}
                         </ButtonRadioItem>
                         <ButtonRadioItem
+                          size="2"
+                          value="service"
                           intent={
                             field.value === "service"
                               ? "primaryAccentBordered"
                               : "neutralAccent"
                           }
-                          size="2"
-                          value="service"
-                          onClick={() => {
-                            form.setValue("openingStock", "");
-                          }}
+                          onClick={() => form.setValue("openingStock", "")}
                         >
-                          Service
+                          {t("service")}
                         </ButtonRadioItem>
                       </ButtonRadioGroup>
                     </FormItem>
@@ -285,13 +292,13 @@ const AddnewItemForm = ({
                   name="salesPrice"
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
-                      <FormLabel>Sales Price</FormLabel>
+                      <FormLabel>{t("salesPrice")}</FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
                           value={value.price}
                           intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon="Rs. "
+                          startIcon={t(currency.translation || "npr")}
                           endIcon={primaryShort && `/${primaryShort}`}
                           {...rest}
                         />
@@ -305,13 +312,13 @@ const AddnewItemForm = ({
                   name="purchasePrice"
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
-                      <FormLabel>Purchase Price</FormLabel>
+                      <FormLabel>{t("purchasePrice")}</FormLabel>
                       <FormControl>
                         <PositiveDecimalInput
                           value={value?.price}
                           intent="transparent"
                           onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon="Rs. "
+                          startIcon={t(currency.translation || "npr")}
                           endIcon={primaryShort && `/${primaryShort}`}
                           {...rest}
                         />
@@ -326,7 +333,7 @@ const AddnewItemForm = ({
                     name="openingStock"
                     render={({ field: { value, onChange, ...rest } }) => (
                       <FormItem>
-                        <FormLabel>Opening Stock</FormLabel>
+                        <FormLabel>{t("openingStock")}</FormLabel>
                         <FormControl>
                           <PositiveDecimalInput
                             decimalPlace={inventorySettings.decimalPlaces}
@@ -348,7 +355,7 @@ const AddnewItemForm = ({
                   name="primaryUnit"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Primary Unit</FormLabel>
+                      <FormLabel>{t("primaryUnit")}</FormLabel>
                       <FormControl>
                         <UnitsComboBox
                           value={field.value}
@@ -375,15 +382,13 @@ const AddnewItemForm = ({
 
                 {!showSecondaryUnit && (
                   <Button
-                    className="w-fit p-0 h-fit self-center"
-                    iconStart={PlusIcon}
-                    onClick={() => {
-                      setShowSecondaryUnit(true);
-                    }}
                     size="2"
                     intent="plain"
+                    iconStart={PlusIcon}
+                    className="w-fit p-0 h-fit self-center"
+                    onClick={() => setShowSecondaryUnit(true)}
                   >
-                    Add Secondary Unit
+                    {t("addSecondaryUnit")}
                   </Button>
                 )}
                 {showSecondaryUnit && (
@@ -392,7 +397,7 @@ const AddnewItemForm = ({
                     name="secondaryUnit"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Secondary Unit</FormLabel>
+                        <FormLabel>{t("secondaryUnit")}</FormLabel>
                         <FormControl>
                           <UnitsComboBox
                             value={field.value}
@@ -421,7 +426,7 @@ const AddnewItemForm = ({
                     name="conversionRate"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Conversion Rate</FormLabel>
+                        <FormLabel>{t("conversionRate")}</FormLabel>
                         <FormControl>
                           <PositiveDecimalInput
                             decimalPlace={3}
@@ -466,12 +471,12 @@ const AddnewItemForm = ({
                   name="code"
                   render={({ field }) => (
                     <FormItem className="relative">
-                      <FormLabel>Item Code</FormLabel>
+                      <FormLabel>{t("itemCode")}</FormLabel>
                       <div className="relative">
                         <FormControl>
                           <Input
                             intent="transparent"
-                            placeholder="Enter item code"
+                            placeholder="enterItemCode"
                             {...field}
                           />
                         </FormControl>
@@ -480,18 +485,18 @@ const AddnewItemForm = ({
                     </FormItem>
                   )}
                 />
-                {user?.country?.code === "np" && (
+                {country.showHSCode && (
                   <FormField
                     control={form.control}
                     name="hsCode"
                     render={({ field }) => (
                       <FormItem className="relative">
-                        <FormLabel>HS Code</FormLabel>
+                        <FormLabel>{t("HSCode")}</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="Enter HS code"
-                            intent="transparent"
                             maxLength="10"
+                            intent="transparent"
+                            placeholder="enterHSCode"
                             {...field}
                           />
                         </FormControl>
@@ -506,12 +511,12 @@ const AddnewItemForm = ({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel>{t("description")}</FormLabel>
                     <FormControl>
                       <Textarea
                         intent="transparent"
                         className="h-13"
-                        placeholder="Write Description here..."
+                        placeholder={`${t("writeDescriptionHere")}...`}
                         {...field}
                       />
                     </FormControl>
@@ -523,10 +528,10 @@ const AddnewItemForm = ({
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
             <DialogClose asChild>
-              <Button intent="outline">Cancel</Button>
+              <Button intent="outline">{t("cancel")}</Button>
             </DialogClose>
             <ButtonWithLoader intent="primary" type="submit">
-              Save
+              {t("save")}
             </ButtonWithLoader>
           </DialogFooterBordered>
         </form>
@@ -538,6 +543,7 @@ const UnitsComboBox = forwardRef(function (
   { value, onChange, units, placeholder, disabledUnit },
   ref,
 ) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const filteredUnits = units?.filter((unit) => unit.idx !== disabledUnit);
   const displayValue = filteredUnits?.find((unit) => unit.idx === value);
@@ -564,8 +570,8 @@ const UnitsComboBox = forwardRef(function (
         className="border border-border p-0"
       >
         <Command>
-          <CommandInput placeholder="Search Units" />
-          <CommandEmpty>No unit found.</CommandEmpty>
+          <CommandInput placeholder="searchUnits" />
+          <CommandEmpty>{t("noUnitFound")}</CommandEmpty>
           <CommandList>
             {filteredUnits?.map((unit) => {
               const isSelected = unit.idx === value;
@@ -593,61 +599,70 @@ const UnitsComboBox = forwardRef(function (
 });
 
 UnitsComboBox.displayName = "UnitsComboBox";
-const itemTypes = [
-  { label: "Product", value: "product" },
-  { label: "Service", value: "service" },
-];
-const addInventoryFormSchema = z
-  .object({
-    name: z.string().min(1, { message: "Item Name is required" }),
-    category: z.any().optional(),
-    itemType: z.string().optional(),
-    primaryUnit: z.any().optional(),
-    secondaryUnit: z.any().optional(),
-    conversionRate: z.coerce
-      .number({ invalid_type_error: "Conversion Rate must be a valid number" })
-      .optional(),
-    salesPrice: z.any().optional(),
-    purchasePrice: z.any().optional(),
-    openingStock: z.any().optional(),
-    code: z
-      .string()
-      .max(50, { message: "Item Code cannot exceed 50 characters" })
-      .optional(),
-    hsCode: z.string().optional(),
-    description: z
-      .string()
-      .max(300, { message: "Item Description cannot exceed 300 characters" })
-      .optional(),
-  })
-  .refine(
-    (val) =>
-      val.category !== "" &&
-      val.category !== null &&
-      val.category !== undefined,
-    {
-      message: "Category is required.",
-      path: ["category"],
-    },
-  )
-  .refine(
-    (val) =>
-      //primaryUnit is required if secondary unit is selected
-      val.secondaryUnit === "" || val.primaryUnit !== "",
-    {
-      message: "Primary Unit is required.",
-      path: ["primaryUnit"],
-    },
-  )
-  .refine(
-    (val) =>
-      // Check if both primaryUnit and secondaryUnit are selected
-      val.primaryUnit === "" ||
-      val.secondaryUnit === "" ||
-      val.conversionRate > 0,
-    {
-      message: "Conversion Rate is required.",
-      path: ["conversionRate"],
-    },
-  );
+
+function useItemTypes() {
+  const { t } = useTranslation();
+  return [
+    { label: t("product"), value: "product" },
+    { label: t("service"), value: "service" },
+  ];
+}
+
+function useAddInventoryFormSchema() {
+  const { t } = useTranslation();
+  return z
+    .object({
+      name: z.string().min(1, { message: t("itemNameIsRequired") }),
+      category: z.any().optional(),
+      itemType: z.string().optional(),
+      primaryUnit: z.any().optional(),
+      secondaryUnit: z.any().optional(),
+      conversionRate: z.coerce
+        .number({ invalid_type_error: t("conversionRateMustBeAValidNumber") })
+        .optional(),
+      salesPrice: z.any().optional(),
+      purchasePrice: z.any().optional(),
+      openingStock: z.any().optional(),
+      code: z
+        .string()
+        .max(50, { message: t("itemCodeCannotExceed50Chars") })
+        .optional(),
+      hsCode: z.string().optional(),
+      description: z
+        .string()
+        .max(300, { message: t("itemDescriptionCannotExceed300Chars") })
+        .optional(),
+    })
+    .refine(
+      (val) =>
+        val.category !== "" &&
+        val.category !== null &&
+        val.category !== undefined,
+      {
+        message: t("categoryIsRequired"),
+        path: ["category"],
+      },
+    )
+    .refine(
+      (val) =>
+        //primaryUnit is required if secondary unit is selected
+        val.secondaryUnit === "" || val.primaryUnit !== "",
+      {
+        message: t("primaryUnitIsRequired"),
+        path: ["primaryUnit"],
+      },
+    )
+    .refine(
+      (val) =>
+        // Check if both primaryUnit and secondaryUnit are selected
+        val.primaryUnit === "" ||
+        val.secondaryUnit === "" ||
+        val.conversionRate > 0,
+      {
+        message: t("conversionRateIsRequired"),
+        path: ["conversionRate"],
+      },
+    );
+}
+
 export { AddnewItemForm, AddNewItemDialogContent };

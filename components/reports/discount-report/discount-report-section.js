@@ -25,7 +25,6 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { DiscountPdf } from "./discount-pdf";
@@ -33,22 +32,24 @@ import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const DISCOUNT_REPORT_COLUMN_MAP = [
-  { column: "Party Name", accessor: (value) => value?.name },
+  { column: "partyName", accessor: (value) => value?.name },
   {
-    column: "Total Sales Amount",
-    accessor: (value) => value?.sale_discount,
     type: "amount",
+    column: "totalSalesAmount",
+    accessor: (value) => value?.sale_discount,
   },
   {
-    column: "Total Purchase Amount",
-    accessor: (value) => value?.purchase_discount,
     type: "amount",
+    column: "totalPurchaseAmount",
+    accessor: (value) => value?.purchase_discount,
   },
 ];
 
 const DiscountReportSection = ({ type }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -94,7 +95,7 @@ const DiscountReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={salesCount}
-          title="Discount Report"
+          title="discountReport"
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -112,10 +113,10 @@ const DiscountReportSection = ({ type }) => {
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
-              value={search}
-              onValueChange={(value) => setSearch(value)}
               size="slim"
-              placeholder={`Search...`}
+              value={search}
+              placeholder={`${t("search")}...`}
+              onValueChange={(value) => setSearch(value)}
             />
           </div>
           <DateRangeFilter
@@ -128,16 +129,16 @@ const DiscountReportSection = ({ type }) => {
         </div>
         <ReportCardWrapper count={salesCount}>
           <ReportCard
+            description="totalSalesDiscount"
             amount={overview?.total_sales_discount ?? 0}
-            description="Total Sales Discount"
           />
           <ReportCard
+            description="totalPurchaseDiscount"
             amount={overview?.total_purchase_discount ?? 0}
-            description="Total Purchase Discount"
           />
         </ReportCardWrapper>
         {!isLoading && salesCount < 1 ? (
-          <NotFoundSection title="No Transactions Found!" />
+          <NotFoundSection />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -145,9 +146,9 @@ const DiscountReportSection = ({ type }) => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Party Name</TableHead>
-                <TableHead>Total Sales Discount</TableHead>
-                <TableHead>Total Purchase Discount</TableHead>
+                <TableHead>{t("partyName")}</TableHead>
+                <TableHead>{t("totalSalesDiscount")}</TableHead>
+                <TableHead>{t("totalPurchaseDiscount")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

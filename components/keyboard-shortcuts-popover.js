@@ -20,10 +20,12 @@ import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/com
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useHotKeys } from "@/hooks/use-hot-keys";
+import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
   const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
@@ -100,6 +102,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   useHotKeys("shift+d", () => push("/"));
   useHotKeys("shift+p", () => push("/parties"));
   useHotKeys("shift+e", () => push("/expense"));
+  useHotKeys("shift+q", () => push("/quick-pos"));
   useHotKeys("shift+s", () => push("/settings/general-settings/"));
   useHotKeys("shift+r", () => push("/reports"));
   useHotKeys("shift+h", () => push("/help-and-supports"));
@@ -140,7 +143,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
               </IconButton>
             </TooltipTrigger>
           </PopoverTrigger>
-          <TooltipContent title="Keyboard Shortcut" shortCut="Shift+K" />
+          <TooltipContent title={t("keyboardShortcuts")} shortCut="Shift+K" />
         </Tooltip>
 
         <PopoverContent
@@ -177,7 +180,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
                   ></path>
                 </g>
               </svg>
-              <HeadingLg>Keyboard Shortcuts</HeadingLg>
+              <HeadingLg>{t("keyboardShortcuts")}</HeadingLg>
             </div>
             <PopoverClose asChild>
               <IconButton size="2" intent="ghost">
@@ -187,30 +190,30 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
           </div>
           <div>
             {shortCuts?.addingData?.length > 0 && (
-              <>
-                <HeadingMd className="pb-2">For Adding Data</HeadingMd>
+              <Fragment>
+                <HeadingMd className="pb-2">{t("forAddingData")}</HeadingMd>
                 <ul className="border-b-[1px] border-border pb-4 mb-4">
                   {shortCuts.addingData.map(({ label, key }) => (
                     <li
                       key={key}
                       className="flex justify-between gap-x-2 px-2 py-2"
                     >
-                      <BodyMd>{label}</BodyMd>
+                      <BodyMd>{t(label)}</BodyMd>
                       <BodyMd className="text-default-secondary">{key}</BodyMd>
                     </li>
                   ))}
                 </ul>
-              </>
+              </Fragment>
             )}
 
-            <HeadingMd className="pb-2">For Going to Pages</HeadingMd>
+            <HeadingMd className="pb-2">{t("forGoingToPages")}</HeadingMd>
             <ul>
               {shortCuts.toPages.map(({ label, key }) => (
                 <li
                   key={key}
                   className="flex justify-between gap-x-2 px-2 py-2"
                 >
-                  <BodyMd>{label}</BodyMd>
+                  <BodyMd>{t(label)}</BodyMd>
                   <BodyMd className="text-default-secondary">{key}</BodyMd>
                 </li>
               ))}

@@ -26,6 +26,7 @@ import {
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
   isCurrentBusinessArchived,
+  isGreaterThanGivenDigits,
 } from "@/utils";
 import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { formatISO } from "date-fns";
@@ -51,10 +52,12 @@ import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
-const INCOME_EXPENSE_TYPE_TITLE_MAPPING = {
-  income: "Income",
-  expense: "Expense",
+const INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING = {
+  income: "income",
+  expense: "expense",
 };
 
 const IncomeExpenseDialogContent = ({
@@ -66,6 +69,7 @@ const IncomeExpenseDialogContent = ({
   children,
   ...props
 }) => {
+  const { t } = useTranslation();
   const [hide, setHide] = useState(false);
   const { data: serialNumbers, isLoading } = useSerialNumbers();
 
@@ -78,16 +82,15 @@ const IncomeExpenseDialogContent = ({
     setHide(value);
   }
 
+  const translatedTitle = t(editMode ? "editFill" : "addFill", {
+    text: t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]),
+  });
+
   return (
     <DialogContentBordered
-      className="max-w-[600px]"
       hidden={hidden || hide}
-      title={
-        title ||
-        `${editMode ? "Edit" : "Add"} ${
-          INCOME_EXPENSE_TYPE_TITLE_MAPPING[type]
-        }`
-      }
+      className="max-w-[600px]"
+      title={title || translatedTitle}
       onEscapeKeyDown={(event) => {
         if (hide) {
           event.preventDefault();
@@ -132,11 +135,14 @@ const IncomeExpenseForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [disableField, setDisableField] = useState(initialDisableField);
   const [isManualNumber, setIsManualNumber] = useState(
     expenseDetail?.manual_number ? true : false,
   );
+  const userCountry = useUserCountry();
+
   const {
     data: expenseTransactionDetail,
     isLoading,
@@ -145,56 +151,8 @@ const IncomeExpenseForm = ({
     enabled: expenseDetail?.idx ? true : false,
   });
 
-  const typeTitle = type === "income" ? "Income" : "Expense";
-
-  const expenseSchema = z
-    .object({
-      number: z
-        .object({
-          prefix: z.string().optional(),
-          serialNumber: z.coerce.number().optional(),
-        })
-        .optional(),
-      manualNumber: z.string().optional(),
-      date: z.coerce.date(),
-      category: z.any().optional(),
-      totalAmount: z.coerce.number().optional(),
-      paymentMethod: z.string().min(1, { message: "Method is required" }),
-      expenseItems: z.array(
-        z.object({
-          name: z.string().optional(),
-          quantity: z.coerce.number().optional(),
-          rate: z.coerce.number().optional(),
-        }),
-      ),
-      note: z.string().optional(),
-      imageData: z.object({
-        images: z.array(z.any()).optional(),
-        deletedImagesId: z.array(z.any()).optional(),
-      }),
-    })
-    .refine((val) => val?.category?.idx, {
-      message: `${typeTitle} category is required`,
-      path: ["category"],
-    })
-    .superRefine((val, ctx) => {
-      if (!val.number?.serialNumber && !isManualNumber) {
-        ctx.addIssue({
-          path: ["number"],
-          code: z.ZodIssueCode.custom,
-          message: `${typeTitle} No is required`,
-        });
-      }
-    })
-    .superRefine((val, ctx) => {
-      if (!val.manualNumber?.trim() && isManualNumber) {
-        ctx.addIssue({
-          path: ["manualNumber"],
-          code: z.ZodIssueCode.custom,
-          message: `${typeTitle} No is required`,
-        });
-      }
-    });
+  const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
+  const incomeExpenseSchema = useIncomeExpenseSchema({ type, isManualNumber });
 
   const isInitalManualNumber = editMode
     ? getIsHiddenInvoiceNumber(expenseDetail?.number)
@@ -206,7 +164,7 @@ const IncomeExpenseForm = ({
       : prevSerialNumber;
 
   const form = useForm({
-    resolver: zodResolver(expenseSchema),
+    resolver: zodResolver(incomeExpenseSchema),
     defaultValues: {
       number: defaultNumber,
       manualNumber: expenseDetail?.manual_number || "",
@@ -265,9 +223,11 @@ const IncomeExpenseForm = ({
           onSaveExpense();
         }
 
+        const messageTransKey = `${type}${editMode ? "Updated" : "Added"}Successfully`;
+
         toast({
           intent: "successOutline",
-          title: `${typeTitle} ${editMode ? "updated" : "added"} successfully`,
+          title: t(messageTransKey),
         });
       },
       onError: ({ response }) => {
@@ -275,7 +235,7 @@ const IncomeExpenseForm = ({
         toast({
           intent: "destructiveOutline",
           title:
-            errorObj["total_amount"][0] || errorObj || "Something Went Wrong",
+            errorObj["total_amount"][0] || errorObj || t("somethingWentWrong"),
         });
       },
     },
@@ -291,16 +251,17 @@ const IncomeExpenseForm = ({
     if (expenseItemsError) {
       toast({
         intent: "destructiveOutline",
-        title: "Please fill expense item details",
+        title: t("pleaseFillExpenseItemDetails"),
       });
       return;
     }
+
     if (!data.totalAmount) {
       return form.setError(
         "totalAmount",
         {
           type: "custom",
-          message: "Total Amount is required",
+          message: t("totalAmountIsRequired"),
         },
         { shouldFocus: true },
       );
@@ -351,6 +312,17 @@ const IncomeExpenseForm = ({
     } else {
       formData.append("meta", "{}");
     }
+
+    if (isGreaterThanGivenDigits(data.totalAmount)) {
+      toast({
+        intent: "destructiveOutline",
+        title: t("totalAmountMustBeLessThanDigitsFill", {
+          digits: userCountry.amountLength,
+        }),
+      });
+      return;
+    }
+
     createOrUpdateExpenseMutation.mutate(formData);
   }
 
@@ -378,7 +350,7 @@ const IncomeExpenseForm = ({
                     render={({ field }) => (
                       <FormItem className={!isManualNumber ? "hidden" : ""}>
                         <div className="flex items-center justify-between">
-                          <FormLabel>{typeTitle} No.</FormLabel>
+                          <FormLabel>{t(`${type}No`)}.</FormLabel>
                           {!disableField && (
                             <Button
                               size="2"
@@ -390,7 +362,7 @@ const IncomeExpenseForm = ({
                                 form.setValue("number", defaultNumber);
                               }}
                             >
-                              Auto-Generate
+                              {t("autoGenerate")}
                             </Button>
                           )}
                         </div>
@@ -412,18 +384,18 @@ const IncomeExpenseForm = ({
                     render={({ field }) => (
                       <FormItem className={isManualNumber ? "hidden" : ""}>
                         <div className="flex items-center justify-between">
-                          <FormLabel>{typeTitle} No.</FormLabel>
+                          <FormLabel>{t(`${type}No`)}.</FormLabel>
                           {!disableField && (
                             <Button
+                              size="2"
+                              intent="plain"
+                              className="p-0 h-auto"
                               onClick={() => {
                                 setIsManualNumber(true);
                                 form.clearErrors("number");
                               }}
-                              intent="plain"
-                              size="2"
-                              className="p-0 h-auto"
                             >
-                              Manual
+                              {t("manual")}
                             </Button>
                           )}
                         </div>
@@ -445,7 +417,7 @@ const IncomeExpenseForm = ({
                     name="date"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Date</FormLabel>
+                        <FormLabel>{t("date")}</FormLabel>
                         <DatePicker
                           disabled={disableField}
                           date={field.value}
@@ -463,23 +435,23 @@ const IncomeExpenseForm = ({
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{typeTitle} Category</FormLabel>
+                      <FormLabel>{t(`${type}Category`)}</FormLabel>
                       <IncomeExpenseCategorySelect
                         {...field}
+                        type={type}
                         disabled={disableField}
                         autoFocus={!editMode}
-                        type={type}
-                        placeholder="Search for category"
+                        placeholder="searchForCategory"
                       />
                       <FormMessage />
                     </FormItem>
                   )}
                 />
                 <AddEditIncomeExpenseItem
-                  disabled={disableField}
-                  editMode={editMode}
                   form={form}
                   type={type}
+                  editMode={editMode}
+                  disabled={disableField}
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -488,7 +460,7 @@ const IncomeExpenseForm = ({
                     name="totalAmount"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Total Amount</FormLabel>
+                        <FormLabel>{t("totalAmount")}</FormLabel>
                         <FormControl>
                           <InputWithCurrencyPrefix
                             disabled={disableField}
@@ -508,7 +480,7 @@ const IncomeExpenseForm = ({
                     name="paymentMethod"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Payment Method</FormLabel>
+                        <FormLabel>{t("paymentMethod")}</FormLabel>
                         <PaymentSelect
                           disabled={disableField}
                           value={field.value}
@@ -526,10 +498,10 @@ const IncomeExpenseForm = ({
                   name="note"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Remarks</FormLabel>
+                      <FormLabel>{t("remarks")}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="Enter remarks here..."
+                          placeholder={`${t("enterRemarks")}...`}
                           intent="transparent"
                           disabled={disableField}
                           value={field.value}
@@ -572,7 +544,7 @@ const IncomeExpenseForm = ({
                         iconStart={FilledEditIcon}
                         onClick={() => setDisableField(false)}
                       >
-                        Edit Details
+                        {t("editDetails")}
                       </Button>
                     )}
                     {isPermissionDeleteIncomeExpense && (
@@ -586,7 +558,7 @@ const IncomeExpenseForm = ({
                             intent="outline"
                             iconStart={FilledTrashIcon}
                           >
-                            Delete
+                            {t("delete")}
                           </Button>
                         </AlertDialogTrigger>
                         <DeleteIncomeExpenseItem
@@ -611,9 +583,9 @@ const IncomeExpenseForm = ({
                         intent="primary"
                         type="submit"
                       >
-                        {!editMode
-                          ? `Save ${typeTitle}`
-                          : `Update ${typeTitle}`}
+                        {t(editMode ? "updateFill" : "saveFill", {
+                          text: typeTitle,
+                        })}
                       </ButtonWithLoader>
                     )}
                     {!editMode && !isDisableSaveAndAddnew && (
@@ -629,7 +601,7 @@ const IncomeExpenseForm = ({
                         type="submit"
                         intent="outline"
                       >
-                        Save & Add New
+                        {t("saveAndNew")}
                       </ButtonWithLoader>
                     )}
                   </Fragment>
@@ -642,6 +614,7 @@ const IncomeExpenseForm = ({
     </>
   );
 };
+
 export const IncomeExpenseFormSkeleton = () => {
   return (
     <FormSkeletonWrapper>
@@ -662,8 +635,62 @@ export const IncomeExpenseFormSkeleton = () => {
   );
 };
 
+function useIncomeExpenseSchema({ type, isManualNumber }) {
+  const { t } = useTranslation();
+  return z
+    .object({
+      number: z
+        .object({
+          prefix: z.string().optional(),
+          serialNumber: z.coerce.number().optional(),
+        })
+        .optional(),
+      manualNumber: z.string().optional(),
+      date: z.coerce.date(),
+      category: z.any().optional(),
+      totalAmount: z.coerce.number().optional(),
+      paymentMethod: z
+        .string()
+        .min(1, { message: t("paymentMethodIsRequired") }),
+      expenseItems: z.array(
+        z.object({
+          name: z.string().optional(),
+          quantity: z.coerce.number().optional(),
+          rate: z.coerce.number().optional(),
+        }),
+      ),
+      note: z.string().optional(),
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
+    })
+    .refine((val) => val?.category?.idx, {
+      message: t(`${type}CategoryIsRequired`),
+      path: ["category"],
+    })
+    .superRefine((val, ctx) => {
+      if (!val.number?.serialNumber && !isManualNumber) {
+        ctx.addIssue({
+          path: ["number"],
+          code: z.ZodIssueCode.custom,
+          message: t(`${type}NoIsRequired`),
+        });
+      }
+    })
+    .superRefine((val, ctx) => {
+      if (!val.manualNumber && isManualNumber) {
+        ctx.addIssue({
+          path: ["manualNumber"],
+          code: z.ZodIssueCode.custom,
+          message: t(`${type}NoIsRequired`),
+        });
+      }
+    });
+}
+
 export {
-  IncomeExpenseDialogContent,
   IncomeExpenseForm,
-  INCOME_EXPENSE_TYPE_TITLE_MAPPING,
+  IncomeExpenseDialogContent,
+  INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING,
 };

@@ -14,10 +14,22 @@ export const TRANSACTION_TYPE = {
   purchase: "purchase",
   addBalance: "add-balance",
   reduceBalance: "reduce-balance",
+  openingBalance: "opening-balance",
+  adjustBalance: "adjust-balance",
+  addStock: "add",
+  reduceStock: "reduce",
+  balanceBd: "balance_bd",
+  openingStock: "opening-stock-bd",
 } as const;
 
 export const TRANSACTION_STATUS = {
   paid: "PAID",
   unpaid: "UNPAID",
   partial: "PARTIAL",
+};
+
+export const TRANSACTION_STATUS_BADGE_INTENT_MAPPING = {
+  [TRANSACTION_STATUS.paid]: "primarySoft",
+  [TRANSACTION_STATUS.partial]: "cyanSoft",
+  [TRANSACTION_STATUS.unpaid]: "errorSoft",
 };

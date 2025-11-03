@@ -1,5 +1,6 @@
 import {
   Dialog,
+  DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
   DialogTrigger,
@@ -21,21 +22,38 @@ import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutation
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { isOneOf } from "@/utils";
 import { Skeleton } from "../ui/skeleton";
+import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
+import { SalesDialogContent } from "./sales-invoices/sales-table";
+import { PaymentDialogContent, PaymentForm } from "./payment/payment-form";
+import mixpanel from "@/lib/mixpanel";
+import { useRouter } from "next/router";
 
 const GalleryBillDialogContent = ({
   idx,
   image,
   isIncomeExpenseOpen,
   setIncomeExpenseOpen,
+  isSalesOpen,
+  setSalesOpen,
+  isPaymentOpen,
+  setPaymentOpen,
 }: {
   idx: string;
   image: string;
   isIncomeExpenseOpen: boolean;
   setIncomeExpenseOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isSalesOpen: boolean;
+  setSalesOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  isPaymentOpen: boolean;
+  setPaymentOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
+
+  const [hideTransactionModal, setHideTransactionModal] = useState(false);
   const dateFormatter = useDateFormatter();
+
+  const router = useRouter();
 
   const isPermissionViewPartyCustomer =
     useStaffPermissionCheck("view_customer");
@@ -56,6 +74,7 @@ const GalleryBillDialogContent = ({
 
   function downloadImage(image: string) {
     const imageUrl = image;
+
     axios({
       url: imageUrl,
       method: "GET",
@@ -182,50 +201,122 @@ const GalleryBillDialogContent = ({
                 </ul>
               </PopoverContent>
             </Popover>
-            {isIncomeExpense ? (
-              <Dialog
-                hidden={deleteConfirmationDialogOpen}
-                open={isIncomeExpenseOpen}
-                onOpenChange={setIncomeExpenseOpen}
-              >
-                <DialogTrigger asChild>
-                  <Button iconStart={EyeIcon} size="2">
-                    View Full Transaction
-                  </Button>
-                </DialogTrigger>
-                <IncomeExpenseDialogContent
-                  editMode={true}
-                  type={transaction?.type}
-                  hidden={deleteConfirmationDialogOpen}
-                >
-                  <IncomeExpenseForm
-                    editMode
-                    deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-                    setDeleteConfirmationDialogOpen={
-                      setDeleteConfirmationDialogOpen
-                    }
-                    initialDisableField
-                    type={transaction?.type}
-                    expenseDetail={transaction}
-                    category={{
-                      idx: transaction?.category,
-                      name:
-                        transaction?.category_name ||
-                        transaction?.category_title,
-                      type: transaction?.type,
-                    }}
-                    paymentMethods={paymentMethods}
-                    onSaveExpense={() => setIncomeExpenseOpen(false)}
-                  />
-                </IncomeExpenseDialogContent>
-              </Dialog>
-            ) : (
-              <ViewTransactionLink
-                idx={transaction?.idx}
+            <Button
+              onClick={() => {
+                mixpanel.trackViewTransactionDetail(transaction.type);
+                const isAccountType = isOneOf(transaction.type, [
+                  "add-money",
+                  "reduce-money",
+                  "transfer-balance",
+                ]);
+                if (
+                  transaction?.type === "payment-in" ||
+                  transaction?.type === "payment-out"
+                ) {
+                  setPaymentOpen(true);
+                } else if (
+                  transaction?.type === "income" ||
+                  transaction?.type === "expense"
+                ) {
+                  setIncomeExpenseOpen(true);
+                } else if (
+                  transaction?.type === "sale" ||
+                  transaction?.type === "purchase" ||
+                  transaction?.type === "sale-return" ||
+                  transaction?.type === "purchase-return" ||
+                  transaction?.type === "estimate"
+                ) {
+                  setSalesOpen(true);
+                } else if (isAccountType) {
+                  router.push(`/manage-account/${transaction?.from_account}`);
+                }
+              }}
+              iconStart={EyeIcon}
+              size="2"
+            >
+              View Full Transaction
+            </Button>
+            <Dialog
+              hidden={deleteConfirmationDialogOpen}
+              open={isIncomeExpenseOpen}
+              onOpenChange={setIncomeExpenseOpen}
+            >
+              <IncomeExpenseDialogContent
+                editMode={true}
                 type={transaction?.type}
-                accountId={transaction?.from_account}
-              />
-            )}
+                hidden={deleteConfirmationDialogOpen}
+              >
+                <IncomeExpenseForm
+                  editMode
+                  deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                  setDeleteConfirmationDialogOpen={
+                    setDeleteConfirmationDialogOpen
+                  }
+                  initialDisableField
+                  type={transaction?.type}
+                  expenseDetail={transaction}
+                  category={{
+                    idx: transaction?.category,
+                    name:
+                      transaction?.category_name || transaction?.category_title,
+                    type: transaction?.type,
+                  }}
+                  paymentMethods={paymentMethods}
+                  onSaveExpense={() => setIncomeExpenseOpen(false)}
+                />
+              </IncomeExpenseDialogContent>
+            </Dialog>
+            <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>
+              <DialogContentBordered
+                hidden={deleteConfirmationDialogOpen || hideTransactionModal}
+                className="max-w-[1100px] bg-background"
+                title={
+                  INVOICE_TYPE_TITLE[transaction?.type] +
+                  " #" +
+                  (transaction.manual_number || transaction?.number)
+                }
+                headerClassName="bg-secondary rounded-tl-4 rounded-tr-4"
+                onEscapeKeyDown={(event) => {
+                  if (hideTransactionModal) {
+                    event.preventDefault();
+                  }
+                }}
+              >
+                <SalesDialogContent
+                  idx={transaction.idx}
+                  type={transaction.type}
+                  openDeleteModal={deleteConfirmationDialogOpen}
+                  setOpenDeleteModal={setDeleteConfirmationDialogOpen}
+                  afterSuccess={() => {
+                    setHideTransactionModal(true);
+                  }}
+                  onImagePreview={(value) => {
+                    setHideTransactionModal(value);
+                  }}
+                />
+              </DialogContentBordered>
+            </Dialog>
+            <Dialog open={isPaymentOpen} onOpenChange={setPaymentOpen}>
+              <PaymentDialogContent
+                isEditMode
+                type={transaction?.type}
+                hidden={deleteConfirmationDialogOpen}
+              >
+                <PaymentForm
+                  initialDisableField
+                  paymentDetails={transaction}
+                  deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                  setDeleteConfirmationDialogOpen={
+                    setDeleteConfirmationDialogOpen
+                  }
+                  closeDialog={(data) => {
+                    if (data?.isSavePayment) {
+                      setPaymentOpen(false);
+                    }
+                  }}
+                />
+              </PaymentDialogContent>
+            </Dialog>
           </Fragment>
         )}
       </DialogFooterBordered>

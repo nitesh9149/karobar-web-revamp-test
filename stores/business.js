@@ -1,12 +1,12 @@
 import { create } from "zustand";
 import Cookies from "js-cookie";
 import { snakeToCamelCase } from "@/utils";
-import { toast } from "@/hooks/use-toast";
-import { BUSINESS_IDX } from "@/data/constants";
+import { BUSINESS_IDX, TRIGGER_RELOAD_KEY } from "@/data/constants";
 import { getBusinessDetailWithRolesAndPermissions } from "@/features/business/services";
 
 const useBusinessStore = create((set) => ({
   role: null,
+  translatedRole: null,
   business: null,
   isBusinessInfoLoading: false,
   permissions: null,
@@ -31,16 +31,28 @@ const useBusinessStore = create((set) => ({
 
         const formattedData = snakeToCamelCase(data);
 
+        const businessMeta = isObjectFormat(formattedData.business.meta.taxRate)
+          ? {
+              ...formattedData.business.meta,
+              taxRate: Object.entries(formattedData.business.meta.taxRate).map(
+                ([key, value]) => ({
+                  [key]: value,
+                }),
+              ),
+            }
+          : formattedData.business.meta;
+
         set({
           isBusinessInfoLoading: false,
           permissions: formattedData.permissions,
-          role: formattedData.role,
+          role: formattedData.roleKey,
+          translatedRole: formattedData.role,
           business: {
             ...formattedData.business,
             isPersonalFinance:
               formattedData.business.profileType === "personal",
           },
-          settings: formattedData.business.meta,
+          settings: businessMeta,
         });
       }
     } catch (error) {
@@ -48,32 +60,12 @@ const useBusinessStore = create((set) => ({
     }
   },
 
-  async switchBusiness(businessIdx, cb) {
-    set({ isBusinessInfoLoading: true });
-    try {
-      const data = await getBusinessDetailWithRolesAndPermissions(businessIdx);
-      const formattedData = snakeToCamelCase(data);
-      set({
-        isBusinessInfoLoading: false,
-        permissions: formattedData.permissions,
-        role: formattedData.role,
-        business: {
-          ...formattedData.business,
-          isPersonalFinance: formattedData.business.profileType === "personal",
-        },
-        settings: formattedData.business.meta,
-      });
+  async switchBusiness(businessIdx) {
+    Cookies.set(BUSINESS_IDX, businessIdx, { expires: 30 });
+    // This allows us to communicate across tab in same origin
+    localStorage.setItem(TRIGGER_RELOAD_KEY, Math.random());
 
-      Cookies.set(BUSINESS_IDX, formattedData.business.idx, { expires: 30 });
-      cb();
-    } catch (error) {
-      set({ isBusinessInfoLoading: false });
-      toast({
-        intent: "destructiveOutline",
-        title: error?.response?.data?.detail ?? "Something went wrong",
-      });
-      window.location.reload();
-    }
+    window.location.href = "/";
   },
 
   updatePartySettings(updatedInfo) {
@@ -124,5 +116,11 @@ const useBusinessStore = create((set) => ({
     }));
   },
 }));
+
+function isObjectFormat(taxRate) {
+  return (
+    typeof taxRate === "object" && taxRate !== null && !Array.isArray(taxRate)
+  );
+}
 
 export { useBusinessStore };

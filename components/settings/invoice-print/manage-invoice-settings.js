@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useState } from "react";
+import React, { useEffect, useCallback, useState, useMemo } from "react";
 import { BodyMd, BodySm, HeadingSm } from "../../ui/typography";
 import { CaretRight } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -29,16 +29,21 @@ import { useUpdateInvoiceSettings } from "@/query-mutations/invoice-settings";
 import { debounce } from "lodash";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
-import { ThermalPrintComingSoonDialog } from "./coming-soon-dialog";
 import { Button } from "@/components/ui/button";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useUserCountry } from "@/hooks/use-user-country";
 import { UploadBankQRDialogForm } from "./upload-qr-dialog-form";
+import { Trans, useTranslation } from "@/lib/next-i18next";
 import { useThermalPrint } from "@/context/thermal-print-context";
 import { JSPrintManager as JSPM } from "jsprintmanager";
+import { region } from "@/config/region";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const { mutate } = useUpdateInvoiceSettings();
+  const printModeOptions = usePrintModeOptions();
   const [showUploadQr, setShowUploadQr] = useState(false);
   const [showSignatureDialog, setShowSignatureDialog] = useState(false);
 
@@ -51,7 +56,6 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   );
 
   const [printType, setPrintType] = useState(invoiceSettings?.defaultPrintType);
-
   const [pageSizes, setPageSizes] = useState(pageSizesRegular);
 
   const isPermissionEditBusiness = useStaffPermissionCheck("edit_business");
@@ -67,15 +71,22 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       JSPM.stop();
       setDevice(null);
       setServices([]);
-    } else if (
-      device?.gatt?.connected &&
-      invoiceSettings?.printMode === "usb"
-    ) {
-      device?.gatt?.disconnect();
+    } else if (invoiceSettings?.printMode === "usb" && device) {
+      disconnectDevice();
+    }
+  }, [invoiceSettings?.printMode, device, setDevice, setServices]);
+
+  const disconnectDevice = async () => {
+    if (device?.readable || device?.writable) {
+      try {
+        await device?.close();
+      } catch (err) {
+        console.error("Error closing serial port:", err);
+      }
       setDevice(null);
       setServices([]);
     }
-  }, [invoiceSettings?.printMode, device, setDevice, setServices]);
+  };
 
   function handlePrintType(type) {
     setPrintType(type);
@@ -91,94 +102,24 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         print_mode: "bluetooth",
       },
     });
-  }
-  const customizationOptions = [
-    printType === "thermal"
-      ? null
-      : {
-          title: "Show Business Logo on Invoice",
-          value: "showBusinessLogoOnInvoice",
-          mutateValue: "show_business_logo_on_invoice",
-          trackingName: "showBusinessLogo",
-        },
-    {
-      title: "Show Phone Number on Invoice",
-      value: "showPhoneNumberOnInvoice",
-      mutateValue: "show_phone_number_on_invoice",
-      trackingName: "showPhoneNumber",
-    },
-    {
-      title: "Show Address on Invoice",
-      value: "showAddressOnInvoice",
-      mutateValue: "show_address_on_invoice",
-      trackingName: "showAddress",
-    },
-    {
-      title: "Show Email on Invoice",
-      value: "showEmailOnInvoice",
-      mutateValue: "show_email_on_invoice",
-      trackingName: "showEmail",
-    },
 
-    printType === "thermal"
-      ? null
-      : {
-          title: "Show Bank Account on Invoice",
-          value: "showBankAccountOnInvoice",
-          mutateValue: "show_bank_account_on_invoice",
-          trackingName: "showBankAccount",
-        },
-    printType === "thermal"
-      ? null
-      : {
-          title: "Select Default Account",
-          value: "defaultAccount",
-          mutateValue: "default_account",
-        },
-    {
-      title: "Show Registration No. on Invoice",
-      value: "showPanNumberOnInvoice",
-      mutateValue: "show_pan_number_on_invoice",
-      trackingName: "showRegistrationNumber",
-    },
-    {
-      title: "Show Party Balance on Invoice",
-      value: "showPartyBalanceOnInvoice",
-      mutateValue: "show_party_balance_on_invoice",
-      trackingName: "showPartyBalance",
-    },
-    // {
-    //   title: "Show Item Description on Invoice",
-    //   value: "showItemDescriptionOnInvoice",
-    //   mutateValue: "show_item_description_on_invoice",
-    // },
-    // {
-    //   title: "Show Item Image on Invoice",
-    //   value: "showItemImageOnInvoice",
-    //   mutateValue: "show_item_image_on_invoice",
-    // },
-    {
-      title: "Show Item Unit on Invoice",
-      value: "showItemUnitOnInvoice",
-      mutateValue: "show_item_unit_on_invoice",
-      trackingName: "showItemUnit",
-    },
-    printType === "thermal"
-      ? null
-      : {
-          title: "Hide Karobar Branding",
-          value: "hideKarobarBranding",
-          mutateValue: "hide_karobar_branding",
-          trackingName: "hideKarobarBranding",
-        },
-  ];
+    if (
+      type === "regular" &&
+      device &&
+      invoiceSettings?.printMode === "bluetooth"
+    ) {
+      disconnectDevice();
+    }
+
+    console.log("type selected:", type);
+  }
 
   return (
     <div className="space-y-4 w-full">
       <SettingsCardWrapper
         className="!rounded-4"
-        title="Select Default Print Type"
-        description="You can select printing type as your preferences."
+        title="selectDefaultPrintType"
+        description="selectPrintTypeAsYourPreference"
       >
         <div className="flex gap-2">
           <Button
@@ -193,38 +134,35 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             size="2"
           >
             <PrinterIcon />
-            Regular
+            {t("regular")}
           </Button>
 
-          {/* <ThermalPrintComingSoonDialog>
-            
-          </ThermalPrintComingSoonDialog> */}
           <Button
             onClick={() => {
               handlePrintType("thermal");
             }}
+            size={2}
             intent={
               printType === "thermal"
                 ? "primaryAccentBordered"
                 : "neutralAccent"
             }
-            size="2"
           >
             <ThermalIcon />
-            Thermal
+            {t("thermal")}
           </Button>
         </div>
       </SettingsCardWrapper>
       {/* invoices section */}
       <InvoiceSettingsSectionWrapper
-        sectionTitle="Invoices"
         className="space-y-2"
+        sectionTitle="invoices"
       >
         {printType !== "thermal" && (
           <Link href="/settings/feature-settings/invoice-print/default-styles">
             <SettingsCardWrapper
-              title="Default Invoice Style"
-              description="Manage Custom Fields for party-related information"
+              title="defaultInvoiceStyle"
+              description="manageCustomFieldForParty"
             >
               <IconButton label="Manage Invoice Styles" intent="ghost">
                 <CaretRight />
@@ -232,6 +170,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             </SettingsCardWrapper>
           </Link>
         )}
+
         {isPermissionEditBusiness && (
           <Dialog
             open={showSignatureDialog}
@@ -240,15 +179,15 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             <DialogTrigger asChild>
               <SettingsCardWrapper
                 className="cursor-pointer"
-                title="Signature"
-                description="Add your signature or create one for invoices"
+                title="signature"
+                description="addOrCreateSignatureForInvoices"
               >
                 <IconButton label="Manage signature" intent="ghost">
                   <CaretRight />
                 </IconButton>
               </SettingsCardWrapper>
             </DialogTrigger>
-            <UploadSignatureDialogContent title="Add Signature for Invoices">
+            <UploadSignatureDialogContent title="addSignatureForInvoices">
               <UploadSignatureForm
                 initialvalues={{
                   showOnInvoice: invoiceSettings.showSignatureOnInvoice,
@@ -265,8 +204,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           <Dialog open={showUploadQr} onOpenChange={setShowUploadQr}>
             <DialogTrigger asChild>
               <SettingsCardWrapper
-                title="Upload Bank QR"
-                description="Add your QR"
+                title="uploadBankQR"
+                description="addYourQR"
                 className="cursor-pointer"
               >
                 <IconButton intent="ghost">
@@ -275,11 +214,9 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               </SettingsCardWrapper>
             </DialogTrigger>
 
-            <DialogContentBordered title="Upload Bank QR">
+            <DialogContentBordered title="uploadBankQR">
               <UploadBankQRDialogForm
-                afterSuccess={() => {
-                  setShowUploadQr(false);
-                }}
+                afterSuccess={() => setShowUploadQr(false)}
               />
             </DialogContentBordered>
           </Dialog>
@@ -288,29 +225,29 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
         <Dialog>
           <DialogTrigger asChild>
             <SettingsCardWrapper
-              title="Terms & Conditions"
-              description="Thank you for Doing business with us."
               className="cursor-pointer"
+              title="termsAndConditions"
+              description={`${t("thankUForDoingBusiness")}.`}
             >
               <IconButton label="Manage Terms and Conditions" intent="ghost">
                 <CaretRight />
               </IconButton>
             </SettingsCardWrapper>
           </DialogTrigger>
-          <TermsAndConditionsDialogContent title="Terms & Conditions">
+          <TermsAndConditionsDialogContent title="termsAndConditions">
             <TermsAndConditionsForm
+              mutate={mutate}
+              updateInvoiceSetting={(value) => updateInvoiceSettings(value)}
               initialvalues={{
                 terms: invoiceSettings.termsAndConditions,
                 showOnInvoice: invoiceSettings.showTermsAndConditionOnInvoice,
               }}
-              updateInvoiceSetting={(value) => updateInvoiceSettings(value)}
-              mutate={mutate}
             />
           </TermsAndConditionsDialogContent>
         </Dialog>
       </InvoiceSettingsSectionWrapper>
       {/* printer settings section */}
-      <InvoiceSettingsSectionWrapper sectionTitle="Printer Settings">
+      <InvoiceSettingsSectionWrapper sectionTitle={t("printerSettings")}>
         {/* <SettingsCardWrapper
           title="Print Text Size"
           description="To adjust text size, choose from three preset options"
@@ -335,8 +272,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </Select>
         </SettingsCardWrapper> */}
         <SettingsCardWrapper
-          title="Page Size"
-          description="To adjust page size, choose from two preset options"
+          title="pageSize"
+          description="adjustPageSizeFromOptions"
         >
           <Select
             key={invoiceSettings?.printPageSize}
@@ -348,7 +285,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             }}
           >
             <SelectTrigger intent="ghost">
-              <SelectValue placeholder="Page Size" />
+              <SelectValue placeholder={t("pageSize")} />
             </SelectTrigger>
             <SelectContent>
               {pageSizes.map(({ label, value }) => (
@@ -362,8 +299,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
 
         {printType === "thermal" && (
           <SettingsCardWrapper
-            title="Print Mode"
-            description="Choose a print mode for your thermal printer"
+            title="printMode"
+            description="chooseAPrintModeForYourThermalPrinter"
             printMode={invoiceSettings?.printMode || printModeOptions[0].value}
           >
             <Select
@@ -376,7 +313,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
               }}
             >
               <SelectTrigger intent="ghost">
-                <SelectValue placeholder="Page Size" />
+                <SelectValue placeholder={t("pageSize")} />
               </SelectTrigger>
               <SelectContent>
                 {printModeOptions.map(({ label, value }) => (
@@ -391,10 +328,10 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
       </InvoiceSettingsSectionWrapper>
 
       {/* customization section */}
-      <InvoiceSettingsSectionWrapper sectionTitle="Invoice Customization">
+      <InvoiceSettingsSectionWrapper sectionTitle={t("invoiceCustomization")}>
         {printType !== "thermal" && (
           <div className="w-full px-4 py-5 flex justify-between items-center">
-            <BodyMd className="font-normal">Show Bank QR on Invoice</BodyMd>
+            <BodyMd className="font-normal">{t("showBankQROnInvoice")}</BodyMd>
             <SwitchAsync
               checked={invoiceSettings.showBankQrOnInvoice}
               debouncedFn={(checked) => {
@@ -407,10 +344,8 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           </div>
         )}
 
-        {customizationOptions.map((option) => {
-          if (option === null) return;
-          const { title, value, mutateValue, trackingName } = option;
-          return (
+        {getCustomizationOptions(country, printType).map(
+          ({ title, value, mutateValue, trackingName }) => (
             <div
               key={value}
               className={cn(
@@ -423,7 +358,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
             >
               {value === "defaultAccount" ? (
                 <>
-                  {title}
+                  {t(title, { appName: region.appName })}
                   <Select
                     defaultValue={
                       invoiceSettings.defaultAccount ||
@@ -437,10 +372,10 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                       mutate({ meta: { default_account: value } });
                     }, 300)}
                   >
-                    <SelectTrigger intent="ghost">
-                      <SelectValue placeholder="None" />
+                    <SelectTrigger className="max-w-60" intent="ghost">
+                      <SelectValue placeholder={t("none")} />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="max-w-60">
                       {paymentMethods?.length > 0 ? (
                         paymentMethods.map(({ idx, account_name }) => {
                           return (
@@ -451,7 +386,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                         })
                       ) : (
                         <div className="grid place-content-center text-14 text-default">
-                          No results Found.
+                          {t("noResultsFound")}
                         </div>
                       )}
                     </SelectContent>
@@ -459,7 +394,9 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                 </>
               ) : (
                 <>
-                  <BodyMd className="font-normal">{title}</BodyMd>
+                  <BodyMd className="font-normal">
+                    {t(title, { appName: region.appName })}
+                  </BodyMd>
                   <Switch
                     aria-label={title}
                     defaultChecked={invoiceSettings?.[value]}
@@ -476,18 +413,19 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                 </>
               )}
             </div>
-          );
-        })}
+          ),
+        )}
       </InvoiceSettingsSectionWrapper>
     </div>
   );
 };
 
 const InvoiceSettingsSectionWrapper = ({ sectionTitle, children }) => {
+  const { t } = useTranslation();
   return (
     <div className="space-y-2">
       <BodyMd className="font-medium text-default-tertiary">
-        {sectionTitle}
+        {t(sectionTitle)}
       </BodyMd>
       <div className="bg-background overflow-hidden rounded-4 border border-soft divide-y divide-soft">
         {children}
@@ -504,6 +442,7 @@ const SettingsCardWrapper = ({
   children,
   ...props
 }) => {
+  const { t } = useTranslation();
   return (
     <div
       {...props}
@@ -513,8 +452,8 @@ const SettingsCardWrapper = ({
       )}
     >
       <div className="space-y-1">
-        <HeadingSm>{title}</HeadingSm>
-        <BodySm>{description}</BodySm>
+        <HeadingSm>{t(title)}</HeadingSm>
+        <BodySm>{t(description)}</BodySm>
         {printMode === "usb" && (
           <div className="p-2 bg-surface-info flex gap-3 rounded-4">
             <span aria-hidden className="text-icon-active">
@@ -545,15 +484,20 @@ const SettingsCardWrapper = ({
               </svg>
             </span>
             <BodySm>
-              To use USB mode, download and run{" "}
-              <a
-                className="text-primary"
-                href="https://www.neodynamic.com/downloads/jspm/"
-                target="_blank"
-              >
-                JSPrintManager
-              </a>{" "}
-              before printing.
+              <Trans
+                i18nKey="usbModeDesc"
+                components={{
+                  link: (
+                    <a
+                      className="text-primary"
+                      href="https://www.neodynamic.com/downloads/jspm/?v=7"
+                      target="_blank"
+                    >
+                      JSPrintManager
+                    </a>
+                  ),
+                }}
+              />
             </BodySm>
           </div>
         )}
@@ -748,6 +692,98 @@ const PrinterIcon = () => {
   );
 };
 
+function getCustomizationOptions(country, printType) {
+  return [
+    printType === "thermal"
+      ? null
+      : {
+          title: "showBusinessLogoOnInvoice",
+          value: "showBusinessLogoOnInvoice",
+          mutateValue: "show_business_logo_on_invoice",
+          trackingName: "showBusinessLogo",
+        },
+    {
+      title: "showPhoneNumberOnInvoice",
+      value: "showPhoneNumberOnInvoice",
+      mutateValue: "show_phone_number_on_invoice",
+      trackingName: "showPhoneNumber",
+    },
+    {
+      title: "showAddressOnInvoice",
+      value: "showAddressOnInvoice",
+      mutateValue: "show_address_on_invoice",
+      trackingName: "showAddress",
+    },
+    {
+      title: "showEmailOnInvoice",
+      value: "showEmailOnInvoice",
+      mutateValue: "show_email_on_invoice",
+      trackingName: "showEmail",
+    },
+
+    printType === "thermal"
+      ? null
+      : {
+          title: "showBankAccountOnInvoice",
+          value: "showBankAccountOnInvoice",
+          mutateValue: "show_bank_account_on_invoice",
+          trackingName: "showBankAccount",
+        },
+    printType === "thermal"
+      ? null
+      : {
+          title: "selectDefaultAccount",
+          value: "defaultAccount",
+          mutateValue: "default_account",
+        },
+    {
+      title: "showRegNoOnInvoice",
+      value: "showPanNumberOnInvoice",
+      mutateValue: "show_pan_number_on_invoice",
+      trackingName: "showRegistrationNumber",
+    },
+    {
+      title: "showPartyBalanceOnInvoice",
+      value: "showPartyBalanceOnInvoice",
+      mutateValue: "show_party_balance_on_invoice",
+      trackingName: "showPartyBalance",
+    },
+    // {
+    //   title: "Show Item Description on Invoice",
+    //   value: "showItemDescriptionOnInvoice",
+    //   mutateValue: "show_item_description_on_invoice",
+    // },
+    // {
+    //   title: "Show Item Image on Invoice",
+    //   value: "showItemImageOnInvoice",
+    //   mutateValue: "show_item_image_on_invoice",
+    // },
+    {
+      title: "showItemUnitOnInvoice",
+      value: "showItemUnitOnInvoice",
+      mutateValue: "show_item_unit_on_invoice",
+      trackingName: "showItemUnit",
+    },
+    country.showHSCode
+      ? {
+          title: "hideHSCodeOnInvoice",
+          value: "hideHsCodeOnInvoice",
+          mutateValue: "hide_hs_code_on_invoice",
+          trackingName: "hideHsCodeOnInvoice",
+        }
+      : null,
+
+    printType === "thermal"
+      ? null
+      : {
+          title: "hideBrandingFill",
+          value: "hideKarobarBranding",
+          mutateValue: "hide_karobar_branding",
+          trackingName: "hideKarobarBranding",
+        },
+  ].filter(Boolean);
+}
+
 const textSizes = [
   { label: "Small", value: "small" },
   { label: "Medium", value: "medium" },
@@ -759,10 +795,15 @@ const pageSizesRegular = [
   { label: "A5 (148 x 210 mm)", value: "a5" },
 ];
 
-const printModeOptions = [
-  { label: "Bluetooth", value: "bluetooth" },
-  { label: "USB", value: "usb" },
-];
+function usePrintModeOptions() {
+  const { t } = useTranslation();
+  return useMemo(() => {
+    return [
+      { label: t("bluetooth"), value: "bluetooth" },
+      { label: t("usb"), value: "usb" },
+    ];
+  }, [t]);
+}
 
 const pageSizesThermal = [
   { label: "2 inch (58 mm)", value: "inch2" },

@@ -1,10 +1,13 @@
 import React from "react";
+import { useTranslation } from "next-i18next";
 import { Empty, EmptyDescription, EmptyTitle } from "../ui/empty-state";
 
 const TransactionNotFoundSection = ({
-  title = "No Transactions Found",
-  description = "Try searching for other keywords",
+  title = "noTransactionsFound",
+  description = "trySearchingForOtherKeywords",
 }) => {
+  const { t } = useTranslation();
+
   return (
     <Empty className="w-full pt-[88px] flex flex-col items-center justify-center gap-4">
       <span aria-hidden className="py-3">
@@ -323,8 +326,8 @@ const TransactionNotFoundSection = ({
         </svg>
       </span>
       <div className="max-w-96 space-y-2">
-        <EmptyTitle className="text-20 font-semibold">{title}</EmptyTitle>
-        <EmptyDescription>{description}</EmptyDescription>
+        <EmptyTitle className="text-20 font-semibold">{t(title)}</EmptyTitle>
+        <EmptyDescription>{t(description)}</EmptyDescription>
       </div>
     </Empty>
   );

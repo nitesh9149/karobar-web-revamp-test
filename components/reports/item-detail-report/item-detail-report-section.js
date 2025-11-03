@@ -21,25 +21,31 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { ReportsItemCombobox } from "../item-detail-report/reports-item-combobox";
 import { DateTooltip } from "@/components/date-tooltip";
 import { ItemDetailPdf } from "./item-detail-pdf";
 import { TRANSACTION_PARTY_NAME_MAP } from "../all-transactions-report/all-transactions-report-section";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import { NextSeo } from "next-seo";
 import { getReportsStockDetail } from "@/features/reports/services";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+
 const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
-  { column: "Date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Transaction Type",
+    type: "date",
+    column: "date",
+    accessor: (value) => value?.date,
+  },
+  {
+    column: "transactionType",
     accessor: (value) => `${value?.type_title || ""}`,
   },
   {
-    column: "Bill No",
+    column: "billNo",
     accessor: (value) =>
       value?.manual_number
         ? `${value.manual_number}`
@@ -48,33 +54,34 @@ const STOCK_QUANTITY_COLUMN_MAP = (itemType) => [
           : "",
   },
   {
-    column: "Party Name",
+    column: "partyName",
     accessor: (value) =>
       value?.party_name
         ? value.party_name
         : TRANSACTION_PARTY_NAME_MAP[value?.type],
   },
   {
-    column: "Quantity",
+    column: "quantity",
     accessor: (value) =>
       `${getItemQuantitySign(value?.quantity, value?.type)} ${Number(
         value?.quantity ?? 0,
       )} ${value?.unit_title || ""}`,
   },
   {
-    column: "Closing Quantity",
+    column: "closingQuantity",
     accessor: (value) =>
       itemType != "service" ? (value?.net_quantity ?? 0) : null,
     type: itemType != "service" && "quantity",
   },
-  { column: "Unit", accessor: (value) => value?.primary_unit_title },
+  { column: "unit", accessor: (value) => value?.primary_unit_title },
 ];
 
 const StockDetailReportSection = ({ type }) => {
+  const { t } = useTranslation();
+  const [item, setItem] = useState("");
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
-  const [item, setItem] = useState("");
 
   const filterObj = {
     page_size: 10,
@@ -106,13 +113,15 @@ const StockDetailReportSection = ({ type }) => {
   return (
     <>
       <NextSeo
-        title={`Item Detail Report ${item?.name ? `of ${item.name}` : ""}`}
+        title={t(item?.name ? "itemDetailReportFill" : "itemDetailReport", {
+          itemName: item?.name,
+        })}
       />
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
             count={stockCount}
-            title="Item Detail Report"
+            title="itemDetailReport"
             fileName={`${item?.name}_Detail`}
             filterObj={filterObj}
             disabled={isLoading || stockCount < 1}
@@ -149,9 +158,9 @@ const StockDetailReportSection = ({ type }) => {
             />
           </div>
           {!item?.idx ? (
-            <NotFoundSection title="Select Item to View Report" type="items" />
+            <NotFoundSection title="selectItemToViewReport" type="items" />
           ) : !isLoading && stockCount < 1 ? (
-            <NotFoundSection title="No Transactions Found!" />
+            <NotFoundSection title="noTransactionsFound" />
           ) : (
             <Table
               ref={tableContainerRef}
@@ -159,11 +168,11 @@ const StockDetailReportSection = ({ type }) => {
             >
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Transaction Type</TableHead>
-                  <TableHead>Party Name</TableHead>
-                  <TableHead>Quantity</TableHead>
-                  <TableHead>Closing Quantity</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("transactionType")}</TableHead>
+                  <TableHead>{t("partyName")}</TableHead>
+                  <TableHead>{t("quantity")}</TableHead>
+                  <TableHead>{t("closingQuantity")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -193,21 +202,19 @@ const StockDetailReportSection = ({ type }) => {
 
 const TransactionRow = ({ transaction }) => {
   const quantityFormatter = useQuantityFormatter();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
+
   return (
     <TransactionRowWrapper transaction={transaction}>
       <TableCell>
         {transaction?.date ? <DateTooltip date={transaction.date} /> : null}
       </TableCell>
       <TableCell className="max-w-44">
-        {transaction?.type_title
-          ? `${transaction.type_title} ${
-              transaction?.manual_number
-                ? `#${transaction.manual_number}`
-                : transaction?.number
-                  ? `#${transaction.number}`
-                  : ""
-            }`
-          : TABLE_FALLBACK_TEXT}
+        {translateTypeWithNumber({
+          type: transaction.type,
+          number: transaction.number,
+          manualNumber: transaction.manual_number,
+        })}
       </TableCell>
       <TableCell className="max-w-48">
         {transaction?.party_name

@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { cn } from "@/utils";
 import Image from "next/image";
 import { BodySm } from "@/components/ui/typography";
-import { FormControl } from "@/components/ui/form";
 import {
   Combobox,
   ComboboxContent,
@@ -15,6 +14,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useInfinitePartiesSearchList } from "@/features/parties/queries-mutations";
+import { useTranslation } from "@/lib/next-i18next";
 
 const ReportsPartyCombobox = React.forwardRef(function (
   {
@@ -23,13 +23,14 @@ const ReportsPartyCombobox = React.forwardRef(function (
     showPartyBalance = true,
     disabled,
     onChange,
-    placeholder = "Search for party",
+    placeholder,
     contentClassname,
     autoFocus = true,
     ...props
   },
-  ref
+  ref,
 ) {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -67,7 +68,7 @@ const ReportsPartyCombobox = React.forwardRef(function (
         size="slim"
         className="w-[300px] pr-8"
         autoFocus={autoFocus}
-        placeholder={placeholder}
+        placeholder={t(placeholder || "searchForParty")}
         disabled={disabled}
         displayValue={(val) => val?.name}
         onChange={(event) => setQuery(event.target.value)}
@@ -80,7 +81,7 @@ const ReportsPartyCombobox = React.forwardRef(function (
         afterLeave={() => setQuery("")}
         className={cn(
           "max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
-          contentClassname
+          contentClassname,
         )}
       >
         {isLoading ? (
@@ -94,11 +95,11 @@ const ReportsPartyCombobox = React.forwardRef(function (
                 <div className="flex gap-2 justify-start items-center mr-2">
                   <figure className="size-[24px] relative overflow-hidden flex-shrink-0">
                     <Image
-                      src={party?.party_image || "/img/avatar.png"}
-                      alt={`avatar of ${party.name}`}
                       fill
-                      style={{ objectFit: "cover" }}
                       className="rounded-3"
+                      style={{ objectFit: "cover" }}
+                      alt={`avatar of ${party.name}`}
+                      src={party?.party_image || "/img/avatar.png"}
                     />
                   </figure>
                   {party.name}
@@ -108,7 +109,7 @@ const ReportsPartyCombobox = React.forwardRef(function (
                     className={cn(
                       "text-primary ml-auto text-nowrap",
                       party.balance === 0 && "text-default",
-                      party.balance < 0 && "text-error"
+                      party.balance < 0 && "text-error",
                     )}
                   >
                     {currencyFormatter(Math.abs(party?.balance ?? 0))}

@@ -2,8 +2,8 @@ import { Page, PageHeader } from "@/components/ui/page";
 import { BillingHistoryTable } from "@/features/subscription/components/billing-history-table";
 import { SubscriptionCards } from "@/features/subscription/components/subscription-cards";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
+import { NextSeo } from "@/lib/next-seo";
 import { useUserStore } from "@/stores/user";
-import { NextSeo } from "next-seo";
 import Script from "next/script";
 import { Fragment } from "react";
 
@@ -13,9 +13,9 @@ export default function Subscriptionpage() {
 
   return (
     <Fragment>
-      <NextSeo title="Manage Subscription" />
+      <NextSeo title="manageSubscription" />
       <Page className="space-y-6">
-        <PageHeader title="Manage Subscription" />
+        <PageHeader title="manageSubscription" />
         <div className="md:max-w-[916px] flex flex-col gap-8">
           <SubscriptionCards />
           {/* <div className="flex justify-between bg-gradient-to-b from-[#26A579] to-[#129165] p-4 rounded-4">

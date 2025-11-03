@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
+  CopyIcon,
   ReminderIcon,
   SendNotificationIcon,
   ShareIcon,
@@ -37,8 +38,7 @@ import { AddEditReminderForm } from "@/features/reminders/components/add-edit-re
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import mixpanel from "@/lib/mixpanel";
-
-const WHATS_APP_LINE_BREAK = "%0A";
+import { useTranslation } from "next-i18next";
 
 function SendReminderDropdown({
   shareCode,
@@ -48,6 +48,7 @@ function SendReminderDropdown({
   isLinkSharingEnabled,
 }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [reminderDialogOpen, setReminderDialogOpen] = useState(false);
 
@@ -74,21 +75,42 @@ function SendReminderDropdown({
   let composedMessage;
   let reminderTitle;
 
+  const encodedPartyName = encodeURIComponent(partyName);
+
   if (balanceType === PARTY_STATUS.settled) {
-    composedMessage = `Dear ${encodeURIComponent(
-      partyName,
-    )}, our payment balance is now settled as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    composedMessage = t("partyBalanceSettledWhatsAppMessage", {
+      businessName,
+      businessAddress,
+      date: currentDate,
+      partyName: encodedPartyName,
+    });
+
     reminderTitle = "";
   } else if (balanceType === PARTY_STATUS.receive) {
     reminderTitle = `Collect ${formattedBalance} from ${partyName}`;
-    composedMessage = `Dear ${encodeURIComponent(
-      partyName,
-    )}, you have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    composedMessage = t("partyBalanceReceiveWhatsAppMessage", {
+      businessName,
+      businessAddress,
+      date: currentDate,
+      balance: formattedBalance,
+      partyName: encodedPartyName,
+    });
   } else if (balanceType === PARTY_STATUS.give) {
     reminderTitle = `Pay ${formattedBalance} to ${partyName}`;
-    composedMessage = `Dear ${encodeURIComponent(
-      partyName,
-    )}, I have ${formattedBalance} left to pay as on ${currentDate} ${WHATS_APP_LINE_BREAK}Thank you!${WHATS_APP_LINE_BREAK}${businessName}${WHATS_APP_LINE_BREAK}${businessAddress}`;
+    composedMessage = t("partyBalanceGiveWhatsAppMessage", {
+      businessName,
+      businessAddress,
+      date: currentDate,
+      balance: formattedBalance,
+      partyName: encodedPartyName,
+    });
+  }
+
+  const decodedMessage = decodeURIComponent(composedMessage);
+
+  async function handleCopyMessage(message) {
+    await writeTextToClipboard(message);
+    toast({ title: t("reminderMesssageCopied") });
   }
 
   return (
@@ -96,12 +118,18 @@ function SendReminderDropdown({
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
         <DropdownMenuTrigger className="ml-auto" asChild>
           <Button size="2" intent="outline" iconStart={SendNotificationIcon}>
-            Send Reminder
+            {t("sendReminder")}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           hidden={reminderDialogOpen || shareTransactionLinkDialogOpen}
         >
+          <DropdownMenuItem onSelect={() => handleCopyMessage(decodedMessage)}>
+            <DropdownMenuIcon>
+              <CopyIcon />
+            </DropdownMenuIcon>
+            {t("copyMessage")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
               mixpanel.trackViewPartyAction({
@@ -111,8 +139,7 @@ function SendReminderDropdown({
               if (!partyPhoneNumber) {
                 toast({
                   intent: "destructiveOutline",
-                  title:
-                    "Please add party phone number to send WhatsApp message",
+                  title: t("addPartyPhoneNoToSendWhatsAppMssg"),
                 });
                 return;
               }
@@ -127,7 +154,7 @@ function SendReminderDropdown({
             <DropdownMenuIcon>
               <WhatsAppIcon />
             </DropdownMenuIcon>
-            WhatsApp
+            {t("whatsapp")}
           </DropdownMenuItem>
 
           <Dialog
@@ -149,13 +176,13 @@ function SendReminderDropdown({
                 <DropdownMenuIcon>
                   <ReminderIcon />
                 </DropdownMenuIcon>
-                Set Reminder
+                {t("setReminder")}
               </DropdownMenuItem>
             </DialogTrigger>
 
             <DialogContentBordered
               className="max-w-[600px]"
-              title="Add New Reminder"
+              title="addNewReminder"
             >
               <div>
                 <AddEditReminderForm
@@ -190,7 +217,7 @@ function SendReminderDropdown({
                 <DropdownMenuIcon className="text-icon-primary">
                   <ShareIcon />
                 </DropdownMenuIcon>
-                Share Transaction Link
+                {t("shareTransactionLink")}
               </DropdownMenuItem>
             </DialogTrigger>
             <ShareTransactionLinkDialog
@@ -210,6 +237,7 @@ function ShareTransactionLinkDialog({
 }) {
   const router = useRouter();
   const partyId = router.query.id;
+  const { t } = useTranslation();
 
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
@@ -218,9 +246,7 @@ function ShareTransactionLinkDialog({
   const updatePartyMutation = useCreateOrUpdateParty({
     editMode: true,
     onSuccess() {
-      toast({
-        title: "Turned off Link Sharing",
-      });
+      toast({ title: t("turnedOffLinkSharing") });
     },
   });
 
@@ -228,15 +254,13 @@ function ShareTransactionLinkDialog({
     useEnableShareLinkAndGenerateShareCode(partyId, {
       onSuccess(data) {
         setShareCode(data.share_code);
-        toast({
-          title: "Enabled Link Sharing",
-        });
+        toast({ title: t("enabledLinkSharing") });
       },
     });
 
   const changeShareCodeMutation = useChangePartyShareCode(partyId, {
     onSuccess: (data) => {
-      toast({ title: "Transaction Link Changed Successfully" });
+      toast({ title: t("transactionLinkChanged") });
       setShareCode(data?.share_code);
     },
   });
@@ -244,9 +268,7 @@ function ShareTransactionLinkDialog({
   async function handleCopy(text) {
     await writeTextToClipboard(text);
     setCopied(true);
-    toast({
-      title: "Transaction link Copied Successfully",
-    });
+    toast({ title: t("transactionLinkCopied") });
     setTimeout(() => {
       setCopied(false);
     }, 1000);
@@ -270,8 +292,8 @@ function ShareTransactionLinkDialog({
   return (
     <DialogContentBasic
       className="max-w-xl"
-      title="Share Transaction Link"
-      description="You can choose to create a transaction link which you can share to this party from where they can view their transactions with your business."
+      title="shareTransactionLink"
+      description="createTransactionLinkForParty"
     >
       {isLinkSharingEnabled && (
         <div className="flex gap-1.5 mt-4 mb-6">
@@ -283,7 +305,7 @@ function ShareTransactionLinkDialog({
           />
 
           <Button disabled={copied} onClick={() => handleCopy(shareableLink)}>
-            {copied ? "Copied" : "Copy"}
+            {t(copied ? "copied" : "copy")}
           </Button>
         </div>
       )}
@@ -297,7 +319,7 @@ function ShareTransactionLinkDialog({
               onClick={() => toggleLinkSharing(false)}
               disabledAndLoading={updatePartyMutation.isPending}
             >
-              Turn Off Link Sharing
+              {t("turnOffLinkSharing")}
             </ButtonWithLoader>
             <ButtonWithLoader
               intent="outline"
@@ -305,7 +327,7 @@ function ShareTransactionLinkDialog({
               onClick={handleChangeTransactionLink}
               disabledAndLoading={changeShareCodeMutation.isPending}
             >
-              Change Transaction Link
+              {t("changeTransactionLink")}
             </ButtonWithLoader>
           </>
         ) : (
@@ -317,7 +339,7 @@ function ShareTransactionLinkDialog({
               enableShareLinkAndGenerateShareCodeMutation.isPending
             }
           >
-            Enable Link Sharing
+            {t("enableLinkSharing")}
           </ButtonWithLoader>
         )}
       </DialogFooter>

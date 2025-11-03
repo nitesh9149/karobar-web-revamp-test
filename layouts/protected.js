@@ -6,7 +6,9 @@ import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useInvitationDetail } from "@/features/staffs/queries-mutations";
+import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
+import { region } from "@/config/region";
 
 const routePermissionMapping = {
   "/sale-insights": "view_homepage_stats",
@@ -20,6 +22,7 @@ const routePermissionMapping = {
 
   "/inventory": "view_item",
   "/inventory/item-detail/[id]": "view_item",
+  "/quick-pos": "view_item",
 
   "/inventory/add": "create_item",
   "/inventory/[id]/edit": "edit_item",
@@ -43,6 +46,7 @@ const routePermissionMapping = {
   "/sales-return/create": "create_sale",
   "/quotations/create": "create_sale",
   "/quotations/convert-to-sale/[id]": "create_sale",
+  "/quick-pos": "create_sale",
 
   "/sales-invoices/[id]": "edit_sale",
   "/sales-return/[id]": "edit_sale",
@@ -179,11 +183,13 @@ const personalFinanceRestrictedRoutes = [
 
   "/settings/feature-settings/inventory",
   "/settings/feature-settings/invoice-print",
+  "/settings/business/close-fiscal-year",
+  "/settings/business/archive-business",
+  "/quick-pos",
 ];
 
 const archivedBusinessRestrictedRoutes = [
   "/manage-staffs",
-
   "/inventory/add",
   "/inventory/[id]/edit",
 
@@ -198,14 +204,12 @@ const archivedBusinessRestrictedRoutes = [
   "/sales-invoices/[id]",
   "/sales-return/[id]",
   "/quotations/[id]",
+  "/preview-invoice/[type]",
 
-  "/settings/general-settings",
-  "/settings/my-account",
   "/settings/business-profile",
   "/settings/business/delete",
   "/settings/business/close-fiscal-year",
   "/settings/business/archive-business",
-  "/settings/subscription",
   "/settings/feature-settings/parties",
   "/settings/feature-settings/parties/categories",
   "/settings/feature-settings/inventory",
@@ -228,18 +232,23 @@ const archivedBusinessRestrictedRoutes = [
   "/business-tools/greeting-cards/[slug]",
   "/business-tools/business-cards",
   "/business-tools/notebook/create",
+
+  "/quick-pos",
 ];
+
+// It'll store a list of route from where we can delete business
+const accountDeleteRoutes = ["/settings/business/delete"];
 
 function ProtectedLayout({ children }) {
   const router = useRouter();
+  const { ready } = useTranslation();
   const asPathWithoutQuery = router.asPath?.split("?")[0];
 
   const user = useUserStore((state) => state.user);
   const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
 
-  const permissionKey =
-    routePermissionMapping[router.pathname] ||
-    routePermissionMapping[asPathWithoutQuery];
+  const permissionKey = routePermissionMapping[router.pathname];
+  routePermissionMapping[asPathWithoutQuery];
 
   const hasAccess = useStaffPermissionCheck(permissionKey);
 
@@ -250,6 +259,10 @@ function ProtectedLayout({ children }) {
   const isArchivedBusinessRestrictedRoute =
     archivedBusinessRestrictedRoutes.includes(router.pathname) ||
     archivedBusinessRestrictedRoutes.includes(asPathWithoutQuery);
+
+  const isAccountDeleteRoute =
+    accountDeleteRoutes.includes(router.pathname) ||
+    accountDeleteRoutes.includes(asPathWithoutQuery);
 
   const {
     role,
@@ -291,7 +304,7 @@ function ProtectedLayout({ children }) {
     }
   }, [isPersonalFinance, router, business, isPersonalFinanceRestrictedRoute]);
 
-  // Code inside the useEffect will only be executed current business is archived
+  // Code inside following useEffect will only be executed if  current business is archived
   useEffect(() => {
     if (isCurrentBusinessArchived() && business) {
       if (isArchivedBusinessRestrictedRoute) {
@@ -300,18 +313,23 @@ function ProtectedLayout({ children }) {
     }
   }, [router, business, isArchivedBusinessRestrictedRoute]);
 
-  // This will check for pages which need's admine role and isn't tied to a particular
-  // permission key
+  // This will check for pages which need's admine role and isn't tied to a particula permission key
   const isPagesWithBusinessAdminRoleReq = ["/settings/subscription"].includes(
     router.pathname || asPathWithoutQuery,
   );
 
   // Page check for other than business admin
   useEffect(() => {
-    if (role && role !== "Admin" && isPagesWithBusinessAdminRoleReq) {
+    if (role && role !== "admin" && isPagesWithBusinessAdminRoleReq) {
       router.replace("/");
     }
   }, [isPagesWithBusinessAdminRoleReq, role, router]);
+
+  useEffect(() => {
+    if (!region.enableAccountDeletion && isAccountDeleteRoute) {
+      router.replace("/");
+    }
+  }, [isAccountDeleteRoute, router]);
 
   const isPageWithoutBusinessRequired = [
     "/account-setup",
@@ -320,7 +338,7 @@ function ProtectedLayout({ children }) {
   ].includes(router.pathname);
 
   /*
-     Depending on the business being selected. 
+     Depending on the business being selected.
      It determines if a route is restricted or not
   */
   const isRestrictedToViewPage =
@@ -329,16 +347,18 @@ function ProtectedLayout({ children }) {
         ? business && isPersonalFinanceRestrictedRoute
         : business && !hasAccess && permissionKey,
     ) ||
-    (role !== "Admin" && isPagesWithBusinessAdminRoleReq) ||
-    (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived());
+    (role !== "admin" && isPagesWithBusinessAdminRoleReq) ||
+    (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
+    (!region.enableAccountDeletion && isAccountDeleteRoute);
 
   if (
     !user ||
     isInvitationDetailLoading ||
     (!isPageWithoutBusinessRequired && !business) ||
-    isRestrictedToViewPage
+    isRestrictedToViewPage ||
+    !ready
   ) {
-    return <RedirectLoader portal={false}>Getting things Ready</RedirectLoader>;
+    return <Loader />;
   }
 
   return (
@@ -347,14 +367,43 @@ function ProtectedLayout({ children }) {
       business being switched. If we are going from not business to a business .
       In that case we shouldn't show the following RedirectLoader
        */}
-      {business && isBusinessInfoLoading && (
+      {/* {business && isBusinessInfoLoading && (
         <RedirectLoader>Switching Business...</RedirectLoader>
-      )}
+      )}*/}
 
       {children}
     </Fragment>
   );
 }
+
+const Loader = () => {
+  return (
+    <div className="fixed inset-0 z-50  bg-overlay-overlay flex items-center justify-center">
+      <div className="flex items-center justify-center shadow-5 rounded-5 border border-border bg-secondary p-6">
+        <div className="flex gap-3 items-center">
+          <span className="animate-spin">
+            <svg
+              aria-hidden
+              focusable={false}
+              xmlns="http://www.w3.org/2000/svg"
+              width="19"
+              height="19"
+              fill="none"
+              viewBox="0 0 19 19"
+            >
+              <path
+                fill="#65636D"
+                fillRule="evenodd"
+                d="M8.698.96a1.25 1.25 0 01-.83 1.561 6.75 6.75 0 108.457 8.335 1.25 1.25 0 012.4.696 9.249 9.249 0 01-17.783-.056A9.25 9.25 0 017.137.13a1.25 1.25 0 011.561.83z"
+                clipRule="evenodd"
+              ></path>
+            </svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const ProtectedLayoutWrapper = (component) => {
   component.getLayout = (page) => <ProtectedLayout>{page}</ProtectedLayout>;

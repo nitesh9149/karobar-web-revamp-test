@@ -1,4 +1,5 @@
 import {
+  lineBreakForNonSpacedCharacter,
   PDF_FALLBACK_TEXT,
   PDFBodyMd,
   PDFHeaderSection,
@@ -23,7 +24,8 @@ import { getItemQuantitySign } from "./item-detail-report-section";
 
 export const ItemDetailPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { quantityFormatter, dateFormatter } = useBridgeContext();
+  const { t, quantityFormatter, dateFormatter, translateTypeWithNumber } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -31,23 +33,22 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            leadingTitleText="Item Detail Report of"
-            title={pdfProps?.itemName}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
-          ></ReportPDFInfoSection>
+            title={t("itemDetailReportFill", { itemName: pdfProps?.itemName })}
+          />
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Activity"
+            infoTitle="totalActivity"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Date</PDFTableHead>
-              <PDFTableHead>Txn Type</PDFTableHead>
-              <PDFTableHead flexBasis="15%">Party Name</PDFTableHead>
-              <PDFTableHead>Quantity</PDFTableHead>
-              <PDFTableHead>Closing Quantity</PDFTableHead>
+              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("txnType")}</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
+              <PDFTableHead>{t("quantity")}</PDFTableHead>
+              <PDFTableHead>{t("closingQuantity")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>
@@ -56,20 +57,19 @@ export const ItemDetailPdf = ({ reports, pdfProps }) => {
                     ? dateFormatter(report.date, "MMM dd, yyyy")
                     : PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell charWidth={25}>
-                  {report?.type_title ? report?.type_title : ""}{" "}
-                  {report?.number || report.manual_number ? "#" : ""}
-                  {report?.manual_number
-                    ? report?.manual_number
-                    : report?.number
-                      ? report?.number
-                      : ""}
+                <PDFTableCell>
+                  {lineBreakForNonSpacedCharacter(
+                    translateTypeWithNumber({
+                      type: report.type,
+                      number: report.number,
+                      manualNumber: report.manual_number,
+                    }),
+                  )}
                 </PDFTableCell>
                 <PDFTableCell flexBasis="15%">
-                  {report?.party_name
-                    ? report.party_name
-                    : TRANSACTION_PARTY_NAME_MAP[report?.type] ||
-                      PDF_FALLBACK_TEXT}
+                  {report?.party_name ||
+                    t(TRANSACTION_PARTY_NAME_MAP[report?.type]) ||
+                    PDF_FALLBACK_TEXT}
                 </PDFTableCell>
                 <PDFTableCell>
                   {getItemQuantitySign(report?.quantity, report?.type)}{" "}

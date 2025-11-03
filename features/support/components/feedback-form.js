@@ -16,10 +16,17 @@ import { useToast } from "@/hooks/use-toast";
 import { useSendFeedback } from "@/features/support/queries-mutations";
 import { MultiImageUploadOnDeletionOrder } from "@/components/multi-image-upload";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "react-i18next";
 
 export const FeedbackForm = ({ submitSuccess, onImagePreview }) => {
+  const { t } = useTranslation();
   const form = useForm({
-    resolver: zodResolver(callbackSchema),
+    resolver: zodResolver(
+      z.object({
+        feedback: z.string().min(1, { message: t("feedbackIsRequired") }),
+        images: z.array(z.any()).optional(),
+      }),
+    ),
     defaultValues: {
       feedback: "",
       images: [null, null, null],
@@ -31,7 +38,7 @@ export const FeedbackForm = ({ submitSuccess, onImagePreview }) => {
     onSuccess: () => {
       toast({
         intent: "successOutline",
-        title: "Thank you for sending us your feedback!",
+        title: t("thankYouForSendingFeedback"),
       });
       submitSuccess();
       mixpanel.trackContactDetailsAction({ giveFeedback: true });
@@ -39,7 +46,7 @@ export const FeedbackForm = ({ submitSuccess, onImagePreview }) => {
     onError: (error) => {
       toast({
         intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
+        title: error?.response?.data?.detail || t("somethingWentWrong"),
       });
     },
   });
@@ -64,13 +71,13 @@ export const FeedbackForm = ({ submitSuccess, onImagePreview }) => {
           name="feedback"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Your Feedback</FormLabel>
+              <FormLabel>{t("yourFeedback")}</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Write your feedback..."
                   rows="3"
-                  intent="transparent"
                   maxLength="400"
+                  intent="transparent"
+                  placeholder={`${t("writeYourFeedback")}...`}
                   {...field}
                 />
               </FormControl>
@@ -84,7 +91,7 @@ export const FeedbackForm = ({ submitSuccess, onImagePreview }) => {
             name="images"
             render={({ field: { value, onChange } }) => (
               <FormItem>
-                <FormLabel>Attach Images</FormLabel>
+                <FormLabel>{t("attachImages")}</FormLabel>
                 <MultiImageUploadOnDeletionOrder
                   imageCount={3}
                   maxSize={5242880}
@@ -109,14 +116,10 @@ export const FeedbackForm = ({ submitSuccess, onImagePreview }) => {
             className="w-full"
             intent="primary"
           >
-            Send Feedback
+            {t("sendFeedback")}
           </ButtonWithLoader>
         </DialogFooter>
       </form>
     </Form>
   );
 };
-const callbackSchema = z.object({
-  feedback: z.string().min(1, { message: "Your feedback is required" }),
-  images: z.array(z.any()).optional(),
-});

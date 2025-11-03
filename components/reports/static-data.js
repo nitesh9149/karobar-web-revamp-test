@@ -31,7 +31,7 @@ const transactionTypes = [
 
 const reportTransactionTypes = [
   {
-    label: "All Transactions",
+    label: "allTransactions",
     value: [
       "sale",
       "purchase",
@@ -44,15 +44,15 @@ const reportTransactionTypes = [
       "estimate",
     ],
   },
-  { label: "Sales", value: "sale" },
-  { label: "Purchase", value: "purchase" },
-  { label: "Payment In", value: "payment-in" },
-  { label: "Payment Out", value: "payment-out" },
-  { label: "Sales Return", value: "sale-return" },
-  { label: "Purchase Return", value: "purchase-return" },
-  { label: "Expense", value: "expense" },
-  { label: "Income", value: "income" },
-  { label: "Quotation", value: "estimate" },
+  { label: "sales", value: "sale" },
+  { label: "purchase", value: "purchase" },
+  { label: "paymentIn", value: "payment-in" },
+  { label: "paymentOut", value: "payment-out" },
+  { label: "salesReturn", value: "sale-return" },
+  { label: "purchaseReturn", value: "purchase-return" },
+  { label: "expense", value: "expense" },
+  { label: "income", value: "income" },
+  { label: "quotation", value: "estimate" },
 ];
 
 const sortByOptions = [

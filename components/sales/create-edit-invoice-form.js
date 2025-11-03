@@ -28,7 +28,8 @@ import {
   getConcatenatedPrefixAndSerial,
   getHiddenInvoiceNumber,
   getIsHiddenInvoiceNumber,
-  getTransactionStatus,
+  getTransactionStatusTransKey,
+  isGreaterThanGivenDigits,
   updatePrefixInLocalStorage,
 } from "@/utils";
 import { PaymentSelect } from "@/components/payment-select";
@@ -49,7 +50,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { PartiesCombobox } from "@/components/parties-combobox";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -78,6 +79,10 @@ import {
 } from "../ui/alert-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { ConfirmTransactionDialog } from "./confirm-transaction-diloag";
+import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 
 function CreateEditInvoiceForm({
   type,
@@ -91,8 +96,9 @@ function CreateEditInvoiceForm({
   showRoundoffSection = false,
   isConvertToSale = false,
 }) {
-  const { toast } = useToast();
   const router = useRouter();
+  const { toast } = useToast();
+  const { t } = useTranslation();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [generateInvoice, setGenerateInvoice] = useState(false);
   const [showDiscount, setShowDiscount] = useState(showDiscountSection);
@@ -114,20 +120,29 @@ function CreateEditInvoiceForm({
   const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(
     transactionDetail?.manual_number && !isConvertToSale ? true : false,
   );
+  const [openConfirmSaleDialog, setOpenConfirmSaleDialog] = useState(false);
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const { mutate } = useUpdateInventorySettings();
 
   const submitBtnRef = useRef();
   const formRef = useRef();
-
+  const invoiceMessageTitle = t(INVOICE_TYPE_MESSAGE_TITLE[type]);
   const isQuotation = type === "estimate";
+
+  const dueDates = useDueDates();
 
   const showPerfixSelect =
     type === "sale" || type === "sale-return" || type === "estimate";
 
-  const { inventorySettings, taxRate, transactionSettings } = useBusinessStore(
+  const {
+    inventorySettings,
+    taxRate,
+    transactionSettings,
+    updateInventorySettings,
+  } = useBusinessStore(
     useShallow((state) => {
       const settings = state.settings;
       const inventorySettings = settings.inventorySettings;
@@ -138,7 +153,9 @@ function CreateEditInvoiceForm({
         inventorySettings: {
           itemWiseDiscount: inventorySettings.itemWiseDiscount,
           itemWiseTax: inventorySettings.itemWiseTax,
+          lowStockWarning: inventorySettings.lowStockWarning ?? false,
         },
+        updateInventorySettings: state.updateInventorySettings,
 
         transactionSettings: {
           enableAdditionalCharges: transactionSettings.enableAdditionalCharges,
@@ -150,6 +167,8 @@ function CreateEditInvoiceForm({
     }),
   );
 
+  const userCountry = useUserCountry();
+
   const additionalCharges = transactionDetail?.details?.meta.additional_charges;
 
   const invoiceItemsDetail = transactionDetail?.items?.map((item) => {
@@ -160,8 +179,8 @@ function CreateEditInvoiceForm({
       name: {
         idx: item.item,
         name: item.item_name,
-        sales_price: item.rate,
-        purchase_price: item.rate,
+        sales_price: item.sales_price,
+        purchase_price: item.purchase_price,
         primary_unit_title: item.primary_unit_title,
         secondary_unit_title: item.secondary_unit_title,
         conversion_rate: item.conversion_rate,
@@ -206,7 +225,7 @@ function CreateEditInvoiceForm({
           : null,
       }
     : editMode || transactionSettings.setCashSaleByDefault
-      ? { idx: "cash", name: INVOICE_TYPE_TITLE_CASH[type] }
+      ? { idx: "cash", name: t(INVOICE_TYPE_TITLE_CASH[type]) }
       : "";
 
   const discountPercentFromTransactionDetail =
@@ -216,81 +235,7 @@ function CreateEditInvoiceForm({
 
   const updatedPartyDetails = transactionDetail?.party_details;
 
-  const invoiceSchema = z
-    .object({
-      party: z.any().optional(),
-      invoiceNumber: z
-        .object({
-          prefix: z.string().optional(),
-          serialNumber: z.coerce.number().optional(),
-        })
-        .optional(),
-      manualInvoiceNumber: z.string().optional(),
-      date: z.coerce.date(),
-      invoiceItems: z.array(
-        z.object({
-          idx: z.any().optional(),
-          name: z.any().optional(),
-          quantity: z.coerce.number().optional(),
-          rate: z.coerce.number().optional(),
-          discountPercent: z.any().optional(),
-          discountAmount: z.coerce.number().optional(),
-          taxPercent: z.coerce.number().optional(),
-          secondaryUnit: z.boolean().optional(),
-          taxAmount: z.coerce.number().optional(),
-          amount: z.coerce.number().optional(),
-        }),
-      ),
-      tax: z.object({
-        taxPercent: z.string().optional(),
-        taxAmount: z.coerce.number().optional(),
-      }),
-      totalAmount: z.coerce
-        .number()
-        .gt(0, { message: "Total amount is required" }),
-      receivedAmount: z.coerce.number().optional(),
-      remarks: z.string().optional(),
-      discount: z.object({
-        discountPercent: z.coerce.number().optional(),
-        discountAmount: z.coerce.number().optional(),
-      }),
-      roundOff: z.coerce.number().optional(),
-      charges: z.array(
-        z.object({
-          title: z.string().optional(),
-          charge: z.coerce.number().optional(),
-        }),
-      ),
-      paymentMode: z.string().min(1, { message: `Payment mode is required` }),
-      dueDate: z.any().optional(),
-      imageData: z.object({
-        images: z.array(z.any()).optional(),
-        deletedImagesId: z.array(z.any()).optional(),
-      }),
-    })
-    .superRefine((val, ctx) => {
-      if (!val.party) {
-        ctx.addIssue({
-          path: ["party"],
-          code: z.ZodIssueCode.custom,
-          message: "Party name is required",
-        });
-      }
-      if (!val.invoiceNumber.serialNumber && !isManualInvoiceNumber) {
-        ctx.addIssue({
-          path: ["invoiceNumber"],
-          code: z.ZodIssueCode.custom,
-          message: "Invoice no. is required",
-        });
-      }
-      if (!val.manualInvoiceNumber?.trim() && isManualInvoiceNumber) {
-        ctx.addIssue({
-          path: ["manualInvoiceNumber"],
-          code: z.ZodIssueCode.custom,
-          message: "Invoice no. is required",
-        });
-      }
-    });
+  const invoiceSchema = useInvoiceSchema({ isManualInvoiceNumber });
 
   const isInitalManualNumber = editMode
     ? getIsHiddenInvoiceNumber(transactionDetail?.number)
@@ -348,6 +293,7 @@ function CreateEditInvoiceForm({
       images: transactionDetail?.images ?? [],
       deletedImagesId: [],
     },
+    lowStockWarningSetting: false,
   };
 
   const form = useForm({
@@ -404,9 +350,8 @@ function CreateEditInvoiceForm({
 
       if (!isDiscountAmountFocused) {
         const discountAmountFromPercent =
-          Number(discountPercent) >= 100
-            ? 0
-            : subtotal * (Number(discountPercent) / 100);
+          subtotal * (Number(discountPercent) / 100);
+
         setValue("discount", {
           discountPercent: discountPercent || "",
           discountAmount: Number(discountAmountFromPercent.toFixed(2) || ""),
@@ -455,10 +400,9 @@ function CreateEditInvoiceForm({
       setDueDays("none");
       setValue("dueDate", "");
     }
-    setValue(
-      "receivedAmount",
-      receiveChecked || isOnCash ? watchTotalAmount : watchreceivedAmount,
-    );
+    if (receiveChecked || isOnCash) {
+      setValue("receivedAmount", watchTotalAmount);
+    }
   }, [
     charges,
     subtotal,
@@ -501,7 +445,7 @@ function CreateEditInvoiceForm({
       setValue("charges", []);
       setShowRoundoff(false);
       setIsAddRoundOff(true);
-      setValue("roundOff", 0);
+      setValue("roundOff", "");
       setValue("totalAmount", "");
     }
 
@@ -530,7 +474,10 @@ function CreateEditInvoiceForm({
           note: data.note,
           party: data.party,
           partyType: data.party_details?.party_type,
-          status: getTransactionStatus(data.total_amount, data.used_amount),
+          status: getTransactionStatusTransKey(
+            data.total_amount,
+            data.used_amount,
+          ),
           mode: data.from_account_name,
           items: data.items?.length > 0,
           itemsCount: data.items?.length,
@@ -551,7 +498,6 @@ function CreateEditInvoiceForm({
       }
 
       if (saveAndAddNewMode) {
-        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -564,12 +510,13 @@ function CreateEditInvoiceForm({
           }
         }
       }
+      form.reset(defaultValues);
 
       toast({
         intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
-          editMode ? "updated" : "created"
-        } successfully`,
+        title: t(`${editMode ? "updated" : "added"}Successfully`, {
+          text: invoiceMessageTitle,
+        }),
       });
     },
     onError: ({ response }) => {
@@ -581,7 +528,7 @@ function CreateEditInvoiceForm({
           response?.data?.detail?.meta?.[0].discount_amount?.[0];
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
-          ? "Invoice with this number already exists"
+          ? t("invoiceWithNumberAlreadyExist")
           : (null ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0] ??
@@ -589,7 +536,8 @@ function CreateEditInvoiceForm({
       }
       return toast({
         intent: "destructiveOutline",
-        title: errorMessage || response?.data?.detail || "Something went wrong",
+        title:
+          errorMessage || response?.data?.detail || t("somethingWentWrong"),
       });
     },
   });
@@ -604,7 +552,10 @@ function CreateEditInvoiceForm({
           note: data.note,
           party: data.party,
           partyType: data.party_details?.party_type,
-          status: getTransactionStatus(data.total_amount, data.used_amount),
+          status: getTransactionStatusTransKey(
+            data.total_amount,
+            data.used_amount,
+          ),
           mode: data.from_account_name,
           items: data.items?.length > 0,
           itemsCount: data.items?.length,
@@ -623,7 +574,6 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
-        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -636,12 +586,13 @@ function CreateEditInvoiceForm({
           }
         }
       }
+      form.reset(defaultValues);
 
       toast({
         intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
-          editMode ? "updated" : "created"
-        } successfully`,
+        title: t(`${editMode ? "updated" : "added"}Successfully`, {
+          text: invoiceMessageTitle,
+        }),
       });
     },
     onError: ({ response }) => {
@@ -653,7 +604,7 @@ function CreateEditInvoiceForm({
           response?.data?.detail?.meta?.[0].discount_amount?.[0];
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
-          ? "Invoice with this number already exists"
+          ? t("invoiceWithNumberAlreadyExist")
           : (null ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0]);
@@ -661,7 +612,8 @@ function CreateEditInvoiceForm({
 
       return toast({
         intent: "destructiveOutline",
-        title: errorMessage || response?.data?.detail || "Something went wrong",
+        title:
+          errorMessage || response?.data?.detail || t("somethingWentWrong"),
       });
     },
   });
@@ -675,7 +627,10 @@ function CreateEditInvoiceForm({
           note: data.note,
           party: data.party,
           partyType: data.party_details?.party_type,
-          status: getTransactionStatus(data.total_amount, data.used_amount),
+          status: getTransactionStatusTransKey(
+            data.total_amount,
+            data.used_amount,
+          ),
           mode: data.from_account_name,
           items: data.items?.length > 0,
           itemsCount: data.items?.length,
@@ -694,7 +649,6 @@ function CreateEditInvoiceForm({
         updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       }
       if (saveAndAddNewMode) {
-        form.reset(defaultValues);
         setSaveAndAddNewMode(false);
       } else {
         if (generateInvoice) {
@@ -707,12 +661,14 @@ function CreateEditInvoiceForm({
           }
         }
       }
+      form.reset(defaultValues);
 
       toast({
         intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} ${
-          editMode ? "updated" : "created"
-        } successfully`,
+
+        title: t(`${editMode ? "updated" : "added"}Successfully`, {
+          text: invoiceMessageTitle,
+        }),
       });
     },
     onError: ({ response }) => {
@@ -724,14 +680,15 @@ function CreateEditInvoiceForm({
           response?.data?.detail?.meta?.[0].discount_amount?.[0];
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
-          ? "Invoice with this number already exists"
+          ? t("invoiceWithNumberAlreadyExist")
           : (null ??
             response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0]);
       }
       return toast({
         intent: "destructiveOutline",
-        title: errorMessage || response?.data?.detail || "Something went wrong",
+        title:
+          errorMessage || response?.data?.detail || t("somethingWentWrong"),
       });
     },
   });
@@ -760,7 +717,7 @@ function CreateEditInvoiceForm({
     if (billingItemsError) {
       toast({
         intent: "destructiveOutline",
-        title: "Please fill all billing item details",
+        title: t("plzFillAllBillingItemDetails"),
       });
       return;
     }
@@ -775,7 +732,7 @@ function CreateEditInvoiceForm({
     if (isItemError) {
       toast({
         intent: "destructiveOutline",
-        title: "Please enter valid item",
+        title: t("pleaseEnterValidItem"),
       });
       return;
     }
@@ -801,8 +758,8 @@ function CreateEditInvoiceForm({
     // }
     let isChargeError = false;
     const additionalCharges = data.charges.filter((charge) => {
-      if (charge.title || charge.charge) {
-        if (!charge.title || !Number(charge.charge)) {
+      if (charge.title.trim() || charge.charge) {
+        if (!charge.title.trim() || !Number(charge.charge)) {
           isChargeError = true;
         }
         return charge;
@@ -812,7 +769,7 @@ function CreateEditInvoiceForm({
     if (isChargeError) {
       toast({
         intent: "destructiveOutline",
-        title: "Please enter additional charge detail",
+        title: t("plzEnterAdditionalChargeDetail"),
       });
       return;
     }
@@ -823,7 +780,7 @@ function CreateEditInvoiceForm({
     if (isOverdue) {
       toast({
         intent: "destructiveOutline",
-        title: "Due date cannot be older than invoice date",
+        title: t("dueDateNotOlderThanInvoiceDate"),
       });
       return;
     }
@@ -911,9 +868,13 @@ function CreateEditInvoiceForm({
     }
 
     if (data.receivedAmount > data.totalAmount) {
+      toast({ intent: "destructiveOutline", title: t("pleaseEnterValidAmt") });
+    } else if (isGreaterThanGivenDigits(data.totalAmount)) {
       toast({
         intent: "destructiveOutline",
-        title: "Please enter valid amount",
+        title: t("totalAmountMustBeLessThanDigitsFill", {
+          digits: userCountry.amountLength,
+        }),
       });
     } else {
       switch (type) {
@@ -922,6 +883,18 @@ function CreateEditInvoiceForm({
             createOrUpdateQuotationMutation.mutate(formData);
           } else {
             createOrUpdateSalesMutation.mutate(formData);
+            if (inventorySettings.lowStockWarning && !editMode) {
+              setOpenConfirmSaleDialog(false);
+              mixpanel.trackInventorySettings({
+                ["lowStockWarning"]: !data?.lowStockWarningSetting,
+              });
+              updateInventorySettings({
+                ["lowStockWarning"]: !data?.lowStockWarningSetting,
+              });
+              mutate({
+                meta: { ["low_stock_warning"]: !data?.lowStockWarningSetting },
+              });
+            }
           }
           break;
         case "sale-return":
@@ -939,6 +912,19 @@ function CreateEditInvoiceForm({
     }
   }
 
+  function onSubmitWithConfirmation(data) {
+    if (
+      inventorySettings?.lowStockWarning &&
+      billingItemsWithLowStock?.length > 0 &&
+      type === "sale" &&
+      !editMode
+    ) {
+      setOpenConfirmSaleDialog(true);
+      return;
+    }
+    onSubmit(data);
+  }
+
   const isShowDueDate =
     editMode && transactionDetail?.due_date
       ? true
@@ -947,25 +933,57 @@ function CreateEditInvoiceForm({
         !receiveChecked &&
         transactionSettings.enableDueDateReminder;
 
+  const translatedInvoiceTypeNumber = t(INVOICE_TYPE_NUMBER[type]);
+
+  const modifiedBillingItems = invoiceItems
+    ?.filter((item) => item?.name && item?.quantity)
+    .map((item) => ({
+      idx: item?.name?.idx,
+      title: item?.name?.name,
+      quantity: item?.quantity,
+      isSecondaryUnit: item?.secondaryUnit,
+      conversionRate: item?.name?.conversion_rate,
+      primaryUnit: item?.name?.primary_unit_title,
+      secondaryUnit: item?.name?.secondary_unit_title,
+      netQuantity: item?.name?.net_quantity,
+      lowStock: item?.name?.low_stock,
+      itemType: item?.name?.item_type,
+    }));
+
+  const adjustedBillingItems =
+    adjustNetQuantitiesItemsWithSecondaryUnit(modifiedBillingItems);
+
+  const billingItemsCombined = combineBillingItems(adjustedBillingItems);
+
+  const billingItemsWithLowStock = billingItemsCombined.filter(
+    (item) =>
+      Number(
+        (Number(item?.currentStock) - Number(item?.quantity)).toFixed(2),
+      ) <= Number(Number(item?.lowStock).toFixed(2)) &&
+      item?.itemType === "product",
+  );
+
   return (
     <Form {...form}>
-      <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
+      <form
+        ref={formRef}
+        onSubmit={form.handleSubmit(onSubmitWithConfirmation)}
+      >
         <section className="bg-background rounded-5 p-8">
           <div className="flex items-center justify-between flex-wrap gap-6">
             <FormField
               control={form.control}
               name="party"
-              render={({ field }) => (
+              render={({ field: { value, onChange, ...rest } }) => (
                 <FormItem className="w-full sm:w-auto">
                   <div className="flex items-center justify-between">
-                    <FormLabel>Bill to </FormLabel>
-                    {typeof field.value?.balance === "number" &&
-                      !isNaN(field.value?.balance) && (
-                        <AmountIndicator value={field.value?.balance} />
+                    <FormLabel>{t("selectParty")}</FormLabel>
+                    {typeof value?.balance === "number" &&
+                      !isNaN(value?.balance) && (
+                        <AmountIndicator value={value?.balance} />
                       )}
                   </div>
                   <PartiesCombobox
-                    {...field}
                     autoFocus={
                       !editMode &&
                       !transactionSettings.setCashSaleByDefault &&
@@ -973,9 +991,17 @@ function CreateEditInvoiceForm({
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}
+                    value={value}
+                    onChange={(partyValue) => {
+                      if (partyValue?.idx !== "cash") {
+                        setValue("receivedAmount", "");
+                      }
+                      onChange(partyValue);
+                    }}
                     className="min-w-[300px]"
                     contentClassname="min-w-[400px]"
-                    placeholder="Search for party"
+                    placeholder="searchForParty"
+                    {...rest}
                   />
                   <FormMessage />
                 </FormItem>
@@ -988,7 +1014,7 @@ function CreateEditInvoiceForm({
                 render={({ field }) => (
                   <FormItem className={!isManualInvoiceNumber ? "hidden" : ""}>
                     <div className="flex items-center justify-between">
-                      <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
+                      <FormLabel>{translatedInvoiceTypeNumber}</FormLabel>
                       <Button
                         onClick={() => {
                           setIsManualInvoiceNumber(false);
@@ -1000,7 +1026,7 @@ function CreateEditInvoiceForm({
                         size="2"
                         className="p-0 h-auto"
                       >
-                        Auto-Generate
+                        {t("autoGenerate")}
                       </Button>
                     </div>
                     <FormControl>
@@ -1017,7 +1043,7 @@ function CreateEditInvoiceForm({
                 render={({ field }) => (
                   <FormItem className={isManualInvoiceNumber ? "hidden" : ""}>
                     <div className="flex items-center justify-between">
-                      <FormLabel>{INVOICE_TYPE_NUMBER[type]}</FormLabel>
+                      <FormLabel>{translatedInvoiceTypeNumber}</FormLabel>
                       <Button
                         onClick={() => {
                           setIsManualInvoiceNumber(true);
@@ -1026,7 +1052,7 @@ function CreateEditInvoiceForm({
                         size="2"
                         className="p-0 h-auto"
                       >
-                        Manual
+                        {t("manual")}
                       </Button>
                     </div>
                     <FormControl>
@@ -1047,7 +1073,7 @@ function CreateEditInvoiceForm({
                 name="date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Invoice Date</FormLabel>
+                    <FormLabel>{t("invoiceDate")}</FormLabel>
                     <DatePicker
                       date={field.value}
                       setDate={(value) => {
@@ -1092,7 +1118,7 @@ function CreateEditInvoiceForm({
                 setValue("charges", []);
                 setShowRoundoff(false);
                 setIsAddRoundOff(true);
-                setValue("roundOff", 0);
+                setValue("roundOff", "");
                 setValue("totalAmount", "");
               }}
               setIsDiscountAmountFocused={setIsDiscountAmountFocused}
@@ -1106,12 +1132,12 @@ function CreateEditInvoiceForm({
                 name="remarks"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Notes or Remarks</FormLabel>
+                    <FormLabel>{t("notesOrRemarks")}</FormLabel>
                     <FormControl>
                       <Textarea
                         className="w-full sm:w-[400px]"
                         rows="3"
-                        placeholder="Enter note or description ..."
+                        placeholder={`${t("enterNoteOrDescription")}...`}
                         maxLength="500"
                         {...field}
                       />
@@ -1124,7 +1150,7 @@ function CreateEditInvoiceForm({
                 name="imageData"
                 render={({ field: { value, onChange } }) => (
                   <FormItem className="w-fit">
-                    <FormLabel>Attach Images</FormLabel>
+                    <FormLabel>{t("attachImages")}</FormLabel>
                     <MultiImageUploadWithDeletedImagesId
                       imageCount={3}
                       value={value}
@@ -1145,7 +1171,7 @@ function CreateEditInvoiceForm({
                         render={({ field: { value, onChange } }) => (
                           <FormItem className="flex-row gap-x-4 justify-between items-center">
                             <FormLabel className="font-normal text-16 flex-shrink-0">
-                              Discount
+                              {t("discount")}
                             </FormLabel>
 
                             <div className="flex items-center gap-2">
@@ -1183,6 +1209,29 @@ function CreateEditInvoiceForm({
                                   value={value.discountAmount}
                                   onChange={(value) => {
                                     setIsDiscountAmountFocused(true);
+
+                                    // if (!subtotal) return;
+
+                                    // let discountPercent = 0;
+
+                                    // if (value) {
+                                    //   discountPercent = (
+                                    //     (value / subtotal) *
+                                    //     100
+                                    //   ).toFixed(2);
+                                    // }
+
+                                    // onChange({
+                                    //   discountPercent: Math.min(
+                                    //     100,
+                                    //     discountPercent,
+                                    //   ),
+                                    //   discountAmount: Math.min(
+                                    //     +value,
+                                    //     subtotal,
+                                    //   ),
+                                    // });
+
                                     if (subtotal) {
                                       let discountPercentValue = value
                                         ? Number(
@@ -1230,7 +1279,7 @@ function CreateEditInvoiceForm({
                         render={({ field: { value, onChange } }) => (
                           <FormItem className="flex-row gap-x-4 justify-between items-center">
                             <FormLabel className="font-normal text-16 flex-shrink-0">
-                              Tax
+                              {t("tax")}
                             </FormLabel>
 
                             <div className="flex items-center gap-2">
@@ -1270,16 +1319,18 @@ function CreateEditInvoiceForm({
                                 >
                                   <FormControl>
                                     <SelectTrigger
-                                      className="flex-shrink-0"
                                       size="2"
                                       ref={taxSelectRef}
                                       intent="transparent"
+                                      className="flex-shrink-0"
                                     >
-                                      <SelectValue placeholder="Select Tax" />
+                                      <SelectValue
+                                        placeholder={t("selectTax")}
+                                      />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
-                                    {taxRate.map((item) => (
+                                    {taxRate?.map((item) => (
                                       <SelectItemWithItemText
                                         key={Object.keys(item)[0]}
                                         value={Object.keys(item)[0]}
@@ -1338,7 +1389,7 @@ function CreateEditInvoiceForm({
                                           title: event.target.value,
                                         })
                                       }
-                                      placeholder="Enter charge name"
+                                      placeholder="enterChargeName"
                                     />
                                     <div className="w-[130px] flex-shrink-0">
                                       <InputWithCurrencyPrefix
@@ -1392,7 +1443,7 @@ function CreateEditInvoiceForm({
                           return (
                             <FormItem className="flex-row gap-x-4 justify-between items-center">
                               <FormLabel className="font-normal text-16 flex-shrink-0">
-                                Round Off
+                                {t("roundOff")}
                               </FormLabel>
 
                               <div className="flex items-center gap-2">
@@ -1444,7 +1495,7 @@ function CreateEditInvoiceForm({
                                 <IconButton
                                   onClick={() => {
                                     setShowRoundoff(false);
-                                    form.setValue("roundOff", 0);
+                                    form.setValue("roundOff", "");
                                   }}
                                   intent="plain"
                                 >
@@ -1472,7 +1523,7 @@ function CreateEditInvoiceForm({
                         className="flex-shrink-0 p-0"
                         intent="plain"
                       >
-                        Add Discount
+                        {t("addDiscount")}
                       </Button>
                     )}
 
@@ -1480,7 +1531,10 @@ function CreateEditInvoiceForm({
                       <Button
                         onClick={() => {
                           setShowTax(true);
-                          setValue("tax.taxPercent", "13.00");
+                          setValue(
+                            "tax.taxPercent",
+                            userCountry.defaultTaxRate,
+                          );
                           setTimeout(() => {
                             if (taxSelectRef.current) {
                               taxSelectRef.current.focus();
@@ -1491,7 +1545,7 @@ function CreateEditInvoiceForm({
                         className="flex-shrink-0 p-0"
                         intent="plain"
                       >
-                        Add Tax
+                        {t("addTax")}
                       </Button>
                     )}
                     {!fields.length &&
@@ -1505,7 +1559,7 @@ function CreateEditInvoiceForm({
                           className="flex-shrink-0 p-0"
                           intent="plain"
                         >
-                          Add Charges
+                          {t("addCharges")}
                         </Button>
                       )}
                     {fields.length > 0 && (
@@ -1518,7 +1572,7 @@ function CreateEditInvoiceForm({
                         iconStart={PlusIcon}
                         intent="plain"
                       >
-                        Add More Charges
+                        {t("addMoreCharges")}
                       </Button>
                     )}
                     {!showRoundoff && transactionSettings.enableRoundOff && (
@@ -1529,13 +1583,13 @@ function CreateEditInvoiceForm({
                             if (roundOffRef.current) {
                               roundOffRef.current.focus();
                             }
-                          }, 0);
+                          }, "");
                         }}
                         iconStart={PlusIcon}
                         className="flex-shrink-0 p-0"
                         intent="plain"
                       >
-                        Round Off
+                        {t("roundOff")}
                       </Button>
                     )}
                   </li>
@@ -1551,7 +1605,7 @@ function CreateEditInvoiceForm({
                   render={({ field }) => (
                     <FormItem className="flex-row gap-x-4 justify-between items-center">
                       <FormLabel className="text-16 flex-shrink-0">
-                        Total Amount
+                        {t("totalAmount")}
                       </FormLabel>
                       <div className="max-w-[250px] relative flex flex-col gap-1">
                         <FormControl>
@@ -1582,12 +1636,12 @@ function CreateEditInvoiceForm({
                                   checked={receiveChecked}
                                   onCheckedChange={(checked) => {
                                     setReceiveChecked(checked);
-                                    if (checked) {
-                                      field.onChange(watchTotalAmount);
+                                    if (!checked) {
+                                      field.onChange("");
                                     }
                                   }}
                                 />
-                                {INVOICE_TYPE_AMOUNT[type]} Amount
+                                {t(`${INVOICE_TYPE_AMOUNT[type]}Amount`)}
                               </Label>
                               <FormControl>
                                 <FormItem className="max-w-[250px]">
@@ -1610,7 +1664,7 @@ function CreateEditInvoiceForm({
                           {totalAmountSum > 0 && (
                             <li className="bg-surface-secondary p-3 rounded-4 flex justify-between">
                               <BodyMd className="text-secondary-hover">
-                                Balance Due:
+                                {t("balanceDue")}:
                               </BodyMd>
                               <BodyMd className="font-medium text-secondary-hover">
                                 {currencyFormatter(
@@ -1646,13 +1700,17 @@ function CreateEditInvoiceForm({
                                   </svg>
                                 </span>
                                 <span className="text-error">
-                                  {INVOICE_TYPE_AMOUNT[type]} amount can&apos;t
-                                  be greater than total amount
+                                  {t(
+                                    "amountTypeCannotBeGreaterThanTotalAmount",
+                                    {
+                                      amountType: t(INVOICE_TYPE_AMOUNT[type]),
+                                    },
+                                  )}
                                 </span>
                               </BodyMd>
                               <li className="bg-surface-primary p-3 rounded-4 flex justify-between">
                                 <BodyMd className="text-primary-hover">
-                                  Change Amount:
+                                  {t("changeAmount")}:
                                 </BodyMd>
                                 <BodyMd className="font-medium text-primary-hover">
                                   {currencyFormatter(
@@ -1679,7 +1737,7 @@ function CreateEditInvoiceForm({
                     render={({ field }) => (
                       <FormItem className="flex-row gap-x-4 justify-between items-center">
                         <FormLabel className="font-normal text-16 flex-shrink-0">
-                          Payment Mode
+                          {t("paymentMode")}
                         </FormLabel>
                         <div className="min-w-[250px] relative flex flex-col gap-1">
                           <FormControl>
@@ -1704,7 +1762,7 @@ function CreateEditInvoiceForm({
                     render={({ field: { value, onChange } }) => (
                       <FormItem className="flex-row gap-x-4 justify-between items-center w-full">
                         <FormLabel className="font-normal text-16 flex-shrink-0">
-                          {isQuotation ? "Valid Upto" : "Due Date"}
+                          {t(isQuotation ? "validUpto" : "dueDate")}
                         </FormLabel>
                         <div
                           className={
@@ -1786,13 +1844,14 @@ function CreateEditInvoiceForm({
                 <ButtonWithLoader
                   disabledAndLoading={!saveAndAddNewMode && invoicePending}
                   onClick={() => {
+                    setSaveAndAddNewMode(false);
                     setGenerateInvoice(true);
                   }}
                   className="rounded-tr-none rounded-br-none"
                   intent="primary"
                   type="submit"
                 >
-                  Generate {INVOICE_TYPE_TITLE[type]}
+                  {`${t("generate")} ${t(INVOICE_TYPE_TITLE[type])}`}
                 </ButtonWithLoader>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -1807,13 +1866,14 @@ function CreateEditInvoiceForm({
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem
                       onSelect={() => {
+                        setSaveAndAddNewMode(false);
                         formRef.current.requestSubmit();
                       }}
                     >
                       <DropdownMenuIcon>
                         <CheckIcon />
                       </DropdownMenuIcon>
-                      Save {INVOICE_TYPE_TITLE[type]}
+                      {`${t("save")} ${t(INVOICE_TYPE_TITLE[type])}`}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -1823,16 +1883,21 @@ function CreateEditInvoiceForm({
                 <ButtonWithLoader
                   disabledAndLoading={!saveAndAddNewMode && invoicePending}
                   ref={submitBtnRef}
+                  onClick={() => {
+                    setSaveAndAddNewMode(false);
+                  }}
                   className={!editMode && "rounded-tr-none rounded-br-none"}
                   intent="primary"
                   type="submit"
                 >
-                  {isConvertToSale
-                    ? "Convert To Sale"
-                    : editMode
-                      ? `Update `
-                      : `Save `}
-                  {!isConvertToSale && INVOICE_TYPE_TITLE[type]}
+                  {t(
+                    isConvertToSale
+                      ? "convertToSale"
+                      : editMode
+                        ? "update"
+                        : "save",
+                  )}{" "}
+                  {!isConvertToSale && t(INVOICE_TYPE_TITLE[type])}
                 </ButtonWithLoader>
                 {!editMode && (
                   <DropdownMenu>
@@ -1848,6 +1913,7 @@ function CreateEditInvoiceForm({
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem
                         onSelect={() => {
+                          setSaveAndAddNewMode(false);
                           setGenerateInvoice(true);
                           submitBtnRef.current.click();
                         }}
@@ -1855,7 +1921,7 @@ function CreateEditInvoiceForm({
                         <DropdownMenuIcon>
                           <PdfIcon />
                         </DropdownMenuIcon>
-                        Generate Invoice
+                        {t("generateInvoice")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -1874,10 +1940,19 @@ function CreateEditInvoiceForm({
               }}
               type="submit"
             >
-              Save & Add New
+              {t("saveAndNew")}
             </ButtonWithLoader>
           )}
         </div>
+        <ConfirmTransactionDialog
+          openConfirmSaleDialog={openConfirmSaleDialog}
+          setOpenConfirmSaleDialog={setOpenConfirmSaleDialog}
+          billingItemsWithLowStock={billingItemsWithLowStock}
+          onSubmit={(accepted) => {
+            form.setValue("lowStockWarningSetting", accepted);
+            form.handleSubmit(onSubmit)();
+          }}
+        />
       </form>
     </Form>
   );
@@ -1900,57 +1975,28 @@ const AmountIndicator = ({ value }) => {
 };
 
 const AlertDialogDeleteInvoice = ({ type, idx }) => {
-  const { toast } = useToast();
-
   const router = useRouter();
+  const { toast } = useToast();
+  const { t } = useTranslation();
 
-  const deleteSalesMutation = useDeleteSales({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      router.push(INVOICE_TYPE_LINK[type]);
-    },
-    onError(error) {
-      return toast({
-        intent: "destructiveOutline",
-        title: error.response.data.detail || "Something went wrong",
-      });
-    },
-  });
+  // onSuccess and onError are shared across delete mutations
+  const onSuccess = () => {
+    const invoiceMessageTitle = t(INVOICE_TYPE_MESSAGE_TITLE[type]);
+    const toastTitle = t("deletedSuccessfully", { text: invoiceMessageTitle });
+    toast({ intent: "successOutline", title: toastTitle });
+    router.push(INVOICE_TYPE_LINK[type]);
+  };
 
-  const deleteQuotationMutation = useDeleteQuotation({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      router.push(INVOICE_TYPE_LINK[type]);
-    },
-    onError(error) {
-      return toast({
-        intent: "destructiveOutline",
-        title: error.response.data.detail || "Something went wrong",
-      });
-    },
-  });
+  const onError = (error) => {
+    return toast({
+      intent: "destructiveOutline",
+      title: error.response.data.detail || t("somethingWentWrong"),
+    });
+  };
 
-  const deletePurchaseMutation = useDeletePurchase({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: `${INVOICE_TYPE_MESSAGE_TITLE[type]} deleted successfully!`,
-      });
-      router.push(INVOICE_TYPE_LINK[type]);
-    },
-    onError(error) {
-      return toast({
-        intent: "destructiveOutline",
-        title: error.response.data.detail || "Something went wrong",
-      });
-    },
-  });
+  const deleteSalesMutation = useDeleteSales({ onSuccess, onError });
+  const deleteQuotationMutation = useDeleteQuotation({ onSuccess, onError });
+  const deletePurchaseMutation = useDeletePurchase({ onSuccess, onError });
 
   const isPending =
     deleteSalesMutation.isPending ||
@@ -1979,6 +2025,7 @@ const AlertDialogDeleteInvoice = ({ type, idx }) => {
     type === "sale" || type === "sale-return" || type === "estimate"
       ? "delete_sale"
       : "delete_purchase";
+
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
   return (
@@ -1989,17 +2036,16 @@ const AlertDialogDeleteInvoice = ({ type, idx }) => {
             intent="dangerOutline"
             className="border-error-solid hover:bg-fill-error hover:text-white"
           >
-            Delete
+            {t("delete")}
           </ButtonWithLoader>
         ) : (
           <div></div>
         )}
       </AlertDialogTrigger>
       <AlertDialogContentBasic
-        title={`Delete ${INVOICE_TYPE_TITLE[type]}?`}
-        description="Are you sure you want to delete this transaction? The transaction
-    cannot be recovered once it has been deleted."
         className="max-w-[432px]"
+        title={`${t("delete")} ${t(INVOICE_TYPE_TITLE[type])}?`}
+        desription={`${t("deleteTransactionConfirm")}.`}
       >
         <AlertDialogFooter>
           <ButtonWithLoader
@@ -2008,11 +2054,11 @@ const AlertDialogDeleteInvoice = ({ type, idx }) => {
             size="2"
             intent="outline"
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button size="2" intent="danger">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>
@@ -2020,37 +2066,125 @@ const AlertDialogDeleteInvoice = ({ type, idx }) => {
     </AlertDialog>
   );
 };
-const dueDates = [
-  { label: "None", value: "none" },
-  { label: "7 Days", value: "7" },
-  { label: "15 Days", value: "15" },
-  { label: "30 Days", value: "30" },
-  { label: "45 Days", value: "45" },
-  { label: "60 Days", value: "60" },
-  { label: "Custom", value: "custom" },
-];
+
+function useInvoiceSchema({ isManualInvoiceNumber }) {
+  const { t } = useTranslation();
+  return z
+    .object({
+      party: z.any().optional(),
+      invoiceNumber: z
+        .object({
+          prefix: z.string().optional(),
+          serialNumber: z.coerce.number().optional(),
+        })
+        .optional(),
+      manualInvoiceNumber: z.string().optional(),
+      date: z.coerce.date(),
+      invoiceItems: z.array(
+        z.object({
+          idx: z.any().optional(),
+          name: z.any().optional(),
+          quantity: z.coerce.number().optional(),
+          rate: z.coerce.number().optional(),
+          discountPercent: z.any().optional(),
+          discountAmount: z.coerce.number().optional(),
+          taxPercent: z.coerce.number().optional(),
+          secondaryUnit: z.boolean().optional(),
+          taxAmount: z.coerce.number().optional(),
+          amount: z.coerce.number().optional(),
+        }),
+      ),
+      tax: z.object({
+        taxPercent: z.string().optional(),
+        taxAmount: z.coerce.number().optional(),
+      }),
+      totalAmount: z.coerce
+        .number()
+        .gt(0, { message: t("totalAmountIsRequired") }),
+      receivedAmount: z.coerce.number().optional(),
+      remarks: z.string().optional(),
+      discount: z.object({
+        discountPercent: z.coerce.number().optional(),
+        discountAmount: z.coerce.number().optional(),
+      }),
+      roundOff: z.coerce.number().optional(),
+      charges: z.array(
+        z.object({
+          title: z.string().optional(),
+          charge: z.coerce.number().optional(),
+        }),
+      ),
+      paymentMode: z.string().min(1, { message: t("paymentModeIsRequired") }),
+      dueDate: z.any().optional(),
+      imageData: z.object({
+        images: z.array(z.any()).optional(),
+        deletedImagesId: z.array(z.any()).optional(),
+      }),
+      lowStockWarningSetting: z.boolean().optional(),
+    })
+    .superRefine((val, ctx) => {
+      if (!val.party) {
+        ctx.addIssue({
+          path: ["party"],
+          code: z.ZodIssueCode.custom,
+          message: t("partyNameIsRequired"),
+        });
+      }
+      if (!val.invoiceNumber.serialNumber && !isManualInvoiceNumber) {
+        ctx.addIssue({
+          path: ["invoiceNumber"],
+          code: z.ZodIssueCode.custom,
+          message: t("invoiceNoIsRequired"),
+        });
+      }
+      if (!val.manualInvoiceNumber && isManualInvoiceNumber) {
+        ctx.addIssue({
+          path: ["manualInvoiceNumber"],
+          code: z.ZodIssueCode.custom,
+          message: t("invoiceNoIsRequired"),
+        });
+      }
+    });
+}
+
+function useDueDates() {
+  const { t } = useTranslation();
+  return useMemo(
+    () =>
+      [
+        { label: "none", value: "none" },
+        { label: "7Days", value: "7" },
+        { label: "15Days", value: "15" },
+        { label: "30Days", value: "30" },
+        { label: "45Days", value: "45" },
+        { label: "60Days", value: "60" },
+        { label: "custom", value: "custom" },
+      ].map((option) => ({ ...option, label: t(option.label) })),
+    [t],
+  );
+}
 
 const INVOICE_TYPE_TITLE = {
-  sale: "Sales Invoice",
-  "sale-return": "Sales Return",
-  estimate: "Quotation",
-  purchase: "Purchase Bill",
-  "purchase-return": "Purchase Return",
+  sale: "salesInvoice",
+  "sale-return": "salesReturn",
+  estimate: "quotation",
+  purchase: "purchaseBill",
+  "purchase-return": "purchaseReturn",
 };
 
 const INVOICE_TYPE_TITLE_CASH = {
-  sale: "Cash Sale",
-  "sale-return": "Cash Sale Return",
-  purchase: "Cash Purchase",
-  "purchase-return": "Cash Purchase Return",
+  sale: "cashSale",
+  "sale-return": "cashSaleReturn",
+  purchase: "cashPurchase",
+  "purchase-return": "cashPurchaseReturn",
 };
 
 const INVOICE_TYPE_MESSAGE_TITLE = {
-  sale: "Sales invoice",
-  "sale-return": "Sales return",
-  estimate: "Quotation",
-  purchase: "Purchase bill",
-  "purchase-return": "Purchase return",
+  sale: "salesInvoice",
+  "sale-return": "salesReturn",
+  estimate: "quotation",
+  purchase: "purchaseBill",
+  "purchase-return": "purchaseReturn",
 };
 
 const INVOICE_TYPE_LINK = {
@@ -2062,34 +2196,100 @@ const INVOICE_TYPE_LINK = {
 };
 
 const INVOICE_TYPE_NUMBER = {
-  sale: "Invoice No.",
-  "sale-return": "Return No.",
-  estimate: "Voucher No.",
-  purchase: "Bill No.",
-  "purchase-return": "Return No.",
-  "payment-in": "Voucher No.",
-  "payment-out": "Voucher No.",
+  sale: "invoiceNo",
+  "sale-return": "returnNo",
+  estimate: "quotationNo",
+  purchase: "billNo",
+  "purchase-return": "returnNo",
+  "payment-in": "voucherNo",
+  "payment-out": "voucherNo",
 };
 
+// const INVOICE_TYPE_DATE = {
+//   sale: "Invoice Date:",
+//   "sale-return": "Return Date",
+//   estimate: "Voucher Date:",
+//   purchase: "Bill Date:",
+//   "purchase-return": "Return Date:",
+//   "payment-in": "Voucher Date:",
+//   "payment-out": "Voucher Date:",
+// };
+
 const INVOICE_TYPE_DATE = {
-  sale: "Invoice Date:",
-  "sale-return": "Return Date",
-  estimate: "Voucher Date:",
-  purchase: "Bill Date:",
-  "purchase-return": "Return Date:",
-  "payment-in": "Voucher Date:",
-  "payment-out": "Voucher Date:",
+  sale: "invoiceDate",
+  "sale-return": "returnDate",
+  estimate: "voucherDate",
+  purchase: "billDate",
+  "purchase-return": "returnDate",
+  "payment-in": "voucherDate",
+  "payment-out": "voucherDate",
 };
 
 const INVOICE_TYPE_AMOUNT = {
-  sale: "Received",
-  "sale-return": "Paid",
-  purchase: "Paid",
-  "purchase-return": "Received",
+  sale: "received",
+  "sale-return": "paid",
+  purchase: "paid",
+  "purchase-return": "received",
 };
+
+function adjustNetQuantitiesItemsWithSecondaryUnit(data) {
+  const updated = [];
+  const usedQuantities = {}; // track per item idx
+
+  for (const item of data) {
+    const key = item.idx;
+    if (!usedQuantities[key]) usedQuantities[key] = 0;
+
+    const newItem = JSON.parse(JSON.stringify(item));
+    let effectiveQty = Number(newItem.quantity);
+
+    // ✅ handle secondary unit conversion
+    if (newItem.isSecondaryUnit && newItem.conversionRate) {
+      newItem.secondaryUnitQuantity = Number(newItem.quantity); // original
+      effectiveQty = Number(newItem.quantity) / Number(newItem.conversionRate);
+      newItem.quantity = effectiveQty; // converted replaces original
+    }
+
+    if (usedQuantities[key] === 0) {
+      // first occurrence: unchanged
+      newItem.netQuantity = item.netQuantity;
+    } else {
+      // later: subtract cumulative
+      newItem.netQuantity = item.netQuantity - usedQuantities[key];
+    }
+
+    usedQuantities[key] += effectiveQty;
+    updated.push(newItem);
+  }
+
+  return updated;
+}
+function combineBillingItems(items) {
+  const grouped = {};
+
+  for (const item of items) {
+    const key = item.idx;
+
+    if (!grouped[key]) {
+      // first time seeing this idx
+      grouped[key] = {
+        ...item,
+        quantity: Number(item.quantity) || 0,
+        currentStock: item.netQuantity, // store first netQuantity as currentStock
+      };
+    } else {
+      // merge into existing group
+      grouped[key].quantity += Number(item.quantity) || 0;
+      grouped[key].netQuantity = item.netQuantity; // overwrite with latest
+    }
+  }
+
+  return Object.values(grouped);
+}
 
 export {
   CreateEditInvoiceForm,
+  AmountIndicator,
   INVOICE_TYPE_TITLE,
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_LINK,
@@ -2097,4 +2297,6 @@ export {
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_TITLE_CASH,
   INVOICE_TYPE_DATE,
+  adjustNetQuantitiesItemsWithSecondaryUnit,
+  combineBillingItems,
 };

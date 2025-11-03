@@ -15,7 +15,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodyMd } from "@/components/ui/typography";
-import React, { Fragment, useState } from "react";
+import React, { useState } from "react";
 import { PositiveDecimalInput } from "@/components/ui/input";
 import {
   Select,
@@ -24,6 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useTranslation } from "@/lib/next-i18next";
 
 const LowStockSection = ({
   form,
@@ -31,6 +32,7 @@ const LowStockSection = ({
   units,
   selectedPrimaryUnit,
 }) => {
+  const { t } = useTranslation();
   const watchLowStock = form.watch("lowStockQuantity");
   const [isLowStockAlert, setLowStockAlert] = useState(!!watchLowStock);
 
@@ -49,7 +51,7 @@ const LowStockSection = ({
                 <span className="p-1">
                   <BellIcon />
                 </span>
-                <BodyMd className="font-semibold">Low Stock Alert</BodyMd>
+                <BodyMd className="font-semibold">{t("lowStockAlert")}</BodyMd>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <IconButton intent="ghost" size="1">
@@ -58,8 +60,8 @@ const LowStockSection = ({
                   </TooltipTrigger>
                   <TooltipContent
                     className="max-w-60 text-left"
-                    title="How it Works?"
-                    shortCut="Our Low Stock Alert feature keeps you informed when inventory levels are running low for an item. "
+                    title={`${t("howItWorks")}?`}
+                    shortCut={`${t("lowStockAlertFeatureKeepsYouInformed")}.`}
                   />
                 </Tooltip>
               </div>
@@ -78,11 +80,11 @@ const LowStockSection = ({
             <div className="px-4 pb-4 w-full space-y-4">
               <CardSeparator />
               <FormItem className="self-stretch">
-                <FormLabel>Low Stock Quantity</FormLabel>
+                <FormLabel>{t("lowStockQuantity")}</FormLabel>
                 <FormControl>
                   <PositiveDecimalInput
                     decimalPlace={decimalPlaces}
-                    placeholder="Enter Stock Quantity"
+                    placeholder="enterStockQuantity"
                     value={value}
                     className={selectedPrimaryUnit && "pr-16"}
                     onChange={onChange}
@@ -113,7 +115,7 @@ const UnitsInputWIthSelect = React.forwardRef(
       decimalPlaces,
       ...props
     },
-    ref
+    ref,
   ) => (
     <div className="relative w-full">
       <FormControl>
@@ -150,7 +152,7 @@ const UnitsInputWIthSelect = React.forwardRef(
         </SelectContent>
       </Select>
     </div>
-  )
+  ),
 );
 UnitsInputWIthSelect.displayName = "UnitsInputWIthSelect";
 

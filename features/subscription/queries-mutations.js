@@ -8,9 +8,11 @@ import {
   getPayments,
   getProPlan,
   getTestimonials,
+  verifyConnectIps,
   verifyCoupon,
   verifyEsewa,
   verifyKhalti,
+  verifyTazapay,
 } from "./services";
 import { useUserStore } from "@/stores/user";
 import { useLanguage } from "@/hooks/use-language";
@@ -71,7 +73,7 @@ function useProPlan(params = {}) {
   });
 }
 
-function useCreatePayment({ onSuccess, onError }) {
+function useCreatePayment({ onSuccess, onError, params = {} }) {
   return useMutation({
     mutationFn: createPayment,
     onSuccess(data) {
@@ -119,6 +121,30 @@ function useVerifyEsewa({ onSuccess, onError }) {
   });
 }
 
+function useVerifyTazapay({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyTazapay,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
+function useVerifyConnectIps({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyConnectIps,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 function useActivateTrial({ onSuccess, onError }) {
   return useMutation({
     mutationFn: activateTrial,
@@ -143,4 +169,6 @@ export {
   useTestimonials,
   useOffers,
   useProPlan,
+  useVerifyTazapay,
+  useVerifyConnectIps,
 };

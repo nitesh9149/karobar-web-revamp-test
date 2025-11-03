@@ -19,6 +19,7 @@ import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useTranslation } from "@/lib/next-i18next";
 import { useInfiniteNotebook } from "@/query-mutations/notebook";
 import { formatDateToISOWithTime, isCurrentBusinessArchived } from "@/utils";
 import Image from "next/image";
@@ -28,6 +29,7 @@ import { useInView } from "react-intersection-observer";
 
 export default function NotebookPage() {
   const containerRef = useRef();
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
   const [range, setRange] = useDateRangeFilter();
@@ -67,7 +69,7 @@ export default function NotebookPage() {
   return (
     <Page>
       <PageHeader
-        title={`Notebook ${notebookCount ? "(" + notebookCount + ")" : ""}`}
+        title={`${t("notebook")} ${notebookCount ? "(" + notebookCount + ")" : ""}`}
       >
         {!isInitialFetch && (
           <PageActions className="ml-auto">
@@ -77,7 +79,7 @@ export default function NotebookPage() {
                 iconStart={PlusIcon}
                 href="/business-tools/notebook/create"
               >
-                Create Note
+                {t("createNote")}
               </ButtonLink>
             )}
           </PageActions>
@@ -91,7 +93,7 @@ export default function NotebookPage() {
                 size="slim"
                 value={query}
                 onValueChange={setQuery}
-                placeholder="Search notes..."
+                placeholder={`${t("searchNotes")}...`}
               />
             </div>
             <DateRangeFilter selected={range} onSelect={setRange} />
@@ -121,7 +123,7 @@ export default function NotebookPage() {
                               {dateFormatter(modified_on)}
                             </BodyXs>
                             <BodySm className="h-[118px] line-clamp-6">
-                              {description || "No Text"}
+                              {description || t("noText")}
                             </BodySm>
                           </Link>
                         </li>
@@ -165,6 +167,7 @@ function NotebookSkeleton() {
   );
 }
 function NoNotesEmptyView() {
+  const { t } = useTranslation();
   return (
     <Empty className="max-w-[356px]">
       <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
@@ -176,9 +179,9 @@ function NoNotesEmptyView() {
         />
       </figure>
       <EmptyHeader>
-        <EmptyTitle>No Notes Found</EmptyTitle>
+        <EmptyTitle>{t("noNotesFound")}</EmptyTitle>
         <EmptyDescription>
-          Please search with different keywords or create new note.
+          {t("trySearchWithDiffKeywordOrCreateNote")}
         </EmptyDescription>
       </EmptyHeader>
     </Empty>
@@ -186,6 +189,7 @@ function NoNotesEmptyView() {
 }
 
 function InitialEmptyNotesState() {
+  const { t } = useTranslation();
   const isPermissionCreateNotebook = useStaffPermissionCheck("create_notebook");
 
   return (
@@ -201,10 +205,11 @@ function InitialEmptyNotesState() {
           />
         </div>
         <EmptyHeader>
-          <EmptyTitle className="font-semibold">No Notes here yet!</EmptyTitle>
+          <EmptyTitle className="font-semibold">
+            {t("noNotesHereYet")}!
+          </EmptyTitle>
           <EmptyDescription>
-            Keep track of your ideas, tasks, and business notes all in one
-            place. Start jotting down your thoughts now.
+            {t("keepTrackOfYourIdeasInOnePlace")}
           </EmptyDescription>
         </EmptyHeader>
         {!isCurrentBusinessArchived() && (
@@ -214,7 +219,7 @@ function InitialEmptyNotesState() {
                 iconStart={AddNotesIcon}
                 href="/business-tools/notebook/create"
               >
-                Create your First Notes
+                {t("createYourFirstNotes")}
               </ButtonLink>
             )}
           </EmptyFooter>

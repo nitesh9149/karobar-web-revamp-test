@@ -15,6 +15,8 @@ const iconButtonVariants = cva(
           "bg-fill-secondary text-secondary-on-bg-fill  hover:bg-fill-secondary-hover active:bg-fill-secondary-active",
         neutralOutline:
           "bg-background text-icon-icon border border-border hover:text-icon-hover",
+        neutralAccent:
+          "text-default bg-surface hover:bg-surface-hover active:bg-surface-active",
         neutralSoft:
           "bg-surface hover:bg-surface-hover hover:text-icon-hover text-icon-icon",
         ghost:

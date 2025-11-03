@@ -43,8 +43,10 @@ import {
 import Image from "next/image";
 import { useState } from "react";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
+  const { t } = useTranslation();
   const { data, isLoading } = useAllIncomeExpenseCategories({
     params: {
       search: debouncedSearch,
@@ -56,11 +58,11 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
   const categoriesList = data || [];
 
   const isPermissionEditIncomeExpense = useStaffPermissionCheck(
-    "edit_income_expense"
+    "edit_income_expense",
   );
 
   const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
-    "delete_income_expense"
+    "delete_income_expense",
   );
 
   const isPermissionEditAndDeleteIncomeExpense =
@@ -72,10 +74,10 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
         <Table containerClassName="max-h-[450px] overflow-y-auto">
           <TableHeader>
             <TableRow>
-              <TableHead>Category Name</TableHead>
-              <TableHead>Total Amount</TableHead>
+              <TableHead>{t("categoryName")}</TableHead>
+              <TableHead>{t("totalAmount")}</TableHead>
               {isPermissionEditAndDeleteIncomeExpense && (
-                <TableHead className="text-right">Action</TableHead>
+                <TableHead className="text-right">{t("action")}</TableHead>
               )}
             </TableRow>
           </TableHeader>
@@ -119,7 +121,7 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
                       )}
                     </TableRow>
                   );
-                }
+                },
               )
             )}
           </TableBody>
@@ -130,16 +132,20 @@ function ManageIncomeExpenseCategoriesTable({ type, debouncedSearch }) {
     </>
   );
 }
+
 function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
+  const { t } = useTranslation();
   const [showDeleteCategoryDialog, setShowDeleteCategoryDialog] =
     useState(false);
-  const typeTitle = type === "income" ? "Income" : "Expense";
+  // const typeTitle = type === "income" ? "Income" : "Expense";
   const { toast } = useToast();
 
   const { mutate, isPending } = useDeleteIncomeExpenseCategory({
     onSuccess: () => {
       toast({
-        title: `${typeTitle} category deleted successfully`,
+        title: t(
+          type == "income" ? "incomeCategoryDeleted" : "expenseCategoryDeleted",
+        ),
       });
       setShowDeleteCategoryDialog(false);
     },
@@ -173,34 +179,40 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
             </IconButton>
           </AlertDialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Delete Category" />
+        <TooltipContent title={t("deleteCategory")} />
       </Tooltip>
       <AlertDialogContentBasic
         title={
           isExpenseList
-            ? "Cannot Delete This Category"
-            : `Delete ${typeTitle} Category?`
+            ? t("cannotDeleteThisCategory")
+            : `${t(type === "income" ? "deleteIncomeCategory" : "deleteExpenseCategory")}?`
         }
         description={
           isExpenseList
-            ? `You can't delete this category because there are ${type}s linked to it. Please remove or settle the ${type} before deleting the category.`
-            : `Are you sure you want to delete this ${type} category? This action cannot be undone.`
+            ? t("cannotDeleteCategoryFill", {
+                type: t(type),
+              })
+            : `${t(
+                type === "income"
+                  ? "deleteIncomeCategoryConfirm"
+                  : "deleteExpenseCategoryConfirm",
+              )}`
         }
       >
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              {isExpenseList ? "Okay, Got It" : "No, Keep"}
+              {t(isExpenseList ? "okayGotIt" : "noKeep")}
             </Button>
           </AlertDialogCancel>
           {!isExpenseList && (
             <ButtonWithLoader
-              disabledAndLoading={isPending}
-              onClick={deleteCategory}
-              intent="danger"
               size="2"
+              intent="danger"
+              onClick={deleteCategory}
+              disabledAndLoading={isPending}
             >
-              Yes, Delete
+              {t("yesDelete")}
             </ButtonWithLoader>
           )}
         </AlertDialogFooter>
@@ -209,6 +221,7 @@ function DeleteCategoryModal({ type, isExpenseList, categoryIdx, isLoading }) {
   );
 }
 function EditIncomeExpenseCategoryDialog({ category }) {
+  const { t } = useTranslation();
   const [showCategoryDialog, setShowCategoryDialog] = useState(false);
   return (
     <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
@@ -220,21 +233,20 @@ function EditIncomeExpenseCategoryDialog({ category }) {
             </IconButton>
           </DialogTrigger>
         </TooltipTrigger>
-        <TooltipContent title="Edit Category" />
+        <TooltipContent title={t("editCategory")} />
       </Tooltip>
-      <CategoryDialogContent title="Edit Category">
+      <CategoryDialogContent title={t("editCategory")}>
         <AddEditCategoryForm
-          onCategoryCreate={() => {
-            setShowCategoryDialog(false);
-          }}
-          category={category}
           mode="edit"
+          category={category}
+          onCategoryCreate={() => setShowCategoryDialog(false)}
         />
       </CategoryDialogContent>
     </Dialog>
   );
 }
 function CategoryEmptySection() {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -247,13 +259,14 @@ function CategoryEmptySection() {
           />
         </figure>
         <EmptyHeader className="max-w-[400px] px-3">
-          <EmptyTitle>No Category Found</EmptyTitle>
+          <EmptyTitle>{t("noCategoryFound")}</EmptyTitle>
           <EmptyDescription>
-            Please search different category name or create new category.
+            {t("trySearchWithDiffCategoryName")}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
     </div>
   );
 }
+
 export { ManageIncomeExpenseCategoriesTable };

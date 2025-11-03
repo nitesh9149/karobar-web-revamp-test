@@ -18,19 +18,21 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { PositiveDecimalInput, Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { useCreateOrUpdateParty } from "@/features/parties/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "next-i18next";
 import { z } from "zod";
 
 function ImportPartyDetailModal({ children, ...props }) {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
       className="max-w-2xl"
-      title="Edit Party Details"
+      title={t("editPartyDetails")}
       {...props}
     >
       {children}
@@ -85,6 +87,7 @@ function ImportPartyDetailForm({
   errors = {},
 }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   // Get initial values from partyData
   const initialValues = getInitialValues(partyData);
 
@@ -92,26 +95,42 @@ function ImportPartyDetailForm({
     return transformErrors(errors, backendToFrontEndPartiesMap);
   }, [errors]);
 
+  const schema = useSchema();
+
+  const getPartyType = () => {
+    if (initialValues?.party_type === "customer") return "customer";
+    if (initialValues?.party_type === "supplier") return "supplier";
+    //indonesian
+    if (initialValues?.party_type === "pelanggan") return "customer";
+    if (initialValues?.party_type === "pemasok") return "supplier";
+    //fallback
+    return partyTypes[0].value;
+  };
+
+  const getBalanceType = () => {
+    if (initialValues?.balance_type === "receivable") return "receivable";
+    if (initialValues?.balance_type === "payable") return "payable";
+    //indonesian
+    if (initialValues?.balance_type === "terima") return "receivable";
+    if (initialValues?.balance_type === "bayar") return "payable";
+    //fallback
+    return balanceTypes[0].value;
+  };
+
   const form = useForm({
     errors: memoizedErrors,
     resolver: zodResolver(schema),
     defaultValues: {
       name: initialValues?.name?.toString() || "",
       phoneNumber: initialValues?.phone_number?.toString() || "",
-      partyType:
-        initialValues?.party_type === "customer" ||
-        initialValues.party_type === "supplier"
-          ? initialValues.party_type
-          : partyTypes[0].value,
+      partyType: getPartyType(),
       partyAddress: initialValues?.address?.toString() || "",
       openingBalance: initialValues?.opening_balance
-        ? Math.abs(initialValues.opening_balance)
+        ? typeof initialValues?.opening_balance === "string"
+          ? initialValues?.opening_balance
+          : Math.abs(initialValues.opening_balance)
         : 0,
-      openingBalanceType:
-        initialValues?.balance_type === "receivable" ||
-        initialValues.balance_type === "payable"
-          ? initialValues.balance_type
-          : balanceTypes[0].value,
+      openingBalanceType: getBalanceType(),
     },
   });
 
@@ -143,15 +162,16 @@ function ImportPartyDetailForm({
             type: "custom",
             message: errorObj[key][0],
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
+
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
       return;
@@ -159,12 +179,13 @@ function ImportPartyDetailForm({
   });
 
   async function onSubmit(values) {
-    const { name, phoneNumber, openingBalance } = values;
+    const { name, phoneNumber, openingBalance, partyType } = values;
     const payload = {
       name,
       //should pass "" instead of 0 to the backend
       phone_number: !phoneNumber ? "" : phoneNumber,
       opening_balance: openingBalance,
+      party_type: partyType,
     };
     //check if the party phone number or name already exists in database
     checkPartyMutation.mutate({
@@ -181,17 +202,17 @@ function ImportPartyDetailForm({
         onSubmit={form.handleSubmit(onSubmit)}
       >
         <DialogContentBorderedScrollableArea>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <FormField
               control={form.control}
               name="name"
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Full Name</FormLabel>
+                  <FormLabel>{t("fullName")}</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder="Enter the name of party"
+                      placeholder="enterNameOfParty"
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("name");
@@ -208,11 +229,11 @@ function ImportPartyDetailForm({
               name="phoneNumber"
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel>{t("phoneNumber")}</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder="Enter party phone no."
+                      placeholder="enterPartyPhoneNumber"
                       onChange={(e) => {
                         onChange(e.target.value);
                         form.clearErrors("phoneNumber");
@@ -229,7 +250,7 @@ function ImportPartyDetailForm({
               name="partyType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel id="partyType">Party Type</FormLabel>
+                  <FormLabel id="partyType">{t("partyType")}</FormLabel>
                   <FormControl>
                     <ButtonRadioGroup
                       aria-labelledby="partyType"
@@ -247,7 +268,7 @@ function ImportPartyDetailForm({
                               : "neutralAccent"
                           }
                         >
-                          {label}
+                          {t(label)}
                         </ButtonRadioItem>
                       ))}
                     </ButtonRadioGroup>
@@ -262,11 +283,11 @@ function ImportPartyDetailForm({
               name="partyAddress"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Party Address</FormLabel>
+                  <FormLabel>{t("partyAddress")}</FormLabel>
                   <FormControl>
                     <Input
                       intent="transparent"
-                      placeholder="Enter party address"
+                      placeholder="enterPartyAddress"
                       {...field}
                     />
                   </FormControl>
@@ -279,11 +300,11 @@ function ImportPartyDetailForm({
               name="openingBalance"
               render={({ field: { onChange, ...rest } }) => (
                 <FormItem>
-                  <FormLabel>Opening Balance</FormLabel>
+                  <FormLabel>{t("enterOpeningBalance")}</FormLabel>
                   <FormControl>
                     <InputWithCurrencyPrefix
                       intent="transparent"
-                      placeholder="Enter opening balance"
+                      placeholder="enterOpeningBalance"
                       onChange={(value) => {
                         onChange(value);
                         form.clearErrors("openingBalance");
@@ -301,7 +322,7 @@ function ImportPartyDetailForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel id="openingBalanceType">
-                    Opening Balance Type
+                    {t("openingBalanceType")}
                   </FormLabel>
                   <FormControl>
                     <ButtonRadioGroup
@@ -320,7 +341,7 @@ function ImportPartyDetailForm({
                               : "neutralAccent"
                           }
                         >
-                          {label}
+                          {t(label)}
                         </ButtonRadioItem>
                       ))}
                     </ButtonRadioGroup>
@@ -338,17 +359,17 @@ function ImportPartyDetailForm({
               intent="secondaryAccentBordered"
               onClick={() => deleteRow(rowId)}
             >
-              Delete
+              {t("delete")}
             </Button>
           </DialogClose>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
-            disabledAndLoading={checkPartyMutation.isPending}
             type="submit"
+            disabledAndLoading={checkPartyMutation.isPending}
           >
-            Update Details
+            {t("updateDetails")}
           </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
@@ -356,36 +377,40 @@ function ImportPartyDetailForm({
   );
 }
 
-const schema = z.object({
-  name: z
-    .string()
-    .min(1, {
-      message: "Full Name is required",
-    })
-    .max(100, { message: "Full Name cannot exceed 100 characters" }),
-  phoneNumber: z.string().optional(),
-  partyType: z.string().min(1, {
-    message: "Party Type is required",
-  }),
-  partyAddress: z.string().optional(),
-  openingBalance: z.coerce
-    .number({ invalid_type_error: "Opening Balance must be a valid number" })
-    .min(0, {
-      message: "Opening Balance cannot be negative",
-    })
-    .optional(),
-  openingBalanceType: z.string().min(1, {
-    message: "Opening Balance Type is required",
-  }),
-});
+function useSchema() {
+  const { t } = useTranslation();
+  return z.object({
+    name: z
+      .string()
+      .min(1, {
+        message: t("fullNameIsRequired"),
+      })
+      .max(100, { message: t("fullNameLimit") }),
+    phoneNumber: z.string().optional(),
+    partyType: z.string().min(1, {
+      message: t("partyTypeIsRequired"),
+    }),
+    partyAddress: z.string().optional(),
+    openingBalance: z.coerce
+      .number({ invalid_type_error: t("openingBalanceInvalidNo") })
+      .min(0, {
+        message: t("openingBalanceNotNegative"),
+      })
+      .optional(),
+    openingBalanceType: z
+      .string()
+      .min(1, { message: t("openingBalanceTypeRequired") }),
+  });
+}
 
 const partyTypes = [
-  { label: "Customer", value: "customer" },
-  { label: "Supplier", value: "supplier" },
+  { label: "customer", value: "customer" },
+  { label: "supplier", value: "supplier" },
 ];
+
 const balanceTypes = [
-  { label: "To Receive", value: "receivable" },
-  { label: "To Give", value: "payable" },
+  { label: "toReceive", value: "receivable" },
+  { label: "toGive", value: "payable" },
 ];
 
 export { ImportPartyDetailModal, ImportPartyDetailForm, getInitialValues };

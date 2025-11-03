@@ -9,7 +9,7 @@ import {
 import { Dialog, DialogTrigger } from "./ui/dialog";
 import {
   PAYMENT_TYPE,
-  PAYMENT_TYPE_TITLE,
+  PAYMENT_TYPE_TRANS_KEY_MAPPING,
   PaymentDialogContent,
   PaymentForm,
 } from "./sales/payment/payment-form";
@@ -18,7 +18,6 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
-import { capitalize } from "@/utils";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useRouter } from "next/router";
@@ -31,6 +30,7 @@ import {
   PartyAdjustBalanceDialogContent,
   PartyAdjustBalanceForm,
 } from "@/features/parties/components/party-adjust-balance";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function AddTransactionDropdownMenu({
   children,
@@ -41,6 +41,7 @@ export function AddTransactionDropdownMenu({
   hideExpense = false,
 }) {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const { isPersonalFinance, enableIncomeTransaction } = useBusinessStore(
     useShallow((state) => ({
@@ -139,7 +140,7 @@ export function AddTransactionDropdownMenu({
               </svg>
             }
           >
-            Sales Invoice
+            {t("salesInvoice")}
           </DropdownMenuItemLink>
         )}
 
@@ -178,7 +179,7 @@ export function AddTransactionDropdownMenu({
               </svg>
             }
           >
-            Purchase
+            {t("purchase")}
           </DropdownMenuItemLink>
         )}
 
@@ -237,7 +238,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/quotations/create"
           >
-            Quotation
+            {t("quotation")}
           </DropdownMenuItemLink>
         )}
 
@@ -267,7 +268,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/sales-return/create"
           >
-            Sales Return
+            {t("salesReturn")}
           </DropdownMenuItemLink>
         )}
 
@@ -301,7 +302,7 @@ export function AddTransactionDropdownMenu({
             }
             href="/purchase-return/create"
           >
-            Purchase Return
+            {t("purchaseReturn")}
           </DropdownMenuItemLink>
         )}
 
@@ -328,7 +329,7 @@ export function AddTransactionDropdownMenu({
           />
         )}
 
-        {/* {party && hasManagePartyAdjustmentPerm && (
+        {party && hasManagePartyAdjustmentPerm && (
           <AdjustBalanceDropdownMenuItem
             party={partyDetails?.idx}
             balance={partyDetails?.balance}
@@ -336,7 +337,7 @@ export function AddTransactionDropdownMenu({
             onOpenChange={setAdjustBalanceDialogOpen}
             closeDropdownMenu={closeDropdownMenu}
           />
-        )} */}
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -372,6 +373,7 @@ function IncomeExpenseDropdownMenuItem({
   paymentAccounts,
   closeDropdownMenu,
 }) {
+  const { t } = useTranslation();
   const {
     data: serialNumbers,
     isLoading: isSerialLoading,
@@ -379,8 +381,8 @@ function IncomeExpenseDropdownMenuItem({
   } = useSerialNumbers();
 
   const prevSerialNumber = useIncrementSerialNumber({
+    type,
     data: serialNumbers,
-    type: type,
   });
 
   return (
@@ -409,6 +411,19 @@ function IncomeExpenseDropdownMenuItem({
                 fill="none"
                 viewBox="0 0 16 16"
               >
+                <path
+                  fill="currentColor"
+                  d="M9 9a1.929 1.929 0 01-1.417-.584A1.929 1.929 0 017 7c0-.556.194-1.028.583-1.417A1.929 1.929 0 019 5c.556 0 1.028.194 1.417.583.389.39.583.861.583 1.417 0 .555-.194 1.028-.583 1.416A1.929 1.929 0 019 9zm-5.333 2.333a.963.963 0 01-.707-.294.963.963 0 01-.293-.706V3.666c0-.274.098-.51.293-.706a.963.963 0 01.707-.293h10.666c.275 0 .51.097.707.293a.963.963 0 01.293.707v6.666c0 .275-.098.51-.293.706a.963.963 0 01-.707.294H3.667zm1.666-1h7.334c0-.466.16-.86.483-1.183a1.61 1.61 0 011.183-.484V5.333a1.61 1.61 0 01-1.183-.483 1.61 1.61 0 01-.483-1.183H5.333c0 .466-.16.86-.483 1.183a1.61 1.61 0 01-1.183.483v3.333c.466 0 .86.162 1.183.484.322.322.483.716.483 1.183zm8 3H1.667a.963.963 0 01-.707-.294.963.963 0 01-.293-.706V4.666h1v7.667h11.666v1z"
+                ></path>
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                viewBox="0 0 16 16"
+              >
                 <mask
                   id="mask0_7131_7930"
                   style={{ maskType: "alpha" }}
@@ -427,28 +442,14 @@ function IncomeExpenseDropdownMenuItem({
                   ></path>
                 </g>
               </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="16"
-                height="16"
-                fill="none"
-                viewBox="0 0 16 16"
-              >
-                <path
-                  fill="currentColor"
-                  d="M9 9a1.929 1.929 0 01-1.417-.584A1.929 1.929 0 017 7c0-.556.194-1.028.583-1.417A1.929 1.929 0 019 5c.556 0 1.028.194 1.417.583.389.39.583.861.583 1.417 0 .555-.194 1.028-.583 1.416A1.929 1.929 0 019 9zm-5.333 2.333a.963.963 0 01-.707-.294.963.963 0 01-.293-.706V3.666c0-.274.098-.51.293-.706a.963.963 0 01.707-.293h10.666c.275 0 .51.097.707.293a.963.963 0 01.293.707v6.666c0 .275-.098.51-.293.706a.963.963 0 01-.707.294H3.667zm1.666-1h7.334c0-.466.16-.86.483-1.183a1.61 1.61 0 011.183-.484V5.333a1.61 1.61 0 01-1.183-.483 1.61 1.61 0 01-.483-1.183H5.333c0 .466-.16.86-.483 1.183a1.61 1.61 0 01-1.183.483v3.333c.466 0 .86.162 1.183.484.322.322.483.716.483 1.183zm8 3H1.667a.963.963 0 01-.707-.294.963.963 0 01-.293-.706V4.666h1v7.667h11.666v1z"
-                ></path>
-              </svg>
             )}
           </DropdownMenuIcon>
-          {capitalize(type)}
+          {t(type)}
         </DropdownMenuItem>
       </DialogTrigger>
 
       <IncomeExpenseDialogContent
         type={type}
-        title={`Add ${capitalize(type)}`}
         isSerialLoading={isSerialLoading || isSerialFetching}
       >
         <IncomeExpenseForm
@@ -472,6 +473,7 @@ function PaymentInOutDropdownMenuItem({
   onOpenChange,
   closeDropdownMenu,
 }) {
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -547,7 +549,7 @@ function PaymentInOutDropdownMenuItem({
               </svg>
             )}
           </DropdownMenuIcon>
-          {PAYMENT_TYPE_TITLE[type]}
+          {t(PAYMENT_TYPE_TRANS_KEY_MAPPING[type])}
         </DropdownMenuItem>
       </DialogTrigger>
 
@@ -572,7 +574,7 @@ function AdjustBalanceDropdownMenuItem({
   closeDropdownMenu,
 }) {
   const closeDialog = () => onOpenChange(false);
-  return null;
+  const { t } = useTranslation();
   return (
     <Dialog
       open={open}
@@ -608,7 +610,7 @@ function AdjustBalanceDropdownMenuItem({
               ></path>
             </svg>
           </DropdownMenuIcon>
-          Adjust Balance
+          {t("adjustBalance")}
         </DropdownMenuItem>
       </DialogTrigger>
       <PartyAdjustBalanceDialogContent>

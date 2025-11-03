@@ -73,9 +73,26 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useShallow } from "zustand/react/shallow";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
+import { useLanguage } from "@/hooks/use-language";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { region } from "@/config/region";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
+  const { t } = useTranslation();
 
   const { role, isPersonalFinance, business } = useBusinessStore(
     useShallow((state) => ({
@@ -121,7 +138,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
             </div>
           </div>
 
-          {role === "Admin" && (
+          {role === "admin" && (
             <div className="flex flex-grow items-center justify-center">
               <div className="ml-20">
                 <GlobalSearch shortCuts={keyboardShortcuts} />
@@ -130,11 +147,13 @@ export function Header({ handleToggleSidebar, isOpen }) {
           )}
 
           <div className="flex gap-x-3 ml-auto items-center">
+            <LanguageSwitch />
+            {/* {region.hasMoreThanOneLanguage && <LanguageSwitch />} */}
             <KeyboardShortCutsPopover
               shortCuts={keyboardShortcuts}
               handleToggleSidebar={handleToggleSidebar}
             />
-            <NotificationsPopover />
+            <NotificationsPopover businessIdx={business?.idx} />
             <ThemeSwitchButton />
             <UserProfileDropdown />
           </div>
@@ -142,8 +161,8 @@ export function Header({ handleToggleSidebar, isOpen }) {
         {isCurrentBusinessArchived() && (
           <div className="bg-surface-info py-4 px-8">
             <BodyMd className="text-info-active">
-              🔒 <span className="font-bold">Read-Only Archive</span> (You’re
-              viewing closed books in read-only mode.)
+              🔒 <span className="font-bold">{t("readOnlyArchive")}</span> (
+              {t("youAreViewingClosedBooksInReadOnlyMode")})
             </BodyMd>
           </div>
         )}
@@ -155,6 +174,7 @@ export function Header({ handleToggleSidebar, isOpen }) {
 function GlobalSearch({ shortCuts }) {
   const os = useOs();
   const router = useRouter();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [hideDialog, setHideDialog] = useState(false);
 
@@ -191,7 +211,7 @@ function GlobalSearch({ shortCuts }) {
             clipRule="evenodd"
           ></path>
         </svg>
-        <span>Search or create anything...</span>
+        <span>{t("searchOrCreateAnything")}...</span>
         <span className="ml-auto font-medium text-default-secondary">
           {os === "undetermined"
             ? ""
@@ -221,6 +241,7 @@ function GlobalSearchDialogContent({
   setHideDialog,
   setInnerDialogOpen,
 }) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
   const isPersonalFinance = useBusinessStore(
@@ -270,14 +291,14 @@ function GlobalSearchDialogContent({
           value={search}
           size="slim"
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search for transactions, parties & inventory..."
+          placeholder="searchForTransactionsPartiesAndInventory"
           className="focus:!ring-0 focus:!ring-offset-0 rounded-br-none rounded-bl-none  h-auto py-5 bg-tertiary active:bg-tertiary hover:bg-tertiary focus:bg-tertiary border-none active:border-none hover:border-none focus:border-none"
         />
       )}
 
       {showShortCuts ? (
         <div className="min-h-0 flex-grow flex flex-col p-4">
-          <BodySm>Shortcuts (for adding data)</BodySm>
+          <BodySm>{t("shortCutsForAddingData")}</BodySm>
           <div className="-mx-4 px-4 pt-3 scrollbar-thin min-h-0 flex-grow overflow-y-auto">
             <ul className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
               {shortCuts.addingData.map(({ id, key, label, icon }) => (
@@ -306,13 +327,13 @@ function GlobalSearchDialogContent({
         >
           <TabsList>
             {isPermissionViewTransactionReports && (
-              <TabsTrigger value="transaction">Transactions</TabsTrigger>
+              <TabsTrigger value="transaction">{t("transactions")}</TabsTrigger>
             )}
             {isPartyPermissionsApplied && (
-              <TabsTrigger value="party">Parties</TabsTrigger>
+              <TabsTrigger value="party">{t("parties")}</TabsTrigger>
             )}
             {!isPersonalFinance && isPermissionViewItem && (
-              <TabsTrigger value="inventory">Inventory</TabsTrigger>
+              <TabsTrigger value="inventory">{t("inventory")}</TabsTrigger>
             )}
           </TabsList>
 
@@ -346,6 +367,7 @@ function GlobalSearchDialogContent({
 }
 
 function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
+  const { t } = useTranslation();
   const [open, _setOpen] = useState(false);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
@@ -400,7 +422,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
         >
           <span className="text-icon-primary">{icon}</span>
           <div className="space-y-1">
-            <BodySm className="text-default">{label}</BodySm>
+            <BodySm className="text-default">{t(label)}</BodySm>
             <BodyXs>{keyCombination}</BodyXs>
           </div>
         </Comp>
@@ -438,21 +460,24 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   );
 }
 
-const noResult = (
-  <Empty className="h-full flex flex-col items-center justify-center">
-    <figure className="w-[160px] aspect-square mx-auto relative">
-      <Image
-        fill
-        className="object-cover"
-        src="/img/empty-list.webp"
-        alt="Image for Empty List"
-      />
-    </figure>
-    <EmptyHeader>
-      <EmptyTitle className="text-18">No Result Found</EmptyTitle>
-    </EmptyHeader>
-  </Empty>
-);
+const NoResult = () => {
+  const { t } = useTranslation();
+  return (
+    <Empty className="h-full flex flex-col items-center justify-center">
+      <figure className="w-[160px] aspect-square mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle className="text-18">{t("noResultsFound")}</EmptyTitle>
+      </EmptyHeader>
+    </Empty>
+  );
+};
 
 function CustomTabContent({ className, ...props }) {
   return (
@@ -467,7 +492,9 @@ function CustomTabContent({ className, ...props }) {
 }
 
 function TransactionTabContent({ search, setInnerDialogOpen }) {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const { data: paymentMethods, isLoading: isPaymentMethodsLoading } =
     usePaymentAccounts();
   const { data, isFetching, isLoading, fetchNextPage, isFetchingNextPage } =
@@ -483,15 +510,15 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
   });
 
   return !isLoading && transactions.length === 0 ? (
-    noResult
+    <NoResult />
   ) : (
     <Table ref={tableRef} onTableContainerScroll={fetchMoreOnBottomReached}>
       <TableHeader>
         <TableRow>
-          <TableHead>Transaction Type</TableHead>
-          <TableHead>Date</TableHead>
-          <TableHead>Party Name</TableHead>
-          <TableHead>Total Amount</TableHead>
+          <TableHead>{t("transactionType")}</TableHead>
+          <TableHead>{t("date")}</TableHead>
+          <TableHead>{t("partyName")}</TableHead>
+          <TableHead>{t("totalAmount")}</TableHead>
         </TableRow>
       </TableHeader>
 
@@ -512,21 +539,12 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
             >
               <TableCell>
                 <BodySm>
-                  {isPartyAdjustmentType(transaction.type) ? (
-                    getPartyAdjustmentTitle(transaction.type)
-                  ) : (
-                    <Fragment>
-                      {transaction.type_name}{" "}
-                      {[
-                        TRANSACTION_TYPE.partyOpeningBalance,
-                        TRANSACTION_TYPE.addMoney,
-                        TRANSACTION_TYPE.reduceMoney,
-                        TRANSACTION_TYPE.transferBalance,
-                      ].includes(transaction.type)
-                        ? null
-                        : `#${transaction.manual_number || transaction.number}`}
-                    </Fragment>
-                  )}
+                  {translateTypeWithNumber({
+                    type: transaction.type,
+                    number: transaction.number,
+                    balanceAmount: transaction.total_amount,
+                    manualNumber: transaction.manual_number,
+                  })}
                 </BodySm>
               </TableCell>
               <TableCell>
@@ -535,10 +553,8 @@ function TransactionTabContent({ search, setInnerDialogOpen }) {
               <TableCell>
                 {transaction.party_details?.name ? (
                   <TextHoverCard text={transaction.party_details.name} />
-                ) : INVOICE_TYPE_TITLE_CASH[transaction.type] ? (
-                  INVOICE_TYPE_TITLE_CASH[transaction.type]
                 ) : (
-                  TABLE_FALLBACK_TEXT
+                  t(INVOICE_TYPE_TITLE_CASH[transaction.type])
                 )}
               </TableCell>
               <TableCell>
@@ -588,7 +604,7 @@ function PartyTabContent({ search, partyTypeParam }) {
       isLoading={isLoading}
       virtualizer={virtualizer}
       loader={<PartiesCardSkeleton />}
-      empty={noResult}
+      empty={<NoResult />}
       className="h-full -mx-4 px-4 overflow-y-auto scrollbar-thin"
     >
       {items.map((virtualRow) => {
@@ -620,6 +636,7 @@ function PartyTabContent({ search, partyTypeParam }) {
 }
 
 function PartiesCard({ idx, image, name, phoneNumber, balance, address }) {
+  const { t } = useTranslation();
   const status = getPartyStatus(balance);
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
@@ -644,7 +661,7 @@ function PartiesCard({ idx, image, name, phoneNumber, balance, address }) {
             >
               {currencyFormatter(Math.abs(balance))}
             </BodyMd>
-            {BALANCE_LABEL_MAPPINGS[status]}
+            {t(BALANCE_LABEL_MAPPINGS[status])}
           </div>
         </div>
       </Link>
@@ -670,6 +687,7 @@ function PartiesCardSkeleton({ n = 10 }) {
 
 function InventoryTabContent({ search }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteInventoryList({ search });
 
@@ -683,15 +701,15 @@ function InventoryTabContent({ search }) {
   });
 
   return !isLoading && inventories.length === 0 ? (
-    noResult
+    <NoResult />
   ) : (
     <Table ref={tableRef} onTableContainerScroll={fetchMoreOnBottomReached}>
       <TableHeader>
         <TableRow>
-          <TableHead>Item Name</TableHead>
-          <TableHead>Category</TableHead>
-          <TableHead>Item Code</TableHead>
-          <TableHead>Quantity</TableHead>
+          <TableHead>{t("itemName")}</TableHead>
+          <TableHead>{t("category")}</TableHead>
+          <TableHead>{t("itemCode")}</TableHead>
+          <TableHead>{t("quantity")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -778,7 +796,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
             ? null
             : {
                 id: ADD_SHORTCUT_ID.saleInvoice,
-                label: "Sales Invoice",
+                label: "salesInvoice",
                 key: `${altKey} S`,
                 icon: (
                   <svg
@@ -799,7 +817,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
             ? null
             : {
                 id: ADD_SHORTCUT_ID.purchaseInvoice,
-                label: "Purchase Invoice",
+                label: "purchaseInvoice",
                 key: `${altKey} P`,
                 icon: (
                   <svg
@@ -830,7 +848,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
                 ),
               },
           {
-            label: "Payment In",
+            label: "paymentIn",
             id: ADD_SHORTCUT_ID.paymentIn,
             key: `${altKey} I`,
             icon: (
@@ -870,7 +888,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
           },
 
           {
-            label: "Payment Out",
+            label: "paymentOut",
             id: ADD_SHORTCUT_ID.paymentOut,
             key: `${altKey} O`,
             icon: (
@@ -900,7 +918,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
             ? null
             : {
                 id: ADD_SHORTCUT_ID.salesReturn,
-                label: "Sales Return",
+                label: "salesReturn",
                 key: `${altKey} C`,
                 icon: (
                   <svg
@@ -926,7 +944,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
           isPersonalFinance
             ? null
             : {
-                label: "Purchase Return",
+                label: "purchaseReturn",
                 id: ADD_SHORTCUT_ID.purchaseReturn,
                 key: `${altKey} D`,
                 icon: (
@@ -950,7 +968,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
           isPersonalFinance
             ? null
             : {
-                label: "Quotation",
+                label: "quotation",
                 id: ADD_SHORTCUT_ID.quotation,
                 key: `${altKey} Q`,
                 icon: (
@@ -982,7 +1000,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
                 ),
               },
           {
-            label: "Expense",
+            label: "expense",
             id: ADD_SHORTCUT_ID.expense,
             key: `${altKey} E`,
             icon: (
@@ -1017,7 +1035,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
             ? null
             : {
                 id: ADD_SHORTCUT_ID.item,
-                label: "Add Item",
+                label: "addItem",
                 key: `${altKey} M`,
                 icon: (
                   <svg
@@ -1049,7 +1067,7 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
               },
           {
             id: ADD_SHORTCUT_ID.party,
-            label: "Party",
+            label: "party",
             key: `${altKey} N`,
             icon: (
               <svg
@@ -1070,16 +1088,69 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
         ].filter(Boolean),
 
     toPages: [
-      { label: "Dashboard", key: "Shift + D" },
-      { label: "Parties", key: "Shift + P" },
-      isPersonalFinance ? null : { label: "Inventory", key: "Shift + I" },
-      { label: "Expense", key: "Shift + E" },
-      { label: "Settings", key: "Shift + S" },
-      { label: "Reports", key: "Shift + R" },
-      { label: "Help & Support", key: "Shift + H" },
-      { label: "Keyboard Shortcuts", key: "Shift + K" },
-      { label: "Toggle Sidebar", key: "Shift + M" },
-      { label: "Close Dialog", key: "Esc" },
+      { label: "dashboard", key: "Shift + D" },
+      { label: "parties", key: "Shift + P" },
+      isPersonalFinance ? null : { label: "inventory", key: "Shift + I" },
+      { label: "expense", key: "Shift + E" },
+      { label: "quickPOS", key: "Shift + Q" },
+      { label: "settings", key: "Shift + S" },
+      { label: "reports", key: "Shift + R" },
+      { label: "helpAndSupport", key: "Shift + H" },
+      { label: "keyboardShortcuts", key: "Shift + K" },
+      { label: "toggleSidebar", key: "Shift + M" },
+      { label: "closeDialog", key: "Esc" },
     ].filter(Boolean),
   };
+}
+
+function LanguageSwitch() {
+  const [selectedLanguage, setSelectedLanguage] = useLanguage();
+
+  // Note: The font's className must be applied to <body>.
+  // If useLanguage() is not called anywhere, pages will fall back to system fonts.
+  // To prevent this, we ensure useLanguage() is always invoked here.
+  if (!region.hasMoreThanOneLanguage) return;
+
+  return (
+    <Select
+      value={selectedLanguage}
+      onValueChange={(language) => {
+        setSelectedLanguage(language);
+      }}
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <SelectTrigger intent="ghost" hideEndIcon>
+            <SelectValue>
+              {selectedLanguage && (
+                <div className="flex gap-x-2 items-center">
+                  <figure className="relative w-4 h-3 overflow-hidden">
+                    <Image
+                      fill
+                      src={selectedLanguage.flag}
+                      alt={`${selectedLanguage.name}`}
+                    />
+                  </figure>
+                </div>
+              )}
+            </SelectValue>
+          </SelectTrigger>
+        </TooltipTrigger>
+        <TooltipContent title="language" />
+      </Tooltip>
+
+      <SelectContent>
+        {region.languages.map((language) => (
+          <SelectItem key={language.name} value={language} className="px-2">
+            <div className="flex gap-2 overflow-hidden items-center">
+              <figure className="relative w-4 h-3 overflow-hidden">
+                <Image src={language.flag} alt={`${language.name}`} fill />
+              </figure>
+              <p>{language.nativeName}</p>
+            </div>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }

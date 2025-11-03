@@ -15,6 +15,7 @@ import {
   ChevronRight,
   DownloadIcon,
   ExcelIcon,
+  InfoIconBlueFilled,
   PrintIcon,
 } from "@/components/icons";
 import {
@@ -41,84 +42,110 @@ import { useBusinessStore } from "@/stores/business";
 import { cn, formatDateToISOWithTime } from "@/utils";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
+import { HeadingSm } from "@/components/ui/typography";
+import { Switch } from "@/components/ui/switch";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { useLanguage } from "@/hooks/use-language";
+import Link from "next/link";
 
 export const PROFIT_LOSS_DATA_MAP = [
   {
     accessor: "net_sale",
-    column: "Net Sale",
+    column: "netSale",
     symbol: "+",
   },
   {
     accessor: "sale",
-    column: "Sales",
+    column: "sales",
     level: 2,
   },
   {
     accessor: "sale_return",
-    column: "Sale Return",
+    column: "salesReturn",
     symbol: "-",
     level: 2,
   },
   {
     accessor: "sale_tax",
-    column: "Tax Payable",
+    column: "taxPayable",
     symbol: "-",
     level: 2,
   },
-  { accessor: "net_purchase", column: "Net Purchase", symbol: "-" },
-  { accessor: "purchase", column: "Purchase", level: 2 },
+  { accessor: "net_purchase", column: "netPurchase", symbol: "-" },
+  { accessor: "purchase", column: "purchase", level: 2 },
   {
     accessor: "purchase_return",
-    column: "Purchase Return",
+    column: "purchaseReturn",
     symbol: "-",
     level: 2,
   },
-  { accessor: "purchase_tax", column: "Tax Receivable", symbol: "-", level: 2 },
-  { accessor: "opening_stock", column: "Opening Stock", symbol: "-" },
-  { accessor: "closing_stock", column: "Closing Stock", symbol: "+" },
-  { accessor: "gross_profit_loss", column: "Gross Profit" },
-  { accessor: "net_income", column: "Other Net Income", symbol: "+" },
-  { accessor: "income", column: "Other Net Income", level: 2 },
+  { accessor: "purchase_tax", column: "taxReceivable", symbol: "-", level: 2 },
+  { accessor: "cogs_value", column: "costOfGoodsSold", symbol: "-" },
+  { accessor: "stock_addition", column: "stockAdditions", symbol: "-" },
+  { accessor: "stock_reduction", column: "stockReductions", symbol: "+" },
+  { accessor: "opening_stock", column: "openingStock", symbol: "-" },
+  { accessor: "closing_stock", column: "closingStock", symbol: "+" },
+  { accessor: "gross_profit_loss", column: "grossProfit" },
+  { accessor: "net_income", column: "otherNetIncome", symbol: "+" },
+  { accessor: "income", column: "otherIncome", level: 2 },
   {
     accessor: "positive_party_adjustment",
-    column: "Party Adjustments",
+    column: "partyAdjustments",
     level: 2,
   },
-  { accessor: "net_expense", column: "Net Expenses", symbol: "-" },
-  { accessor: "expense", column: "Expenses", level: 2 },
+
+  { accessor: "net_expense", column: "netExpenses", symbol: "-" },
+  { accessor: "expense", column: "expenses", level: 2 },
   {
     accessor: "negative_party_adjustment",
-    column: "Party Adjustments",
+    column: "partyAdjustments",
     level: 2,
   },
-  { accessor: "net_profit_loss", column: "Net Loss" },
+  { accessor: "net_profit_loss", column: "netLoss" },
 ];
 
 const ProfitAndLossReportSection = ({ type }) => {
+  const { t } = useTranslation();
+  const [selectedLanguage] = useLanguage();
   const dateFormatter = useDateFormatter();
+  const translateTypeWithNo = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
+  const [showStockBasedProfit, setShowStockBasedProfit] = useState(false);
   const preferences = useUserStore((state) => state.preferences);
   const { business, invoiceSettings } = useBusinessStore((state) => ({
     business: state.business,
     invoiceSettings: state.settings.invoiceSettings,
   }));
 
+  const startDate = formatDateToISOWithTime(selectedDate.from);
+  const endDate = formatDateToISOWithTime(selectedDate.to, false);
+
+  const query = {
+    ...(startDate ? { start_date: startDate } : {}),
+    ...(endDate ? { end_date: endDate } : {}),
+  };
+
   const { data, isLoading } = useReportsProfitAndLoss({
-    start_date: formatDateToISOWithTime(selectedDate.from),
-    end_date: formatDateToISOWithTime(selectedDate.to, false),
+    start_date: startDate,
+    end_date: endDate,
+    show_stock_based_profit: showStockBasedProfit,
   });
 
   const [instance, updateInstance] = usePDF({
     document: (
       <BridgeContextProvider
         value={{
-          preferences,
+          t,
           business,
-          invoiceSettings,
+          preferences,
           dateFormatter,
+          invoiceSettings,
+          selectedLanguage,
+          translateTypeWithNo,
           currencyPositionFormatter,
         }}
       >
@@ -126,6 +153,7 @@ const ProfitAndLossReportSection = ({ type }) => {
           reports={data}
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
+          showStockBasedProfit={showStockBasedProfit}
         />
       </BridgeContextProvider>
     ),
@@ -135,7 +163,8 @@ const ProfitAndLossReportSection = ({ type }) => {
   const handleDownload = () => {
     const link = document.createElement("a");
     link.href = instance.url;
-    link.setAttribute("download", "Profit And Loss Report.pdf");
+
+    link.setAttribute("download", `${t("profitAndLossReport")}.pdf`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -150,42 +179,52 @@ const ProfitAndLossReportSection = ({ type }) => {
   };
 
   const handleExcelExport = () => {
-    const columns = ["Particulars", "Amount"];
-    const transformedReports = PROFIT_LOSS_DATA_MAP.map((profitLoss) => {
-      return {
-        Particulars:
-          profitLoss.column === "Gross Profit"
-            ? data?.[profitLoss?.accessor] < 0
-              ? "Gross Loss"
-              : "Gross Profit"
-            : profitLoss.column === "Net Loss"
-              ? data?.[profitLoss?.accessor] < 0
-                ? "Net Loss"
-                : "Net Profit"
-              : `${profitLoss.column} ${
-                  profitLoss?.symbol ? `(${profitLoss.symbol})` : ""
-                }`,
-        Amount: data[profitLoss.accessor ?? 0],
-      };
-    });
+    const translatedColumns = ["particulars", "amount"].map(t);
+    const modifiedProfitLossData = filterStockData(
+      PROFIT_LOSS_DATA_MAP,
+      showStockBasedProfit,
+    );
+
+    const transformedReports = modifiedProfitLossData.map(
+      ({ accessor, column, symbol }) => {
+        return {
+          [t("particulars")]:
+            column === "grossProfit"
+              ? data?.[accessor] < 0
+                ? t("grossLoss")
+                : t("grossProfit")
+              : column === "netLoss"
+                ? data?.[accessor] < 0
+                  ? t("netLoss")
+                  : t("netProfit")
+                : `${t(column)} ${symbol ? `(${symbol})` : ""}`,
+          [t("amount")]: data[accessor ?? 0],
+        };
+      },
+    );
+
     const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
-      header: columns,
       raw: false,
+      header: translatedColumns,
     });
-    worksheet["!cols"] = columns.map(() => ({ wch: 25 })); // 50 characters wide
+
+    worksheet["!cols"] = translatedColumns.map(() => ({ wch: 25 })); // 50 characters wide
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-    XLSX.writeFile(workbook, "Profit And Loss Report.xlsx");
+    XLSX.writeFile(workbook, `${t("profitAndLossReport")}.xlsx`);
   };
 
   useEffect(() => {
     updateInstance(
       <BridgeContextProvider
         value={{
+          t,
           preferences,
+          selectedLanguage,
           business,
           invoiceSettings,
           dateFormatter,
+          translateTypeWithNo,
           currencyPositionFormatter,
         }}
       >
@@ -193,17 +232,33 @@ const ProfitAndLossReportSection = ({ type }) => {
           reports={data}
           fromDate={selectedDate?.from}
           toDate={selectedDate?.to}
+          showStockBasedProfit={showStockBasedProfit}
         />
       </BridgeContextProvider>,
     );
-  }, [data, invoiceSettings, business, preferences, updateInstance]);
+  }, [
+    data,
+    selectedLanguage,
+    invoiceSettings,
+    business,
+    preferences,
+    updateInstance,
+    t,
+    dateFormatter,
+    currencyPositionFormatter,
+    selectedDate?.from,
+    selectedDate?.to,
+    showStockBasedProfit,
+    translateTypeWithNo,
+  ]);
 
   return (
     <div className="h-full pb-6 max-w-[850px]">
-      <div className="flex flex-col md:flex-row jsutify-start md:items-center gap-2 pb-6">
-        <PageHeader back title="Profit And Loss Report" />
+      <div className="flex flex-col md:flex-row justify-start md:items-center gap-2 pb-6">
+        <PageHeader back title="profitAndLossReport" />
         <PageActions>
           <DateRangeFilter
+            removeAllDateOption
             selected={selectedDate}
             onSelect={(range) => {
               setSelectedDate(range);
@@ -221,7 +276,7 @@ const ProfitAndLossReportSection = ({ type }) => {
               mixpanel.trackViewReportAction({ type, printPdf: true });
             }}
           >
-            Print PDF
+            {t("printPDF")}
           </Button>
           <div className="flex">
             <Button
@@ -234,7 +289,7 @@ const ProfitAndLossReportSection = ({ type }) => {
                 mixpanel.trackViewReportAction({ type, downloadExcel: true });
               }}
             >
-              Download Excel
+              {t("downloadExcel")}
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -257,39 +312,89 @@ const ProfitAndLossReportSection = ({ type }) => {
                   <DropdownMenuIcon>
                     <DownloadIcon />
                   </DropdownMenuIcon>
-                  Download PDF
+                  {t("downloadPDF")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </PageActions>
       </div>
+      <div
+        onClick={() => {
+          setShowStockBasedProfit((prev) => !prev);
+        }}
+        className="w-full border border-border mb-6 rounded-4 flex justify-between items-center p-4 cursor-pointer"
+      >
+        <HeadingSm>{t("showStockBasedProfit")}</HeadingSm>
+        <Switch
+          aria-label="Hide Stock Value"
+          checked={showStockBasedProfit}
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+          onCheckedChange={setShowStockBasedProfit}
+        />
+      </div>
       <iframe ref={targetRef} style={{ display: "none" }} />
       <div className="space-y-4 pb-6">
         <Table containerClassName="max-h-full">
           <TableHeader>
-            <TableHead>Particulars</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
+            <TableHead>{t("particulars")}</TableHead>
+            <TableHead className="text-right">{t("amount")}</TableHead>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableSkeleton col={2} />
             ) : (
               <>
-                <SaleRowSection data={data} />
-                <PurchaseRowSection data={data} />
-                <TableRow>
-                  <TableCell>Opening Stock (-)</TableCell>
-                  <TableCell className="text-right pr-10">
-                    {currencyPositionFormatter(data?.opening_stock ?? 0)}
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Closing Stock (+)</TableCell>
-                  <TableCell className="text-right pr-10">
-                    {currencyPositionFormatter(data?.closing_stock ?? 0)}
-                  </TableCell>
-                </TableRow>
+                {showStockBasedProfit ? (
+                  <SaleRowSection data={data} />
+                ) : (
+                  <TableRow>
+                    <TableCell>{t("netSales")} (+)</TableCell>
+                    <TableCell className="flex gap-3 justify-end pr-10">
+                      {currencyPositionFormatter(data?.net_sale ?? 0)}
+                    </TableCell>
+                  </TableRow>
+                )}
+
+                {showStockBasedProfit && <PurchaseRowSection data={data} />}
+                {showStockBasedProfit ? (
+                  <>
+                    <TableRow>
+                      <TableCell>{t("stockAdditions")} (-)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.stock_addition ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>{t("stockReductions")} (+)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.stock_reduction ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>{t("openingStock")} (-)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.opening_stock ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>{t("closingStock")} (+)</TableCell>
+                      <TableCell className="text-right pr-10">
+                        {currencyPositionFormatter(data?.closing_stock ?? 0)}
+                      </TableCell>
+                    </TableRow>
+                  </>
+                ) : (
+                  <TableRow>
+                    <TableCell>{t("costOfGoodsSold")} (-)</TableCell>
+                    <TableCell className="flex gap-3 justify-end pr-10">
+                      {currencyPositionFormatter(data?.cogs_value ?? 0)}
+                    </TableCell>
+                  </TableRow>
+                )}
+
                 <TableRow
                   className={
                     data?.gross_profit_loss < 0
@@ -300,7 +405,9 @@ const ProfitAndLossReportSection = ({ type }) => {
                   }
                 >
                   <TableCell className="font-medium">
-                    Gross {data?.gross_profit_loss < 0 ? "Loss" : "Profit"}
+                    {t(
+                      data?.gross_profit_loss < 0 ? "grossLoss" : "grossProfit",
+                    )}
                   </TableCell>
                   <TableCell
                     className={cn(
@@ -314,6 +421,7 @@ const ProfitAndLossReportSection = ({ type }) => {
                     )}
                   </TableCell>
                 </TableRow>
+
                 <IncomeRowSection
                   income={data.income}
                   netIncome={data.net_income}
@@ -334,7 +442,7 @@ const ProfitAndLossReportSection = ({ type }) => {
                   }
                 >
                   <TableCell className="font-medium">
-                    Net {data?.net_profit_loss < 0 ? "Loss" : "Profit"}
+                    {t(data?.net_profit_loss < 0 ? "netLoss" : "netProfit")}
                   </TableCell>
                   <TableCell
                     className={cn(
@@ -353,17 +461,35 @@ const ProfitAndLossReportSection = ({ type }) => {
           </TableBody>
         </Table>
       </div>
+      {data?.transactions_without_items > 0 && !showStockBasedProfit && (
+        <Link
+          href={{
+            pathname: "/reports/transactions-without-items",
+            query,
+          }}
+          className="bg-surface-info p-3 rounded-4 text-info-hover font-medium flex items-center gap-2 cursor-pointer"
+        >
+          <InfoIconBlueFilled />{" "}
+          <span>
+            {t("transactionsWithoutItemsDescription", {
+              count: data?.transactions_without_items,
+            })}
+          </span>
+          <ChevronRight />
+        </Link>
+      )}
     </div>
   );
 };
 
 const SaleRowSection = ({ data }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>Net Sales (+)</TableCell>
+        <TableCell>{t("netSales")} (+)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(data?.net_sale ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">
@@ -374,19 +500,19 @@ const SaleRowSection = ({ data }) => {
       {isOpen && (
         <>
           <TableRow>
-            <TableCell className="pl-[22px]">Sales</TableCell>
+            <TableCell className="pl-[22px]">{t("sales")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Sales Return (-)</TableCell>
+            <TableCell className="pl-[22px]">{t("salesReturn")} (-)</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale_return ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Tax Payable (-)</TableCell>
+            <TableCell className="pl-[22px]">{t("taxPayable")} (-)</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.sale_tax)}
             </TableCell>
@@ -398,12 +524,13 @@ const SaleRowSection = ({ data }) => {
 };
 
 const PurchaseRowSection = ({ data }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>Net Purchase (-)</TableCell>
+        <TableCell>{t("netPurchase")} (-)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(data?.net_purchase ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">
@@ -414,19 +541,23 @@ const PurchaseRowSection = ({ data }) => {
       {isOpen && (
         <>
           <TableRow>
-            <TableCell className="pl-[22px]">Purchase</TableCell>
+            <TableCell className="pl-[22px]">{t("purchase")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Purchase Return (-)</TableCell>
+            <TableCell className="pl-[22px]">
+              {t("purchaseReturn")} (-)
+            </TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase_return ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Tax Receivable (-)</TableCell>
+            <TableCell className="pl-[22px]">
+              {t("taxReceivable")} (-)
+            </TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(data?.purchase_tax)}
             </TableCell>
@@ -438,12 +569,13 @@ const PurchaseRowSection = ({ data }) => {
 };
 
 const IncomeRowSection = ({ netIncome, income, partyAdjustmentAmount }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>Other Net Income (+)</TableCell>
+        <TableCell>{t("otherNetIncome")} (+)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(netIncome ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">
@@ -454,13 +586,13 @@ const IncomeRowSection = ({ netIncome, income, partyAdjustmentAmount }) => {
       {isOpen && (
         <>
           <TableRow>
-            <TableCell className="pl-[22px]">Other Income</TableCell>
+            <TableCell className="pl-[22px]">{t("otherIncome")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(income ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Party Adjustments</TableCell>
+            <TableCell className="pl-[22px]">{t("partyAdjustments")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(partyAdjustmentAmount ?? 0)}
             </TableCell>
@@ -472,12 +604,13 @@ const IncomeRowSection = ({ netIncome, income, partyAdjustmentAmount }) => {
 };
 
 const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const [isOpen, setOpen] = useState(false);
+  const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setOpen(!isOpen)}>
-        <TableCell>Net Expenses (-)</TableCell>
+        <TableCell>{t("netExpenses")} (-)</TableCell>
         <TableCell className="flex gap-3 justify-end">
           <span>{currencyPositionFormatter(netExpense ?? 0)}</span>
           <IconButton className="w-5 h-5" intent="transparent">
@@ -488,13 +621,13 @@ const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
       {isOpen && (
         <>
           <TableRow>
-            <TableCell className="pl-[22px]">Expenses</TableCell>
+            <TableCell className="pl-[22px]">{t("expenses")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(expense ?? 0)}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell className="pl-[22px]">Party Adjustments</TableCell>
+            <TableCell className="pl-[22px]">{t("partyAdjustments")}</TableCell>
             <TableCell className="text-right pr-10">
               {currencyPositionFormatter(partyAdjustmentAmount ?? 0)}
             </TableCell>
@@ -505,4 +638,24 @@ const ExpenseRowSection = ({ netExpense, expense, partyAdjustmentAmount }) => {
   );
 };
 
-export { ProfitAndLossReportSection };
+function filterStockData(data, showStockBasedProfit) {
+  const excluded = showStockBasedProfit
+    ? ["cogs_value"]
+    : [
+        "stock_addition",
+        "stock_reduction",
+        "opening_stock",
+        "closing_stock",
+        "net_purchase",
+        "sale",
+        "sale_return",
+        "sale_tax",
+        "purchase",
+        "purchase_return",
+        "purchase_tax",
+      ];
+
+  return data.filter((item) => !excluded.includes(item.accessor));
+}
+
+export { ProfitAndLossReportSection, filterStockData };

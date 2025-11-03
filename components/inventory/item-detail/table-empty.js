@@ -4,6 +4,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty-state";
+import { useTranslation } from "@/lib/next-i18next";
 import Image from "next/image";
 import React from "react";
 

@@ -5,6 +5,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   BodyMd,
@@ -19,14 +27,19 @@ import {
 } from "@/features/business/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
+import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { cn } from "@/utils";
 import Cookies from "js-cookie";
 import { useRouter } from "next/router";
 import { Fragment, useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 
 function ArchiveBusinessPage() {
   const router = useRouter();
+  const [step, setStep] = useState(1);
+  const { t } = useTranslation();
+  const lists = useLists();
   const [accepted, setAccepted] = useState(false);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [shouldPoll, setShouldPoll] = useState(false);
@@ -35,10 +48,10 @@ function ArchiveBusinessPage() {
 
   const { toast } = useToast();
 
-  const { data: bookClosureStatus } = useBookClosureStatus({
+  const { data: bookClosureStatus, isRefetching } = useBookClosureStatus({
     idx: business?.idx,
     enabled: shouldPoll,
-    refetchInterval: 3000, // poll every 3 seconds
+    refetchInterval: 5000, // poll every 3 seconds
     refetchIntervalInBackground: false,
   });
 
@@ -54,13 +67,18 @@ function ArchiveBusinessPage() {
       setIsLoadingDialogOpen(false);
     },
   });
+  const form = useForm({ defaultValues: { businessName: "" } });
 
-  function handleSubmit() {
+  function handleFormSubmit() {
     archiveBusinessMutation(business?.idx);
   }
 
   function handleBack() {
-    router.back();
+    if (step === 2) {
+      setStep(1);
+    } else {
+      router.back();
+    }
   }
 
   useEffect(() => {
@@ -75,12 +93,13 @@ function ArchiveBusinessPage() {
       setIsLoadingDialogOpen(false);
       toast({
         intent: "successOutline",
-        title: "Business archived successfully!",
+        title: t("businessArchivedSuccessfully"),
       });
       Cookies.remove(BUSINESS_IDX);
       window.location.reload();
     }
   }, [bookClosureStatus]);
+
   const cancelButton = (
     <Button
       size="2"
@@ -88,9 +107,12 @@ function ArchiveBusinessPage() {
       onClick={() => router.back()}
       disabled={isPending || isSuccess}
     >
-      Cancel
+      {t("cancel")}
     </Button>
   );
+
+  const isFirstStep = step === 1;
+  const disableArchiveAccount = business.name !== form.watch("businessName");
   return (
     <div
       className={cn(
@@ -105,61 +127,99 @@ function ArchiveBusinessPage() {
           iconStart={ChevronLeft}
           onClick={handleBack}
         >
-          Back
+          {t("back")}
         </Button>
 
-        <Fragment>
-          <hgroup className="space-y-8">
-            <HeadingXl>
-              Are you sure you want to archive business {business.name}?
-            </HeadingXl>
-            <BodyMd className="font-normal text-default-secondary">
-              If you proceed:
-            </BodyMd>
-          </hgroup>
+        {isFirstStep ? (
+          <Fragment>
+            <hgroup className="space-y-8">
+              <HeadingXl>
+                {t("areYouSureYouWantToArchiveBusinessFill", {
+                  name: business.name,
+                })}
+              </HeadingXl>
+              <BodyMd className="font-normal text-default-secondary">
+                {`${t("ifYouProceed")}:`}
+              </BodyMd>
+            </hgroup>
 
-          <ul className="space-y-2 pt-3 list-disc pl-6">
-            {lists.map(({ title }) => (
-              <li key={title} className="items-center gap-x-3 list-item">
-                <BodyMd>{title}</BodyMd>
-              </li>
-            ))}
-          </ul>
+            <ul className="space-y-2 pt-3 list-disc pl-6">
+              {lists.map(({ title }) => (
+                <li key={title} className="items-center gap-x-3 list-item">
+                  <BodyMd>{title}</BodyMd>
+                </li>
+              ))}
+            </ul>
 
-          <BodySm className="pt-8">
-            If you understand & agree, then please confirm:
-          </BodySm>
+            <BodySm className="pt-8">
+              {`${t("ifYouUnderstandAndAgreePleaseConfirm")}`}
+            </BodySm>
 
-          <p
-            className={cn(
-              "border border-soft flex items-center gap-x-4 p-4 rounded-5 mt-3",
-              accepted && "bg-surface-primary border-primary",
-            )}
-          >
-            <Checkbox
-              id="termsAndCondition"
-              checked={accepted}
-              onCheckedChange={setAccepted}
-            />
-            <Label className="font-normal" htmlFor="termsAndCondition">
-              I understand that archiving business will convert it into
-              read-only mode.
-            </Label>
-          </p>
-
-          <div className="pt-12 justify-end flex items-center gap-x-3">
-            {cancelButton}
-            <ButtonWithLoader
-              onClick={handleSubmit}
-              disabledAndLoading={isPending}
-              size="2"
-              intent="primary"
-              disabled={!accepted}
+            <p
+              className={cn(
+                "border border-soft flex items-center gap-x-4 p-4 rounded-5 mt-3",
+                accepted && "bg-surface-primary border-primary",
+              )}
             >
-              Archive Business
-            </ButtonWithLoader>
-          </div>
-        </Fragment>
+              <Checkbox
+                id="termsAndCondition"
+                checked={accepted}
+                onCheckedChange={setAccepted}
+              />
+              <Label className="font-normal" htmlFor="termsAndCondition">
+                {t("iUnderstandArchivingBusinessWillConvertItToReadOnlyMode")}
+              </Label>
+            </p>
+
+            <div className="pt-12 justify-end flex items-center gap-x-3">
+              {cancelButton}
+
+              <Button
+                size="2"
+                intent="primary"
+                disabled={!accepted}
+                onClick={() => setStep(2)}
+              >
+                {t("next")}
+              </Button>
+            </div>
+          </Fragment>
+        ) : (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleFormSubmit)}>
+              <HeadingXl>{t("confirmArchiveBusiness")}</HeadingXl>
+              <FormField
+                name="businessName"
+                control={form.control}
+                render={({ field }) => (
+                  <FormItem className="pt-8 pb-12">
+                    <FormLabel>
+                      {t("toConfirmTypeBusinessNameFill", {
+                        name: business.name,
+                      })}
+                    </FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="enterYourBusinessName" />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <div className="flex items-center justify-end gap-x-3">
+                {cancelButton}
+
+                <ButtonWithLoader
+                  size="2"
+                  type="submit"
+                  intent="primary"
+                  disabledAndLoading={isSuccess || isPending}
+                  disabled={disableArchiveAccount}
+                >
+                  {t("archiveBusiness")}
+                </ButtonWithLoader>
+              </div>
+            </form>
+          </Form>
+        )}
       </section>
       <LoadingDialog
         isLoadingDialogOpen={isLoadingDialogOpen}
@@ -169,17 +229,16 @@ function ArchiveBusinessPage() {
   );
 }
 
-const lists = [
-  {
-    title:
-      "Current business profile will be archived & will only be available for read-only.",
-  },
-  {
-    title: "You won't be able to add / edit data in archived profile.",
-  },
-];
+function useLists() {
+  const { t } = useTranslation();
+  return [
+    { title: t("currentBusinessProfileWillBeArchivedAndAvailableInReadMode") },
+    { title: t("youWontBeAbleToAddEditArchiveProfileData") },
+  ];
+}
 
 const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
+  const { t } = useTranslation();
   return (
     <AlertDialog
       open={isLoadingDialogOpen}
@@ -204,10 +263,9 @@ const LoadingDialog = ({ isLoadingDialogOpen, setIsLoadingDialogOpen }) => {
             </svg>
           </span>
           <div>
-            <HeadingMd>Archiving your Business…</HeadingMd>
+            <HeadingMd>{t("archivingYourBusiness")}…</HeadingMd>
             <BodyMd>
-              Please wait while we load your archived business data in read-only
-              mode.
+              {t("pleaseWaitWhileWeLoadYourArchivedBusinessData")}
             </BodyMd>
           </div>
         </div>

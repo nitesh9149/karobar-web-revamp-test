@@ -82,6 +82,7 @@ function AddEditIncomeExpenseDialogWrapper({
     isLoading: isSerialLoading,
     data: serialNumbers,
   } = useSerialNumbers();
+
   const { data: paymentAccounts } = usePaymentAccounts();
   const prevSerialNumber = useIncrementSerialNumber({
     type,

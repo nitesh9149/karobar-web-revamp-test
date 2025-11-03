@@ -12,12 +12,14 @@ import { Button } from "@/components/ui/button";
 import { InviteLink, InviteLinkDialogContent } from "./invite-link-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 export const ManageStaffsDialogs = ({
   staffDetails = null,
   rolePermissions,
   isEditMode = false,
 }) => {
+  const { t } = useTranslation();
   const [showAddStaffDialog, setShowAddStaffDialog] = useState(false);
   const [showViewPermissionsDialog, setShowViewPermissionsDialog] =
     useState(false);
@@ -28,8 +30,6 @@ export const ManageStaffsDialogs = ({
   const isPermissionEditStaff = useStaffPermissionCheck("edit_staff");
   const isPermissionCreateStaff = useStaffPermissionCheck("create_staff");
 
-  console.log({ isPermissionCreateStaff, isPermissionCreateStaff });
-
   return (
     <>
       <Dialog open={showAddStaffDialog} onOpenChange={setShowAddStaffDialog}>
@@ -37,7 +37,7 @@ export const ManageStaffsDialogs = ({
           <DialogTrigger asChild>
             {isPermissionCreateStaff && (
               <Button size="2" iconStart={PlusIcon}>
-                Add New Staff
+                {t("addNewStaff")}
               </Button>
             )}
           </DialogTrigger>
@@ -58,12 +58,12 @@ export const ManageStaffsDialogs = ({
                 )}
               </DialogTrigger>
             </TooltipTrigger>
-            <TooltipContent title="Edit Staff" />
+            <TooltipContent title="editStaff" />
           </Tooltip>
         )}
         <AddStaffDialogContent
           hidden={showViewPermissionsDialog}
-          title={!isEditMode ? "Add New Staff" : "Edit Staff Details"}
+          title={!isEditMode ? "addNewStaff" : "editStaffDetails"}
         >
           <AddStaffForm
             staffDetails={staffDetails}

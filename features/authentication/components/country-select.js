@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
 
 const CountrySelect = forwardRef(({ value, onChange }, ref) => {
   return (
@@ -18,7 +18,7 @@ const CountrySelect = forwardRef(({ value, onChange }, ref) => {
         </SelectTrigger>
       </FormControl>
       <SelectContent sameAsTriggerWidth>
-        {REGION.countries.map(({ name, code }) => (
+        {region.countries.map(({ name, code }) => (
           <SelectItemWithItemText key={code} value={code}>
             {name}
           </SelectItemWithItemText>

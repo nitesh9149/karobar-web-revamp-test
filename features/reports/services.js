@@ -156,7 +156,6 @@ function getReportsCashStatment(params) {
 
 function getReportsBankStatment(params) {
   return async (props) => {
-    console.log("getReportsBankStatment", props);
     const response = await authAxios.get("/reports/bank-statement/", {
       params: {
         page: props?.pageParam?.page,
@@ -177,7 +176,7 @@ function getReportsDiscount(params) {
 }
 function getReportsProfitAndLoss(params) {
   return async ({ pageParam }) => {
-    const response = await authAxios.get("/reports/profit-loss-report/", {
+    const response = await authAxios.get("/reports/wacc-profit-loss-report/", {
       params: { page: pageParam, ...params },
     });
     return response.data;
@@ -246,6 +245,27 @@ function getIncomeExpenseCategoriesOverview(params) {
   };
 }
 
+function getCombinedIncomeExpenseOverview(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(
+      "/reports/combined-income-expense-overview/",
+      {
+        params: { page: pageParam, ...params },
+      },
+    );
+    return response.data;
+  };
+}
+
+function getReportsCombinedIncomeExpenseTransactions(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/reports/combined-income-expense/", {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
 export {
   getReportsIncomeExpenseTransactions,
   getReportsIncomeExpenseCategories,
@@ -273,4 +293,6 @@ export {
   getDiscountOverview,
   getIncomeExpenseOverview,
   getIncomeExpenseCategoriesOverview,
+  getCombinedIncomeExpenseOverview,
+  getReportsCombinedIncomeExpenseTransactions,
 };

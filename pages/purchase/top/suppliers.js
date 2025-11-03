@@ -16,12 +16,15 @@ import {
 import { useInfinitePartiesBreakdown } from "@/features/dashboard/queries-mutations";
 import useValidateParams from "@/hooks/use-validate-params";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
+import { useTranslation } from "@/lib/next-i18next";
+import { NextSeo } from "@/lib/next-seo";
 import { getFirstCharUpperCase } from "@/utils";
-import { NextSeo } from "next-seo";
 import React, { useMemo, useRef } from "react";
 import { useInView } from "react-intersection-observer";
 
 function TopSuppliersPage() {
+  const { t } = useTranslation();
+
   const duration = useValidateParams({
     name: "duration",
     obj: INSIGHT_DURATIONS,
@@ -51,7 +54,7 @@ function TopSuppliersPage() {
     [data?.pages],
   );
 
-  const pageTitle = `Top Suppliers (${DURATION_TITLE_MAPPING[duration]})`;
+  const pageTitle = `${t("topSuppliers")} (${t(DURATION_TITLE_MAPPING[duration])})`;
 
   return (
     <Page>

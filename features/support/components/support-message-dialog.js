@@ -13,6 +13,7 @@ import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { SupportMessageCard, getStatusTitle } from "./support-message-card";
+import { useTranslation } from "next-i18next";
 
 function SupportMessageDialog({
   id,
@@ -114,6 +115,7 @@ function SupportMessageContent({
   setIndex,
   openImageDialog,
 }) {
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
   return (
     <Fragment>
@@ -137,7 +139,7 @@ function SupportMessageContent({
       )}
       <ul className="mt-6 border border-soft rounded-4">
         <li className="flex p-4 border-b border-b-soft">
-          <div className="w-[120px] font-medium">Status: </div>
+          <div className="w-[120px] font-medium">{t("status")}: </div>
           <div>
             <Badge intent={status === "pending" ? "orangeSoft" : "primarySoft"}>
               <span className="!text-12 material-symbols-outlined filled-icon">
@@ -148,11 +150,11 @@ function SupportMessageContent({
           </div>
         </li>
         <li className="flex p-4 border-b border-b-soft">
-          <div className="w-[120px] font-medium">Issued Date:</div>
+          <div className="w-[120px] font-medium">{t("issuedDate")}:</div>
           <div>{dateFormatter(new Date(date), { time: true })}</div>
         </li>
         <li className="flex p-4 border-b border-b-soft">
-          <div className="w-[120px] font-medium">Closed Date:</div>
+          <div className="w-[120px] font-medium">{t("closedDate")}:</div>
           <div>
             {status == "solved"
               ? dateFormatter(new Date(solvedDate), { time: true })
@@ -160,7 +162,7 @@ function SupportMessageContent({
           </div>
         </li>
         <li className="flex p-4">
-          <div className="w-[120px] font-medium">Remarks:</div>
+          <div className="w-[120px] font-medium">{t("remarks")}:</div>
           <div>{remarks ? remarks : TABLE_FALLBACK_TEXT}</div>
         </li>
       </ul>

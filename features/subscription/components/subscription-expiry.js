@@ -6,9 +6,11 @@ import { LogoutIcon } from "@/components/icons";
 import { useRouter } from "next/router";
 import Cookies from "js-cookie";
 import { BUSINESS_IDX } from "@/data/constants";
+import { useTranslation } from "next-i18next";
 
 function SubscriptionExpiry() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <article className="md:p-12 md:border md:border-soft rounded-4 w-full max-w-[550px] bg-background mx-auto">
@@ -21,25 +23,15 @@ function SubscriptionExpiry() {
         />
       </figure>
       <HeadingLg className="mt-10 text-center">
-        Business Upgrade Needed
+        {t("businessUpgradeNeeded")}
       </HeadingLg>
 
       <div className="space-y-4 text-default-secondary mt-4 mb-6">
-        <p>You cannot access this business for one of the following reasons:</p>
+        <p>{t("cannotAccessBusinessForFollowingReasons")}:</p>
         <ol className="space-y-2.5 list-decimal list-inside">
-          <li>
-            The business subscription has expired, and you need to ask the admin
-            to renew it.
-          </li>
-          <li>
-            Alternatively, the business is currently on the Gold plan, but the
-            Karobar web version requires a Diamond plan, so you need to request
-            the admin to upgrade.
-          </li>
-          <li>
-            Lastly, the web version trial has expired, and the business admin
-            needs to upgrade to a paid web version plan.
-          </li>
+          <li>{t("subscriptionExpiryInfo1")}</li>
+          <li>{t("subscriptionExpiryInfo2")}</li>
+          <li>{t("subscriptionExpiryInfo3")}</li>
         </ol>
       </div>
 
@@ -55,12 +47,12 @@ function SubscriptionExpiry() {
             router.replace("/choose-account");
           }}
         >
-          Switch Business
+          {t("switchBusiness")}
         </Button>
 
         <LogoutAlertDialog>
           <Button iconStart={LogoutIcon} intent="plainError">
-            Logout
+            {t("logOut")}
           </Button>
         </LogoutAlertDialog>
       </div>

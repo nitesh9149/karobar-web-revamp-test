@@ -1,11 +1,13 @@
 import { Card } from "@/components/ui/card";
 import { Page } from "@/components/ui/page";
 import {
+  useVerifyConnectIps,
   useVerifyEsewa,
   useVerifyKhalti,
+  useVerifyTazapay,
 } from "@/features/subscription/queries-mutations";
 import { useRouter } from "next/router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { SIDEBAR_KEY } from "@/data/constants";
@@ -18,6 +20,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ContactSupportDialog } from "@/components/contact-support-dialog";
 import { ProtectedLayoutWrapper } from "@/layouts/protected";
 import Lottie from "@/lib/lottie";
+import { useTranslation } from "@/lib/next-i18next";
 
 function getSearchParamsObjFromMalformedAsPath(malformedAsPath, method) {
   if (method === "khalti") {
@@ -28,19 +31,26 @@ function getSearchParamsObjFromMalformedAsPath(malformedAsPath, method) {
     const asPath = malformedAsPath.replace("%3Fdata%3D", "&data=");
     const searchParams = new URLSearchParams(asPath.split("?")[1]);
     return Object.fromEntries(searchParams.entries());
+  } else {
+    const searchParams = new URLSearchParams(malformedAsPath);
+    return Object.fromEntries(searchParams.entries());
   }
 }
 
 function PaymentProcessPage() {
   const router = useRouter();
   const { method } = router.query;
+  const { t } = useTranslation();
 
   return (
     <Page className="h-screen flex flex-col items-center justify-center bg-secondary">
-      {method === "khalti" || method === "esewa" ? (
+      {method === "khalti" ||
+      method === "esewa" ||
+      method === "tazapay" ||
+      method === "connect-ips" ? (
         <PaymentProcess />
       ) : (
-        <HeadingLg>Unsupported Payment Method</HeadingLg>
+        <HeadingLg>{t("unsupportedPaymentMethod")}</HeadingLg>
       )}
     </Page>
   );
@@ -49,6 +59,7 @@ function PaymentProcessPage() {
 const PaymentProcess = () => {
   const router = useRouter();
   const method = router.query.method;
+  const [showError, setShowError] = useState(false);
 
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
@@ -93,6 +104,42 @@ const PaymentProcess = () => {
     },
   });
 
+  const verifyTazapayMutation = useVerifyTazapay({
+    onSuccess: (tazapayData) => {
+      const data = {
+        subscription_expiry: tazapayData?.subscription_expiry,
+        package: tazapayData?.package,
+        subscription: tazapayData?.subscription,
+        package_detail: {
+          platform: tazapayData?.platform,
+        },
+      };
+
+      updateUserInfo(data);
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+    },
+  });
+
+  const verifyConnectIpsMutation = useVerifyConnectIps({
+    onSuccess: (connectIpsData) => {
+      const data = {
+        subscription_expiry: connectIpsData?.subscription_expiry,
+        package: connectIpsData?.package,
+        subscription: connectIpsData?.subscription,
+        package_detail: {
+          platform: connectIpsData?.platform,
+        },
+      };
+
+      updateUserInfo(data);
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+    },
+  });
+
   const searchParamsObj = getSearchParamsObjFromMalformedAsPath(
     router.asPath,
     method,
@@ -104,14 +151,28 @@ const PaymentProcess = () => {
   const paymentData = searchParamsObj.data;
   const purchaseOrderId = searchParamsObj.purchase_order_id;
 
+  // for Tazapay
+  const paymentIdxTazapay = searchParamsObj.payment_idx;
+
+  // for Connect Ips
+  const TXNID = router?.query?.TXNID;
+
   // based on the payment method, we will consider the
   // mutation to be used.
   // Since hook can't be conditionally rendered, we need to conditionally render
   // the value returned by the hook
   const mutation =
-    method === "khalti" ? verifyKhaltiMutation : verifyEsewaMutation;
+    method === "connect-ips"
+      ? verifyConnectIpsMutation
+      : method === "tazapay"
+        ? verifyTazapayMutation
+        : method === "khalti"
+          ? verifyKhaltiMutation
+          : verifyEsewaMutation;
 
   const { mutate, isSuccess, isError, error } = mutation;
+
+  const { t } = useTranslation();
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_KEY, true);
@@ -122,8 +183,22 @@ const PaymentProcess = () => {
       mutate({ paymentId: paymentId, paymentData: paymentData });
     } else if (method === "khalti" && purchaseOrderId && paymentId) {
       mutate({ pidx: paymentId, purchaseOrderId: purchaseOrderId });
+    } else if (method === "tazapay" && paymentIdxTazapay) {
+      mutate({ paymentIdx: paymentIdxTazapay });
+    } else if (method === "connect-ips" && TXNID) {
+      mutate({ txnid: TXNID });
+    } else {
+      setShowError(true);
     }
-  }, [method, paymentId, paymentData, mutate, purchaseOrderId]);
+  }, [
+    method,
+    paymentId,
+    paymentData,
+    mutate,
+    purchaseOrderId,
+    paymentIdxTazapay,
+    TXNID,
+  ]);
 
   const sharedProperties = { coupon, plan, paymentMethod: method };
 
@@ -132,7 +207,7 @@ const PaymentProcess = () => {
       <Card className="w-[500px] shadow-2 border-none p-8">
         {isSuccess ? (
           <SubscriptionSuccessCard {...sharedProperties} />
-        ) : isError ? (
+        ) : isError || showError ? (
           <SubscriptionErrorCard {...sharedProperties} error={error} />
         ) : (
           <CardBody className="flex-row gap-6 items-center">
@@ -153,10 +228,8 @@ const PaymentProcess = () => {
               </svg>
             </span>
             <div>
-              <HeadingMd>Your subscription is being processed</HeadingMd>
-              <BodyMd>
-                Please wait for a moment while we verify the payment.
-              </BodyMd>
+              <HeadingMd>{t("yourSubscriptionBeingProcessed")}</HeadingMd>
+              <BodyMd>{t("verifyPayment")}</BodyMd>
             </div>
           </CardBody>
         )}
@@ -166,6 +239,8 @@ const PaymentProcess = () => {
 };
 
 function SubscriptionSuccessCard({ plan, coupon, paymentMethod }) {
+  const { t } = useTranslation();
+
   useEffect(() => {
     mixpanel.trackBuySubscriptionSuccess({
       plan,
@@ -181,11 +256,9 @@ function SubscriptionSuccessCard({ plan, coupon, paymentMethod }) {
         animationData={paymentSuccessLottie}
         className="w-[220px] h-[220px] mx-auto -my-4"
       />
-      <HeadingLg>Congratulations! 🎉</HeadingLg>
+      <HeadingLg>{t("congratulations")}! 🎉</HeadingLg>
       <BodyMd className="text-default-secondary">
-        You have successfully subscribed to our premium plan. Now you are able
-        to use more features to manage your business. Thank you for choosing &
-        supporting us.
+        {t("successfullySubscribedToOurPremiumPlan")}
       </BodyMd>
       <div className="flex items-center gap-3 p-4">
         <span className="animate-spin">
@@ -206,7 +279,7 @@ function SubscriptionSuccessCard({ plan, coupon, paymentMethod }) {
             ></path>
           </svg>
         </span>
-        <BodyMd className="font-medium">Redirecting to Dashboard</BodyMd>
+        <BodyMd className="font-medium">{t("redirectingToDashboard")}</BodyMd>
       </div>
     </CardBody>
   );
@@ -221,6 +294,7 @@ function SubscriptionErrorCard({ error, plan, coupon, paymentMethod }) {
       error,
     });
   }, [coupon, error, paymentMethod, plan]);
+  const { t } = useTranslation();
 
   return (
     <CardBody className="items-center text-center p-4">
@@ -229,15 +303,14 @@ function SubscriptionErrorCard({ error, plan, coupon, paymentMethod }) {
         animationData={paymentFailedLottie}
         loop={true}
       />
-      <HeadingLg>Payment Failed!</HeadingLg>
+      <HeadingLg>{t("paymentFailed")}!</HeadingLg>
       <BodyMd className="text-default-secondary">
-        There&apos;s a technical problem occurred which resulted to your failed
-        payment. Please try again or contact our support center.
+        {t("technicalProblemOccurred")}
       </BodyMd>
       <div className="flex items-center gap-3 pt-2">
-        <ButtonLink href="/">Try Again</ButtonLink>
+        <ButtonLink href="/">{t("tryAgain")}</ButtonLink>
         <ContactSupportDialog>
-          <Button intent="outline">Contact Support</Button>
+          <Button intent="outline">{t("contactSupport")}</Button>
         </ContactSupportDialog>
       </div>
     </CardBody>

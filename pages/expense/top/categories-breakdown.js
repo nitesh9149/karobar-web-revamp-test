@@ -15,11 +15,14 @@ import {
 import { useInfiniteExpenseCategoriesBreakdown } from "@/features/dashboard/queries-mutations";
 import useValidateParams from "@/hooks/use-validate-params";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+import { NextSeo } from "@/lib/next-seo";
 import React, { useMemo, useRef } from "react";
 import { useInView } from "react-intersection-observer";
 
 function ExpenseCategoriesBreakdownPage() {
+  const { t } = useTranslation();
+
   const duration = useValidateParams({
     name: "duration",
     obj: INSIGHT_DURATIONS,
@@ -46,7 +49,7 @@ function ExpenseCategoriesBreakdownPage() {
     [data?.pages],
   );
 
-  const pageTitle = `Expense Categories Breakdown (${DURATION_TITLE_MAPPING[duration]})`;
+  const pageTitle = `${t("categoriesBreakdown")} (${t(DURATION_TITLE_MAPPING[duration])})`;
 
   return (
     <Page>

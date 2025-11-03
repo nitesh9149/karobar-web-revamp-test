@@ -43,28 +43,21 @@ import { calculateBalanceType } from "../utils";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 
 function PartyOpeningBalanceDialogContent({ title, children, hidden }) {
+  const { t } = useTranslation();
   return (
     <DialogContentBordered
-      title={title || "Edit Opening Balance"}
+      title={title || t("editOpeningBalance")}
       hidden={hidden}
     >
       <Slot>{children}</Slot>
     </DialogContentBordered>
   );
 }
-
-const openingBalanceSchema = z.object({
-  date: z.coerce.date(),
-  balance: z.coerce
-    .number()
-    .min(0.01, { message: "Opening balance must be greater than 0" }),
-  balanceType: z.string().optional(),
-});
 
 function PartyOpeningBalanceForm({
   date,
@@ -79,12 +72,20 @@ function PartyOpeningBalanceForm({
 }) {
   const router = useRouter();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const partyId = router.query.id;
   const [disabledView, setDisabledView] = useState(initialDisabledView);
-  const dateFormatter = useDateFormatter();
 
   const form = useForm({
-    resolver: zodResolver(openingBalanceSchema),
+    resolver: zodResolver(
+      z.object({
+        date: z.coerce.date(),
+        balance: z.coerce
+          .number()
+          .min(0.01, { message: t("openingBalanceGtThanZero") }),
+        balanceType: z.string().optional(),
+      }),
+    ),
     defaultValues: {
       date,
       balance: Math.abs(balance),
@@ -96,10 +97,11 @@ function PartyOpeningBalanceForm({
     onSuccess: () => {
       afterSuccess();
       toast({
-        title: `Opening balance for ${partyName} updated successfully`,
+        title: t("openingBalanceUpdated", { name: partyName }),
       });
     },
   });
+
   const isPermissionDeleteParty = useStaffPermissionCheck(
     `delete_${partyType}`,
   );
@@ -130,7 +132,7 @@ function PartyOpeningBalanceForm({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Opening Balance</FormLabel>
+                  <FormLabel>{t("openingBalance")}</FormLabel>
                   <FormControl>
                     <InputWithCurrencyPrefix
                       autoComplete="off"
@@ -150,7 +152,7 @@ function PartyOpeningBalanceForm({
               control={form.control}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Date</FormLabel>
+                  <FormLabel>{t("date")}</FormLabel>
                   <FormControl>
                     <DatePicker
                       date={field.value}
@@ -168,7 +170,7 @@ function PartyOpeningBalanceForm({
             control={form.control}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Opening Balance Type</FormLabel>
+                <FormLabel>{t("openingBalanceType")}</FormLabel>
                 <ButtonRadioGroup
                   value={field.value}
                   onValueChange={field.onChange}
@@ -185,7 +187,7 @@ function PartyOpeningBalanceForm({
                           active ? "primaryAccentBordered" : "neutralAccent"
                         }
                       >
-                        {label}
+                        {t(label)}
                       </ButtonRadioItem>
                     );
                   })}
@@ -205,7 +207,7 @@ function PartyOpeningBalanceForm({
                     iconStart={FilledEditIcon}
                     onClick={() => setDisabledView(false)}
                   >
-                    Edit Details
+                    {t("editDetails")}
                   </Button>
                 )}
                 {isPermissionDeleteParty && (
@@ -215,7 +217,7 @@ function PartyOpeningBalanceForm({
                   >
                     <AlertDialogTrigger asChild>
                       <Button iconStart={FilledTrashIcon} intent="outline">
-                        Delete
+                        {t("delete")}
                       </Button>
                     </AlertDialogTrigger>
                     <DeletePartyOpeningBalanceAlertDialogContent
@@ -227,7 +229,7 @@ function PartyOpeningBalanceForm({
             ) : (
               <Fragment>
                 <DialogClose asChild>
-                  <Button intent="outline">Cancel</Button>
+                  <Button intent="outline">{t("cancel")}</Button>
                 </DialogClose>
                 <ButtonWithLoader
                   type="submit"
@@ -235,7 +237,7 @@ function PartyOpeningBalanceForm({
                     updatePartyOpeningBalanceMutation.isPending
                   }
                 >
-                  Update Balance
+                  {t("updateBalance")}
                 </ButtonWithLoader>
               </Fragment>
             )}
@@ -248,6 +250,7 @@ function PartyOpeningBalanceForm({
 
 function DeletePartyOpeningBalanceAlertDialogContent({ partyName }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const partyId = router.query.id;
 
   const { toast } = useToast();
@@ -255,7 +258,7 @@ function DeletePartyOpeningBalanceAlertDialogContent({ partyName }) {
   const { mutate, isPending } = useDeletePartyOpeningBalance({
     onSuccess() {
       toast({
-        title: `Opening balance for ${partyName} deleted successfully`,
+        title: t("openingBalanceDeleted", { name: partyName }),
       });
     },
   });
@@ -263,13 +266,13 @@ function DeletePartyOpeningBalanceAlertDialogContent({ partyName }) {
   return (
     <AlertDialogContentBasic
       className="max-w-md"
-      title="Delete Opening Balance?"
-      description={`Are you sure you want to delete the opening balance for ${partyName}?`}
+      title={`${t("deleteOpeningBalance")}?`}
+      description={`${t("deleteOpeningBalanceConfirm", { partyName })}`}
     >
       <AlertDialogFooter>
         <AlertDialogCancel asChild>
           <Button size="2" intent="outline">
-            No, Keep
+            {t("noKeep")}
           </Button>
         </AlertDialogCancel>
         <ButtonWithLoader
@@ -278,7 +281,7 @@ function DeletePartyOpeningBalanceAlertDialogContent({ partyName }) {
           disabledAndLoading={isPending}
           onClick={() => mutate(partyId)}
         >
-          Yes, Delete
+          {t("yesDelete")}
         </ButtonWithLoader>
       </AlertDialogFooter>
     </AlertDialogContentBasic>

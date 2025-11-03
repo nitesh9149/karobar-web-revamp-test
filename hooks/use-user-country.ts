@@ -1,12 +1,14 @@
-import { REGION } from "@/config/region";
 import { useUserStore } from "@/stores/user";
+import { region } from "@/config/region";
 
 function useUserCountry() {
   const user = useUserStore((state) => state.user);
 
-  return REGION.countries.find(
-    (country) => country.code === user?.country?.code,
-  );
+  const country =
+    region.countries.find((country) => country.code === user?.country?.code) ??
+    region.defaultCountry;
+
+  return country;
 }
 
 export { useUserCountry };

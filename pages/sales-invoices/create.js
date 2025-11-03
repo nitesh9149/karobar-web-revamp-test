@@ -9,13 +9,13 @@ import {
 } from "@/components/ui/tooltip";
 import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { InvoiceLoadingSkeleton } from "./[id]";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { NextSeo } from "@/lib/next-seo";
 
 export default function CreateSalesPage() {
   const router = useRouter();
@@ -55,9 +55,9 @@ export default function CreateSalesPage() {
 
   return (
     <>
-      <NextSeo title="Create Sales Invoice" />
+      <NextSeo title="createSalesInvoice" />
       <Page>
-        <PageHeader back title="Create Sales Invoice">
+        <PageHeader back title="createSalesInvoice">
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>
@@ -69,7 +69,7 @@ export default function CreateSalesPage() {
                     <SettingsIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title="Transaction Settings" />
+                <TooltipContent title="transactionSettings" />
               </Tooltip>
             )}
           </PageActions>

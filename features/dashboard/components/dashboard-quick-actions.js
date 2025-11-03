@@ -7,13 +7,16 @@ import { DialogTrigger } from "@/components/ui/dialog";
 import { AddTransactionDropdownMenu } from "@/components/add-transaction-dropdown-menu";
 import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "@/lib/next-i18next";
 
-function DashboardQuickActions() {
+function DashboardQuickActions({ privacyMode }) {
+  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
   return (
     <Fragment>
       {isPersonalFinance ? (
@@ -31,7 +34,7 @@ function DashboardQuickActions() {
                   });
                 }}
               >
-                Add Expense
+                {t("addExpense")}
               </Button>
             </DialogTrigger>
           </AddEditIncomeExpenseDialogWrapper>
@@ -44,7 +47,7 @@ function DashboardQuickActions() {
                   mixpanel.trackTransactionCTA({ type: "income", isBtn: true });
                 }}
               >
-                Add Income
+                {t("addIncome")}
               </Button>
             </DialogTrigger>
           </AddEditIncomeExpenseDialogWrapper>
@@ -60,7 +63,7 @@ function DashboardQuickActions() {
                 mixpanel.trackTransactionCTA({ type: "sale", isBtn: true });
               }}
             >
-              Add Sales
+              {t(privacyMode ? "sales" : "addSales")}
             </ButtonLink>
           )}
           {isPermissionCreatePurchase && (
@@ -73,7 +76,7 @@ function DashboardQuickActions() {
                 mixpanel.trackTransactionCTA({ type: "purchase", isBtn: true });
               }}
             >
-              Add Purchase
+              {t(privacyMode ? "purchase" : "addPurchase")}
             </ButtonLink>
           )}
         </Fragment>
@@ -86,7 +89,7 @@ function DashboardQuickActions() {
         hidePurchase={!isPersonalFinance}
       >
         <Button size="2" intent="outline" iconStart={UnfoldIcon}>
-          Add More
+          {t(privacyMode ? "more" : "addMore")}
         </Button>
       </AddTransactionDropdownMenu>
     </Fragment>

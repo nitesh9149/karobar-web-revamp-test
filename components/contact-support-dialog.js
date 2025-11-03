@@ -1,7 +1,7 @@
 import {
   Dialog,
-  DialogContentBordered,
   DialogTrigger,
+  DialogContentBordered,
 } from "@/components/ui/dialog";
 import { ContactSupportForm } from "./contact-support-form";
 import { useState } from "react";
@@ -17,12 +17,12 @@ function ContactSupportDialog({ children }) {
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
         hidden={hide}
+        className="max-w-[500px]"
         onEscapeKeyDown={(event) => {
           if (hide) {
             event.preventDefault();
           }
         }}
-        className="max-w-[500px]"
       >
         <div>
           <ContactSupportForm onImagePreview={onImagePreview} />

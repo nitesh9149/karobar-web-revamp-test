@@ -8,8 +8,10 @@ import {
 } from "@/components/ui/dialog";
 import { RedirectLoader } from "@/components/redirect-loader";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 
 export function LoginViaQrCode() {
+  const { t } = useTranslation();
   const [id, setId] = useState(null);
   const [open, setOpen] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -32,7 +34,7 @@ export function LoginViaQrCode() {
               mixpanel.trackLogin("qr");
             }}
           >
-            Login by Scanning QR Code
+            {t("loginByScanningQRCode")}
           </Button>
         </DialogTrigger>
 

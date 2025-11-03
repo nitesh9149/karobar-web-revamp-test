@@ -35,7 +35,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import {
   cn,
   debounceMixpanelTracking,
-  getTransactionStatus,
+  getTransactionStatusTransKey,
   isCurrentBusinessArchived,
 } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
@@ -62,15 +62,17 @@ import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-tabl
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
 import {
   PartyAdjustBalanceDialogContent,
   PartyAdjustBalanceForm,
 } from "./party-adjust-balance";
-import { getPartyAdjustmentTitle, isPartyAdjustmentType } from "../utils";
 import {
   TRANSACTION_TYPE,
   TRANSACTION_STATUS,
+  TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
 } from "@/features/transaction/constants";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -86,6 +88,7 @@ const debouncedTrackTransactionByParty = debounceMixpanelTracking(
 function PartiesRelatedTransactions({ partyType }) {
   const router = useRouter();
   const partyId = router.query.id;
+  const { t } = useTranslation();
 
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
@@ -128,7 +131,9 @@ function PartiesRelatedTransactions({ partyType }) {
     <div className="pt-7">
       <div className="space-y-6">
         <div className="flex gap-3">
-          <HeadingLg>Transactions ({totalTransactionsCount})</HeadingLg>
+          <HeadingLg>
+            {t("transactions")} ({totalTransactionsCount})
+          </HeadingLg>
           <div className="flex-grow" />
           <ExpandableSearch
             value={query}
@@ -150,7 +155,7 @@ function PartiesRelatedTransactions({ partyType }) {
                     });
                   }}
                 >
-                  Payment In
+                  {t("paymentIn")}
                 </Button>
               </PaymentDialog>
 
@@ -166,7 +171,7 @@ function PartiesRelatedTransactions({ partyType }) {
                     });
                   }}
                 >
-                  Payment Out
+                  {t("paymentOut")}
                 </Button>
               </PaymentDialog>
             </Fragment>
@@ -175,24 +180,24 @@ function PartiesRelatedTransactions({ partyType }) {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button iconStart={UnfoldIcon} size="2" intent="outline">
-                    Sort
+                    {t("sort")}
                   </Button>
                 </DropdownMenuTrigger>
 
                 <DropdownMenuContent>
-                  <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("sortBy")}</DropdownMenuLabel>
                   <DropdownMenuRadioGroup
                     value={sortBy}
                     onValueChange={setSortBy}
                   >
                     {sortByOptions.map(({ label, value }) => (
                       <DropdownMenuRadioItem key={value} value={value}>
-                        {label}
+                        {t(label)}
                       </DropdownMenuRadioItem>
                     ))}
                   </DropdownMenuRadioGroup>
 
-                  <DropdownMenuLabel>Filter By</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("filterBy")}</DropdownMenuLabel>
 
                   <DropdownMenuRadioGroup
                     value={filterBy}
@@ -203,7 +208,7 @@ function PartiesRelatedTransactions({ partyType }) {
                   >
                     {filterByOptions.map(({ label, value }) => (
                       <DropdownMenuRadioItem key={value} value={value}>
-                        {label}
+                        {t(label)}
                       </DropdownMenuRadioItem>
                     ))}
                   </DropdownMenuRadioGroup>
@@ -213,7 +218,7 @@ function PartiesRelatedTransactions({ partyType }) {
               {!isCurrentBusinessArchived() && (
                 <AddTransactionDropdownMenu party>
                   <Button iconStart={PlusIcon} size="2">
-                    Add Transaction
+                    {t("addTransaction")}
                   </Button>
                 </AddTransactionDropdownMenu>
               )}
@@ -226,9 +231,9 @@ function PartiesRelatedTransactions({ partyType }) {
             <figure className="mb-2.5 mt-5">
               <NoResultsIcon />
             </figure>
-            <EmptyTitle>No Transactions Found</EmptyTitle>
+            <EmptyTitle>{t("noTransactionsFound")}</EmptyTitle>
             <EmptyDescription>
-              Try searching for other keywords
+              {t("trySearchingForOtherKeywords")}
             </EmptyDescription>
           </Empty>
         ) : (
@@ -238,12 +243,12 @@ function PartiesRelatedTransactions({ partyType }) {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Type</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Balance</TableHead>
-                <TableHead>Remarks</TableHead>
+                <TableHead>{t("type")}</TableHead>
+                <TableHead>{t("date")}</TableHead>
+                <TableHead>{t("total")}</TableHead>
+                <TableHead>{t("status")}</TableHead>
+                <TableHead>{t("balance")}</TableHead>
+                <TableHead>{t("remarks")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -278,6 +283,7 @@ function PartyTransactionRow({
   partyId,
   isPermissionViewParty,
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
@@ -288,16 +294,20 @@ function PartyTransactionRow({
     "manage_party_adjustment",
   );
 
+  const translatedTypeWithNumber = useTranslatedTypeWithNumber()({
+    party: true,
+    type: transaction.type,
+    number: transaction.number,
+    manualNumber: transaction.manual_number,
+  });
+
   const {
     party_net_balance,
     used_amount,
     total_amount,
-    number,
-    manual_number,
     type,
     date,
     note,
-    type_name,
     balance_amount,
     images,
     party,
@@ -305,7 +315,10 @@ function PartyTransactionRow({
     current_party_balance,
   } = transaction;
 
-  const status = getTransactionStatus(total_amount, used_amount);
+  const statusTransKey = getTransactionStatusTransKey(
+    total_amount,
+    used_amount,
+  );
 
   const viewPermissionKey =
     transaction?.type === "sale" ||
@@ -335,25 +348,7 @@ function PartyTransactionRow({
       >
         <TableCell>
           <div className="flex flex-col gap-1">
-            <BodySm>
-              {isPartyAdjustmentType(type) ? (
-                getPartyAdjustmentTitle(type)
-              ) : (
-                <Fragment>
-                  {type_name}{" "}
-                  {[
-                    "party-opening-balance",
-                    "add-money",
-                    "reduce-money",
-                    "transfer-balance",
-                    "add-balance",
-                    "reduce-balance",
-                  ].includes(type)
-                    ? null
-                    : `#${manual_number ? manual_number : number}`}
-                </Fragment>
-              )}
-            </BodySm>
+            <BodySm>{translatedTypeWithNumber}</BodySm>
             <ImageGridWithPreviews
               images={images.map((image) => image.image)}
             />
@@ -377,19 +372,13 @@ function PartyTransactionRow({
             <div className="space-y-1.5">
               <Badge
                 size="1"
-                intent={
-                  status === TRANSACTION_STATUS.paid
-                    ? "primarySoft"
-                    : status === TRANSACTION_STATUS.unpaid
-                      ? "errorSoft"
-                      : "cyanSoft"
-                }
+                intent={TRANSACTION_STATUS_BADGE_INTENT_MAPPING[statusTransKey]}
               >
-                {status}
+                {t(statusTransKey)}
               </Badge>
-              {status === TRANSACTION_STATUS.partial && (
+              {statusTransKey === TRANSACTION_STATUS.partial && (
                 <BodyXs>
-                  {`${currencyFormatter(balance_amount)} Unpaid`}{" "}
+                  {`${currencyFormatter(balance_amount)} ${t("unpaid")}`}
                 </BodyXs>
               )}
             </div>
@@ -472,7 +461,7 @@ function PartyTransactionRow({
               hidden={deleteConfirmationDialogOpen || hideSalesModal}
               className="max-w-[1100px] bg-background"
               title={
-                INVOICE_TYPE_TITLE[transaction.type] +
+                t(INVOICE_TYPE_TITLE[transaction.type]) +
                 " #" +
                 (transaction.manual_number || transaction.number)
               }
@@ -536,36 +525,37 @@ function PartyTransactionRow({
 export { PartiesRelatedTransactions };
 
 // datas
+
 const sortByOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "abs_total_amount",
   },
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-abs_total_amount",
   },
 ];
 
 const filterByOptions = [
-  { label: "All Transactions", value: ALL_TRANSACTIONS },
-  { label: "Sales", value: "sale" },
-  { label: "Purchase", value: "purchase" },
-  { label: "Payment In", value: "payment-in" },
-  { label: "Payment Out", value: "payment-out" },
-  { label: "Sales Return", value: "sale-return" },
-  { label: "Purchase Return", value: "purchase-return" },
-  { label: "Quotation", value: "estimate" },
-  // { label: "Add Balance", value: TRANSACTION_TYPE.addBalance },
-  // { label: "Reduce Balance", value: TRANSACTION_TYPE.reduceBalance },
+  { label: "allTransactions", value: ALL_TRANSACTIONS },
+  { label: "sales", value: "sale" },
+  { label: "purchase", value: "purchase" },
+  { label: "paymentIn", value: "payment-in" },
+  { label: "paymentOut", value: "payment-out" },
+  { label: "salesReturn", value: "sale-return" },
+  { label: "purchaseReturn", value: "purchase-return" },
+  { label: "quotation", value: "estimate" },
+  { label: "addBalance", value: TRANSACTION_TYPE.addBalance },
+  { label: "reduceBalance", value: TRANSACTION_TYPE.reduceBalance },
 ];
 
 const PaymentInIcon = () => (

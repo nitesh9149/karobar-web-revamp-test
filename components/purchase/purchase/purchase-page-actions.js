@@ -10,8 +10,10 @@ import {
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 
 function PurchasePageAction() {
+  const { t } = useTranslation();
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
     "edit_transaction_settings",
@@ -29,7 +31,7 @@ function PurchasePageAction() {
                 <SettingsIcon />
               </IconButtonLink>
             </TooltipTrigger>
-            <TooltipContent title="Transaction Settings" />
+            <TooltipContent title="transactionSettings" />
           </Tooltip>
         )}
         {isPermissionCreatePurchase && (
@@ -45,7 +47,7 @@ function PurchasePageAction() {
               });
             }}
           >
-            Create Purchase Bill
+            {t("createPurchaseBill")}
           </ButtonLink>
         )}
       </PageActions>

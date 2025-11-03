@@ -18,10 +18,20 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useRequestCallback } from "@/features/support/queries-mutations";
 import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
 
 export const RequestCallbackForm = () => {
+  const { t } = useTranslation();
+
   const form = useForm({
-    resolver: zodResolver(callbackSchema),
+    resolver: zodResolver(
+      z.object({
+        phoneNumber: z.coerce.string().min(1, {
+          message: t("pleaseEnterPhoneNumber"),
+        }),
+      }),
+    ),
+
     defaultValues: {
       phoneNumber: "",
     },
@@ -39,7 +49,7 @@ export const RequestCallbackForm = () => {
       } else {
         toast({
           intent: "destructiveOutline",
-          title: error?.response?.data?.detail || "Something went wrong",
+          title: error?.response?.data?.detail || t("somethingWentWrong"),
         });
       }
     },
@@ -56,20 +66,24 @@ export const RequestCallbackForm = () => {
     <Fragment>
       <div className="flex flex-col justify-center items-center text-center pb-4">
         <Image
-          alt="Request a Callback"
           width={226}
           height={226}
           src="/img/callback.png"
+          alt="Request a Callback"
         />
         <HeadingLg className="pb-1.5">
-          {requestCallbackMutation.isSuccess
-            ? "Thank you for your interest!"
-            : "Need to talk in a call?"}
+          {t(
+            requestCallbackMutation.isSuccess
+              ? "thankUForYourInterest"
+              : "needToTalkInCall",
+          )}
         </HeadingLg>
         <BodyMd className="text-default-secondary">
-          {requestCallbackMutation.isSuccess
-            ? "Our team will reachout to you soon."
-            : "You can request a callback, and our team will contact you soon."}
+          {t(
+            requestCallbackMutation.isSuccess
+              ? "ourTeamWillReachOutSoon"
+              : "youCanRequestACallback",
+          )}
         </BodyMd>
       </div>
       <Form {...form}>
@@ -80,14 +94,14 @@ export const RequestCallbackForm = () => {
               name="phoneNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your Phone Number</FormLabel>
+                  <FormLabel>{t("phoneNumber")}</FormLabel>
                   <FormControl>
                     <PhoneNumberInput
                       startIcon={user?.country.phoneNumberCode}
                       className="pl-[57px]"
                       startIconClassName="text-default"
                       intent="transparent"
-                      placeholder="Enter your phone number"
+                      placeholder={t("enterYourPhoneNumber")}
                       {...field}
                     />
                   </FormControl>
@@ -100,17 +114,17 @@ export const RequestCallbackForm = () => {
             {requestCallbackMutation.isSuccess ? (
               <DialogClose asChild>
                 <Button className="w-full" intent="outline">
-                  <span>Close</span>
+                  <span>{t("close")}</span>
                 </Button>
               </DialogClose>
             ) : (
               <ButtonWithLoader
                 disabledAndLoading={requestCallbackMutation.isPending}
                 type="submit"
-                className="w-full"
                 intent="primary"
+                className="w-full"
               >
-                <span>Request a Callback</span>
+                <span>{t("requestACallback")}</span>
               </ButtonWithLoader>
             )}
           </DialogFooter>
@@ -119,8 +133,3 @@ export const RequestCallbackForm = () => {
     </Fragment>
   );
 };
-const callbackSchema = z.object({
-  phoneNumber: z.coerce.string().min(1, {
-    message: "Please enter your phone number",
-  }),
-});

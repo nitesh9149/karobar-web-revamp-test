@@ -1,5 +1,5 @@
 import { SearchInput } from "@/components/ui/input";
-import React, { useEffect, useState } from "react";
+import React, { Fragment, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -44,24 +44,27 @@ import { BankStatementPdf } from "./bank-statement-pdf";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRouter } from "next/router";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
-import { NextSeo } from "next-seo";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
 import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+
 const BANK_STATEMENT_COLUMN_MAP = [
-  { column: "Date", accessor: (value) => value?.date, type: "date" },
+  { column: "date", accessor: (value) => value?.date, type: "date" },
   {
-    column: "Particular",
+    column: "particular",
     accessor: ({ type, type_title, from_account_name, to_account_name }) =>
       TRANSACTION_TYPE.transferBalance === type
         ? getTransferBalanceMssg(from_account_name, to_account_name)
         : type_title,
   },
   {
-    column: "Bill No",
+    column: "billNo",
     accessor: (value) =>
       value?.manual_number
         ? `${value.manual_number}`
@@ -69,27 +72,28 @@ const BANK_STATEMENT_COLUMN_MAP = [
           ? `${value.number}`
           : "",
   },
-  { column: "Bank Name", accessor: (value) => value?.bank_name },
-  { column: "Notes/Remarks", accessor: (value) => value?.note },
+  { column: "bankName", accessor: (value) => value?.bank_name },
+  { column: "notesSlashRemarks", accessor: (value) => value?.note },
   {
-    column: "Money In",
+    type: "amount",
+    column: "moneyIn",
     accessor: (value) => Math.abs(value?.money_in ?? 0),
-    type: "amount",
   },
   {
-    column: "Money Out",
+    type: "amount",
+    column: "moneyOut",
     accessor: (value) => Math.abs(value?.money_out ?? 0),
-    type: "amount",
   },
   {
-    column: "Balance",
-    accessor: (value) => value?.total ?? 0,
     type: "amount",
+    column: "balance",
+    accessor: (value) => value?.total ?? 0,
   },
 ];
 
 const BankStatementReportSection = ({ type }) => {
   const router = useRouter();
+  const { t } = useTranslation();
   const initialId = router?.query?.paymentAccountId;
   const initialName = router?.query?.paymentAccountName;
   const [search, setSearch] = useState("");
@@ -152,13 +156,17 @@ const BankStatementReportSection = ({ type }) => {
   }, [debouncedSearch, type]);
 
   return (
-    <>
-      <NextSeo title={`Bank Statement ${bankName ? `of ${bankName}` : ""}`} />
+    <Fragment>
+      <NextSeo
+        title={t(bankName ? "bankStatement" : "bankStatementFill", {
+          bankName,
+        })}
+      />
       <div className="h-full pb-6">
         <div className="space-y-4">
           <ReportSectionHeaders
             count={transactionCount}
-            title="Bank Statement"
+            title="bankStatement"
             filterObj={filterObj}
             disabled={isLoading || transactionCount < 1}
             pdfProps={{
@@ -188,10 +196,11 @@ const BankStatementReportSection = ({ type }) => {
                 <SearchInput
                   size="slim"
                   value={search}
-                  placeholder="Search..."
+                  placeholder={`${t("search")}...`}
                   onValueChange={(value) => setSearch(value)}
                 />
               </div>
+
               <Select
                 value={bankAccount}
                 onValueChange={(value) => {
@@ -203,7 +212,7 @@ const BankStatementReportSection = ({ type }) => {
                 }}
               >
                 <SelectTrigger intent="outline" className="max-w-[150px]">
-                  <SelectValue placeholder="Select Bank" />
+                  <SelectValue placeholder={t("selectBank")} />
                 </SelectTrigger>
                 <SelectContent className="max-w-[250px]" align="start">
                   {!isAccountsLoading && accounts?.length > 1 ? (
@@ -215,7 +224,9 @@ const BankStatementReportSection = ({ type }) => {
                         </SelectItemWithItemText>
                       ))
                   ) : (
-                    <div className="text-14 text-center">No results found</div>
+                    <div className="text-14 text-center">
+                      {t("noResultsFound")}
+                    </div>
                   )}
                 </SelectContent>
               </Select>
@@ -234,15 +245,15 @@ const BankStatementReportSection = ({ type }) => {
               <ReportCardSkeleton />
             ) : (
               <ReportCard
+                description="closingBalance"
                 amount={overview?.total_amount ?? 0}
-                description="Closing Balance"
               />
             )}
           </ReportCardWrapper>
           {!isLoading &&
           !isAccountsLoading &&
           (transactionCount < 1 || accounts?.length < 2) ? (
-            <NotFoundSection title="No Transactions Found!" />
+            <NotFoundSection />
           ) : (
             <Table
               ref={tableContainerRef}
@@ -250,12 +261,12 @@ const BankStatementReportSection = ({ type }) => {
             >
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Particular</TableHead>
-                  <TableHead>Notes/Remarks</TableHead>
-                  <TableHead>Money In</TableHead>
-                  <TableHead>Money Out</TableHead>
-                  <TableHead>Balance</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead>{t("particular")}</TableHead>
+                  <TableHead>{t("notesSlashRemarks")}</TableHead>
+                  <TableHead>{t("moneyIn")}</TableHead>
+                  <TableHead>{t("moneyOut")}</TableHead>
+                  <TableHead>{t("balance")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -276,11 +287,12 @@ const BankStatementReportSection = ({ type }) => {
           )}
         </div>
       </div>
-    </>
+    </Fragment>
   );
 };
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
     <TransactionRowWrapper
@@ -300,15 +312,11 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               transaction.from_account_name,
               transaction.to_account_name,
             )
-          : transaction?.type_title
-            ? `${transaction.type_title} ${
-                transaction?.manual_number
-                  ? `#${transaction.manual_number}`
-                  : transaction?.number
-                    ? `#${transaction.number}`
-                    : ""
-              }`
-            : TABLE_FALLBACK_TEXT}
+          : translateTypeWithNumber({
+              type: transaction.type,
+              number: transaction.number,
+              manualNumber: transaction.manualNumber,
+            })}
       </TableCell>
       <TableCell>
         {transaction?.note ? (

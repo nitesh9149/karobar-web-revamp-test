@@ -24,7 +24,7 @@ import {
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
+import { NextSeo } from "@/lib/next-seo";
 import { useRouter } from "next/router";
 import { useErrorBoundary } from "react-error-boundary";
 
@@ -63,9 +63,9 @@ export default function EditSalesReturnPage() {
   }
   return (
     <>
-      <NextSeo title="Edit Sales Return" />
+      <NextSeo title="editSalesReturn" />
       <Page className="bg-secondary">
-        <PageHeader back title="Edit Sales Return">
+        <PageHeader back title="editSalesReturn">
           <PageActions>
             {isPermissionEditTransactionSettings && (
               <Tooltip>
@@ -77,7 +77,7 @@ export default function EditSalesReturnPage() {
                     <SettingsIcon />
                   </IconButtonLink>
                 </TooltipTrigger>
-                <TooltipContent title="Transaction Settings" />
+                <TooltipContent title="transactionSettings" />
               </Tooltip>
             )}
           </PageActions>

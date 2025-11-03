@@ -6,6 +6,7 @@ import { DayBookReportSection } from "@/components/reports/day-book-report/day-b
 import { DiscountReportSection } from "@/components/reports/discount-report/discount-report-section";
 import { IncomeExpenseCategorySection } from "@/components/reports/expense-category/expense-category-section";
 import { ExpenseTransactionSection } from "@/components/reports/expense-transaction/expense-transaction-section";
+import { IncomeExpenseTransactionSection } from "@/components/reports/income-expense-transactions/income-expense-transaction-section";
 import { StockDetailReportSection } from "@/components/reports/item-detail-report/item-detail-report-section";
 import { StockRateListReportSection } from "@/components/reports/item-rate-list-report/item-rate-list-report-section";
 import { LowStockReportSection } from "@/components/reports/low-stock-report/low-stock-report-section";
@@ -17,11 +18,13 @@ import { StockSummaryReportSection } from "@/components/reports/stock-summary-re
 import { VATSalesReportSection } from "@/components/reports/vat-sales-report/vat-sales-report-section";
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
+import { NextSeo } from "@/lib/next-seo";
 import { useRouter } from "next/router";
+import { useErrorBoundary } from "react-error-boundary";
 
 const ReportTypePage = () => {
   const router = useRouter();
+  const { showBoundary } = useErrorBoundary();
   const section = router.query.type;
 
   let Comp;
@@ -87,6 +90,9 @@ const ReportTypePage = () => {
       Comp = ExpenseTransactionSection;
       type = "income";
       break;
+    case "income-expense-transaction":
+      Comp = IncomeExpenseTransactionSection;
+      break;
     case "cash-in-hand-statement":
       Comp = CashInHandReportSection;
       break;
@@ -109,7 +115,7 @@ const ReportTypePage = () => {
       break;
 
     default:
-      Comp = SalesReportSection;
+      showBoundary({ response: { status: 404 } });
       break;
   }
 

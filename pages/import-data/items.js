@@ -7,39 +7,42 @@ import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { HeadingLg } from "@/components/ui/typography";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { Fragment, useCallback, useState } from "react";
+
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 const tabOptions = [
   {
-    label: "Items to Import",
+    label: "itemsToImport",
     value: "itemsToImport",
   },
   {
-    label: "Items With Error",
+    label: "itemsWithError",
     value: "itemsWithError",
   },
 ];
 
 const alreadyExistErrorMessage = {
-  name: "Item name already exists.",
-  code: "Item code already exists.",
+  name: "itemNameAlreadyExists",
+  code: "itemCodeAlreadyExists",
 };
 
 const missingErrorMessage = {
-  name: "Item Name is Missing.",
-  category: "Category Name is Missing.",
-  code: "Item Code is Missing.",
+  name: "itemNameIsMissing",
+  category: "categoryNameIsMissing",
+  code: "itemCodeIsMissing",
 };
 
 const typeCastingErrorMessage = {
-  sales_price: "Error on Sales Price",
-  purchase_price: "Error on Purchase Price",
-  low_stock: "Error on Low Stock",
-  opening_stock: "Error on Opening Stock",
+  sales_price: "erroronSalesPrice",
+  purchase_price: "errorOnPurchasePrice",
+  low_stock: "errorOnLowStock",
+  opening_stock: "errorOnOpeningStock",
 };
 
 export default function ImportItemsPage() {
+  const { t } = useTranslation();
   const [data, setData] = useState([]);
   const [errors, setErrors] = useState([]);
   const itemsToImport = [];
@@ -54,7 +57,7 @@ export default function ImportItemsPage() {
     let error = false;
     let modifiedRow = { ...row };
     const errorEntry = errors.find(
-      (error) => parseInt(Object.keys(error)[0]) === row.local_id
+      (error) => parseInt(Object.keys(error)[0]) === row.local_id,
     )?.[row.local_id];
 
     for (const column in row) {
@@ -63,7 +66,7 @@ export default function ImportItemsPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title: cell ? cell : "Missing",
+          title: cell ? cell : t("missing"),
           message: !cell
             ? missingErrorMessage[column]
             : errorEntry[column]?.[0],
@@ -73,8 +76,10 @@ export default function ImportItemsPage() {
         error = true;
         modifiedRow[column] = {
           type: "error",
-          title: "Missing",
-          message: `${column === "name" ? "Item Name" : "Category"} is Missing`,
+          title: t("name"),
+          message: t(
+            column === "name" ? "itemNameIsMissing" : "categoryNameIsMissing",
+          ),
           [column]: cell,
         };
       } else if ((cell && column === "name") || (cell && column === "code")) {
@@ -84,7 +89,7 @@ export default function ImportItemsPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
+            title: cell || t("error"),
             message: alreadyExistErrorMessage[column],
             [column]: cell,
           };
@@ -101,8 +106,8 @@ export default function ImportItemsPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
-            message: typeCastingErrorMessage[column],
+            title: cell || t("error"),
+            message: t(typeCastingErrorMessage[column]),
             [column]: cell,
           };
         } else if (cell && cell < 0) {
@@ -110,7 +115,7 @@ export default function ImportItemsPage() {
           modifiedRow[column] = {
             type: "error",
             title: cell || "Error",
-            message: "This field cannot be negative.",
+            message: `${t("thisFieldCantBeNegative")}.`,
             [column]: cell,
           };
         }
@@ -125,10 +130,10 @@ export default function ImportItemsPage() {
 
   function updateRow(rowId, value) {
     const modifiedData = data.map((row) =>
-      row.local_id === rowId ? { local_id: rowId, ...value } : row
+      row.local_id === rowId ? { local_id: rowId, ...value } : row,
     );
     const updatedErrors = errors.filter(
-      (error) => parseInt(Object.keys(error)[0]) !== rowId
+      (error) => parseInt(Object.keys(error)[0]) !== rowId,
     );
     setErrors(updatedErrors);
     setData(modifiedData);
@@ -137,7 +142,7 @@ export default function ImportItemsPage() {
   function deleteRow(id) {
     const filteredData = data.filter((row) => row.local_id !== id);
     const updatedErrors = errors.filter(
-      (error) => parseInt(Object.keys(error)[0]) !== id
+      (error) => parseInt(Object.keys(error)[0]) !== id,
     );
     setErrors(updatedErrors);
     setData(filteredData);
@@ -150,7 +155,7 @@ export default function ImportItemsPage() {
 
   return (
     <>
-      <NextSeo title="Import Items" />
+      <NextSeo title="importItems" />
       <Page>
         {!!data.length ? (
           <Fragment>
@@ -161,7 +166,7 @@ export default function ImportItemsPage() {
                   setErrors([]);
                 }}
               />
-              <HeadingLg>Confirm Import Items</HeadingLg>
+              <HeadingLg>{t("confirmImportItems")}</HeadingLg>
               <PageActions>
                 <ImportButton
                   type={ITEMS}
@@ -176,7 +181,7 @@ export default function ImportItemsPage() {
               <TabsList>
                 {tabOptions.map(({ label, value }) => (
                   <TabsTrigger key={value} value={value}>
-                    {label} (
+                    {t(label)} (
                     {value === "itemsWithError"
                       ? itemsWithError.length
                       : itemsToImport.length}
@@ -194,11 +199,11 @@ export default function ImportItemsPage() {
                 </TabsContent>
                 <TabsContent value={tabOptions[1].value}>
                   <ItemsTable
+                    isError
+                    errors={errors}
                     data={itemsWithError}
                     deleteRow={deleteRow}
                     updateRow={updateRow}
-                    errors={errors}
-                    isError
                   />
                 </TabsContent>
               </div>
@@ -206,7 +211,7 @@ export default function ImportItemsPage() {
           </Fragment>
         ) : (
           <Fragment>
-            <PageHeader title="Import Items in 3 Steps" />
+            <PageHeader title="importItemsIn3Steps" />
             <div className="mt-6 grid md:grid-cols-2 gap-8">
               <ImportItemsSteps />
               <CsvDropzone populate={populate} />
@@ -218,4 +223,4 @@ export default function ImportItemsPage() {
   );
 }
 
-DashboardLayoutWrapper(ImportItemsPage, "import_bulk");
+DashboardLayoutWrapper(ImportItemsPage);

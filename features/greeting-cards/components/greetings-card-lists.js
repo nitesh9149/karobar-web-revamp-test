@@ -13,13 +13,14 @@ import Image from "next/image";
 import { useState } from "react";
 import { useGreetingCards } from "../queries-mutations";
 import { debounceMixpanelTracking } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const debouncedTrackSearchGreetingsCard = debounceMixpanelTracking(
   ({ value }) => {
     if (value) {
       mixpanel.trackSearchGreetingsCard();
     }
-  }
+  },
 );
 
 function GreetingCardLists() {
@@ -36,18 +37,18 @@ function GreetingCardLists() {
 
   const greetingCardsCollection = data?.results;
   const allGreetingCards = greetingCardsCollection?.flatMap(
-    (card) => card.cards
+    (card) => card.cards,
   );
 
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeader title="Browse Greeting Cards" />
+        <PageHeader title="browseGreetingCards" />
         <div className="w-full sm:w-fit">
           <SearchInput
             size="slim"
             value={searchValue}
-            placeholder="Search greeting cards"
+            placeholder="searchGreetingCards"
             onValueChange={(value) => {
               setSearchValue(value);
               debouncedTrackSearchGreetingsCard({ value });
@@ -70,7 +71,7 @@ function GreetingCardLists() {
                   title={title}
                   cards={cards}
                 />
-              )
+              ),
           )}
         </div>
       )}
@@ -79,6 +80,7 @@ function GreetingCardLists() {
 }
 
 function EmptyState() {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -91,10 +93,8 @@ function EmptyState() {
           />
         </figure>
         <EmptyHeader>
-          <EmptyTitle>No Card Found</EmptyTitle>
-          <EmptyDescription>
-            Please search different cards name.
-          </EmptyDescription>
+          <EmptyTitle>{t("noCardFound")}</EmptyTitle>
+          <EmptyDescription>{t("searchDiffCardsName")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </div>

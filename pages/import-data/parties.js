@@ -7,43 +7,50 @@ import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { PARTIES, ImportButton } from "@/components/import-data/import-btn";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
-import { NextSeo } from "next-seo";
 import { HeadingLg } from "@/components/ui/typography";
 import { CancelEditDialog } from "@/components/import-data/cancel-edit-dialog";
 
-export const balanceTypes = ["receivable", "payable"];
-export const partyTypes = ["customer", "supplier"];
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
+
+const balanceTypes = ["receivable", "payable"];
+const partyTypes = ["customer", "supplier"];
+if (process.env.NEXT_PUBLIC_REGION === "indonesia") {
+  balanceTypes.push("terima", "bayar");
+  partyTypes.push("pelanggan", "pemasok");
+}
 
 const tabOptions = [
   {
-    label: "Parties to Import",
+    label: "partiesToImport",
     value: "partiesToImport",
   },
   {
-    label: "Parties With Error",
+    label: "partiesWithError",
     value: "partiesWithError",
   },
 ];
 
 const missingErrorMessage = {
-  name: "Party Name is Missing",
-  party_type: "Party Type is Missing",
-  opening_balance: "opening Balance is Missing",
+  name: "partyNameIsMissing",
+  party_type: "partyTypeIsMissing",
+  opening_balance: "openingBalanceIsMissing",
 };
 
 const typeCastingErrorMessage = {
-  phone_number: "Error on Party Phone Number",
-  party_type: "Error on Party Type",
-  opening_balance: "Error on Opening balance",
-  balance_type: "Error on Balance Type",
+  phone_number: "errorOnPartyPhoneNo",
+  party_type: "errorOnPartyType",
+  opening_balance: "errorOnOpeningBalance",
+  balance_type: "errorOnBalanceType",
 };
 
 const alreadyExistErrorMessage = {
-  name: "Party name already exists.",
-  phone_number: "Party phone number already exists.",
+  name: "partyNameAlreadyExist",
+  phone_number: "partyPhoneNoAlreadyExist",
 };
 
 export default function ImportPartiesPage() {
+  const { t } = useTranslation();
   const [data, setData] = useState([]);
   const [errors, setErrors] = useState([]);
   const partiesToImport = [];
@@ -56,18 +63,22 @@ export default function ImportPartiesPage() {
 
   data.forEach((row) => {
     let error = false;
+    // Make a copy of original row so we can mutate it without causing any bugs
     let modifiedRow = { ...row };
+
     const errorEntry = errors.find(
       (error) => parseInt(Object.keys(error)[0]) === row.local_id,
     )?.[row.local_id];
 
     for (const column in row) {
       const cell = modifiedRow[column];
+
       if (errorEntry?.[column]) {
         error = true;
+
         modifiedRow[column] = {
           type: "error",
-          title: cell ? cell : "Missing",
+          title: cell ? cell : t("missing"),
           message: !cell
             ? missingErrorMessage[column]
             : errorEntry[column]?.[0],
@@ -79,8 +90,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Missing",
-            message: missingErrorMessage[column],
+            title: t("missing"),
+            message: t(missingErrorMessage[column]),
             [column]: cell,
           };
         }
@@ -92,8 +103,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
-            message: alreadyExistErrorMessage[column],
+            title: cell || t("error"),
+            message: t(alreadyExistErrorMessage[column]),
             [column]: cell,
           };
         } else {
@@ -104,8 +115,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
-            message: typeCastingErrorMessage[column],
+            title: cell || t("error"),
+            message: t(typeCastingErrorMessage[column]),
             [column]: cell,
           };
         }
@@ -120,9 +131,9 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: cell || "Error",
+            title: cell || t("error"),
             message: cell
-              ? `"${cell}" is not a  valid choice.`
+              ? t("isNotAValidChoiceFill", { choice: cell })
               : typeCastingErrorMessage[column],
             [column]: cell,
           };
@@ -132,8 +143,8 @@ export default function ImportPartiesPage() {
           error = true;
           modifiedRow[column] = {
             type: "error",
-            title: "Error",
-            message: typeCastingErrorMessage[column],
+            title: t("error"),
+            message: t(typeCastingErrorMessage[column]),
             [column]: cell,
           };
         } else if (cell < 0) {
@@ -142,6 +153,7 @@ export default function ImportPartiesPage() {
         }
       }
     }
+
     if (error) {
       partiesWithError.push(modifiedRow);
     } else {
@@ -176,18 +188,18 @@ export default function ImportPartiesPage() {
 
   return (
     <>
-      <NextSeo title="Import Parties" />
+      <NextSeo title="importParties" />
       <Page>
         {!!data.length ? (
           <Fragment>
-            <div className="gap-x-3 flex items-center">
+            <div className="flex items-center gap-x-3">
               <CancelEditDialog
                 onBack={() => {
                   setData([]);
                   setErrors([]);
                 }}
               />
-              <HeadingLg>Confirm Import Parties</HeadingLg>
+              <HeadingLg>{t("confirmImportParties")}</HeadingLg>
               <PageActions>
                 <ImportButton
                   type={PARTIES}
@@ -202,7 +214,7 @@ export default function ImportPartiesPage() {
               <TabsList>
                 {tabOptions.map(({ label, value }) => (
                   <TabsTrigger key={label} value={value}>
-                    {label} (
+                    {t(label)} (
                     {value === "partiesWithError"
                       ? partiesWithError.length
                       : partiesToImport.length}
@@ -210,7 +222,7 @@ export default function ImportPartiesPage() {
                   </TabsTrigger>
                 ))}
               </TabsList>
-              <div className="mt-6 w-full">
+              <div className="w-full mt-6">
                 <TabsContent value={tabOptions[0].value}>
                   <PartiesTable
                     deleteRow={deleteRow}
@@ -220,11 +232,11 @@ export default function ImportPartiesPage() {
                 </TabsContent>
                 <TabsContent value={tabOptions[1].value}>
                   <PartiesTable
+                    isError
+                    errors={errors}
                     deleteRow={deleteRow}
                     updateRow={updateRow}
                     data={partiesWithError}
-                    errors={errors}
-                    isError
                   />
                 </TabsContent>
               </div>
@@ -232,8 +244,8 @@ export default function ImportPartiesPage() {
           </Fragment>
         ) : (
           <Fragment>
-            <PageHeader title="Import Parties in 3 Steps" />
-            <div className="mt-6 grid md:grid-cols-2 gap-8">
+            <PageHeader title="importPartiesIn3Steps" />
+            <div className="grid gap-8 mt-6 md:grid-cols-2">
               <ImportPartiesSteps />
               <CsvDropzone type={PARTIES} populate={populate} />
             </div>
@@ -244,4 +256,4 @@ export default function ImportPartiesPage() {
   );
 }
 
-DashboardLayoutWrapper(ImportPartiesPage, "import_bulk");
+DashboardLayoutWrapper(ImportPartiesPage);

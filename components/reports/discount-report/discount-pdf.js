@@ -20,7 +20,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const DiscountPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -28,35 +28,35 @@ export const DiscountPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Discount Report"
+            title="discountReport"
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
             <ReportPDFLabelValueDisplay
-              label="Total Sales Discount"
               width="85"
+              label="totalSalesDiscount"
               value={currencyPositionFormatter(
-                pdfProps?.totalSalesDiscount ?? 0
+                pdfProps?.totalSalesDiscount ?? 0,
               )}
             />
             <ReportPDFLabelValueDisplay
-              label="Total Purchase Discount"
               width="85"
+              label="totalPurchaseDiscount"
               value={currencyPositionFormatter(
-                pdfProps?.totalPurchaseDiscount ?? 0
+                pdfProps?.totalPurchaseDiscount ?? 0,
               )}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Entries"
+            infoTitle="totalEntries"
             infoValue={pdfProps?.totalEntries}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Party Name</PDFTableHead>
-              <PDFTableHead>Total Sales Discount</PDFTableHead>
-              <PDFTableHead>Total Purchase Discount</PDFTableHead>
+              <PDFTableHead>{t("partyName")}</PDFTableHead>
+              <PDFTableHead>{t("totalSalesDiscount")}</PDFTableHead>
+              <PDFTableHead>{t("totalPurchaseDiscount")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => (
               <PDFTableRow key={report.idx}>

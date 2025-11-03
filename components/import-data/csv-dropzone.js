@@ -1,7 +1,7 @@
 import * as XLSX from "xlsx";
 import { useCallback, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { cn } from "@/utils";
+import { cn, sanitizeExcelValueOfObj, sheetHeaderMapper } from "@/utils";
 import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 import { useItemBulkCreate } from "@/query-mutations/items";
@@ -12,31 +12,29 @@ import { useShallow } from "zustand/react/shallow";
 import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "next-i18next";
+import { countries, region } from "@/config/region";
 
 const customDropzoneMessage = {
   "file-invalid-type": {
-    title: "Incorrect File Format",
-    description:
-      "It seems like the file format is incorrect. Please make sure you are uploading a valid Excel file.",
+    title: "incorrectFileFormat",
+    description: "incorrectFileFormatDesc",
   },
   "file-invalid-columns": {
-    title: "Incorrect File Columns",
-    description:
-      "It seems like the columns in your uploaded Excel file do not match the expected format. Please ensure your file has the correct column names & try again.",
+    title: "incorrectFileColumns",
+    description: "incorrectFileColumnsDesc",
   },
   "file-too-large": {
-    title: "Import Limit Exceeded",
-    description:
-      " It seems like the number of entries in your file exceeds your maximum limit for a single import. Please upload a file smaller than 1MB or with 500 or less items for each upload & try again.",
+    title: "importLimitExceeded",
+    description: "importLimitExceededDesc",
   },
   "file-empty": {
-    title: "Empty File",
-    description:
-      " It seems like the file is empty. Please upload file with valid items & try again.",
+    title: "emptyFile",
+    description: "emptyFileDesc",
   },
   "server-error": {
-    title: "Server Error",
-    description: "It seems like there was an error in the server.",
+    title: "serverError",
+    description: "serverErrorDesc",
   },
 };
 
@@ -50,21 +48,33 @@ const trimValue = (value) => {
 
 const formatNumber = (num, size = 2) => {
   if (!num) return 0;
-  return typeof num === "number"
-    ? parseFloat(parseFloat(num).toFixed(size))
-    : typeof num === "string"
-    ? num.trim()
-    : num;
+  let parsedNum =
+    typeof num === "number"
+      ? parseFloat(parseFloat(num).toFixed(size))
+      : typeof num === "string"
+        ? num.trim()
+        : num;
+
+  if (
+    countries[process.env.NEXT_PUBLIC_REGION]?.name === countries.indonesia.name
+  ) {
+    parsedNum =
+      typeof parsedNum === "string"
+        ? parsedNum.replace(/[,]/g, ".")
+        : parsedNum;
+  }
+
+  return parsedNum;
 };
 
 //maxrows is 501 since header is counted as a row
 function CsvDropzone({ type, populate, maxRows = 501 }) {
+  const { t } = useTranslation();
   //for quantity related inputs, we access decimal places from inv settings
-
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-    }))
+    })),
   );
 
   const [error, setError] = useState("");
@@ -136,8 +146,11 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
         }
 
         const [sheetColumns, ...sheetDataWithoutColumns] = sheetData;
+
         const columnMapping = sheetColumns.reduce((acc, column, index) => {
-          acc[column] = index;
+          const trimColumn = trimValue(column).toLowerCase();
+          const mappedTitle = sheetHeaderMapper(trimColumn, type);
+          acc[mappedTitle] = index;
           return acc;
         }, {});
 
@@ -146,56 +159,67 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             setLoading(false);
             return setError("file-invalid-type");
           }
+
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = trimValue(
-              data[columnMapping["Receivable/Payable"]]?.toLowerCase() || ""
+              data[columnMapping["receivable/payable"]]?.toLowerCase() || "",
             );
+
             const partyType =
-              data[columnMapping["Customer/Supplier"]] || "customer";
-            const openingBalance = data[columnMapping["Opening Balance"]];
+              data[columnMapping["customer/supplier"]] || "customer";
+
+            const openingBalance = data[columnMapping["opening balance"]];
+
             const adjustedOpeningBalance =
               balanceType === "payable"
                 ? -Math.abs(openingBalance)
                 : openingBalance;
-            return {
+
+            return sanitizeExcelValueOfObj({
               local_id: index,
-              name: trimValue(data[columnMapping["Party Name"]]),
-              phone_number: trimValue(data[columnMapping["Phone Number"]]),
+              name: trimValue(data[columnMapping["party name"]]),
+              phone_number: trimValue(data[columnMapping["phone number"]]),
               opening_balance: formatNumber(adjustedOpeningBalance),
               party_type: trimValue(partyType?.toLowerCase()),
-              address: trimValue(data[columnMapping["Address"]]) || "",
+              address: trimValue(data[columnMapping["address"]]) || "",
               balance_type: balanceType,
-            };
+            });
           });
+
           setData(payload);
           createBulkPartyMutation.mutate(payload);
         } else {
-          if (!itemColumns.every((column) => column in columnMapping)) {
+          const isValidColumns = itemColumns.every(
+            (column) => column in columnMapping,
+          );
+
+          if (!isValidColumns) {
             setLoading(false);
             return setError("file-invalid-type");
           }
+
           const payload = sheetDataWithoutColumns.map((data, index) => {
-            return {
+            return sanitizeExcelValueOfObj({
               local_id: index,
-              name: trimValue(data[columnMapping["Item Name"]]) || "",
-              category: trimValue(data[columnMapping["Category"]]) || "General",
-              sales_price: formatNumber(data[columnMapping["Sales Price"]]),
+              name: trimValue(data[columnMapping["item name"]]) || "",
+              category: trimValue(data[columnMapping["category"]]) || "General",
+              sales_price: formatNumber(data[columnMapping["sales price"]]),
               purchase_price: formatNumber(
-                data[columnMapping["Purchase Price"]]
+                data[columnMapping["purchase price"]],
               ),
               opening_stock: formatNumber(
-                data[columnMapping["Opening Stock"]],
-                inventorySettings.decimalPlaces
+                data[columnMapping["opening stock"]],
+                inventorySettings.decimalPlaces,
               ),
               low_stock: formatNumber(
-                data[columnMapping["Low Stock"]],
-                inventorySettings.decimalPlaces
+                data[columnMapping["low stock"]],
+                inventorySettings.decimalPlaces,
               ),
-              code: trimValue(data[columnMapping["Item Code"]]) || "",
-              description: trimValue(data[columnMapping["Description"]] || ""),
-            };
+              code: trimValue(data[columnMapping["item code"]]) || "",
+              hs_code: trimValue(data[columnMapping["hs code"]]) || "",
+              description: trimValue(data[columnMapping["description"]] || ""),
+            });
           });
-
           setData(payload);
           createBulkItemMutation.mutate(payload);
         }
@@ -203,7 +227,13 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
       reader.readAsArrayBuffer(file);
     },
-    [maxRows, createBulkPartyMutation, createBulkItemMutation, type]
+    [
+      type,
+      maxRows,
+      createBulkPartyMutation,
+      createBulkItemMutation,
+      inventorySettings.decimalPlaces,
+    ],
   );
 
   const { getRootProps, getInputProps } = useDropzone({
@@ -220,7 +250,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
       <div
         className={cn(
           "h-full bg-secondary flex flex-col items-center justify-center rounded-4 p-8 border-dashed border-border border-2",
-          error && "border-error"
+          error && "border-error",
         )}
       >
         {isLoading ? (
@@ -243,7 +273,9 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
                 ></path>
               </svg>
             </span>
-            <BodySm className="mt-[30px]">Uploading & Analyzing File...</BodySm>
+            <BodySm className="mt-[30px]">
+              {`${t("uploadingAndAnalyzingFile")}...`}
+            </BodySm>
           </div>
         ) : !!error ? (
           <div className="max-w-[90%] flex flex-col text-center items-center justify-center">
@@ -275,13 +307,13 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               </g>
             </svg>
             <BodyMd className="mt-4 font-semibold">
-              {customDropzoneMessage[error]?.title}
+              {t(customDropzoneMessage[error]?.title)}
             </BodyMd>
             <BodySm className="mt-1.5 mb-4">
-              {customDropzoneMessage[error]?.description}
+              {t(customDropzoneMessage[error]?.description)}
             </BodySm>
             <Button size="2" intent="outline">
-              Upload again
+              {t("uploadAgain")}
             </Button>
           </div>
         ) : (
@@ -303,13 +335,11 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
             </svg>
             <BodyMd className="mb-2">
               <BodyMd as="span" className="font-medium">
-                Click to Upload
+                {t("clickToUpload")}
               </BodyMd>{" "}
-              or drag and drop
+              {t("orDragAndDrop")}
             </BodyMd>
-            <BodySm>
-              Only excel file upto 500 entries & 1MB is supported.
-            </BodySm>
+            <BodySm>{t("excelFileUploadDesc")}</BodySm>
           </>
         )}
       </div>

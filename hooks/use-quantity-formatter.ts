@@ -5,7 +5,7 @@ export function useQuantityFormatter() {
   const inventoryDecimalFormatter = useInventoryDecimalFormatter();
   const numberFormatter = useNumberFormatter();
   return (number: number) => {
-    let formattedQuantity = numberFormatter(inventoryDecimalFormatter(+number));
-    return formattedQuantity;
+    const output = numberFormatter(inventoryDecimalFormatter(+number));
+    return output;
   };
 }

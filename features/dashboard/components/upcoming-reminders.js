@@ -29,6 +29,7 @@ import {
   DashboardContent,
   DashboardHeader,
 } from "./dashboard-card";
+import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 
 const REMINDERS_TYPE_ICON_MAPPINGS = {
@@ -92,6 +93,7 @@ const REMINDERS_TYPE_ICON_MAPPINGS = {
 };
 
 function UpcomingReminders() {
+  const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
   const { data, isLoading } = useInfiniteRemindersList({ completed: false });
 
@@ -104,7 +106,9 @@ function UpcomingReminders() {
   return (
     <DashboardCard>
       <DashboardHeader>
-        <HeadingMd>Upcoming Reminders ({totalRemindersCount})</HeadingMd>
+        <HeadingMd>
+          {t("upcomingReminders")} ({totalRemindersCount})
+        </HeadingMd>
         {hasReminders && !isCurrentBusinessArchived() ? (
           <AddReminderDialog>
             <Tooltip>
@@ -115,7 +119,7 @@ function UpcomingReminders() {
                   </IconButton>
                 </TooltipTrigger>
               </DialogTrigger>
-              <TooltipContent title="Add New Reminder" />
+              <TooltipContent title="addNewReminder" />
             </Tooltip>
           </AddReminderDialog>
         ) : null}
@@ -154,7 +158,7 @@ function UpcomingReminders() {
               iconEnd={ChevronRight}
               href="/business-tools/reminders"
             >
-              View all Reminders
+              {t("viewAllReminders")}
             </ButtonLink>
           </div>
         ) : null}
@@ -168,7 +172,7 @@ function AddReminderDialog({ children }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {children}
-      <DialogContentBordered title="Add New Reminder" className="max-w-[600px]">
+      <DialogContentBordered title="addNewReminder" className="max-w-[600px]">
         <AddEditReminderForm onSaveReminder={() => setOpen(false)} />
       </DialogContentBordered>
     </Dialog>
@@ -176,20 +180,20 @@ function AddReminderDialog({ children }) {
 }
 
 function UpcomingRemindersEmptyState() {
+  const { t } = useTranslation();
   return (
     <Empty className="py-10">
       <EmptyHeader>
-        <EmptyTitle className="text-16">Reminders Not Created Yet!</EmptyTitle>
-        <EmptyDescription>
-          Looks like you haven&apos;t created any reminders yet. Click Add New
-          Reminder to create.
-        </EmptyDescription>
+        <EmptyTitle className="text-16">
+          {t("reminderNotCreatedYet")}
+        </EmptyTitle>
+        <EmptyDescription>{t("reminderNotCreatedDesc")}</EmptyDescription>
       </EmptyHeader>
       <EmptyFooter>
         <AddReminderDialog>
           <DialogTrigger asChild>
             <Button size="2" intent="neutralAccent" iconStart={PlusIcon}>
-              Add New Reminder
+              {t("addNewReminder")}
             </Button>
           </DialogTrigger>
         </AddReminderDialog>

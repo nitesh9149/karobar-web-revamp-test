@@ -23,8 +23,10 @@ import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-
 import { useDebounce } from "@/hooks/use-debounce";
 import { TextHoverCard } from "@/components/hover-cards";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useTranslation } from "next-i18next";
 
 export function UnitsTable() {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search);
   const { data, isLoading, fetchNextPage, isFetching, isFetchingNextPage } =
@@ -50,7 +52,7 @@ export function UnitsTable() {
             size="slim"
             value={search}
             onValueChange={setSearch}
-            placeholder="Search unit..."
+            placeholder={`${t("searchUnit")}...`}
           />
         </div>
       </div>
@@ -63,9 +65,9 @@ export function UnitsTable() {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Unit Name</TableHead>
-                <TableHead>Short Unit Name</TableHead>
-                <TableHead action>Action</TableHead>
+                <TableHead>{t("unitName")}</TableHead>
+                <TableHead>{t("shortUnitName")}</TableHead>
+                <TableHead action>{t("action")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -83,6 +85,7 @@ export function UnitsTable() {
                         )}
                       </TableCell>
                       <TableCell>{short || TABLE_FALLBACK_TEXT}</TableCell>
+
                       {/* changed to reflect UI */}
                       <TableCell action>
                         <div className="flex gap-2">
@@ -109,6 +112,7 @@ export function UnitsTable() {
 }
 
 function UnitEmptySection() {
+  const { t } = useTranslation();
   return (
     <div className="h-full grid place-content-center">
       <Empty>
@@ -121,10 +125,8 @@ function UnitEmptySection() {
           />
         </figure>
         <EmptyHeader className="max-w-[400px] px-3">
-          <EmptyTitle>No Unit Found</EmptyTitle>
-          <EmptyDescription>
-            To add New Units, click on the &apos;Add New Unit&apos; button.
-          </EmptyDescription>
+          <EmptyTitle>{t("noUnitFound")}</EmptyTitle>
+          <EmptyDescription>{t("clickToAddNewUnit")}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </div>

@@ -1,5 +1,3 @@
-"use client";
-
 import {
   AddStockIcon,
   ChevronDown,
@@ -55,7 +53,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
 
 export function ItemOperationDropdown({ item, type = "detailAction" }) {
   const {
@@ -64,6 +64,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
     setDropdownOpen,
     handleDialogItemOpenChange,
   } = useDialogWithDropdown();
+  const { t } = useTranslation();
 
   const [isAddStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [isReduceStockDialogOpen, setReduceStockDialogOpen] = useState(false);
@@ -78,7 +79,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
     onSuccess: (response) => {
       const message = response?.detail;
       toast({
-        title: message || "Item moved to recycle bin successfully.",
+        title: message || t("itemMovedToRecycleBin"),
       });
       setOpenDeleteItem(false);
     },
@@ -91,7 +92,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -107,6 +108,13 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
     !isPermissionEditItem &&
     !isPermissionDeleteItem &&
     !isPermissionCreateStock
+  )
+    return null;
+
+  if (
+    !isPermissionEditItem &&
+    !isPermissionDeleteItem &&
+    item?.item_type === "service"
   )
     return null;
 
@@ -134,15 +142,11 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                   </IconButton>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
-              <TooltipContent title="More Actions" />
+              <TooltipContent title="moreActions" />
             </Tooltip>
           ) : isPermissionCreateStock ? (
-            <Button
-              iconEnd={ChevronDown}
-              // className="flex-shrink-0"
-              size="2"
-            >
-              Adjust Stock
+            <Button size="2" iconEnd={ChevronDown}>
+              {t("adjustStock")}
             </Button>
           ) : null}
         </DropdownMenuTrigger>
@@ -150,7 +154,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
           {type === "tableAction" &&
             item?.item_type === "product" &&
             isPermissionCreateStock && (
-              <DropdownMenuLabel>Adjust Stock</DropdownMenuLabel>
+              <DropdownMenuLabel>{t("adjustStock")}</DropdownMenuLabel>
             )}
           {item?.item_type === "product" && isPermissionCreateStock && (
             <>
@@ -166,10 +170,10 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                     <DropdownMenuIcon>
                       <AddStockIcon />
                     </DropdownMenuIcon>
-                    Add Stock
+                    {t("addStock")}
                   </DropdownMenuItem>
                 </DialogTrigger>
-                <StockDialogContent title="Add Stock">
+                <StockDialogContent title="addStock">
                   <StockForm
                     type="add"
                     item={item}
@@ -195,11 +199,11 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                     <DropdownMenuIcon>
                       <ReduceStockIcon />
                     </DropdownMenuIcon>
-                    Reduce Stock
+                    {t("reduceStock")}
                   </DropdownMenuItem>
                 </DialogTrigger>
 
-                <StockDialogContent title="Reduce Stock">
+                <StockDialogContent title="reduceStock">
                   <StockForm
                     type="reduce"
                     item={item}
@@ -339,7 +343,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
             (isPermissionEditItem || isPermissionDeleteItem) && (
               <>
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("actions")}</DropdownMenuLabel>
                   {isPermissionEditItem && (
                     <Link
                       href={`/inventory/${item?.idx}/edit`}
@@ -351,7 +355,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                         <DropdownMenuIcon>
                           <EditIcon />
                         </DropdownMenuIcon>
-                        Edit Item
+                        {t("editItem")}
                       </DropdownMenuItem>
                     </Link>
                   )}
@@ -376,19 +380,19 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                           <DropdownMenuIcon>
                             <TrashIcon />
                           </DropdownMenuIcon>
-                          Delete Item
+                          {t("deleteItem")}
                         </DropdownMenuItem>
                       </AlertDialogTrigger>
 
                       <AlertDialogContentBasic
-                        title="Delete Item?"
-                        description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
+                        title={`${t("deleteItem")}?`}
+                        description="itemDeleteConfirm"
                         className="max-w-[432px]"
                       >
                         <AlertDialogFooter>
                           <AlertDialogCancel asChild>
                             <Button size="2" intent="outline">
-                              No, Keep
+                              {t("noKeep")}
                             </Button>
                           </AlertDialogCancel>
                           <ButtonWithLoader
@@ -397,7 +401,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
                             size="2"
                             intent="secondary"
                           >
-                            Yes, Delete
+                            {t("yesDelete")}
                           </ButtonWithLoader>
                         </AlertDialogFooter>
                       </AlertDialogContentBasic>
@@ -414,6 +418,7 @@ export function ItemOperationDropdown({ item, type = "detailAction" }) {
 
 export function ItemActionDropdown({ item }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const {
     dropdownOpen,
     setDropdownOpen,
@@ -430,9 +435,7 @@ export function ItemActionDropdown({ item }) {
   const deleteItemMutation = useDeleteInventoryItem({
     onSuccess: (response) => {
       const message = response?.detail;
-      toast({
-        title: message || "Item moved to recycle bin successfully.",
-      });
+      toast({ title: message || t("itemMovedToRecycleBin") });
       setDeleteDialogOpen(false);
       router.push("/inventory/item-detail");
     },
@@ -445,7 +448,7 @@ export function ItemActionDropdown({ item }) {
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -465,12 +468,12 @@ export function ItemActionDropdown({ item }) {
             <VerticalDotIcon />
           </IconButton> */}
           <Button
-            className="flex-shrink-0"
             size="2"
             intent="outline"
+            className="flex-shrink-0"
             iconStart={EditItemIcon}
           >
-            Manage Item
+            {t("manageItem")}
           </Button>
         </DropdownMenuTrigger>
 
@@ -486,7 +489,7 @@ export function ItemActionDropdown({ item }) {
                 <DropdownMenuIcon>
                   <EditIcon />
                 </DropdownMenuIcon>
-                Edit Item
+                {t("editItem")}
               </DropdownMenuItem>
             </Link>
           )}
@@ -510,28 +513,28 @@ export function ItemActionDropdown({ item }) {
                   <DropdownMenuIcon>
                     <TrashIcon />
                   </DropdownMenuIcon>
-                  Delete Item
+                  {t("deleteItem")}
                 </DropdownMenuItem>
               </AlertDialogTrigger>
 
               <AlertDialogContentBasic
-                title="Delete Item?"
-                description="Are you sure you want to delete this item? It will not be available in the inventory section after it is deleted."
+                title={`${t("deleteItem")}?`}
+                description={t("itemDeleteConfirm")}
                 className="max-w-[432px]"
               >
                 <AlertDialogFooter>
                   <AlertDialogCancel asChild>
                     <Button size="2" intent="outline">
-                      No, Keep
+                      {t("noKeep")}
                     </Button>
                   </AlertDialogCancel>
                   <ButtonWithLoader
-                    disabledAndLoading={deleteItemMutation.isPending}
-                    onClick={() => deleteItemMutation.mutate(item.idx)}
                     size="2"
                     intent="secondary"
+                    disabledAndLoading={deleteItemMutation.isPending}
+                    onClick={() => deleteItemMutation.mutate(item.idx)}
                   >
-                    Yes, Delete
+                    {t("yesDelete")}
                   </ButtonWithLoader>
                 </AlertDialogFooter>
               </AlertDialogContentBasic>

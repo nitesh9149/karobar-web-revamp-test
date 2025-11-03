@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cn } from "@/utils";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { HeadingLg } from "@/components/ui/typography";
@@ -7,10 +7,12 @@ import { GoBackButton } from "@/components/ui/go-back-button";
 import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 const SIDEBAR_WIDTH = 260;
 
 function Sidebar() {
+  const { t } = useTranslation();
   const { pathname } = useRouter();
   const business = useBusinessStore((state) => state.business);
   const role = useBusinessStore((state) => state.role);
@@ -57,7 +59,7 @@ function Sidebar() {
     >
       <div className="flex mb-6 gap-2 items-center ">
         <GoBackButton />
-        <HeadingLg>Settings</HeadingLg>
+        <HeadingLg>{t("settings")}</HeadingLg>
       </div>
       <ul className="flex flex-col gap-1.5">
         {getSettingLinks(business, {
@@ -67,13 +69,13 @@ function Sidebar() {
           isPermissionEditTransactionSettings:
             isPermissionEditTransactionSettings,
           isShowFeatureSettings: isShowFeatureSettings,
-          isAdmin: role === "Admin",
+          isAdmin: role === "admin",
         }).map((props) =>
           props ? (
             <SettingSidebarItem
+              key={props.title}
               activeHref={activeHref}
               updateActiveHref={updateActiveHref}
-              key={props.title}
               {...props}
             />
           ) : null,
@@ -91,6 +93,7 @@ function SettingSidebarItem({
   activeHref,
   updateActiveHref,
 }) {
+  const { t } = useTranslation();
   const isExpandable = !!categories?.length;
   const findFirstHref =
     isExpandable && categories.find((category) => category?.href)?.href;
@@ -120,7 +123,7 @@ function SettingSidebarItem({
           </span>
         )}
 
-        {title}
+        {t(title)}
         {isExpandable && (
           <span
             className={cn(
@@ -198,7 +201,7 @@ function SettingSidebarItem({
                       href={category.href}
                       onClick={() => updateActiveHref(category.href)}
                     >
-                      {category.title}
+                      {t(category.title)}
                     </Link>
                   </li>
                 ) : null;
@@ -270,7 +273,7 @@ const getSettingLinks = (business, permission) => {
           </svg>
         );
       },
-      title: "General",
+      title: "general",
       href: "/settings/general-settings",
     },
     {
@@ -329,69 +332,71 @@ const getSettingLinks = (business, permission) => {
           </svg>
         );
       },
-      title: "My Account",
+      title: "myAccount",
       href: "/settings/my-account",
     },
 
-    {
-      Icon({ useFill }) {
-        return useFill ? (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            fill="none"
-            viewBox="0 0 18 18"
-          >
-            <mask
-              id="mask0_3045_87079"
-              style={{ maskType: "alpha" }}
-              width="18"
-              height="18"
-              x="0"
-              y="0"
-              maskUnits="userSpaceOnUse"
-            >
-              <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-            </mask>
-            <g mask="url(#mask0_3045_87079)">
-              <path
-                fill="currentColor"
-                d="M3.769 15.75c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V8.287c-.288-.262-.51-.6-.666-1.012-.156-.413-.16-.863-.01-1.35l.788-2.55c.1-.325.278-.594.534-.806.257-.213.554-.319.891-.319h10.425c.338 0 .631.103.881.31.25.206.432.478.544.815l.788 2.55c.15.487.146.931-.01 1.331-.156.4-.378.744-.665 1.031v5.963c0 .412-.147.766-.441 1.06-.294.293-.647.44-1.06.44h-10.5zm6.9-8.25c.337 0 .593-.116.768-.347.175-.231.244-.49.207-.778L11.23 3.75H9.77v2.775c0 .262.087.49.262.684.175.194.388.291.638.291zm-3.375 0a.92.92 0 00.703-.29.969.969 0 00.272-.685V3.75H6.806l-.412 2.625a.95.95 0 00.196.787.862.862 0 00.704.338zm-3.338 0a.825.825 0 00.59-.244c.17-.162.273-.369.31-.619L5.27 3.75H3.806l-.75 2.513c-.075.25-.034.518.122.806.156.287.416.431.778.431zm10.125 0c.363 0 .625-.144.788-.431.162-.288.2-.556.112-.806l-.787-2.513h-1.425l.412 2.888c.038.25.14.456.31.618a.825.825 0 00.59.244z"
-              ></path>
-            </g>
-          </svg>
-        ) : (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
-            fill="none"
-            viewBox="0 0 18 18"
-          >
-            <mask
-              id="mask0_3045_86975"
-              style={{ maskType: "alpha" }}
-              width="18"
-              height="18"
-              x="0"
-              y="0"
-              maskUnits="userSpaceOnUse"
-            >
-              <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-            </mask>
-            <g mask="url(#mask0_3045_86975)">
-              <path
-                fill="currentColor"
-                d="M3.769 15.75c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V8.287c-.288-.262-.51-.6-.666-1.012-.156-.413-.16-.863-.01-1.35l.788-2.55c.1-.325.278-.594.534-.806.257-.213.554-.319.891-.319h10.425c.338 0 .631.103.881.31.25.206.432.478.544.815l.788 2.55c.15.487.146.931-.01 1.331-.156.4-.378.744-.665 1.031v5.963c0 .412-.147.766-.441 1.06-.294.293-.647.44-1.06.44h-10.5zm6.9-8.25c.337 0 .593-.116.768-.347.175-.231.244-.49.207-.778L11.23 3.75H9.77v2.775c0 .262.087.49.262.684.175.194.388.291.638.291zm-3.375 0a.92.92 0 00.703-.29.969.969 0 00.272-.685V3.75H6.806l-.412 2.625a.95.95 0 00.196.787.862.862 0 00.704.338zm-3.338 0a.825.825 0 00.59-.244c.17-.162.273-.369.31-.619L5.27 3.75H3.806l-.75 2.513c-.075.25-.034.518.122.806.156.287.416.431.778.431zm10.125 0c.363 0 .625-.144.788-.431.162-.288.2-.556.112-.806l-.787-2.513h-1.425l.412 2.888c.038.25.14.456.31.618a.825.825 0 00.59.244zM3.77 14.25h10.5V8.963a.452.452 0 01-.122.037h-.066c-.337 0-.634-.056-.89-.169a2.531 2.531 0 01-.76-.543c-.225.224-.481.4-.769.524a2.28 2.28 0 01-.918.188 2.393 2.393 0 01-1.725-.713c-.213.225-.46.4-.741.525a2.214 2.214 0 01-.91.188 2.49 2.49 0 01-.984-.188 2.443 2.443 0 01-.778-.524c-.262.262-.522.446-.778.553-.256.106-.547.159-.872.159h-.084a.19.19 0 01-.103-.037v5.287z"
-              ></path>
-            </g>
-          </svg>
-        );
-      },
-      title: isPersonalFinance ? "Personal Profile" : "Business Profile",
-      href: "/settings/business-profile",
-    },
+    isCurrentBusinessArchived()
+      ? null
+      : {
+          Icon({ useFill }) {
+            return useFill ? (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                fill="none"
+                viewBox="0 0 18 18"
+              >
+                <mask
+                  id="mask0_3045_87079"
+                  style={{ maskType: "alpha" }}
+                  width="18"
+                  height="18"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
+                >
+                  <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                </mask>
+                <g mask="url(#mask0_3045_87079)">
+                  <path
+                    fill="currentColor"
+                    d="M3.769 15.75c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V8.287c-.288-.262-.51-.6-.666-1.012-.156-.413-.16-.863-.01-1.35l.788-2.55c.1-.325.278-.594.534-.806.257-.213.554-.319.891-.319h10.425c.338 0 .631.103.881.31.25.206.432.478.544.815l.788 2.55c.15.487.146.931-.01 1.331-.156.4-.378.744-.665 1.031v5.963c0 .412-.147.766-.441 1.06-.294.293-.647.44-1.06.44h-10.5zm6.9-8.25c.337 0 .593-.116.768-.347.175-.231.244-.49.207-.778L11.23 3.75H9.77v2.775c0 .262.087.49.262.684.175.194.388.291.638.291zm-3.375 0a.92.92 0 00.703-.29.969.969 0 00.272-.685V3.75H6.806l-.412 2.625a.95.95 0 00.196.787.862.862 0 00.704.338zm-3.338 0a.825.825 0 00.59-.244c.17-.162.273-.369.31-.619L5.27 3.75H3.806l-.75 2.513c-.075.25-.034.518.122.806.156.287.416.431.778.431zm10.125 0c.363 0 .625-.144.788-.431.162-.288.2-.556.112-.806l-.787-2.513h-1.425l.412 2.888c.038.25.14.456.31.618a.825.825 0 00.59.244z"
+                  ></path>
+                </g>
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                fill="none"
+                viewBox="0 0 18 18"
+              >
+                <mask
+                  id="mask0_3045_86975"
+                  style={{ maskType: "alpha" }}
+                  width="18"
+                  height="18"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
+                >
+                  <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
+                </mask>
+                <g mask="url(#mask0_3045_86975)">
+                  <path
+                    fill="currentColor"
+                    d="M3.769 15.75c-.413 0-.766-.147-1.06-.44a1.445 1.445 0 01-.44-1.06V8.287c-.288-.262-.51-.6-.666-1.012-.156-.413-.16-.863-.01-1.35l.788-2.55c.1-.325.278-.594.534-.806.257-.213.554-.319.891-.319h10.425c.338 0 .631.103.881.31.25.206.432.478.544.815l.788 2.55c.15.487.146.931-.01 1.331-.156.4-.378.744-.665 1.031v5.963c0 .412-.147.766-.441 1.06-.294.293-.647.44-1.06.44h-10.5zm6.9-8.25c.337 0 .593-.116.768-.347.175-.231.244-.49.207-.778L11.23 3.75H9.77v2.775c0 .262.087.49.262.684.175.194.388.291.638.291zm-3.375 0a.92.92 0 00.703-.29.969.969 0 00.272-.685V3.75H6.806l-.412 2.625a.95.95 0 00.196.787.862.862 0 00.704.338zm-3.338 0a.825.825 0 00.59-.244c.17-.162.273-.369.31-.619L5.27 3.75H3.806l-.75 2.513c-.075.25-.034.518.122.806.156.287.416.431.778.431zm10.125 0c.363 0 .625-.144.788-.431.162-.288.2-.556.112-.806l-.787-2.513h-1.425l.412 2.888c.038.25.14.456.31.618a.825.825 0 00.59.244zM3.77 14.25h10.5V8.963a.452.452 0 01-.122.037h-.066c-.337 0-.634-.056-.89-.169a2.531 2.531 0 01-.76-.543c-.225.224-.481.4-.769.524a2.28 2.28 0 01-.918.188 2.393 2.393 0 01-1.725-.713c-.213.225-.46.4-.741.525a2.214 2.214 0 01-.91.188 2.49 2.49 0 01-.984-.188 2.443 2.443 0 01-.778-.524c-.262.262-.522.446-.778.553-.256.106-.547.159-.872.159h-.084a.19.19 0 01-.103-.037v5.287z"
+                  ></path>
+                </g>
+              </svg>
+            );
+          },
+          title: isPersonalFinance ? "personalProfile" : "businessProfile",
+          href: "/settings/business-profile",
+        },
     !permission?.isAdmin
       ? null
       : {
@@ -438,10 +443,10 @@ const getSettingLinks = (business, permission) => {
               </svg>
             );
           },
-          title: "Subscription",
+          title: "subscription",
           href: "/settings/subscription",
         },
-    !permission?.isShowFeatureSettings
+    !permission?.isShowFeatureSettings || isCurrentBusinessArchived()
       ? null
       : {
           Icon({ useFill }) {
@@ -499,31 +504,31 @@ const getSettingLinks = (business, permission) => {
               </svg>
             );
           },
-          title: "Feature Settings",
+          title: "featureSettings",
           categories: [
             !permission?.isPermissionEditPartySettings
               ? null
               : {
-                  title: "Parties",
+                  title: "parties",
                   href: "/settings/feature-settings/parties",
                 },
             isPersonalFinance || !permission?.isPermissionEditItemSettings
               ? null
               : {
-                  title: "Inventory",
+                  title: "inventory",
                   href: "/settings/feature-settings/inventory",
                 },
             !permission?.isPermissionEditTransactionSettings
               ? null
               : {
-                  title: "Transactions",
+                  title: "transactions",
                   href: "/settings/feature-settings/transactions",
                 },
 
             isPersonalFinance || !permission?.isPermissionEditInvoiceSettings
               ? null
               : {
-                  title: "Invoice Print",
+                  title: "invoicePrint",
                   href: "/settings/feature-settings/invoice-print",
                 },
           ],

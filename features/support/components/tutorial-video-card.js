@@ -10,7 +10,7 @@ import mixpanel from "@/lib/mixpanel";
 import { getYoutubeIdFromEmbedLink } from "@/utils";
 
 function TutorialVideoCard({ thumbnail, title, linkEmbed, videoLink }) {
-  let link =
+  const link =
     "https://www.youtube.com/embed/" + getYoutubeIdFromEmbedLink(videoLink);
 
   return (

@@ -26,13 +26,14 @@ import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { REGION } from "@/config/region";
+import { region } from "@/config/region";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { capitalize } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PhoneNumberWithDialCode } from "@/components/phone-number-with-dial-code";
 import { updateUserInfo } from "../services";
+import { useTranslation } from "next-i18next";
 
 export const AddPhoneNumberForm = ({
   updatePhoneNumber,
@@ -40,18 +41,19 @@ export const AddPhoneNumberForm = ({
   ...props
 }) => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const country = useUserCountry();
 
   const form = useForm({
     resolver: zodResolver(
       z.object({
         phoneNumber: z.string().regex(country.phoneNumberValidationRegex, {
-          message: "Invalid phone number format",
+          message: t("pleaseEnterValidPhone"),
         }),
-      })
+      }),
     ),
     defaultValues: {
-      dialCode: country.dialCode,
+      dialCode: country.phoneNumberCode,
       phoneNumber: "",
     },
   });
@@ -64,13 +66,13 @@ export const AddPhoneNumberForm = ({
       });
       openOtpDialog();
       updatePhoneNumber(values.phoneNumber);
-      toast({ title: data?.detail || "Otp Sent Successfully!!" });
+      toast({ title: data?.detail || t("otpSentSuccessfully") });
     } catch (error) {
       toast({
         intent: "destructiveOutline",
         title:
           capitalize(error?.response?.data?.detail?.phone_number?.[0]) ??
-          "Something went wrong!!",
+          t("somethingWentWrong"),
       });
     }
   }
@@ -84,12 +86,12 @@ export const AddPhoneNumberForm = ({
             name="phoneNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Add Phone Number</FormLabel>
+                <FormLabel>{t("addPhoneNumber")}</FormLabel>
                 <FormControl>
                   <PhoneNumberWithDialCode
                     intent="transparent"
+                    placeholder="enterYourPhoneNumber"
                     maxLength={country.phoneNumberLength}
-                    placeholder="Enter your number"
                     {...field}
                   />
                 </FormControl>
@@ -101,13 +103,13 @@ export const AddPhoneNumberForm = ({
 
         <DialogFooter>
           <DialogClose asChild>
-            <Button intent="outline">Cancel</Button>
+            <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
           <ButtonWithLoader
             type="submit"
             disabledAndLoading={form.formState.isSubmitting}
           >
-            Verify Number
+            {t("verifyNumber")}
           </ButtonWithLoader>
         </DialogFooter>
       </form>
@@ -127,8 +129,9 @@ const PhoneNumberComboBox = ({ value: currentCode, onChange }) => {
             iconEnd={UnfoldIcon}
             className="w-[150px] justify-between font-normal h-11 py-0"
           >
-            {REGION.countries.find(({ dialCode }) => dialCode === currentCode)
-              ?.dialCode ?? "Select Country Code"}
+            {region.countries.find(
+              ({ phoneNumberCode }) => phoneNumberCode === currentCode,
+            )?.phoneNumberCode ?? "Select Country Code"}
           </Button>
         </FormControl>
       </PopoverTrigger>
@@ -137,20 +140,20 @@ const PhoneNumberComboBox = ({ value: currentCode, onChange }) => {
           <CommandInput placeholder="Search country name" autoComplete="off" />
           <CommandEmpty>Country not found.</CommandEmpty>
           <CommandList>
-            {REGION.countries.map(({ name, dialCode, flag }) => (
+            {region.countries.map(({ name, phoneNumberCode, flag }) => (
               <CommandItem
-                key={dialCode}
-                value={dialCode}
+                key={phoneNumberCode}
+                value={phoneNumberCode}
                 onSelect={() => {
-                  onChange(dialCode);
+                  onChange(phoneNumberCode);
                   setPopoverOpen(false);
                 }}
               >
-                <CommandItemIndicator isSelected={currentCode === dialCode} />
-                <figure className="relative size-4 overflow-hidden mr-2">
-                  <Image src={flag} alt={`${name} Flag`} fill />
-                </figure>
-                {`${name} (${dialCode})`}
+                <CommandItemIndicator
+                  isSelected={currentCode === phoneNumberCode}
+                />
+                <span>{flag}</span>
+                <span>{`${name} (${phoneNumberCode})`}</span>
               </CommandItem>
             ))}
           </CommandList>

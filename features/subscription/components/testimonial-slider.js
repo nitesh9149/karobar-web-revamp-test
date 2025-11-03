@@ -4,22 +4,37 @@ import Image from "next/image";
 import { Card, CardBody } from "@/components/ui/card";
 import { IconButton } from "@/components/ui/icon-button";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
+import RegionImage from "@/components/region-image";
+import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { cn } from "@/utils";
 
 function TestimonialSlider({ testimonials }) {
+  const { t } = useTranslation();
+  const country = useUserCountry();
+  const isNepal = country.code === "np";
   return (
     <div className="flex flex-col gap-12 items-center justify-between h-full">
-      <div className="w-full h-full grid items-end">
+      <div
+        className={cn(
+          "w-full h-full grid items-end",
+          testimonials?.length === 0 && "items-center",
+        )}
+      >
         <figure className="w-full aspect-[1/0.6] relative ">
-          <Image
+          <RegionImage
             unoptimized
             fill
-            alt={`Testimonial Slider 1`}
-            src={`/img/login-slider-1.png`}
+            alt={t("onboardingTitle1")}
+            absolute={!isNepal}
+            src={isNepal ? "login-slider-1.png" : "/img/login-slider-1.png"}
             className="w-full h-full object-contain"
           />
         </figure>
       </div>
-      <TestimonialCardSlider testimonials={testimonials} />
+      {testimonials?.length > 0 && (
+        <TestimonialCardSlider testimonials={testimonials} />
+      )}
     </div>
   );
 }

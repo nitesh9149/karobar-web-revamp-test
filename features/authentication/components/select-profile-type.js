@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { BodyLg, BodyMd, HeadingXl } from "@/components/ui/typography";
 import {
@@ -6,11 +5,14 @@ import {
   LightAndClassicModeImage,
 } from "@/components/image-mode";
 import { ProfileTypeRadioGroup } from "@/components/profile-type-radio-group";
-import { REGION } from "@/config/region";
 import { LogoutAlertDialog } from "@/components/logout-alert-dialog";
 import { LogoutIcon } from "@/components/icons";
+import RegionImage from "@/components/region-image";
+import { useTranslation } from "@/lib/next-i18next";
 
 function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
+  const { t } = useTranslation();
+
   function handleFormSubmit(event) {
     event.preventDefault();
     afterSubmit();
@@ -20,27 +22,27 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
     <div className="md:p-12 mx-auto md:shadow-3 bg-background rounded-5  max-w-[550px] w-full">
       <div className="mb-16">
         <LightAndClassicModeImage>
-          <Image
+          <RegionImage
             alt="Logo for karobar"
             width={132}
             height={24}
-            src={REGION.logo.light}
+            src="logo-light.png"
           />
         </LightAndClassicModeImage>
         <DarkModeImage>
-          <Image
+          <RegionImage
             alt="Logo for karobar"
             width={132}
             height={24}
-            src={REGION.logo.dark}
+            src="logo-dark.png"
           />
         </DarkModeImage>
       </div>
       <form onSubmit={handleFormSubmit}>
         <div className="space-y-2">
-          <HeadingXl>Select Your Profile</HeadingXl>
+          <HeadingXl>{t("selectYourProfile")}</HeadingXl>
           <BodyLg as="p" className="font-normal text-default-secondary">
-            What will you use the app mostly for?
+            {t("appUsedFor")}
           </BodyLg>
         </div>
         <div className="mt-8">
@@ -79,19 +81,19 @@ function SelectProfileType({ profileType, setProfileType, afterSubmit }) {
               </g>
             </svg>
           </span>
+
           <BodyMd className="text-14">
-            You can also create & manage multiple profiles from the homepage
-            later.
+            {t("createManageMultipleProfileFromHomePage")}
           </BodyMd>
         </div>
         <div className="mt-16 flex items-center justify-between">
           <LogoutAlertDialog>
             <Button size="2" intent="plainError" iconStart={LogoutIcon}>
-              Logout
+              {t("logOut")}
             </Button>
           </LogoutAlertDialog>
           <ButtonWithLoader size="2" type="submit">
-            Continue
+            {t("continue")}
           </ButtonWithLoader>
         </div>
       </form>

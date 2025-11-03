@@ -20,6 +20,7 @@ import { useInfinitePartiesList } from "@/features/parties/queries-mutations";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 
 function PartiesLayout({ children }) {
@@ -48,6 +49,7 @@ function PartiesLayout({ children }) {
 }
 
 function PartiesEmptyView() {
+  const { t } = useTranslation();
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
@@ -62,16 +64,13 @@ function PartiesEmptyView() {
           className="w-full h-full object-contain"
         />
       </figure>
-      <EmptyTitle>Let’s add your First Party</EmptyTitle>
-      <EmptyDescription>
-        Click on the add new party button and manage receivables & payables with
-        them.
-      </EmptyDescription>
+      <EmptyTitle>{t("addYourFirstParty")}</EmptyTitle>
+      <EmptyDescription>{t("clickToAddNewParty")}</EmptyDescription>
       {!isCurrentBusinessArchived() && (
         <EmptyFooter>
           <AddEditPartyWithCustomField saveAndAddNew={false}>
             <Button size="2" iconStart={PlusIcon}>
-              Add New Party
+              {t("addNewParty")}
             </Button>
           </AddEditPartyWithCustomField>
 
@@ -82,7 +81,7 @@ function PartiesEmptyView() {
               iconStart={ImportIcon}
               href="/import-data/parties"
             >
-              Import Parties
+              {t("importParties")}
             </ButtonLink>
           )}
         </EmptyFooter>

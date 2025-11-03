@@ -17,13 +17,15 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationSection } from "@/components/pagination-section";
 import { LoadingIndicator } from "@/components/ui/loading-indicator";
-import { NextSeo } from "next-seo";
 import { useTickets } from "@/features/support/queries-mutations";
+import { NextSeo } from "@/lib/next-seo";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function SupportMessages() {
+  const { t } = useTranslation();
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedMessageType, setSelectedMessageType] = useState(
-    messageFilter[0].value
+    messageFilter[0].value,
   );
   const { data, isLoading, isPlaceholderData, isRefetching } = useTickets({
     page: currentPage,
@@ -31,6 +33,7 @@ export default function SupportMessages() {
     page_size: 10,
   });
   const searchResult = data?.results;
+
   searchResult?.forEach((element) => {
     element.images = [];
     if (element.image_1) {
@@ -43,16 +46,17 @@ export default function SupportMessages() {
       element.images.push(element.image_3);
     }
   });
+
   return (
     <>
-      <NextSeo title="Support Messages" />
+      <NextSeo title="supportMessages" />
       <section className="px-6 pb-6">
         <div className="max-w-[900px] mx-auto">
           <header className="flex gap-4 py-8 items-center justify-between flex-wrap">
             <div className="flex gap-2 items-center">
               <GoBackButton />
               <HeadingLg>
-                Support Messages {data?.count > 0 && `(${data?.count})`}
+                {t("supportMessages")} {data?.count > 0 && `(${data?.count})`}
               </HeadingLg>
             </div>
             <div className="flex gap-2 flex-wrap w-full sm:w-fit">
@@ -64,18 +68,18 @@ export default function SupportMessages() {
                 }}
               >
                 <SelectTrigger intent="outline" className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="All Messages">
-                    {
+                  <SelectValue placeholder={t("allMessages")}>
+                    {t(
                       messageFilter.find(
-                        (option) => option.value === selectedMessageType
-                      )?.title
-                    }
+                        (option) => option.value === selectedMessageType,
+                      )?.title,
+                    )}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {messageFilter.map((item) => (
                     <SelectItemWithItemText key={item.id} value={item.value}>
-                      {item.title}
+                      {t(item.title)}
                     </SelectItemWithItemText>
                   ))}
                 </SelectContent>
@@ -86,7 +90,7 @@ export default function SupportMessages() {
                   iconStart={PlusIcon}
                   className="w-full sm:w-auto"
                 >
-                  <span>Contact Support</span>
+                  <span>{t("contactSupport")}</span>
                 </Button>
               </ContactSupportDialog>
             </div>
@@ -118,7 +122,7 @@ export default function SupportMessages() {
                     remarks={remarks}
                     images={images}
                   />
-                )
+                ),
               )}
             </div>
           ) : isLoading ? (
@@ -132,8 +136,8 @@ export default function SupportMessages() {
             <div className="py-10">
               <EmptyResultState
                 imageSrc="/img/no-result.png"
-                title="No Support Messages found!"
-                description="There is no message in support. Let us know if you are facing problem by clicking contact support and our tech team will get on it."
+                title="noSupportMessagesFound"
+                description="noMessageInSupport"
               />
             </div>
           )}
@@ -141,15 +145,14 @@ export default function SupportMessages() {
             <div className="flex justify-between items-center mt-4">
               {!isLoading && (
                 <BodySm className="text-default">
-                  Showing {currentPage * 10 - 9} to{" "}
-                  {!isPlaceholderData && (
-                    <span>
-                      {(currentPage - 1) * 10 + searchResult?.length}{" "}
-                    </span>
-                  )}
-                  of {data?.count} results
+                  {t("showPaginationInfo", {
+                    start: currentPage * 10 - 9,
+                    end: (currentPage - 1) * 10 + searchResult?.length,
+                    total: data?.count,
+                  })}
                 </BodySm>
               )}
+
               <PaginationSection
                 pageSize={10}
                 pagesCount={data?.count}
@@ -170,7 +173,7 @@ export default function SupportMessages() {
 DashboardLayoutWrapper(SupportMessages);
 
 const messageFilter = [
-  { id: 1, title: "All Messages", value: "all" },
-  { id: 2, title: "Closed", value: "solved" },
-  { id: 3, title: "Open", value: "pending" },
+  { id: 1, title: "allMessages", value: "all" },
+  { id: 2, title: "closed", value: "solved" },
+  { id: 3, title: "open", value: "pending" },
 ];

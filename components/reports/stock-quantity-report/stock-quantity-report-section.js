@@ -34,42 +34,43 @@ import {
   DateRangeFilter,
   useDateRangeFilter,
 } from "@/components/date-range-filter";
-import { format } from "date-fns";
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
+import { useTranslation } from "@/lib/next-i18next";
 
 const STOCK_QUANTITY_COLUMN_MAP = [
-  { column: "Item Name", accessor: (value) => value?.name },
+  { column: "itemName", accessor: (value) => value?.name },
   {
-    column: "Opening Stock",
-    accessor: (value) => value?.opening_stock,
     type: "quantity",
+    column: "openingStock",
+    accessor: (value) => value?.opening_stock,
   },
   {
-    column: "Unit",
+    column: "unit",
     accessor: (value) => value?.primary_unit_title,
   },
   {
-    column: "Quantity In",
+    type: "quantity",
+    column: "quantityIn",
     accessor: (value) => value?.quantity_in,
-    type: "quantity",
   },
   {
-    column: "Quantity Out",
+    type: "quantity",
+    column: "quantityOut",
     accessor: (value) => value?.quantity_out,
-    type: "quantity",
   },
   {
-    column: "Closing Stock",
-    accessor: (value) => value?.closing_quantity,
     type: "quantity",
+    column: "closingStock",
+    accessor: (value) => value?.closing_quantity,
   },
 ];
 
 const StockQuantityReportSection = ({ type }) => {
   const router = useRouter();
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const quantityFormatter = useQuantityFormatter();
@@ -122,7 +123,7 @@ const StockQuantityReportSection = ({ type }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={stockCount}
-          title="Stock Quantity Report"
+          title="stockQuantityReport"
           filterObj={filterObj}
           disabled={isLoading || stockCount < 1}
           pdfProps={{
@@ -131,7 +132,7 @@ const StockQuantityReportSection = ({ type }) => {
             toDate: selectedDate?.to,
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
-              "All Category",
+              t("allCategory"),
           }}
           columnMap={STOCK_QUANTITY_COLUMN_MAP}
           fetchFn={getReportsStockQuantity}
@@ -143,7 +144,7 @@ const StockQuantityReportSection = ({ type }) => {
             <SearchInput
               size="slim"
               value={search}
-              placeholder="Search..."
+              placeholder={`${t("search")}...`}
               onValueChange={(value) => setSearch(value)}
             />
           </div>
@@ -155,11 +156,11 @@ const StockQuantityReportSection = ({ type }) => {
             }}
           >
             <SelectTrigger intent="outline" className="max-w-[150px]">
-              <SelectValue placeholder="All Categories" />
+              <SelectValue placeholder={t("allCategories")} />
             </SelectTrigger>
             <SelectContent className="max-w-[200px]">
               <SelectItemWithItemText value="all">
-                All Categories
+                {t("allCategories")}
               </SelectItemWithItemText>
               {categories?.map(({ idx, name }) => (
                 <SelectItemWithItemText key={idx} value={idx}>
@@ -177,7 +178,7 @@ const StockQuantityReportSection = ({ type }) => {
           />
         </div>
         {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="No Items Found!" />
+          <NotFoundSection type="items" title="noItemsFound" />
         ) : (
           <Table
             ref={tableContainerRef}
@@ -185,11 +186,11 @@ const StockQuantityReportSection = ({ type }) => {
           >
             <TableHeader>
               <TableRow>
-                <TableHead>Item Name</TableHead>
-                <TableHead>Opening Stock</TableHead>
-                <TableHead>Quantity In</TableHead>
-                <TableHead>Quantity Out</TableHead>
-                <TableHead>Closing Quantity</TableHead>
+                <TableHead>{t("itemName")}</TableHead>
+                <TableHead>{t("openingStock")}</TableHead>
+                <TableHead>{t("quantityIn")}</TableHead>
+                <TableHead>{t("quantityOut")}</TableHead>
+                <TableHead>{t("closingQuantity")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

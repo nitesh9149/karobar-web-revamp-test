@@ -12,9 +12,10 @@ import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
 import { toast, useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/router";
-import { snakeToCamelCase, setBusinessCookieAndReload } from "@/utils";
+import { snakeToCamelCase } from "@/utils";
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
+import { useNotificationStore } from "@/stores/notification";
 
 const businessKeys = {
   all: ["user", "business"],
@@ -42,6 +43,7 @@ function useDeleteBusiness() {
 
 function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const [businesses, updateUserInfo] = useUserStore(
     useShallow((state) => [state.user.businesses, state.updateUserInfo]),
@@ -77,7 +79,7 @@ function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
 
       onSuccess?.(data);
       toast({
-        title: "Business Info Updated Successfully",
+        title: t("businessInfoUpdatedSuccessfully"),
       });
     },
 
@@ -88,17 +90,15 @@ function useUpdateBusinessInfo({ onSuccess, onError } = {}) {
 }
 
 function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
   const switchBusiness = useBusinessStore((state) => state.switchBusiness);
+  const setLastSeen = useNotificationStore((s) => s.setLastSeen);
 
   return useMutation({
     mutationFn: createBusiness,
     onSuccess(data) {
       const businesses = data.businesses;
       // The first business will always be newly created one
-      const newlyCreatedBusiness = businesses[0];
+      const [newlyCreatedBusiness] = businesses;
 
       // track business creation parameters in mixpanel
       mixpanel.trackBusinessAccountCreate({
@@ -106,17 +106,9 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
         profileType: newlyCreatedBusiness.business.profile_type,
       });
 
-      updateUserInfo({ businesses });
-
-      if (router.pathname === "/account-setup") {
-        switchBusiness(newlyCreatedBusiness?.business?.idx, () => {
-          router.push("/");
-          queryClient.removeQueries({ queryKey: ["business"] });
-        });
-      } else {
-        setBusinessCookieAndReload(newlyCreatedBusiness?.business?.idx);
-      }
+      setLastSeen(newlyCreatedBusiness?.business?.idx, Date.now());
       onSuccess?.(data);
+      switchBusiness(newlyCreatedBusiness?.business?.idx);
     },
     onError(error) {
       toast({

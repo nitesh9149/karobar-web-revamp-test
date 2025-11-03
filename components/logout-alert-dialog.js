@@ -8,15 +8,17 @@ import {
   AlertDialogTrigger,
 } from "./ui/alert-dialog";
 import { Button } from "./ui/button";
+import { useTranslation } from "next-i18next";
 import { useLogout } from "@/features/authentication/queries-mutations";
 
 function LogoutAlertDialog({ children, onOpenChange }) {
+  const { t } = useTranslation();
   const { mutate: logout, isSuccess, isPending } = useLogout();
 
   return (
     <Fragment>
       {(isPending || isSuccess) && (
-        <RedirectLoader>Logging out.</RedirectLoader>
+        <RedirectLoader>{t("loggingOut")}.</RedirectLoader>
       )}
 
       <AlertDialog
@@ -27,17 +29,17 @@ function LogoutAlertDialog({ children, onOpenChange }) {
         <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
         <AlertDialogContentBasic
           hidden={isPending || isSuccess}
-          title="Logout?"
-          description="Are you sure you want to logout?"
+          title={`${t("logOut")}?`}
+          description={`${t("logoutConfirm")}`}
         >
           <AlertDialogFooter>
             <AlertDialogCancel asChild>
               <Button size="2" intent="outline">
-                Cancel
+                {t("cancel")}
               </Button>
             </AlertDialogCancel>
             <Button onClick={() => logout()} size="2" intent="danger">
-              Logout
+              {t("logOut")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContentBasic>

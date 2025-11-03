@@ -25,16 +25,18 @@ import { Input } from "@/components/ui/input";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
 import { useUpdateUser } from "../queries-mutations";
+import { useTranslation } from "@/lib/next-i18next";
 
 const MyAccountForm = () => {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const country = useUserCountry();
 
   const { updateUserInfo, user } = useUserStore(
     useShallow((state) => ({
       user: state.user,
       updateUserInfo: state.updateUserInfo,
-    }))
+    })),
   );
 
   const [isOtpDialogOpen, setIsOtpDialogOpen] = useState(false);
@@ -53,7 +55,7 @@ const MyAccountForm = () => {
         });
 
         toast({
-          title: "User Info Updated Successfully!!",
+          title: t("userInfoUpdatedSuccessfully"),
         });
       }
     },
@@ -80,7 +82,7 @@ const MyAccountForm = () => {
             type: "custom",
             message: message,
           },
-          { shouldFocus: true }
+          { shouldFocus: true },
         );
       }
 
@@ -93,7 +95,7 @@ const MyAccountForm = () => {
       if (message) {
         toast({
           intent: "destructiveOutline",
-          title: message || "Something went wrong",
+          title: message || t("somethingWentWrong"),
         });
       }
     },
@@ -106,20 +108,20 @@ const MyAccountForm = () => {
         fullName: z
           .string()
           .trim()
-          .min(1, { message: "Please enter your Full Name" }),
+          .min(1, { message: t("pleaseEnterYourFullName") }),
         phoneNumber: z
           .string()
           .regex(country.phoneNumberValidationRegex, {
-            message: "Invalid phone number format",
+            message: t("pleaseEnterValidPhone"),
           })
           .optional()
           .or(z.literal("")),
         email: z
           .string()
-          .email({ message: "Please enter valid Email" })
+          .email({ message: t("enterValidEmailAddress") })
           .optional()
           .or(z.literal("")),
-      })
+      }),
     ),
 
     defaultValues: {
@@ -153,8 +155,11 @@ const MyAccountForm = () => {
     <Fragment>
       <Dialog open={isOtpDialogOpen} onOpenChange={setIsOtpDialogOpen}>
         <DialogContentBasic
-          title="Verify OTP"
-          description={`An OTP code has been sent to ${country.dialCode} ${phoneNumber}`}
+          title="verifyOTP"
+          description={t("enterVerificationCode", {
+            code: country.phoneNumberCode,
+            phone: phoneNumber,
+          })}
           className="p-6 max-w-md overflow-y-auto"
         >
           <OtpContainer
@@ -179,7 +184,9 @@ const MyAccountForm = () => {
           onSubmit={form.handleSubmit(onSubmit)}
           className="bg-background border border-soft rounded-4"
         >
-          <BodyMd className="font-semibold py-4 px-6">Basic Information</BodyMd>
+          <BodyMd className="font-semibold py-4 px-6">
+            {t("basicInformation")}
+          </BodyMd>
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_110px] gap-8 p-6 border-t border-soft">
             <div className="lg:order-last">
               <FormField
@@ -189,13 +196,12 @@ const MyAccountForm = () => {
                   <FormItem>
                     <FormControl>
                       <ImageUpload
-                        placeholder="Upload Photo"
+                        type="file"
+                        accept="image/*"
                         value={value}
                         onChange={(file) => {
                           onChange(file);
                         }}
-                        type="file"
-                        accept="image/*"
                       />
                     </FormControl>
                   </FormItem>
@@ -208,9 +214,9 @@ const MyAccountForm = () => {
                 name="fullName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Your Name</FormLabel>
+                    <FormLabel>{t("yourName")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your Name" {...field} />
+                      <Input placeholder="enterYourName" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -222,11 +228,11 @@ const MyAccountForm = () => {
                 name="phoneNumber"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Your Phone Number</FormLabel>
+                    <FormLabel>{t("yourPhoneNumber")}</FormLabel>
                     <FormControl>
                       <PhoneNumberWithDialCode
                         readOnly={!allowPhoneNumberChange}
-                        placeholder="Enter your Phone Number"
+                        placeholder="enterYourPhoneNumber"
                         maxLength={country.phoneNumberLength}
                         {...field}
                       />
@@ -241,9 +247,9 @@ const MyAccountForm = () => {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Your Email</FormLabel>
+                    <FormLabel>{t("yourEmail")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your Email" {...field} />
+                      <Input placeholder="enterYourEmail" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -255,11 +261,11 @@ const MyAccountForm = () => {
           <div className="w-full flex items-center justify-between py-4 border-t border-soft px-6">
             <LogoutAlertDialog>
               <Button
-                iconStart={LogoutIcon}
-                intent="plainError"
                 className="px-0"
+                intent="plainError"
+                iconStart={LogoutIcon}
               >
-                Logout
+                {t("logOut")}
               </Button>
             </LogoutAlertDialog>
 
@@ -268,7 +274,7 @@ const MyAccountForm = () => {
               className="px-3"
               disabledAndLoading={isPending}
             >
-              Update Account
+              {t("updateAccount")}
             </ButtonWithLoader>
           </div>
         </form>

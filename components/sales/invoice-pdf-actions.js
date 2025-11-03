@@ -40,6 +40,7 @@ import {
 } from "@/query-mutations/sales";
 import { INVOICE_TYPE_LINK } from "./create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "next-i18next";
 
 const InvoicePdfActions = ({
   type = "sale",
@@ -47,6 +48,7 @@ const InvoicePdfActions = ({
   isPdfActions = true,
   disabled = false,
 }) => {
+  const { t } = useTranslation();
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const {
     dropdownOpen,
@@ -88,7 +90,7 @@ const InvoicePdfActions = ({
                 </IconButton>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent title="More Actions" />
+            <TooltipContent title={t("moreActions")} />
           </Tooltip>
         )}
         <DropdownMenuContent align="end" hidden={dialogOpen}>
@@ -123,14 +125,14 @@ const InvoicePdfActions = ({
                 <DropdownMenuItem
                   onSelect={() =>
                     router.push(
-                      `${INVOICE_TYPE_LINK[type]}/${invoiceDetails?.idx}`
+                      `${INVOICE_TYPE_LINK[type]}/${invoiceDetails?.idx}`,
                     )
                   }
                 >
                   <DropdownMenuIcon>
                     <EditIcon />
                   </DropdownMenuIcon>
-                  Edit Invoice
+                  {t("editInvoice")}
                 </DropdownMenuItem>
               )}
 
@@ -159,7 +161,7 @@ const InvoicePdfActions = ({
                       <DropdownMenuIcon>
                         <TrashIcon />
                       </DropdownMenuIcon>
-                      Delete Invoice
+                      {t("deleteInvoice")}
                     </DropdownMenuItem>
                   </DeleteInvoiceAlertDialog>
                 </AlertDialog>
@@ -179,80 +181,33 @@ export function DeleteInvoiceAlertDialog({
   children,
   type,
 }) {
-  const { toast } = useToast();
   const router = useRouter();
+  const { toast } = useToast();
+  const { t } = useTranslation();
 
-  const deleteSalesMutation = useDeleteSales({
-    onSuccess: (response) => {
-      isPdfActions && router.push(INVOICE_TYPE_LINK[type]);
+  const onSuccess = (response) => {
+    isPdfActions && router.push(INVOICE_TYPE_LINK[type]);
+    const message =
+      response?.detail ?? t("deletedSuccessfully", { text: t("invoice") });
+    toast({ title: message });
+    afterSuccess();
+  };
 
-      const message = response?.detail;
+  const onError = ({ response }) => {
+    const message =
+      response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
+
+    if (message) {
       toast({
-        title: message || `Invoice deleted successfully.`,
+        intent: "destructiveOutline",
+        title: message || t("somethingWentWrong"),
       });
-      afterSuccess();
-    },
+    }
+  };
 
-    onError: ({ response }) => {
-      const message =
-        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
-
-      if (message) {
-        toast({
-          intent: "destructiveOutline",
-          title: message || "Something went wrong",
-        });
-      }
-    },
-  });
-
-  const deleteQuotationMutation = useDeleteQuotation({
-    onSuccess: (response) => {
-      isPdfActions && router.push(INVOICE_TYPE_LINK[type]);
-
-      const message = response?.detail;
-      toast({
-        title: message || `Invoice deleted successfully.`,
-      });
-      afterSuccess();
-    },
-
-    onError: ({ response }) => {
-      const message =
-        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
-
-      if (message) {
-        toast({
-          intent: "destructiveOutline",
-          title: message || "Something went wrong",
-        });
-      }
-    },
-  });
-
-  const deletePurchaseMutation = useDeletePurchase({
-    onSuccess: (response) => {
-      isPdfActions && router.push(INVOICE_TYPE_LINK[type]);
-
-      const message = response?.detail;
-      toast({
-        title: message || `Invoice deleted successfully.`,
-      });
-      afterSuccess();
-    },
-
-    onError: ({ response }) => {
-      const message =
-        response?.non_field_errors?.[0] ?? response?.field_errors?.[0];
-
-      if (message) {
-        toast({
-          intent: "destructiveOutline",
-          title: message || "Something went wrong",
-        });
-      }
-    },
-  });
+  const deleteSalesMutation = useDeleteSales({ onSuccess, onError });
+  const deleteQuotationMutation = useDeleteQuotation({ onSuccess, onError });
+  const deletePurchaseMutation = useDeletePurchase({ onSuccess, onError });
 
   const isPending =
     deleteSalesMutation.isPending ||
@@ -283,9 +238,8 @@ export function DeleteInvoiceAlertDialog({
       <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       <AlertDialogContentBasic
         className="max-w-md"
-        title="Delete Transaction?"
-        description="Are you sure you want to delete this transaction? The transaction
-          cannot be recovered once it has been deleted."
+        title={`${t("deleteTransaction")}?`}
+        description={t("deleteTransactionConfirm")}
       >
         <AlertDialogFooter>
           <ButtonWithLoader
@@ -294,11 +248,11 @@ export function DeleteInvoiceAlertDialog({
             size="2"
             onClick={deleteInvoice}
           >
-            Yes, Delete
+            {t("yesDelete")}
           </ButtonWithLoader>
           <AlertDialogCancel asChild>
             <Button intent="danger" size="2">
-              Cancel
+              {t("cancel")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>

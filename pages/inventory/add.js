@@ -16,10 +16,11 @@ import {
   useAllInventoryUnits,
 } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
-import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import React from "react";
+import { useTranslation } from "next-i18next";
 import { useShallow } from "zustand/react/shallow";
+import { NextSeo } from "@/lib/next-seo";
 
 //convert to label, value format
 export const transformTaxOptions = (data) => {
@@ -39,6 +40,7 @@ export const transformTaxOptions = (data) => {
 
 const AddInventoryItemPage = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const categoryId = router?.query?.category;
 
   const { inventorySettings, taxRate } = useBusinessStore(
@@ -68,26 +70,25 @@ const AddInventoryItemPage = () => {
 
   return (
     <>
-      <NextSeo title="Add Item" />
+      <NextSeo title="addItem" />
       <div className="max-w-[600px] m-auto py-4 md:py-6">
         <div className="flex items-center justify-between pb-6">
           <div className="flex items-center gap-1">
             <GoBackButton />
-            <HeadingLg>Add New Item</HeadingLg>
+            <HeadingLg>{t("addNewItem")}</HeadingLg>
           </div>
           {isPermissionEditItemSettings && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <IconButtonLink
                   intent="neutralOutline"
+                  label={t("goToInventorySettings")}
                   href="/settings/feature-settings/inventory"
-                  label="Go to Inventory Settings"
-                  size="2"
                 >
                   <SettingsIcon />
                 </IconButtonLink>
               </TooltipTrigger>
-              <TooltipContent title="Inventory Settings" />
+              <TooltipContent title="inventorySettings" />
             </Tooltip>
           )}
         </div>
@@ -144,4 +145,4 @@ export const InventoryFormSkeleton = () => {
 };
 
 export default AddInventoryItemPage;
-DashboardLayoutWrapper(AddInventoryItemPage, "create_item");
+DashboardLayoutWrapper(AddInventoryItemPage);

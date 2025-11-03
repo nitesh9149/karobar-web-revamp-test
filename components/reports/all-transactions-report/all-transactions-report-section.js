@@ -49,8 +49,13 @@ import { Button } from "@/components/ui/button";
 import { UnfoldIcon } from "@/components/icons";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
-import { formatDateToISOWithTime } from "@/utils";
+import { t } from "i18next";
+import { formatDateToISOWithTime, getManualOrNumber } from "@/utils";
+import { getTransferBalanceMssg } from "@/features/reports/utils";
+import { TRANSACTION_TYPE } from "@/features/transaction/constants";
+import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -59,15 +64,18 @@ export const TRANSACTION_TYPES = [
   "purchase-return",
 ];
 
-export function getNameFromTransactionType({
-  type,
-  category_title,
-  category_name,
-  party_name,
-  party_details,
-  from_account_name,
-  to_account_name,
-}) {
+export function getNameFromTransactionType(
+  {
+    type,
+    category_title,
+    category_name,
+    party_name,
+    party_details,
+    from_account_name,
+    to_account_name,
+  },
+  t,
+) {
   if (
     (type === "income" || type === "expense") &&
     (category_title || category_name)
@@ -82,59 +90,24 @@ export function getNameFromTransactionType({
     if (party_name || party_details?.name) {
       return party_name || party_details.name;
     } else {
-      return TRANSACTION_PARTY_NAME_MAP[type];
+      // Translate following trans key.
+      // Here we are using "t" from i18next so
+      // user of this function need to make sure
+      // that this function run's whenever translation
+      // get's changed. One way of doing so is by just reading
+      // currently resolved language from useTranslation()
+      return t(TRANSACTION_PARTY_NAME_MAP[type]);
     }
   } else {
     return party_details?.name || party_name || TABLE_FALLBACK_TEXT;
   }
 }
 
-const ALL_TRANSACTIONS_COLUMN_MAP = [
-  {
-    column: "Date",
-    accessor: (value) => value?.date,
-    type: "date",
-  },
-  {
-    column: "Transaction Type",
-    accessor: (value) => `${value?.type_name}`,
-  },
-  {
-    column: "Bill No",
-    accessor: (value) =>
-      value?.manual_number
-        ? `${value.manual_number}`
-        : value?.number
-          ? `${value.number}`
-          : "",
-  },
-  {
-    column: "Name",
-    accessor: (value) => getNameFromTransactionType(value),
-  },
-  {
-    column: "Total Amount",
-    accessor: (value) => value?.total_amount,
-    type: "amount",
-  },
-  {
-    column: "Received Amount",
-    accessor: (value) => value?.used_amount,
-    type: "amount",
-  },
-  {
-    column: "Balance Amount",
-    accessor: (value) =>
-      TRANSACTION_TYPES?.includes(value?.type) && value?.balance_amount,
-    type: "amount",
-  },
-];
-
 export const TRANSACTION_PARTY_NAME_MAP = {
-  sale: "Cash Sale",
-  "sale-return": "Cash Sale Return",
-  "purchase-return": "Cash Purchase Return",
-  purchase: "Cash Purchase",
+  sale: "cashSale",
+  "sale-return": "cashSaleReturn",
+  "purchase-return": "cashPurchaseReturn",
+  purchase: "cashPurchase",
 };
 
 export const TRANSACTIONS_URL_MAP = {
@@ -146,12 +119,15 @@ export const TRANSACTIONS_URL_MAP = {
 };
 
 const AllTransactionsReportSection = ({ type }) => {
+  const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState(sortOptions[0].value);
   const [party, setParty] = useState(null);
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
+
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
 
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
@@ -173,6 +149,48 @@ const AllTransactionsReportSection = ({ type }) => {
     ordering: sortBy,
     party: party?.idx || null,
   };
+
+  const ALL_TRANSACTIONS_COLUMN_MAP = [
+    {
+      type: "date",
+      column: "date",
+      accessor: (value) => value?.date,
+    },
+    {
+      column: "transactionType",
+      accessor: (value) =>
+        translateTypeWithNumber({
+          type: value.type,
+          number: value.number,
+          manualNumber: value.manual_number,
+        }),
+    },
+    {
+      column: "billNo",
+      accessor: (value) =>
+        getManualOrNumber(value.manual_number, value.number, false),
+    },
+    {
+      column: "name",
+      accessor: (value) => getNameFromTransactionType(value, t),
+    },
+    {
+      type: "amount",
+      column: "totalAmount",
+      accessor: (value) => value?.total_amount,
+    },
+    {
+      type: "amount",
+      column: "receivedAmount",
+      accessor: (value) => value?.used_amount,
+    },
+    {
+      type: "amount",
+      column: "balanceAmount",
+      accessor: (value) =>
+        TRANSACTION_TYPES?.includes(value?.type) && value?.balance_amount,
+    },
+  ];
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
     useInfiniteTransactions({ ...filterObj });
@@ -205,17 +223,18 @@ const AllTransactionsReportSection = ({ type }) => {
       <div className="h-full mb-6">
         <div className="space-y-4 h-full">
           <ReportSectionHeaders
+            title="allTransactionsReport"
             count={transactionCount}
-            title="All Transactions Report"
             filterObj={filterObj}
             pdfProps={{
               fromDate: selectedDate?.from,
               toDate: selectedDate?.to,
               totalTransactions: transactionCount,
-              transactionType:
+              transactionType: t(
                 reportTransactionTypes?.find(
                   ({ value }) => value === selectedType,
-                )?.label || "All Transactions",
+                )?.label || "allTransactions",
+              ),
               partyName: party?.name,
               totalSales: overview?.total_sales,
               totalPurchases: overview?.total_purchases,
@@ -228,12 +247,13 @@ const AllTransactionsReportSection = ({ type }) => {
             querykeyFn={transactionKeys.infiniteList}
             pdfComponent={AllTransactionsPdf}
           />
+
           <div className="flex items-start justify-start flex-wrap gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
                 size="slim"
                 value={search}
-                placeholder="Search..."
+                placeholder={`${t("search")}...`}
                 onValueChange={(value) => setSearch(value)}
               />
             </div>
@@ -245,12 +265,12 @@ const AllTransactionsReportSection = ({ type }) => {
               }}
             >
               <SelectTrigger intent="outline">
-                <SelectValue placeholder="All Transactions" />
+                <SelectValue placeholder={t("allTransactions")} />
               </SelectTrigger>
               <SelectContent>
                 {reportTransactionTypes?.map(({ label, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
-                    {label}
+                    {t(label)}
                   </SelectItemWithItemText>
                 ))}
               </SelectContent>
@@ -258,8 +278,8 @@ const AllTransactionsReportSection = ({ type }) => {
 
             <ReportsPartyCombobox
               value={party}
-              onChange={setParty}
               autoFocus={false}
+              onChange={setParty}
             />
 
             <DateRangeFilter
@@ -281,7 +301,7 @@ const AllTransactionsReportSection = ({ type }) => {
                   className="md:ml-auto"
                   iconStart={UnfoldIcon}
                 >
-                  Sort By
+                  {t("sortBy")}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-52" align="end">
@@ -294,7 +314,7 @@ const AllTransactionsReportSection = ({ type }) => {
                 >
                   {sortOptions.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={label} value={value}>
-                      {label}
+                      {t(label)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -307,23 +327,23 @@ const AllTransactionsReportSection = ({ type }) => {
               <Fragment>
                 <ReportCard
                   amount={overview?.total_sales ?? 0}
-                  description="Total Sales"
-                  info="Sales - Sales Return"
+                  description={t("totalSales")}
+                  info={`${t("sales")} - ${t("salesReturn")}`}
                 />
                 <ReportCard
                   amount={overview?.total_purchases ?? 0}
-                  description="Total Purchases"
-                  info="Purchase - Purchase Return"
+                  description="totalPurchases"
+                  info={`${t("purchase")} - ${t("purchaseReturn")}`}
                 />
               </Fragment>
             )}
             <ReportCard
               amount={overview?.payment_in ?? 0}
-              description="Total Payments In"
+              description="totalPaymentsIn"
             />
             <ReportCard
               amount={overview?.payment_out ?? 0}
-              description="Total Payments Out"
+              description="totalPaymentsOut"
             />
           </ReportCardWrapper>
 
@@ -337,12 +357,18 @@ const AllTransactionsReportSection = ({ type }) => {
               >
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Transaction Type</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Total Amount</TableHead>
-                    <TableHead>Rec/Paid Amount</TableHead>
-                    <TableHead>Balance Amount</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead>
+                      {t("transaction")} {t("type")}
+                    </TableHead>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead>{t("totalAmount")}</TableHead>
+                    <TableHead>
+                      {t("recSlashPaid")} {t("amount")}
+                    </TableHead>
+                    <TableHead>
+                      {t("balance")} {t("amount")}
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -370,6 +396,19 @@ const AllTransactionsReportSection = ({ type }) => {
 
 const TransactionRow = ({ transaction, paymentMethods }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const translatedTypeWithNo = useTranslatedTypeWithNumber()({
+    type: transaction.type,
+    number: transaction.number,
+    manualNumber: transaction.manual_number,
+  });
+  const { t } = useTranslation();
+
+  // console.log({
+  //   type: transaction.type,
+  //   name: getNameFromTransactionType(transaction),
+  // });
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -383,18 +422,10 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         )}
       </TableCell>
       <TableCell className="max-w-44 break-words">
-        {transaction?.type_name
-          ? `${transaction.type_name} ${
-              transaction?.manual_number
-                ? `#${transaction.manual_number}`
-                : transaction?.number
-                  ? `#${transaction.number}`
-                  : ""
-            }`
-          : TABLE_FALLBACK_TEXT}{" "}
+        {translatedTypeWithNo || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
-        {getNameFromTransactionType(transaction)}
+        {getNameFromTransactionType(transaction, t)}
       </TableCell>
       <TableCell>
         {Number(transaction?.total_amount)
@@ -418,20 +449,20 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
 
 const sortOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
   {
-    label: "Amount: Low to High",
+    label: "amountLowToHigh",
     value: "abs_total_amount",
   },
 
   {
-    label: "Amount: High to Low",
+    label: "amountHighToLow",
     value: "-abs_total_amount",
   },
 ];

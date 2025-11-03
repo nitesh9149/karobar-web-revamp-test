@@ -14,6 +14,7 @@ import {
 } from "@/features/income-expense/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
+import { useTranslation } from "next-i18next";
 
 const debouncedTrackSearchCategory = debounceMixpanelTracking(
   ({ value, type }) => {
@@ -24,21 +25,15 @@ const debouncedTrackSearchCategory = debounceMixpanelTracking(
         incomeCategory: type === "income" || null,
       });
     }
-  }
+  },
 );
 
 export const IncomeExpenseCategorySelect = React.forwardRef(function (
-  {
-    value,
-    onChange,
-    disabled,
-    type,
-    placeholder = "Search for category",
-    ...props
-  },
-  ref
+  { value, onChange, disabled, type, placeholder, ...props },
+  ref,
 ) {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const { data: categoryData } = useAllIncomeExpenseCategories({
     params: { type },
@@ -71,7 +66,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
           message: error?.response?.data?.detail?.name?.[0],
           type: "custom",
         },
-        { shouldFocus: true }
+        { shouldFocus: true },
       );
     },
   });
@@ -86,7 +81,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
         if (query?.length > 100) {
           return toast({
             intent: "destructiveOutline",
-            title: "Category should not exceed 100 characters.",
+            title: t("categoryLimitFill", { limit: 100 }),
           });
         }
 
@@ -99,10 +94,10 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
       <FormControl>
         <ComboboxInput
           ref={ref}
+          className="pr-8"
           disabled={disabled}
           intent="transparent"
-          className="pr-8"
-          placeholder={placeholder}
+          placeholder={t(placeholder ?? "searchForCategory")}
           displayValue={(val) => val?.name}
           onChange={(event) => {
             const value = event.target.value;
@@ -126,7 +121,7 @@ export const IncomeExpenseCategorySelect = React.forwardRef(function (
             <span className="mr-2">
               <PlusIcon />
             </span>
-            {`Add "${query}" to Category`}
+            {t("addToCategoryFill", { text: query })}
           </ComboboxItem>
         )}
         {filteredCategories?.map((category) => (

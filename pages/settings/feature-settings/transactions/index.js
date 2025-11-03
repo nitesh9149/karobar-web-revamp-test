@@ -1,18 +1,19 @@
-import React from "react";
-import { NextSeo } from "next-seo";
+import React, { Fragment } from "react";
 import { Page, PageHeader } from "@/components/ui/page";
 import { SettingsLayoutWrapper } from "@/layouts/settings";
 import { ManageTransactionsSection } from "@/components/settings/transactions/manage-transactions-section";
 
+import { NextSeo } from "@/lib/next-seo";
+
 const TransactionsSettingsPage = () => {
   return (
-    <>
-      <NextSeo title="Transaction Settings" />
+    <Fragment>
+      <NextSeo title="transactionSettings" />
       <Page className="bg-secondary px-8 space-y-6 max-w-[620px]">
-        <PageHeader title="Transaction Settings" />
+        <PageHeader title="transactionSettings" />
         <ManageTransactionsSection />
       </Page>
-    </>
+    </Fragment>
   );
 };
 

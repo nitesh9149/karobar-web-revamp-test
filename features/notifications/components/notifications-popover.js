@@ -22,8 +22,11 @@ import {
 import { BodyMd, BodySm, BodyXs, HeadingLg } from "@/components/ui/typography";
 import Image from "next/image";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { useInfiniteNotifications } from "../queries-mutations";
-import { formatDistanceToNow } from "date-fns";
+import {
+  useInfiniteNotifications,
+  useNotificationsCount,
+} from "../queries-mutations";
+import { addDays, formatDistanceToNow, formatISO } from "date-fns";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -33,7 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { InviteLink } from "@/features/staffs/components/invite-link-dialog";
 import { IFrameWithFallback } from "@/components/iframe";
-import { getYoutubeIdFromEmbedLink } from "@/utils";
+import { cn, getYoutubeIdFromEmbedLink } from "@/utils";
 import {
   SupportImageDialog,
   SupportMessageContent,
@@ -41,9 +44,15 @@ import {
 import { useTicketsDetail } from "@/features/support/queries-mutations";
 import { useKeyPress } from "@/hooks/use-key-press";
 import mixpanel from "@/lib/mixpanel";
-import { useHotkeys } from "react-hotkeys-hook";
+import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { useLanguage } from "@/hooks/use-language";
+import { Badge } from "@/components/ui/badge";
+import { useNotificationStore } from "@/stores/notification";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
-const NotificationsPopover = () => {
+const NotificationsPopover = ({ businessIdx }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [isHidePopover, setIsHidePopover] = useState(false);
   const [notificationType, setNotificationType] = useState(
@@ -59,6 +68,19 @@ const NotificationsPopover = () => {
 
   const notificationsCount = data?.pages?.[0]?.count ?? 0;
   const notifications = data?.pages.flatMap((page) => page.results);
+
+  const setLastSeen = useNotificationStore((s) => s.setLastSeen);
+  const getLastSeen = useNotificationStore((s) => s.getLastSeen);
+
+  const lastSeen = getLastSeen(businessIdx);
+
+  const { data: unreadNotificationCount } = useNotificationsCount({
+    params: { from_timestamp: formatISO(new Date(lastSeen)) },
+  });
+
+  const handleClick = () => {
+    setLastSeen(businessIdx, Date.now());
+  };
 
   const [selectContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
@@ -87,19 +109,35 @@ const NotificationsPopover = () => {
       <Tooltip>
         <PopoverTrigger asChild>
           <TooltipTrigger asChild>
-            <IconButton className="bg-transparent" intent="neutralSoft">
+            <IconButton
+              onClick={handleClick}
+              className="bg-transparent relative"
+              intent="neutralSoft"
+            >
+              {unreadNotificationCount?.total_notifications > 0 && (
+                <Badge
+                  className={cn(
+                    "rounded-full text-[10px] w-4 h-4 font-medium absolute top-[3px] left-[16px] !bg-fill-error-hover",
+                    unreadNotificationCount?.total_notifications >= 9 && "w-5",
+                  )}
+                >
+                  {unreadNotificationCount?.total_notifications > 9
+                    ? "9+"
+                    : unreadNotificationCount?.total_notifications}
+                </Badge>
+              )}
               <NotificationIcon />
             </IconButton>
           </TooltipTrigger>
         </PopoverTrigger>
-        <TooltipContent title="Notifications" />
+        <TooltipContent title={t("notifications")} />
       </Tooltip>
 
       <PopoverContent
         align="start"
-        hidden={isHidePopover}
         sideOffset={30}
         collisionPadding={15}
+        hidden={isHidePopover}
         occupyAvailableHeight
         onScroll={fetchMoreOnBottomReached}
         ref={selectContainerRef}
@@ -107,7 +145,7 @@ const NotificationsPopover = () => {
       >
         <header className="flex justify-between border-b-[1px] border-border pb-4 mb-2">
           <div className="flex items-center gap-3">
-            <HeadingLg>Notifications</HeadingLg>
+            <HeadingLg>{t("notifications")}</HeadingLg>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <IconButton intent="ghost" size="2" label="Filter">
@@ -121,7 +159,7 @@ const NotificationsPopover = () => {
                 >
                   {notificationsTypes.map(({ label, value }) => (
                     <DropdownMenuRadioItem key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </DropdownMenuRadioItem>
                   ))}
                 </DropdownMenuRadioGroup>
@@ -146,7 +184,7 @@ const NotificationsPopover = () => {
             ))
           ) : (
             <div className="m-auto">
-              <HeadingLg>No new notifications</HeadingLg>
+              <HeadingLg>{t("noNewNotifications")}</HeadingLg>
             </div>
           )}
         </div>
@@ -203,12 +241,14 @@ function NotificationUnreadIcon() {
 }
 
 const notificationsTypes = [
-  { label: "All Notifications", value: "all" },
-  { label: "My Business", value: "business" },
-  { label: "App Notices", value: "app" },
+  { label: "allNotifications", value: "all" },
+  { label: "myBusiness", value: "business" },
+  { label: "appNotices", value: "app" },
 ];
 
 const NotificationCard = ({ card, hidePopover, closePopover }) => {
+  const [language] = useLanguage();
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
   const {
     notification_type,
     title,
@@ -221,7 +261,13 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
     created_on,
     meta,
   } = card;
-  const timeAgo = formatDistanceToNow(new Date(created_on));
+
+  const timeAgo = formatDistanceToNow(new Date(created_on), {
+    locale: language.dateLocale,
+  });
+  const { t } = useTranslation();
+  const agoText = t("ago");
+
   // const [addEditReminderModalOpen, setAddEditReminderModalOpen] =
   //   useState(false);
   return (
@@ -230,18 +276,31 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "ticket_response" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/ticket.png" alt={title} />
+            <Image fill src="/img/notification-icons/ticket.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             <NotificationSupportMessageDialog
               onOpenChange={(event) => {
                 hidePopover(event);
               }}
               ticketIdx={object_idx}
             />
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -250,14 +309,20 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "offer" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/info.png" alt="info" />
+            <Image fill src="/img/notification-icons/info.png" alt="info" />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
             {image && (
-              <figure className="relative w-full h-[150px]">
-                <Image fill src={image} className="object-cover" alt={title} />
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
               </figure>
             )}
 
@@ -275,10 +340,12 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                Open Link
+                {t("openLink")}
               </ButtonLink>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -287,22 +354,30 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "info" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/info.png" alt={title} />
+            <Image fill src="/img/notification-icons/info.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
             {image && (
-              <figure className="relative w-full h-[150px]">
-                <Image fill src={image} className="object-cover" alt={title} />
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
               </figure>
             )}
             {link && (
               <ButtonLink href={link} target="_blank" size="2">
-                Open Link
+                {t("openLink")}
               </ButtonLink>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -314,13 +389,26 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
             <Image
               fill
               alt={title}
-              src="/notificatiion-icons/staff-joined.png"
+              src="/img/notification-icons/staff-joined.png"
             />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
-            <BodyXs>{timeAgo} ago</BodyXs>
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -331,13 +419,24 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <figure className="relative w-12 h-12 flex-shrink-0">
             <Image
               fill
-              src="/notificatiion-icons/staff-rejected.png"
+              src="/img/notification-icons/staff-rejected.png"
               alt={title}
             />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {/* {meta?.staff_name && meta?.invitation_code && (
               <Dialog
                 onOpenChange={(event) => {
@@ -357,7 +456,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 </DialogContentBasic>
               </Dialog>
             )} */}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -368,13 +469,24 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
           <figure className="relative w-12 h-12 flex-shrink-0">
             <Image
               fill
-              src="/notificatiion-icons/payment-reminder.png"
+              src="/img/notification-icons/payment-reminder.png"
               alt={title}
             />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {/* <Dialog
               open={addEditReminderModalOpen}
               onOpenChange={(event) => {
@@ -401,7 +513,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 />
               </DialogContentBordered>
             </Dialog> */}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -410,11 +524,26 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "new_video" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/new-video.png" alt={title} />
+            <Image
+              fill
+              alt={title}
+              src="/img/notification-icons/new-video.png"
+            />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {link && (
               <Dialog
                 onOpenChange={(event) => {
@@ -432,7 +561,7 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                       });
                     }}
                   >
-                    Watch Video
+                    {t("watchVideo")}
                   </Button>
                 </DialogTrigger>
 
@@ -450,7 +579,9 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                 </DialogContentBasic>
               </Dialog>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -459,11 +590,22 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "feature" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/feature.png" alt={title} />
+            <Image fill src="/img/notification-icons/feature.png" alt={title} />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
             {web_redirect_url && (
               <ButtonLink
                 size="2"
@@ -478,10 +620,12 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
                   });
                 }}
               >
-                Try Now
+                {t("tryNow")}
               </ButtonLink>
             )}
-            <BodyXs>{timeAgo} ago</BodyXs>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -490,12 +634,168 @@ const NotificationCard = ({ card, hidePopover, closePopover }) => {
       {notification_type === "feedback_response" && (
         <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
           <figure className="relative w-12 h-12 flex-shrink-0">
-            <Image fill src="/notificatiion-icons/feedback.png" alt={title} />
+            <Image
+              fill
+              src="/img/notification-icons/feedback.png"
+              alt={title}
+            />
           </figure>
           <div className="space-y-3">
             <BodyMd className="font-medium">{title}</BodyMd>
             <ReadMoreParagraph body={body} />
-            <BodyXs>{timeAgo} ago</BodyXs>
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
+          </div>
+        </div>
+      )}
+
+      {/* Low Stock */}
+      {notification_type === "low_stock" && (
+        <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
+          <figure className="relative w-12 h-12 flex-shrink-0">
+            <Image
+              fill
+              src="/img/notification-icons/low-stock.png"
+              alt={title}
+            />
+          </figure>
+          <div className="space-y-3">
+            <BodyMd className="font-medium">{title}</BodyMd>
+            <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
+            {object_idx && isPermissionViewItem && (
+              <ButtonLink
+                size="2"
+                href={`/inventory/item-detail/${object_idx}`}
+                onClick={() => {
+                  closePopover();
+                  mixpanel.trackNotificationAction({
+                    idx,
+                    viewStockDetails: true,
+                    type: notification_type,
+                  });
+                }}
+              >
+                {t("viewStockDetails")}
+              </ButtonLink>
+            )}
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
+          </div>
+        </div>
+      )}
+
+      {/* Out of Stock */}
+      {notification_type === "out_of_stock" && (
+        <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
+          <figure className="relative w-12 h-12 flex-shrink-0">
+            <Image
+              fill
+              src="/img/notification-icons/out-of-stock.png"
+              alt={title}
+            />
+          </figure>
+          <div className="space-y-3">
+            <BodyMd className="font-medium">{title}</BodyMd>
+            <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
+            {object_idx && isPermissionViewItem && (
+              <ButtonLink
+                size="2"
+                href={`/inventory/item-detail/${object_idx}`}
+                onClick={() => {
+                  closePopover();
+                  mixpanel.trackNotificationAction({
+                    idx,
+                    viewItemDetails: true,
+                    type: notification_type,
+                  });
+                }}
+              >
+                {t("addStock")}
+              </ButtonLink>
+            )}
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
+          </div>
+        </div>
+      )}
+
+      {/* Renewable Reminder */}
+      {notification_type === "renewal_reminder" && (
+        <div className="flex gap-3 border-b border-soft py-4 last:border-b-0">
+          <figure className="relative w-12 h-12 flex-shrink-0">
+            <Image
+              fill
+              src="/img/notification-icons/renewal-reminder.png"
+              alt={title}
+            />
+          </figure>
+          <div className="space-y-3">
+            <BodyMd className="font-medium">{title}</BodyMd>
+            <ReadMoreParagraph body={body} />
+            {image && (
+              <figure className="w-full">
+                <Image
+                  width={128}
+                  height={128}
+                  src={image}
+                  alt={title}
+                  className="w-full"
+                />
+              </figure>
+            )}
+            <ButtonLink
+              size="2"
+              href="/settings/subscription"
+              onClick={() => {
+                closePopover();
+                mixpanel.trackNotificationAction({
+                  idx,
+                  renewSubscription: true,
+                  type: notification_type,
+                });
+              }}
+            >
+              {t("renewSubscription")}
+            </ButtonLink>
+            <BodyXs>
+              {timeAgo} {agoText}
+            </BodyXs>
           </div>
         </div>
       )}
@@ -553,6 +853,7 @@ function ReadMoreParagraph({ body }) {
 
 function NotificationSupportMessageDialog({ onOpenChange, ticketIdx }) {
   const [supportMessageModalOpen, setSupportMessageModalOpen] = useState(false);
+  const { t } = useTranslation();
   return (
     <Fragment>
       <Dialog
@@ -564,7 +865,7 @@ function NotificationSupportMessageDialog({ onOpenChange, ticketIdx }) {
       >
         <DialogTrigger asChild>
           <Button intent="outline" size="2">
-            View Support Ticket
+            {t("viewSupportTicket")}
           </Button>
         </DialogTrigger>
         <SupportMessageDialogContent
@@ -655,4 +956,5 @@ function SupportMessageDialogContent({
     </Fragment>
   );
 }
+
 export { NotificationsPopover };

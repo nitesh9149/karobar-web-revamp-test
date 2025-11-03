@@ -21,7 +21,8 @@ import { getNameFromTransactionType } from "../all-transactions-report/all-trans
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, translateTypeWithNumber } =
+    useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -29,56 +30,61 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Day Book Report"
+            title="dayBookReport"
             fromDate={pdfProps?.currentDate}
           >
             <ReportPDFLabelValueDisplay
               width={140}
-              label="Money In"
+              label="moneyIn"
               value={currencyPositionFormatter(pdfProps?.moneyIn ?? 0)}
             />
             <ReportPDFLabelValueDisplay
               width={140}
-              label="Money Out"
+              label="moneyOut"
               value={currencyPositionFormatter(pdfProps?.moneyOut ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Total Sales (Sales - Sales Return)"
               width={140}
+              label={`${t("totalSales")} (${t("sales")} - ${t("salesReturn")})`}
               value={currencyPositionFormatter(pdfProps?.totalSales ?? 0)}
             />
 
             <ReportPDFLabelValueDisplay
-              label="Total Purchases (Purchase - Purchase Return)"
               width={140}
+              label={`${t("totalPurchases")} (${t("purchase")} - ${t("purchaseReturn")})`}
               value={currencyPositionFormatter(pdfProps?.totalPurchases ?? 0)}
             />
             <ReportPDFLabelValueDisplay
-              label="Net Amount (Money In - Money Out)"
               width={140}
               color="black"
               weight="600"
               value={currencyPositionFormatter(pdfProps?.totalAmount ?? 0)}
+              label={`${t("netAmount")} (${t("moneyIn")} - ${t("moneyOut")})`}
             />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
-            infoTitle="Total Transactions"
+            infoTitle={`${t("total")} ${t("transactions")}`}
             infoValue={pdfProps?.totalTransactions}
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead flexBasis="15%">Txn Type</PDFTableHead>
-              <PDFTableHead flexBasis="15%">Name</PDFTableHead>
-              <PDFTableHead>Total Amount</PDFTableHead>
-              <PDFTableHead>Money In</PDFTableHead>
-              <PDFTableHead>Money Out</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("txnType")}</PDFTableHead>
+              <PDFTableHead flexBasis="15%">{t("name")}</PDFTableHead>
+              <PDFTableHead>{t("totalAmount")}</PDFTableHead>
+              <PDFTableHead>{t("moneyIn")}</PDFTableHead>
+              <PDFTableHead>{t("moneyOut")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell flexBasis="15%" charWidth={50}>
-                    {report?.type_title
+                    {translateTypeWithNumber({
+                      type: report.type,
+                      number: report.number,
+                      manualNumber: report.manual_number,
+                    })}
+                    {/* {report?.type_title
                       ? `${report.type_title} ${
                           report?.number
                             ? `#${
@@ -88,10 +94,10 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                               }`
                             : ""
                         }`
-                      : PDF_FALLBACK_TEXT}
+                      : PDF_FALLBACK_TEXT}*/}
                   </PDFTableCell>
                   <PDFTableCell flexBasis="15%">
-                    {getNameFromTransactionType(report)}
+                    {getNameFromTransactionType(report, t)}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.total_amount

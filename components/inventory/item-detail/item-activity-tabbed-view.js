@@ -41,10 +41,14 @@ import { TRANSACTION_PARTY_NAME_MAP } from "@/components/reports/all-transaction
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+
 import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 
 export function ItemActivityTabbedView({ item }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const itemId = router.query.id;
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(itemActivityFilterOptions[0].value);
@@ -87,7 +91,9 @@ export function ItemActivityTabbedView({ item }) {
   return (
     <div>
       <div className="flex items-center pb-6">
-        <HeadingLg>Item Activity ({transactionsCount ?? 0})</HeadingLg>
+        <HeadingLg>
+          {t("itemActivity")} ({transactionsCount ?? 0})
+        </HeadingLg>
         {isLoading ? (
           <div className="ml-auto flex gap-x-3">
             <Skeleton className="w-[34px] h-8 rounded-4" />
@@ -101,30 +107,30 @@ export function ItemActivityTabbedView({ item }) {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button iconStart={UnfoldIcon} size="2" intent="outline">
-                      Sort
+                      {t("sort")}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent>
-                    <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                    <DropdownMenuLabel>{t("sortBy")}</DropdownMenuLabel>
                     <DropdownMenuRadioGroup
                       value={sortBy}
                       onValueChange={setSortBy}
                     >
                       {itemActivitySortOptions.map(({ label, value }) => (
                         <DropdownMenuRadioItem key={value} value={value}>
-                          {label}
+                          {t(label)}
                         </DropdownMenuRadioItem>
                       ))}
                     </DropdownMenuRadioGroup>
                     <DropdownMenuSeparator />
-                    <DropdownMenuLabel>Filter By</DropdownMenuLabel>
+                    <DropdownMenuLabel>{t("filterBy")}</DropdownMenuLabel>
                     <DropdownMenuRadioGroup
                       value={filter}
                       onValueChange={setFilter}
                     >
                       {itemActivityFilterOptions.map(({ label, value }) => (
                         <DropdownMenuRadioItem key={value} value={value}>
-                          {label}
+                          {t(label)}
                         </DropdownMenuRadioItem>
                       ))}
                     </DropdownMenuRadioGroup>
@@ -141,11 +147,11 @@ export function ItemActivityTabbedView({ item }) {
       {!isLoading && transactionsCount < 1 ? (
         <TableEmptySection
           hideDescription
-          title={
+          title={t(
             isInitialFetch && transactionsCount === 0
-              ? "Item Activity"
-              : "Results"
-          }
+              ? "itemActivity"
+              : "results",
+          )}
         />
       ) : (
         <Table
@@ -155,11 +161,13 @@ export function ItemActivityTabbedView({ item }) {
         >
           <TableHeader>
             <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Change</TableHead>
-              {item?.item_type === "product" && <TableHead>Quantity</TableHead>}
-              <TableHead className="text-center">Remarks</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("date")}</TableHead>
+              <TableHead>{t("change")}</TableHead>
+              {item?.item_type === "product" && (
+                <TableHead>{t("quantity")}</TableHead>
+              )}
+              <TableHead className="text-center">{t("remarks")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -188,7 +196,9 @@ export function ItemActivityTabbedView({ item }) {
 }
 
 const TransactionRow = ({ transaction, item, showQuantity }) => {
+  const { t } = useTranslation();
   const quantityFormatter = useQuantityFormatter();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const [isSalesOpen, setSalesOpen] = useState(false);
   const [isAddReduceStockDialogOpen, setAddStockDialogOpen] = useState(false);
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
@@ -235,20 +245,18 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
         <TableCell className="min-w-20">
           <div className="space-y-1">
             <BodySm className="text-default">
-              {`${transaction.type_title} ${
-                transaction?.manual_number
-                  ? `#${transaction.manual_number}`
-                  : transaction?.number
-                    ? `#${transaction.number}`
-                    : ""
-              }`}
+              {translateTypeWithNumber({
+                type: transaction.type,
+                number: transaction.number,
+                manualNumber: transaction.manual_number,
+              })}
             </BodySm>
             <BodyXs className="capitalize">
               <TextHoverCard
                 text={
                   transaction?.party_name
                     ? transaction.party_name
-                    : TRANSACTION_PARTY_NAME_MAP[transaction.type] || ""
+                    : t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) || ""
                 }
               />
             </BodyXs>
@@ -325,7 +333,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
         onOpenChange={setAddStockDialogOpen}
       >
         <StockDialogContent
-          title="Edit Stock"
+          title={t("editStock")}
           hidden={deleteConfirmationDialogOpen}
         >
           <StockForm
@@ -346,7 +354,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             hidden={deleteConfirmationDialogOpen || hideSalesModal}
             className="max-w-[1100px] bg-background"
             title={
-              INVOICE_TYPE_TITLE[transaction?.type] +
+              t(INVOICE_TYPE_TITLE[transaction?.type]) +
               " #" +
               (transaction.manual_number || transaction?.number)
             }
@@ -378,42 +386,43 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
 
 const itemActivitySortOptions = [
   {
-    label: "Latest",
+    label: "latest",
     value: "-date",
   },
   {
-    label: "Oldest",
+    label: "oldest",
     value: "date",
   },
 ];
 
 const itemActivityFilterOptions = [
   {
-    label: "All Activity",
+    label: "allActivity",
     value: "all",
   },
   {
-    label: "Sales",
+    label: "sales",
     value: "sale",
   },
   {
-    label: "Purchase",
+    label: "purchase",
     value: "purchase",
   },
   {
-    label: "Added Stock",
+    label: "addedStock",
     value: "add",
   },
   {
-    label: "Reduced Stock",
+    label: "reducedStock",
     value: "reduce",
   },
   {
-    label: "Sales Return",
+    label: "salesReturn",
     value: "sale-return",
   },
   {
-    label: "Purchase Return",
+    label: "purchaseReturn",
     value: "purchase-return",
   },
+  { label: "Quotation", value: "estimate" },
 ];

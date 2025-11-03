@@ -21,39 +21,97 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { ImportEmptySection } from "../import-empty-section";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { ImportDataHoverCard } from "../parties/parties-table";
+import { useTranslation } from "@/lib/next-i18next";
+import { countries } from "@/config/region";
 
-export const itemColumns = [
-  "Item Name",
-  "Category",
-  "Sales Price",
-  "Purchase Price",
-  "Opening Stock",
-  "Low Stock",
-  "Item Code",
-  "Description",
+const itemRegionHeaderMap = {
+  indonesia: {
+    "nama barang": "item name",
+    kategori: "category",
+    "harga jual": "sales price",
+    "harga beli": "purchase price",
+    "stok awal": "opening stock",
+    "jumlah stok menipis": "low stock",
+    "kode barang": "item code",
+    deskripsi: "description",
+  },
+  bangladesh: {
+    "item name": "item name",
+    category: "category",
+    "sales price": "sales price",
+    "purchase price": "purchase price",
+    "opening stock": "opening stock",
+    "low stock": "low stock",
+    "item code": "item code",
+    description: "description",
+  },
+  nepal: {
+    "item name": "item name",
+    category: "category",
+    "sales price": "sales price",
+    "purchase price": "purchase price",
+    "opening stock": "opening stock",
+    "low stock": "low stock",
+    "item code": "item code",
+    "hs code": "hs code",
+    description: "description",
+  },
+};
+
+let itemColumns = [
+  "item name",
+  "category",
+  "sales price",
+  "purchase price",
+  "opening stock",
+  "low stock",
+  "item code",
+  "hs code",
+  "description",
 ];
 
+if (!countries[process.env.NEXT_PUBLIC_REGION]?.showHSCode) {
+  itemColumns = itemColumns.filter((col) => col !== "hs code");
+}
+
 const itemColumnMap = {
-  "Item Name": "name",
-  Category: "category",
-  "Sales Price": "sales_price",
-  "Purchase Price": "purchase_price",
-  "Opening Stock": "opening_stock",
-  "Low Stock": "low_stock",
-  "Item Code": "code",
-  Description: "description",
+  "item name": "name",
+  category: "category",
+  "sales price": "sales_price",
+  "purchase price": "purchase_price",
+  "opening stock": "opening_stock",
+  "low stock": "low_stock",
+  "item code": "code",
+  "hs code": "hs_code",
+  description: "description",
+};
+
+const itemColumnTransKeyMapping = {
+  "item name": "itemName",
+  category: "category",
+  "sales price": "salesPrice",
+  "purchase price": "purchasePrice",
+  "opening stock": "openingStock",
+  "low stock": "lowStock",
+  "item code": "itemCode",
+  "hs code": "hsCode",
+  description: "description",
 };
 
 function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
+  const { t } = useTranslation();
+
   if (!data?.length) return <ImportEmptySection isError={isError} />;
   return (
     <Table>
       <TableHeader>
         <TableRow>
           {itemColumns.map((column) => (
-            <TableHead key={column}>{column}</TableHead>
+            <TableHead key={column}>
+              {t(itemColumnTransKeyMapping[column])}
+            </TableHead>
           ))}
-          <TableHead>Action</TableHead>
+          <TableHead>{t("action")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -72,11 +130,13 @@ function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
 }
 
 const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
+  const { t } = useTranslation();
   const [isModalOpen, setModalOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
   const rowId = row.local_id.toString();
   const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
+
   return (
     <>
       <TableRow className="cursor-pointer" onClick={() => setModalOpen(true)}>
@@ -88,7 +148,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
               {typeof cell === "object" ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <button className="flex gap-2 items-center text-icon-error">
+                    <button className="flex items-center gap-2 text-icon-error">
                       <span>
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -114,15 +174,15 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                     title={cell.message}
                   />
                 </Tooltip>
-              ) : column === "Item Name" || column === "Description" ? (
+              ) : column === "item name" || column === "description" ? (
                 cell ? (
                   <ImportDataHoverCard name={cell} />
                 ) : (
                   TABLE_FALLBACK_TEXT
                 )
-              ) : column === "Sales Price" || column === "Purchase Price" ? (
+              ) : column === "sales price" || column === "purchase price" ? (
                 currencyFormatter(cell)
-              ) : column === "Opening Stock" || column === "Low Stock" ? (
+              ) : column === "opening stock" || column === "low stock" ? (
                 quantityFormatter(cell)
               ) : (
                 cell || TABLE_FALLBACK_TEXT
@@ -142,7 +202,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                 <EditIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Edit Item" />
+            <TooltipContent title="editItem" />
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -158,7 +218,7 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                 <TrashIcon />
               </IconButton>
             </TooltipTrigger>
-            <TooltipContent title="Delete Item" />
+            <TooltipContent title="deleteItem" />
           </Tooltip>
         </TableCell>
       </TableRow>
@@ -178,4 +238,4 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
   );
 };
 
-export { ItemsTable };
+export { ItemsTable, itemRegionHeaderMap, itemColumns };

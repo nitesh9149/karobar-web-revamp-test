@@ -5,8 +5,10 @@ import { HeadingSm } from "@/components/ui/typography";
 import { cn } from "@/utils";
 import { useCallback } from "react";
 import { useImageDropzone } from "@/hooks/use-image-dropzone";
+import { useTranslation } from "next-i18next";
 
 export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
+  const { t } = useTranslation();
   const onDrop = useCallback(
     (acceptedFiles) => {
       const file = acceptedFiles[0];
@@ -47,7 +49,7 @@ export const AuthorizedSignature = ({ onChange, value, onRemove }) => {
             <SignatureIcon />
           </span>
           <HeadingSm className="font-normal">
-            Click to upload your signature
+            {t("clickToUploadYourSignature")}
           </HeadingSm>
         </div>
       ) : (

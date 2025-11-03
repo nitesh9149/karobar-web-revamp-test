@@ -1,20 +1,21 @@
-"use client";
+import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import React from "react";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { useUserStore } from "@/stores/user";
+import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
-  const currencyFormatter = useCurrencyPositionFormatter();
+  const { t } = useTranslation();
   const quantityFormatter = useQuantityFormatter();
+  const currencyFormatter = useCurrencyPositionFormatter();
 
   if (!value) return;
   return (
     <div className="p-4 flex items-center border-b border-inherit">
       <BodyMd className="flex-shrink-0 basis-[200px] text-default-secondary">
-        <span>{label}</span>
+        <span>{t(label)}</span>
         <span>:</span>
       </BodyMd>
       <BodyMd>
@@ -29,9 +30,10 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
 }
 
 export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
+  const { t } = useTranslation();
+  const country = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
-  const { user } = useUserStore();
 
   if (isLoading) {
     return (
@@ -55,11 +57,11 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
     <>
       <div className="border rounded-3 overflow-hidden [&>*:last-child]:border-b-0 border-soft">
         <ItemDetailSection
-          label="Item Type"
+          label="itemType"
           value={itemDetail?.item_type_title}
         />
         <ItemDetailSection
-          label="Wholesale Price"
+          label="wholesalePrice"
           value={
             Number(itemDetail?.wholesale_price)
               ? `${currencyFormatter(
@@ -71,18 +73,18 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           }
         />
         <ItemDetailSection
-          label="Low Stock"
+          label="lowStock"
           type="quantity"
           value={Number(itemDetail?.low_stock)}
           primaryUnit={itemDetail?.primary_unit_title}
         />
         <ItemDetailSection
           type="currency"
-          label="MRP"
+          label="mrp"
           value={Number(itemDetail?.market_price)}
         />
         <ItemDetailSection
-          label="Secondary Price"
+          label="secondaryPrice"
           value={
             Number(itemDetail?.secondary_unit_sales_price)
               ? `${currencyFormatter(
@@ -92,15 +94,15 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           }
         />
         <ItemDetailSection
-          label="Primary Unit"
+          label="primaryUnit"
           value={itemDetail?.primary_unit_title}
         />
         <ItemDetailSection
-          label="Secondary Unit"
+          label="secondaryUnit"
           value={itemDetail?.secondary_unit_title}
         />
         <ItemDetailSection
-          label="Conversion Rate"
+          label="conversionRate"
           value={
             itemDetail?.conversion_rate &&
             itemDetail?.primary_unit_title &&
@@ -108,13 +110,13 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
             `1 ${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
           }
         />
-        <ItemDetailSection label="Item Code" value={itemDetail?.code} />
-        {user?.country?.code === "np" && (
-          <ItemDetailSection label="HS Code" value={itemDetail?.hs_code} />
+        <ItemDetailSection label="itemCode" value={itemDetail?.code} />
+        {country.showHSCode && (
+          <ItemDetailSection label="hsCode" value={itemDetail?.hs_code} />
         )}
-        <ItemDetailSection label="Location" value={itemDetail?.location} />
+        <ItemDetailSection label="location" value={itemDetail?.location} />
         <ItemDetailSection
-          label="Description"
+          label="description"
           value={itemDetail?.description}
         />
       </div>

@@ -13,60 +13,80 @@ import {
   ReportPDFSeparator,
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
-import { PROFIT_LOSS_DATA_MAP } from "./profit-and-loss-report-section";
+import {
+  filterStockData,
+  PROFIT_LOSS_DATA_MAP,
+} from "./profit-and-loss-report-section";
 
-export const ProfitAndLossPdf = ({ reports, fromDate, toDate }) => {
+export const ProfitAndLossPdf = ({
+  reports,
+  fromDate,
+  toDate,
+  showStockBasedProfit,
+}) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter } = useBridgeContext();
+  const modifiedProfitLossData = filterStockData(
+    PROFIT_LOSS_DATA_MAP,
+    showStockBasedProfit,
+  );
   return (
-    <Document>
+    <Document key={modifiedProfitLossData.length}>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
         <View>
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title="Profit and Loss Report"
+            title={t("profitAndLossReport")}
             fromDate={fromDate}
             toDate={toDate}
           />
           <ReportPDFSeparator />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>Particulars</PDFTableHead>
-              <PDFTableHead>Amount</PDFTableHead>
+              <PDFTableHead>{t("particulars")}</PDFTableHead>
+              <PDFTableHead>{t("amount")}</PDFTableHead>
             </PDFTableHeaderRow>
-            {PROFIT_LOSS_DATA_MAP.map((profitLoss) => (
+            {modifiedProfitLossData.map((profitLoss) => (
               <PDFTableRow key={profitLoss.column}>
                 <PDFTableCell
-                  textPaddingLeft={profitLoss?.level === 2 ? 24 : 0}
+                  textPaddingLeft={profitLoss.level === 2 ? 24 : 0}
                   fontWeight={
-                    profitLoss.column === "Gross Profit" ||
-                    profitLoss.column === "Net Loss" ||
-                    profitLoss.column === "Net Sale" ||
-                    profitLoss.column === "Net Purchase"
-                      ? "600"
-                      : "400"
+                    !showStockBasedProfit && profitLoss.column === "netSale"
+                      ? "400"
+                      : [
+                            "grossProfit",
+                            "netLoss",
+                            "netSale",
+                            "netPurchase",
+                          ].includes(profitLoss.column)
+                        ? "600"
+                        : "400"
                   }
                 >
-                  {profitLoss.column === "Gross Profit"
-                    ? reports?.[profitLoss?.accessor] < 0
-                      ? "Gross Loss"
-                      : "Gross Profit"
-                    : profitLoss.column === "Net Loss"
-                      ? reports?.[profitLoss?.accessor] < 0
-                        ? "Net Loss"
-                        : "Net Profit"
-                      : profitLoss.column}{" "}
-                  {profitLoss?.symbol ? `(${profitLoss.symbol})` : null}
+                  {profitLoss.column === "grossProfit"
+                    ? reports?.[profitLoss.accessor] < 0
+                      ? t("grossLoss")
+                      : t("grossProfit")
+                    : profitLoss.column === "netLoss"
+                      ? reports?.[profitLoss.accessor] < 0
+                        ? t("netLoss")
+                        : t("netProfit")
+                      : t(profitLoss.column)}{" "}
+                  {profitLoss.symbol ? `(${profitLoss.symbol})` : null}
                 </PDFTableCell>
                 <PDFTableCell
                   fontWeight={
-                    profitLoss.column === "Gross Profit" ||
-                    profitLoss.column === "Net Loss" ||
-                    profitLoss.column === "Net Sale" ||
-                    profitLoss.column === "Net Purchase"
-                      ? "600"
-                      : "400"
+                    !showStockBasedProfit && profitLoss.column === "netSale"
+                      ? "400"
+                      : [
+                            "grossProfit",
+                            "netLoss",
+                            "netSale",
+                            "netPurchase",
+                          ].includes(profitLoss.column)
+                        ? "600"
+                        : "400"
                   }
                 >
                   {currencyPositionFormatter(
