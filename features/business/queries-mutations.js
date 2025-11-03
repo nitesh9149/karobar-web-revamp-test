@@ -105,7 +105,7 @@ function useCreateBusiness({ onSuccess, onError, ...options } = {}) {
         category: newlyCreatedBusiness.business.category_title,
         profileType: newlyCreatedBusiness.business.profile_type,
       });
-      
+
       setLastSeen(newlyCreatedBusiness?.business?.idx, Date.now());
       onSuccess?.(data);
       switchBusiness(newlyCreatedBusiness?.business?.idx);

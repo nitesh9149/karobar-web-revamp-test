@@ -82,91 +82,118 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
       </FormControl>
       <ComboboxContent
         anchor="bottom start"
-        className="w-[650px] px-0 bg-secondary scrollbar-thin z-50"
-        onScroll={fetchMoreOnBottomReached}
+        className="w-[650px] px-0 bg-secondary z-50 !max-h-[300px] flex flex-col"
         ref={selectContainerRef}
         afterLeave={() => setQuery("")}
       >
-        {items?.length ? (
-          <>
-            <ComboboxItem
-              disabled
-              className="border-b border-disabled rounded-none"
-            >
-              <div
-                className={cn(
-                  "grid grid-cols-6 gap-x-3 w-full",
-                  isSaleOrPurchasePermmission && "grid-cols-4",
-                )}
-              >
-                <BodyXs className="col-span-2 font-medium text-default-secondary">
-                  {t("itemName")}
-                </BodyXs>
-                <BodyXs className="font-medium text-default-secondary">
-                  {t("quantity")}
-                </BodyXs>
-                {isPermissionCreateSale && (
-                  <BodyXs className="font-medium text-default-secondary">
-                    {t("salesPrice")}
-                  </BodyXs>
-                )}
-                {(isPurchase ||
-                  (isPermissionCreatePurchase && !hasHidePurchasePrice)) && (
-                  <BodyXs className="font-medium text-default-secondary">
-                    {t("purchasePrice")}
-                  </BodyXs>
-                )}
-              </div>
-            </ComboboxItem>
-            {items?.map((item) => (
+        <div
+          className="overflow-y-auto flex-1 scrollbar-thin"
+          onScroll={fetchMoreOnBottomReached}
+        >
+          {items?.length ? (
+            <>
               <ComboboxItem
+                disabled
                 className="border-b border-disabled rounded-none"
-                key={item.idx}
-                value={item}
               >
+                {/* Table Header */}
                 <div
                   className={cn(
-                    "grid grid-cols-6 gap-x-3 items-center flex-grow",
+                    "grid grid-cols-6 gap-x-3 w-full",
                     isSaleOrPurchasePermmission && "grid-cols-4",
                   )}
                 >
-                  <div className="flex gap-3 items-center col-span-2">
-                    <Avatar className="h-6">
-                      <AvatarImage src={item?.item_image} alt={item?.name} />
-                      <AvatarFallback className="text-14">
-                        {getFirstCharUpperCase(item?.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <BodySm>{capitalize(item?.name)}</BodySm>
-                  </div>
-                  <div>
-                    {item?.item_type === "service" ? (
-                      TABLE_FALLBACK_TEXT
-                    ) : (
-                      <BodySm className="text-default">
-                        {item?.net_quantity} {item?.primary_unit_title}
-                      </BodySm>
-                    )}
-                  </div>
+                  <BodyXs className="col-span-2 font-medium text-default-secondary">
+                    {t("itemName")}
+                  </BodyXs>
+                  <BodyXs className="font-medium text-default-secondary">
+                    {t("quantity")}
+                  </BodyXs>
                   {isPermissionCreateSale && (
-                    <div>
-                      <BodySm>{currencyFormatter(item.sales_price)}</BodySm>
-                    </div>
+                    <BodyXs className="font-medium text-default-secondary">
+                      {t("salesPrice")}
+                    </BodyXs>
                   )}
                   {(isPurchase ||
-                    (!hasHidePurchasePrice && isPermissionCreatePurchase)) && (
-                    <div>
-                      <BodySm>{currencyFormatter(item.purchase_price)}</BodySm>
-                    </div>
+                    (isPermissionCreatePurchase && !hasHidePurchasePrice)) && (
+                    <BodyXs className="font-medium text-default-secondary">
+                      {t("purchasePrice")}
+                    </BodyXs>
                   )}
                 </div>
               </ComboboxItem>
-            ))}
-          </>
-        ) : (
-          <ComboboxItemEmpty debouncedQuery={debouncedQuery} query={query} />
+              {items?.map((item) => (
+                <ComboboxItem
+                  className="border-b border-disabled rounded-none"
+                  key={item.idx}
+                  value={item}
+                >
+                  {/* Item row */}
+                  <div
+                    className={cn(
+                      "grid grid-cols-6 gap-x-3 items-center flex-grow",
+                      isSaleOrPurchasePermmission && "grid-cols-4",
+                    )}
+                  >
+                    <div className="flex gap-3 items-center col-span-2">
+                      <Avatar className="h-6">
+                        <AvatarImage src={item?.item_image} alt={item?.name} />
+                        <AvatarFallback className="text-14">
+                          {getFirstCharUpperCase(item?.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <BodySm>{capitalize(item?.name)}</BodySm>
+                    </div>
+                    <div>
+                      {item?.item_type === "service" ? (
+                        TABLE_FALLBACK_TEXT
+                      ) : (
+                        <BodySm className="text-default">
+                          {item?.net_quantity} {item?.primary_unit_title}
+                        </BodySm>
+                      )}
+                    </div>
+                    {isPermissionCreateSale && (
+                      <div>
+                        <BodySm>{currencyFormatter(item.sales_price)}</BodySm>
+                      </div>
+                    )}
+                    {(isPurchase ||
+                      (!hasHidePurchasePrice &&
+                        isPermissionCreatePurchase)) && (
+                      <div>
+                        <BodySm>
+                          {currencyFormatter(item.purchase_price)}
+                        </BodySm>
+                      </div>
+                    )}
+                  </div>
+                </ComboboxItem>
+              ))}
+            </>
+          ) : (
+            <ComboboxItem>{t("noItemsFound")}</ComboboxItem>
+          )}
+          {isFetchingNextPage && <ComboboxLoader />}
+        </div>
+
+        {/* Fixed Footer Button */}
+        {useStaffPermissionCheck("create_item") && (
+          <div className="border-t border-disabled bg-secondary sticky bottom-0 z-10">
+            <ComboboxItem
+              className="w-full"
+              value={{ idx: null, name: debouncedQuery }}
+              as="button"
+            >
+              <Fragment>
+                <span className="mr-2">
+                  <PlusIcon />
+                </span>
+                {t(query ? "addToItemsFill" : "addNewItem", { text: query })}
+              </Fragment>
+            </ComboboxItem>
+          </div>
         )}
-        {isFetchingNextPage && <ComboboxLoader />}
       </ComboboxContent>
     </Combobox>
   );
