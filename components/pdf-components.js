@@ -63,7 +63,7 @@ const usePDFStyle = () => {
     title: {
       fontSize: 14 * scale,
       fontWeight: 700,
-      color: "#211f26",
+      color: "#000000",
       textAlign: "center",
     },
     reportTitle: {
@@ -130,27 +130,27 @@ const usePDFStyle = () => {
     headingXl: {
       fontSize: 10 * scale,
       fontWeight: 700,
-      color: "#211f26",
+      color: "#000000",
     },
     headingLg: {
       fontSize: 12 * scale,
       fontWeight: 600,
-      color: "#211f26",
+      color: "#000000",
     },
     headingMd: {
       fontSize: 8.5 * scale,
       fontWeight: 600,
-      color: "#211f26",
+      color: "#000000",
     },
     bodyMd: {
       fontSize: 8.5 * scale,
       fontWeight: 500,
-      color: "#211f26",
+      color: "#000000",
     },
     bodySm: {
       fontSize: 8.5 * scale,
       fontWeight: 400,
-      color: "#65636d",
+      color: "#000000",
     },
     paymentDetailCol: {
       display: "flex",
@@ -498,7 +498,6 @@ const PDFBodyNormal = ({ children }) => {
     <Text
       style={{
         ...pdfStyle.bodySm,
-        color: "#211f26",
       }}
     >
       {children}
@@ -511,7 +510,6 @@ const PDFBodyNormalCompact = ({ children }) => {
     <Text
       style={{
         ...pdfStyle.bodySm,
-        color: "#211f26",
         fontSize: 7 * scale,
       }}
     >
@@ -675,7 +673,7 @@ const PDFTableHead = ({ children, flexValue = 1, flexBasis }) => {
         style={{
           ...pdfStyle.bodyMd,
           fontSize: 6.4 * scale,
-          text: "#65636D",
+          text: "#000000",
         }}
       >
         {children}
@@ -738,7 +736,6 @@ const PDFInvoiceTableHeadCompact = ({
       <Text
         style={{
           ...pdfStyle.bodyMd,
-          color: "#211F26",
           fontSize: 7 * scale,
           textAlign: textAlign,
         }}
@@ -817,7 +814,6 @@ const PDFTableCell = ({
         style={{
           ...pdfStyle.bodySm,
           fontSize: 6.4 * scale,
-          color: "#211F26",
           fontWeight,
           paddingLeft: textPaddingLeft,
         }}
@@ -873,7 +869,6 @@ const PDFTableCellItem = ({
         style={{
           ...pdfStyle.bodySm,
           fontSize: 6.4 * scale,
-          color: "#211F26",
           fontWeight,
           paddingTop: 2,
           paddingBottom: 2,
@@ -919,7 +914,6 @@ const PDFRemarksTableCell = ({
           style={{
             ...pdfStyle.bodySm,
             fontSize: 6.4 * scale,
-            color: "#817F8B",
             fontWeight: 500,
           }}
         >
@@ -931,7 +925,6 @@ const PDFRemarksTableCell = ({
             fontSize: 6.4 * scale,
             flexShrink: 0,
             paddingRight: 30 * scale,
-            color: "#211F26",
             fontWeight,
           }}
         >
@@ -965,7 +958,6 @@ const PDFInvoiceTableCell = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
-          color: "#211F26",
           fontSize: 8 * scale,
           textAlign: textAlign,
         }}
@@ -999,7 +991,6 @@ const PDFInvoiceTableCellCompact = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
-          color: "#211F26",
           fontSize: 7 * scale,
           textAlign: textAlign,
         }}
@@ -1063,7 +1054,6 @@ const PDFInvoiceTableSubcell = ({ children }) => {
     <Text
       style={{
         ...pdfStyle.bodySm,
-        color: "#65636D",
         fontSize: 5.5 * scale,
       }}
     >

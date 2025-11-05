@@ -1579,7 +1579,7 @@ const StandardPreviewInvoicePdf = ({
               <Text
                 style={{
                   fontWeight: 400,
-                  color: "#211f26",
+                  color: "#000000",
                   fontSize: 8 * scale,
                   // fontStyle: "italic",
                   marginTop: 18.5 * scale,
@@ -1660,7 +1660,7 @@ const CompactPreviewInvoicePdf = ({
               <Text
                 style={{
                   fontWeight: 400,
-                  color: "#211f26",
+                  color: "#000000",
                   fontSize: 8 * scale,
                   // fontStyle: "italic",
                   marginTop: 18.5 * scale,

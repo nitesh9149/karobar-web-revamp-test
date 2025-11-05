@@ -267,7 +267,6 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
             style={{
               ...pdfStyle.bodySm,
               fontSize: 6.4 * scale,
-              color: "#817F8B",
               fontWeight,
               paddingTop: 8,
             }}
@@ -280,7 +279,6 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
             style={{
               ...pdfStyle.bodySm,
               fontSize: 6.4 * scale,
-              color: "#817F8B",
               fontWeight,
               paddingTop: 8,
             }}
@@ -293,7 +291,6 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
             style={{
               ...pdfStyle.bodySm,
               fontSize: 6.4 * scale,
-              color: "#817F8B",
               fontWeight,
               paddingTop: 8,
             }}
@@ -306,7 +303,6 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
             style={{
               ...pdfStyle.bodySm,
               fontSize: 6.4 * scale,
-              color: "#817F8B",
               fontWeight,
               paddingTop: 8,
             }}
@@ -319,7 +315,6 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
             style={{
               ...pdfStyle.bodySm,
               fontSize: 6.4 * scale,
-              color: "#817F8B",
               fontWeight,
               paddingTop: 8,
             }}
