@@ -61,6 +61,8 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const isSaleOrPurchasePermmission =
     !isPermissionCreatePurchase || !isPermissionCreateSale;
 
+  const isPermissionCreateItem = useStaffPermissionCheck("create_item");
+
   return (
     <Combobox immediate value={value} onChange={onChange}>
       <FormControl>
@@ -171,14 +173,14 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                 </ComboboxItem>
               ))}
             </>
-          ) : (
+          ) : !isPermissionCreateItem ? (
             <ComboboxItem>{t("noItemsFound")}</ComboboxItem>
-          )}
+          ) : null}
           {isFetchingNextPage && <ComboboxLoader />}
         </div>
 
         {/* Fixed Footer Button */}
-        {useStaffPermissionCheck("create_item") && (
+        {isPermissionCreateItem && (
           <div className="border-t border-disabled bg-secondary sticky bottom-0 z-10">
             <ComboboxItem
               className="w-full"
