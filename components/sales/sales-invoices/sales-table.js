@@ -675,7 +675,7 @@ const SalesDialogContent = ({
                             <TableCell className="border-r border-soft">
                               {index + 1}
                             </TableCell>
-                            <TableCell className="border-r border-soft">
+                            <TableCell className="border-r border-soft break-all max-w-40">
                               {item.item_name}
                             </TableCell>
                             <TableCell className="border-r border-soft">

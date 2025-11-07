@@ -47,7 +47,7 @@ function PartiesCard({ idx, name, image, balance, phoneNumber, address }) {
           <div className="flex flex-col flex-grow gap-0.5">
             <BodyMd
               className={cn(
-                "line-clamp-2",
+                "line-clamp-2 break-all",
                 active ? "font-semibold" : "font-normal",
               )}
             >

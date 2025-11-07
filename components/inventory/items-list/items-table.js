@@ -257,7 +257,9 @@ export function ItemsTable() {
                             </AvatarFallback>
                           </Avatar>
                         </ImagePreview>
-                        {item?.name ? item.name : TABLE_FALLBACK_TEXT}
+                        <span className="break-all">
+                          {item?.name ? item.name : TABLE_FALLBACK_TEXT}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell className="min-w-24">

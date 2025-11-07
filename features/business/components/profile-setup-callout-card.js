@@ -52,7 +52,7 @@ function BusinessProfileCompleteCicularProgressBar() {
     "address",
   ];
 
-  let populatedFields = 0;
+  let populatedFields = 0.5;
   const totalFields = accessorKeys.length;
 
   accessorKeys.forEach((accessorKey) => {

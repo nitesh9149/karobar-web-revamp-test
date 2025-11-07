@@ -224,18 +224,22 @@ const PDFHeaderSection = ({ showAll = false }) => {
               business?.phoneNumber && (
                 <>
                   <PDFBodySm>{business.phoneNumber}</PDFBodySm>
-                  <PDFEllipsis />
                 </>
               )}
             {(showAll || invoiceSettings?.showEmailOnInvoice) &&
               business?.email && (
                 <>
-                  <PDFBodySm>{business.email}</PDFBodySm>
                   <PDFEllipsis />
+                  <PDFBodySm>{business.email}</PDFBodySm>
                 </>
               )}
             {(showAll || invoiceSettings?.showAddressOnInvoice) &&
-              business?.address && <PDFBodySm>{business.address}</PDFBodySm>}
+              business?.address && (
+                <>
+                  <PDFEllipsis />
+                  <PDFBodySm>{business.address}</PDFBodySm>
+                </>
+              )}
           </View>
           {(showAll || invoiceSettings?.showPanNumberOnInvoice) &&
             business?.meta?.registrationDetail.number && (

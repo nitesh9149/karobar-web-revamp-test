@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { getFirstCharUpperCase } from "@/utils";
+import { cn, getFirstCharUpperCase } from "@/utils";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { PROFILE_TYPES } from "@/data/constants";
 import { useCreateBusiness } from "@/features/business/queries-mutations";
@@ -179,7 +179,12 @@ function AccountSwitch() {
         >
           {businesses?.map(
             ({ role, business: { idx, name, photo, profileType } }) => (
-              <SelectItem key={idx} hideIcon className="px-2" value={idx}>
+              <SelectItem
+                key={idx}
+                hideIcon
+                className={cn("px-2", business?.idx === idx && "bg-tertiary")}
+                value={idx}
+              >
                 <div className="flex items-start gap-2">
                   <div className="flex-shrink-0 relative w-10 h-10 rounded-full overflow-hidden">
                     {photo ? (
