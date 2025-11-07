@@ -36,7 +36,7 @@ function ItemDetailPage() {
         <ItemDetailSkeletons />
       ) : (
         <>
-          <div className="flex items-start justify-between">
+          <div className="flex items-start justify-between gap-3">
             <div className="flex gap-x-3">
               <ImagePreview src={[itemDetail?.item_image]}>
                 <Avatar
@@ -47,7 +47,7 @@ function ItemDetailPage() {
                 />
               </ImagePreview>
               <div className="space-y-1.5">
-                <HeadingLg>{itemDetail?.name}</HeadingLg>
+                <HeadingLg className="break-all">{itemDetail?.name}</HeadingLg>
                 <BodyMd className="text-default-secondary">
                   {itemDetail?.category_title}
                 </BodyMd>

@@ -42,7 +42,9 @@ function AccountDetailInfoWithActions() {
             {isLoading ? (
               <Skeleton className="h-7 w-28 rounded-4" />
             ) : (
-              <HeadingLg as="h3">{data?.account_name}</HeadingLg>
+              <HeadingLg className="break-all" as="h3">
+                {data?.account_name}
+              </HeadingLg>
             )}
           </div>
           {!isCurrentBusinessArchived() && (

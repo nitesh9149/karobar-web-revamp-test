@@ -69,7 +69,7 @@ function AccountCardSkeleton({ row = 5 }) {
 
 const AccountCard = forwardRef(function (
   { id, type, title, balance, ...props },
-  ref
+  ref,
 ) {
   const router = useRouter();
   const privacyMode = usePrivacyMode();
@@ -85,8 +85,8 @@ const AccountCard = forwardRef(function (
           </span>
           <BodyMd
             className={cn(
-              "line-clamp-2",
-              active ? "font-semibold" : "font-medium"
+              "line-clamp-2 break-words",
+              active ? "font-semibold" : "font-medium",
             )}
           >
             {title}
@@ -96,7 +96,7 @@ const AccountCard = forwardRef(function (
               "ml-auto flex-shrink-0",
               active ? "font-medium" : "font-normal",
               balance < 0 ? "text-secondary-hover" : "text-primary-hover",
-              balance === 0 && "text-default"
+              balance === 0 && "text-default",
             )}
           >
             {currencyFormatter(Math.abs(balance))}
