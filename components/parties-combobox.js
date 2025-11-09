@@ -169,8 +169,6 @@ const PartiesCombobox = React.forwardRef(function (
             <ComboboxEmpty />
           ) : isLoading ? (
             <ComboboxLoader />
-          ) : partiesCount < 1 && !viewOnCashItem ? (
-            <ComboboxEmpty />
           ) : (
             <>
               {viewOnCashItem && !query.length && (
