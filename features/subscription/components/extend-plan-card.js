@@ -70,7 +70,7 @@ function ExtendPlanCard() {
     isTrialuser = false;
   }
 
-  const { data: proPlan } = useProPlan();
+  const { data: proPlan, isLoading } = useProPlan();
 
   const expiryDate = isTrialuser
     ? user?.meta?.trialExpiryDate
@@ -108,7 +108,7 @@ function ExtendPlanCard() {
               openSubscriptionDialog={openSubscriptionDialog}
               setOpenSubscriptionDialog={setOpenSubscriptionDialog}
             >
-              <Button size="2">
+              <Button disabled={isLoading} size="2">
                 {t(isTrialuser ? "upgradePlan" : "extendPlan")}
               </Button>
             </SubscriptionDialog>

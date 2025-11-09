@@ -1633,6 +1633,7 @@ function CreateEditInvoiceForm({
                             <FormItem className="flex-row gap-x-4 justify-between items-center">
                               <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
                                 <Checkbox
+                                  className="!border-[var(--neutral-alpha-8)]"
                                   checked={receiveChecked}
                                   onCheckedChange={(checked) => {
                                     setReceiveChecked(checked);

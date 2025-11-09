@@ -84,7 +84,9 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
                 />
               </ImagePreview>
               <div className="space-y-1.5">
-                <HeadingLg as="h3">{partyDetail.name}</HeadingLg>
+                <HeadingLg className="break-all" as="h3">
+                  {partyDetail.name}
+                </HeadingLg>
                 <BodyMd className="text-default-secondary">
                   {partyDetail?.address || partyDetail?.phone_number || "---"}
                 </BodyMd>
