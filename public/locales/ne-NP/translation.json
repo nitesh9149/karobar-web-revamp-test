@@ -1012,7 +1012,7 @@
   "cashSaleReturn": "नगदी कारोबार",
   "cashPurchaseReturn": "नगदी कारोबार",
   "partyName100Limit": "पार्टीको नाम 100 वर्ण भन्दा बढी हुन सक्दैन",
-  "addPartiesFill": "{{ नाम }} पार्टीहरुमा हाल्नुहोस्",
+  "addPartiesFill": "{{ name }} पार्टीहरुमा हाल्नुहोस्",
   "receivedFrom": "बाट प्राप्त",
   "paidTo": "पार्टी लाई भुक्तानी",
   "voucherNo": "भौचर नम्बर",
