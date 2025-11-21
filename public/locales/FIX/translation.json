@@ -1523,7 +1523,9 @@
   "connecting": "",
   "selectPrinter": "",
   "selectAPrinter": "",
+  "npr": "",
   "idr": "",
+  "bdt": "",
   "new": "",
   "balanceAdjustment": "",
   "voucherDate": "",
@@ -1646,6 +1648,7 @@
   "reportVatNumberTerm": "",
   "enterNumber": "",
   "enterName": "",
+  "balanceBF": "",
   "percentOff": "",
   "egGram": "",
   "egHours": "",
@@ -1717,5 +1720,8 @@
   "partyWiseItemRateDescription": "",
   "partyWiseItemRateApplied": "",
   "sn": "No. Urut",
-  "quarterly": "Triwulanan"
+  "quarterly": "Triwulanan",
+  "ngn": "",
+  "usd": "",
+  "php": ""
 }

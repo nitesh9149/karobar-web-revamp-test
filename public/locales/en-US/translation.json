@@ -1527,9 +1527,6 @@
   "idr": "Rp",
   "bdt": "Tk.",
   "new": "New",
-  "ngn": "₦",
-  "usd": "$",
-  "php": "₱",
   "balanceAdjustment": "Balance Adjustment",
   "voucherDate": "Voucher Date",
   "billDate": "Bill Date",
@@ -1723,5 +1720,8 @@
   "partyWiseItemRateDescription": "If you want to sell items at different prices to different parties then you can enable this feature. With it, the app will remember different sales & purchase price of the same item for different parties and it will show you the last sale/purchase price of the item to the selected party while doing transactions with that party.",
   "partyWiseItemRateApplied": "Party wise item rate applied.",
   "sn": "S.N.",
-  "quarterly": "Quarterly"
+  "quarterly": "Quarterly",
+  "ngn": "₦",
+  "usd": "$",
+  "php": "₱"
 }
