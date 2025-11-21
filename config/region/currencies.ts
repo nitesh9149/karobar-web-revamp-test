@@ -43,6 +43,31 @@ const currencies = {
     label: "Indonesian Rupiah",
     translation: "idr",
   }),
+
+  ngn: new Currency({
+    symbol: "₦",
+    code: "₦",
+    label: "Nigerian Naira",
+    translation: "ngn",
+  }),
+  usd: new Currency({
+    symbol: "$",
+    code: "$",
+    label: "Dollar",
+    translation: "usd",
+  }),
+  php: new Currency({
+    symbol: "₱",
+    code: "₱",
+    label: "Philippine Peso",
+    translation: "php",
+  }),
+  thb: new Currency({
+    symbol: "฿",
+    code: "฿",
+    label: "Thai Baht",
+    translation: "thb",
+  }),
 };
 
 export type { Currency };
