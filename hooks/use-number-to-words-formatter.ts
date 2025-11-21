@@ -43,6 +43,38 @@ export function useNumberToWordFormatter() {
         } else {
           return toBengaliWord(formattedNumber);
         }
+      } else if (country.name === "Philippines") {
+        return new ToWords({ localeCode: "en-PH" }).convert(formattedNumber, {
+          currency: true,
+          currencyOptions: {
+            name: "Peso",
+            plural: "Pesos",
+            singular: "Peso",
+            symbol: "₱",
+            fractionalUnit: {
+              name: "Centavo",
+              singular: "Centavo",
+              plural: "Centavos",
+              symbol: "",
+            },
+          },
+        });
+      } else if (country.name === "Nigeria") {
+        return new ToWords({ localeCode: "en-NG" }).convert(formattedNumber, {
+          currency: true,
+          currencyOptions: {
+            name: "Naira",
+            plural: "Nairas",
+            singular: "Naira",
+            symbol: "₦",
+            fractionalUnit: {
+              name: "Kobo",
+              singular: "Kobo",
+              plural: "Kobos",
+              symbol: "",
+            },
+          },
+        });
       } else if (country.name === "Nepal") {
         // replace it with another lib which supports this or leave it as it is.
         return (
