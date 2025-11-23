@@ -8,6 +8,7 @@ import { useRouter } from "next/router";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const SIDEBAR_WIDTH = 260;
 
@@ -17,6 +18,8 @@ function Sidebar() {
   const business = useBusinessStore((state) => state.business);
   const role = useBusinessStore((state) => state.role);
   const [activeHref, setActiveHref] = useState(pathname);
+
+  const userCountry = useUserCountry();
 
   function updateActiveHref(href, isExpandable) {
     setActiveHref((prevHref) => {
@@ -62,7 +65,7 @@ function Sidebar() {
         <HeadingLg>{t("settings")}</HeadingLg>
       </div>
       <ul className="flex flex-col gap-1.5">
-        {getSettingLinks(business, {
+        {getSettingLinks(business, userCountry, {
           isPermissionEditInvoiceSettings: isPermissionEditInvoiceSettings,
           isPermissionEditItemSettings: isPermissionEditItemSettings,
           isPermissionEditPartySettings: isPermissionEditPartySettings,
@@ -214,8 +217,14 @@ function SettingSidebarItem({
   );
 }
 
-const getSettingLinks = (business, permission) => {
+const getSettingLinks = (business, userCountry, permission) => {
   const isPersonalFinance = business.isPersonalFinance;
+
+  const availablePaymentMethods = userCountry?.availablePaymentMethods;
+
+  const hasAnyPaymentMethod =
+    availablePaymentMethods && availablePaymentMethods.length > 0;
+
   return [
     {
       Icon({ useFill }) {
@@ -397,7 +406,7 @@ const getSettingLinks = (business, permission) => {
           title: isPersonalFinance ? "personalProfile" : "businessProfile",
           href: "/settings/business-profile",
         },
-    !permission?.isAdmin
+    !permission?.isAdmin || !hasAnyPaymentMethod
       ? null
       : {
           Icon({ useFill }) {

@@ -56,6 +56,7 @@ import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { Textarea } from "@/components/ui/text-area";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -586,7 +587,8 @@ const PaymentForm = ({
                   <FormItem>
                     <FormLabel>{t("remarks")}</FormLabel>
                     <FormControl>
-                      <Input
+                      <Textarea
+                        className="scrollbar-none"
                         placeholder={`${t("enterRemarks")}...`}
                         value={field.value}
                         intent="transparent"

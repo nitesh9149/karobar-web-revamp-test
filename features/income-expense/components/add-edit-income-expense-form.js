@@ -54,6 +54,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { Textarea } from "@/components/ui/text-area";
 
 const INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING = {
   income: "income",
@@ -500,8 +501,9 @@ const IncomeExpenseForm = ({
                     <FormItem>
                       <FormLabel>{t("remarks")}</FormLabel>
                       <FormControl>
-                        <Input
+                        <Textarea
                           placeholder={`${t("enterRemarks")}...`}
+                          className="scrollbar-none"
                           intent="transparent"
                           disabled={disableField}
                           value={field.value}
