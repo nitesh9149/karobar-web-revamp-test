@@ -55,6 +55,7 @@ const GalleryBillDialogContent = ({
     axios({
       url: imageUrl,
       method: "GET",
+      headers: { "Cache-Control": "no-cache" },
       responseType: "blob",
     }).then((response) => {
       const url = window.URL.createObjectURL(new Blob([response.data]));
