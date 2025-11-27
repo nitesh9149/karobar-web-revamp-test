@@ -7,7 +7,10 @@ import { useCallback } from "react";
 import { useTranslation } from "@/lib/next-i18next";
 
 function useCurrencyPositionFormatter(
-  options: { privacyMode?: boolean } = { privacyMode: false },
+  options: { privacyMode?: boolean; showCurrencySymbol?: boolean } = {
+    privacyMode: false,
+    showCurrencySymbol: true,
+  },
 ) {
   const { t } = useTranslation();
   const numberFormatter = useNumberFormatter();
@@ -27,8 +30,10 @@ function useCurrencyPositionFormatter(
         privacyMode?: boolean;
         formattedStr?: string;
         currencyPosition?: string;
+        showCurrencySymbol?: boolean;
       } = {
         privacyMode: false,
+        showCurrencySymbol: true,
       },
     ) => {
       const privacyMode = formatterOptions.privacyMode || options.privacyMode;
@@ -42,7 +47,10 @@ function useCurrencyPositionFormatter(
         ? "X".repeat(6)
         : numberFormatter(decimalFormatter(+number));
 
-      const translatedCurrencyCode = t(currency.translation || "npr");
+      const translatedCurrencyCode =
+        formatterOptions.showCurrencySymbol && options.showCurrencySymbol
+          ? t(currency.translation || "npr")
+          : "";
 
       if (CurrencyPositionEnum.start === currencyPos) {
         formattedStr = translatedCurrencyCode + " " + formattedStr;
@@ -63,6 +71,7 @@ function useCurrencyPositionFormatter(
       decimalFormatter,
       numberFormatter,
       options.privacyMode,
+      options.showCurrencySymbol,
     ],
   );
 

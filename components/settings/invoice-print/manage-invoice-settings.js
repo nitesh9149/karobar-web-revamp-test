@@ -734,12 +734,14 @@ function getCustomizationOptions(country, printType) {
           value: "defaultAccount",
           mutateValue: "default_account",
         },
-    {
-      title: "showRegNoOnInvoice",
-      value: "showPanNumberOnInvoice",
-      mutateValue: "show_pan_number_on_invoice",
-      trackingName: "showRegistrationNumber",
-    },
+    country?.enablePan
+      ? {
+          title: "showRegNoOnInvoice",
+          value: "showPanNumberOnInvoice",
+          mutateValue: "show_pan_number_on_invoice",
+          trackingName: "showRegistrationNumber",
+        }
+      : null,
     {
       title: "showPartyBalanceOnInvoice",
       value: "showPartyBalanceOnInvoice",
