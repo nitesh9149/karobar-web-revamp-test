@@ -158,6 +158,7 @@ export default function IncomesPage() {
                 <EmptyFooter>
                   <AddEditIncomeExpenseDialog
                     type="income"
+                    isDisableSaveAndAddnew={true}
                     isSerialLoading={isSerialLoading || isSerialFetching}
                     paymentMethods={paymentMethods}
                     prevSerialNumber={prevSerialNumber}

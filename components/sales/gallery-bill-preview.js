@@ -55,7 +55,11 @@ const GalleryBillDialogContent = ({
     axios({
       url: imageUrl,
       method: "GET",
-      headers: { "Cache-Control": "no-cache" },
+      headers:
+        process.env.NEXT_PUBLIC_API_URL ===
+        "https://revamp-migration.karobarapp.com/api/v3"
+          ? {}
+          : { "Cache-Control": "no-cache" },
       responseType: "blob",
     }).then((response) => {
       const url = window.URL.createObjectURL(new Blob([response.data]));

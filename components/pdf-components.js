@@ -202,7 +202,11 @@ const PDFHeaderSection = ({ showAll = false }) => {
               src={{
                 uri: business?.photo,
                 method: "GET",
-                headers: { "Cache-Control": "no-cache" },
+                headers:
+                  process.env.NEXT_PUBLIC_API_URL ===
+                  "https://revamp-migration.karobarapp.com/api/v3"
+                    ? {}
+                    : { "Cache-Control": "no-cache" },
                 body: "",
               }}
               style={{
