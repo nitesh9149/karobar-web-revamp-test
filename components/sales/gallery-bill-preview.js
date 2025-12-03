@@ -73,11 +73,16 @@ const GalleryBillDialogContent = ({
 
   const salesTransactionLink = `/preview-invoice/${transaction?.type}?invoiceId=${transaction?.idx}`;
   const paymentTransactionLink = `/preview-invoice/${transaction?.type}?invoiceId=${transaction?.idx}`;
+  const accountTransactionLink = `/manage-account/${transaction?.from_account}`;
 
   const fullTransactionLink =
     transaction?.type === "payment-in" || transaction?.type === "payment-out"
       ? paymentTransactionLink
-      : salesTransactionLink;
+      : transaction?.type === "add-money" ||
+          transaction?.type === "reduce-money" ||
+          transaction?.type === "transfer-balance"
+        ? accountTransactionLink
+        : salesTransactionLink;
 
   return (
     <>
