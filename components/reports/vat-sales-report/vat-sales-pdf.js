@@ -59,7 +59,9 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>{t("date")}</PDFTableHead>
               <PDFTableHead>{t("invoiceNo")}.</PDFTableHead>
               <PDFTableHead flexBasis="15%">{t("partyName")}</PDFTableHead>
-              <PDFTableHead>{t(country.reportPanNumberTerm)}.</PDFTableHead>
+              {country.enablePan && (
+                <PDFTableHead>{t(country.reportPanNumberTerm)}.</PDFTableHead>
+              )}
               <PDFTableHead>{t("taxableAmt")}</PDFTableHead>
               <PDFTableHead>{t("taxAmt")}</PDFTableHead>
               <PDFTableHead>{t("totalAmt")}</PDFTableHead>
@@ -84,9 +86,11 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
                     : TRANSACTION_PARTY_NAME_MAP[pdfProps?.type] ||
                       PDF_FALLBACK_TEXT}
                 </PDFTableCell>
-                <PDFTableCell>
-                  {report?.pan_number ? report.pan_number : PDF_FALLBACK_TEXT}
-                </PDFTableCell>
+                {country.enablePan && (
+                  <PDFTableCell>
+                    {report?.pan_number ? report.pan_number : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
                 <PDFTableCell>
                   {report?.after_discount_amount
                     ? currencyPositionFormatter(report.after_discount_amount)

@@ -5,6 +5,7 @@ import { getYoutubeIdFromEmbedLink } from "@/utils";
 import { authAxios } from "@/lib/axios";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from "@/lib/next-i18next";
 
 function ChangeLogList() {
   const dateFormatter = useDateFormatter();
@@ -17,6 +18,8 @@ function ChangeLogList() {
       return response.data;
     },
   });
+
+  const { t } = useTranslation();
 
   return (
     <>

@@ -19,7 +19,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 
 export const AllPartyPdf = ({ reports, pdfProps, partyCategory }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, country } = useBridgeContext();
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -71,7 +71,9 @@ export const AllPartyPdf = ({ reports, pdfProps, partyCategory }) => {
           <PDFTable>
             <PDFTableHeaderRow>
               <PDFTableHead flexValue="1 1 28%">{t("partyName")}</PDFTableHead>
-              <PDFTableHead>{t("contact")}</PDFTableHead>
+              <PDFTableHead>
+                {country?.code === "ph" ? t("phoneNumber") : t("contact")}
+              </PDFTableHead>
               <PDFTableHead>{t("receivable")}</PDFTableHead>
               <PDFTableHead>{t("payable")}</PDFTableHead>
             </PDFTableHeaderRow>

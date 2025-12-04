@@ -41,6 +41,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 export default function ThermalPrinterButton({
   isLoading,
@@ -60,6 +61,8 @@ export default function ThermalPrinterButton({
   const { t } = useTranslation();
 
   const [language] = useLanguage();
+
+  const country = useUserCountry();
 
   const fontFamily = {
     ne: "Noto Sans Devanagari",
@@ -142,7 +145,9 @@ export default function ThermalPrinterButton({
   };
 
   const dateFormatter = useDateFormatter();
-  const currencyPositionFormatter = useCurrencyPositionFormatter();
+  const currencyPositionFormatter = useCurrencyPositionFormatter({
+    options: { showCurrencySymbol: country?.code === "ph" ? false : true },
+  });
   const quantityFormatter = useQuantityFormatter();
   const numberFormatter = useNumberFormatter();
   const decimalFormatter = useDecimalPlaceFormatter();
@@ -176,7 +181,6 @@ export default function ThermalPrinterButton({
     // const defaultRegex = /[\u0900-\u097F\u0980-\u09FF]/;
 
     // This regex checks for bangla, nepali and emoji characters
-
     const defaultRegex = /[\u0900-\u097F\u0980-\u09FF\u{1F000}-\u{1FAFF}]/u;
 
     // const devanagariRegex = /[\u0900-\u097F]/;
