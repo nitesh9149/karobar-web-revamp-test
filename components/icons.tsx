@@ -2487,6 +2487,43 @@ const InfoIconBlueFilled = () => (
   </svg>
 );
 
+const ScanCodeIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    fill="none"
+    viewBox="0 0 16 16"
+  >
+    <path
+      fill="#36AA82"
+      d="M.667 14v-3.333H2v2h2V14zM12 14v-1.333h2v-2h1.333V14zm-9.333-2V4H4v8zm2 0V4h.666v8zm2 0V4H8v8zm2 0V4h2v8zm2.666 0V4H12v8zm1.334 0V4h.666v8zm-12-6.667V2H4v1.333H2v2zm13.333 0v-2h-2V2h3.333v3.333z"
+    ></path>
+  </svg>
+);
+
+const RedCrossIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="32"
+    height="40"
+    fill="none"
+    viewBox="0 0 32 40"
+  >
+    <g clipPath="url(#clip0_246_17914)">
+      <path
+        fill="#E5484D"
+        d="M21.25 14.758a.83.83 0 0 0-1.175 0L16 18.825l-4.075-4.075a.83.83 0 1 0-1.175 1.175L14.825 20l-4.075 4.075a.83.83 0 1 0 1.175 1.175L16 21.175l4.075 4.075a.83.83 0 1 0 1.175-1.175L17.175 20l4.075-4.075a.835.835 0 0 0 0-1.167"
+      ></path>
+    </g>
+    <defs>
+      <clipPath id="clip0_246_17914">
+        <path fill="#fff" d="M6 10h20v20H6z"></path>
+      </clipPath>
+    </defs>
+  </svg>
+);
+
 export {
   MenuIcon,
   PlusIcon,
@@ -2504,4 +2541,6 @@ export {
   BikasBankLogo,
   CopyIcon,
   InfoIconBlueFilled,
+  ScanCodeIcon,
+  RedCrossIcon,
 };

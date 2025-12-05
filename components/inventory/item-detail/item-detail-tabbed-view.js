@@ -5,6 +5,7 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { BarcodeSection } from "./barcode";
 
 function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
   const { t } = useTranslation();
@@ -120,13 +121,13 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={itemDetail?.description}
         />
       </div>
-      {/* {itemDetail?.code && (
+      {itemDetail?.code && (
         <BarcodeSection
           code={itemDetail.code}
           price={itemDetail?.purchase_price}
           name={itemDetail?.name}
         />
-      )} */}
+      )}
     </>
   );
 }

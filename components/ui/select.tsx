@@ -128,7 +128,7 @@ const SelectContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & {
     sameAsTriggerWidth: boolean;
     occupyAvailableHeight: boolean;
-    fixedContent: React.ReactNode;
+    fixedContent?: React.ReactNode;
   }
 >(
   (

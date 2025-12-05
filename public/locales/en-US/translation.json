@@ -1724,5 +1724,16 @@
   "ngn": "₦",
   "usd": "$",
   "php": "₱",
-  "viewAllSuppliers": "View All Suppliers"
+  "viewAllSuppliers": "View All Suppliers",
+  "enableBarcodeScan": "Enable Barcode Scan",
+  "enableBarcodeScanDescription": "Use barcodes to find and record items quickly.",
+  "directBarcodeScan": "Direct Barcode Scan",
+  "directBarcodeScanDescription": "It will open barcode scan form directly in beginning of transaction recording.",
+  "viewBarcode": "View Barcode",
+  "viewBarcodeDescription": "Print barcodes on your item packages for faster checkout and quicker sales invoices.",
+  "download": "Download",
+  "scanCode": "Scan Code",
+  "scanBarcode": "Scan Barcode",
+  "enterOrScanCode": "Enter or scan code",
+  "addedItems": "Added Items"
 }

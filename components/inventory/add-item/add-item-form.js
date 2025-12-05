@@ -1,4 +1,4 @@
-import { ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -7,7 +7,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input, PositiveDecimalInput } from "@/components/ui/input";
+import {
+  Input,
+  InputwithIcons,
+  PositiveDecimalInput,
+} from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -229,6 +233,14 @@ export const AddItemForm = ({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function generateCode() {
+    const randomCode = Math.random()
+      .toString(36)
+      .substring(2, 10)
+      .toUpperCase();
+    form.setValue("code", randomCode);
+  }
 
   const watchMeasuringUnit = form.watch("measuringUnit");
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
@@ -795,7 +807,26 @@ export const AddItemForm = ({
                     <FormLabel>{t("itemCode")}</FormLabel>
                     <div className="relative">
                       <FormControl>
-                        <Input placeholder={t("enterItemCode")} {...field} />
+                        <InputwithIcons
+                          placeholder={t("enterItemCode")}
+                          endIconClassName="pe-1 cursor-pointer"
+                          className={!field.value && "pe-24"}
+                          {...field}
+                          endIcon={
+                            field.value ? null : (
+                              <Button
+                                onClick={() => {
+                                  generateCode();
+                                }}
+                                intent="neutralAccent"
+                                size={2}
+                                className="pointer-events-auto"
+                              >
+                                {t("generate")}
+                              </Button>
+                            )
+                          }
+                        />
                       </FormControl>
 
                       {/* <Button
