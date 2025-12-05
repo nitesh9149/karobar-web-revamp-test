@@ -1724,5 +1724,6 @@
   "ngn": "",
   "usd": "",
   "php": "",
-  "viewAllSuppliers": ""
+  "viewAllSuppliers": "",
+  "defaultInvoiceStyleDescription": ""
 }

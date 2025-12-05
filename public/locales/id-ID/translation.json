@@ -1724,5 +1724,6 @@
   "ngn": "₦",
   "usd": "$",
   "php": "",
-  "viewAllSuppliers": "Lihat Semua Pemasok"
+  "viewAllSuppliers": "Lihat Semua Pemasok",
+  "defaultInvoiceStyleDescription": "Pilih jenis faktur & opsi warna"
 }

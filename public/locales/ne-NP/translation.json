@@ -1724,5 +1724,6 @@
   "ngn": "₦",
   "usd": "$",
   "php": "₱",
-  "viewAllSuppliers": "सबै सप्लायरहरू हेर्नुहोस्"
+  "viewAllSuppliers": "सबै सप्लायरहरू हेर्नुहोस्",
+  "defaultInvoiceStyleDescription": "इनभ्वाइस प्रकार र रंग छान्नुहोस्"
 }
