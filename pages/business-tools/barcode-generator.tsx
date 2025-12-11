@@ -1,4 +1,6 @@
-import { RedCrossIcon } from "@/components/icons";
+import { ArticeIcon, PlusIcon, RedCrossIcon } from "@/components/icons";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { Label } from "@/components/ui/label";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
@@ -9,18 +11,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+
 import { BodyMd } from "@/components/ui/typography";
+import { BarcodeItemsTable } from "@/features/barcode-support/components/barcode-items-table";
+import { BarcodePrintPreviewDialog } from "@/features/barcode-support/components/barcode-print-preview-dialog";
+import BarcodeSwitch from "@/features/barcode-support/components/barcode-switch";
+
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useEffect, useMemo, useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
 
 interface PrinterType {
   label: string;
@@ -54,7 +53,24 @@ const PAPER_SIZES: PaperSizes = {
   ],
 };
 
+const LABELS_PER_PAGE = {
+  "65_labels": 65,
+  "48_labels": 48,
+  "24_labels": 24,
+  "12_labels": 12,
+  "2_labels": 2,
+  "1_label": 1,
+  "1_label_large": 1,
+  "2_labels_small": 2,
+};
+
 export default function BarcodeGenerator() {
+  const form = useForm({
+    defaultValues: {
+      items: [],
+    },
+  });
+
   const [selectedPrinter, setSelectedPrinter] = useState(
     PRINTER_TYPES[0].value,
   );
@@ -64,8 +80,8 @@ export default function BarcodeGenerator() {
   const [includeBusinessName, setIncludeBusinessName] = useState(true);
   const [includeItemName, setIncludeItemName] = useState(true);
   const [includePrice, setIncludePrice] = useState(true);
-  const [includeMRP, setIncludeMRP] = useState(false);
-  const [includeCurrency, setIncludeCurrency] = useState(false);
+  const [includeMRP, setIncludeMRP] = useState(true);
+  const [includeCurrency, setIncludeCurrency] = useState(true);
 
   useEffect(() => {
     setSelectedPaperSize(PAPER_SIZES[selectedPrinter][0].value);
@@ -86,136 +102,149 @@ export default function BarcodeGenerator() {
     [currentPaperSizes, selectedPaperSize],
   );
 
+  const totalLabelsNeeded = useMemo(() => {
+    const items = form.watch("items");
+    return items.reduce((total, item) => total + (item.quantity || 1), 0);
+  }, [form.watch("items")]);
+
+  const pagesNeeded = useMemo(() => {
+    const labelsPerPage = LABELS_PER_PAGE[selectedPaperSize] || 65;
+    return Math.ceil(totalLabelsNeeded / labelsPerPage);
+  }, [totalLabelsNeeded, selectedPaperSize]);
+
   return (
-    <Page>
-      <PageHeader title="Barcode Generator">
-        <PageActions className="gap-4">
-          <Label className="flex items-center gap-2 text-default-secondary">
-            Printer Type:
-            <Select value={selectedPrinter} onValueChange={setSelectedPrinter}>
-              <SelectTrigger intent="outline">
-                <SelectValue placeholder="Select Printer Type">
-                  {currentPrinterLabel}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent
-                sameAsTriggerWidth={false}
-                occupyAvailableHeight={false}
-                fixedContent={undefined}
+    <FormProvider {...form}>
+      <Page>
+        <PageHeader title="Barcode Generator">
+          <PageActions className="gap-4">
+            <Label className="flex items-center gap-2 text-default-secondary">
+              Printer Type:
+              <Select
+                value={selectedPrinter}
+                onValueChange={setSelectedPrinter}
               >
-                {PRINTER_TYPES.map(({ label, value }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Label>
-          <Label className="flex items-center gap-2 text-default-secondary">
-            Paper Size:
-            <Select
-              value={selectedPaperSize}
-              onValueChange={setSelectedPaperSize}
-            >
-              <SelectTrigger intent="outline">
-                <SelectValue placeholder="Select Paper Size">
-                  {currentPaperSizeLabel}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent
-                sameAsTriggerWidth={false}
-                occupyAvailableHeight={false}
+                <SelectTrigger intent="outline">
+                  <SelectValue placeholder="Select Printer Type">
+                    {currentPrinterLabel}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent
+                  sameAsTriggerWidth={false}
+                  occupyAvailableHeight={false}
+                >
+                  {PRINTER_TYPES.map(({ label, value }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Label>
+            <Label className="flex items-center gap-2 text-default-secondary">
+              Paper Size:
+              <Select
+                value={selectedPaperSize}
+                onValueChange={setSelectedPaperSize}
               >
-                {currentPaperSizes.map(({ label, value }) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Label>
-        </PageActions>
-      </PageHeader>
-      <section className="min-h-28 bg-secondary border border-soft rounded-5 mt-6 p-6 space-y-3">
-        <BodyMd className="font-medium">Customize Barcode:</BodyMd>
-        <div className="flex gap-6">
-          <BarcodeSwitch
-            checked={includeBusinessName}
-            onCheckedChange={setIncludeBusinessName}
-            title="Business Name"
-          />
-          <BarcodeSwitch
-            checked={includeItemName}
-            onCheckedChange={setIncludeItemName}
-            title="Item Name"
-          />
-          <BarcodeSwitch
-            checked={includePrice}
-            onCheckedChange={setIncludePrice}
-            title="Price"
-          />
-          <BarcodeSwitch
-            checked={includeMRP}
-            onCheckedChange={setIncludeMRP}
-            title="MRP"
-          />
-          <BarcodeSwitch
-            checked={includeCurrency}
-            onCheckedChange={setIncludeCurrency}
-            title="Currency"
-          />
+                <SelectTrigger intent="outline">
+                  <SelectValue placeholder="Select Paper Size">
+                    {currentPaperSizeLabel}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent
+                  sameAsTriggerWidth={false}
+                  occupyAvailableHeight={false}
+                >
+                  {currentPaperSizes.map(({ label, value }) => (
+                    <SelectItem key={value} value={value}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Label>
+          </PageActions>
+        </PageHeader>
+        <section className="min-h-28 bg-secondary border border-soft rounded-5 mt-6 p-6 space-y-3">
+          <BodyMd className="font-medium">Customize Barcode:</BodyMd>
+          <div className="flex gap-6">
+            <BarcodeSwitch
+              checked={includeBusinessName}
+              onCheckedChange={setIncludeBusinessName}
+              title="Business Name"
+            />
+            <BarcodeSwitch
+              checked={includeItemName}
+              onCheckedChange={setIncludeItemName}
+              title="Item Name"
+            />
+            <BarcodeSwitch
+              checked={includePrice}
+              onCheckedChange={setIncludePrice}
+              title="Price"
+            />
+            <BarcodeSwitch
+              checked={includeMRP}
+              onCheckedChange={setIncludeMRP}
+              title="MRP"
+            />
+            <BarcodeSwitch
+              checked={includeCurrency}
+              onCheckedChange={setIncludeCurrency}
+              title="Currency"
+            />
+          </div>
+        </section>
+        <div className="mt-4 min-h-[54.3vh]">
+          <BarcodeItemsTable />
         </div>
-      </section>
-      <div className="mt-4">
-        <BarcodeItemsTable />
+      </Page>
+      <div className="border-t border-border p-6 flex items-center justify-between gap-4">
+        {pagesNeeded > 0 ? (
+          <Badge className="text-16" size="2" intent="infoSoft">
+            <ArticeIcon /> A4 Paper: {pagesNeeded}{" "}
+            {pagesNeeded === 1 ? "Page" : "Pages"} Needed
+          </Badge>
+        ) : (
+          <div></div>
+        )}
+        <div className="flex gap-3">
+          <Button
+            onClick={() => {
+              setSelectedPrinter(PRINTER_TYPES[0].value);
+              setSelectedPaperSize(
+                PAPER_SIZES[PRINTER_TYPES[0].value][0].value,
+              );
+              setIncludeBusinessName(false);
+              setIncludeItemName(false);
+              setIncludePrice(false);
+              setIncludeMRP(false);
+              setIncludeCurrency(false);
+            }}
+            intent="outline"
+          >
+            Reset
+          </Button>
+          <BarcodePrintPreviewDialog
+            items={form.watch("items")}
+            includeOptions={{
+              includeBusinessName,
+              includeItemName,
+              includePrice,
+              includeMRP,
+              includeCurrency,
+            }}
+            selectedPaperSize={selectedPaperSize}
+            pagesNeeded={pagesNeeded}
+          >
+            <Button disabled={form.watch("items").length === 0}>
+              Generate Code
+            </Button>
+          </BarcodePrintPreviewDialog>
+        </div>
       </div>
-    </Page>
+    </FormProvider>
   );
 }
-
-const BarcodeSwitch = ({
-  title,
-  checked,
-  onCheckedChange,
-}: {
-  title: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-}) => {
-  return (
-    <Label className="flex items-center gap-2 text-default-secondary">
-      <Switch checked={checked} onCheckedChange={onCheckedChange} />
-      {title}
-    </Label>
-  );
-};
-
-const BarcodeItemsTable = () => {
-  return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>S.N</TableHead>
-          <TableHead>Item</TableHead>
-          <TableHead>Barcode</TableHead>
-          <TableHead>Qty</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        <TableRow>
-          <TableCell>1</TableCell>
-          <TableCell>Sample Item</TableCell>
-          <TableCell>123456789012</TableCell>
-          <TableCell>
-            10
-            <IconButton intent="ghost" aria-label="Remove Item">
-              <RedCrossIcon />
-            </IconButton>
-          </TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
-  );
-};
 
 DashboardLayoutWrapper(BarcodeGenerator);

@@ -1,0 +1,260 @@
+import { useBridgeContext } from "@/context/bridge-context";
+import { generateBarcodeImage } from "@/utils";
+import {
+  Document,
+  Image,
+  Page,
+  StyleSheet,
+  Text,
+  View,
+} from "@react-pdf/renderer";
+
+// A4 dimensions in points
+const A4_WIDTH = 595.28;
+const A4_HEIGHT = 841.89;
+
+const LABEL_CONFIGS = {
+  "65_labels": {
+    width: 38 * 2.834645669,
+    height: 21 * 2.834645669,
+    cols: 5,
+    rows: 13,
+    fontScale: 0.6,
+    barcodeHeight: 22,
+    padding: 3,
+  },
+  "48_labels": {
+    width: 48 * 2.834645669,
+    height: 24 * 2.834645669,
+    cols: 4,
+    rows: 12,
+    fontScale: 0.75,
+    barcodeHeight: 28,
+    padding: 4,
+  },
+  "24_labels": {
+    width: 64 * 2.834645669,
+    height: 34 * 2.834645669,
+    cols: 3,
+    rows: 8,
+    fontScale: 1,
+    barcodeHeight: 40,
+    padding: 5,
+  },
+  "12_labels": {
+    width: 100 * 2.834645669,
+    height: 44 * 2.834645669,
+    cols: 2,
+    rows: 6,
+    fontScale: 1.2,
+    barcodeHeight: 55,
+    padding: 6,
+  },
+  // Label Printer configurations
+  "2_labels": {
+    width: 50 * 2.834645669,
+    height: 25 * 2.834645669,
+    cols: 2,
+    rows: 1,
+    fontScale: 0.7,
+    barcodeHeight: 25,
+    padding: 3,
+  },
+  "1_label": {
+    width: 100 * 2.834645669,
+    height: 50 * 2.834645669,
+    cols: 1,
+    rows: 1,
+    fontScale: 1.2,
+    barcodeHeight: 50,
+    padding: 5,
+  },
+  "1_label_large": {
+    width: 50 * 2.834645669,
+    height: 100 * 2.834645669,
+    cols: 1,
+    rows: 1,
+    fontScale: 1,
+    barcodeHeight: 80,
+    padding: 5,
+  },
+  "2_labels_small": {
+    width: 38 * 2.834645669,
+    height: 25 * 2.834645669,
+    cols: 2,
+    rows: 1,
+    fontScale: 0.65,
+    barcodeHeight: 22,
+    padding: 3,
+  },
+};
+
+const styles = StyleSheet.create({
+  page: {
+    padding: 0,
+    margin: 0,
+    backgroundColor: "#ffffff",
+  },
+});
+
+const BarcodePdf = () => {
+  const { selectedPaperSize, items, business } = useBridgeContext();
+
+  const config = LABEL_CONFIGS[selectedPaperSize];
+
+  if (!config) {
+    return null;
+  }
+
+  // Calculate spacing to distribute labels evenly
+  const totalLabelsWidth = config.cols * config.width;
+  const horizontalGap = (A4_WIDTH - totalLabelsWidth) / (config.cols + 1);
+
+  const totalLabelsHeight = config.rows * config.height;
+  const verticalGap = (A4_HEIGHT - totalLabelsHeight) / (config.rows + 1);
+
+  // Generate barcode images for all items and repeat based on quantity
+  const itemsWithBarcodes = items?.flatMap((item) => {
+    const quantity = item.quantity || 1;
+    return Array(quantity)
+      .fill(null)
+      .map(() => ({
+        ...item,
+        barcodeImage: generateBarcodeImage(item?.barcode),
+      }));
+  });
+
+  // Split items into pages
+  const labelsPerPage = config.cols * config.rows;
+  const pages = [];
+  for (let i = 0; i < itemsWithBarcodes.length; i += labelsPerPage) {
+    pages.push(itemsWithBarcodes.slice(i, i + labelsPerPage));
+  }
+
+  return (
+    <Document>
+      {pages.map((pageItems, pageIndex) => {
+        // Split page items into rows
+        const rows = [];
+        for (let i = 0; i < pageItems.length; i += config.cols) {
+          rows.push(pageItems.slice(i, i + config.cols));
+        }
+
+        return (
+          <Page key={pageIndex} size="A4" style={styles.page}>
+            <View
+              style={{
+                paddingTop: verticalGap,
+                paddingLeft: horizontalGap,
+                paddingRight: horizontalGap,
+                paddingBottom: verticalGap,
+              }}
+            >
+              {rows.map((rowItems, rowIndex) => (
+                <View
+                  key={rowIndex}
+                  style={{
+                    flexDirection: "row",
+                    gap: horizontalGap,
+                    marginBottom: rowIndex < rows.length - 1 ? verticalGap : 0,
+                  }}
+                >
+                  {rowItems.map((item, colIndex) => (
+                    <View
+                      key={colIndex}
+                      style={{
+                        width: config.width,
+                        height: config.height,
+                        border: "1px solid #CCC",
+                        padding: config.padding,
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                      }}
+                    >
+                      {/* Business Name */}
+                      <Text
+                        style={{
+                          color: "#181818",
+                          fontSize: 8 * config.fontScale,
+                          marginBottom: 1,
+                          textAlign: "center",
+                        }}
+                      >
+                        {business?.name}
+                      </Text>
+
+                      {/* Item Name */}
+                      <Text
+                        style={{
+                          color: "#000000",
+                          fontSize: 9 * config.fontScale,
+                          fontWeight: "bold",
+                          marginBottom: 2,
+                          textAlign: "center",
+                        }}
+                      >
+                        {item?.name}
+                      </Text>
+
+                      {/* Price Info */}
+                      <Text
+                        style={{
+                          fontSize: 7 * config.fontScale,
+                          color: "#181818",
+                          marginBottom: 2,
+                          textAlign: "center",
+                        }}
+                      >
+                        MRP: Rs. {item?.mrp} PRICE: Rs. {item?.price}
+                      </Text>
+
+                      {/* Barcode Image */}
+                      <Image
+                        src={item.barcodeImage}
+                        style={{
+                          width: config.width - config.padding * 2,
+                          height: config.barcodeHeight,
+                          objectFit: "contain",
+                          marginBottom: 1,
+                        }}
+                      />
+
+                      {/* Barcode Number */}
+                      <Text
+                        style={{
+                          fontSize: 10 * config.fontScale,
+                          color: "#181818",
+                          fontWeight: "bold",
+                          textAlign: "center",
+                        }}
+                      >
+                        {item?.barcode}
+                      </Text>
+                    </View>
+                  ))}
+
+                  {/* Fill empty cells in last row */}
+                  {rowItems.length < config.cols &&
+                    Array(config.cols - rowItems.length)
+                      .fill(null)
+                      .map((_, idx) => (
+                        <View
+                          key={`empty-${idx}`}
+                          style={{
+                            width: config.width,
+                            height: config.height,
+                          }}
+                        />
+                      ))}
+                </View>
+              ))}
+            </View>
+          </Page>
+        );
+      })}
+    </Document>
+  );
+};
+
+export default BarcodePdf;

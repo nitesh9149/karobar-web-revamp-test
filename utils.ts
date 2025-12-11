@@ -30,6 +30,7 @@ import { ValueOf } from "./types";
 import FiscalYearTypeEnum from "./config/region/fiscal-year-type";
 import { itemRegionHeaderMap } from "./components/import-data/items/items-table";
 import { partyRegionHeaderMap } from "./components/import-data/parties/parties-table";
+import JsBarcode from "jsbarcode";
 
 function debounce<T extends (...args: any[]) => any>(
   fn: T,
@@ -872,6 +873,29 @@ function getFiscalYear(country: Country) {
   }
 }
 
+const generateBarcodeImage = (value, labelSize = "24_labels") => {
+  const canvas = document.createElement("canvas");
+
+  const sizeConfig = {
+    "65_labels": { width: 2, height: 40 },
+    "48_labels": { width: 2.5, height: 50 },
+    "24_labels": { width: 3, height: 60 },
+    "12_labels": { width: 3.5, height: 70 },
+  };
+
+  const config = sizeConfig[labelSize] || sizeConfig["24_labels"];
+
+  JsBarcode(canvas, value, {
+    format: "CODE128",
+    displayValue: false,
+    width: config.width,
+    height: config.height,
+    margin: 2,
+  });
+
+  return canvas.toDataURL("image/png", 1.0);
+};
+
 export {
   cn,
   debounce,
@@ -916,4 +940,5 @@ export {
   getManualOrNumber,
   getFiscalYear,
   sheetHeaderMapper,
+  generateBarcodeImage,
 };
