@@ -160,7 +160,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           <Link href="/settings/feature-settings/invoice-print/default-styles">
             <SettingsCardWrapper
               title="defaultInvoiceStyle"
-              description="manageCustomFieldForParty"
+              description="defaultInvoiceStyleDescription"
             >
               <IconButton label="Manage Invoice Styles" intent="ghost">
                 <CaretRight />

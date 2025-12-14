@@ -1725,6 +1725,7 @@
   "usd": "$",
   "php": "₱",
   "viewAllSuppliers": "View All Suppliers",
+  "defaultInvoiceStyleDescription": "Select different invoice type & color options",
   "enableBarcodeScan": "Enable Barcode Scan",
   "enableBarcodeScanDescription": "Use barcodes to find and record items quickly.",
   "directBarcodeScan": "Direct Barcode Scan",
