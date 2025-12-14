@@ -111,6 +111,17 @@ export const ManageInventorySections = () => {
                   });
                   updateInventorySettings({ enableBarcodeScan: checked });
                   mutate({ meta: { enable_barcode_scan: checked } });
+                  if (!checked) {
+                    mixpanel.trackInventorySettings({
+                      directBarcodeScan: false,
+                    });
+                    updateInventorySettings({
+                      directBarcodeScan: false,
+                    });
+                    mutate({
+                      meta: { enable_barcode_scan: false },
+                    });
+                  }
                 })}
               />
             </div>

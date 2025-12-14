@@ -130,9 +130,9 @@ function SelectItemsTable({
             <TableHeader>
               <TableRow>
                 <TableHead className="w-8"></TableHead>
-                <TableHead className="span">Item</TableHead>
-                <TableHead>Barcode</TableHead>
-                <TableHead action>Quantity</TableHead>
+                <TableHead className="span">{t("item")}</TableHead>
+                <TableHead>{t("barcode")}</TableHead>
+                <TableHead action>{t("quantity")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -159,7 +159,7 @@ function SelectItemsTable({
           disabled={Object.keys(selectedItems).length === 0}
           onClick={handleSubmit}
         >
-          Add Items
+          {t("addItems")}
         </Button>
       </DialogFooterBordered>
     </>
@@ -199,6 +199,8 @@ const SelectItemsTableRow = ({
     }
   };
 
+  const { t } = useTranslation();
+
   return (
     <TableRow
       className="cursor-pointer"
@@ -225,7 +227,7 @@ const SelectItemsTableRow = ({
             size="2"
             intent="neutralAccent"
           >
-            Add
+            {t("add")}
           </Button>
         )}
         {isSelected && (

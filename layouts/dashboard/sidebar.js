@@ -1233,7 +1233,7 @@ function useSidebarOptions() {
                 !enableBarcodeScan
                   ? null
                   : {
-                      title: "Barcode Generator",
+                      title: "barcodeGenerator",
                       href: "/business-tools/barcode-generator",
                     },
               ],

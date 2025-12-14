@@ -13,6 +13,7 @@ import { IncreaseOrDecreaseNumberInput } from "@/features/quick-pos/components/i
 import { Fragment, useState } from "react";
 import { useController, useFieldArray, useFormContext } from "react-hook-form";
 import { SelectItemsBarcodeDialog } from "./select-items-barcode-dialog";
+import { useTranslation } from "@/lib/next-i18next";
 
 const BarcodeItemsTable = ({ form }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -53,14 +54,16 @@ const BarcodeItemsTable = ({ form }) => {
     });
   };
 
+  const { t } = useTranslation();
+
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>S.N</TableHead>
-          <TableHead>Item</TableHead>
-          <TableHead>Barcode</TableHead>
-          <TableHead action>Qty</TableHead>
+          <TableHead>{t("sn")}</TableHead>
+          <TableHead>{t("item")}</TableHead>
+          <TableHead>{t("barcode")}</TableHead>
+          <TableHead action>{t("qty")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -88,7 +91,7 @@ const BarcodeItemsTable = ({ form }) => {
                   className="px-0 py-1 my-2"
                   type="button"
                 >
-                  Select Item to Generate Barcode
+                  {t("selectItemToGenerateBarcode")}
                 </Button>
               </SelectItemsBarcodeDialog>
             </TableCell>

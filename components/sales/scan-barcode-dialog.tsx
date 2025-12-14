@@ -153,8 +153,8 @@ const ScanBarcodeDialogContent = ({
       const data = await getInventoryItemSearch({ code: values.code });
       if (data.results?.length === 0) {
         toast({
-          title: "Item not found",
-          description: "Entered code doesn't match any items code.",
+          title: t("itemNotFound"),
+          description: t("enteredCodeDoesntMatchAnyItemsCode"),
           intent: "destructiveOutline",
         });
       } else {
@@ -178,8 +178,8 @@ const ScanBarcodeDialogContent = ({
       }
     } catch (error) {
       toast({
-        title: "Item not found",
-        description: "Entered code doesn't match any items code.",
+        title: t("itemNotFound"),
+        description: t("enteredCodeDoesntMatchAnyItemsCode"),
         intent: "destructiveOutline",
       });
     } finally {

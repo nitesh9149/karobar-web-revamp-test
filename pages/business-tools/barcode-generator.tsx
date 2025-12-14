@@ -20,6 +20,7 @@ import BarcodeSwitch from "@/features/barcode-support/components/barcode-switch"
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 
 interface PrinterType {
   label: string;
@@ -34,24 +35,9 @@ interface PaperSize {
 type PaperSizes = Record<string, PaperSize[]>;
 
 const PRINTER_TYPES: PrinterType[] = [
-  { label: "Regular Printer", value: "regular" },
-  { label: "Label Printer", value: "label" },
+  { label: "regularPrinter", value: "regular" },
+  { label: "labelPrinter", value: "label" },
 ];
-
-const PAPER_SIZES: PaperSizes = {
-  regular: [
-    { label: "65 Labels (38 * 21mm)", value: "65_labels" },
-    { label: "48 Labels (48 * 24mm)", value: "48_labels" },
-    { label: "24 Labels (64 * 34mm)", value: "24_labels" },
-    { label: "12 Labels (100 * 44mm)", value: "12_labels" },
-  ],
-  label: [
-    { label: "2 Labels (50 * 25mm)", value: "2_labels" },
-    { label: "1 Label (100 * 50mm)", value: "1_label" },
-    { label: "1 Label (50 * 100mm)", value: "1_label_large" },
-    { label: "2 Labels (38 * 25mm)", value: "2_labels_small" },
-  ],
-};
 
 const LABELS_PER_PAGE = {
   "65_labels": 65,
@@ -70,6 +56,23 @@ export default function BarcodeGenerator() {
       items: [],
     },
   });
+
+  const { t } = useTranslation();
+
+  const PAPER_SIZES: PaperSizes = {
+    regular: [
+      { label: `65 ${t("labels")} (38 * 21mm)`, value: "65_labels" },
+      { label: `48 ${t("labels")} (48 * 24mm)`, value: "48_labels" },
+      { label: `24 ${t("labels")} (64 * 34mm)`, value: "24_labels" },
+      { label: `12 ${t("labels")} (100 * 44mm)`, value: "12_labels" },
+    ],
+    label: [
+      { label: `2 ${t("labels")} (50 * 25mm)`, value: "2_labels" },
+      { label: `1 ${t("label")} (100 * 50mm)`, value: "1_label" },
+      { label: `1 ${t("label")} (50 * 100mm)`, value: "1_label_large" },
+      { label: `2 ${t("labels")} (38 * 25mm)`, value: "2_labels_small" },
+    ],
+  };
 
   const [selectedPrinter, setSelectedPrinter] = useState(
     PRINTER_TYPES[0].value,
@@ -115,17 +118,17 @@ export default function BarcodeGenerator() {
   return (
     <FormProvider {...form}>
       <Page>
-        <PageHeader title="Barcode Generator">
+        <PageHeader title="barcodeGenerator">
           <PageActions className="gap-4">
             <Label className="flex items-center gap-2 text-default-secondary">
-              Printer Type:
+              {t("printerType")}:
               <Select
                 value={selectedPrinter}
                 onValueChange={setSelectedPrinter}
               >
                 <SelectTrigger intent="outline">
                   <SelectValue placeholder="Select Printer Type">
-                    {currentPrinterLabel}
+                    {t(currentPrinterLabel || "")}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent
@@ -134,22 +137,20 @@ export default function BarcodeGenerator() {
                 >
                   {PRINTER_TYPES.map(({ label, value }) => (
                     <SelectItem key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </Label>
             <Label className="flex items-center gap-2 text-default-secondary">
-              Paper Size:
+              {t("paperSize")}:
               <Select
                 value={selectedPaperSize}
                 onValueChange={setSelectedPaperSize}
               >
                 <SelectTrigger intent="outline">
-                  <SelectValue placeholder="Select Paper Size">
-                    {currentPaperSizeLabel}
-                  </SelectValue>
+                  <SelectValue>{currentPaperSizeLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent
                   sameAsTriggerWidth={false}
@@ -166,32 +167,32 @@ export default function BarcodeGenerator() {
           </PageActions>
         </PageHeader>
         <section className="min-h-28 bg-secondary border border-soft rounded-5 mt-6 p-6 space-y-3">
-          <BodyMd className="font-medium">Customize Barcode:</BodyMd>
+          <BodyMd className="font-medium">{t("customizeBarcode")}:</BodyMd>
           <div className="flex gap-6">
             <BarcodeSwitch
               checked={includeBusinessName}
               onCheckedChange={setIncludeBusinessName}
-              title="Business Name"
+              title={t("businessName")}
             />
             <BarcodeSwitch
               checked={includeItemName}
               onCheckedChange={setIncludeItemName}
-              title="Item Name"
+              title={t("itemName")}
             />
             <BarcodeSwitch
               checked={includePrice}
               onCheckedChange={setIncludePrice}
-              title="Price"
+              title={t("price")}
             />
             <BarcodeSwitch
               checked={includeMRP}
               onCheckedChange={setIncludeMRP}
-              title="MRP"
+              title={t("mrp")}
             />
             <BarcodeSwitch
               checked={includeCurrency}
               onCheckedChange={setIncludeCurrency}
-              title="Currency"
+              title={t("currency")}
             />
           </div>
         </section>
@@ -202,8 +203,8 @@ export default function BarcodeGenerator() {
       <div className="border-t border-border p-6 flex items-center justify-between gap-4">
         {pagesNeeded > 0 ? (
           <Badge className="text-16" size="2" intent="infoSoft">
-            <ArticeIcon /> A4 Paper: {pagesNeeded}{" "}
-            {pagesNeeded === 1 ? "Page" : "Pages"} Needed
+            <ArticeIcon /> {t("a4Paper")}: {pagesNeeded}{" "}
+            {pagesNeeded === 1 ? t("pageNeeded") : t("pagesNeeded")}
           </Badge>
         ) : (
           <div></div>
@@ -223,7 +224,7 @@ export default function BarcodeGenerator() {
             }}
             intent="outline"
           >
-            Reset
+            {t("reset")}
           </Button>
           <BarcodePrintPreviewDialog
             items={form.watch("items")}
@@ -238,7 +239,7 @@ export default function BarcodeGenerator() {
             pagesNeeded={pagesNeeded}
           >
             <Button disabled={form.watch("items").length === 0}>
-              Generate Code
+              {t("generateCode")}
             </Button>
           </BarcodePrintPreviewDialog>
         </div>

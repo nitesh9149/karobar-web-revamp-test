@@ -80,7 +80,7 @@ const SelectItemsBarcodeDialog = ({
       </DialogTrigger>
       <DialogContentBordered
         className="max-w-[800px]"
-        title="Select Items to Generate Barcode"
+        title="selectItemToGenerateBarcode"
       >
         <div>
           <SelectItemsBarcodeDialogContent
@@ -147,20 +147,20 @@ const SelectItemsBarcodeDialogContent = ({
           onValueChange={setSearchValue}
           size="slim"
           intent="transparent"
-          placeholder="Search items by name, code ..."
+          placeholder="searchItemsByNameCode"
         />
         <Select value={selectedCategory} onValueChange={setSelectedCategory}>
           <SelectTrigger intent="outline">
-            <SelectValue placeholder="Select Category">
+            <SelectValue>
               {categories.find((cat) => cat.idx === selectedCategory)?.name ||
-                "All Categories"}
+                t("allCategories")}
             </SelectValue>
           </SelectTrigger>
           <SelectContent
             sameAsTriggerWidth={false}
             occupyAvailableHeight={false}
           >
-            <SelectItem value="all">All Categories</SelectItem>
+            <SelectItem value="all">{t("allCategories")}</SelectItem>
             {categories.map(({ name, idx }) => (
               <SelectItem key={idx} value={idx}>
                 {name}
