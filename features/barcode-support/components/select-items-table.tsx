@@ -8,11 +8,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableSkeleton,
 } from "@/components/ui/table";
 import { IncreaseOrDecreaseNumberInput } from "@/features/quick-pos/components/increase-decrease-number-input";
 import { useState } from "react";
 import { DialogClose, DialogFooterBordered } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/next-i18next";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty-state";
+import Image from "next/image";
 
 interface Item {
   id: number;
@@ -30,12 +33,22 @@ interface SelectItemsTableProps {
   onSubmit?: (selectedItems: SelectedItem[]) => void;
   setIsDialogOpen: React.Dispatch<React.SetStateAction<boolean>>;
   existingItems?: any[];
+  itemsList: Item[];
+  tableContainerRef: React.RefObject<HTMLDivElement>;
+  fetchMoreOnBottomReached: () => void;
+  isFetchingNextPage: boolean;
+  itemsCount?: number;
 }
 
 function SelectItemsTable({
   onSubmit,
   setIsDialogOpen,
   existingItems = [],
+  itemsList,
+  tableContainerRef,
+  fetchMoreOnBottomReached,
+  isFetchingNextPage,
+  itemsCount,
 }: SelectItemsTableProps) {
   // Initialize selectedItems with existingItems
   const [selectedItems, setSelectedItems] = useState<
@@ -106,27 +119,38 @@ function SelectItemsTable({
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-8"></TableHead>
-            <TableHead className="span">Item</TableHead>
-            <TableHead>Barcode</TableHead>
-            <TableHead action>Quantity</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {itemsList.map((item) => (
-            <SelectItemsTableRow
-              key={item.id}
-              item={item}
-              selectedItem={selectedItems[item.id]}
-              onCheckboxChange={handleCheckboxChange}
-              onQuantityChange={handleQuantityChange}
-            />
-          ))}
-        </TableBody>
-      </Table>
+      <div className="min-h-96">
+        {itemsCount === 0 ? (
+          <ItemDetailEmptySection />
+        ) : (
+          <Table
+            ref={tableContainerRef}
+            onTableContainerScroll={fetchMoreOnBottomReached}
+          >
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-8"></TableHead>
+                <TableHead className="span">Item</TableHead>
+                <TableHead>Barcode</TableHead>
+                <TableHead action>Quantity</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {itemsList?.map((item) => (
+                <SelectItemsTableRow
+                  key={item.id}
+                  item={item}
+                  selectedItem={selectedItems[item.id]}
+                  onCheckboxChange={handleCheckboxChange}
+                  onQuantityChange={handleQuantityChange}
+                />
+              ))}
+              {isFetchingNextPage && <TableSkeleton row={4} col={7} />}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+
       <DialogFooterBordered>
         <DialogClose asChild>
           <Button intent="outline">{t("cancel")}</Button>
@@ -215,216 +239,23 @@ const SelectItemsTableRow = ({
   );
 };
 
-const itemsList = [
-  {
-    id: 1,
-    name: "Milk Testing Machine Hatey/Manual 12 Test",
-    barcode: "123456789012",
-    mrp: 500,
-    price: 450,
-  },
-  {
-    id: 2,
-    name: "Sample Item 2",
-    barcode: "987654321098",
-    mrp: 150,
-    price: 135,
-  },
-  {
-    id: 3,
-    name: "Sample Item 3",
-    barcode: "456789012345",
-    mrp: 200,
-    price: 180,
-  },
-  {
-    id: 4,
-    name: "Sample Item 4",
-    barcode: "789012345678",
-    mrp: 300,
-    price: 270,
-  },
-  {
-    id: 5,
-    name: "Sample Item 5",
-    barcode: "012345678901",
-    mrp: 250,
-    price: 225,
-  },
-  {
-    id: 6,
-    name: "Sample Item 6",
-    barcode: "234567890123",
-    mrp: 400,
-    price: 360,
-  },
-  {
-    id: 7,
-    name: "Sample Item 7",
-    barcode: "345678901234",
-    mrp: 350,
-    price: 315,
-  },
-  {
-    id: 8,
-    name: "Sample Item 8",
-    barcode: "567890123456",
-    mrp: 180,
-    price: 162,
-  },
-  {
-    id: 9,
-    name: "Sample Item 9",
-    barcode: "678901234567",
-    mrp: 220,
-    price: 198,
-  },
-  {
-    id: 10,
-    name: "Sample Item 10",
-    barcode: "890123456789",
-    mrp: 280,
-    price: 252,
-  },
-  {
-    id: 11,
-    name: "Sample Item 11",
-    barcode: "901234567890",
-    mrp: 320,
-    price: 288,
-  },
-  {
-    id: 12,
-    name: "Sample Item 12",
-    barcode: "112233445566",
-    mrp: 450,
-    price: 405,
-  },
-  {
-    id: 13,
-    name: "Sample Item 13",
-    barcode: "223344556677",
-    mrp: 380,
-    price: 342,
-  },
-  {
-    id: 14,
-    name: "Sample Item 14",
-    barcode: "334455667788",
-    mrp: 290,
-    price: 261,
-  },
-  {
-    id: 15,
-    name: "Sample Item 15",
-    barcode: "445566778899",
-    mrp: 330,
-    price: 297,
-  },
-  {
-    id: 16,
-    name: "Sample Item 16",
-    barcode: "556677889900",
-    mrp: 420,
-    price: 378,
-  },
-  {
-    id: 17,
-    name: "Sample Item 17",
-    barcode: "667788990011",
-    mrp: 360,
-    price: 324,
-  },
-  {
-    id: 18,
-    name: "Sample Item 18",
-    barcode: "778899001122",
-    mrp: 270,
-    price: 243,
-  },
-  {
-    id: 19,
-    name: "Sample Item 19",
-    barcode: "889900112233",
-    mrp: 310,
-    price: 279,
-  },
-  {
-    id: 20,
-    name: "Sample Item 20",
-    barcode: "990011223344",
-    mrp: 480,
-    price: 432,
-  },
-  {
-    id: 21,
-    name: "Sample Item 21",
-    barcode: "101112131415",
-    mrp: 390,
-    price: 351,
-  },
-  {
-    id: 22,
-    name: "Sample Item 22",
-    barcode: "212223242526",
-    mrp: 260,
-    price: 234,
-  },
-  {
-    id: 23,
-    name: "Sample Item 23",
-    barcode: "313233343536",
-    mrp: 340,
-    price: 306,
-  },
-  {
-    id: 24,
-    name: "Sample Item 24",
-    barcode: "414243444546",
-    mrp: 410,
-    price: 369,
-  },
-  {
-    id: 25,
-    name: "Sample Item 25",
-    barcode: "515253545556",
-    mrp: 370,
-    price: 333,
-  },
-  {
-    id: 26,
-    name: "Sample Item 26",
-    barcode: "616263646566",
-    mrp: 295,
-    price: 266,
-  },
-  {
-    id: 27,
-    name: "Sample Item 27",
-    barcode: "717273747576",
-    mrp: 430,
-    price: 387,
-  },
-  {
-    id: 28,
-    name: "Sample Item 28",
-    barcode: "818283848586",
-    mrp: 460,
-    price: 414,
-  },
-  {
-    id: 29,
-    name: "Sample Item 29",
-    barcode: "919293949596",
-    mrp: 385,
-    price: 347,
-  },
-  {
-    id: 30,
-    name: "Sample Item 30",
-    barcode: "202122232425",
-    mrp: 490,
-    price: 441,
-  },
-];
+const ItemDetailEmptySection = () => {
+  const { t } = useTranslation();
+  return (
+    <Empty className="max-w-[356px] py-6">
+      <figure className="w-full max-w-[226px] aspect-square  mx-auto relative">
+        <Image
+          fill
+          className="object-cover"
+          src="/img/empty-list.webp"
+          alt="Image for Empty List"
+        />
+      </figure>
+      <EmptyHeader>
+        <EmptyTitle>{t("itemNotFound")}</EmptyTitle>
+      </EmptyHeader>
+    </Empty>
+  );
+};
+
 export { SelectItemsTable };

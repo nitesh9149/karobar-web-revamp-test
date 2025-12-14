@@ -17,6 +17,12 @@ import { useState } from "react";
 import { SelectItemsTable } from "./select-items-table";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { useTranslation } from "@/lib/next-i18next";
+import { useDebounce } from "@/hooks/use-debounce";
+import {
+  useAllInventoryCategories,
+  useInfiniteInventorySearchList,
+} from "@/query-mutations/inventory";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 
 const SelectItemsBarcodeDialog = ({
   children,
@@ -25,9 +31,53 @@ const SelectItemsBarcodeDialog = ({
   onSubmit,
   existingItems = [],
 }) => {
+  const [searchValue, setSearchValue] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const debouncedSearch = useDebounce(searchValue);
+
+  const { data: categoriesData } = useAllInventoryCategories();
+
+  const { data, isFetchingNextPage, fetchNextPage, isFetching, isLoading } =
+    useInfiniteInventorySearchList({
+      search: debouncedSearch,
+      ordering: "name",
+      has_code: true,
+      category: selectedCategory === "all" ? "" : selectedCategory,
+    });
+
+  const items = data?.pages.flatMap((page) => page.results);
+  const itemsCount = data?.pages?.[0]?.count ?? 0;
+
+  const modifiedItems = items?.map((item) => ({
+    id: item?.idx,
+    name: item?.name,
+    barcode: item?.code,
+    mrp: Number(item?.market_price),
+    price: Number(item?.sales_price),
+  }));
+
+  const [tableContainerRef, fetchMoreOnBottomReached] =
+    useFetchNextDataOnBottomReached({
+      fetchNextPage,
+      isFetching,
+      totalFetchedCount: items?.length,
+      totalDbRowCount: itemsCount,
+    });
+
   return (
-    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog
+      open={isDialogOpen}
+      onOpenChange={(change) => {
+        setIsDialogOpen(change);
+        if (!change) {
+          setSelectedCategory("all");
+          setSearchValue("");
+        }
+      }}
+    >
+      <DialogTrigger asChild disabled={isLoading}>
+        {children}
+      </DialogTrigger>
       <DialogContentBordered
         className="max-w-[800px]"
         title="Select Items to Generate Barcode"
@@ -35,8 +85,22 @@ const SelectItemsBarcodeDialog = ({
         <div>
           <SelectItemsBarcodeDialogContent
             setIsDialogOpen={setIsDialogOpen}
-            onSubmit={onSubmit}
+            onSubmit={(value) => {
+              onSubmit(value);
+              setSearchValue("");
+              setSelectedCategory("all");
+            }}
             existingItems={existingItems}
+            searchValue={searchValue}
+            setSearchValue={setSearchValue}
+            selectedCategory={selectedCategory}
+            setSelectedCategory={setSelectedCategory}
+            isFetchingNextPage={isFetchingNextPage}
+            items={modifiedItems}
+            fetchMoreOnBottomReached={fetchMoreOnBottomReached}
+            tableContainerRef={tableContainerRef}
+            categories={categoriesData}
+            itemsCount={itemsCount}
           />
         </div>
       </DialogContentBordered>
@@ -48,12 +112,35 @@ const SelectItemsBarcodeDialogContent = ({
   setIsDialogOpen,
   onSubmit,
   existingItems,
+  searchValue,
+  setSearchValue,
+  selectedCategory,
+  setSelectedCategory,
+  isFetchingNextPage,
+  items,
+  fetchMoreOnBottomReached,
+  tableContainerRef,
+  categories = [],
+  itemsCount,
+}: {
+  setIsDialogOpen: (open: boolean) => void;
+  onSubmit: (items: any) => void;
+  existingItems: any[];
+  searchValue: string;
+  setSearchValue: (value: string) => void;
+  selectedCategory: string;
+  setSelectedCategory: (value: string) => void;
+  isFetchingNextPage: boolean;
+  items: any[];
+  fetchMoreOnBottomReached: () => void;
+  tableContainerRef: any;
+  categories?: Array<{ idx: string; name: string }>;
+  itemsCount: number;
 }) => {
-  const [searchValue, setSearchValue] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
   const { t } = useTranslation();
+
   return (
-    <div className="min-h-[20rem] space-y-3">
+    <div className="space-y-3">
       <div className="flex flex-start items-center gap-3 w-[443px]">
         <SearchInput
           value={searchValue}
@@ -65,16 +152,18 @@ const SelectItemsBarcodeDialogContent = ({
         <Select value={selectedCategory} onValueChange={setSelectedCategory}>
           <SelectTrigger intent="outline">
             <SelectValue placeholder="Select Category">
-              {selectedCategory || "All Categories"}
+              {categories.find((cat) => cat.idx === selectedCategory)?.name ||
+                "All Categories"}
             </SelectValue>
           </SelectTrigger>
           <SelectContent
             sameAsTriggerWidth={false}
             occupyAvailableHeight={false}
           >
-            {categories.map(({ label, value }) => (
-              <SelectItem key={value} value={value}>
-                {label}
+            <SelectItem value="all">All Categories</SelectItem>
+            {categories.map(({ name, idx }) => (
+              <SelectItem key={idx} value={idx}>
+                {name}
               </SelectItem>
             ))}
           </SelectContent>
@@ -84,18 +173,14 @@ const SelectItemsBarcodeDialogContent = ({
         setIsDialogOpen={setIsDialogOpen}
         onSubmit={onSubmit}
         existingItems={existingItems}
+        itemsList={items}
+        tableContainerRef={tableContainerRef}
+        fetchMoreOnBottomReached={fetchMoreOnBottomReached}
+        isFetchingNextPage={isFetchingNextPage}
+        itemsCount={itemsCount}
       />
     </div>
   );
 };
-
-const categories = [
-  { label: "All Categories", value: "all" },
-  { label: "Beverages", value: "beverages" },
-  { label: "Snacks", value: "snacks" },
-  { label: "Dairy", value: "dairy" },
-  { label: "Bakery", value: "bakery" },
-  { label: "Produce", value: "produce" },
-];
 
 export { SelectItemsBarcodeDialog };

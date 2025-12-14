@@ -6,6 +6,8 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { BarcodeSection } from "./barcode";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
   const { t } = useTranslation();
@@ -35,6 +37,12 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
   const country = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
+  const { inventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+    })),
+  );
+  const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
 
   if (isLoading) {
     return (
@@ -121,7 +129,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={itemDetail?.description}
         />
       </div>
-      {itemDetail?.code && (
+      {itemDetail?.code && enableBarcodeScan && (
         <BarcodeSection
           code={itemDetail.code}
           price={itemDetail?.purchase_price}

@@ -34,6 +34,8 @@ function InvoiceTable({
   const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
 
+  const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
+
   const { fields, append, remove, update } = useFieldArray({
     name: "invoiceItems",
     control: form.control,
@@ -159,16 +161,20 @@ function InvoiceTable({
                     >
                       {t("addBillingItem")}
                     </Button>
-                    <span className="border-l border-border h-7 w-[1px]"></span>
-                    <ScanBarcodeDialog>
-                      <Button
-                        iconStart={ScanCodeIcon}
-                        intent="plain"
-                        className="px-0 py-1 my-2 top-0"
-                      >
-                        {t("scanCode")}
-                      </Button>
-                    </ScanBarcodeDialog>
+                    {enableBarcodeScan && (
+                      <>
+                        <span className="border-l border-border h-7 w-[1px]"></span>
+                        <ScanBarcodeDialog invoiceForm={form}>
+                          <Button
+                            iconStart={ScanCodeIcon}
+                            intent="plain"
+                            className="px-0 py-1 my-2 top-0"
+                          >
+                            {t("scanCode")}
+                          </Button>
+                        </ScanBarcodeDialog>
+                      </>
+                    )}
                   </div>
                 </TableCell>
                 <TableCell></TableCell>

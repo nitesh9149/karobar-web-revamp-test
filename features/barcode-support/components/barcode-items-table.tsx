@@ -14,11 +14,15 @@ import { Fragment, useState } from "react";
 import { useController, useFieldArray, useFormContext } from "react-hook-form";
 import { SelectItemsBarcodeDialog } from "./select-items-barcode-dialog";
 
-const BarcodeItemsTable = () => {
+const BarcodeItemsTable = ({ form }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   const { fields, remove, append, update } = useFieldArray({
     name: "items",
+    control: form.control,
   });
+
+  const items = form.watch("items") || [];
 
   const handleAddItems = (selectedItems: any[]) => {
     // Get IDs of selected items
@@ -26,8 +30,8 @@ const BarcodeItemsTable = () => {
 
     // Remove items that were unselected (exist in fields but not in selectedItems)
     const itemsToRemove: number[] = [];
-    fields.forEach((field: any, index) => {
-      const fieldItemId = field.itemId || field.id;
+    items.forEach((field: any, index) => {
+      const fieldItemId = field.id;
       if (!selectedItemIds.includes(fieldItemId)) {
         itemsToRemove.push(index);
       }
@@ -38,15 +42,13 @@ const BarcodeItemsTable = () => {
 
     // Add or update selected items
     selectedItems.forEach((item) => {
-      const existingIndex = fields.findIndex(
-        (f: any) => (f.itemId || f.id) === item.id,
-      );
+      const existingIndex = items.findIndex((f: any) => f.id === item.id);
       if (existingIndex !== -1) {
         // Update existing item quantity
-        update(existingIndex, { ...item, itemId: item.id });
+        update(existingIndex, { ...item });
       } else {
         // Add new item with itemId for tracking
-        append({ ...item, itemId: item.id });
+        append({ ...item });
       }
     });
   };
@@ -70,6 +72,7 @@ const BarcodeItemsTable = () => {
             onRemove={() => remove(index)}
           />
         ))}
+
         <TableRow className="hover:bg-background">
           <Fragment>
             <TableCell colSpan={4} className="py-0 h-12">
@@ -77,10 +80,7 @@ const BarcodeItemsTable = () => {
                 isDialogOpen={isDialogOpen}
                 setIsDialogOpen={setIsDialogOpen}
                 onSubmit={handleAddItems}
-                existingItems={fields.map((f: any) => ({
-                  ...f,
-                  id: f.itemId || f.id,
-                }))}
+                existingItems={items}
               >
                 <Button
                   intent="plain"

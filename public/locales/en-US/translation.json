@@ -1735,5 +1735,6 @@
   "scanCode": "Scan Code",
   "scanBarcode": "Scan Barcode",
   "enterOrScanCode": "Enter or scan code",
-  "addedItems": "Added Items"
+  "addedItems": "Added Items",
+  "failedToGenerateBarcode": "Failed to generate barcode"
 }

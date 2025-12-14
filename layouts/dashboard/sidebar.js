@@ -312,15 +312,22 @@ function SideBarItem({
 }
 
 function useSidebarOptions() {
-  const { isPersonalFinance, enableIncomeTransaction, settings } =
-    useBusinessStore(
-      useShallow((state) => ({
-        settings: state.settings,
-        isPersonalFinance: state.business.isPersonalFinance,
-        enableIncomeTransaction:
-          state.settings.transactionSettings.enableIncomeTransaction,
-      })),
-    );
+  const {
+    isPersonalFinance,
+    enableIncomeTransaction,
+    settings,
+    inventorySettings,
+  } = useBusinessStore(
+    useShallow((state) => ({
+      settings: state.settings,
+      isPersonalFinance: state.business.isPersonalFinance,
+      enableIncomeTransaction:
+        state.settings.transactionSettings.enableIncomeTransaction,
+      inventorySettings: state.settings.inventorySettings,
+    })),
+  );
+
+  const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
 
   const isPermissionBusinessCards =
     useStaffPermissionCheck("use_business_cards");
@@ -1223,10 +1230,12 @@ function useSidebarOptions() {
                       title: "notebook",
                       href: "/business-tools/notebook",
                     },
-                {
-                  title: "Barcode Generator",
-                  href: "/business-tools/barcode-generator",
-                },
+                !enableBarcodeScan
+                  ? null
+                  : {
+                      title: "Barcode Generator",
+                      href: "/business-tools/barcode-generator",
+                    },
               ],
             },
             // {

@@ -23,6 +23,7 @@ import {
   getInventoryReportsOverview,
   getInventoryItemSearchList,
   getPartyWiseItemRate,
+  getBarcodeData,
 } from "@/services/inventory";
 import {
   keepPreviousData,
@@ -448,6 +449,13 @@ function usePartyWiseItemRate(idx, params, options) {
   });
 }
 
+function useBarcode() {
+  return useQuery({
+    queryKey: ["inventory", "barcode"],
+    queryFn: getBarcodeData,
+  });
+}
+
 export {
   useInfiniteInventoryList,
   useAllInventoryCategories,
@@ -472,4 +480,5 @@ export {
   useDeleteItemTransaction,
   useInfiniteInventorySearchList,
   usePartyWiseItemRate,
+  useBarcode,
 };

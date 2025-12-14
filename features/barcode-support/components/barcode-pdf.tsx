@@ -98,7 +98,21 @@ const styles = StyleSheet.create({
 });
 
 const BarcodePdf = () => {
-  const { selectedPaperSize, items, business } = useBridgeContext();
+  const {
+    selectedPaperSize,
+    items,
+    business,
+    includeOptions,
+    currencyPositionFormatter,
+  } = useBridgeContext();
+
+  const {
+    includeBusinessName,
+    includeItemName,
+    includePrice,
+    includeMRP,
+    includeCurrency,
+  } = includeOptions;
 
   const config = LABEL_CONFIGS[selectedPaperSize];
 
@@ -173,29 +187,33 @@ const BarcodePdf = () => {
                       }}
                     >
                       {/* Business Name */}
-                      <Text
-                        style={{
-                          color: "#181818",
-                          fontSize: 8 * config.fontScale,
-                          marginBottom: 1,
-                          textAlign: "center",
-                        }}
-                      >
-                        {business?.name}
-                      </Text>
+                      {includeBusinessName && (
+                        <Text
+                          style={{
+                            color: "#181818",
+                            fontSize: 8 * config.fontScale,
+                            marginBottom: 1,
+                            textAlign: "center",
+                          }}
+                        >
+                          {business?.name}
+                        </Text>
+                      )}
 
                       {/* Item Name */}
-                      <Text
-                        style={{
-                          color: "#000000",
-                          fontSize: 9 * config.fontScale,
-                          fontWeight: "bold",
-                          marginBottom: 2,
-                          textAlign: "center",
-                        }}
-                      >
-                        {item?.name}
-                      </Text>
+                      {includeItemName && (
+                        <Text
+                          style={{
+                            color: "#000000",
+                            fontSize: 9 * config.fontScale,
+                            fontWeight: "bold",
+                            marginBottom: 2,
+                            textAlign: "center",
+                          }}
+                        >
+                          {item?.name}
+                        </Text>
+                      )}
 
                       {/* Price Info */}
                       <Text
@@ -206,7 +224,23 @@ const BarcodePdf = () => {
                           textAlign: "center",
                         }}
                       >
-                        MRP: Rs. {item?.mrp} PRICE: Rs. {item?.price}
+                        {includeMRP && (
+                          <Text>
+                            MRP:{" "}
+                            {currencyPositionFormatter(item?.mrp, {
+                              showCurrencySymbol: includeCurrency,
+                            })}
+                          </Text>
+                        )}
+                        {"  "}
+                        {includePrice && (
+                          <Text>
+                            PRICE:{" "}
+                            {currencyPositionFormatter(item?.price, {
+                              showCurrencySymbol: includeCurrency,
+                            })}
+                          </Text>
+                        )}
                       </Text>
 
                       {/* Barcode Image */}

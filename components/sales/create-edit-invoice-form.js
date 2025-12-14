@@ -154,6 +154,8 @@ function CreateEditInvoiceForm({
           itemWiseDiscount: inventorySettings.itemWiseDiscount,
           itemWiseTax: inventorySettings.itemWiseTax,
           lowStockWarning: inventorySettings.lowStockWarning ?? false,
+          directBarcodeScan: inventorySettings.directBarcodeScan ?? false,
+          enableBarcodeScan: inventorySettings.enableBarcodeScan ?? false,
         },
         updateInventorySettings: state.updateInventorySettings,
 
@@ -987,7 +989,8 @@ function CreateEditInvoiceForm({
                     autoFocus={
                       !editMode &&
                       !transactionSettings.setCashSaleByDefault &&
-                      !transactionDetail?.party
+                      !transactionDetail?.party &&
+                      !inventorySettings.directBarcodeScan
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}

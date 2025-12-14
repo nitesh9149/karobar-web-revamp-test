@@ -42,14 +42,6 @@ function BarcodePrintPreviewDialog({
   selectedPaperSize: string;
   pagesNeeded: number;
 }) {
-  const {
-    includeBusinessName,
-    includeItemName,
-    includePrice,
-    includeMRP,
-    includeCurrency,
-  } = includeOptions;
-
   const targetRef = useRef(null);
   const { t } = useTranslation();
   const { business } = useBusinessStore();
@@ -93,9 +85,6 @@ function BarcodePrintPreviewDialog({
             {BarcodePreview}
           </DialogContentBorderedScrollableArea>
           <DialogFooterBordered>
-            {/* <Button iconStart={DownloadIcon} intent="outline">
-              Download PDF
-            </Button> */}
             <PDFDownloadLink
               document={
                 <BridgeContextProvider value={contextValues}>
@@ -153,18 +142,10 @@ function BarcodePrintPreviewDialog({
                   <span>
                     <PrintIcon />
                   </span>
-                  {t("printPDF")}
+                  Print Barcode
                 </button>
               )}
             </BlobProvider>
-
-            {/* <ButtonWithLoader
-              onClick={handlePrintPDF}
-              iconStart={PrintIcon}
-              intent="primary"
-            >
-              Print Barcode
-            </ButtonWithLoader> */}
           </DialogFooterBordered>
           <iframe ref={targetRef} className="hidden" />
         </div>

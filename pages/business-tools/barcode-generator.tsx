@@ -77,11 +77,11 @@ export default function BarcodeGenerator() {
   const [selectedPaperSize, setSelectedPaperSize] = useState(
     PAPER_SIZES[PRINTER_TYPES[0].value][0].value,
   );
-  const [includeBusinessName, setIncludeBusinessName] = useState(true);
-  const [includeItemName, setIncludeItemName] = useState(true);
-  const [includePrice, setIncludePrice] = useState(true);
-  const [includeMRP, setIncludeMRP] = useState(true);
-  const [includeCurrency, setIncludeCurrency] = useState(true);
+  const [includeBusinessName, setIncludeBusinessName] = useState(false);
+  const [includeItemName, setIncludeItemName] = useState(false);
+  const [includePrice, setIncludePrice] = useState(false);
+  const [includeMRP, setIncludeMRP] = useState(false);
+  const [includeCurrency, setIncludeCurrency] = useState(false);
 
   useEffect(() => {
     setSelectedPaperSize(PAPER_SIZES[selectedPrinter][0].value);
@@ -196,7 +196,7 @@ export default function BarcodeGenerator() {
           </div>
         </section>
         <div className="mt-4 min-h-[54.3vh]">
-          <BarcodeItemsTable />
+          <BarcodeItemsTable form={form} />
         </div>
       </Page>
       <div className="border-t border-border p-6 flex items-center justify-between gap-4">
