@@ -251,7 +251,10 @@ const InvoiceTableRow = ({
                       form.setValue(`invoiceItems.${index}.idx`, "");
                       form.setValue(`invoiceItems.${index}.name`, data);
                       form.setValue(`invoiceItems.${index}.quantity`, 1);
-                      if (!inventorySettings?.partyWiseItemRate) {
+                      if (
+                        !inventorySettings?.partyWiseItemRate ||
+                        partyIdx === "cash"
+                      ) {
                         form.setValue(
                           `invoiceItems.${index}.rate`,
                           isPurchase
