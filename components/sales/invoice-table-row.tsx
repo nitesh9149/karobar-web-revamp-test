@@ -111,6 +111,9 @@ const InvoiceTableRow = ({
 
   const { setValue } = form;
 
+  const disablePartyWiseItemRate =
+    !inventorySettings?.partyWiseItemRate || partyIdx === "cash";
+
   useEffect(() => {
     if (!isAmountFocused && quantity) {
       const normalAmount = quantity * rate;
@@ -251,10 +254,7 @@ const InvoiceTableRow = ({
                       form.setValue(`invoiceItems.${index}.idx`, "");
                       form.setValue(`invoiceItems.${index}.name`, data);
                       form.setValue(`invoiceItems.${index}.quantity`, 1);
-                      if (
-                        !inventorySettings?.partyWiseItemRate ||
-                        partyIdx === "cash"
-                      ) {
+                      if (disablePartyWiseItemRate) {
                         form.setValue(
                           `invoiceItems.${index}.rate`,
                           isPurchase
@@ -467,6 +467,7 @@ const InvoiceTableRow = ({
                 isSecondaryUnitEnabled={isSecondaryUnitEnabled}
                 partyWiseItemRate={partyWiseItemRate}
                 isSecondaryUnitSelected={isSecondaryUnitSelected}
+                disablePartyWiseItemRate={disablePartyWiseItemRate}
                 onChange={(value) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
@@ -733,6 +734,7 @@ const InvoiceInputCell = React.forwardRef(
       isSecondaryUnitEnabled = false,
       isSecondaryUnitSelected = false,
       wholeSaleApplied = false,
+      disablePartyWiseItemRate = true,
       ...props
     },
     ref,
@@ -744,7 +746,7 @@ const InvoiceInputCell = React.forwardRef(
       })),
     );
     const [showUnitsSelect, setShowUnitSelect] = useState(
-      !inventorySettings?.partyWiseItemRate,
+      disablePartyWiseItemRate,
     );
 
     const parts = new Intl.NumberFormat(
