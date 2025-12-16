@@ -22,6 +22,7 @@ import {
   QUANTITY_TRANS_KEY,
   SALES_PRICE_TRANS_KEY,
   WHOLESALE_PRICE_TRANS_KEY,
+  STOCK_VALUE_TRANS_KEY,
 } from "./item-rate-list-report-section";
 
 export const ItemRateListPdf = ({ reports, pdfProps }) => {
@@ -42,6 +43,8 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
 
   const isQuantitySelected = pdfProps.columns.includes(QUANTITY_TRANS_KEY);
 
+  const isStockValueSelected = pdfProps.columns.includes(STOCK_VALUE_TRANS_KEY);
+
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -60,6 +63,13 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
                 label="category"
                 value={pdfProps?.category}
               />
+              {isStockValueSelected && (
+                <ReportPDFLabelValueDisplay
+                  color="dark"
+                  label="totalStockValue"
+                  value={currencyPositionFormatter(pdfProps?.totalStockValue)}
+                />
+              )}
             </View>
           </View>
           <ReportPDFSeparator />
@@ -84,6 +94,9 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
               )}
               {isQuantitySelected && (
                 <PDFTableHead>{t(QUANTITY_TRANS_KEY)}</PDFTableHead>
+              )}
+              {isStockValueSelected && (
+                <PDFTableHead>{t(STOCK_VALUE_TRANS_KEY)}</PDFTableHead>
               )}
             </PDFTableHeaderRow>
             {reports?.map((report) => (
@@ -124,6 +137,13 @@ export const ItemRateListPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell>
                     {report?.quantity
                       ? `${quantityFormatter(report.quantity)} ${report.unit ?? ""}`
+                      : PDF_FALLBACK_TEXT}
+                  </PDFTableCell>
+                )}
+                {isStockValueSelected && (
+                  <PDFTableCell>
+                    {report?.stock_value
+                      ? currencyPositionFormatter(report.stock_value)
                       : PDF_FALLBACK_TEXT}
                   </PDFTableCell>
                 )}
