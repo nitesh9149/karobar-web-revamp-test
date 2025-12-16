@@ -266,6 +266,15 @@ function getReportsCombinedIncomeExpenseTransactions(params) {
   };
 }
 
+function getTotalStockValue(params) {
+  return async () => {
+    const response = await authAxios.get("/reports/total-stock-value/", {
+      params,
+    });
+    return response.data;
+  };
+}
+
 export {
   getReportsIncomeExpenseTransactions,
   getReportsIncomeExpenseCategories,
@@ -295,4 +304,5 @@ export {
   getIncomeExpenseCategoriesOverview,
   getCombinedIncomeExpenseOverview,
   getReportsCombinedIncomeExpenseTransactions,
+  getTotalStockValue,
 };

@@ -32,6 +32,7 @@ import {
   getReportsPdfPartyStatement,
   getCombinedIncomeExpenseOverview,
   getReportsCombinedIncomeExpenseTransactions,
+  getTotalStockValue,
 } from "./services";
 
 export const reportKeys = {
@@ -197,6 +198,11 @@ export const stockReportsKeys = {
   stockRateInfiniteList: (params) => [
     ...stockReportsKeys.all,
     "stock-rate",
+    { ...params },
+  ],
+  stockValue: (params) => [
+    ...stockReportsKeys.all,
+    "stock-value",
     { ...params },
   ],
 };
@@ -502,6 +508,15 @@ function useReportsCombinedIncomeExpenseList(params, options) {
   });
 }
 
+function useTotalStockValue(params, options) {
+  return useQuery({
+    queryKey: stockReportsKeys.stockValue(params),
+    queryFn: getTotalStockValue(params),
+    placeholderData: keepPreviousData,
+    ...options,
+  });
+}
+
 export {
   useReportsIncomeExpenseList,
   useReportsIncomeExpenseCategories,
@@ -530,4 +545,5 @@ export {
   useReportsStockDetail,
   useReportsCombinedIncomeExpenseOverview,
   useReportsCombinedIncomeExpenseList,
+  useTotalStockValue,
 };
