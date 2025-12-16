@@ -269,6 +269,7 @@ function ProtectedLayout({ children }) {
     business,
     isBusinessInfoLoading,
     fetchAndPopulateBusinessStore,
+    inventorySettings,
   } = useBusinessStore(
     useShallow((state) => ({
       role: state.role,
@@ -276,8 +277,15 @@ function ProtectedLayout({ children }) {
       permissions: state.permissions,
       isBusinessInfoLoading: state.isBusinessInfoLoading,
       fetchAndPopulateBusinessStore: state.fetchAndPopulateBusinessStore,
+      inventorySettings: state?.settings?.inventorySettings,
     })),
   );
+
+  const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
+
+  const isBarcodeGeneratorRoute =
+    router.pathname === "/business-tools/barcode-generator" ||
+    asPathWithoutQuery === "/business-tools/barcode-generator";
 
   // Initially business will be null so we need to fallback to an empty object
   const { isPersonalFinance } = business || {};
@@ -331,6 +339,13 @@ function ProtectedLayout({ children }) {
     }
   }, [isAccountDeleteRoute, router]);
 
+  // Restrict barcode generator route if enableBarcodeScan is disabled
+  useEffect(() => {
+    if (!enableBarcodeScan && isBarcodeGeneratorRoute && business) {
+      router.replace("/");
+    }
+  }, [enableBarcodeScan, isBarcodeGeneratorRoute, router, business]);
+
   const isPageWithoutBusinessRequired = [
     "/account-setup",
     "/choose-account",
@@ -342,11 +357,10 @@ function ProtectedLayout({ children }) {
      It determines if a route is restricted or not
   */
   const isRestrictedToViewPage =
-    Boolean(
-      isPersonalFinance
-        ? business && isPersonalFinanceRestrictedRoute
-        : business && !hasAccess && permissionKey,
-    ) ||
+    (isPersonalFinance
+      ? business && isPersonalFinanceRestrictedRoute
+      : business && !hasAccess && permissionKey) ||
+    (!enableBarcodeScan && isBarcodeGeneratorRoute) ||
     (role !== "admin" && isPagesWithBusinessAdminRoleReq) ||
     (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
     (!region.enableAccountDeletion && isAccountDeleteRoute);

@@ -1,10 +1,18 @@
 import { cn } from "@/utils";
 import { BodySm, HeadingLg } from "./typography";
 import { GoBackButton } from "./go-back-button";
-import { ComponentProps } from "react";
+import { ComponentProps, ElementType } from "react";
 import { useTranslation } from "next-i18next";
 
-function Page({ as: Comp = "section", className, ...props }) {
+function Page<T extends ElementType = "section">({
+  as,
+  className,
+  ...props
+}: {
+  as?: T;
+  className?: string;
+} & ComponentProps<T>) {
+  const Comp = as || "section";
   return <Comp className={cn("md:p-6 p-4", className)} {...props} />;
 }
 

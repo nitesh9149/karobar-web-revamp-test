@@ -94,6 +94,56 @@ export const ManageInventorySections = () => {
             <CaretRight />
           </IconButton>
         </Card>
+        <div>
+          <Card className="md:flex-col gap-4">
+            <div className="w-full flex justify-between items-center">
+              <div className="flex flex-col gap-1 justify-center">
+                <BodyMd className="font-semibold">
+                  {t("enableBarcodeScan")}
+                </BodyMd>
+                <BodySm>{t("enableBarcodeScanDescription")}</BodySm>
+              </div>
+              <Switch
+                defaultChecked={inventorySettings.enableBarcodeScan}
+                onCheckedChange={debounce((checked) => {
+                  mixpanel.trackInventorySettings({
+                    enableBarcodeScan: checked,
+                  });
+                  updateInventorySettings({ enableBarcodeScan: checked });
+                  mutate({ meta: { enable_barcode_scan: checked } });
+                  if (!checked) {
+                    mixpanel.trackInventorySettings({
+                      directBarcodeScan: false,
+                    });
+                    updateInventorySettings({
+                      directBarcodeScan: false,
+                    });
+                    mutate({
+                      meta: { enable_barcode_scan: false },
+                    });
+                  }
+                })}
+              />
+            </div>
+            {inventorySettings?.enableBarcodeScan && (
+              <>
+                <CardSeparator />
+                <InventorySettingsCard
+                  info="directBarcodeScanDescription"
+                  title="directBarcodeScan"
+                  checked={inventorySettings?.directBarcodeScan || false}
+                  onChange={(checked) => {
+                    mixpanel.trackInventorySettings({
+                      directBarcodeScan: checked,
+                    });
+                    updateInventorySettings({ directBarcodeScan: checked });
+                    mutate({ meta: { direct_barcode_scan: checked } });
+                  }}
+                />
+              </>
+            )}
+          </Card>
+        </div>
         <Card className="flex-row items-center">
           <CardBody>
             <BodyMd className="font-semibold">{t("uploadItemImage")}</BodyMd>
@@ -337,7 +387,7 @@ const InventorySettingsCard = ({
                   <InfoIcon />
                 </IconButton>
               </TooltipTrigger>
-              <TooltipContent className="max-w-64" title={info} />
+              <TooltipContent className="max-w-64" title={info} side="bottom" />
             </Tooltip>
           )}
         </div>

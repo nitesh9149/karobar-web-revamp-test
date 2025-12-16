@@ -1,4 +1,4 @@
-import { PlusIcon } from "@/components/icons";
+import { PlusIcon, ScanCodeIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -14,6 +14,7 @@ import { Fragment, useEffect, useState } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { InvoiceTableRow } from "./invoice-table-row";
 import { useTranslation } from "@/lib/next-i18next";
+import ScanBarcodeDialog from "./scan-barcode-dialog";
 
 function InvoiceTable({
   form,
@@ -32,6 +33,8 @@ function InvoiceTable({
   const { t } = useTranslation();
   const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
 
   const { fields, append, remove, update } = useFieldArray({
     name: "invoiceItems",
@@ -137,26 +140,42 @@ function InvoiceTable({
             <TableRow className="border-none">
               <Fragment>
                 <TableCell colSpan="2" className="py-0 h-12">
-                  <Button
-                    intent="plain"
-                    iconStart={PlusIcon}
-                    onClick={() =>
-                      append({
-                        idx: "",
-                        name: "",
-                        quantity: "",
-                        rate: "",
-                        discountPercent: "",
-                        discountAmount: "",
-                        taxPercent: "",
-                        taxAmount: "",
-                        amount: "",
-                      })
-                    }
-                    className="px-0 py-1 my-2 top-0"
-                  >
-                    {t("addBillingItem")}
-                  </Button>
+                  <div className="flex gap-4 items-center">
+                    <Button
+                      intent="plain"
+                      iconStart={PlusIcon}
+                      onClick={() =>
+                        append({
+                          idx: "",
+                          name: "",
+                          quantity: "",
+                          rate: "",
+                          discountPercent: "",
+                          discountAmount: "",
+                          taxPercent: "",
+                          taxAmount: "",
+                          amount: "",
+                        })
+                      }
+                      className="px-0 py-1 my-2 top-0"
+                    >
+                      {t("addBillingItem")}
+                    </Button>
+                    {enableBarcodeScan && (
+                      <>
+                        <span className="border-l border-border h-7 w-[1px]"></span>
+                        <ScanBarcodeDialog invoiceForm={form}>
+                          <Button
+                            iconStart={ScanCodeIcon}
+                            intent="plain"
+                            className="px-0 py-1 my-2 top-0"
+                          >
+                            {t("scanCode")}
+                          </Button>
+                        </ScanBarcodeDialog>
+                      </>
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell></TableCell>
                 <TableCell className="py-0 bg-secondary border-l border-border">
