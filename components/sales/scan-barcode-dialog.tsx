@@ -209,6 +209,8 @@ const ScanBarcodeDialogContent = ({
           updatedItems.push(newItem);
         }
       });
+
+      invoiceForm.setValue("billingItems", updatedItems);
     } else {
       const existingItems =
         invoiceForm
@@ -351,6 +353,7 @@ const BarcodeItemCard = ({ field, remove, index, update }) => {
         <IncreaseOrDecreaseNumberInput
           count={field.count || 1}
           setCount={handleCountChange}
+          disabled={false}
         />
         <IconButton intent="ghost" onClick={() => remove(index)}>
           <RedCrossIcon />

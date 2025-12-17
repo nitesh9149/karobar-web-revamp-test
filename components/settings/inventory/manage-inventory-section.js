@@ -48,15 +48,23 @@ import {
   ButtonRadioGroup,
   ButtonRadioItem,
 } from "@/components/ui/button-radio-group";
+import { useUpdateTransactionSettings } from "@/query-mutations/transaction-settings";
 
 export const ManageInventorySections = () => {
   const { t } = useTranslation();
   const { mutate } = useUpdateInventorySettings();
 
-  const { updateInventorySettings, inventorySettings } = useBusinessStore(
+  const { mutate: mutateTransactionSettings } = useUpdateTransactionSettings();
+
+  const {
+    updateInventorySettings,
+    inventorySettings,
+    updateTransactionSettings,
+  } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
       updateInventorySettings: state.updateInventorySettings,
+      updateTransactionSettings: state.updateTransactionSettings,
     })),
   );
 
@@ -138,6 +146,18 @@ export const ManageInventorySections = () => {
                     });
                     updateInventorySettings({ directBarcodeScan: checked });
                     mutate({ meta: { direct_barcode_scan: checked } });
+                    // if direct barcode scan is enabled then cash sale by default should be enabled
+                    if (checked) {
+                      mixpanel.trackTransactionSettings({
+                        ["defaultCashSale"]: true,
+                      });
+                      updateTransactionSettings({
+                        ["setCashSaleByDefault"]: true,
+                      });
+                      mutateTransactionSettings({
+                        meta: { ["set_cash_sale_by_default"]: true },
+                      });
+                    }
                   }}
                 />
               </>

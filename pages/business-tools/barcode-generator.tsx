@@ -19,7 +19,7 @@ import BarcodeSwitch from "@/features/barcode-support/components/barcode-switch"
 
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { useEffect, useMemo, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
 interface PrinterType {
@@ -30,6 +30,10 @@ interface PrinterType {
 interface PaperSize {
   label: string;
   value: string;
+}
+
+interface BarcodeItem {
+  quantity: number | string;
 }
 
 type PaperSizes = Record<string, PaperSize[]>;
@@ -51,7 +55,7 @@ const LABELS_PER_PAGE = {
 };
 
 export default function BarcodeGenerator() {
-  const form = useForm({
+  const form = useForm<{ items: BarcodeItem[] }>({
     defaultValues: {
       items: [],
     },
@@ -105,12 +109,15 @@ export default function BarcodeGenerator() {
     [currentPaperSizes, selectedPaperSize],
   );
 
-  const totalLabelsNeeded = useMemo(() => {
-    const items = form.watch("items");
-    return items.reduce((total, item) => total + (item.quantity || 1), 0);
-  }, [form.watch("items")]);
+  const items = useWatch({ control: form.control, name: "items" }) || [];
+
+  const totalLabelsNeeded = items.reduce(
+    (total, item) => total + Number(item.quantity),
+    0,
+  );
 
   const pagesNeeded = useMemo(() => {
+    if (totalLabelsNeeded === 0) return 0;
     const labelsPerPage = LABELS_PER_PAGE[selectedPaperSize] || 65;
     return Math.ceil(totalLabelsNeeded / labelsPerPage);
   }, [totalLabelsNeeded, selectedPaperSize]);
@@ -196,7 +203,7 @@ export default function BarcodeGenerator() {
             />
           </div>
         </section>
-        <div className="mt-4 min-h-[54.3vh]">
+        <div className="mt-4 min-h-[calc(100vh-396px)]">
           <BarcodeItemsTable form={form} />
         </div>
       </Page>
@@ -221,6 +228,7 @@ export default function BarcodeGenerator() {
               setIncludePrice(false);
               setIncludeMRP(false);
               setIncludeCurrency(false);
+              form.reset({ items: [] });
             }}
             intent="outline"
           >

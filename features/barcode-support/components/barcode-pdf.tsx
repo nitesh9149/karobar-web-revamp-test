@@ -1,7 +1,9 @@
+import { region } from "@/config/region";
 import { useBridgeContext } from "@/context/bridge-context";
 import { generateBarcodeImage } from "@/utils";
 import {
   Document,
+  Font,
   Image,
   Page,
   StyleSheet,
@@ -89,11 +91,31 @@ const LABEL_CONFIGS = {
   },
 };
 
+const weights = [400, 500, 600, 700];
+
+Font.register({
+  family: region.pdfFontName,
+  fonts: weights.map((weight) => {
+    return {
+      src: `/fonts/${region.pdfFontName}/${weight}.ttf`,
+      fontWeight: weight,
+    };
+  }),
+});
+
+Font.registerEmojiSource({
+  format: "png",
+  url: "https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/",
+});
+
+Font.registerHyphenationCallback((word) => [word]);
+
 const styles = StyleSheet.create({
   page: {
     padding: 0,
     margin: 0,
     backgroundColor: "#ffffff",
+    fontFamily: region.pdfFontName,
   },
 });
 
@@ -206,7 +228,7 @@ const BarcodePdf = () => {
                           style={{
                             color: "#000000",
                             fontSize: 9 * config.fontScale,
-                            fontWeight: "bold",
+                            fontWeight: "500",
                             marginBottom: 2,
                             textAlign: "center",
                           }}
@@ -259,7 +281,7 @@ const BarcodePdf = () => {
                         style={{
                           fontSize: 10 * config.fontScale,
                           color: "#181818",
-                          fontWeight: "bold",
+                          fontWeight: "500",
                           textAlign: "center",
                         }}
                       >

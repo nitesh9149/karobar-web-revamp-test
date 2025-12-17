@@ -126,6 +126,7 @@ function SelectItemsTable({
           <Table
             ref={tableContainerRef}
             onTableContainerScroll={fetchMoreOnBottomReached}
+            containerClassName="max-h-[calc(100vh-300px)]"
           >
             <TableHeader>
               <TableRow>
@@ -145,7 +146,7 @@ function SelectItemsTable({
                   onQuantityChange={handleQuantityChange}
                 />
               ))}
-              {isFetchingNextPage && <TableSkeleton row={4} col={7} />}
+              {isFetchingNextPage && <TableSkeleton row={4} col={4} />}
             </TableBody>
           </Table>
         )}
@@ -223,7 +224,7 @@ const SelectItemsTableRow = ({
         {!isSelected && (
           <Button
             onClick={handleAdd}
-            className="w-[110px]"
+            className="w-[126px]"
             size="2"
             intent="neutralAccent"
           >
@@ -234,6 +235,7 @@ const SelectItemsTableRow = ({
           <IncreaseOrDecreaseNumberInput
             count={quantity}
             setCount={handleQuantityUpdate}
+            disabled={false}
           />
         )}
       </TableCell>

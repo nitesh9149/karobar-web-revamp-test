@@ -28,7 +28,7 @@ import Barcode from "react-barcode";
 import { usePDF } from "react-to-pdf";
 import { useReactToPrint } from "react-to-print";
 
-export function BarcodeSection({ code = "772573384823", name = "Item" }) {
+export function BarcodeSection({ code = "", name = "Item" }) {
   const [isPdfLoading, setPDFLoading] = useState(false);
 
   const { t } = useTranslation();
@@ -68,14 +68,8 @@ export function BarcodeSection({ code = "772573384823", name = "Item" }) {
           ref={targetRef}
           className="w-full rounded-4 py-4 px-[72px] flex flex-col items-center bg-white"
         >
-          <Barcode
-            value={code || "772573384823"}
-            displayValue={false}
-            width={3}
-          />
-          <HeadingXl className="font-medium text-black">
-            {code || 772573384823}
-          </HeadingXl>
+          <Barcode value={code} displayValue={false} width={3} />
+          <HeadingXl className="font-medium text-black">{code}</HeadingXl>
         </div>
         <DialogDescription className="mt-6 text-center">
           {t("viewBarcodeDescription")}
