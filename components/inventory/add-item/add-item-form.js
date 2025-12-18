@@ -824,6 +824,20 @@ export const AddItemForm = ({
                           )}
                           className={!field.value && "pe-24"}
                           {...field}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            // Only allow A-Z and 0-9, convert to uppercase
+                            const filteredValue = value
+                              .toUpperCase()
+                              .replace(/[^A-Z0-9]/g, "");
+                            field.onChange(filteredValue);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                            }
+                          }}
+                          maxLength={16}
                           endIcon={
                             field.value ? null : (
                               <ButtonWithLoader
