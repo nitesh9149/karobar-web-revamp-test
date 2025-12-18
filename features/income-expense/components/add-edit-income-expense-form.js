@@ -55,6 +55,7 @@ import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { Textarea } from "@/components/ui/text-area";
+import { MultiUserEntriesSection } from "@/components/sales/multi-user-entries-section";
 
 const INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING = {
   income: "income",
@@ -535,6 +536,7 @@ const IncomeExpenseForm = ({
                     </FormItem>
                   )}
                 />
+                <MultiUserEntriesSection />
               </div>
             </DialogContentBorderedScrollableArea>
             {!isCurrentBusinessArchived() && (
