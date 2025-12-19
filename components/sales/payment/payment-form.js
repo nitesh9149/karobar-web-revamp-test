@@ -57,6 +57,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { Textarea } from "@/components/ui/text-area";
+import { MultiUserEntriesSection } from "../multi-user-entries-section";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -624,6 +625,10 @@ const PaymentForm = ({
                     <FormMessage />
                   </FormItem>
                 )}
+              />
+              <MultiUserEntriesSection
+                createdBy={paymentDetails?.created_by_full_name}
+                updatedBy={paymentDetails?.updated_by_full_name}
               />
             </div>
           </DialogContentBorderedScrollableArea>

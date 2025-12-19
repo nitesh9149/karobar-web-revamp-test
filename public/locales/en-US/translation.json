@@ -1758,5 +1758,7 @@
   "searchItemsByNameCode": "Search items by name, code ...",
   "add": "Add",
   "addItems": "Add Items",
-  "enteredCodeDoesntMatchAnyItemsCode": "Entered code doesn't match any items code."
+  "enteredCodeDoesntMatchAnyItemsCode": "Entered code doesn't match any items code.",
+  "createdBy": "Created by",
+  "lastModifiedBy": "Last Modified by"
 }
