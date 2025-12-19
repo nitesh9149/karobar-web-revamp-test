@@ -536,7 +536,10 @@ const IncomeExpenseForm = ({
                     </FormItem>
                   )}
                 />
-                <MultiUserEntriesSection />
+                <MultiUserEntriesSection
+                  createdBy={expenseDetail?.created_by_full_name}
+                  updatedBy={expenseDetail?.updated_by_full_name}
+                />
               </div>
             </DialogContentBorderedScrollableArea>
             {!isCurrentBusinessArchived() && (

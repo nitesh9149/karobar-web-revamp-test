@@ -626,7 +626,10 @@ const PaymentForm = ({
                   </FormItem>
                 )}
               />
-              <MultiUserEntriesSection />
+              <MultiUserEntriesSection
+                createdBy={paymentDetails?.created_by_full_name}
+                updatedBy={paymentDetails?.updated_by_full_name}
+              />
             </div>
           </DialogContentBorderedScrollableArea>
           {!isCurrentBusinessArchived() && (

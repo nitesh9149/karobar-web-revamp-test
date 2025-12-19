@@ -740,7 +740,10 @@ const SalesDialogContent = ({
                         />
                       </div>
                     )}
-                    <MultiUserEntriesSection />
+                    <MultiUserEntriesSection
+                      createdBy={invoiceDetails?.created_by_full_name}
+                      updatedBy={invoiceDetails?.updated_by_full_name}
+                    />
                   </div>
                   <ul className="space-y-3 min-w-[20rem]">
                     {invoiceDetails.billing_total > 0 && (
