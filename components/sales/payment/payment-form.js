@@ -48,7 +48,10 @@ import {
   ImageUploadSkeleton,
   SkeletonSeparator,
 } from "../transactions-form-skeletons";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -419,6 +422,15 @@ const PaymentForm = ({
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
 
+  const { data: paymentTransactionDetail, isLoading } = useTransactionDetail(
+    paymentDetails?.idx,
+    {
+      enabled: paymentDetails?.idx ? true : false,
+    },
+  );
+
+  if (isLoading) return <PaymentFormSkeleton />;
+
   return (
     <>
       <Form {...form}>
@@ -626,10 +638,12 @@ const PaymentForm = ({
                   </FormItem>
                 )}
               />
-              <MultiUserEntriesSection
-                createdBy={paymentDetails?.created_by_full_name}
-                updatedBy={paymentDetails?.updated_by_full_name}
-              />
+              {isEditMode && (
+                <MultiUserEntriesSection
+                  createdBy={paymentTransactionDetail?.created_by_full_name}
+                  updatedBy={paymentTransactionDetail?.updated_by_full_name}
+                />
+              )}
             </div>
           </DialogContentBorderedScrollableArea>
           {!isCurrentBusinessArchived() && (
