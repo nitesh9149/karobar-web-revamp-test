@@ -25,7 +25,7 @@ function PageHeader({
   back?: boolean;
   title: string;
   subtitle?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   return (

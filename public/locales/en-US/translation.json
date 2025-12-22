@@ -1758,5 +1758,7 @@
   "searchItemsByNameCode": "Search items by name, code ...",
   "add": "Add",
   "addItems": "Add Items",
-  "enteredCodeDoesntMatchAnyItemsCode": "Entered code doesn't match any items code."
+  "enteredCodeDoesntMatchAnyItemsCode": "Entered code doesn't match any items code.",
+  "resetTransactionSerialNumber": "Reset Transaction Serial Number",
+  "resetTransactionSerialNumberInfo": "If your current transaction/invoice serial number is changed mistakenly, then you can set the new active serial number from this option."
 }
