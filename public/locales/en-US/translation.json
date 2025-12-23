@@ -1760,5 +1760,15 @@
   "addItems": "Add Items",
   "enteredCodeDoesntMatchAnyItemsCode": "Entered code doesn't match any items code.",
   "createdBy": "Created by",
-  "lastModifiedBy": "Last Modified by"
+  "lastModifiedBy": "Last Modified by",
+  "resetTransactionSerialNumber": "Reset Transaction Serial Number",
+  "resetTransactionSerialNumberInfo": "If your current transaction/invoice serial number is changed mistakenly, then you can set the new active serial number from this option.",
+  "defaultCurrentSerialNumber": "Default Current Serial Number",
+  "enterCustomFieldName": "Enter custom field name",
+  "currentPrefixSerialNumbers": "Current Prefix Serial Numbers",
+  "prefixUpdatedSuccessfully": "Prefix updated successfully",
+  "areYouSure": "Are you sure?",
+  "resetSerialNumberConfirmationDescription": "The new transaction serial numbers will continue from the saved serial numbers.",
+  "yesContinue": "Yes, Continue",
+  "serialNumberMustBeGreaterThanZero": " Serial number must be greater than zero"
 }
