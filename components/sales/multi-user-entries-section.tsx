@@ -1,5 +1,8 @@
 import { useTranslation } from "@/lib/next-i18next";
 import { BodySm } from "../ui/typography";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 function MultiUserEntriesSection({
   createdBy,
@@ -10,6 +13,17 @@ function MultiUserEntriesSection({
 }) {
   const { t } = useTranslation();
   const hideUpdatedBy = createdBy === updatedBy || !updatedBy;
+  const isPermissionViewStaff = useStaffPermissionCheck("view_staff");
+  const { isPersonalFinance, business } = useBusinessStore(
+    useShallow((state) => ({
+      isPersonalFinance: state.business.isPersonalFinance,
+      business: state.business,
+    })),
+  );
+
+  if (!isPermissionViewStaff || isPersonalFinance || !business?.hasStaffs) {
+    return null;
+  }
 
   return (
     <div className="space-y-1">

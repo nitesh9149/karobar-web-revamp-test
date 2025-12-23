@@ -186,6 +186,7 @@ const personalFinanceRestrictedRoutes = [
   "/settings/business/close-fiscal-year",
   "/settings/business/archive-business",
   "/quick-pos",
+  "/settings/feature-settings/transactions/reset-serial-number",
 ];
 
 const archivedBusinessRestrictedRoutes = [

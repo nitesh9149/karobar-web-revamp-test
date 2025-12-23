@@ -23,6 +23,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodySm } from "@/components/ui/typography";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   useSerialNumbers,
   useUpdatePrefix,
@@ -53,7 +54,7 @@ type SubmitPayload = {
   prefixNumbers: { prefix: string; last_number: number }[];
 };
 
-const buttonsList = [
+const buttonsListToMap = [
   { label: "Sales", value: "sale" },
   { label: "Purchase", value: "purchase" },
   { label: "Sales Return", value: "sale-return" },
@@ -61,12 +62,12 @@ const buttonsList = [
   { label: "Quotation", value: "estimate" },
   { label: "Payment In", value: "payment-in" },
   { label: "Payment Out", value: "payment-out" },
-  { label: "Expense", value: "expense" },
   { label: "Income", value: "income" },
+  { label: "Expense", value: "expense" },
 ];
 
 const ResetSerialNumber = () => {
-  const [activeButton, setActiveButton] = useState(buttonsList[0].value);
+  const [activeButton, setActiveButton] = useState("sale");
   const [openDialog, setOpenDialog] = useState(false);
   const onActiveChange = (value: string) => {
     setActiveButton(value);
@@ -75,24 +76,26 @@ const ResetSerialNumber = () => {
 
   const { back } = useRouter();
 
-  const { data: serialNumbers } = useSerialNumbers();
+  const { data: serialNumbers, isLoading: isLoadingSerialNumbers } =
+    useSerialNumbers();
+
+  const buttonsList = buttonsListToMap.filter(
+    (item) =>
+      serialNumbers &&
+      typeof serialNumbers === "object" &&
+      item.value in serialNumbers,
+  );
 
   const formSchema = z.object({
     defaultCurrentSerialNumber: z
       .string()
-      .min(1, { message: t("serialNumberIsRequired") })
-      .refine((val) => Number(val) > 0, {
-        message: t("serialNumberMustBeGreaterThanZero"),
-      }),
+      .min(1, { message: t("serialNumberIsRequired") }),
     prefixNumbers: z.array(
       z.object({
         prefix: z.string(),
         last_number: z
           .string()
-          .min(1, { message: t("serialNumberIsRequired") })
-          .refine((val) => Number(val) > 0, {
-            message: t("serialNumberMustBeGreaterThanZero"),
-          }),
+          .min(1, { message: t("serialNumberIsRequired") }),
       }),
     ),
   });
@@ -129,6 +132,11 @@ const ResetSerialNumber = () => {
             last_number: String(Number(item.last_number) + 1),
           })) || [],
       });
+    } else {
+      form.reset({
+        defaultCurrentSerialNumber: "1",
+        prefixNumbers: [],
+      });
     }
   }, [serialNumbers, activeButton, form]);
 
@@ -137,7 +145,7 @@ const ResetSerialNumber = () => {
   const createOrUpdatePrefixMutation = useUpdatePrefix({
     onSuccess: () => {
       toast({
-        title: t("prefixUpdatedSuccessfully"),
+        title: t("serialNumberUpdatedSuccessfully"),
       });
       setOpenDialog(false);
     },
@@ -164,7 +172,7 @@ const ResetSerialNumber = () => {
         last_number: Number(item.last_number) - 1,
       })),
     };
-    console.log("form submitted", payloadValues);
+
     const payload = [
       { prefix: "", last_number: payloadValues.defaultCurrentSerialNumber },
       ...payloadValues.prefixNumbers,
@@ -196,28 +204,39 @@ const ResetSerialNumber = () => {
               Select Transaction Type
             </BodySm>
             <div className="flex gap-3 p-1 flex-wrap">
-              {buttonsList?.map((list) => {
-                if (!list) return;
-                return (
-                  <Button
-                    size="2"
-                    key={list?.value}
-                    className="flex-shrink-0"
-                    onClick={() => onActiveChange(list?.value)}
-                    intent={
-                      list?.value === activeButton
-                        ? "primaryAccentBordered"
-                        : "neutralAccent"
-                    }
-                  >
-                    {list?.label}
-                  </Button>
-                );
-              })}
+              {isLoadingSerialNumbers
+                ? // Skeleton loading state
+                  Array.from({ length: 5 }).map((_, index) => (
+                    <Skeleton key={index} className="h-9 w-24 rounded-4" />
+                  ))
+                : buttonsList?.map((list) => {
+                    if (!list) return;
+                    return (
+                      <Button
+                        size="2"
+                        key={list?.value}
+                        className="flex-shrink-0"
+                        onClick={() => onActiveChange(list?.value)}
+                        intent={
+                          list?.value === activeButton
+                            ? "primaryAccentBordered"
+                            : "neutralAccent"
+                        }
+                      >
+                        {list?.label}
+                      </Button>
+                    );
+                  })}
             </div>
           </div>
           <Form {...form}>
-            <form className="space-y-8">
+            <form
+              className="space-y-8"
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSaveClick();
+              }}
+            >
               <FormField
                 control={form.control}
                 name="defaultCurrentSerialNumber"
@@ -230,7 +249,9 @@ const ResetSerialNumber = () => {
                         placeholder={t("enterCustomFieldName")}
                         value={value}
                         onChange={(e) => {
-                          const newValue = e.target.value.replace(/[^\d]/g, "");
+                          let newValue = e.target.value.replace(/[^\d]/g, "");
+                          // Remove leading zeros to prevent 0 as value
+                          newValue = newValue.replace(/^0+/, "");
                           if (newValue?.length <= 15) {
                             onChange(newValue);
                           }
@@ -277,10 +298,12 @@ const ResetSerialNumber = () => {
                                     intent="transparent"
                                     value={value}
                                     onChange={(e) => {
-                                      const newValue = e.target.value.replace(
+                                      let newValue = e.target.value.replace(
                                         /[^\d]/g,
                                         "",
                                       );
+                                      // Remove leading zeros to prevent 0 as value
+                                      newValue = newValue.replace(/^0+/, "");
                                       if (newValue?.length <= 15) {
                                         onChange(newValue);
                                       }

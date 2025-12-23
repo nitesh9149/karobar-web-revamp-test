@@ -1766,9 +1766,8 @@
   "defaultCurrentSerialNumber": "Default Current Serial Number",
   "enterCustomFieldName": "Enter custom field name",
   "currentPrefixSerialNumbers": "Current Prefix Serial Numbers",
-  "prefixUpdatedSuccessfully": "Prefix updated successfully",
+  "serialNumberUpdatedSuccessfully": "Serial number updated successfully",
   "areYouSure": "Are you sure?",
   "resetSerialNumberConfirmationDescription": "The new transaction serial numbers will continue from the saved serial numbers.",
-  "yesContinue": "Yes, Continue",
-  "serialNumberMustBeGreaterThanZero": " Serial number must be greater than zero"
+  "yesContinue": "Yes, Continue"
 }
