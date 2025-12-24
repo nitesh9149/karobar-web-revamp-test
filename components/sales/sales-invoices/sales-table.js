@@ -741,8 +741,7 @@ const SalesDialogContent = ({
                       </div>
                     )}
                     <MultiUserEntriesSection
-                      createdBy={invoiceDetails?.created_by_full_name}
-                      updatedBy={invoiceDetails?.updated_by_full_name}
+                      userActions={invoiceDetails?.user_actions}
                     />
                   </div>
                   <ul className="space-y-3 min-w-[20rem]">

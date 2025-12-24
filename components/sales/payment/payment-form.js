@@ -640,8 +640,7 @@ const PaymentForm = ({
               />
               {isEditMode && (
                 <MultiUserEntriesSection
-                  createdBy={paymentTransactionDetail?.created_by_full_name}
-                  updatedBy={paymentTransactionDetail?.updated_by_full_name}
+                  userActions={paymentTransactionDetail?.user_actions}
                 />
               )}
             </div>
