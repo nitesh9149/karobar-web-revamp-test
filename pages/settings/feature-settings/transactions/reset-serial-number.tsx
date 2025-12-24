@@ -314,11 +314,7 @@ const ResetSerialNumber = () => {
                 </div>
               )}
               <div className="flex gap-2">
-                <Button
-                  type="button"
-                  disabled={!isDirty}
-                  onClick={handleSaveClick}
-                >
+                <Button type="submit" disabled={!isDirty}>
                   {t("save")}
                 </Button>
                 <ConfirmResetDialog
