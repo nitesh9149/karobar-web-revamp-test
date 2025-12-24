@@ -54,7 +54,7 @@ type SubmitPayload = {
   prefixNumbers: { prefix: string; last_number: number }[];
 };
 
-const buttonsListToMap = [
+const buttonsList = [
   { label: "Sales", value: "sale" },
   { label: "Purchase", value: "purchase" },
   { label: "Sales Return", value: "sale-return" },
@@ -78,13 +78,6 @@ const ResetSerialNumber = () => {
 
   const { data: serialNumbers, isLoading: isLoadingSerialNumbers } =
     useSerialNumbers();
-
-  const buttonsList = buttonsListToMap.filter(
-    (item) =>
-      serialNumbers &&
-      typeof serialNumbers === "object" &&
-      item.value in serialNumbers,
-  );
 
   const formSchema = z.object({
     defaultCurrentSerialNumber: z

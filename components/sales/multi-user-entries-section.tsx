@@ -5,35 +5,43 @@ import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 
 function MultiUserEntriesSection({
-  createdBy,
-  updatedBy,
+  userActions,
 }: {
-  createdBy: string;
-  updatedBy: string;
+  userActions: {
+    created_by_full_name: string;
+    updated_by_full_name: string;
+  };
 }) {
   const { t } = useTranslation();
-  const hideUpdatedBy = createdBy === updatedBy || !updatedBy;
+  const { created_by_full_name, updated_by_full_name } = userActions;
+
+  const hideUpdatedBy =
+    created_by_full_name === updated_by_full_name || !updated_by_full_name;
   const isPermissionViewStaff = useStaffPermissionCheck("view_staff");
-  const { isPersonalFinance, business } = useBusinessStore(
+  const { isPersonalFinance } = useBusinessStore(
     useShallow((state) => ({
       isPersonalFinance: state.business.isPersonalFinance,
-      business: state.business,
     })),
   );
 
-  if (!isPermissionViewStaff || isPersonalFinance || !business?.hasStaffs) {
+  if (!created_by_full_name && !updated_by_full_name) {
+    return null;
+  }
+
+  if (!isPermissionViewStaff || isPersonalFinance) {
     return null;
   }
 
   return (
     <div className="space-y-1">
       <BodySm>
-        {t("createdBy")}: <span className="font-medium">{createdBy}</span>
+        {t("createdBy")}:{" "}
+        <span className="font-medium">{created_by_full_name}</span>
       </BodySm>
       {!hideUpdatedBy && (
         <BodySm>
           {t("lastModifiedBy")}:{" "}
-          <span className="font-medium">{updatedBy}</span>
+          <span className="font-medium">{updated_by_full_name}</span>
         </BodySm>
       )}
     </div>

@@ -538,8 +538,7 @@ const IncomeExpenseForm = ({
                 />
                 {editMode && (
                   <MultiUserEntriesSection
-                    createdBy={expenseTransactionDetail?.created_by_full_name}
-                    updatedBy={expenseTransactionDetail?.updated_by_full_name}
+                    userActions={expenseTransactionDetail?.user_actions}
                   />
                 )}
               </div>
