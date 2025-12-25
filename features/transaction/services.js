@@ -113,6 +113,16 @@ async function addPrefix(params) {
   return response.data;
 }
 
+async function updatePrefix(params) {
+  const response = await authAxios.patch(
+    `/transactions/create-serial-number-prefix/`,
+    {
+      ...params,
+    },
+  );
+  return response.data;
+}
+
 async function deletePrefix(params) {
   const response = await authAxios.post(
     `/transactions/create-serial-number-prefix/?delete=true`,
@@ -152,4 +162,5 @@ export {
   getTransactionReportsOverview,
   getAllTransactionReportsOverview,
   getDaybookReportsOverview,
+  updatePrefix,
 };

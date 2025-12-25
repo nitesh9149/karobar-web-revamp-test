@@ -50,6 +50,22 @@ const partyRegionHeaderMap = {
     "receivable/payable": "receivable/payable",
     address: "address",
   },
+  philippines: {
+    "contact name": "party name",
+    "phone number": "phone number",
+    "customer/supplier": "customer/supplier",
+    "opening balance": "opening balance",
+    "receivable/payable": "receivable/payable",
+    address: "address",
+  },
+  nigeria: {
+    "party name": "party name",
+    "phone number": "phone number",
+    "customer/supplier": "customer/supplier",
+    "opening balance": "opening balance",
+    "receivable/payable": "receivable/payable",
+    address: "address",
+  },
 };
 
 const partyColumns = [

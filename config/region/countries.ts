@@ -232,6 +232,68 @@ const countries = {
     importItemsSampleName: "Import Items Sample",
     importPartiesSampleName: "Import Parties Sample",
   }),
+
+  nigeria: new Country({
+    code: "ng",
+    name: "Nigeria",
+    flag: "nigeria.webp",
+    phoneNumberCode: "+234",
+    phoneNumberHintText: "8XXXXXXXXX",
+    phoneNumberLength: 10,
+    phoneNumberValidationRegex: /^\d{10}$/,
+    whatsAppNumber: "",
+    enablePan: false,
+    availablePaymentMethods: [PaymentMethodEnum.Tazapay],
+    enableBusinessLocation: false,
+    amountLength: 10,
+    showHSCode: false,
+    enableBusinessArchiveAndFiscalYearClosing: false,
+    defaultTaxRate: "7.50",
+
+    districtTerm: "district",
+    provinceTerm: "province",
+    municipalityTerm: "municipality",
+
+    panNumberTerm: "panNumberTerm",
+    reportPanNumberTerm: "reportPanNumberTerm",
+
+    userSubscriptionCount: "5,000+",
+    showProformaInvoice: false,
+
+    importItemsSampleName: "Import Items Sample",
+    importPartiesSampleName: "Import Parties Sample",
+  }),
+
+  philippines: new Country({
+    code: "ph",
+    name: "Philippines",
+    flag: "philippines.webp",
+    phoneNumberCode: "+63",
+    phoneNumberHintText: "9XXXXXXXXX",
+    phoneNumberLength: 10,
+    phoneNumberValidationRegex: /^9\d{9}$/,
+    whatsAppNumber: "",
+    enablePan: false,
+    availablePaymentMethods: [PaymentMethodEnum.Tazapay],
+    enableBusinessLocation: false,
+    amountLength: 8,
+    showHSCode: false,
+    enableBusinessArchiveAndFiscalYearClosing: false,
+    defaultTaxRate: "12.00",
+
+    districtTerm: "district",
+    provinceTerm: "province",
+    municipalityTerm: "municipality",
+
+    panNumberTerm: "panNumberTerm",
+    reportPanNumberTerm: "reportPanNumberTerm",
+
+    userSubscriptionCount: "5,000+",
+    showProformaInvoice: false,
+
+    importItemsSampleName: "Import Items Sample",
+    importPartiesSampleName: "Import Contacts Sample",
+  }),
 };
 
 export type { Country };

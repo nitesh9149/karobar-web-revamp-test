@@ -105,7 +105,6 @@ export const ReportPDFLabelValueDisplay = ({
             ...pdfStyle.bodySm,
             fontSize: 6.4 * scale,
             fontWeight: weight,
-            color: color === "light" ? "#65636d" : "#211f26",
           }}
         >
           {t(label)}:
@@ -116,7 +115,6 @@ export const ReportPDFLabelValueDisplay = ({
           ...pdfStyle.bodySm,
           fontSize: 6.4 * scale,
           fontWeight: weight,
-          color: color === "light" ? "#65636d" : "#211f26",
           maxWidth: 100 * scale,
         }}
       >
@@ -135,7 +133,7 @@ export const ReportPDFSeparator = () => {
         height: 1,
         marginTop: 8 * scale,
         marginBottom: 8 * scale,
-        backgroundColor: "#E6E3E9",
+        backgroundColor: "#65636d",
       }}
     ></View>
   );
@@ -147,17 +145,13 @@ export const ReportPDFTableInfo = ({ infoTitle, infoValue }) => {
   return (
     <View style={{ ...pdfStyle.justifyBetween, marginBottom: 8 }}>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
-        <Text
-          style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
-        >
+        <Text style={{ ...pdfStyle.bodySm, fontSize: 7 * scale }}>
           {t(infoTitle)}:
         </Text>
         <PDFBodySm>{infoValue}</PDFBodySm>
       </View>
       <View style={{ ...pdfStyle.flexRow, gap: 4 }}>
-        <Text
-          style={{ ...pdfStyle.bodySm, fontSize: 7 * scale, color: "#211f26" }}
-        >
+        <Text style={{ ...pdfStyle.bodySm, fontSize: 7 * scale }}>
           {t("reportGeneratedOn")}
         </Text>
         <>

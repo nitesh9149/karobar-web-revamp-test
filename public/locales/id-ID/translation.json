@@ -1523,7 +1523,9 @@
   "connecting": "Menghubungkan",
   "selectPrinter": "Pilih Printer",
   "selectAPrinter": "Pilih Printer",
+  "npr": "",
   "idr": "Rp",
+  "bdt": "",
   "new": "Baru",
   "balanceAdjustment": "Penyesuaian Saldo",
   "voucherDate": "Tanggal Voucher",
@@ -1646,6 +1648,7 @@
   "reportVatNumberTerm": "No. PPN",
   "enterNumber": "Masukkan nomor",
   "enterName": "Masukkan nama",
+  "balanceBF": "",
   "percentOff": "DISKON",
   "egGram": "misal Gram",
   "egHours": "misal Jam",
@@ -1717,5 +1720,10 @@
   "partyWiseItemRateDescription": "Jika Anda ingin menjual barang dengan harga berbeda kepada pelanggan yang berbeda, aktifkan fitur ini. Dengan fitur ini, aplikasi akan mengingat harga jual dan beli terakhir dari barang yang sama untuk setiap pelanggan, dan akan menampilkan harga jual/beli terakhir saat Anda melakukan transaksi dengan pelanggan tersebut.",
   "partyWiseItemRateApplied": "Harga barang per pihak diterapkan.",
   "sn": "No. Urut",
-  "quarterly": "Triwulanan"
+  "quarterly": "Triwulanan",
+  "ngn": "₦",
+  "usd": "$",
+  "php": "",
+  "viewAllSuppliers": "Lihat Semua Pemasok",
+  "defaultInvoiceStyleDescription": "Pilih jenis faktur & opsi warna"
 }

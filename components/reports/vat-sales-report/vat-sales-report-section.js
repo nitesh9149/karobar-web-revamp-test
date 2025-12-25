@@ -52,10 +52,14 @@ function useVatReportColumnMap() {
         accessor: (value) =>
           value?.party_name || t(TRANSACTION_PARTY_NAME_MAP[type]),
       },
-      {
-        column: country.reportPanNumberTerm,
-        accessor: (value) => value?.pan_number,
-      },
+      ...(country.enablePan
+        ? [
+            {
+              column: country.reportPanNumberTerm,
+              accessor: (value) => value?.pan_number,
+            },
+          ]
+        : []),
       {
         column: "taxableAmt",
         accessor: (value) => value?.after_discount_amount,
@@ -195,7 +199,9 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                 <TableHead>{t("date")}</TableHead>
                 <TableHead>{t("invoiceNo")}.</TableHead>
                 <TableHead>{t("partyName")}</TableHead>
-                <TableHead>{t(country.reportPanNumberTerm)}.</TableHead>
+                {country.enablePan && (
+                  <TableHead>{t(country.reportPanNumberTerm)}.</TableHead>
+                )}
                 <TableHead>{t("taxableAmt")}</TableHead>
                 <TableHead>{t("taxAmt")}</TableHead>
                 <TableHead>{t("totalAmt")}</TableHead>
@@ -208,6 +214,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                 salesData?.map((transaction) => (
                   <TransactionRow
                     key={transaction.idx}
+                    country={country}
                     transaction={{ ...transaction, type }}
                   />
                 ))
@@ -221,7 +228,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
   );
 };
 
-const TransactionRow = ({ transaction }) => {
+const TransactionRow = ({ country, transaction }) => {
   const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   return (
@@ -240,13 +247,15 @@ const TransactionRow = ({ transaction }) => {
         {transaction.party_name ||
           t(TRANSACTION_PARTY_NAME_MAP[transaction?.type])}
       </TableCell>
-      <TableCell>
-        {transaction?.pan_number ? (
-          <TextHoverCard text={transaction.pan_number} />
-        ) : (
-          TABLE_FALLBACK_TEXT
-        )}
-      </TableCell>
+      {country.enablePan && (
+        <TableCell>
+          {transaction?.pan_number ? (
+            <TextHoverCard text={transaction.pan_number} />
+          ) : (
+            TABLE_FALLBACK_TEXT
+          )}
+        </TableCell>
+      )}
       <TableCell>
         {transaction?.after_discount_amount
           ? currencyPositionFormatter(transaction.after_discount_amount ?? 0)

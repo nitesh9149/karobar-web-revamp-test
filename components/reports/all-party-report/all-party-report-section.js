@@ -41,24 +41,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "@/lib/next-i18next";
-
-const ALL_PARTY_COLUMN_MAP = [
-  { column: "partyName", accessor: (value) => value?.name },
-  {
-    column: "contact",
-    accessor: (value) => value?.phone_number,
-  },
-  {
-    type: "amount",
-    column: "receivable",
-    accessor: (value) => (value?.amount > 0 ? value.amount : null),
-  },
-  {
-    type: "amount",
-    column: "payable",
-    accessor: (value) => (value?.amount < 0 ? Math.abs(value.amount) : null),
-  },
-];
+import { useUserCountry } from "@/hooks/use-user-country";
 
 const ALlPartyReportSection = () => {
   const [search, setSearch] = useState("");
@@ -68,6 +51,26 @@ const ALlPartyReportSection = () => {
   const { t } = useTranslation();
 
   const debouncedSearch = useDebounce(search);
+
+  const country = useUserCountry();
+
+  const ALL_PARTY_COLUMN_MAP = [
+    { column: "partyName", accessor: (value) => value?.name },
+    {
+      column: country?.code === "ph" ? "phoneNumber" : "contact",
+      accessor: (value) => value?.phone_number,
+    },
+    {
+      type: "amount",
+      column: "receivable",
+      accessor: (value) => (value?.amount > 0 ? value.amount : null),
+    },
+    {
+      type: "amount",
+      column: "payable",
+      accessor: (value) => (value?.amount < 0 ? Math.abs(value.amount) : null),
+    },
+  ];
 
   const { data: partyCategories } = usePartyCategories();
 
@@ -220,7 +223,9 @@ const ALlPartyReportSection = () => {
             <TableHeader>
               <TableRow>
                 <TableHead>{t("partyName")}</TableHead>
-                <TableHead>{t("contact")}</TableHead>
+                <TableHead>
+                  {country?.code === "ph" ? t("phoneNumber") : t("contact")}
+                </TableHead>
                 <TableHead>{t("receivable")}</TableHead>
                 <TableHead>{t("payable")}</TableHead>
               </TableRow>

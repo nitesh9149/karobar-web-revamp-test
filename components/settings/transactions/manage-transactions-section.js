@@ -157,14 +157,16 @@ export const ManageTransactionsSection = () => {
                 >
                   <div className="flex gap-2 items-center">
                     <BodyMd className="font-normal">{t(title)}</BodyMd>
-                    {/* <Tooltip>
-                      <TooltipTrigger asChild>
-                        <IconButton intent="ghost" size="1" className="p-1.5">
-                          <InfoIcon />
-                        </IconButton>
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-40" title={info} />
-                    </Tooltip> */}
+                    {/* {info && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <IconButton intent="ghost" size="1">
+                            <InfoIcon />
+                          </IconButton>
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-64" title={info} />
+                      </Tooltip>
+                    )} */}
                   </div>
                   {value === "decimalPlaces" ? (
                     <DecimalPlacesSection
@@ -188,6 +190,31 @@ export const ManageTransactionsSection = () => {
                   )}
                 </div>
               ))}
+            <Link
+              href="/settings/feature-settings/transactions/reset-serial-number"
+              className="w-full flex items-center justify-between cursor-pointer py-4 space-y-4"
+            >
+              <div className="flex gap-2 items-center">
+                <BodyMd className="font-normal">
+                  {t("resetTransactionSerialNumber")}
+                </BodyMd>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <IconButton intent="ghost" size="1">
+                      <InfoIcon />
+                    </IconButton>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    className="max-w-64"
+                    title="resetTransactionSerialNumberInfo"
+                  />
+                </Tooltip>
+              </div>
+
+              <IconButton label="resetTransactionSerialNumber" intent="ghost">
+                <CaretRight />
+              </IconButton>
+            </Link>
           </div>
         </div>
       )}
@@ -252,6 +279,15 @@ function getOtherSettings(isPersonalFinance) {
           mutateValue: "enable_round_off",
           trackingName: "roundOff",
         },
+    // isPersonalFinance
+    //   ? null
+    //   : {
+    //       title: "resetTransactionSerialNumber",
+    //       value: "resetTransactionSerialNumber",
+    //       mutateValue: "reset_transaction_serial_number",
+    //       trackingName: "resetTransactionSerialNumber",
+    //       info: "resetTransactionSerialNumberInfo",
+    //     },
     // {
     //   title: "Amount (Upto Decimal Places)",
     //   info: "info",

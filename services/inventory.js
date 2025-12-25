@@ -212,6 +212,19 @@ function getPartyWiseItemRate(idx, params) {
   };
 }
 
+// barcode generation
+async function getBarcodeData() {
+  const response = await authAxios.get("/inventory-items/generate-barcode/");
+  return response.data;
+}
+
+async function getInventoryItemSearch(params) {
+  const response = await authAxios.get("/inventory-items/search-items/", {
+    params,
+  });
+  return response.data;
+}
+
 export {
   getInventoryItemList,
   getInventoryReportsOverview,
@@ -238,4 +251,6 @@ export {
   updateItemStock,
   getInventoryItemSearchList,
   getPartyWiseItemRate,
+  getBarcodeData,
+  getInventoryItemSearch,
 };

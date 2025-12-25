@@ -76,6 +76,14 @@ const languages = {
     flag: "indonesia.webp",
     dateLocale: id,
   }),
+
+  philippines: new Language({
+    name: "English",
+    nativeName: "English",
+    languageCode: "en",
+    countryCode: "PH",
+    flag: "english.webp",
+  }),
 };
 
 export type { Language };

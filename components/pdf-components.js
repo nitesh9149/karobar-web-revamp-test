@@ -63,7 +63,7 @@ const usePDFStyle = () => {
     title: {
       fontSize: 14 * scale,
       fontWeight: 700,
-      color: "#211f26",
+      color: "#000000",
       textAlign: "center",
     },
     reportTitle: {
@@ -130,27 +130,27 @@ const usePDFStyle = () => {
     headingXl: {
       fontSize: 10 * scale,
       fontWeight: 700,
-      color: "#211f26",
+      color: "#000000",
     },
     headingLg: {
       fontSize: 12 * scale,
       fontWeight: 600,
-      color: "#211f26",
+      color: "#000000",
     },
     headingMd: {
       fontSize: 8.5 * scale,
       fontWeight: 600,
-      color: "#211f26",
+      color: "#000000",
     },
     bodyMd: {
       fontSize: 8.5 * scale,
       fontWeight: 500,
-      color: "#211f26",
+      color: "#000000",
     },
     bodySm: {
       fontSize: 8.5 * scale,
       fontWeight: 400,
-      color: "#65636d",
+      color: "#000000",
     },
     paymentDetailCol: {
       display: "flex",
@@ -202,7 +202,11 @@ const PDFHeaderSection = ({ showAll = false }) => {
               src={{
                 uri: business?.photo,
                 method: "GET",
-                headers: { "Cache-Control": "no-cache" },
+                headers:
+                  process.env.NEXT_PUBLIC_API_URL ===
+                  "https://revamp-migration.karobarapp.com/api/v3"
+                    ? {}
+                    : { "Cache-Control": "no-cache" },
                 body: "",
               }}
               style={{
@@ -224,18 +228,22 @@ const PDFHeaderSection = ({ showAll = false }) => {
               business?.phoneNumber && (
                 <>
                   <PDFBodySm>{business.phoneNumber}</PDFBodySm>
-                  <PDFEllipsis />
                 </>
               )}
             {(showAll || invoiceSettings?.showEmailOnInvoice) &&
               business?.email && (
                 <>
-                  <PDFBodySm>{business.email}</PDFBodySm>
                   <PDFEllipsis />
+                  <PDFBodySm>{business.email}</PDFBodySm>
                 </>
               )}
             {(showAll || invoiceSettings?.showAddressOnInvoice) &&
-              business?.address && <PDFBodySm>{business.address}</PDFBodySm>}
+              business?.address && (
+                <>
+                  <PDFEllipsis />
+                  <PDFBodySm>{business.address}</PDFBodySm>
+                </>
+              )}
           </View>
           {(showAll || invoiceSettings?.showPanNumberOnInvoice) &&
             business?.meta?.registrationDetail.number && (
@@ -272,7 +280,11 @@ const PDFCompactHeaderSection = () => {
             src={{
               uri: business?.photo,
               method: "GET",
-              headers: { "Cache-Control": "no-cache" },
+              headers:
+                process.env.NEXT_PUBLIC_API_URL ===
+                "https://revamp-migration.karobarapp.com/api/v3"
+                  ? {}
+                  : { "Cache-Control": "no-cache" },
               body: "",
             }}
             alt={business?.name}
@@ -498,7 +510,6 @@ const PDFBodyNormal = ({ children }) => {
     <Text
       style={{
         ...pdfStyle.bodySm,
-        color: "#211f26",
       }}
     >
       {children}
@@ -511,7 +522,6 @@ const PDFBodyNormalCompact = ({ children }) => {
     <Text
       style={{
         ...pdfStyle.bodySm,
-        color: "#211f26",
         fontSize: 7 * scale,
       }}
     >
@@ -597,7 +607,7 @@ const PDFTable = ({ children }) => {
         width: "100%",
         borderRadius: 8,
         overflow: "hidden",
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderWidth: 1,
         zIndex: "100",
       }}
@@ -613,7 +623,7 @@ const PDFInvoiceTable = ({ children }) => {
         width: "100%",
         borderRadius: 0,
         overflow: "hidden",
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderWidth: 1,
         zIndex: "100",
       }}
@@ -675,7 +685,7 @@ const PDFTableHead = ({ children, flexValue = 1, flexBasis }) => {
         style={{
           ...pdfStyle.bodyMd,
           fontSize: 6.4 * scale,
-          text: "#65636D",
+          text: "#000000",
         }}
       >
         {children}
@@ -699,7 +709,7 @@ const PDFInvoiceTableHead = ({
         flexBasis: flexBasis,
         padding: 8,
         backgroundColor: backgroundColor,
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderRightWidth: borderRightWidth,
       }}
     >
@@ -731,14 +741,13 @@ const PDFInvoiceTableHeadCompact = ({
         flexBasis: flexBasis,
         padding: 6,
         backgroundColor: "#FAF9FB",
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderRightWidth: borderRightWidth,
       }}
     >
       <Text
         style={{
           ...pdfStyle.bodyMd,
-          color: "#211F26",
           fontSize: 7 * scale,
           textAlign: textAlign,
         }}
@@ -803,7 +812,7 @@ const PDFTableCell = ({
         flex: flexValue,
         paddingHorizontal: 8,
         paddingVertical: 6,
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
@@ -817,7 +826,6 @@ const PDFTableCell = ({
         style={{
           ...pdfStyle.bodySm,
           fontSize: 6.4 * scale,
-          color: "#211F26",
           fontWeight,
           paddingLeft: textPaddingLeft,
         }}
@@ -859,7 +867,7 @@ const PDFTableCellItem = ({
         flex: flexValue,
         paddingHorizontal: 8,
         paddingVertical: 1,
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
@@ -873,7 +881,6 @@ const PDFTableCellItem = ({
         style={{
           ...pdfStyle.bodySm,
           fontSize: 6.4 * scale,
-          color: "#211F26",
           fontWeight,
           paddingTop: 2,
           paddingBottom: 2,
@@ -898,7 +905,7 @@ const PDFRemarksTableCell = ({
         flex: flexValue,
         paddingHorizontal: 8,
         paddingVertical: 4,
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderLeftWidth: 0,
         borderRightWidth: 0,
         borderBottomWidth: 0,
@@ -919,7 +926,6 @@ const PDFRemarksTableCell = ({
           style={{
             ...pdfStyle.bodySm,
             fontSize: 6.4 * scale,
-            color: "#817F8B",
             fontWeight: 500,
           }}
         >
@@ -931,7 +937,6 @@ const PDFRemarksTableCell = ({
             fontSize: 6.4 * scale,
             flexShrink: 0,
             paddingRight: 30 * scale,
-            color: "#211F26",
             fontWeight,
           }}
         >
@@ -955,7 +960,7 @@ const PDFInvoiceTableCell = ({
         flex: flexValue,
         padding: 8,
         flexBasis: flexBasis,
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderLeftWidth: 0,
         borderRightWidth: borderRightWidth,
         borderBottomWidth: 0,
@@ -965,7 +970,6 @@ const PDFInvoiceTableCell = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
-          color: "#211F26",
           fontSize: 8 * scale,
           textAlign: textAlign,
         }}
@@ -989,7 +993,7 @@ const PDFInvoiceTableCellCompact = ({
         flex: flexValue,
         padding: 6,
         flexBasis: flexBasis,
-        borderColor: "#E6E3E9",
+        borderColor: "#65636d",
         borderLeftWidth: 0,
         borderRightWidth: borderRightWidth,
         borderBottomWidth: 0,
@@ -999,7 +1003,6 @@ const PDFInvoiceTableCellCompact = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
-          color: "#211F26",
           fontSize: 7 * scale,
           textAlign: textAlign,
         }}
@@ -1063,7 +1066,6 @@ const PDFInvoiceTableSubcell = ({ children }) => {
     <Text
       style={{
         ...pdfStyle.bodySm,
-        color: "#65636D",
         fontSize: 5.5 * scale,
       }}
     >

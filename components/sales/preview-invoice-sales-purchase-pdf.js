@@ -1260,8 +1260,13 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
     ...pdfStyle.justifyBetween,
   };
 
-  const { t, currencyPositionFormatter, numberFormatter, decimalFormatter } =
-    useBridgeContext();
+  const {
+    t,
+    currencyPositionFormatter,
+    numberFormatter,
+    decimalFormatter,
+    country,
+  } = useBridgeContext();
   const additionalCharges = invoiceDetails?.details.meta.additional_charges;
 
   const totalCharges = additionalCharges?.reduce(
@@ -1293,7 +1298,9 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
         <View style={{ ...pdfStyle.flexRow, ...pdfStyle.justifyBetween }}>
           <PDFBodySmThermal>{t("subTotal")}:</PDFBodySmThermal>
           <PDFBodyMdThermal>
-            {currencyPositionFormatter(subtotal)}
+            {currencyPositionFormatter(subtotal, {
+              showCurrencySymbol: country?.code === "ph" ? false : true,
+            })}
           </PDFBodyMdThermal>
         </View>
       )}
@@ -1307,7 +1314,10 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
             %):
           </PDFBodySmThermal>
           <PDFBodyMdThermal>
-            {currencyPositionFormatter(invoiceDetails?.details.discount_amount)}
+            {currencyPositionFormatter(
+              invoiceDetails?.details.discount_amount,
+              { showCurrencySymbol: country?.code === "ph" ? false : true },
+            )}
           </PDFBodyMdThermal>
         </View>
       )}
@@ -1317,7 +1327,9 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
             {t("tax")} ({Number(invoiceDetails?.details.tax_percent)}%):
           </PDFBodySmThermal>
           <PDFBodyMdThermal>
-            {currencyPositionFormatter(taxAmount)}
+            {currencyPositionFormatter(taxAmount, {
+              showCurrencySymbol: country?.code === "ph" ? false : true,
+            })}
           </PDFBodyMdThermal>
         </View>
       )}
@@ -1334,7 +1346,9 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
             <PDFBodySmThermal>{charge.title}:</PDFBodySmThermal>
           </View>
           <PDFBodyMdThermal>
-            {currencyPositionFormatter(charge.charge)}
+            {currencyPositionFormatter(charge.charge, {
+              showCurrencySymbol: country?.code === "ph" ? false : true,
+            })}
           </PDFBodyMdThermal>
         </View>
       ))}
@@ -1356,6 +1370,7 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
             totalAmount > 0
               ? totalAmount
               : Number(invoiceDetails?.total_amount),
+            { showCurrencySymbol: country?.code === "ph" ? false : true },
           )}
         </PDFBodyMdThermal>
       </View>
@@ -1365,7 +1380,9 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
             {t(`${INVOICE_TYPE_AMOUNT[invoiceDetails?.type]}Amount`)}:
           </PDFBodySmThermal>
           <PDFBodyMdThermal>
-            {currencyPositionFormatter(receivedAmount)}
+            {currencyPositionFormatter(receivedAmount, {
+              showCurrencySymbol: country?.code === "ph" ? false : true,
+            })}
           </PDFBodyMdThermal>
         </View>
       )}
@@ -1375,7 +1392,9 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
             {t("amountDue")}:
           </PDFHeadingLgThermal>
           <PDFHeadingLgThermal fontSize={6 * scale}>
-            {currencyPositionFormatter(amountDue)}
+            {currencyPositionFormatter(amountDue, {
+              showCurrencySymbol: country?.code === "ph" ? false : true,
+            })}
           </PDFHeadingLgThermal>
         </View>
       )}
@@ -1402,8 +1421,17 @@ const SignatureSection = () => {
         {business?.signature && (
           <Image
             alt="business signature"
+            src={{
+              uri: business.signature,
+              method: "GET",
+              headers:
+                process.env.NEXT_PUBLIC_API_URL ===
+                "https://revamp-migration.karobarapp.com/api/v3"
+                  ? {}
+                  : { "Cache-Control": "no-cache" },
+              body: "",
+            }}
             style={pdfStyle.signature}
-            src={business.signature}
           />
         )}
       </View>
@@ -1432,7 +1460,16 @@ const SignatureSectionThermal = () => {
           <Image
             alt="business signature"
             style={pdfStyle.thermalSignature}
-            src={business.signature}
+            src={{
+              uri: business?.signature,
+              method: "GET",
+              headers:
+                process.env.NEXT_PUBLIC_API_URL ===
+                "https://revamp-migration.karobarapp.com/api/v3"
+                  ? {}
+                  : { "Cache-Control": "no-cache" },
+              body: "",
+            }}
           />
         )}
       </View>
@@ -1567,7 +1604,16 @@ const StandardPreviewInvoicePdf = ({
                 <Image
                   alt="QR scan"
                   style={pdfStyle.qr}
-                  src={business.bankQr}
+                  src={{
+                    uri: business?.bankQr,
+                    method: "GET",
+                    headers:
+                      process.env.NEXT_PUBLIC_API_URL ===
+                      "https://revamp-migration.karobarapp.com/api/v3"
+                        ? {}
+                        : { "Cache-Control": "no-cache" },
+                    body: "",
+                  }}
                 />
               </View>
             ) : invoiceDetails?.type === "sale" &&
@@ -1579,7 +1625,7 @@ const StandardPreviewInvoicePdf = ({
               <Text
                 style={{
                   fontWeight: 400,
-                  color: "#211f26",
+                  color: "#000000",
                   fontSize: 8 * scale,
                   // fontStyle: "italic",
                   marginTop: 18.5 * scale,
@@ -1660,7 +1706,7 @@ const CompactPreviewInvoicePdf = ({
               <Text
                 style={{
                   fontWeight: 400,
-                  color: "#211f26",
+                  color: "#000000",
                   fontSize: 8 * scale,
                   // fontStyle: "italic",
                   marginTop: 18.5 * scale,
@@ -1687,7 +1733,7 @@ const ThermalPreviewInvoicePdf = ({
   isLoading,
 }) => {
   const { pdfStyle, pageSize, scale } = usePDFStyle();
-  const { t, currencyPositionFormatter } = useBridgeContext();
+  const { t, currencyPositionFormatter, country } = useBridgeContext();
   if (isLoading) return <Document></Document>;
   const pdfPageSize =
     pageSize === "inch2"
@@ -1733,7 +1779,9 @@ const ThermalPreviewInvoicePdf = ({
               {t(TOTAL_AMOUNT_LABEL_MAPPINGS[invoiceDetails?.type])}:
             </PDFHeadingLgThermal>
             <PDFHeadingLgThermal fontSize={6 * scale}>
-              {currencyPositionFormatter(invoiceDetails?.total_amount ?? 0)}
+              {currencyPositionFormatter(invoiceDetails?.total_amount ?? 0, {
+                showCurrencySymbol: country?.code === "ph" ? false : true,
+              })}
             </PDFHeadingLgThermal>
           </View>
         ) : (

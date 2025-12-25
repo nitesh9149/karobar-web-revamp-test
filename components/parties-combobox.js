@@ -97,6 +97,7 @@ const PartiesCombobox = React.forwardRef(function (
 
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
   const translatedInvoiceTitle = t(INVOICE_TYPE_TITLE_CASH[type]);
+  const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
 
   return (
     <Combobox
@@ -150,54 +151,75 @@ const PartiesCombobox = React.forwardRef(function (
       </FormControl>
       <ComboboxContent
         portal={false}
-        onScroll={fetchMoreOnBottomReached}
         ref={selectContainerRef}
         afterLeave={() => setQuery("")}
         className={cn(
-          "max-h-[200px] overflow-y-auto scrollbar-thin z-50 w-full",
+          "max-h-[250px] z-50 w-full flex flex-col px-0",
           contentClassname,
         )}
       >
-        {query.length > 0 && partiesCount < 1 ? (
-          <ComboboxItemEmptyParties
-            debouncedQuery={debouncedQuery}
-            query={query}
-            type={type}
-          />
-        ) : isLoading ? (
-          <ComboboxLoader />
-        ) : partiesCount < 1 && !viewOnCashItem ? (
-          <ComboboxEmpty />
-        ) : (
-          <>
-            {viewOnCashItem && !query.length && (
+        <div
+          onScroll={fetchMoreOnBottomReached}
+          className="overflow-y-auto scrollbar-thin flex-1 px-2"
+        >
+          {query.length > 0 &&
+          partiesCount < 1 &&
+          !isPermissionCreateCustomer &&
+          !isPermissionCreateSupplier ? (
+            <ComboboxEmpty />
+          ) : isLoading ? (
+            <ComboboxLoader />
+          ) : (
+            <>
+              {viewOnCashItem && !query.length && (
+                <ComboboxItem
+                  className="break-all"
+                  value={{
+                    idx: "cash",
+                    name: translatedInvoiceTitle,
+                  }}
+                >
+                  <div className="flex justify-start gap-2 items-center">
+                    <Image
+                      src="/img/cash-sale.png"
+                      alt="cash sale"
+                      width={24}
+                      height={24}
+                      className="rounded-3"
+                    />
+                    <BodySm className="text-default">
+                      {translatedInvoiceTitle}
+                    </BodySm>
+                  </div>
+                </ComboboxItem>
+              )}
+              {partiesData?.map((party) => {
+                return (
+                  <PartiesListComboboxItem key={party.idx} party={party} />
+                );
+              })}
+            </>
+          )}
+          {isFetchingNextPage && <ComboboxLoader />}
+        </div>
+        {(isPermissionCreateCustomer || isPermissionCreateSupplier) &&
+          query && (
+            <div className="border-t border-disabled bg-secondary sticky bottom-0 z-10">
               <ComboboxItem
                 className="break-all"
-                value={{
-                  idx: "cash",
-                  name: translatedInvoiceTitle,
-                }}
+                value={
+                  query?.toLowerCase() === translatedInvoiceTitle?.toLowerCase()
+                    ? { idx: "cash", name: translatedInvoiceTitle }
+                    : { idx: null, name: debouncedQuery, balance: 0 }
+                }
               >
-                <div className="flex justify-start gap-2 items-center">
-                  <Image
-                    src="/img/cash-sale.png"
-                    alt="cash sale"
-                    width={24}
-                    height={24}
-                    className="rounded-3"
-                  />
-                  <BodySm className="text-default">
-                    {translatedInvoiceTitle}
-                  </BodySm>
-                </div>
+                <span className="mr-2">
+                  <PlusIcon />
+                </span>
+                {t("addPartiesFill", { name: query })}
               </ComboboxItem>
-            )}
-            {partiesData?.map((party) => {
-              return <PartiesListComboboxItem key={party.idx} party={party} />;
-            })}
-          </>
-        )}
-        {isFetchingNextPage && <ComboboxLoader />}
+            </div>
+          )}
       </ComboboxContent>
     </Combobox>
   );

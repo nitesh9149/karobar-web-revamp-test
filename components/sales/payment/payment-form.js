@@ -48,7 +48,10 @@ import {
   ImageUploadSkeleton,
   SkeletonSeparator,
 } from "../transactions-form-skeletons";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -56,6 +59,8 @@ import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
+import { Textarea } from "@/components/ui/text-area";
+import { MultiUserEntriesSection } from "../multi-user-entries-section";
 
 const PAYMENT_TYPE = {
   paymentIn: "payment-in",
@@ -417,6 +422,15 @@ const PaymentForm = ({
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
 
+  const { data: paymentTransactionDetail, isLoading } = useTransactionDetail(
+    paymentDetails?.idx,
+    {
+      enabled: paymentDetails?.idx ? true : false,
+    },
+  );
+
+  if (isLoading) return <PaymentFormSkeleton />;
+
   return (
     <>
       <Form {...form}>
@@ -586,7 +600,8 @@ const PaymentForm = ({
                   <FormItem>
                     <FormLabel>{t("remarks")}</FormLabel>
                     <FormControl>
-                      <Input
+                      <Textarea
+                        className="scrollbar-none"
                         placeholder={`${t("enterRemarks")}...`}
                         value={field.value}
                         intent="transparent"
@@ -623,6 +638,11 @@ const PaymentForm = ({
                   </FormItem>
                 )}
               />
+              {isEditMode && (
+                <MultiUserEntriesSection
+                  userActions={paymentTransactionDetail?.user_actions}
+                />
+              )}
             </div>
           </DialogContentBorderedScrollableArea>
           {!isCurrentBusinessArchived() && (

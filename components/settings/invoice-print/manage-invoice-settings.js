@@ -92,16 +92,24 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     setPrintType(type);
     updateInvoiceSettings({
       defaultPrintType: type,
-      printPageSize: type === "thermal" ? "inch3" : "a4",
+      printPageSize: type === "thermal" ? "inch2" : "a4",
       printMode: "bluetooth",
     });
     mutate({
       meta: {
         default_print_type: type,
-        print_page_size: type === "thermal" ? "inch3" : "a4",
+        print_page_size: type === "thermal" ? "inch2" : "a4",
         print_mode: "bluetooth",
       },
     });
+
+    if (
+      type === "regular" &&
+      device &&
+      invoiceSettings?.printMode === "bluetooth"
+    ) {
+      disconnectDevice();
+    }
   }
 
   return (
@@ -152,7 +160,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
           <Link href="/settings/feature-settings/invoice-print/default-styles">
             <SettingsCardWrapper
               title="defaultInvoiceStyle"
-              description="manageCustomFieldForParty"
+              description="defaultInvoiceStyleDescription"
             >
               <IconButton label="Manage Invoice Styles" intent="ghost">
                 <CaretRight />
@@ -726,12 +734,14 @@ function getCustomizationOptions(country, printType) {
           value: "defaultAccount",
           mutateValue: "default_account",
         },
-    {
-      title: "showRegNoOnInvoice",
-      value: "showPanNumberOnInvoice",
-      mutateValue: "show_pan_number_on_invoice",
-      trackingName: "showRegistrationNumber",
-    },
+    country?.enablePan
+      ? {
+          title: "showRegNoOnInvoice",
+          value: "showPanNumberOnInvoice",
+          mutateValue: "show_pan_number_on_invoice",
+          trackingName: "showRegistrationNumber",
+        }
+      : null,
     {
       title: "showPartyBalanceOnInvoice",
       value: "showPartyBalanceOnInvoice",

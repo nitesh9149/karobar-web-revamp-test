@@ -55,6 +55,11 @@ const GalleryBillDialogContent = ({
     axios({
       url: imageUrl,
       method: "GET",
+      headers:
+        process.env.NEXT_PUBLIC_API_URL ===
+        "https://revamp-migration.karobarapp.com/api/v3"
+          ? {}
+          : { "Cache-Control": "no-cache" },
       responseType: "blob",
     }).then((response) => {
       const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -68,11 +73,16 @@ const GalleryBillDialogContent = ({
 
   const salesTransactionLink = `/preview-invoice/${transaction?.type}?invoiceId=${transaction?.idx}`;
   const paymentTransactionLink = `/preview-invoice/${transaction?.type}?invoiceId=${transaction?.idx}`;
+  const accountTransactionLink = `/manage-account/${transaction?.from_account}`;
 
   const fullTransactionLink =
     transaction?.type === "payment-in" || transaction?.type === "payment-out"
       ? paymentTransactionLink
-      : salesTransactionLink;
+      : transaction?.type === "add-money" ||
+          transaction?.type === "reduce-money" ||
+          transaction?.type === "transfer-balance"
+        ? accountTransactionLink
+        : salesTransactionLink;
 
   return (
     <>

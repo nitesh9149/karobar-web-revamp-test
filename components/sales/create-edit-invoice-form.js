@@ -154,6 +154,8 @@ function CreateEditInvoiceForm({
           itemWiseDiscount: inventorySettings.itemWiseDiscount,
           itemWiseTax: inventorySettings.itemWiseTax,
           lowStockWarning: inventorySettings.lowStockWarning ?? false,
+          directBarcodeScan: inventorySettings.directBarcodeScan ?? false,
+          enableBarcodeScan: inventorySettings.enableBarcodeScan ?? false,
         },
         updateInventorySettings: state.updateInventorySettings,
 
@@ -987,7 +989,8 @@ function CreateEditInvoiceForm({
                     autoFocus={
                       !editMode &&
                       !transactionSettings.setCashSaleByDefault &&
-                      !transactionDetail?.party
+                      !transactionDetail?.party &&
+                      !inventorySettings.directBarcodeScan
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}
@@ -1633,6 +1636,7 @@ function CreateEditInvoiceForm({
                             <FormItem className="flex-row gap-x-4 justify-between items-center">
                               <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
                                 <Checkbox
+                                  className="!border-[var(--neutral-alpha-8)]"
                                   checked={receiveChecked}
                                   onCheckedChange={(checked) => {
                                     setReceiveChecked(checked);

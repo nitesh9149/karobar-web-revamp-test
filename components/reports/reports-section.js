@@ -9,6 +9,7 @@ import { Button } from "../ui/button";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserCountry } from "@/hooks/use-user-country";
 
 export const ReportsSection = () => {
   const { t } = useTranslation();
@@ -29,6 +30,8 @@ export const ReportsSection = () => {
     "view_transaction_reports",
   );
 
+  const country = useUserCountry();
+
   // Since it is already defined within a React component, we can translate
   // key to actual content right away. It will reduce the no of places where we need to
   // call t(key) for buttonsList
@@ -39,7 +42,10 @@ export const ReportsSection = () => {
       : { label: t("transactions"), value: "transactions" },
     !isPermissionViewPartyReports
       ? null
-      : { label: t("parties"), value: "parties" },
+      : {
+          label: t("parties"),
+          value: country?.code === "ph" ? "contacts" : "parties",
+        },
     !isPermissionViewItemReports
       ? null
       : { label: t("inventory"), value: "inventory" },
@@ -59,6 +65,7 @@ export const ReportsSection = () => {
 
   const filteredCards = filterCards(
     searchValue,
+    country,
     activeButton,
     isPersonalFinance,
     isPermissionViewBusinessStatusReports,
@@ -169,6 +176,7 @@ const ArrowRight = () => {
 // will define the translation key in place of actual content and wherever the actual content is being
 // used, we will use useTranslation "t" function to translate the key to appropriate content
 const getReportCards = (
+  country,
   isPersonalFinance,
   isPermissionViewBusinessStatusReports,
   isPermissionViewIncomeExpenseReports,
@@ -230,17 +238,17 @@ const getReportCards = (
   },
   isPermissionViewPartyReports && {
     title: "partyReport",
-    value: "parties",
+    value: country?.code === "ph" ? "contacts" : "parties",
     cards: [
       {
         label: "partyStatement",
-        value: "partyStatement",
+        value: country?.code === "ph" ? "contactStatement" : "partyStatement",
         href: "party-statement",
         description: "checkTransactionsOfParty",
       },
       {
         label: "allPartyReport",
-        value: "allPartyReport",
+        value: country?.code === "ph" ? "allContactReport" : "allPartyReport",
         href: "all-party",
         description: "recievablePayableDuesOfParty",
       },
@@ -349,6 +357,7 @@ const getReportCards = (
 
 function filterCards(
   searchValue,
+  country,
   activeButton,
   isPersonalFinance,
   isPermissionViewBusinessStatusReports,
@@ -358,6 +367,7 @@ function filterCards(
   isPermissionViewTransactionReports,
 ) {
   const cards = getReportCards(
+    country,
     isPersonalFinance,
     isPermissionViewBusinessStatusReports,
     isPermissionViewIncomeExpenseReports,

@@ -18,6 +18,7 @@ import {
   getTransactionReportsOverview,
   getTransactions,
   restoreTransaction,
+  updatePrefix,
   updateTransaction,
 } from "./services";
 import { partyKeys } from "../parties/queries-mutations";
@@ -114,6 +115,23 @@ function useAddOrDeletePrefix({
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: isDeleteApi ? deletePrefix : addPrefix,
+    onSuccess: (data) => {
+      onSuccess?.(data);
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.serialNumbers(),
+      });
+    },
+    onError: (data) => {
+      onError?.(data);
+    },
+    ...rest,
+  });
+}
+
+function useUpdatePrefix({ onSuccess, onError, ...rest } = {}) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updatePrefix,
     onSuccess: (data) => {
       onSuccess?.(data);
       queryClient.invalidateQueries({
@@ -280,4 +298,5 @@ export {
   useAllTransactionReportsOverview,
   useDaybookReportsOverview,
   useInvalidateAllQueriesRelatedToTransaction,
+  useUpdatePrefix,
 };

@@ -24,6 +24,7 @@ const nextConfig = {
       },
     ];
   },
+
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -57,13 +58,22 @@ const nextConfig = {
         hostname: "images.unsplash.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "kwentapro.s3.ap-east-1.amazonaws.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "revamp-migration.karobarapp.com",
+        pathname: "/**",
+      },
     ],
   },
   typescript: {
     ignoreBuildErrors: true,
   },
 };
-
 // Sentry Webpack plugin config
 const sentryWebpackPluginOptions = {
   // For all available options, see:

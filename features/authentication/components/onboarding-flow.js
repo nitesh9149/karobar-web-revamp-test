@@ -4,7 +4,7 @@ import {
   LightAndClassicModeImage,
 } from "@/components/image-mode";
 import { LoginByPhoneNumberForm } from "@/features/authentication/components/login-by-phone-number";
-import { BodyLg, Heading2xl } from "@/components/ui/typography";
+import { BodyLg, Heading2Xl } from "@/components/ui/typography";
 import { cn } from "@/utils";
 import { LoginViaQrCode } from "@/features/authentication/components/login-via-qr-code";
 import { OtpVerification } from "@/features/authentication/components/otp-verification";
@@ -56,7 +56,7 @@ function OnboardingFlow() {
 
             <div className="space-y-8">
               <div className="space-y-3">
-                <Heading2xl>{t("letsGetStarted")}</Heading2xl>
+                <Heading2Xl>{t("letsGetStarted")}</Heading2Xl>
                 <BodyLg className="text-default-secondary font-normal" as="p">
                   {t("pleaseLoginToContinue")}
                 </BodyLg>

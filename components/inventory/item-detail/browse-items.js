@@ -211,7 +211,7 @@ function Item({ idx, name, category_title, item_image }) {
             />
           </ImagePreview>
           <div className="flex flex-col gap-1">
-            <BodyMd>{name}</BodyMd>
+            <BodyMd className="line-clamp-2 break-all">{name}</BodyMd>
             <BodySm>{category_title}</BodySm>
           </div>
         </div>

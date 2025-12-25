@@ -15,21 +15,23 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { BodyXs, Heading2xl, HeadingMd } from "@/components/ui/typography";
+import {
+  BodyXs,
+  Heading2xl,
+  HeadingMd,
+  HeadingXl,
+} from "@/components/ui/typography";
+import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { useState } from "react";
 import Barcode from "react-barcode";
 import { usePDF } from "react-to-pdf";
 import { useReactToPrint } from "react-to-print";
 
-export function BarcodeSection({
-  code = "772573384823",
-  name = "Item",
-  price = "100",
-}) {
-  const business = useBusinessStore((state) => state.business);
-
+export function BarcodeSection({ code = "", name = "Item" }) {
   const [isPdfLoading, setPDFLoading] = useState(false);
+
+  const { t } = useTranslation();
 
   const { toPDF, targetRef } = usePDF({
     filename: `${name || "item"}-barcode.pdf`,
@@ -54,37 +56,23 @@ export function BarcodeSection({
           iconStart={BarCodeIcon}
           iconEnd={Chevron}
         >
-          <span className="text-left flex-1">View Barcode</span>
+          <span className="text-left flex-1">{t("viewBarcode")}</span>
         </Button>
       </DialogTrigger>
       <DialogContentBase>
         <div className="flex items-center mb-4">
-          <DialogTitle>View Barcode</DialogTitle>
+          <DialogTitle>{t("viewBarcode")}</DialogTitle>
           <DialogCross />
         </div>
         <div
           ref={targetRef}
-          className="w-full rounded-4 p-6 aspect-[1/0.52] py-4 px-[72px] flex flex-col items-center gap-3 bg-white"
+          className="w-full rounded-4 py-4 px-[72px] flex flex-col items-center bg-white"
         >
-          <div className="space-y-1 text-center">
-            <BodyXs className="text-default">{business?.name}</BodyXs>
-            <HeadingMd className="font-medium">Item Name</HeadingMd>
-          </div>
-          <Barcode
-            value={code || "772573384823"}
-            displayValue={false}
-            width={3}
-          />
-          <Heading2xl className="font-medium">
-            {code || 772573384823}
-          </Heading2xl>
-          <HeadingMd className="text-default-secondary font-normal flex">
-            Price: Rs. {price}
-          </HeadingMd>
+          <Barcode value={code} displayValue={false} width={3} />
+          <HeadingXl className="font-medium text-black">{code}</HeadingXl>
         </div>
         <DialogDescription className="mt-6 text-center">
-          Print barcodes on your item packages for faster checkout and quicker
-          sales invoices.
+          {t("viewBarcodeDescription")}
         </DialogDescription>
         <DialogFooter className="sm:justify-between [&>button]:w-full">
           <ButtonWithLoader
@@ -93,10 +81,10 @@ export function BarcodeSection({
             intent="outline"
             iconStart={DownloadIcon}
           >
-            Download
+            {t("download")}
           </ButtonWithLoader>
           <Button onClick={handlePrint} intent="outline" iconStart={PrintIcon}>
-            Print
+            {t("print")}
           </Button>
         </DialogFooter>
       </DialogContentBase>
