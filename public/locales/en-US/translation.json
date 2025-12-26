@@ -1769,5 +1769,9 @@
   "serialNumberUpdatedSuccessfully": "Serial number updated successfully",
   "areYouSure": "Are you sure?",
   "resetSerialNumberConfirmationDescription": "The new transaction serial numbers will continue from the saved serial numbers.",
-  "yesContinue": "Yes, Continue"
+  "yesContinue": "Yes, Continue",
+  "openMobileBankingPaymentApp": "Open any mobile banking or payment app",
+  "scanTheAboveQR": "Scan the above QR",
+  "completeThePayment": "Complete the payment",
+  "checkThePaymentBelow": "Check the payment below"
 }

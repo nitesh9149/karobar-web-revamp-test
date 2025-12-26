@@ -11,6 +11,7 @@ import {
   verifyConnectIps,
   verifyCoupon,
   verifyEsewa,
+  verifyFonepayQr,
   verifyKhalti,
   verifyTazapay,
 } from "./services";
@@ -145,6 +146,18 @@ function useVerifyConnectIps({ onSuccess, onError }) {
   });
 }
 
+function useVerifyFonepayQr({ onSuccess, onError }) {
+  return useMutation({
+    mutationFn: verifyFonepayQr,
+    onSuccess(data) {
+      onSuccess?.(data);
+    },
+    onError(errorResponse) {
+      onError(errorResponse);
+    },
+  });
+}
+
 function useActivateTrial({ onSuccess, onError }) {
   return useMutation({
     mutationFn: activateTrial,
@@ -171,4 +184,5 @@ export {
   useProPlan,
   useVerifyTazapay,
   useVerifyConnectIps,
+  useVerifyFonepayQr,
 };
