@@ -4,7 +4,7 @@ enum PaymentMethodEnum {
   Tazapay = "tazapay",
   Qr = "qr-payment",
   ConnectIps = "connect_ips",
-  FonepayQr = "fonepay-qr",
+  FonepayQr = "qr",
 }
 
 export default PaymentMethodEnum;
