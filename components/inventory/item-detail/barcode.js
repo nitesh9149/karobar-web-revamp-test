@@ -68,7 +68,7 @@ export function BarcodeSection({ code = "", name = "Item" }) {
           ref={targetRef}
           className="w-full rounded-4 py-4 px-[72px] flex flex-col items-center bg-white"
         >
-          <Barcode value={code} displayValue={false} width={3} />
+          <Barcode value={code} displayValue={false} />
           <HeadingXl className="font-medium text-black">{code}</HeadingXl>
         </div>
         <DialogDescription className="mt-6 text-center">

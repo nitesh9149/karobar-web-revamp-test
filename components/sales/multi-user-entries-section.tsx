@@ -1,8 +1,9 @@
-import { useTranslation } from "@/lib/next-i18next";
+import { Trans } from "react-i18next";
 import { BodySm } from "../ui/typography";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useTranslation } from "@/lib/next-i18next";
 
 function MultiUserEntriesSection({
   userActions,
@@ -38,13 +39,19 @@ function MultiUserEntriesSection({
   return (
     <div className="space-y-1">
       <BodySm>
-        {t("createdBy")}:{" "}
-        <span className="font-medium">{created_by_full_name}</span>
+        <Trans
+          i18nKey="createdBy"
+          values={{ name: created_by_full_name }}
+          components={{ bold: <span className="font-medium" /> }}
+        />
       </BodySm>
       {showUpdatedBy && (
         <BodySm>
-          {t("lastModifiedBy")}:{" "}
-          <span className="font-medium">{updated_by_full_name}</span>
+          <Trans
+            i18nKey="lastModifiedBy"
+            values={{ name: updated_by_full_name }}
+            components={{ bold: <span className="font-medium" /> }}
+          />
         </BodySm>
       )}
     </div>
