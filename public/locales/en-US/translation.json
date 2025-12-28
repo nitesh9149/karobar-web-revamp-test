@@ -309,6 +309,7 @@
   "itemNameLimit": "Item Name cannot exceed 100 characters",
   "itemLocationLimit": "Item Location cannot exceed 100 characters",
   "itemCodeLimit": "Item Code cannot exceed 50 characters",
+  "onlyAlphanumericCharactersAllowed": "Only alphanumeric characters are allowed",
   "itemDescriptionLimit": "Item Description cannot exceed 300 characters",
   "categoryIsRequired": "Category is required",
   "enterWholesalePrice": "Please enter wholesale price",
@@ -1769,5 +1770,9 @@
   "serialNumberUpdatedSuccessfully": "Serial number updated successfully",
   "areYouSure": "Are you sure?",
   "resetSerialNumberConfirmationDescription": "The new transaction serial numbers will continue from the saved serial numbers.",
-  "yesContinue": "Yes, Continue"
+  "yesContinue": "Yes, Continue",
+  "printBarcode": "Print Barcode",
+  "barcodePrintPreview": "Barcode Print Preview",
+  "page": "{{noOfPages}} Page",
+  "pages": "{{noOfPages}} Pages"
 }

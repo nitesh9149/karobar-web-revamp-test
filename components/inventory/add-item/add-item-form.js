@@ -74,8 +74,6 @@ export const AddItemForm = ({
   );
   const quantityFormatter = useQuantityFormatter();
 
-  const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
-
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     idx: isEditMode ? initialvalues?.idx : null,
     onSuccess: (data) => {
@@ -818,10 +816,7 @@ export const AddItemForm = ({
                       <FormControl>
                         <InputwithIcons
                           placeholder={t("enterItemCode")}
-                          endIconClassName={cn(
-                            "pe-1 cursor-pointer",
-                            !enableBarcodeScan && "hidden",
-                          )}
+                          endIconClassName={cn("pe-1 cursor-pointer")}
                           className={!field.value && "pe-24"}
                           {...field}
                           onChange={(e) => {
@@ -837,7 +832,7 @@ export const AddItemForm = ({
                               e.preventDefault();
                             }
                           }}
-                          maxLength={16}
+                          maxLength={20}
                           endIcon={
                             field.value ? null : (
                               <ButtonWithLoader
@@ -1034,6 +1029,9 @@ function useAddInventoryFormSchema() {
       code: z
         .string()
         .max(50, { message: t("itemCodeLimit") })
+        .refine((val) => !val || /^[A-Z0-9]*$/i.test(val), {
+          message: t("onlyAlphanumericCharactersAllowed"),
+        })
         .optional(),
       hsCode: z.string().optional(),
       description: z
