@@ -78,7 +78,7 @@ function BarcodePrintPreviewDialog({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContentBordered
         className="max-w-[870px]"
-        title={`Barcode Print Preview - ${pagesNeeded} Page${pagesNeeded > 1 ? "s" : ""}`}
+        title={`${t("barcodePrintPreview")} - ${pagesNeeded > 1 ? t("pages", { noOfPages: pagesNeeded }) : t("page", { noOfPages: pagesNeeded })}`}
       >
         <div>
           <DialogContentBorderedScrollableArea>
@@ -142,7 +142,7 @@ function BarcodePrintPreviewDialog({
                   <span>
                     <PrintIcon />
                   </span>
-                  Print Barcode
+                  {t("printBarcode")}
                 </button>
               )}
             </BlobProvider>
