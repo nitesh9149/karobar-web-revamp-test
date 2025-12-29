@@ -1773,5 +1773,11 @@
   "openMobileBankingPaymentApp": "Open any mobile banking or payment app",
   "scanTheAboveQR": "Scan the above QR",
   "completeThePayment": "Complete the payment",
-  "checkThePaymentBelow": "Check the payment below"
+  "checkThePaymentBelow": "Check the payment below",
+  "QRWillExpireIn": "QR will expire in",
+  "QRScannedProcessingPayment": "QR Scanned! Processing payment...",
+  "checkPayment": "Check Payment",
+  "paymentHasNotReceivedYet": "Payment has not received yet",
+  "QRExpired": "QR Expired!",
+  "generatingNewQR": "We are generating new QR for payment..."
 }

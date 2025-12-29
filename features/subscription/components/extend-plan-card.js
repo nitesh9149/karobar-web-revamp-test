@@ -733,15 +733,16 @@ function QrDialog({
   proPlan,
   price,
   currentPlan,
-  paymentMode = "qr-payment",
+  paymentMode = "qr",
   fonePayData,
   setFonePayData,
   type,
 }) {
+  const qrExpiryTime = 1 * 60; // 1 minute in seconds
   const { t } = useTranslation();
   const userCountry = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const [timeLeft, setTimeLeft] = useState(3 * 60); // 3 minutes in seconds
+  const [timeLeft, setTimeLeft] = useState(qrExpiryTime);
   const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
   const [congratulationsDialogOpen, setCongratulationsDialogOpen] =
     useState(false);
@@ -772,7 +773,7 @@ function QrDialog({
     },
     onError: () => {
       toast({
-        title: "Payment has not received yet.",
+        title: t("paymentHasNotReceivedYet"),
         intent: "destructiveOutline",
       });
     },
@@ -805,7 +806,7 @@ function QrDialog({
       setIsLoadingDialogOpen(true);
       timeoutRef.current = setTimeout(() => {
         setIsLoadingDialogOpen(false);
-        setTimeLeft(3 * 60);
+        setTimeLeft(qrExpiryTime);
       }, 5000);
     }
 
@@ -819,19 +820,17 @@ function QrDialog({
   // Reset timer and QR scanned state when dialog closes
   useEffect(() => {
     if (!openQrDialog) {
-      setTimeLeft(3 * 60);
+      setTimeLeft(qrExpiryTime);
       setIsQrScanned(false);
+      setFonePayData(null);
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
       }
     }
-  }, [openQrDialog]);
-
-  console.log("txnid", txnid);
+  }, [openQrDialog, setFonePayData]);
 
   function handleVerifyFonepayPayment() {
     verifyFonepayQrMutation.mutate({ txnid: txnid });
-    // setCongratulationsDialogOpen(true);
   }
 
   return (
@@ -869,7 +868,6 @@ function QrDialog({
                       fonePayData={fonePayData}
                       onQrScanned={() => setIsQrScanned(true)}
                       onPaymentSuccess={(data) => {
-                        console.log("Payment success data:", data);
                         setTxnid(data.productNumber);
                         verifyFonepayQrMutation.mutate({
                           txnid: data.productNumber,
@@ -887,14 +885,14 @@ function QrDialog({
                     {isQrScanned ? (
                       <>
                         <BodyMd className="text-success">
-                          QR Scanned! Processing payment...
+                          {t("QRScannedProcessingPayment")}
                         </BodyMd>
                       </>
                     ) : (
                       <>
                         <TimerRedIcon />
                         <BodyMd className="text-error">
-                          QR will expire in
+                          {t("QRWillExpireIn")}
                         </BodyMd>
                         <CountdownTimer
                           timeLeft={timeLeft}
@@ -931,7 +929,7 @@ function QrDialog({
                     }}
                     className="w-full !mt-8"
                   >
-                    Check Payment
+                    {t("checkPayment")}
                   </ButtonWithLoader>
                 )}
               </div>
@@ -961,6 +959,8 @@ const ScanQRCode = ({ fonePayData, onPaymentSuccess, onQrScanned }) => {
   const onQrScannedRef = useRef(onQrScanned);
   const qrVerifiedRef = useRef(false);
 
+  const { t } = useTranslation();
+
   const { toast } = useToast();
 
   // Keep the refs updated with latest callbacks
@@ -984,34 +984,29 @@ const ScanQRCode = ({ fonePayData, onPaymentSuccess, onQrScanned }) => {
     ws.addEventListener("message", (event) => {
       try {
         const data = JSON.parse(event.data);
-        console.log("FonePay WebSocket message received:", data);
 
         // Parse the transactionStatus which is a JSON string
         if (data.transactionStatus) {
           const transactionStatus = JSON.parse(data.transactionStatus);
-          console.log("Transaction status:", transactionStatus);
 
           // Message 1: QR scanned - { success: true, qrVerified: true, message: "VERIFIED" }
           if (transactionStatus.success && transactionStatus.qrVerified) {
             if (!qrVerifiedRef.current) {
               qrVerifiedRef.current = true;
-              console.log("QR scanned successfully, waiting for payment...");
               onQrScannedRef.current?.();
             }
           }
 
           // Message 2: Payment complete - { success: true, paymentSuccess: true, traceId, ... }
           if (transactionStatus.success && transactionStatus.paymentSuccess) {
-            console.log("Payment successful via QR!");
             onPaymentSuccessRef.current?.(transactionStatus);
           }
 
           // Handle explicit payment failure
           if (transactionStatus.success === false) {
-            console.log("Payment failed:", transactionStatus.message);
             toast({
               intent: "destructiveOutline",
-              title: transactionStatus.message || "Payment Failed",
+              title: t("paymentFailed"),
             });
           }
         }
@@ -1419,7 +1414,6 @@ const LoadingDialog = ({
   currentPlan,
   setFonePayData,
 }) => {
-  const { t } = useTranslation();
   return (
     <AlertDialog
       open={isLoadingDialogOpen}
@@ -1445,6 +1439,7 @@ const LoadingDialogContent = ({
   currentPlan,
   setFonePayData,
 }) => {
+  const { t } = useTranslation();
   const createPaymentMutation = useCreatePayment({
     onSuccess: (data) => {
       if (data?.payment_method === "qr") {
@@ -1489,8 +1484,8 @@ const LoadingDialogContent = ({
         </svg>
       </span>
       <div>
-        <HeadingMd>QR Expired!</HeadingMd>
-        <BodyMd>We are generating new QR for payment...</BodyMd>
+        <HeadingMd>{t("QRExpired")}</HeadingMd>
+        <BodyMd>{t("generatingNewQR")}</BodyMd>
       </div>
     </div>
   );
