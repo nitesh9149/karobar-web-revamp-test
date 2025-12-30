@@ -51,7 +51,12 @@ interface BarcodeFormValues {
   items: BarcodeItem[];
 }
 
-function ScanBarcodeDialog({ children, invoiceForm, isQuickPos = false }) {
+function ScanBarcodeDialog({
+  children,
+  invoiceForm,
+  isQuickPos = false,
+  type,
+}) {
   const { t } = useTranslation();
 
   const [isOpenDialog, setIsOpenDialog] = useState(false);
@@ -65,6 +70,8 @@ function ScanBarcodeDialog({ children, invoiceForm, isQuickPos = false }) {
   const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
 
   const directBarcodeScan = inventorySettings?.directBarcodeScan;
+
+  const isPurchase = type === "purchase" || type === "purchase-return";
 
   useEffect(() => {
     if (enableBarcodeScan && directBarcodeScan) {
@@ -81,6 +88,7 @@ function ScanBarcodeDialog({ children, invoiceForm, isQuickPos = false }) {
             invoiceForm={invoiceForm}
             setIsOpenDialog={setIsOpenDialog}
             isQuickPos={isQuickPos}
+            isPurchase={isPurchase}
           />
         </div>
       </DialogContentBordered>
@@ -92,6 +100,7 @@ const ScanBarcodeDialogContent = ({
   invoiceForm,
   setIsOpenDialog,
   isQuickPos = false,
+  isPurchase = false,
 }) => {
   const [isSearchingItem, setIsSearchingItem] = useState(false);
   const { t } = useTranslation();
@@ -114,7 +123,7 @@ const ScanBarcodeDialogContent = ({
       conversion_rate: item.conversion_rate,
     },
     quantity: item.count,
-    rate: Number(item.sales_price),
+    rate: Number(isPurchase ? item.purchase_price : item.sales_price),
     discountPercent: "",
     discountAmount: "",
     taxPercent: "",
@@ -157,6 +166,7 @@ const ScanBarcodeDialogContent = ({
           description: t("enteredCodeDoesntMatchAnyItemsCode"),
           intent: "destructiveOutline",
         });
+        form.resetField("code");
       } else {
         const scannedItem = data.results?.[0];
         const existingItemIndex = fields.findIndex(
@@ -182,6 +192,7 @@ const ScanBarcodeDialogContent = ({
         description: t("enteredCodeDoesntMatchAnyItemsCode"),
         intent: "destructiveOutline",
       });
+      form.resetField("code");
     } finally {
       setIsSearchingItem(false);
     }

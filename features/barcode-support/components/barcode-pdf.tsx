@@ -73,12 +73,12 @@ const LABEL_CONFIGS = {
   },
   "1_label_large": {
     width: 50 * 2.834645669,
-    height: 100 * 2.834645669,
+    height: 25 * 2.834645669,
     cols: 1,
     rows: 1,
-    fontScale: 1,
-    barcodeHeight: 80,
-    padding: 5,
+    fontScale: 0.7,
+    barcodeHeight: 25,
+    padding: 3,
   },
   "2_labels_small": {
     width: 38 * 2.834645669,

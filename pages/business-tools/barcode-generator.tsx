@@ -73,7 +73,7 @@ export default function BarcodeGenerator() {
     label: [
       { label: `2 ${t("labels")} (50 * 25mm)`, value: "2_labels" },
       { label: `1 ${t("label")} (100 * 50mm)`, value: "1_label" },
-      { label: `1 ${t("label")} (50 * 100mm)`, value: "1_label_large" },
+      { label: `1 ${t("label")} (50 * 25mm)`, value: "1_label_large" },
       { label: `2 ${t("labels")} (38 * 25mm)`, value: "2_labels_small" },
     ],
   };
@@ -210,7 +210,11 @@ export default function BarcodeGenerator() {
       <div className="border-t border-border p-6 flex items-center justify-between gap-4">
         {pagesNeeded > 0 ? (
           <Badge className="text-16" size="2" intent="infoSoft">
-            <ArticeIcon /> {t("a4Paper")}: {pagesNeeded}{" "}
+            <ArticeIcon />{" "}
+            {currentPrinterLabel === "regularPrinter" && (
+              <span>{t("a4Paper")}:</span>
+            )}{" "}
+            {pagesNeeded}{" "}
             {pagesNeeded === 1 ? t("pageNeeded") : t("pagesNeeded")}
           </Badge>
         ) : (
