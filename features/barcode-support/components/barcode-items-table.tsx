@@ -62,7 +62,7 @@ const BarcodeItemsTable = ({ form }) => {
         <TableRow>
           <TableHead>{t("sn")}</TableHead>
           <TableHead>{t("item")}</TableHead>
-          <TableHead>{t("barcode")}</TableHead>
+          <TableHead>{t("itemCode")}</TableHead>
           <TableHead action>{t("qty")}</TableHead>
         </TableRow>
       </TableHeader>

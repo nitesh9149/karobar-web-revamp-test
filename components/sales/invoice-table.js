@@ -164,7 +164,7 @@ function InvoiceTable({
                     {enableBarcodeScan && (
                       <>
                         <span className="border-l border-border h-7 w-[1px]"></span>
-                        <ScanBarcodeDialog invoiceForm={form}>
+                        <ScanBarcodeDialog invoiceForm={form} type={type}>
                           <Button
                             iconStart={ScanCodeIcon}
                             intent="plain"
