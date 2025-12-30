@@ -132,7 +132,7 @@ function SelectItemsTable({
               <TableRow>
                 <TableHead className="w-8"></TableHead>
                 <TableHead className="span">{t("item")}</TableHead>
-                <TableHead>{t("barcode")}</TableHead>
+                <TableHead>{t("itemCode")}</TableHead>
                 <TableHead action>{t("quantity")}</TableHead>
               </TableRow>
             </TableHeader>

@@ -15,7 +15,18 @@ import {
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
 
-const LABEL_CONFIGS = {
+const LABEL_CONFIGS: Record<
+  string,
+  {
+    width: number;
+    height: number;
+    cols: number;
+    rows: number;
+    fontScale: number;
+    barcodeHeight: number;
+    padding: number;
+  }
+> = {
   "65_labels": {
     width: 38 * 2.834645669,
     height: 21 * 2.834645669,

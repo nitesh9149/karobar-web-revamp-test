@@ -141,16 +141,17 @@ const SelectItemsBarcodeDialogContent = ({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-start items-center gap-3 w-[443px]">
+      <div className="flex flex-start items-center gap-3 w-fit">
         <SearchInput
           value={searchValue}
           onValueChange={setSearchValue}
           size="slim"
           intent="transparent"
           placeholder="searchItemsByNameCode"
+          className="w-[300px]"
         />
         <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-          <SelectTrigger intent="outline">
+          <SelectTrigger intent="outline" className="max-w-64">
             <SelectValue>
               {categories.find((cat) => cat.idx === selectedCategory)?.name ||
                 t("allCategories")}
@@ -159,6 +160,7 @@ const SelectItemsBarcodeDialogContent = ({
           <SelectContent
             sameAsTriggerWidth={false}
             occupyAvailableHeight={false}
+            className="max-w-64"
           >
             <SelectItem value="all">{t("allCategories")}</SelectItem>
             {categories.map(({ name, idx }) => (
