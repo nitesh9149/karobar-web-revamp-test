@@ -15,6 +15,9 @@ import {
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
 
+// mm to points conversion factor
+const MM_TO_PT = 2.834645669;
+
 const LABEL_CONFIGS: Record<
   string,
   {
@@ -25,11 +28,14 @@ const LABEL_CONFIGS: Record<
     fontScale: number;
     barcodeHeight: number;
     padding: number;
+    isLabelPrinter?: boolean;
+    pageWidth?: number;
+    pageHeight?: number;
   }
 > = {
   "65_labels": {
-    width: 38 * 2.834645669,
-    height: 21 * 2.834645669,
+    width: 38 * MM_TO_PT,
+    height: 21 * MM_TO_PT,
     cols: 5,
     rows: 13,
     fontScale: 0.6,
@@ -37,8 +43,8 @@ const LABEL_CONFIGS: Record<
     padding: 3,
   },
   "48_labels": {
-    width: 48 * 2.834645669,
-    height: 24 * 2.834645669,
+    width: 48 * MM_TO_PT,
+    height: 24 * MM_TO_PT,
     cols: 4,
     rows: 12,
     fontScale: 0.75,
@@ -46,8 +52,8 @@ const LABEL_CONFIGS: Record<
     padding: 4,
   },
   "24_labels": {
-    width: 64 * 2.834645669,
-    height: 34 * 2.834645669,
+    width: 64 * MM_TO_PT,
+    height: 34 * MM_TO_PT,
     cols: 3,
     rows: 8,
     fontScale: 1,
@@ -55,50 +61,62 @@ const LABEL_CONFIGS: Record<
     padding: 5,
   },
   "12_labels": {
-    width: 100 * 2.834645669,
-    height: 44 * 2.834645669,
+    width: 100 * MM_TO_PT,
+    height: 44 * MM_TO_PT,
     cols: 2,
     rows: 6,
     fontScale: 1.2,
     barcodeHeight: 55,
     padding: 6,
   },
-  // Label Printer configurations
+  // Label Printer configurations - custom page sizes
   "2_labels": {
-    width: 50 * 2.834645669,
-    height: 25 * 2.834645669,
+    width: 50 * MM_TO_PT,
+    height: 25 * MM_TO_PT,
     cols: 2,
     rows: 1,
     fontScale: 0.7,
     barcodeHeight: 25,
     padding: 3,
+    isLabelPrinter: true,
+    pageWidth: 100 * MM_TO_PT,
+    pageHeight: 25 * MM_TO_PT,
   },
   "1_label": {
-    width: 100 * 2.834645669,
-    height: 50 * 2.834645669,
+    width: 100 * MM_TO_PT,
+    height: 50 * MM_TO_PT,
     cols: 1,
     rows: 1,
     fontScale: 1.2,
     barcodeHeight: 50,
     padding: 5,
+    isLabelPrinter: true,
+    pageWidth: 100 * MM_TO_PT,
+    pageHeight: 50 * MM_TO_PT,
   },
   "1_label_large": {
-    width: 50 * 2.834645669,
-    height: 25 * 2.834645669,
+    width: 50 * MM_TO_PT,
+    height: 25 * MM_TO_PT,
     cols: 1,
     rows: 1,
     fontScale: 0.7,
     barcodeHeight: 25,
     padding: 3,
+    isLabelPrinter: true,
+    pageWidth: 50 * MM_TO_PT,
+    pageHeight: 25 * MM_TO_PT,
   },
   "2_labels_small": {
-    width: 38 * 2.834645669,
-    height: 25 * 2.834645669,
+    width: 38 * MM_TO_PT,
+    height: 25 * MM_TO_PT,
     cols: 2,
     rows: 1,
     fontScale: 0.65,
     barcodeHeight: 22,
     padding: 3,
+    isLabelPrinter: true,
+    pageWidth: 76 * MM_TO_PT,
+    pageHeight: 25 * MM_TO_PT,
   },
 };
 
@@ -153,12 +171,21 @@ const BarcodePdf = () => {
     return null;
   }
 
+  // Determine page dimensions based on printer type
+  const isLabelPrinter = config.isLabelPrinter ?? false;
+  const pageWidth = isLabelPrinter ? config.pageWidth! : A4_WIDTH;
+  const pageHeight = isLabelPrinter ? config.pageHeight! : A4_HEIGHT;
+
   // Calculate spacing to distribute labels evenly
   const totalLabelsWidth = config.cols * config.width;
-  const horizontalGap = (A4_WIDTH - totalLabelsWidth) / (config.cols + 1);
+  const horizontalGap = isLabelPrinter
+    ? 0
+    : (pageWidth - totalLabelsWidth) / (config.cols + 1);
 
   const totalLabelsHeight = config.rows * config.height;
-  const verticalGap = (A4_HEIGHT - totalLabelsHeight) / (config.rows + 1);
+  const verticalGap = isLabelPrinter
+    ? 0
+    : (pageHeight - totalLabelsHeight) / (config.rows + 1);
 
   // Generate barcode images for all items and repeat based on quantity
   const itemsWithBarcodes = items?.flatMap((item) => {
@@ -178,6 +205,14 @@ const BarcodePdf = () => {
     pages.push(itemsWithBarcodes.slice(i, i + labelsPerPage));
   }
 
+  // Get page size for react-pdf
+  const getPageSize = () => {
+    if (isLabelPrinter) {
+      return { width: pageWidth, height: pageHeight };
+    }
+    return "A4";
+  };
+
   return (
     <Document>
       {pages.map((pageItems, pageIndex) => {
@@ -188,7 +223,7 @@ const BarcodePdf = () => {
         }
 
         return (
-          <Page key={pageIndex} size="A4" style={styles.page}>
+          <Page key={pageIndex} size={getPageSize()} style={styles.page}>
             <View
               style={{
                 paddingTop: verticalGap,
@@ -212,11 +247,12 @@ const BarcodePdf = () => {
                       style={{
                         width: config.width,
                         height: config.height,
-                        border: "1px solid #CCC",
+                        border: isLabelPrinter ? "none" : "1px solid #CCC",
                         padding: config.padding,
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
+                        justifyContent: "center",
                       }}
                     >
                       {/* Business Name */}
