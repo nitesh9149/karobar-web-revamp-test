@@ -125,10 +125,10 @@ const StockRateListReportSection = ({ type }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const itemRateColumnOptions = useItemRateColumnOptions();
-  const filteredItemRateColumnOptions = itemRateColumnOptions.filter(
-    (item) => item !== "stockValue",
-  );
-  const [columns, setColumns] = useState(filteredItemRateColumnOptions);
+  // const filteredItemRateColumnOptions = itemRateColumnOptions.filter(
+  //   (item) => item !== "stockValue",
+  // );
+  const [columns, setColumns] = useState(itemRateColumnOptions);
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const filterObj = {
