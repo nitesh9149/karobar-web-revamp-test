@@ -76,6 +76,7 @@ const InvoiceTableRow = ({
   const partyIdx = form.getValues("party")?.idx;
 
   const inputRef = useRef();
+  const barcodeInitializedRef = useRef(false);
 
   const isPurchase = type === "purchase" || type === "purchase-return";
 
@@ -112,7 +113,9 @@ const InvoiceTableRow = ({
   const { setValue } = form;
 
   const disablePartyWiseItemRate =
-    !inventorySettings?.partyWiseItemRate || partyIdx === "cash";
+    !inventorySettings?.partyWiseItemRate ||
+    partyIdx === "cash" ||
+    partyIdx === undefined;
 
   useEffect(() => {
     if (!isAmountFocused && quantity) {
@@ -154,6 +157,7 @@ const InvoiceTableRow = ({
   ]);
 
   useEffect(() => {
+    console.log("fromBarcodeScan", itemField?.fromBarcodeScan);
     if (editMode && isInitialMount) {
       const units = [];
       if (itemField?.name?.primary_unit_title) {
@@ -165,6 +169,7 @@ const InvoiceTableRow = ({
           value: itemField?.name?.conversion_rate,
         });
       }
+      console.log("transactionItem", itemField);
       if (transactionItem && inventorySettings?.partyWiseItemRate) {
         let editPartyWiseItem = {
           rate: itemField?.rate,
@@ -173,7 +178,6 @@ const InvoiceTableRow = ({
         };
         setPartyWiseItemRate(editPartyWiseItem);
       }
-
       setUnits(units);
       if (isSecondaryUnitEnabled) {
         onUnitChange(itemField?.name?.conversion_rate);
@@ -223,6 +227,66 @@ const InvoiceTableRow = ({
     inventorySettings?.partyWiseItemRate,
     getConversionRate,
   ]);
+
+  useEffect(() => {
+    // Only run once when item is from barcode scan and hasn't been initialized
+    if (itemField?.fromBarcodeScan && !barcodeInitializedRef.current) {
+      barcodeInitializedRef.current = true;
+
+      const units = [];
+      if (itemField?.name?.primary_unit_title) {
+        units.push({
+          title: itemField?.name?.primary_unit_title,
+          value: 0,
+        });
+      }
+      if (itemField?.name?.secondary_unit_title) {
+        units.push({
+          title: itemField?.name?.secondary_unit_title,
+          value: itemField?.name?.conversion_rate,
+        });
+      }
+      setUnits(units);
+      onUnitChange(0);
+      if (
+        itemField?.partyWiseItemRate &&
+        inventorySettings?.partyWiseItemRate
+      ) {
+        setPartyWiseItemRate(itemField?.partyWiseItemRate);
+      }
+
+      if (
+        Number(itemField?.name?.wholesale_price) &&
+        Number(itemField?.name?.wholesale_quantity) &&
+        !isPurchase
+      ) {
+        setWholeSale({
+          wholesalePrice: Number(itemField?.name?.wholesale_price),
+          wholesaleQuantity: Number(itemField?.name?.wholesale_quantity),
+        });
+      }
+      if (Number(itemField?.name?.secondary_unit_sales_price)) {
+        setSecondaryUnitSalesPrice(
+          Number(itemField?.name?.secondary_unit_sales_price),
+        );
+      }
+      const invoiceItemsIdxSet = new Set(invoiceItems?.map((obj) => obj.idx));
+      const missingObjects = transactionItems?.filter(
+        (obj) => !invoiceItemsIdxSet?.has(obj?.idx),
+      );
+
+      if (missingObjects?.length) {
+        setDeletedItems([
+          ...missingObjects?.map((item) => {
+            return {
+              itemTransaction: item.idx,
+              itemIdx: item?.item,
+            };
+          }),
+        ]);
+      }
+    }
+  }, [itemField?.fromBarcodeScan]);
 
   return (
     <>

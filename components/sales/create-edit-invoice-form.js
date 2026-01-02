@@ -937,6 +937,8 @@ function CreateEditInvoiceForm({
 
   const translatedInvoiceTypeNumber = t(INVOICE_TYPE_NUMBER[type]);
 
+  console.log("invoiceItems", invoiceItems);
+
   const modifiedBillingItems = invoiceItems
     ?.filter((item) => item?.name && item?.quantity)
     .map((item) => ({
@@ -951,6 +953,8 @@ function CreateEditInvoiceForm({
       lowStock: item?.name?.low_stock,
       itemType: item?.name?.item_type,
     }));
+
+  console.log("modifiedBillingItems", modifiedBillingItems);
 
   const adjustedBillingItems =
     adjustNetQuantitiesItemsWithSecondaryUnit(modifiedBillingItems);

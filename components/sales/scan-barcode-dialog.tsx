@@ -20,13 +20,14 @@ import { Button, ButtonWithLoader } from "../ui/button";
 import { useTranslation } from "@/lib/next-i18next";
 import { BodySm } from "../ui/typography";
 import { IncreaseOrDecreaseNumberInput } from "@/features/quick-pos/components/increase-decrease-number-input";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { getInventoryItemSearch } from "@/services/inventory";
 import { useToast } from "@/hooks/use-toast";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { authAxios } from "@/lib/axios";
 
 interface BarcodeItem {
   idx: string;
@@ -44,6 +45,7 @@ interface BarcodeItem {
   item_type: string;
   net_quantity: string;
   low_stock: string;
+  partyWiseItemRate?: number | null;
 }
 
 interface BarcodeFormValues {
@@ -56,10 +58,14 @@ function ScanBarcodeDialog({
   invoiceForm,
   isQuickPos = false,
   type,
+  appendInvoiceItem,
+  removeInvoiceItem,
+  editMode,
 }) {
   const { t } = useTranslation();
 
   const [isOpenDialog, setIsOpenDialog] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
@@ -74,21 +80,33 @@ function ScanBarcodeDialog({
   const isPurchase = type === "purchase" || type === "purchase-return";
 
   useEffect(() => {
-    if (enableBarcodeScan && directBarcodeScan) {
+    if (enableBarcodeScan && directBarcodeScan && !editMode) {
       setIsOpenDialog(true);
     }
-  }, [enableBarcodeScan, directBarcodeScan]);
+  }, [enableBarcodeScan, directBarcodeScan, editMode]);
 
   return (
     <Dialog open={isOpenDialog} onOpenChange={setIsOpenDialog}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContentBordered title={t("scanBarcode")}>
+      <DialogTrigger asChild ref={triggerRef}>
+        {children}
+      </DialogTrigger>
+      <DialogContentBordered
+        title={t("scanBarcode")}
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          triggerRef.current?.focus();
+        }}
+      >
         <div>
           <ScanBarcodeDialogContent
             invoiceForm={invoiceForm}
             setIsOpenDialog={setIsOpenDialog}
             isQuickPos={isQuickPos}
             isPurchase={isPurchase}
+            inventorySettings={inventorySettings}
+            type={type}
+            appendInvoiceItem={appendInvoiceItem}
+            removeInvoiceItem={removeInvoiceItem}
           />
         </div>
       </DialogContentBordered>
@@ -101,35 +119,67 @@ const ScanBarcodeDialogContent = ({
   setIsOpenDialog,
   isQuickPos = false,
   isPurchase = false,
+  inventorySettings,
+  type,
+  appendInvoiceItem,
+  removeInvoiceItem,
 }) => {
   const [isSearchingItem, setIsSearchingItem] = useState(false);
   const { t } = useTranslation();
 
   const { toast } = useToast();
+  const partyIdx = invoiceForm?.getValues("party")?.idx;
+
+  console.log("partyIdx", partyIdx);
+
+  const disablePartyWiseItemRate =
+    !inventorySettings?.partyWiseItemRate ||
+    partyIdx === "cash" ||
+    partyIdx === undefined;
+
+  console.log("disablePartyWiseItemRate", disablePartyWiseItemRate);
 
   const form = useForm<BarcodeFormValues>({
     defaultValues: { code: "", items: [] },
   });
 
-  const itemsForInvoice = form.watch("items").map((item) => ({
-    idx: "",
-    name: {
-      idx: item.idx,
-      name: item.name,
-      sales_price: item.sales_price,
-      purchase_price: item.purchase_price,
-      primary_unit_title: item.primary_unit_title,
-      secondary_unit_title: item.secondary_unit_title,
-      conversion_rate: item.conversion_rate,
-    },
-    quantity: item.count,
-    rate: Number(isPurchase ? item.purchase_price : item.sales_price),
-    discountPercent: "",
-    discountAmount: "",
-    taxPercent: "",
-    taxAmount: "",
-    amount: "",
-  }));
+  const itemsForInvoice = form.watch("items").map((item) => {
+    const defaultRate = isPurchase
+      ? Number(item.purchase_price)
+      : Number(item.sales_price);
+    const rate = item?.partyWiseItemRate?.rate ?? defaultRate;
+
+    console.log("item", item);
+
+    return {
+      idx: "",
+      name: {
+        idx: item.idx,
+        name: item.name,
+        sales_price: item.sales_price,
+        purchase_price: item.purchase_price,
+        primary_unit_title: item.primary_unit_title,
+        secondary_unit_title: item.secondary_unit_title,
+        conversion_rate: item.conversion_rate,
+        wholesale_price: item.wholesale_price,
+        wholesale_quantity: item.wholesale_quantity,
+        secondary_unit_sales_price: item.secondary_unit_sales_price,
+        low_stock: item.low_stock,
+        net_quantity: item.net_quantity,
+        item_type: item.item_type,
+      },
+      quantity: item.count,
+      discountPercent: "",
+      discountAmount: "",
+      taxPercent: "",
+      taxAmount: "",
+      amount: "",
+      secondaryUnit: false,
+      fromBarcodeScan: true,
+      partyWiseItemRate: item?.partyWiseItemRate || null,
+      rate: rate,
+    };
+  });
 
   const itemsForQuickPos = form.watch("items").map((item) => ({
     idx: item?.idx,
@@ -156,52 +206,84 @@ const ScanBarcodeDialogContent = ({
     name: "items",
     control: form.control,
   });
+
+  const getPartyWiseItemRate = async (idx: string) => {
+    const params = { party: partyIdx, transaction_type: type };
+
+    try {
+      const response = await authAxios.get(
+        `/inventory-items/${idx}/party-wise-item-rate/`,
+        {
+          params,
+        },
+      );
+      const partyWiseItemRateRes = response?.data;
+
+      return partyWiseItemRateRes;
+    } catch (error) {}
+  };
+
   async function onSubmit(values) {
     setIsSearchingItem(true);
+
     try {
       const data = await getInventoryItemSearch({ code: values.code });
-      if (data.results?.length === 0) {
+      const scannedItem = data.results?.[0];
+
+      if (!scannedItem) {
         toast({
           title: t("itemNotFound"),
           description: t("enteredCodeDoesntMatchAnyItemsCode"),
           intent: "destructiveOutline",
         });
-        form.resetField("code");
-      } else {
-        const scannedItem = data.results?.[0];
-        const existingItemIndex = fields.findIndex(
-          (item) => item.idx === scannedItem.idx,
-        );
-
-        if (existingItemIndex !== -1) {
-          // Item already exists, increment count
-          const existingItem = fields[existingItemIndex];
-          update(existingItemIndex, {
-            ...existingItem,
-            count: (existingItem.count || 1) + 1,
-          });
-        } else {
-          // New item, add with count 1
-          append({ ...scannedItem, count: 1 });
-        }
-        form.resetField("code");
+        return;
       }
+
+      const existingItemIndex = fields.findIndex(
+        (item) => item.idx === scannedItem.idx,
+      );
+
+      // Item already exists, increment count
+      if (existingItemIndex !== -1) {
+        const existingItem = fields[existingItemIndex];
+        update(existingItemIndex, {
+          ...existingItem,
+          count: (existingItem.count || 1) + 1,
+        });
+        return;
+      }
+
+      // New item - determine the appropriate price
+      let modifiedScannedItem = { ...scannedItem };
+
+      if (!disablePartyWiseItemRate) {
+        const partyWiseItemRate = await getPartyWiseItemRate(scannedItem.idx);
+        if (partyWiseItemRate) {
+          modifiedScannedItem = {
+            ...scannedItem,
+            partyWiseItemRate: partyWiseItemRate,
+          };
+        }
+      }
+
+      append({ ...modifiedScannedItem, count: 1 });
     } catch (error) {
       toast({
         title: t("itemNotFound"),
         description: t("enteredCodeDoesntMatchAnyItemsCode"),
         intent: "destructiveOutline",
       });
-      form.resetField("code");
     } finally {
+      form.resetField("code");
       setIsSearchingItem(false);
     }
   }
+
   function handleSave() {
     if (isQuickPos) {
       const existingItems = invoiceForm.getValues("billingItems") || [];
-
       const updatedItems = [...existingItems];
+      const newItemsToAppend = [];
 
       itemsForQuickPos.forEach((newItem) => {
         const existingIndex = updatedItems.findIndex(
@@ -209,29 +291,58 @@ const ScanBarcodeDialogContent = ({
         );
 
         if (existingIndex !== -1) {
-          // Item exists, increase quantity
+          // Item exists, increase quantity - only update this specific item
           updatedItems[existingIndex] = {
             ...updatedItems[existingIndex],
             quantity:
               (updatedItems[existingIndex].quantity || 0) + newItem.quantity,
           };
         } else {
-          // New item, add to list
-          updatedItems.push(newItem);
+          // New item, collect for appending
+          newItemsToAppend.push(newItem);
         }
       });
 
-      invoiceForm.setValue("billingItems", updatedItems);
+      // Only update if quantities changed for existing items
+      if (updatedItems.some((item, i) => item !== existingItems[i])) {
+        invoiceForm.setValue("billingItems", updatedItems);
+      } else if (newItemsToAppend.length > 0) {
+        // Append only new items to avoid re-rendering existing ones
+        invoiceForm.setValue("billingItems", [
+          ...existingItems,
+          ...newItemsToAppend,
+        ]);
+      }
     } else {
-      const existingItems =
-        invoiceForm
-          .getValues("invoiceItems")
-          ?.filter((item) => item.name && item.quantity) || [];
+      if (itemsForInvoice.length > 0) {
+        const existingItems = invoiceForm.getValues("invoiceItems") || [];
 
-      invoiceForm.setValue("invoiceItems", [
-        ...existingItems,
-        ...itemsForInvoice,
-      ]);
+        // Find indices of empty rows (where name is empty/falsy)
+        const emptyRowIndices = existingItems
+          .map((item, index) =>
+            !item.name || (typeof item.name === "object" && !item.name.idx)
+              ? index
+              : -1,
+          )
+          .filter((index) => index !== -1);
+
+        // Remove empty rows in reverse order to maintain correct indices
+        if (removeInvoiceItem && emptyRowIndices.length > 0) {
+          // Sort in descending order to remove from end first
+          emptyRowIndices
+            .sort((a, b) => b - a)
+            .forEach((index) => {
+              removeInvoiceItem(index);
+            });
+        }
+
+        // Append new items without focusing them
+        if (appendInvoiceItem) {
+          itemsForInvoice.forEach((item) => {
+            appendInvoiceItem(item, { shouldFocus: false });
+          });
+        }
+      }
     }
 
     setIsOpenDialog(false);
