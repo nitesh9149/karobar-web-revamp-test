@@ -1769,5 +1769,20 @@
   "serialNumberUpdatedSuccessfully": "",
   "areYouSure": "",
   "resetSerialNumberConfirmationDescription": "",
-  "yesContinue": ""
+  "yesContinue": "",
+  "printBarcode": "",
+  "barcodePrintPreview": "",
+  "page": "",
+  "pages": "",
+  "onlyAlphanumericCharactersAllowed": "",
+  "openMobileBankingPaymentApp": "",
+  "scanTheAboveQR": "",
+  "completeThePayment": "",
+  "checkThePaymentBelow": "",
+  "QRWillExpireIn": "",
+  "QRScannedProcessingPayment": "",
+  "checkPayment": "",
+  "paymentHasNotReceivedYet": "",
+  "QRExpired": "",
+  "generatingNewQR": ""
 }
