@@ -130,14 +130,10 @@ const ScanBarcodeDialogContent = ({
   const { toast } = useToast();
   const partyIdx = invoiceForm?.getValues("party")?.idx;
 
-  console.log("partyIdx", partyIdx);
-
   const disablePartyWiseItemRate =
     !inventorySettings?.partyWiseItemRate ||
     partyIdx === "cash" ||
     partyIdx === undefined;
-
-  console.log("disablePartyWiseItemRate", disablePartyWiseItemRate);
 
   const form = useForm<BarcodeFormValues>({
     defaultValues: { code: "", items: [] },
@@ -148,8 +144,6 @@ const ScanBarcodeDialogContent = ({
       ? Number(item.purchase_price)
       : Number(item.sales_price);
     const rate = item?.partyWiseItemRate?.rate ?? defaultRate;
-
-    console.log("item", item);
 
     return {
       idx: "",

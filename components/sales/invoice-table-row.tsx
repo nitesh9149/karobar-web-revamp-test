@@ -157,7 +157,6 @@ const InvoiceTableRow = ({
   ]);
 
   useEffect(() => {
-    console.log("fromBarcodeScan", itemField?.fromBarcodeScan);
     if (editMode && isInitialMount) {
       const units = [];
       if (itemField?.name?.primary_unit_title) {
@@ -169,7 +168,7 @@ const InvoiceTableRow = ({
           value: itemField?.name?.conversion_rate,
         });
       }
-      console.log("transactionItem", itemField);
+
       if (transactionItem && inventorySettings?.partyWiseItemRate) {
         let editPartyWiseItem = {
           rate: itemField?.rate,
