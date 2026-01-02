@@ -147,8 +147,9 @@ const StockRateListReportSection = ({ type }) => {
       { placeholderData: keepPreviousData },
     );
 
-  const { data: totalStockValueData } = useTotalStockValue();
-
+  const { data: totalStockValueData } = useTotalStockValue({
+    category: filterObj.category,
+  });
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
 
