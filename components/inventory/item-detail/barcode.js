@@ -47,6 +47,15 @@ export function BarcodeSection({ code = "", name = "Item" }) {
     content: () => targetRef.current,
   });
 
+  // Dynamically calculate barcode width based on code length to prevent overflow
+  const getBarcodeWidth = () => {
+    const codeLength = code?.length || 0;
+    if (codeLength > 20) return 1;
+    if (codeLength > 15) return 1.5;
+    if (codeLength > 10) return 2;
+    return 2;
+  };
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -66,10 +75,18 @@ export function BarcodeSection({ code = "", name = "Item" }) {
         </div>
         <div
           ref={targetRef}
-          className="w-full rounded-4 py-4 px-[72px] flex flex-col items-center bg-white"
+          className="w-full rounded-4 py-4 px-4 sm:px-[72px] flex flex-col items-center bg-white overflow-hidden"
         >
-          <Barcode value={code} displayValue={false} />
-          <HeadingXl className="font-medium text-black">{code}</HeadingXl>
+          <div className="w-full flex justify-center overflow-x-auto">
+            <Barcode
+              value={code}
+              displayValue={false}
+              width={getBarcodeWidth()}
+            />
+          </div>
+          <HeadingXl className="font-medium text-black text-center break-all max-w-full">
+            {code}
+          </HeadingXl>
         </div>
         <DialogDescription className="mt-6 text-center">
           {t("viewBarcodeDescription")}

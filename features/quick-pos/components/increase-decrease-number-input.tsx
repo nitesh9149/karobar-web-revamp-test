@@ -23,21 +23,29 @@ const IncreaseOrDecreaseNumberInput = ({
       return;
     }
 
-    // Only allow numbers
-    const numValue = parseInt(value, 10);
-    if (!isNaN(numValue) && numValue >= 1 && numValue <= 99999999) {
+    // Regex: up to 8 digits before decimal, optional decimal with up to 2 digits after
+    const regex = /^\d{0,8}(\.\d{0,2})?$/;
+
+    if (regex.test(value)) {
       setInputValue(value);
-      setCount(numValue);
+      const numValue = parseFloat(value);
+      if (!isNaN(numValue) && numValue >= 0) {
+        setCount(numValue);
+      }
     }
   };
 
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    const numValue = parseFloat(value);
 
-    // If empty or invalid, reset to 1
-    if (value === "" || parseInt(value, 10) < 1) {
+    // If empty or invalid or less than minimum, reset to 1
+    if (value === "" || isNaN(numValue) || numValue < 1) {
       setCount(1);
       setInputValue("1");
+    } else {
+      // Format to remove trailing zeros and unnecessary decimal point
+      setInputValue(numValue.toString());
     }
   };
 
@@ -61,7 +69,7 @@ const IncreaseOrDecreaseNumberInput = ({
 
       <input
         type="text"
-        inputMode="numeric"
+        inputMode="decimal"
         disabled={disabled}
         value={inputValue}
         onChange={handleInputChange}
