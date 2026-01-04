@@ -1768,6 +1768,21 @@
   "currentPrefixSerialNumbers": "हालको Prefix सिरियल नम्बर",
   "serialNumberUpdatedSuccessfully": "सिरियल नम्बरहरु सफलतापूर्वक अपडेट भयो।",
   "areYouSure": "के तपाईं पक्का हुनुहुन्छ?",
-  "resetSerialNumberConfirmationDescription": "नयाँ कारोबारको सिरियल नम्बरहरू यहाँ हालिएको सिरियल नम्बरबाट रिसेट हुनेछ।",
-  "yesContinue": "हो, जारी राख्नुहोस्"
+  "resetSerialNumberConfirmationDescription": "नयाँ कारोबारको सिरियल नम्बरहरू यहाँ हालिएको सिरियल नम्बरबाट रिसेट हुनेछ। ध्यान दिनुहोला कि यदि तपाईंले अरु device हरु पनि चलाउदै हुनुनुहुन्छ भने, हरेक device मा पनि सिरियल नम्बर रिसेट गर्न तपाईंले ती प्रत्येकमा पनि यसरि नै रिसेट गर्नुपर्नेछ।",
+  "yesContinue": "हो, जारी राख्नुहोस्",
+  "printBarcode": "बारकोड प्रिन्ट गर्नुहोस्",
+  "barcodePrintPreview": "बारकोड प्रिन्ट हेर्नुहोस्",
+  "page": "{{noOfPages}} पेज",
+  "pages": "{{noOfPages}} पेजहरु",
+  "onlyAlphanumericCharactersAllowed": "सामानको कोडमा अक्षर र संख्या मात्र हाल्न मिल्छ ।",
+  "openMobileBankingPaymentApp": "",
+  "scanTheAboveQR": "",
+  "completeThePayment": "",
+  "checkThePaymentBelow": "",
+  "QRWillExpireIn": "",
+  "QRScannedProcessingPayment": "",
+  "checkPayment": "",
+  "paymentHasNotReceivedYet": "",
+  "QRExpired": "",
+  "generatingNewQR": ""
 }
