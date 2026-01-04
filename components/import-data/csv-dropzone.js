@@ -162,7 +162,9 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = trimValue(
-              data[columnMapping["receivable/payable"]]?.toLowerCase() || "",
+              data[columnMapping["receivable/payable"]]
+                ?.toString()
+                ?.toLowerCase() || "",
             );
 
             const partyType =
