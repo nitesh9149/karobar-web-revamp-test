@@ -35,6 +35,12 @@ export const ManageTransactionsSection = () => {
     "view_income_expense",
   );
 
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense",
+  );
+
   return (
     <div className="space-y-8 w-full">
       <div className="space-y-4">
@@ -91,7 +97,7 @@ export const ManageTransactionsSection = () => {
           </Card>
         )}
       </div>
-      {!isPersonalFinance && (
+      {!isPersonalFinance && isPermissionCreateSale && (
         <div>
           <Card className="md:flex-col gap-4">
             <div className="w-full flex justify-between items-center">
@@ -190,31 +196,36 @@ export const ManageTransactionsSection = () => {
                   )}
                 </div>
               ))}
-            <Link
-              href="/settings/feature-settings/transactions/reset-serial-number"
-              className="w-full flex items-center justify-between cursor-pointer py-4 space-y-4"
-            >
-              <div className="flex gap-2 items-center">
-                <BodyMd className="font-normal">
-                  {t("resetTransactionSerialNumber")}
-                </BodyMd>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton intent="ghost" size="1">
-                      <InfoIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    className="max-w-64"
-                    title="resetTransactionSerialNumberInfo"
-                  />
-                </Tooltip>
-              </div>
 
-              <IconButton label="resetTransactionSerialNumber" intent="ghost">
-                <CaretRight />
-              </IconButton>
-            </Link>
+            {(isPermissionCreateSale ||
+              isPermissionCreatePurchase ||
+              isPermissionCreateIncomeExpense) && (
+              <Link
+                href="/settings/feature-settings/transactions/reset-serial-number"
+                className="w-full flex items-center justify-between cursor-pointer py-4 space-y-4"
+              >
+                <div className="flex gap-2 items-center">
+                  <BodyMd className="font-normal">
+                    {t("resetTransactionSerialNumber")}
+                  </BodyMd>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <IconButton intent="ghost" size="1">
+                        <InfoIcon />
+                      </IconButton>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      className="max-w-64"
+                      title="resetTransactionSerialNumberInfo"
+                    />
+                  </Tooltip>
+                </div>
+
+                <IconButton label="resetTransactionSerialNumber" intent="ghost">
+                  <CaretRight />
+                </IconButton>
+              </Link>
+            )}
           </div>
         </div>
       )}
