@@ -1,14 +1,15 @@
 import { region } from "@/config/region";
 import { useBridgeContext } from "@/context/bridge-context";
-import { generateBarcodeImage } from "@/utils";
+import { generateBarcodeEncoding } from "@/utils";
 import {
   Document,
   Font,
-  Image,
   Page,
   StyleSheet,
   Text,
   View,
+  Svg,
+  Rect,
 } from "@react-pdf/renderer";
 
 // A4 dimensions in points
@@ -187,14 +188,15 @@ const BarcodePdf = () => {
     ? 0
     : (pageHeight - totalLabelsHeight) / (config.rows + 1);
 
-  // Generate barcode images for all items and repeat based on quantity
+  // Generate barcode encoding data for all items and repeat based on quantity
+  // Using react-pdf's SVG components for crisp vector rendering
   const itemsWithBarcodes = items?.flatMap((item) => {
     const quantity = item.quantity || 1;
     return Array(quantity)
       .fill(null)
       .map(() => ({
         ...item,
-        barcodeImage: generateBarcodeImage(item?.barcode),
+        barcodeEncoding: generateBarcodeEncoding(item?.barcode),
       }));
   });
 
@@ -312,16 +314,28 @@ const BarcodePdf = () => {
                         )}
                       </Text>
 
-                      {/* Barcode Image */}
-                      <Image
-                        src={item.barcodeImage}
-                        style={{
-                          width: config.width - config.padding * 2,
-                          height: config.barcodeHeight,
-                          objectFit: "contain",
-                          marginBottom: 1,
-                        }}
-                      />
+                      {/* Barcode SVG - Vector rendering for crisp output */}
+                      {item.barcodeEncoding && (
+                        <Svg
+                          viewBox={`0 0 ${item.barcodeEncoding.width} ${item.barcodeEncoding.height}`}
+                          style={{
+                            width: config.width - config.padding * 2,
+                            height: config.barcodeHeight,
+                            marginBottom: 1,
+                          }}
+                        >
+                          {item.barcodeEncoding.bars.map((bar, barIndex) => (
+                            <Rect
+                              key={barIndex}
+                              x={bar.x}
+                              y={0}
+                              width={bar.width}
+                              height={item.barcodeEncoding.height}
+                              fill="#000000"
+                            />
+                          ))}
+                        </Svg>
+                      )}
 
                       {/* Barcode Number */}
                       <Text

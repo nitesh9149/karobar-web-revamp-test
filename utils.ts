@@ -873,27 +873,57 @@ function getFiscalYear(country: Country) {
   }
 }
 
-const generateBarcodeImage = (value, labelSize = "24_labels") => {
+// Generate barcode encoding data for react-pdf SVG rendering
+const generateBarcodeEncoding = (value: string) => {
+  // Create a temporary canvas to get the encoding
   const canvas = document.createElement("canvas");
 
-  const sizeConfig = {
-    "65_labels": { width: 2, height: 40 },
-    "48_labels": { width: 2.5, height: 50 },
-    "24_labels": { width: 3, height: 60 },
-    "12_labels": { width: 3.5, height: 70 },
-  };
+  try {
+    JsBarcode(canvas, value, {
+      format: "CODE128",
+      displayValue: false,
+      width: 2,
+      height: 50,
+      margin: 0,
+    });
 
-  const config = sizeConfig[labelSize] || sizeConfig["24_labels"];
+    // Get the canvas context and extract bar data
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
 
-  JsBarcode(canvas, value, {
-    format: "CODE128",
-    displayValue: false,
-    width: config.width,
-    height: config.height,
-    margin: 2,
-  });
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const bars: { x: number; width: number }[] = [];
 
-  return canvas.toDataURL("image/png", 1.0);
+    let inBar = false;
+    let barStart = 0;
+
+    // Scan the first row to find bar positions
+    for (let x = 0; x < canvas.width; x++) {
+      const pixelIndex = x * 4; // RGBA
+      const isBlack = imageData.data[pixelIndex] === 0; // Check red channel
+
+      if (isBlack && !inBar) {
+        inBar = true;
+        barStart = x;
+      } else if (!isBlack && inBar) {
+        inBar = false;
+        bars.push({ x: barStart, width: x - barStart });
+      }
+    }
+
+    // Handle last bar if it extends to the edge
+    if (inBar) {
+      bars.push({ x: barStart, width: canvas.width - barStart });
+    }
+
+    return {
+      bars,
+      width: canvas.width,
+      height: canvas.height,
+    };
+  } catch (e) {
+    return null;
+  }
 };
 
 export {
@@ -940,5 +970,5 @@ export {
   getManualOrNumber,
   getFiscalYear,
   sheetHeaderMapper,
-  generateBarcodeImage,
+  generateBarcodeEncoding,
 };
