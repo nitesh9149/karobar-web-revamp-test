@@ -38,6 +38,7 @@ import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 
 type PrefixNumber = {
   prefix: string;
@@ -67,7 +68,33 @@ const buttonsList = [
 ];
 
 const ResetSerialNumber = () => {
-  const [activeButton, setActiveButton] = useState("sale");
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense",
+  );
+  const filteredButtonsList = buttonsList.filter((list) => {
+    if (
+      list.value === "sale" ||
+      list.value === "sale-return" ||
+      list.value === "payment-in" ||
+      list.value === "estimate"
+    ) {
+      return isPermissionCreateSale;
+    } else if (
+      list.value === "purchase" ||
+      list.value === "purchase-return" ||
+      list.value === "payment-out"
+    ) {
+      return isPermissionCreatePurchase;
+    } else if (list.value === "income" || list.value === "expense") {
+      return isPermissionCreateIncomeExpense;
+    }
+    return true;
+  });
+  const [activeButton, setActiveButton] = useState(
+    filteredButtonsList[0]?.value,
+  );
   const [openDialog, setOpenDialog] = useState(false);
   const onActiveChange = (value: string) => {
     setActiveButton(value);
@@ -202,7 +229,7 @@ const ResetSerialNumber = () => {
                   Array.from({ length: 5 }).map((_, index) => (
                     <Skeleton key={index} className="h-9 w-24 rounded-4" />
                   ))
-                : buttonsList?.map((list) => {
+                : filteredButtonsList.map((list) => {
                     if (!list) return;
                     return (
                       <Button
@@ -222,113 +249,115 @@ const ResetSerialNumber = () => {
                   })}
             </div>
           </div>
-          <Form {...form}>
-            <form
-              className="space-y-8"
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSaveClick();
-              }}
-            >
-              <FormField
-                control={form.control}
-                name="defaultCurrentSerialNumber"
-                render={({ field: { value, onChange } }) => (
-                  <FormItem>
-                    <FormLabel>{t("defaultCurrentSerialNumber")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        intent="transparent"
-                        placeholder={t("enterCustomFieldName")}
-                        value={value}
-                        onChange={(e) => {
-                          let newValue = e.target.value.replace(/[^\d]/g, "");
-                          // Remove leading zeros to prevent 0 as value
-                          newValue = newValue.replace(/^0+/, "");
-                          if (newValue?.length <= 15) {
-                            onChange(newValue);
-                          }
-                        }}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              {fields.length > 0 && (
-                <div className="space-y-1">
-                  <BodySm className="text-default font-medium">
-                    {t("currentPrefixSerialNumbers")}
-                  </BodySm>
-                  <ul className="space-y-2">
-                    {fields.map((field, index) => (
-                      <li key={field.id}>
-                        <FormField
-                          control={form.control}
-                          name={`prefixNumbers.${index}.last_number`}
-                          render={({ field: { value, onChange } }) => (
-                            <FormItem>
-                              <div className="relative">
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <div
-                                      aria-hidden
-                                      className={cn(
-                                        "py-2 my-2 text-default absolute inset-y-0 px-3 flex items-center border-r border-border",
-                                      )}
-                                    >
-                                      <span className="w-[45px] truncate">
-                                        {field.prefix}
-                                      </span>
-                                    </div>
-                                  </TooltipTrigger>
-                                  <TooltipContent title={field.prefix} />
-                                </Tooltip>
-
-                                <FormControl>
-                                  <Input
-                                    className="pl-20"
-                                    intent="transparent"
-                                    value={value}
-                                    onChange={(e) => {
-                                      let newValue = e.target.value.replace(
-                                        /[^\d]/g,
-                                        "",
-                                      );
-                                      // Remove leading zeros to prevent 0 as value
-                                      newValue = newValue.replace(/^0+/, "");
-                                      if (newValue?.length <= 15) {
-                                        onChange(newValue);
-                                      }
-                                    }}
-                                  />
-                                </FormControl>
-                              </div>
-                              <FormMessage />
-                            </FormItem>
-                          )}
+          {filteredButtonsList.length > 0 && (
+            <Form {...form}>
+              <form
+                className="space-y-8"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSaveClick();
+                }}
+              >
+                <FormField
+                  control={form.control}
+                  name="defaultCurrentSerialNumber"
+                  render={({ field: { value, onChange } }) => (
+                    <FormItem>
+                      <FormLabel>{t("defaultCurrentSerialNumber")}</FormLabel>
+                      <FormControl>
+                        <Input
+                          intent="transparent"
+                          placeholder={t("enterCustomFieldName")}
+                          value={value}
+                          onChange={(e) => {
+                            let newValue = e.target.value.replace(/[^\d]/g, "");
+                            // Remove leading zeros to prevent 0 as value
+                            newValue = newValue.replace(/^0+/, "");
+                            if (newValue?.length <= 15) {
+                              onChange(newValue);
+                            }
+                          }}
                         />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <div className="flex gap-2">
-                <Button type="submit" disabled={!isDirty}>
-                  {t("save")}
-                </Button>
-                <ConfirmResetDialog
-                  onOpenChange={setOpenDialog}
-                  open={openDialog}
-                  isPending={createOrUpdatePrefixMutation.isPending}
-                  onConfirm={() => form.handleSubmit(onSubmit)()}
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-                <Button onClick={back} intent="outline">
-                  {t("cancel")}
-                </Button>
-              </div>
-            </form>
-          </Form>
+                {fields.length > 0 && (
+                  <div className="space-y-1">
+                    <BodySm className="text-default font-medium">
+                      {t("currentPrefixSerialNumbers")}
+                    </BodySm>
+                    <ul className="space-y-2">
+                      {fields.map((field, index) => (
+                        <li key={field.id}>
+                          <FormField
+                            control={form.control}
+                            name={`prefixNumbers.${index}.last_number`}
+                            render={({ field: { value, onChange } }) => (
+                              <FormItem>
+                                <div className="relative">
+                                  <Tooltip>
+                                    <TooltipTrigger asChild>
+                                      <div
+                                        aria-hidden
+                                        className={cn(
+                                          "py-2 my-2 text-default absolute inset-y-0 px-3 flex items-center border-r border-border",
+                                        )}
+                                      >
+                                        <span className="w-[45px] truncate">
+                                          {field.prefix}
+                                        </span>
+                                      </div>
+                                    </TooltipTrigger>
+                                    <TooltipContent title={field.prefix} />
+                                  </Tooltip>
+
+                                  <FormControl>
+                                    <Input
+                                      className="pl-20"
+                                      intent="transparent"
+                                      value={value}
+                                      onChange={(e) => {
+                                        let newValue = e.target.value.replace(
+                                          /[^\d]/g,
+                                          "",
+                                        );
+                                        // Remove leading zeros to prevent 0 as value
+                                        newValue = newValue.replace(/^0+/, "");
+                                        if (newValue?.length <= 15) {
+                                          onChange(newValue);
+                                        }
+                                      }}
+                                    />
+                                  </FormControl>
+                                </div>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <Button type="submit" disabled={!isDirty}>
+                    {t("save")}
+                  </Button>
+                  <ConfirmResetDialog
+                    onOpenChange={setOpenDialog}
+                    open={openDialog}
+                    isPending={createOrUpdatePrefixMutation.isPending}
+                    onConfirm={() => form.handleSubmit(onSubmit)()}
+                  />
+                  <Button onClick={back} intent="outline">
+                    {t("cancel")}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          )}
         </section>
       </Page>
     </>
