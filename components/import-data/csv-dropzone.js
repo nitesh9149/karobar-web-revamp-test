@@ -162,7 +162,9 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
 
           const payload = sheetDataWithoutColumns.map((data, index) => {
             const balanceType = trimValue(
-              data[columnMapping["receivable/payable"]]?.toLowerCase() || "",
+              data[columnMapping["receivable/payable"]]
+                ?.toString()
+                ?.toLowerCase() || "",
             );
 
             const partyType =
@@ -215,7 +217,8 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
                 data[columnMapping["low stock"]],
                 inventorySettings.decimalPlaces,
               ),
-              code: trimValue(data[columnMapping["item code"]]) || "",
+              code:
+                trimValue(data[columnMapping["item code"]]?.toString()) || "",
               hs_code: trimValue(data[columnMapping["hs code"]]) || "",
               description: trimValue(data[columnMapping["description"]] || ""),
             });
