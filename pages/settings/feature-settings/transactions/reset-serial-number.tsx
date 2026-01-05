@@ -73,6 +73,13 @@ const ResetSerialNumber = () => {
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",
   );
+
+  const isPermissionEditSale = useStaffPermissionCheck("edit_sale");
+  const isPermissionEditPurchase = useStaffPermissionCheck("edit_purchase");
+  const isPermissionEditIncomeExpense = useStaffPermissionCheck(
+    "edit_income_expense",
+  );
+
   const filteredButtonsList = buttonsList.filter((list) => {
     if (
       list.value === "sale" ||
@@ -80,15 +87,15 @@ const ResetSerialNumber = () => {
       list.value === "payment-in" ||
       list.value === "estimate"
     ) {
-      return isPermissionCreateSale;
+      return isPermissionCreateSale || isPermissionEditSale;
     } else if (
       list.value === "purchase" ||
       list.value === "purchase-return" ||
       list.value === "payment-out"
     ) {
-      return isPermissionCreatePurchase;
+      return isPermissionCreatePurchase || isPermissionEditPurchase;
     } else if (list.value === "income" || list.value === "expense") {
-      return isPermissionCreateIncomeExpense;
+      return isPermissionCreateIncomeExpense || isPermissionEditIncomeExpense;
     }
     return true;
   });
