@@ -41,10 +41,40 @@ export const ManageTransactionsSection = () => {
     "create_income_expense",
   );
 
+  const isPermissionEditSale = useStaffPermissionCheck("edit_sale");
+  const isPermissionEditPurchase = useStaffPermissionCheck("edit_purchase");
+  const isPermissionEditIncomeExpense = useStaffPermissionCheck(
+    "edit_income_expense",
+  );
+
+  const canCreateOrEditTransactionPrefixes =
+    isPermissionCreateSale || isPermissionEditSale;
+
+  const canResetTransactionSerialNumber =
+    isPermissionCreateSale ||
+    isPermissionCreatePurchase ||
+    isPermissionCreateIncomeExpense ||
+    isPermissionEditSale ||
+    isPermissionEditPurchase ||
+    isPermissionEditIncomeExpense;
+
+  const canEnableOtherIncomeTransaction =
+    isPermissionCreateIncomeExpense || isPermissionEditIncomeExpense;
+
+  const hasPermissionForTransactions =
+    isPermissionCreateSale ||
+    isPermissionEditSale ||
+    isPermissionCreatePurchase ||
+    isPermissionEditPurchase;
+
   return (
     <div className="space-y-8 w-full">
       <div className="space-y-4">
-        {getTransactionSettingCards(isPersonalFinance)
+        {getTransactionSettingCards(
+          isPersonalFinance,
+          canEnableOtherIncomeTransaction,
+          hasPermissionForTransactions,
+        )
           .filter(Boolean)
           .map(({ title, description, value, mutateValue, trackingName }) => (
             <Card key={value} className="flex-row items-center">
@@ -97,7 +127,7 @@ export const ManageTransactionsSection = () => {
           </Card>
         )}
       </div>
-      {!isPersonalFinance && isPermissionCreateSale && (
+      {!isPersonalFinance && canCreateOrEditTransactionPrefixes && (
         <div>
           <Card className="md:flex-col gap-4">
             <div className="w-full flex justify-between items-center">
@@ -154,7 +184,7 @@ export const ManageTransactionsSection = () => {
             {t("othersSettings")}
           </BodyMd>
           <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
-            {getOtherSettings(isPersonalFinance)
+            {getOtherSettings(isPersonalFinance, hasPermissionForTransactions)
               .filter(Boolean)
               .map(({ title, value, mutateValue, trackingName }) => (
                 <div
@@ -197,9 +227,7 @@ export const ManageTransactionsSection = () => {
                 </div>
               ))}
 
-            {(isPermissionCreateSale ||
-              isPermissionCreatePurchase ||
-              isPermissionCreateIncomeExpense) && (
+            {canResetTransactionSerialNumber && (
               <Link
                 href="/settings/feature-settings/transactions/reset-serial-number"
                 className="w-full flex items-center justify-between cursor-pointer py-4 space-y-4"
@@ -233,9 +261,13 @@ export const ManageTransactionsSection = () => {
   );
 };
 
-const getTransactionSettingCards = (isPersonalFinance) => {
+const getTransactionSettingCards = (
+  isPersonalFinance,
+  canEnableOtherIncomeTransaction,
+  hasPermissionForTransactions,
+) => {
   return [
-    isPersonalFinance
+    isPersonalFinance || !hasPermissionForTransactions
       ? null
       : {
           title: "setCashSaleByDefault",
@@ -250,7 +282,7 @@ const getTransactionSettingCards = (isPersonalFinance) => {
     //   value: "transactionLinkSharing",
     //   mutateValue: "transaction_link_sharing",
     // },
-    isPersonalFinance
+    isPersonalFinance || !hasPermissionForTransactions
       ? null
       : {
           title: "enableDueDateReminder",
@@ -260,7 +292,7 @@ const getTransactionSettingCards = (isPersonalFinance) => {
           trackingName: "enableDueDate",
         },
 
-    isPersonalFinance
+    isPersonalFinance || !canEnableOtherIncomeTransaction
       ? null
       : {
           title: "enableOtherIncomeTransaction",
@@ -272,9 +304,9 @@ const getTransactionSettingCards = (isPersonalFinance) => {
   ];
 };
 
-function getOtherSettings(isPersonalFinance) {
+function getOtherSettings(isPersonalFinance, hasPermissionForTransactions) {
   return [
-    isPersonalFinance
+    isPersonalFinance || !hasPermissionForTransactions
       ? null
       : {
           title: "enableAdditionalCharges",
@@ -282,7 +314,7 @@ function getOtherSettings(isPersonalFinance) {
           mutateValue: "enable_additional_charges",
           trackingName: "additionalCharges",
         },
-    isPersonalFinance
+    isPersonalFinance || !hasPermissionForTransactions
       ? null
       : {
           title: "enableRoundOff",
