@@ -59,7 +59,9 @@ export const ManageTransactionsSection = () => {
     isPermissionEditIncomeExpense;
 
   const canEnableOtherIncomeTransaction =
-    isPermissionCreateIncomeExpense || isPermissionEditIncomeExpense;
+    isPermissionCreateIncomeExpense ||
+    isPermissionEditIncomeExpense ||
+    isPermissionViewIncomeExpense;
 
   const hasPermissionForTransactions =
     isPermissionCreateSale ||
@@ -178,13 +180,13 @@ export const ManageTransactionsSection = () => {
         </div>
       )}
 
-      {isPersonalFinance ? null : (
+      {isPersonalFinance || !hasPermissionForTransactions ? null : (
         <div className="space-y-2">
           <BodyMd className="font-medium text-default-tertiary">
             {t("othersSettings")}
           </BodyMd>
           <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
-            {getOtherSettings(isPersonalFinance, hasPermissionForTransactions)
+            {getOtherSettings(isPersonalFinance)
               .filter(Boolean)
               .map(({ title, value, mutateValue, trackingName }) => (
                 <div
@@ -304,9 +306,9 @@ const getTransactionSettingCards = (
   ];
 };
 
-function getOtherSettings(isPersonalFinance, hasPermissionForTransactions) {
+function getOtherSettings(isPersonalFinance) {
   return [
-    isPersonalFinance || !hasPermissionForTransactions
+    isPersonalFinance
       ? null
       : {
           title: "enableAdditionalCharges",
@@ -314,7 +316,7 @@ function getOtherSettings(isPersonalFinance, hasPermissionForTransactions) {
           mutateValue: "enable_additional_charges",
           trackingName: "additionalCharges",
         },
-    isPersonalFinance || !hasPermissionForTransactions
+    isPersonalFinance
       ? null
       : {
           title: "enableRoundOff",
