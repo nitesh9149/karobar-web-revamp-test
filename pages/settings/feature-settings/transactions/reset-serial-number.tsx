@@ -39,6 +39,8 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
 
 type PrefixNumber = {
   prefix: string;
@@ -217,6 +219,15 @@ const ResetSerialNumber = () => {
     })();
   };
 
+  const { transactionSettings } = useBusinessStore(
+    useShallow((state) => ({
+      transactionSettings: state.settings.transactionSettings,
+    })),
+  );
+
+  const enableTransactionPrefixes =
+    transactionSettings?.enableTransactionPrefixes;
+
   const isDirty = form.formState.isDirty;
 
   return (
@@ -290,7 +301,7 @@ const ResetSerialNumber = () => {
                     </FormItem>
                   )}
                 />
-                {fields.length > 0 && (
+                {fields.length > 0 && enableTransactionPrefixes && (
                   <div className="space-y-1">
                     <BodySm className="text-default font-medium">
                       {t("currentPrefixSerialNumbers")}
