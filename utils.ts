@@ -30,6 +30,7 @@ import { ValueOf } from "./types";
 import FiscalYearTypeEnum from "./config/region/fiscal-year-type";
 import { itemRegionHeaderMap } from "./components/import-data/items/items-table";
 import { partyRegionHeaderMap } from "./components/import-data/parties/parties-table";
+import JsBarcode from "jsbarcode";
 
 function debounce<T extends (...args: any[]) => any>(
   fn: T,
@@ -872,6 +873,59 @@ function getFiscalYear(country: Country) {
   }
 }
 
+// Generate barcode encoding data for react-pdf SVG rendering
+const generateBarcodeEncoding = (value: string) => {
+  // Create a temporary canvas to get the encoding
+  const canvas = document.createElement("canvas");
+
+  try {
+    JsBarcode(canvas, value, {
+      format: "CODE128",
+      displayValue: false,
+      width: 2,
+      height: 50,
+      margin: 0,
+    });
+
+    // Get the canvas context and extract bar data
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const bars: { x: number; width: number }[] = [];
+
+    let inBar = false;
+    let barStart = 0;
+
+    // Scan the first row to find bar positions
+    for (let x = 0; x < canvas.width; x++) {
+      const pixelIndex = x * 4; // RGBA
+      const isBlack = imageData.data[pixelIndex] === 0; // Check red channel
+
+      if (isBlack && !inBar) {
+        inBar = true;
+        barStart = x;
+      } else if (!isBlack && inBar) {
+        inBar = false;
+        bars.push({ x: barStart, width: x - barStart });
+      }
+    }
+
+    // Handle last bar if it extends to the edge
+    if (inBar) {
+      bars.push({ x: barStart, width: canvas.width - barStart });
+    }
+
+    return {
+      bars,
+      width: canvas.width,
+      height: canvas.height,
+    };
+  } catch (e) {
+    return null;
+  }
+};
+
 export {
   cn,
   debounce,
@@ -916,4 +970,5 @@ export {
   getManualOrNumber,
   getFiscalYear,
   sheetHeaderMapper,
+  generateBarcodeEncoding,
 };

@@ -1,4 +1,4 @@
-import { ButtonWithLoader } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Form,
   FormControl,
@@ -7,7 +7,11 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input, PositiveDecimalInput } from "@/components/ui/input";
+import {
+  Input,
+  InputwithIcons,
+  PositiveDecimalInput,
+} from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,6 +27,7 @@ import { cn, convertToFloat } from "@/utils";
 import { MeasuringUnitSection } from "./measuring-unit-section";
 import { useEffect, useState } from "react";
 import { useCreateOrUpdateInventoryItem } from "@/query-mutations/inventory";
+import { getBarcodeData } from "@/services/inventory";
 import { useRouter } from "next/router";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -59,6 +64,7 @@ export const AddItemForm = ({
   const user = useUserStore((state) => state.user);
   const [currentTab, setCurrentTab] = useState("stock");
   const [isSaveAndNewMode, setSaveAndNewMode] = useState(false);
+  const [isGeneratingBarcode, setIsGeneratingBarcode] = useState(false);
 
   //for quantity related inputs, we access decimal places from inv settings
   const { inventorySettings } = useBusinessStore(
@@ -230,6 +236,21 @@ export const AddItemForm = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  async function generateCode() {
+    setIsGeneratingBarcode(true);
+    try {
+      const data = await getBarcodeData();
+      form.setValue("code", data.barcode);
+    } catch (error) {
+      toast({
+        title: t("failedToGenerateBarcode"),
+        intent: "destructiveOutline",
+      });
+    } finally {
+      setIsGeneratingBarcode(false);
+    }
+  }
+
   const watchMeasuringUnit = form.watch("measuringUnit");
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
   const watchItemType = form.watch("itemType");
@@ -332,8 +353,6 @@ export const AddItemForm = ({
   const showItemWholesalePrice =
     (isEditMode && Number(initialvalues?.wholesale_price ?? 0)) ||
     settings?.wholesalePrice;
-
-  console.log({ selectedPrimaryUnit });
 
   return (
     <Form {...form}>
@@ -795,17 +814,42 @@ export const AddItemForm = ({
                     <FormLabel>{t("itemCode")}</FormLabel>
                     <div className="relative">
                       <FormControl>
-                        <Input placeholder={t("enterItemCode")} {...field} />
+                        <InputwithIcons
+                          placeholder={t("enterItemCode")}
+                          endIconClassName={cn("pe-1 cursor-pointer")}
+                          className={!field.value && "pe-24"}
+                          {...field}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            // Only allow A-Z and 0-9, convert to uppercase
+                            const filteredValue = value
+                              .toUpperCase()
+                              .replace(/[^A-Z0-9]/g, "");
+                            field.onChange(filteredValue);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                            }
+                          }}
+                          maxLength={20}
+                          endIcon={
+                            field.value ? null : (
+                              <ButtonWithLoader
+                                onClick={() => {
+                                  generateCode();
+                                }}
+                                disabledAndLoading={isGeneratingBarcode}
+                                intent="neutralAccent"
+                                size={2}
+                                className="pointer-events-auto"
+                              >
+                                {t("generate")}
+                              </ButtonWithLoader>
+                            )
+                          }
+                        />
                       </FormControl>
-
-                      {/* <Button
-                      intent="neutralAccent"
-                      size="2"
-                      iconStart={BarcodeIcon}
-                      className="absolute h-auto inset-y-1 right-1"
-                    >
-                      Generate Code
-                    </Button> */}
                     </div>
                     <FormMessage />
                   </FormItem>
@@ -985,6 +1029,9 @@ function useAddInventoryFormSchema() {
       code: z
         .string()
         .max(50, { message: t("itemCodeLimit") })
+        .refine((val) => !val || /^[A-Z0-9]*$/i.test(val), {
+          message: t("onlyAlphanumericCharactersAllowed"),
+        })
         .optional(),
       hsCode: z.string().optional(),
       description: z

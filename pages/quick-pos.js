@@ -1,4 +1,9 @@
-import { EditIcon, PlusIcon, TrashIconRed } from "@/components/icons";
+import {
+  EditIcon,
+  PlusIcon,
+  ScanCodeIcon,
+  TrashIconRed,
+} from "@/components/icons";
 import {
   AddNewItemDialogContent,
   AddnewItemForm,
@@ -8,6 +13,7 @@ import {
   adjustNetQuantitiesItemsWithSecondaryUnit,
   combineBillingItems,
 } from "@/components/sales/create-edit-invoice-form";
+import ScanBarcodeDialog from "@/components/sales/scan-barcode-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardSeparator } from "@/components/ui/card";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
@@ -60,6 +66,14 @@ export default function QuickPosPage() {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [activeButton, setActiveButton] = useState("all");
+
+  const { inventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+    })),
+  );
+
+  const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
 
   const { ref, inView } = useInView({
     rootMargin: "0px 0px 100px 0px",
@@ -119,6 +133,17 @@ export default function QuickPosPage() {
                   {t("addNewItem")}
                 </Button>
               </AddNewItemDialog>
+            )}
+            {enableBarcodeScan && (
+              <ScanBarcodeDialog invoiceForm={form} isQuickPos={true}>
+                <Button
+                  iconStart={ScanCodeIcon}
+                  intent="primaryAccentBordered"
+                  size="2"
+                >
+                  {t("scanCode")}
+                </Button>
+              </ScanBarcodeDialog>
             )}
           </PageActions>
         </PageHeader>

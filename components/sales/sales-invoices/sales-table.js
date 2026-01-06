@@ -109,6 +109,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
+import { MultiUserEntriesSection } from "../multi-user-entries-section";
 
 function SalesTable({
   type,
@@ -528,7 +529,7 @@ const SalesDialogContent = ({
         <>
           <div className="pt-4">
             <DialogContentBorderedScrollableArea>
-              <section className="py-6 space-y-6">
+              <section className="py-2 space-y-6">
                 <div className="flex justify-between">
                   <ul className="space-y-3">
                     <li className="flex">
@@ -713,31 +714,35 @@ const SalesDialogContent = ({
                 )}
 
                 <div className="flex justify-between">
-                  <div className="flex flex-col gap-6 max-w-[50%]">
+                  <div className="flex flex-col gap-6 max-w-[50%] justify-end">
                     {invoiceDetails?.note && (
                       <div>
                         <HeadingSm>{t("remarks")}</HeadingSm>
                         <BodyMd>{invoiceDetails?.note}</BodyMd>
                       </div>
                     )}
-                    <div>
-                      {invoiceDetails?.images.length > 0 && (
-                        <HeadingSm className="mb-1">{t("images")}</HeadingSm>
-                      )}
 
-                      <ImageGridWithPreviews
-                        imageClassName="w-16 h-16"
-                        onOpen={() => {
-                          onImagePreview(true);
-                        }}
-                        onClose={() => {
-                          onImagePreview(false);
-                        }}
-                        images={invoiceDetails?.images?.map(
-                          (image) => image.image,
-                        )}
-                      />
-                    </div>
+                    {invoiceDetails?.images.length > 0 && (
+                      <div>
+                        <HeadingSm className="mb-1">{t("images")}</HeadingSm>
+
+                        <ImageGridWithPreviews
+                          imageClassName="w-16 h-16"
+                          onOpen={() => {
+                            onImagePreview(true);
+                          }}
+                          onClose={() => {
+                            onImagePreview(false);
+                          }}
+                          images={invoiceDetails?.images?.map(
+                            (image) => image.image,
+                          )}
+                        />
+                      </div>
+                    )}
+                    <MultiUserEntriesSection
+                      userActions={invoiceDetails?.user_actions}
+                    />
                   </div>
                   <ul className="space-y-3 min-w-[20rem]">
                     {invoiceDetails.billing_total > 0 && (

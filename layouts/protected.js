@@ -186,6 +186,8 @@ const personalFinanceRestrictedRoutes = [
   "/settings/business/close-fiscal-year",
   "/settings/business/archive-business",
   "/quick-pos",
+  "/settings/feature-settings/transactions/reset-serial-number",
+  "/business-tools/barcode-generator",
 ];
 
 const archivedBusinessRestrictedRoutes = [
@@ -342,11 +344,9 @@ function ProtectedLayout({ children }) {
      It determines if a route is restricted or not
   */
   const isRestrictedToViewPage =
-    Boolean(
-      isPersonalFinance
-        ? business && isPersonalFinanceRestrictedRoute
-        : business && !hasAccess && permissionKey,
-    ) ||
+    (isPersonalFinance
+      ? business && isPersonalFinanceRestrictedRoute
+      : business && !hasAccess && permissionKey) ||
     (role !== "admin" && isPagesWithBusinessAdminRoleReq) ||
     (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
     (!region.enableAccountDeletion && isAccountDeleteRoute);

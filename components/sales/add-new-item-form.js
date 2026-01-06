@@ -14,7 +14,7 @@ import {
   FormLabel,
   FormMessage,
 } from "../ui/form";
-import { Input, PositiveDecimalInput } from "../ui/input";
+import { Input, InputwithIcons, PositiveDecimalInput } from "../ui/input";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import { cn, convertToFloat } from "@/utils";
@@ -43,12 +43,13 @@ import { useUserStore } from "@/stores/user";
 import { Textarea } from "../ui/text-area";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { getBarcodeData } from "@/services/inventory";
 
 const AddNewItemDialogContent = ({ title, children, ...props }) => {
   const { t } = useTranslation();
   return (
     <DialogContentBordered
-      className="max-w-[600px]"
+      className="max-w-[715px]"
       title={t(title)}
       {...props}
     >
@@ -67,6 +68,7 @@ const AddnewItemForm = ({
   const { t } = useTranslation();
   const itemTypes = useItemTypes();
   const [showSecondaryUnit, setShowSecondaryUnit] = useState(false);
+  const [isGeneratingBarcode, setIsGeneratingBarcode] = useState(false);
 
   const country = useUserCountry();
   const currency = useUserStore((state) => state.preferences.currency);
@@ -202,6 +204,21 @@ const AddnewItemForm = ({
           }
         : {},
     });
+  }
+
+  async function generateCode() {
+    setIsGeneratingBarcode(true);
+    try {
+      const data = await getBarcodeData();
+      form.setValue("code", data.barcode);
+    } catch (error) {
+      toast({
+        title: t("failedToGenerateBarcode"),
+        intent: "destructiveOutline",
+      });
+    } finally {
+      setIsGeneratingBarcode(false);
+    }
   }
   return (
     <>
@@ -474,10 +491,41 @@ const AddnewItemForm = ({
                       <FormLabel>{t("itemCode")}</FormLabel>
                       <div className="relative">
                         <FormControl>
-                          <Input
+                          <InputwithIcons
+                            placeholder={t("enterItemCode")}
                             intent="transparent"
-                            placeholder="enterItemCode"
+                            endIconClassName={cn("pe-1 cursor-pointer")}
+                            className={!field.value && "pe-24"}
                             {...field}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              // Only allow A-Z and 0-9, convert to uppercase
+                              const filteredValue = value
+                                .toUpperCase()
+                                .replace(/[^A-Z0-9]/g, "");
+                              field.onChange(filteredValue);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                              }
+                            }}
+                            maxLength={20}
+                            endIcon={
+                              field.value ? null : (
+                                <ButtonWithLoader
+                                  onClick={() => {
+                                    generateCode();
+                                  }}
+                                  disabledAndLoading={isGeneratingBarcode}
+                                  intent="neutralAccent"
+                                  size={2}
+                                  className="pointer-events-auto"
+                                >
+                                  {t("generate")}
+                                </ButtonWithLoader>
+                              )
+                            }
                           />
                         </FormControl>
                       </div>
@@ -625,7 +673,10 @@ function useAddInventoryFormSchema() {
       openingStock: z.any().optional(),
       code: z
         .string()
-        .max(50, { message: t("itemCodeCannotExceed50Chars") })
+        .max(50, { message: t("itemCodeLimit") })
+        .refine((val) => !val || /^[A-Z0-9]*$/i.test(val), {
+          message: t("onlyAlphanumericCharactersAllowed"),
+        })
         .optional(),
       hsCode: z.string().optional(),
       description: z

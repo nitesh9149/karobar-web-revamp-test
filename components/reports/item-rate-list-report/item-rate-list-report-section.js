@@ -26,6 +26,7 @@ import { TextHoverCard } from "@/components/hover-cards";
 import {
   stockReportsKeys,
   useReportsStockRate,
+  useTotalStockValue,
 } from "@/features/reports/queries-mutations";
 import { keepPreviousData } from "@tanstack/react-query";
 import { ItemRateListPdf } from "./item-rate-list-pdf";
@@ -45,12 +46,14 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useTranslation } from "@/lib/next-i18next";
+import { ReportCard, ReportCardWrapper } from "../report-card";
 
 export const SALES_PRICE_TRANS_KEY = "salesPrice";
 export const PURCHASE_PRICE_TRANS_KEY = "purchasePrice";
 export const MARKET_PRICE_TRANS_KEY = "mrp";
 export const WHOLESALE_PRICE_TRANS_KEY = "wholesalePrice";
 export const QUANTITY_TRANS_KEY = "quantity";
+export const STOCK_VALUE_TRANS_KEY = "stockValue";
 
 const STOCK_RATE_COLUMN_MAP = (columns) =>
   [
@@ -84,6 +87,11 @@ const STOCK_RATE_COLUMN_MAP = (columns) =>
       // Find a Better solution for this
       // type: "quantity",
     },
+    columns.includes(STOCK_VALUE_TRANS_KEY) && {
+      type: "amount",
+      column: STOCK_VALUE_TRANS_KEY,
+      accessor: (value) => value?.stock_value,
+    },
   ].filter(Boolean);
 
 const useItemRateColumnOptions = () => {
@@ -96,6 +104,7 @@ const useItemRateColumnOptions = () => {
     "mrp",
     "wholesalePrice",
     "quantity",
+    "stockValue",
   ];
 
   return itemRateColumnOptions.filter((itemRateColumn) => {
@@ -116,6 +125,9 @@ const StockRateListReportSection = ({ type }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const itemRateColumnOptions = useItemRateColumnOptions();
+  // const filteredItemRateColumnOptions = itemRateColumnOptions.filter(
+  //   (item) => item !== "stockValue",
+  // );
   const [columns, setColumns] = useState(itemRateColumnOptions);
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
@@ -135,6 +147,9 @@ const StockRateListReportSection = ({ type }) => {
       { placeholderData: keepPreviousData },
     );
 
+  const { data: totalStockValueData } = useTotalStockValue({
+    category: filterObj.category,
+  });
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
 
@@ -157,6 +172,7 @@ const StockRateListReportSection = ({ type }) => {
   const isMrpSelected = columns.includes(MARKET_PRICE_TRANS_KEY);
   const isWholesalePriceSelected = columns.includes(WHOLESALE_PRICE_TRANS_KEY);
   const isQuantitySelected = columns.includes(QUANTITY_TRANS_KEY);
+  const isStockValueSelected = columns.includes(STOCK_VALUE_TRANS_KEY);
 
   return (
     <div className="h-full pb-6">
@@ -172,6 +188,7 @@ const StockRateListReportSection = ({ type }) => {
             category:
               categories?.find((cat) => cat.idx === category)?.name ||
               t("allCategories"),
+            totalStockValue: totalStockValueData?.stock_value,
           }}
           columnMap={STOCK_RATE_COLUMN_MAP(columns)}
           fetchFn={getReportsStockRate}
@@ -218,119 +235,147 @@ const StockRateListReportSection = ({ type }) => {
             canUncheck={columns?.length > 1}
           />
         </div>
-        {!isLoading && stockCount < 1 ? (
-          <NotFoundSection type="items" title="noItemsFound" />
-        ) : (
-          <Table
-            ref={tableContainerRef}
-            onTableContainerScroll={fetchMoreOnBottomReached}
-          >
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("itemName")}</TableHead>
-                {isSalesPriceSelected && (
-                  <TableHead>{t(SALES_PRICE_TRANS_KEY)}</TableHead>
-                )}
-                {isPurchasePriceSelected && (
-                  <TableHead>{t(PURCHASE_PRICE_TRANS_KEY)}</TableHead>
-                )}
-                {isMrpSelected && (
-                  <TableHead>{t(MARKET_PRICE_TRANS_KEY)}</TableHead>
-                )}
-                {isWholesalePriceSelected && (
-                  <TableHead>{t(WHOLESALE_PRICE_TRANS_KEY)}</TableHead>
-                )}
-                {isQuantitySelected && (
-                  <TableHead>{t(QUANTITY_TRANS_KEY)}</TableHead>
-                )}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                <TableSkeleton col={columns.length ? columns.length + 1 : 6} />
-              ) : (
-                stockData?.map(
-                  ({
-                    idx,
-                    name,
-                    quantity,
-                    sales_price,
-                    purchase_price,
-                    market_price,
-                    wholesale_price,
-                    unit,
-                  }) => (
-                    <TableRow
-                      key={idx}
-                      className="cursor-pointer"
-                      onClick={() => {
-                        if (isPermissionViewItem) {
-                          router.push(`/inventory/item-detail/${idx}`);
-                        }
-                      }}
-                    >
-                      <TableCell>
-                        {name ? (
-                          <TextHoverCard
-                            className="max-w-[400px]"
-                            text={name}
-                          />
-                        ) : (
-                          TABLE_FALLBACK_TEXT
+        <ReportCardWrapper count={stockCount}>
+          <ReportCard
+            type="entries"
+            amount={stockCount ?? 0}
+            description={`${t("totalItems")}`}
+          />
+          {isStockValueSelected && (
+            <ReportCard
+              amount={totalStockValueData?.stock_value}
+              description={`${t("totalStockValue")}`}
+            />
+          )}
+        </ReportCardWrapper>
+        <div>
+          {!isLoading && stockCount < 1 ? (
+            <NotFoundSection type="items" title="noItemsFound" />
+          ) : (
+            <Table
+              ref={tableContainerRef}
+              onTableContainerScroll={fetchMoreOnBottomReached}
+            >
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("itemName")}</TableHead>
+                  {isSalesPriceSelected && (
+                    <TableHead>{t(SALES_PRICE_TRANS_KEY)}</TableHead>
+                  )}
+                  {isPurchasePriceSelected && (
+                    <TableHead>{t(PURCHASE_PRICE_TRANS_KEY)}</TableHead>
+                  )}
+                  {isMrpSelected && (
+                    <TableHead>{t(MARKET_PRICE_TRANS_KEY)}</TableHead>
+                  )}
+                  {isWholesalePriceSelected && (
+                    <TableHead>{t(WHOLESALE_PRICE_TRANS_KEY)}</TableHead>
+                  )}
+                  {isQuantitySelected && (
+                    <TableHead>{t(QUANTITY_TRANS_KEY)}</TableHead>
+                  )}
+                  {isStockValueSelected && (
+                    <TableHead>{t("stockValue")}</TableHead>
+                  )}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading ? (
+                  <TableSkeleton
+                    col={columns.length ? columns.length + 1 : 6}
+                  />
+                ) : (
+                  stockData?.map(
+                    ({
+                      idx,
+                      name,
+                      quantity,
+                      sales_price,
+                      purchase_price,
+                      market_price,
+                      wholesale_price,
+                      unit,
+                      stock_value,
+                    }) => (
+                      <TableRow
+                        key={idx}
+                        className="cursor-pointer"
+                        onClick={() => {
+                          if (isPermissionViewItem) {
+                            router.push(`/inventory/item-detail/${idx}`);
+                          }
+                        }}
+                      >
+                        <TableCell>
+                          {name ? (
+                            <TextHoverCard
+                              className="max-w-[400px]"
+                              text={name}
+                            />
+                          ) : (
+                            TABLE_FALLBACK_TEXT
+                          )}
+                        </TableCell>
+                        {isSalesPriceSelected && (
+                          <TableCell>
+                            {sales_price
+                              ? currencyPositionFormatter(sales_price)
+                              : TABLE_FALLBACK_TEXT}
+                          </TableCell>
                         )}
-                      </TableCell>
-                      {isSalesPriceSelected && (
-                        <TableCell>
-                          {sales_price
-                            ? currencyPositionFormatter(sales_price)
-                            : TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                      )}
 
-                      {isPurchasePriceSelected && (
-                        <TableCell>
-                          {purchase_price
-                            ? currencyPositionFormatter(purchase_price)
-                            : TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                      )}
+                        {isPurchasePriceSelected && (
+                          <TableCell>
+                            {purchase_price
+                              ? currencyPositionFormatter(purchase_price)
+                              : TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                        )}
 
-                      {isMrpSelected && (
-                        <TableCell>
-                          {market_price
-                            ? currencyPositionFormatter(market_price)
-                            : TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                      )}
+                        {isMrpSelected && (
+                          <TableCell>
+                            {market_price
+                              ? currencyPositionFormatter(market_price)
+                              : TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                        )}
 
-                      {isWholesalePriceSelected && (
-                        <TableCell>
-                          {wholesale_price
-                            ? currencyPositionFormatter(wholesale_price)
-                            : TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                      )}
+                        {isWholesalePriceSelected && (
+                          <TableCell>
+                            {wholesale_price
+                              ? currencyPositionFormatter(wholesale_price)
+                              : TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                        )}
 
-                      {isQuantitySelected && (
-                        <TableCell>
-                          {quantity
-                            ? `${quantityFormatter(quantity)} ${unit ?? ""}`
-                            : TABLE_FALLBACK_TEXT}
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ),
-                )
-              )}
-              {isFetchingNextPage && (
-                <TableSkeleton
-                  row={10}
-                  col={columns.length ? columns.length + 1 : 6}
-                />
-              )}
-            </TableBody>
-          </Table>
-        )}
+                        {isQuantitySelected && (
+                          <TableCell>
+                            {quantity
+                              ? `${quantityFormatter(quantity)} ${unit ?? ""}`
+                              : TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                        )}
+                        {isStockValueSelected && (
+                          <TableCell>
+                            {stock_value
+                              ? currencyPositionFormatter(stock_value)
+                              : TABLE_FALLBACK_TEXT}
+                          </TableCell>
+                        )}
+                      </TableRow>
+                    ),
+                  )
+                )}
+                {isFetchingNextPage && (
+                  <TableSkeleton
+                    row={10}
+                    col={columns.length ? columns.length + 1 : 6}
+                  />
+                )}
+              </TableBody>
+            </Table>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -339,6 +384,7 @@ const StockRateListReportSection = ({ type }) => {
 const ItemRateListCombobox = ({ value, onChange, options, canUncheck }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>

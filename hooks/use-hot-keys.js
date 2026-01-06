@@ -4,7 +4,7 @@ import { useHotkeys as useBaseHotKeys } from "react-hotkeys-hook";
 function useHotKeys(
   keys,
   callback,
-  { checkDialogInDOM = false, ...options } = {},
+  { checkDialogInDOM = false, preventDefault = false, ...options } = {},
 ) {
   return useBaseHotKeys(
     keys,
@@ -23,7 +23,7 @@ function useHotKeys(
       callback(...args);
       mixpanel.trackShortCutAction(keys);
     },
-    options,
+    { preventDefault, ...options }, // Pass preventDefault through
   );
 }
 
