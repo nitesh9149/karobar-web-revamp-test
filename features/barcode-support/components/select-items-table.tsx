@@ -236,6 +236,7 @@ const SelectItemsTableRow = ({
             count={quantity}
             setCount={handleQuantityUpdate}
             disabled={false}
+            limit={500}
           />
         )}
       </TableCell>

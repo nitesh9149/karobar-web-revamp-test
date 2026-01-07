@@ -49,7 +49,7 @@ const InvoiceTableRow = ({
   const [showItemDialog, setShowItemDialog] = useState(false);
   const [itemName, setItemName] = useState("");
   const [units, setUnits] = useState([]);
-  const [currentUnitValue, onUnitChange] = useState(0);
+  const [currentUnitValue, setCurrentUnitValue] = useState(0);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
     editMode ? true : false,
@@ -77,6 +77,7 @@ const InvoiceTableRow = ({
 
   const inputRef = useRef();
   const barcodeInitializedRef = useRef(false);
+  const programmaticUnitChangeRef = useRef(false);
 
   const isPurchase = type === "purchase" || type === "purchase-return";
 
@@ -179,7 +180,8 @@ const InvoiceTableRow = ({
       }
       setUnits(units);
       if (isSecondaryUnitEnabled) {
-        onUnitChange(itemField?.name?.conversion_rate);
+        programmaticUnitChangeRef.current = true;
+        setCurrentUnitValue(itemField?.name?.conversion_rate);
       }
       setIsInitialMount(false);
     }
@@ -211,11 +213,12 @@ const InvoiceTableRow = ({
 
   useEffect(() => {
     if (inventorySettings?.partyWiseItemRate && partyWiseItemRate) {
+      programmaticUnitChangeRef.current = true;
       if (partyWiseItemRate?.secondary_unit) {
-        onUnitChange(getConversionRate);
+        setCurrentUnitValue(getConversionRate);
         setValue(`invoiceItems.${index}.secondaryUnit`, true);
       } else {
-        onUnitChange(0);
+        setCurrentUnitValue(0);
         setValue(`invoiceItems.${index}.secondaryUnit`, false);
       }
       setValue(`invoiceItems.${index}.rate`, Number(partyWiseItemRate?.rate));
@@ -246,7 +249,8 @@ const InvoiceTableRow = ({
         });
       }
       setUnits(units);
-      onUnitChange(0);
+      programmaticUnitChangeRef.current = true;
+      setCurrentUnitValue(0);
       if (
         itemField?.partyWiseItemRate &&
         inventorySettings?.partyWiseItemRate
@@ -366,7 +370,8 @@ const InvoiceTableRow = ({
                         });
                       }
                       setUnits(units);
-                      onUnitChange(0);
+                      programmaticUnitChangeRef.current = true;
+                      setCurrentUnitValue(0);
                       if (index === totalFields - 1) {
                         append(
                           {
@@ -437,6 +442,7 @@ const InvoiceTableRow = ({
                 ref={inputRef}
                 partyWiseItemRate={partyWiseItemRate}
                 currentUnitValue={currentUnitValue}
+                programmaticUnitChangeRef={programmaticUnitChangeRef}
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
@@ -472,7 +478,7 @@ const InvoiceTableRow = ({
                     `invoiceItems.${index}.secondaryUnit`,
                     conversionRate ? true : false,
                   );
-                  onUnitChange(conversionRate);
+                  setCurrentUnitValue(conversionRate);
 
                   if (Number(conversionRate) > 0) {
                     setIsSecondaryUnitSelected(true);
@@ -754,7 +760,8 @@ const InvoiceTableRow = ({
             });
           }
           setUnits(units);
-          onUnitChange(0);
+          programmaticUnitChangeRef.current = true;
+          setCurrentUnitValue(0);
           const invoiceItemsIdxSet = new Set(
             invoiceItems?.map((obj) => obj.idx),
           );
@@ -788,6 +795,7 @@ const InvoiceInputCell = React.forwardRef(
       taxRate,
       currentUnitValue,
       onUnitChange,
+      programmaticUnitChangeRef,
       decimalPlace = 2,
       discAmount,
       taxAmount,
@@ -937,7 +945,16 @@ const InvoiceInputCell = React.forwardRef(
               <Select
                 value={currentUnitValue}
                 onValueChange={(unit) => {
-                  onUnitChange(Number(unit));
+                  const newValue = Number(unit);
+                  // Skip if this is a programmatic change, not user interaction
+                  if (programmaticUnitChangeRef?.current) {
+                    programmaticUnitChangeRef.current = false;
+                    return;
+                  }
+                  // Only trigger onUnitChange when user selects a different value
+                  if (onUnitChange && newValue !== currentUnitValue) {
+                    onUnitChange(newValue);
+                  }
                 }}
               >
                 <SelectTrigger
