@@ -143,7 +143,13 @@ const ScanBarcodeDialogContent = ({
     const defaultRate = isPurchase
       ? Number(item.purchase_price)
       : Number(item.sales_price);
-    const rate = item?.partyWiseItemRate?.rate ?? defaultRate;
+
+    const rateWithWholesale =
+      item.wholesale_quantity && item?.count >= Number(item.wholesale_quantity)
+        ? Number(item.wholesale_price)
+        : defaultRate;
+
+    const rate = item?.partyWiseItemRate?.rate ?? rateWithWholesale;
 
     return {
       idx: "",
@@ -368,6 +374,10 @@ const ScanBarcodeDialogContent = ({
                       placeholder="enterOrScanCode"
                       autoComplete="off"
                       {...field}
+                      onChange={(e) => {
+                        // Remove spaces from the input
+                        field.onChange(e.target.value.replace(/\s/g, ""));
+                      }}
                     />
                   </FormControl>
                   <IconButton

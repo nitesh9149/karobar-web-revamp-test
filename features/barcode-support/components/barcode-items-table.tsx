@@ -131,6 +131,7 @@ const BarcodeItemsTableRow = ({
           count={quantityField.value}
           setCount={quantityField.onChange}
           disabled={false}
+          limit={500}
         />
         <IconButton intent="ghost" aria-label="Remove Item" onClick={onRemove}>
           <RedCrossIcon />

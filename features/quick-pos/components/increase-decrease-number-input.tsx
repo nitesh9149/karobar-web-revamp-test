@@ -6,6 +6,7 @@ const IncreaseOrDecreaseNumberInput = ({
   count,
   setCount,
   disabled = true,
+  limit = 99999999,
 }) => {
   const [inputValue, setInputValue] = useState(count.toString());
 
@@ -27,10 +28,17 @@ const IncreaseOrDecreaseNumberInput = ({
     const regex = /^\d{1,8}$/;
 
     if (regex.test(value)) {
-      setInputValue(value);
       const numValue = parseInt(value, 10);
-      if (!isNaN(numValue) && numValue > 0) {
-        setCount(numValue);
+      // Only allow values up to the limit
+      if (!isNaN(numValue) && numValue <= limit) {
+        setInputValue(value);
+        if (numValue > 0) {
+          setCount(numValue);
+        }
+      } else if (!isNaN(numValue) && numValue > limit) {
+        // Cap at limit
+        setInputValue(limit.toString());
+        setCount(limit);
       }
     }
   };
@@ -43,6 +51,10 @@ const IncreaseOrDecreaseNumberInput = ({
     if (value === "" || isNaN(numValue) || numValue < 1) {
       setCount(1);
       setInputValue("1");
+    } else if (numValue > limit) {
+      // Cap at limit
+      setCount(limit);
+      setInputValue(limit.toString());
     } else {
       setInputValue(numValue.toString());
     }
@@ -84,7 +96,7 @@ const IncreaseOrDecreaseNumberInput = ({
         onClick={() => {
           setCount(count + 1);
         }}
-        disabled={count >= 99999999}
+        disabled={count >= limit}
         intent="neutralAccent"
         className="w-7 h-7"
       >
