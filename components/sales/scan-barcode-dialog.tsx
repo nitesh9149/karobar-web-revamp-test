@@ -383,6 +383,11 @@ const ScanBarcodeDialogContent = ({
                       placeholder="enterOrScanCode"
                       autoComplete="off"
                       {...field}
+                      onChange={(e) => {
+                        // Prevent leading spaces, only allow space after something is typed
+                        const value = e.target.value.replace(/^\s+/, "");
+                        field.onChange(value);
+                      }}
                     />
                   </FormControl>
                   <IconButton
