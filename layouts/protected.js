@@ -129,6 +129,8 @@ const routePermissionMapping = {
     "edit_transaction_settings",
   "/settings/feature-settings/transactions/prefix/estimate":
     "edit_transaction_settings",
+
+  "/business-tools/barcode-generator": "view_item",
 };
 
 const personalFinanceRestrictedRoutes = [
