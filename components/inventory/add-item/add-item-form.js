@@ -819,14 +819,6 @@ export const AddItemForm = ({
                           endIconClassName={cn("pe-1 cursor-pointer")}
                           className={!field.value && "pe-24"}
                           {...field}
-                          onChange={(e) => {
-                            const value = e.target.value;
-                            // Only allow A-Z and 0-9, convert to uppercase
-                            const filteredValue = value
-                              .toUpperCase()
-                              .replace(/[^A-Z0-9]/g, "");
-                            field.onChange(filteredValue);
-                          }}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
@@ -1028,10 +1020,8 @@ function useAddInventoryFormSchema() {
       wholesaleQuantity: z.coerce.number().optional(),
       code: z
         .string()
-        .max(50, { message: t("itemCodeLimit") })
-        .refine((val) => !val || /^[A-Z0-9]*$/i.test(val), {
-          message: t("onlyAlphanumericCharactersAllowed"),
-        })
+        .max(20, { message: t("itemCodeLimit") })
+
         .optional(),
       hsCode: z.string().optional(),
       description: z

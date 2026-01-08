@@ -1223,10 +1223,12 @@ function useSidebarOptions() {
                       title: "notebook",
                       href: "/business-tools/notebook",
                     },
-                {
-                  title: "barcodeGenerator",
-                  href: "/business-tools/barcode-generator",
-                },
+                !isPermissionViewItem
+                  ? null
+                  : {
+                      title: "barcodeGenerator",
+                      href: "/business-tools/barcode-generator",
+                    },
               ],
             },
             // {
