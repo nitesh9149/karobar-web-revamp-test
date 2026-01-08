@@ -143,7 +143,22 @@ const ScanBarcodeDialogContent = ({
     const defaultRate = isPurchase
       ? Number(item.purchase_price)
       : Number(item.sales_price);
-    const rate = item?.partyWiseItemRate?.rate ?? defaultRate;
+
+    let rate = defaultRate;
+
+    if (
+      item?.partyWiseItemRate?.changed &&
+      item?.partyWiseItemRate?.secondary_unit
+    ) {
+      rate = Number(item.partyWiseItemRate?.rate);
+    } else if (
+      Number(item.wholesale_quantity) &&
+      item?.count >= Number(item.wholesale_quantity)
+    ) {
+      rate = Number(item.wholesale_price);
+    } else if (item?.partyWiseItemRate?.changed) {
+      rate = Number(item.partyWiseItemRate?.rate);
+    }
 
     return {
       idx: "",
@@ -168,7 +183,7 @@ const ScanBarcodeDialogContent = ({
       taxPercent: "",
       taxAmount: "",
       amount: "",
-      secondaryUnit: false,
+      secondaryUnit: item?.partyWiseItemRate?.secondary_unit || false,
       fromBarcodeScan: true,
       partyWiseItemRate: item?.partyWiseItemRate || null,
       rate: rate,
@@ -368,6 +383,11 @@ const ScanBarcodeDialogContent = ({
                       placeholder="enterOrScanCode"
                       autoComplete="off"
                       {...field}
+                      onChange={(e) => {
+                        // Prevent leading spaces, only allow space after something is typed
+                        const value = e.target.value.replace(/^\s+/, "");
+                        field.onChange(value);
+                      }}
                     />
                   </FormControl>
                   <IconButton

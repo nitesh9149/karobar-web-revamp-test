@@ -6,6 +6,7 @@ const IncreaseOrDecreaseNumberInput = ({
   count,
   setCount,
   disabled = true,
+  limit = 99999999,
 }) => {
   const [inputValue, setInputValue] = useState(count.toString());
 
@@ -23,28 +24,38 @@ const IncreaseOrDecreaseNumberInput = ({
       return;
     }
 
-    // Regex: up to 8 digits before decimal, optional decimal with up to 2 digits after
-    const regex = /^\d{0,8}(\.\d{0,2})?$/;
+    // Regex: only positive integers up to 8 digits
+    const regex = /^\d{1,8}$/;
 
     if (regex.test(value)) {
-      setInputValue(value);
-      const numValue = parseFloat(value);
-      if (!isNaN(numValue) && numValue >= 0) {
-        setCount(numValue);
+      const numValue = parseInt(value, 10);
+      // Only allow values up to the limit
+      if (!isNaN(numValue) && numValue <= limit) {
+        setInputValue(value);
+        if (numValue > 0) {
+          setCount(numValue);
+        }
+      } else if (!isNaN(numValue) && numValue > limit) {
+        // Cap at limit
+        setInputValue(limit.toString());
+        setCount(limit);
       }
     }
   };
 
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    const numValue = parseFloat(value);
+    const numValue = parseInt(value, 10);
 
     // If empty or invalid or less than minimum, reset to 1
     if (value === "" || isNaN(numValue) || numValue < 1) {
       setCount(1);
       setInputValue("1");
+    } else if (numValue > limit) {
+      // Cap at limit
+      setCount(limit);
+      setInputValue(limit.toString());
     } else {
-      // Format to remove trailing zeros and unnecessary decimal point
       setInputValue(numValue.toString());
     }
   };
@@ -69,7 +80,7 @@ const IncreaseOrDecreaseNumberInput = ({
 
       <input
         type="text"
-        inputMode="decimal"
+        inputMode="numeric"
         disabled={disabled}
         value={inputValue}
         onChange={handleInputChange}
@@ -85,7 +96,7 @@ const IncreaseOrDecreaseNumberInput = ({
         onClick={() => {
           setCount(count + 1);
         }}
-        disabled={count >= 99999999}
+        disabled={count >= limit}
         intent="neutralAccent"
         className="w-7 h-7"
       >

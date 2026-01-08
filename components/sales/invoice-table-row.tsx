@@ -49,7 +49,7 @@ const InvoiceTableRow = ({
   const [showItemDialog, setShowItemDialog] = useState(false);
   const [itemName, setItemName] = useState("");
   const [units, setUnits] = useState([]);
-  const [currentUnitValue, onUnitChange] = useState(0);
+  const [currentUnitValue, setCurrentUnitValue] = useState(0);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
     editMode ? true : false,
@@ -64,7 +64,7 @@ const InvoiceTableRow = ({
 
   const [isInitialMount, setIsInitialMount] = useState(true);
 
-  const [isSecondaryUnitSelected, setIsSecondaryUnitSelected] = useState(false);
+  const [isUnitSelected, setIsUnitSelected] = useState(false);
   const [partyWiseItemRate, setPartyWiseItemRate] = useState(null);
 
   const { inventorySettings } = useBusinessStore(
@@ -77,6 +77,8 @@ const InvoiceTableRow = ({
 
   const inputRef = useRef();
   const barcodeInitializedRef = useRef(false);
+  const programmaticUnitChangeRef = useRef(false);
+  const userOverriddenUnitRef = useRef(false);
 
   const isPurchase = type === "purchase" || type === "purchase-return";
 
@@ -179,7 +181,7 @@ const InvoiceTableRow = ({
       }
       setUnits(units);
       if (isSecondaryUnitEnabled) {
-        onUnitChange(itemField?.name?.conversion_rate);
+        setCurrentUnitValue(itemField?.name?.conversion_rate);
       }
       setIsInitialMount(false);
     }
@@ -209,13 +211,27 @@ const InvoiceTableRow = ({
     } catch (error) {}
   };
 
+  const wholeSaleApplied = !!(
+    Number(quantity) >= wholeSale?.wholesaleQuantity &&
+    wholeSale?.wholesaleQuantity &&
+    !isSecondaryUnitEnabled
+  );
+
   useEffect(() => {
-    if (inventorySettings?.partyWiseItemRate && partyWiseItemRate) {
+    if (
+      inventorySettings?.partyWiseItemRate &&
+      partyWiseItemRate &&
+      !wholeSaleApplied &&
+      !userOverriddenUnitRef.current
+    ) {
+      programmaticUnitChangeRef.current = !!(
+        partyWiseItemRate?.changed && partyWiseItemRate?.secondary_unit
+      );
       if (partyWiseItemRate?.secondary_unit) {
-        onUnitChange(getConversionRate);
+        setCurrentUnitValue(getConversionRate);
         setValue(`invoiceItems.${index}.secondaryUnit`, true);
       } else {
-        onUnitChange(0);
+        setCurrentUnitValue(0);
         setValue(`invoiceItems.${index}.secondaryUnit`, false);
       }
       setValue(`invoiceItems.${index}.rate`, Number(partyWiseItemRate?.rate));
@@ -225,28 +241,16 @@ const InvoiceTableRow = ({
     setValue,
     inventorySettings?.partyWiseItemRate,
     getConversionRate,
+    wholeSaleApplied,
   ]);
 
   useEffect(() => {
     // Only run once when item is from barcode scan and hasn't been initialized
     if (itemField?.fromBarcodeScan && !barcodeInitializedRef.current) {
       barcodeInitializedRef.current = true;
+      // Reset user override flag for barcode scanned items
+      userOverriddenUnitRef.current = false;
 
-      const units = [];
-      if (itemField?.name?.primary_unit_title) {
-        units.push({
-          title: itemField?.name?.primary_unit_title,
-          value: 0,
-        });
-      }
-      if (itemField?.name?.secondary_unit_title) {
-        units.push({
-          title: itemField?.name?.secondary_unit_title,
-          value: itemField?.name?.conversion_rate,
-        });
-      }
-      setUnits(units);
-      onUnitChange(0);
       if (
         itemField?.partyWiseItemRate &&
         inventorySettings?.partyWiseItemRate
@@ -269,6 +273,24 @@ const InvoiceTableRow = ({
           Number(itemField?.name?.secondary_unit_sales_price),
         );
       }
+
+      const units = [];
+      if (itemField?.name?.primary_unit_title) {
+        units.push({
+          title: itemField?.name?.primary_unit_title,
+          value: 0,
+        });
+      }
+      if (itemField?.name?.secondary_unit_title) {
+        units.push({
+          title: itemField?.name?.secondary_unit_title,
+          value: itemField?.name?.conversion_rate,
+        });
+      }
+      setUnits(units);
+
+      setCurrentUnitValue(0);
+
       const invoiceItemsIdxSet = new Set(invoiceItems?.map((obj) => obj.idx));
       const missingObjects = transactionItems?.filter(
         (obj) => !invoiceItemsIdxSet?.has(obj?.idx),
@@ -314,6 +336,8 @@ const InvoiceTableRow = ({
                       setShowItemDialog(true);
                       setItemName(data?.name);
                     } else if (data?.idx) {
+                      // Reset user override flag when a new item is selected
+                      userOverriddenUnitRef.current = false;
                       form.setValue(`invoiceItems.${index}.idx`, "");
                       form.setValue(`invoiceItems.${index}.name`, data);
                       form.setValue(`invoiceItems.${index}.quantity`, 1);
@@ -366,7 +390,7 @@ const InvoiceTableRow = ({
                         });
                       }
                       setUnits(units);
-                      onUnitChange(0);
+                      setCurrentUnitValue(0);
                       if (index === totalFields - 1) {
                         append(
                           {
@@ -437,6 +461,7 @@ const InvoiceTableRow = ({
                 ref={inputRef}
                 partyWiseItemRate={partyWiseItemRate}
                 currentUnitValue={currentUnitValue}
+                programmaticUnitChangeRef={programmaticUnitChangeRef}
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
@@ -472,11 +497,12 @@ const InvoiceTableRow = ({
                     `invoiceItems.${index}.secondaryUnit`,
                     conversionRate ? true : false,
                   );
-                  onUnitChange(conversionRate);
+                  setCurrentUnitValue(conversionRate);
 
-                  if (Number(conversionRate) > 0) {
-                    setIsSecondaryUnitSelected(true);
-                  }
+                  // Mark that user has manually overridden the unit selection
+                  userOverriddenUnitRef.current = true;
+
+                  setIsUnitSelected(true);
                 }}
                 name="quantity"
                 onChange={(value) => {
@@ -501,7 +527,7 @@ const InvoiceTableRow = ({
                       `invoiceItems.${index}.rate`,
                       Number(SaleOrPurchasePrice),
                     );
-                    setIsSecondaryUnitSelected(false);
+                    setIsUnitSelected(false);
                   }
                   if (!value) {
                     setValue(`invoiceItems.${index}.amount`, "");
@@ -529,7 +555,7 @@ const InvoiceTableRow = ({
                 }
                 isSecondaryUnitEnabled={isSecondaryUnitEnabled}
                 partyWiseItemRate={partyWiseItemRate}
-                isSecondaryUnitSelected={isSecondaryUnitSelected}
+                isUnitSelected={isUnitSelected}
                 disablePartyWiseItemRate={disablePartyWiseItemRate}
                 onChange={(value) => {
                   setIsTotalDiscountFocused(false);
@@ -754,7 +780,7 @@ const InvoiceTableRow = ({
             });
           }
           setUnits(units);
-          onUnitChange(0);
+          setCurrentUnitValue(0);
           const invoiceItemsIdxSet = new Set(
             invoiceItems?.map((obj) => obj.idx),
           );
@@ -788,6 +814,7 @@ const InvoiceInputCell = React.forwardRef(
       taxRate,
       currentUnitValue,
       onUnitChange,
+      programmaticUnitChangeRef,
       decimalPlace = 2,
       discAmount,
       taxAmount,
@@ -795,7 +822,7 @@ const InvoiceInputCell = React.forwardRef(
       partyWiseItemRate = null,
       value,
       isSecondaryUnitEnabled = false,
-      isSecondaryUnitSelected = false,
+      isUnitSelected = false,
       wholeSaleApplied = false,
       disablePartyWiseItemRate = true,
       ...props
@@ -868,7 +895,7 @@ const InvoiceInputCell = React.forwardRef(
           (!isSecondaryUnitEnabled && !partyWiseItemRate?.secondary_unit))
       ) &&
       !wholeSaleApplied &&
-      !isSecondaryUnitSelected;
+      !isUnitSelected;
 
     useEffect(() => {
       if (partyWiseItemRate) {
@@ -937,7 +964,16 @@ const InvoiceInputCell = React.forwardRef(
               <Select
                 value={currentUnitValue}
                 onValueChange={(unit) => {
-                  onUnitChange(Number(unit));
+                  const newValue = Number(unit);
+                  // Skip if this is a programmatic change, not user interaction
+                  if (programmaticUnitChangeRef?.current) {
+                    programmaticUnitChangeRef.current = false;
+                    return;
+                  }
+                  // Only trigger onUnitChange when user selects a different value
+                  if (onUnitChange && newValue !== currentUnitValue) {
+                    onUnitChange(newValue);
+                  }
                 }}
               >
                 <SelectTrigger

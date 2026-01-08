@@ -9,12 +9,6 @@ import { BarcodeSection } from "./barcode";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 
-function isValidBarcodeCode(code) {
-  if (!code) return false;
-  const alphanumericRegex = /^[a-zA-Z0-9]+$/;
-  return code.length <= 20 && alphanumericRegex.test(code);
-}
-
 function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
   const { t } = useTranslation();
   const quantityFormatter = useQuantityFormatter();
@@ -135,15 +129,13 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           value={itemDetail?.description}
         />
       </div>
-      {itemDetail?.code &&
-        enableBarcodeScan &&
-        isValidBarcodeCode(itemDetail.code) && (
-          <BarcodeSection
-            code={itemDetail.code}
-            price={itemDetail?.purchase_price}
-            name={itemDetail?.name}
-          />
-        )}
+      {itemDetail?.code && enableBarcodeScan && (
+        <BarcodeSection
+          code={itemDetail.code}
+          price={itemDetail?.purchase_price}
+          name={itemDetail?.name}
+        />
+      )}
     </>
   );
 }

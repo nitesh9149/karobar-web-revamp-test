@@ -16,6 +16,9 @@ function DashboardQuickActions({ privacyMode }) {
   );
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense",
+  );
 
   return (
     <Fragment>
@@ -82,16 +85,20 @@ function DashboardQuickActions({ privacyMode }) {
         </Fragment>
       )}
 
-      <AddTransactionDropdownMenu
-        hideExpense={isPersonalFinance}
-        hideIncome={isPersonalFinance}
-        hideSales={!isPersonalFinance}
-        hidePurchase={!isPersonalFinance}
-      >
-        <Button size="2" intent="outline" iconStart={UnfoldIcon}>
-          {t(privacyMode ? "more" : "addMore")}
-        </Button>
-      </AddTransactionDropdownMenu>
+      {(isPermissionCreateSale ||
+        isPermissionCreatePurchase ||
+        isPermissionCreateIncomeExpense) && (
+        <AddTransactionDropdownMenu
+          hideExpense={isPersonalFinance}
+          hideIncome={isPersonalFinance}
+          hideSales={!isPersonalFinance}
+          hidePurchase={!isPersonalFinance}
+        >
+          <Button size="2" intent="outline" iconStart={UnfoldIcon}>
+            {t(privacyMode ? "more" : "addMore")}
+          </Button>
+        </AddTransactionDropdownMenu>
+      )}
     </Fragment>
   );
 }
