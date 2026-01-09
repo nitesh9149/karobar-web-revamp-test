@@ -158,6 +158,7 @@ const BarcodePdf = () => {
     business,
     includeOptions,
     currencyPositionFormatter,
+    t,
   } = useBridgeContext();
 
   const {
@@ -217,6 +218,9 @@ const BarcodePdf = () => {
     return "A4";
   };
 
+  const mrpTitle = t("mrp");
+  const priceTitle = t("price");
+
   return (
     <Document>
       {pages.map((pageItems, pageIndex) => {
@@ -259,10 +263,10 @@ const BarcodePdf = () => {
                     if (isLabelPrinter) {
                       const priceText = [
                         includeMRP
-                          ? `MRP: ${currencyPositionFormatter(item?.mrp, { showCurrencySymbol: includeCurrency })}`
+                          ? `${mrpTitle}: ${currencyPositionFormatter(item?.mrp, { showCurrencySymbol: includeCurrency })}`
                           : "",
                         includePrice
-                          ? `PRICE: ${currencyPositionFormatter(item?.price, { showCurrencySymbol: includeCurrency })}`
+                          ? `${priceTitle}: ${currencyPositionFormatter(item?.price, { showCurrencySymbol: includeCurrency })}`
                           : "",
                       ]
                         .filter(Boolean)
@@ -465,7 +469,7 @@ const BarcodePdf = () => {
                         >
                           {includeMRP && (
                             <Text>
-                              MRP:{" "}
+                              {mrpTitle}:{" "}
                               {currencyPositionFormatter(item?.mrp, {
                                 showCurrencySymbol: includeCurrency,
                               })}
@@ -474,7 +478,7 @@ const BarcodePdf = () => {
                           {"  "}
                           {includePrice && (
                             <Text>
-                              PRICE:{" "}
+                              {priceTitle}:{" "}
                               {currencyPositionFormatter(item?.price, {
                                 showCurrencySymbol: includeCurrency,
                               })}
