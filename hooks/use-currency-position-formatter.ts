@@ -7,14 +7,14 @@ import { useCallback } from "react";
 import { useTranslation } from "@/lib/next-i18next";
 
 function useCurrencyPositionFormatter(
-  options: { privacyMode?: boolean; showCurrencySymbol?: boolean } = {
-    privacyMode: false,
-    showCurrencySymbol: true,
-  },
+  options: { privacyMode?: boolean; showCurrencySymbol?: boolean } = {},
 ) {
   const { t } = useTranslation();
   const numberFormatter = useNumberFormatter();
   const decimalFormatter = useDecimalPlaceFormatter();
+
+  const optionsPrivacyMode = options.privacyMode ?? false;
+  const optionsShowCurrencySymbol = options.showCurrencySymbol ?? true;
 
   const { currency, currencyPosition } = useUserStore(
     useShallow((state) => ({
@@ -31,13 +31,12 @@ function useCurrencyPositionFormatter(
         formattedStr?: string;
         currencyPosition?: string;
         showCurrencySymbol?: boolean;
-      } = {
-        privacyMode: false,
-        showCurrencySymbol: true,
-      },
+      } = {},
     ) => {
-      const privacyMode = formatterOptions.privacyMode || options.privacyMode;
+      const privacyMode = formatterOptions.privacyMode ?? optionsPrivacyMode;
       const currencyPos = formatterOptions.currencyPosition ?? currencyPosition;
+      const showCurrencySymbol =
+        formatterOptions.showCurrencySymbol ?? optionsShowCurrencySymbol;
 
       if (formatterOptions.formattedStr && privacyMode) {
         return formatterOptions.formattedStr;
@@ -47,10 +46,9 @@ function useCurrencyPositionFormatter(
         ? "X".repeat(6)
         : numberFormatter(decimalFormatter(+number));
 
-      const translatedCurrencyCode =
-        formatterOptions.showCurrencySymbol && options.showCurrencySymbol
-          ? t(currency.translation || "npr")
-          : "";
+      const translatedCurrencyCode = showCurrencySymbol
+        ? t(currency.translation || "npr")
+        : "";
 
       if (CurrencyPositionEnum.start === currencyPos) {
         formattedStr = translatedCurrencyCode + " " + formattedStr;
@@ -70,8 +68,8 @@ function useCurrencyPositionFormatter(
       currencyPosition,
       decimalFormatter,
       numberFormatter,
-      options.privacyMode,
-      options.showCurrencySymbol,
+      optionsPrivacyMode,
+      optionsShowCurrencySymbol,
     ],
   );
 

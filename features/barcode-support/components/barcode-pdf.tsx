@@ -158,6 +158,7 @@ const BarcodePdf = () => {
     business,
     includeOptions,
     currencyPositionFormatter,
+    t,
   } = useBridgeContext();
 
   const {
@@ -217,6 +218,9 @@ const BarcodePdf = () => {
     return "A4";
   };
 
+  const mrpTitle = t("mrp");
+  const priceTitle = t("price");
+
   return (
     <Document>
       {pages.map((pageItems, pageIndex) => {
@@ -259,10 +263,10 @@ const BarcodePdf = () => {
                     if (isLabelPrinter) {
                       const priceText = [
                         includeMRP
-                          ? `MRP: ${currencyPositionFormatter(item?.mrp, { showCurrencySymbol: includeCurrency })}`
+                          ? `${mrpTitle}: ${currencyPositionFormatter(item?.mrp, { showCurrencySymbol: includeCurrency })}`
                           : "",
                         includePrice
-                          ? `PRICE: ${currencyPositionFormatter(item?.price, { showCurrencySymbol: includeCurrency })}`
+                          ? `${priceTitle}: ${currencyPositionFormatter(item?.price, { showCurrencySymbol: includeCurrency })}`
                           : "",
                       ]
                         .filter(Boolean)
@@ -289,9 +293,20 @@ const BarcodePdf = () => {
                         ? yOffset + fontSize.price + 3
                         : yOffset;
 
-                      const barcodeY = yOffset;
+                      // Check if there's any text above the barcode
+                      const hasTextAbove =
+                        includeBusinessName || includeItemName || priceText;
+
+                      // Calculate total barcode section height (barcode + number below it)
+                      const barcodeSectionHeight =
+                        config.barcodeHeight + fontSize.barcode + 2;
+
+                      // If no text above, center the barcode vertically
+                      const barcodeY = hasTextAbove
+                        ? yOffset
+                        : (labelHeight - barcodeSectionHeight) / 2;
                       const barcodeNumberY =
-                        yOffset + config.barcodeHeight + fontSize.barcode + 2;
+                        barcodeY + config.barcodeHeight + fontSize.barcode + 2;
 
                       return (
                         <View
@@ -359,12 +374,15 @@ const BarcodePdf = () => {
                               <G>
                                 {item.barcodeEncoding.bars.map(
                                   (bar, barIndex) => {
+                                    const barcodeGap = labelWidth * 0.2; // 20% gap on each side
+                                    const barcodeWidth =
+                                      labelWidth - barcodeGap * 2;
                                     const scale =
-                                      labelWidth / item.barcodeEncoding.width;
+                                      barcodeWidth / item.barcodeEncoding.width;
                                     return (
                                       <Rect
                                         key={barIndex}
-                                        x={bar.x * scale}
+                                        x={barcodeGap + bar.x * scale}
                                         y={barcodeY}
                                         width={bar.width * scale}
                                         height={config.barcodeHeight}
@@ -451,7 +469,7 @@ const BarcodePdf = () => {
                         >
                           {includeMRP && (
                             <Text>
-                              MRP:{" "}
+                              {mrpTitle}:{" "}
                               {currencyPositionFormatter(item?.mrp, {
                                 showCurrencySymbol: includeCurrency,
                               })}
@@ -460,7 +478,7 @@ const BarcodePdf = () => {
                           {"  "}
                           {includePrice && (
                             <Text>
-                              PRICE:{" "}
+                              {priceTitle}:{" "}
                               {currencyPositionFormatter(item?.price, {
                                 showCurrencySymbol: includeCurrency,
                               })}

@@ -490,6 +490,7 @@ const BarcodeItemCard = ({ field, remove, index, update }) => {
           count={field.count || 1}
           setCount={handleCountChange}
           disabled={false}
+          enableDecimal
         />
         <IconButton intent="ghost" onClick={() => remove(index)}>
           <RedCrossIcon />
