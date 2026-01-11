@@ -20,7 +20,7 @@ import {
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import Image from "next/image";
 import { forwardRef, Fragment, useEffect, useState } from "react";
-import { useActivateTrial } from "../queries-mutations";
+import { useActivateTrial, useTrialPackage } from "../queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useToast } from "@/hooks/use-toast";
 import { SubscriptionDialog } from "./extend-plan-card";
@@ -41,6 +41,10 @@ function UpgradePaymentSection({ proPlan }) {
   const { mutate: logout, isSuccess, isPending } = useLogout();
   const [openSubscriptionDialog, setOpenSubscriptionDialog] = useState(false);
 
+  const { data: trialPackage } = useTrialPackage();
+
+  console.log("trialPackage", trialPackage);
+
   const isPlanExpired =
     user?.subscription === "paid" &&
     user?.subscriptionExpired &&
@@ -51,7 +55,7 @@ function UpgradePaymentSection({ proPlan }) {
     user?.trialUser &&
     user?.trialExpired;
 
-  const allFeatures = proPlan?.pros;
+  const allFeatures = trialPackage?.features;
 
   return (
     <Fragment>
@@ -196,9 +200,13 @@ function UpgradePaymentSection({ proPlan }) {
               </SubscriptionDialog>
 
               {!isTrialExpired && !isPlanExpired && (
-                <FreeTrialDialog>
+                <FreeTrialDialog
+                  webTrialDuration={trialPackage?.web_trial_duration}
+                >
                   <Button intent="outline" className="w-full h-12 rounded-5">
-                    {t("start7DaysFreeTrial")}
+                    {t("start7DaysFreeTrial", {
+                      noOfDays: trialPackage?.web_trial_duration,
+                    })}
                   </Button>
                 </FreeTrialDialog>
               )}
@@ -314,7 +322,7 @@ function ViewFeatureDialog({ features, children }) {
   );
 }
 
-function FreeTrialDialog({ children }) {
+function FreeTrialDialog({ children, webTrialDuration }) {
   const { toast } = useToast();
   const { t } = useTranslation();
   const [openDialog, setOpenDialog] = useState(false);
@@ -370,7 +378,9 @@ function FreeTrialDialog({ children }) {
             <ol className="list-decimal ml-4 space-y-1">
               <li>
                 <span className="font-medium">{t("duration")} 🕒: </span>
-                {t("freeTrialValidFor7DaysFromTheDateOfActivation")}
+                {t("freeTrialValidFor7DaysFromTheDateOfActivation", {
+                  noOfDays: webTrialDuration,
+                })}
               </li>
               <li>
                 <span className="font-medium">
