@@ -452,7 +452,7 @@ function SubscriptionDialogContent({
         }
         document.body.appendChild(form);
         form.submit();
-      } else if (data?.payment_method === "qr") {
+      } else if (data?.payment_method === "fonepay_dynamic_qr") {
         setFonePayData(data?.fonepay_data);
       }
     },
@@ -669,7 +669,7 @@ function SubscriptionDialogContent({
                     onClick={() => {
                       if (
                         paymentMode === "qr-payment" ||
-                        paymentMode === "qr"
+                        paymentMode === "fonepay_dynamic_qr"
                       ) {
                         showQrContent(paymentMode);
                       }
@@ -733,7 +733,7 @@ function QrDialog({
   proPlan,
   price,
   currentPlan,
-  paymentMode = "qr",
+  paymentMode = "fonepay_dynamic_qr",
   fonePayData,
   setFonePayData,
   type,
@@ -780,7 +780,7 @@ function QrDialog({
   });
 
   const qrPaymentInstructions =
-    paymentMode === "qr"
+    paymentMode === "fonepay_dynamic_qr"
       ? [
           t("openMobileBankingPaymentApp"),
           t("scanTheAboveQR"),
@@ -840,6 +840,13 @@ function QrDialog({
           title="payViaQr"
           hidden={isLoadingDialogOpen || congratulationsDialogOpen}
           className="max-w-[700px]"
+          hideCross={isQrScanned}
+          onInteractOutside={(e) => {
+            if (isQrScanned) e.preventDefault();
+          }}
+          onEscapeKeyDown={(e) => {
+            if (isQrScanned) e.preventDefault();
+          }}
         >
           <div className="flex flex-col gap-4 pt-4">
             <SubscriptionPlanCardBackground
@@ -880,7 +887,7 @@ function QrDialog({
                     </div>
                   )}
                 </figure>
-                {paymentMode === "qr" && (
+                {paymentMode === "fonepay_dynamic_qr" && (
                   <div className="flex items-center gap-1">
                     {isQrScanned ? (
                       <>
@@ -921,7 +928,7 @@ function QrDialog({
                     </li>
                   ))}
                 </ul>
-                {paymentMode === "qr" && (
+                {paymentMode === "fonepay_dynamic_qr" && (
                   <ButtonWithLoader
                     disabledAndLoading={verifyFonepayQrMutation.isPending}
                     onClick={() => {
@@ -1364,18 +1371,25 @@ function usePaymentTypes() {
     {
       label: t("qrPayment"),
       value: "qr-payment",
-      image: <Image src="/img/qr-icon.png" width="24" height="24" alt="qr" />,
+      image: (
+        <Image src="/img/qr-icon.png" width="24" height="24" alt="qr-payment" />
+      ),
     },
     {
       label: "Connect IPS",
       value: "connect_ips",
       image: (
-        <Image src="/img/connect-ips.png" width="24" height="24" alt="qr" />
+        <Image
+          src="/img/connect-ips.png"
+          width="24"
+          height="24"
+          alt="connect_ips"
+        />
       ),
     },
     {
       label: "Fonepay QR",
-      value: "qr",
+      value: "fonepay_dynamic_qr",
       image: (
         <Image src="/img/fonepay.png" width="24" height="24" alt="fonepay" />
       ),
@@ -1442,7 +1456,7 @@ const LoadingDialogContent = ({
   const { t } = useTranslation();
   const createPaymentMutation = useCreatePayment({
     onSuccess: (data) => {
-      if (data?.payment_method === "qr") {
+      if (data?.payment_method === "fonepay_dynamic_qr") {
         setFonePayData(data?.fonepay_data);
       }
     },
@@ -1451,12 +1465,12 @@ const LoadingDialogContent = ({
   useEffect(() => {
     mixpanel.trackBuySubscriptionCTA({
       plan: proPlan.title,
-      paymentMethod: "qr",
+      paymentMethod: "fonepay_dynamic_qr",
       isExtend: type === "extend",
     });
     createPaymentMutation.mutate({
       amount: price,
-      payment_method: "qr",
+      payment_method: "fonepay_dynamic_qr",
       payment_type: type,
       package: proPlan.idx,
       ...(currentPlan && {
