@@ -20,6 +20,10 @@ const businessTypes = [
     label: "manufacturer",
     value: "manufacturer",
   },
+  {
+    label: "service",
+    value: "service",
+  },
 ];
 
 export { businessTypes };
