@@ -6,6 +6,8 @@ const IncreaseOrDecreaseNumberInput = ({
   count,
   setCount,
   disabled = true,
+  limit = 99999999,
+  enableDecimal = false,
 }) => {
   const [inputValue, setInputValue] = useState(count.toString());
 
@@ -23,21 +25,44 @@ const IncreaseOrDecreaseNumberInput = ({
       return;
     }
 
-    // Only allow numbers
-    const numValue = parseInt(value, 10);
-    if (!isNaN(numValue) && numValue >= 1 && numValue <= 99999999) {
-      setInputValue(value);
-      setCount(numValue);
+    // Regex: integers up to 8 digits, or decimals up to 2 decimal places if enabled
+    const regex = enableDecimal ? /^\d{1,8}(\.\d{0,2})?$/ : /^\d{1,8}$/;
+
+    if (regex.test(value)) {
+      const numValue = parseFloat(value);
+      // Only allow values up to the limit
+      if (!isNaN(numValue) && numValue <= limit) {
+        setInputValue(value);
+        if (numValue > 0) {
+          setCount(enableDecimal ? numValue : Math.floor(numValue));
+        }
+      } else if (!isNaN(numValue) && numValue > limit) {
+        // Cap at limit
+        setInputValue(limit.toString());
+        setCount(limit);
+      }
     }
   };
 
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const value = e.target.value;
+    const numValue = parseFloat(value);
 
-    // If empty or invalid, reset to 1
-    if (value === "" || parseInt(value, 10) < 1) {
+    // If empty or invalid or less than minimum, reset to 1
+    if (value === "" || isNaN(numValue) || numValue < 1) {
       setCount(1);
       setInputValue("1");
+    } else if (numValue > limit) {
+      // Cap at limit
+      setCount(limit);
+      setInputValue(limit.toString());
+    } else {
+      // Round to 2 decimal places if decimal is enabled, otherwise use integer
+      const finalValue = enableDecimal
+        ? Math.round(numValue * 100) / 100
+        : Math.floor(numValue);
+      setCount(finalValue);
+      setInputValue(finalValue.toString());
     }
   };
 
@@ -77,7 +102,7 @@ const IncreaseOrDecreaseNumberInput = ({
         onClick={() => {
           setCount(count + 1);
         }}
-        disabled={count >= 99999999}
+        disabled={count >= limit}
         intent="neutralAccent"
         className="w-7 h-7"
       >

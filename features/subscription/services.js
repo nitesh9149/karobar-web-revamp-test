@@ -110,6 +110,18 @@ async function activateTrial(payload) {
   return response.data;
 }
 
+function getTrialPackage(params) {
+  return async () => {
+    const response = await authAxios.get(
+      "/subscription/packages/trial-package/",
+      {
+        params,
+      },
+    );
+    return response.data;
+  };
+}
+
 export {
   verifyCoupon,
   getPackages,
@@ -124,5 +136,6 @@ export {
   getProPlan,
   verifyTazapay,
   verifyConnectIps,
+  getTrialPackage,
   verifyFonepayQr,
 };

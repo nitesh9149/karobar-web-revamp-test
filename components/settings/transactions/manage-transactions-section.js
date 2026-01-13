@@ -35,10 +35,48 @@ export const ManageTransactionsSection = () => {
     "view_income_expense",
   );
 
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense",
+  );
+
+  const isPermissionEditSale = useStaffPermissionCheck("edit_sale");
+  const isPermissionEditPurchase = useStaffPermissionCheck("edit_purchase");
+  const isPermissionEditIncomeExpense = useStaffPermissionCheck(
+    "edit_income_expense",
+  );
+
+  const canCreateOrEditTransactionPrefixes =
+    isPermissionCreateSale || isPermissionEditSale;
+
+  const canResetTransactionSerialNumber =
+    isPermissionCreateSale ||
+    isPermissionCreatePurchase ||
+    isPermissionCreateIncomeExpense ||
+    isPermissionEditSale ||
+    isPermissionEditPurchase ||
+    isPermissionEditIncomeExpense;
+
+  const canEnableOtherIncomeTransaction =
+    isPermissionCreateIncomeExpense ||
+    isPermissionEditIncomeExpense ||
+    isPermissionViewIncomeExpense;
+
+  const hasPermissionForTransactions =
+    isPermissionCreateSale ||
+    isPermissionEditSale ||
+    isPermissionCreatePurchase ||
+    isPermissionEditPurchase;
+
   return (
     <div className="space-y-8 w-full">
       <div className="space-y-4">
-        {getTransactionSettingCards(isPersonalFinance)
+        {getTransactionSettingCards(
+          isPersonalFinance,
+          canEnableOtherIncomeTransaction,
+          hasPermissionForTransactions,
+        )
           .filter(Boolean)
           .map(({ title, description, value, mutateValue, trackingName }) => (
             <Card key={value} className="flex-row items-center">
@@ -91,7 +129,7 @@ export const ManageTransactionsSection = () => {
           </Card>
         )}
       </div>
-      {!isPersonalFinance && (
+      {!isPersonalFinance && canCreateOrEditTransactionPrefixes && (
         <div>
           <Card className="md:flex-col gap-4">
             <div className="w-full flex justify-between items-center">
@@ -142,7 +180,7 @@ export const ManageTransactionsSection = () => {
         </div>
       )}
 
-      {isPersonalFinance ? null : (
+      {isPersonalFinance || !hasPermissionForTransactions ? null : (
         <div className="space-y-2">
           <BodyMd className="font-medium text-default-tertiary">
             {t("othersSettings")}
@@ -190,31 +228,34 @@ export const ManageTransactionsSection = () => {
                   )}
                 </div>
               ))}
-            <Link
-              href="/settings/feature-settings/transactions/reset-serial-number"
-              className="w-full flex items-center justify-between cursor-pointer py-4 space-y-4"
-            >
-              <div className="flex gap-2 items-center">
-                <BodyMd className="font-normal">
-                  {t("resetTransactionSerialNumber")}
-                </BodyMd>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <IconButton intent="ghost" size="1">
-                      <InfoIcon />
-                    </IconButton>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    className="max-w-64"
-                    title="resetTransactionSerialNumberInfo"
-                  />
-                </Tooltip>
-              </div>
 
-              <IconButton label="resetTransactionSerialNumber" intent="ghost">
-                <CaretRight />
-              </IconButton>
-            </Link>
+            {canResetTransactionSerialNumber && (
+              <Link
+                href="/settings/feature-settings/transactions/reset-serial-number"
+                className="w-full flex items-center justify-between cursor-pointer py-4 space-y-4"
+              >
+                <div className="flex gap-2 items-center">
+                  <BodyMd className="font-normal">
+                    {t("resetTransactionSerialNumber")}
+                  </BodyMd>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <IconButton intent="ghost" size="1">
+                        <InfoIcon />
+                      </IconButton>
+                    </TooltipTrigger>
+                    <TooltipContent
+                      className="max-w-64"
+                      title="resetTransactionSerialNumberInfo"
+                    />
+                  </Tooltip>
+                </div>
+
+                <IconButton label="resetTransactionSerialNumber" intent="ghost">
+                  <CaretRight />
+                </IconButton>
+              </Link>
+            )}
           </div>
         </div>
       )}
@@ -222,9 +263,13 @@ export const ManageTransactionsSection = () => {
   );
 };
 
-const getTransactionSettingCards = (isPersonalFinance) => {
+const getTransactionSettingCards = (
+  isPersonalFinance,
+  canEnableOtherIncomeTransaction,
+  hasPermissionForTransactions,
+) => {
   return [
-    isPersonalFinance
+    isPersonalFinance || !hasPermissionForTransactions
       ? null
       : {
           title: "setCashSaleByDefault",
@@ -239,7 +284,7 @@ const getTransactionSettingCards = (isPersonalFinance) => {
     //   value: "transactionLinkSharing",
     //   mutateValue: "transaction_link_sharing",
     // },
-    isPersonalFinance
+    isPersonalFinance || !hasPermissionForTransactions
       ? null
       : {
           title: "enableDueDateReminder",
@@ -249,7 +294,7 @@ const getTransactionSettingCards = (isPersonalFinance) => {
           trackingName: "enableDueDate",
         },
 
-    isPersonalFinance
+    isPersonalFinance || !canEnableOtherIncomeTransaction
       ? null
       : {
           title: "enableOtherIncomeTransaction",

@@ -8,6 +8,7 @@ import {
   getPayments,
   getProPlan,
   getTestimonials,
+  getTrialPackage,
   verifyConnectIps,
   verifyCoupon,
   verifyEsewa,
@@ -170,6 +171,18 @@ function useActivateTrial({ onSuccess, onError }) {
   });
 }
 
+function useTrialPackage(params = {}) {
+  const [language] = useLanguage();
+  const user = useUserStore((state) => state.user);
+  params.country = user?.country.code;
+  params.language = language.languageCode;
+
+  return useQuery({
+    queryKey: ["subscription", "packages", "trial-package", "list", params],
+    queryFn: getTrialPackage(params),
+  });
+}
+
 export {
   useVerifyCoupon,
   usePackages,
@@ -184,5 +197,6 @@ export {
   useProPlan,
   useVerifyTazapay,
   useVerifyConnectIps,
+  useTrialPackage,
   useVerifyFonepayQr,
 };

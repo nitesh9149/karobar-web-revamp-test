@@ -125,10 +125,10 @@ const StockRateListReportSection = ({ type }) => {
   const currencyPositionFormatter = useCurrencyPositionFormatter();
 
   const itemRateColumnOptions = useItemRateColumnOptions();
-  const filteredItemRateColumnOptions = itemRateColumnOptions.filter(
-    (item) => item !== "stockValue",
-  );
-  const [columns, setColumns] = useState(filteredItemRateColumnOptions);
+  // const filteredItemRateColumnOptions = itemRateColumnOptions.filter(
+  //   (item) => item !== "stockValue",
+  // );
+  const [columns, setColumns] = useState(itemRateColumnOptions);
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
 
   const filterObj = {
@@ -147,8 +147,9 @@ const StockRateListReportSection = ({ type }) => {
       { placeholderData: keepPreviousData },
     );
 
-  const { data: totalStockValueData } = useTotalStockValue();
-
+  const { data: totalStockValueData } = useTotalStockValue({
+    category: filterObj.category,
+  });
   const stockCount = data?.pages?.[0]?.count ?? 0;
   const stockData = data?.pages.flatMap((page) => page.results);
 

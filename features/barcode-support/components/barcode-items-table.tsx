@@ -62,7 +62,7 @@ const BarcodeItemsTable = ({ form }) => {
         <TableRow>
           <TableHead>{t("sn")}</TableHead>
           <TableHead>{t("item")}</TableHead>
-          <TableHead>{t("barcode")}</TableHead>
+          <TableHead>{t("itemCode")}</TableHead>
           <TableHead action>{t("qty")}</TableHead>
         </TableRow>
       </TableHeader>
@@ -131,6 +131,7 @@ const BarcodeItemsTableRow = ({
           count={quantityField.value}
           setCount={quantityField.onChange}
           disabled={false}
+          limit={500}
         />
         <IconButton intent="ghost" aria-label="Remove Item" onClick={onRemove}>
           <RedCrossIcon />
