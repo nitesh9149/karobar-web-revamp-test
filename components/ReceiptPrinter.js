@@ -163,14 +163,21 @@ export default function ThermalPrinterButton({
 
   const showPartyBalanceOnInvoice =
     invoiceSettings?.showPartyBalanceOnInvoice && isPermissionViewParty;
-  let sigcanvas = null;
-  imageUrlToCanvas(business.signature, printPageSize)
-    .then((canvas) => {
-      sigcanvas = canvas;
-    })
-    .catch((err) => {
-      console.error("Failed to load image:", err);
-    });
+
+  const [sigcanvas, setSigcanvas] = useState(null);
+
+  useEffect(() => {
+    if (business?.signature && printPageSize) {
+      imageUrlToCanvas(business.signature, printPageSize)
+        .then((canvas) => {
+          setSigcanvas(canvas);
+        })
+        .catch((err) => {
+          console.error("Failed to load signature image:", err);
+          setSigcanvas(null);
+        });
+    }
+  }, [business?.signature, printPageSize]);
 
   const generateInvoice = useCallback(() => {
     const encoder = new ReceiptPrinterEncoder({
@@ -986,7 +993,11 @@ export default function ThermalPrinterButton({
             .text("-".repeat(dottedLineValue));
     }
 
-    if (invoiceSettings?.showSignatureOnInvoice && business.signature) {
+    if (
+      invoiceSettings?.showSignatureOnInvoice &&
+      business.signature &&
+      sigcanvas
+    ) {
       const sigTextcanvas = renderTextToCanvas(
         t("authorizedSignature"),
         printPageSize,
@@ -1013,7 +1024,7 @@ export default function ThermalPrinterButton({
 
     encoder.newline().newline().newline().cut("full");
     return encoder.encode();
-  }, [invoiceDetails, business, invoiceSettings, language, t]);
+  }, [invoiceDetails, business, invoiceSettings, language, t, sigcanvas]);
 
   const printReceiptBluetooth = async () => {
     const data = generateInvoice(); // Should return Uint8Array or ArrayBuffer
