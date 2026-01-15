@@ -1,6 +1,11 @@
 import { ButtonLink } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BodyMd, BodySm, HeadingLg, HeadingMd } from "@/components/ui/typography";
+import {
+  BodyMd,
+  BodySm,
+  HeadingLg,
+  HeadingMd,
+} from "@/components/ui/typography";
 import { FriendsJoinedTable } from "./friends-joined-table";
 import { PlanPurchasedTable } from "./plan-purchased-table";
 import {
@@ -22,7 +27,7 @@ function RewardsEarnedSection({
       <header className="flex flex-wrap gap-2 justify-between items-center mb-6">
         <HeadingMd>Rewards Earned</HeadingMd>
         <ButtonLink
-          href="/refer-and-earn/withdrawal-history"
+          href="/refer-and-win/withdrawal-history"
           className="p-0"
           intent="plain"
         >

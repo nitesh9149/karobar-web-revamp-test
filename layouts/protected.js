@@ -180,7 +180,7 @@ const personalFinanceRestrictedRoutes = [
   "/import-data/parties",
   "/import-data/items",
 
-  "/refer-and-earn",
+  "/refer-and-win",
   "/recycle-bin",
 
   "/settings/feature-settings/inventory",

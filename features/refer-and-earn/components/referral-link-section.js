@@ -32,14 +32,12 @@ function ReferralLinkSection({
   return (
     <section className="flex justify-between bg-secondary p-8 mt-6 mb-6 rounded-5 flex-wrap gap-4">
       <div className="md:max-w-[75%]">
-        <HeadingXl className="mb-2">Earn up to 1 Lakh Bonus</HeadingXl>
+        <HeadingXl className="mb-2">Invite Friends. Get Rewarded.</HeadingXl>
         <BodyMd className="text-default-secondary">
-          Share the app with your friends to earn {Number(commissionPercentage)}
-          % commission when they subscribe the plan and they also get{" "}
-          {Number(discountPercentage)}% discount.
+          Share your invite link and earn
         </BodyMd>
         <div className="mt-6">
-          <Label htmlFor="referralLink">Referral Link</Label>
+          <Label htmlFor="referralLink">Your Invite Link</Label>
           <div className="flex gap-1.5 max-w-[400px] mb-3 mt-1">
             <Input
               id="referralLink"
