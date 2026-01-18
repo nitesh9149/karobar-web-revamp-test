@@ -22,7 +22,30 @@ export function useNumberToWordFormatter() {
       const formattedNumber = decimalFormatter(parseFloat(String(number)));
 
       if (country.name === "Indonesia") {
-        return numberToRupiahWords(formattedNumber);
+        if (language.languageCode === "en") {
+          const words = new ToWords({ localeCode: "en-US" }).convert(
+            formattedNumber,
+            {
+              currency: true,
+              currencyOptions: {
+                name: "Rupiah",
+                plural: "Rupiah",
+                singular: "Rupiah",
+                symbol: "Rp",
+                fractionalUnit: {
+                  name: "Sen",
+                  singular: "Sen",
+                  plural: "Sen",
+                  symbol: "",
+                },
+              },
+            },
+          );
+
+          return removeTrailingOnly(words);
+        } else {
+          return numberToRupiahWords(formattedNumber);
+        }
       } else if (country.name === "Bangladesh") {
         if (language.languageCode === "en") {
           return new ToWords({ localeCode: "en-BD" }).convert(formattedNumber, {
@@ -87,6 +110,10 @@ export function useNumberToWordFormatter() {
     },
     [country.name, decimalFormatter, language.languageCode, t],
   );
+}
+
+function removeTrailingOnly(value: string) {
+  return value.replace(/\s*only$/i, "");
 }
 
 function numberToRupiahWords(value, decimalDigits = 2) {
