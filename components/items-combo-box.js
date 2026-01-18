@@ -18,6 +18,7 @@ import { capitalize, cn, getFirstCharUpperCase } from "@/utils";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
+import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 
 const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   {
@@ -37,6 +38,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const currencyFormatter = useCurrencyPositionFormatter();
   const debouncedQuery = useDebounce(query);
   const hasHidePurchasePrice = useStaffPermissionCheck("hide_purchase_price");
+  const privacyMode = usePrivacyMode();
 
   const { data, isFetchingNextPage, fetchNextPage, isFetching } =
     useInfiniteInventorySearchList({
@@ -167,7 +169,10 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                         isPermissionCreatePurchase)) && (
                       <div>
                         <BodySm>
-                          {currencyFormatter(item.purchase_price)}
+                          {currencyFormatter(item.purchase_price, {
+                            privacyMode: !isPurchase && privacyMode,
+                            formattedStr: TABLE_FALLBACK_TEXT,
+                          })}
                         </BodySm>
                       </div>
                     )}
