@@ -116,7 +116,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
             itemDetail?.conversion_rate &&
             itemDetail?.primary_unit_title &&
             itemDetail?.secondary_unit_title &&
-            `1 ${itemDetail.primary_unit_title} = ${itemDetail.conversion_rate} ${itemDetail.secondary_unit_title}`
+            `1 ${itemDetail.primary_unit_title} = ${quantityFormatter(itemDetail.conversion_rate)} ${itemDetail.secondary_unit_title}`
           }
         />
         <ItemDetailSection label="itemCode" value={itemDetail?.code} />
