@@ -969,7 +969,7 @@ const BankDetailSectionCompact = ({ accountDetail, invoiceSettings }) => {
         <PDFBodySmCompact>
           {t(
             accountDetail?.account_type === "wallet"
-              ? "walletType"
+              ? "walletName"
               : "bankName",
           )}
           :
@@ -978,7 +978,7 @@ const BankDetailSectionCompact = ({ accountDetail, invoiceSettings }) => {
           {accountDetail?.account_name}
         </PDFBodyNormalCompact>
       </View>
-      <View style={pdfStyle.flexRow}>
+      {/* <View style={pdfStyle.flexRow}>
         <PDFBodySmCompact>
           {t(
             accountDetail?.account_type === "wallet"
@@ -987,9 +987,19 @@ const BankDetailSectionCompact = ({ accountDetail, invoiceSettings }) => {
           )}
         </PDFBodySmCompact>
         <PDFBodyNormalCompact>
-          {accountDetail?.account_holder}
+          {accountDetail?.account_name}
         </PDFBodyNormalCompact>
-      </View>
+      </View> */}
+      {accountDetail?.account_type !== "wallet" && (
+        <View style={{ ...pdfStyle.flexRow, alignItems: "start" }}>
+          <PDFBodySmCompact>{t("accountName")}:</PDFBodySmCompact>
+          <View style={{ maxWidth: "50%" }}>
+            <PDFBodyNormalCompact>
+              {accountDetail?.account_holder}
+            </PDFBodyNormalCompact>
+          </View>
+        </View>
+      )}
       <View style={pdfStyle.flexRow}>
         <PDFBodySmCompact>
           {t(
