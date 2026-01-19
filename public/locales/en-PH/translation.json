@@ -470,7 +470,7 @@
   "viewAllDailyTransactions": "View all of your daily transactions",
   "viewAllPartyTransactions": "View all contact transactions in a given time",
   "profileAndLoss": "Profit And Loss",
-  "viewProfitAndLoss": "View your profit & loss in a givem time",
+  "viewProfitAndLoss": "View your profit & loss in a given time",
   "partyStatement": "Contact Statement",
   "partyStatementFill": "Contact Statement of {{ partyName }}",
   "checkTransactionsOfParty": "Check the transactions of certain contact",

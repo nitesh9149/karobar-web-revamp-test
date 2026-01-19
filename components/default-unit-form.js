@@ -34,6 +34,7 @@ import {
 } from "./ui/command";
 
 import { useTranslation } from "@/lib/next-i18next";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const DefaultUnitDialogContent = ({ title, children }) => {
   const { t } = useTranslation();
@@ -72,6 +73,8 @@ const DefaultUnitForm = ({
     "primaryUnit",
     "secondaryUnit",
   ]);
+
+  const quantityFormatter = useQuantityFormatter();
 
   const { data: units } = useAllInventoryUnits();
   const primaryShort =
@@ -156,7 +159,7 @@ const DefaultUnitForm = ({
                       <PositiveDecimalInput
                         decimalPlace={2}
                         intent="transparent"
-                        placeholder="eg. 1"
+                        placeholder="egOne"
                         disabled={
                           !watchPrimaryUnit ||
                           !watchSecondaryUnit ||
@@ -185,7 +188,7 @@ const DefaultUnitForm = ({
                         <span>
                           1 {primaryShort}{" "}
                           <span className="text-default-secondary">
-                            = {field.value || "?"}{" "}
+                            = {quantityFormatter(field.value) || "?"}{" "}
                             {watchSecondaryUnit ? secondaryShort : "?"}
                           </span>
                         </span>
@@ -211,7 +214,7 @@ const DefaultUnitForm = ({
                     </svg>{" "}
                   </span>
                   <p className="text-info">
-                    {t("conversiontRateCannotBeChanged")}
+                    {t("conversionRateCannotBeChanged")}
                   </p>
                 </div>
               )}

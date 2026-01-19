@@ -470,7 +470,7 @@
   "viewAllDailyTransactions": "View all of your daily transactions",
   "viewAllPartyTransactions": "View all party transactions in a given time",
   "profileAndLoss": "Profit And Loss",
-  "viewProfitAndLoss": "View your profit & loss in a givem time",
+  "viewProfitAndLoss": "View your profit & loss in a given time",
   "partyStatement": "Party Statement",
   "partyStatementFill": "Party Statement of {{ partyName }}",
   "checkTransactionsOfParty": "Check the transactions of certain party",
@@ -1784,5 +1784,6 @@
   "checkPayment": "Check Payment",
   "paymentHasNotReceivedYet": "Payment has not received yet",
   "QRExpired": "QR Expired!",
-  "generatingNewQR": "We are generating new QR for payment..."
+  "generatingNewQR": "We are generating new QR for payment...",
+  "egOne": "eg. 1"
 }
