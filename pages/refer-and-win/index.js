@@ -7,7 +7,93 @@ import { RewardsEarnedSection } from "@/features/refer-and-earn/components/rewar
 import { useReferAndEarn } from "@/features/refer-and-earn/queries-mutations";
 
 export default function ReferAndEarnPage() {
-  const { data, isLoading } = useReferAndEarn();
+  // const { data, isLoading } = useReferAndEarn();
+  const { data, isLoading } = {
+    data: {
+      discount_percentage: 20,
+      commission_percentage: 10,
+      code: "REFER123ABC",
+      total_earnings: 15750,
+      friends_joined: [
+        {
+          idx: 1,
+          full_name: "John Smith",
+          joined_on: "2025-12-15",
+          friend_idx: 1,
+        },
+        {
+          idx: 2,
+          full_name: "Sarah Johnson",
+          joined_on: "2025-12-18",
+          friend_idx: 2,
+        },
+        {
+          idx: 3,
+          full_name: "Michael Chen",
+          joined_on: "2025-12-20",
+          friend_idx: 3,
+        },
+        {
+          idx: 4,
+          full_name: "Emma Wilson",
+          joined_on: "2026-01-05",
+          friend_idx: 4,
+        },
+        {
+          idx: 5,
+          full_name: "David Brown",
+          joined_on: "2026-01-10",
+          friend_idx: 5,
+        },
+        {
+          idx: 6,
+          full_name: "Lisa Anderson",
+          joined_on: "2026-01-12",
+          friend_idx: 6,
+        },
+      ],
+      plan_purchased: [
+        {
+          idx: 1,
+          full_name: "John Smith",
+          purchased_on: "2026-01-08",
+          amount: 2500,
+        },
+        {
+          idx: 2,
+          full_name: "Sarah Johnson",
+          purchased_on: "2026-01-10",
+          amount: 2500,
+        },
+        {
+          idx: 3,
+          full_name: "Michael Chen",
+          purchased_on: "2026-01-12",
+          amount: 3250,
+        },
+        {
+          idx: 4,
+          full_name: "Emma Wilson",
+          purchased_on: "2026-01-14",
+          amount: 2750,
+        },
+        {
+          idx: 5,
+          full_name: "David Brown",
+          purchased_on: "2026-01-15",
+          amount: 2500,
+        },
+        {
+          idx: 6,
+          full_name: "Lisa Anderson",
+          purchased_on: "2026-01-16",
+          amount: 2250,
+        },
+      ],
+      withdrawal_amount: 10000,
+    },
+    isLoading: false,
+  };
   const discountPercentage = data?.discount_percentage || "";
   const commissionPercentage = data?.commission_percentage || "";
   const howItWorksList = [
@@ -30,6 +116,7 @@ export default function ReferAndEarnPage() {
       Icon: <EarnIcon />,
     },
   ];
+
   return (
     <Page>
       <PageHeader title="Refer & Earn" />

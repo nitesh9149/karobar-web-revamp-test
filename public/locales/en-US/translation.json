@@ -308,7 +308,7 @@
   "itemCategoryIsRequired": "Item Category is required",
   "itemNameLimit": "Item Name cannot exceed 100 characters",
   "itemLocationLimit": "Item Location cannot exceed 100 characters",
-  "itemCodeLimit": "Item Code cannot exceed 50 characters",
+  "itemCodeLimit": "Item Code cannot exceed 20 characters",
   "itemDescriptionLimit": "Item Description cannot exceed 300 characters",
   "categoryIsRequired": "Category is required",
   "enterWholesalePrice": "Please enter wholesale price",
@@ -1785,5 +1785,7 @@
   "paymentHasNotReceivedYet": "Payment has not received yet",
   "QRExpired": "QR Expired!",
   "generatingNewQR": "We are generating new QR for payment...",
-  "egOne": "eg. 1"
+  "egOne": "eg. 1",
+  "referAndWin": "Refer and Win",
+  "referAndEarn": "Refer and Earn"
 }

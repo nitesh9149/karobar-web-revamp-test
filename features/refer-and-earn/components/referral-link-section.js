@@ -1,11 +1,12 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BodyMd, BodySm, HeadingXl } from "@/components/ui/typography";
+import { BodyMd, BodySm, BodyXs, HeadingXl } from "@/components/ui/typography";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { writeTextToClipboard } from "@/utils";
+import { CrownIcon, KarobarCoin } from "@/components/icons";
 
 function ReferralLinkSection({
   code,
@@ -36,6 +37,10 @@ function ReferralLinkSection({
         <BodyMd className="text-default-secondary">
           Share your invite link and earn
         </BodyMd>
+        <div className="flex gap-3 mt-6">
+          <GetCoinsCard />
+          <GetPremiumCard />
+        </div>
         <div className="mt-6">
           <Label htmlFor="referralLink">Your Invite Link</Label>
           <div className="flex gap-1.5 max-w-[400px] mb-3 mt-1">
@@ -70,4 +75,29 @@ function ReferralLinkSection({
     </section>
   );
 }
+const GetCoinsCard = () => {
+  return (
+    <div className="bg-surface-warning p-3 rounded-4 space-y-3">
+      <KarobarCoin />
+      <div className="space-y-1">
+        <BodySm className="font-semibold text-default">Get 150 Coins</BodySm>
+        <BodyXs>For each friend who joins</BodyXs>
+      </div>
+    </div>
+  );
+};
+
+const GetPremiumCard = () => {
+  return (
+    <div className="bg-surface-orange p-3 rounded-4 space-y-3">
+      <CrownIcon />
+      <div className="space-y-1">
+        <BodySm className="font-semibold text-default">
+          Get 1 Month Premium
+        </BodySm>
+        <BodyXs>For each friend who upgrades</BodyXs>
+      </div>
+    </div>
+  );
+};
 export { ReferralLinkSection };

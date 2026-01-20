@@ -7,11 +7,13 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { NotificationIcon } from "@/components/icons";
+import { KarobarCoin, NotificationIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useSendReminder } from "@/features/refer-and-earn/queries-mutations";
 import { DateTooltip } from "@/components/date-tooltip";
+import { BodyMd } from "@/components/ui/typography";
+import { TablePagination } from "./table-pagination";
 
 function FriendsJoinedTable({ friendsJoined, isLoading }) {
   const { toast } = useToast();
@@ -39,7 +41,7 @@ function FriendsJoinedTable({ friendsJoined, isLoading }) {
         <TableRow>
           <TableHead>Name</TableHead>
           <TableHead>Date Joined</TableHead>
-          <TableHead>Action</TableHead>
+          <TableHead>Coins Earned</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -52,15 +54,9 @@ function FriendsJoinedTable({ friendsJoined, isLoading }) {
                   <DateTooltip date={joined_on} />
                 </TableCell>
                 <TableCell>
-                  <Button
-                    size="2"
-                    onClick={() => sendReminder(friend_idx)}
-                    className="p-0 h-fit"
-                    iconStart={NotificationIcon}
-                    intent="plain"
-                  >
-                    Send Reminder
-                  </Button>
+                  <BodyMd className="flex gap-1 font-medium text-warning-active">
+                    <KarobarCoin /> 100+
+                  </BodyMd>
                 </TableCell>
               </TableRow>
             );
@@ -68,6 +64,13 @@ function FriendsJoinedTable({ friendsJoined, isLoading }) {
         ) : (
           <TableSkeleton col={3} row={5} />
         )}
+        <TableRow className="!bg-secondary">
+          <TableCell colSpan={3} className="py-2">
+            <div className="flex justify-center w-full">
+              <TablePagination />
+            </div>
+          </TableCell>
+        </TableRow>
       </TableBody>
     </Table>
   );

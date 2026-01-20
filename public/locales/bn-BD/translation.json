@@ -308,7 +308,7 @@
   "itemCategoryIsRequired": "আইটেম ক্যাটাগরি অবশ্যই দিতে হবে",
   "itemNameLimit": "আইটেমের নাম ১০০ অক্ষরের বেশি হতে পারবে না",
   "itemLocationLimit": "আইটেম লোকেশন ১০০ অক্ষরের বেশি হতে পারবে না",
-  "itemCodeLimit": "আইটেম কোড ৫০ অক্ষরের বেশি হতে পারবে না",
+  "itemCodeLimit": "আইটেম কোড ২০ অক্ষরের বেশি হতে পারবে না",
   "itemDescriptionLimit": "আইটেম বর্ণনা ৩০০ অক্ষরের বেশি হতে পারবে না",
   "categoryIsRequired": "ক্যাটাগরি অবশ্যই দিতে হবে",
   "enterWholesalePrice": "অনুগ্রহ করে পাইকারি মূল্য দিন",

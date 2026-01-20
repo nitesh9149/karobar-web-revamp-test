@@ -25,39 +25,43 @@ function RewardsEarnedSection({
   return (
     <section className="background-bg border border-soft rounded-5 p-6 mb-6">
       <header className="flex flex-wrap gap-2 justify-between items-center mb-6">
-        <HeadingMd>Rewards Earned</HeadingMd>
-        <ButtonLink
+        <HeadingMd>My Referrals</HeadingMd>
+        {/* <ButtonLink
           href="/refer-and-win/withdrawal-history"
           className="p-0"
           intent="plain"
         >
           View Withdrawal History
-        </ButtonLink>
+        </ButtonLink> */}
       </header>
 
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        <TotalEarningsCard
-          totalEarnings={totalEarnings}
-          isLoading={isLoading}
-        />
+      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
         <FriendsJoinedCard
           friendsJoined={friendsJoined}
+          isLoading={isLoading}
+        />
+        <TotalEarningsCard
+          totalEarnings={totalEarnings}
           isLoading={isLoading}
         />
         <PlanPurchasedCard
           planPurchased={planPurchased}
           isLoading={isLoading}
         />
-        <WithdrawalAmountCard
+        {/* <WithdrawalAmountCard
           withdrawalAmount={withdrawalAmount}
           isLoading={isLoading}
-        />
+        /> */}
       </div>
       {(isLoading || friendsJoined?.length > 0) && (
         <Tabs className="mt-6" defaultValue="friendsJoined">
           <TabsList aria-label="Reminders Tab">
-            <TabsTrigger value="friendsJoined">Friends Joined</TabsTrigger>
-            <TabsTrigger value="planPurchased">Plan Purchased</TabsTrigger>
+            <TabsTrigger value="friendsJoined">
+              Joined ({friendsJoined?.length || 0})
+            </TabsTrigger>
+            <TabsTrigger value="planPurchased">
+              Purchased ({planPurchased?.length || 0})
+            </TabsTrigger>
           </TabsList>
           <div className="mt-6">
             <TabsContent value="friendsJoined">

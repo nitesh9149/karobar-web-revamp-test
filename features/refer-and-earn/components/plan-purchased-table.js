@@ -6,9 +6,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { BodySm } from "@/components/ui/typography";
+import { BodyMd, BodySm } from "@/components/ui/typography";
 import { DateTooltip } from "@/components/date-tooltip";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { CrownIcon } from "@/components/icons";
 
 function PlanPurchasedTable({ planPurchased }) {
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -18,7 +19,7 @@ function PlanPurchasedTable({ planPurchased }) {
         <TableRow>
           <TableHead>Name</TableHead>
           <TableHead>Purchased On</TableHead>
-          <TableHead>My Earning</TableHead>
+          <TableHead>Premium Earned</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -30,9 +31,10 @@ function PlanPurchasedTable({ planPurchased }) {
                 <DateTooltip date={purchased_on} />
               </TableCell>
               <TableCell>
-                <BodySm className="text-primary-hover">
-                  +{currencyFormatter(amount)}
-                </BodySm>
+                <BodyMd className="text-orange flex gap-1 font-medium">
+                  <CrownIcon />
+                  +1 Month
+                </BodyMd>
               </TableCell>
             </TableRow>
           );

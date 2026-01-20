@@ -10,7 +10,7 @@ import { WatchVideoDialog } from "@/components/watch-video-dialog";
 import { getYoutubeIdFromEmbedLink } from "@/utils";
 
 function FaqsList() {
-  const { data } = useFaqsCategories({ search: "Refer and Earn" });
+  const { data } = useFaqsCategories({ search: "" });
   const faqList = data?.pages[0]?.results[0]?.faqs;
   return (
     <>
