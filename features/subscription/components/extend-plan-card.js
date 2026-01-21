@@ -4,6 +4,7 @@ import {
   BodySm,
   Heading2Xl,
   HeadingLg,
+  HeadingMd,
   HeadingSm,
 } from "@/components/ui/typography";
 import {
@@ -39,24 +40,37 @@ import {
   generateTransactionUUID,
   getDaysBetweenDates,
 } from "@/utils";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, useRef, useCallback } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
   useCreatePayment,
   useProPlan,
   useVerifyCoupon,
+  useVerifyFonepayQr,
 } from "../queries-mutations";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
 import Lottie from "@/lib/lottie";
 import { useTranslation } from "next-i18next";
-import { BikasBankLogo, SafeBadge, TazapayFull } from "@/components/icons";
+import {
+  BikasBankLogo,
+  SafeBadge,
+  TazapayFull,
+  TimerRedIcon,
+} from "@/components/icons";
 import { useUserCountry } from "@/hooks/use-user-country";
 import RegionImage from "@/components/region-image";
 import { region } from "@/config/region";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogContentBase,
+} from "@/components/ui/alert-dialog";
+import QRCode from "react-qr-code";
+import { useRouter } from "next/router";
+import { useToast } from "@/hooks/use-toast";
 
 function ExtendPlanCard() {
   const { t } = useTranslation();
@@ -160,8 +174,11 @@ function SubscriptionDialog({
   const [applyCouponCode, setApplyCouponCode] = useState(false);
   const [duration, setDuration] = useState("");
   const [price, setPrice] = useState("");
+  const [paymentMode, setPaymentMode] = useState("");
 
   const [openQrDialog, setOpenQrDialog] = useState(false);
+
+  const [fonePayData, setFonePayData] = useState(null);
 
   const currentPlan = proPlan?.plans.find((plan) => duration === plan?.idx);
 
@@ -229,7 +246,8 @@ function SubscriptionDialog({
             setCongratulationsDialogOpen={setCongratulationsDialogOpen}
             applyCouponCode={applyCouponCode}
             setApplyCouponCode={setApplyCouponCode}
-            showQrContent={() => {
+            showQrContent={(mode) => {
+              setPaymentMode(mode);
               setOpenQrDialog(true);
             }}
             passDurationToParent={(duration) => {
@@ -238,10 +256,13 @@ function SubscriptionDialog({
             setPriceParent={(price) => {
               setPrice(price);
             }}
+            setFonePayData={(data) => {
+              setFonePayData(data);
+            }}
           />
         </DialogContentBordered>
       </Dialog>
-      <QrDilaog
+      <QrDialog
         openQrDialog={openQrDialog}
         setOpenQrDialog={setOpenQrDialog}
         applyCouponCode={applyCouponCode}
@@ -249,6 +270,10 @@ function SubscriptionDialog({
         proPlan={proPlan}
         currentPlan={currentPlan}
         price={price}
+        paymentMode={paymentMode}
+        fonePayData={fonePayData}
+        setFonePayData={setFonePayData}
+        type={type}
       />
     </>
   );
@@ -267,6 +292,7 @@ function SubscriptionDialogContent({
   showQrContent,
   passDurationToParent,
   setPriceParent,
+  setFonePayData,
 }) {
   const { t } = useTranslation();
   const [showCouponCode, setShowCouponCode] = useState(false);
@@ -426,6 +452,8 @@ function SubscriptionDialogContent({
         }
         document.body.appendChild(form);
         form.submit();
+      } else if (data?.payment_method === "fonepay_dynamic_qr") {
+        setFonePayData(data?.fonepay_data);
       }
     },
   });
@@ -639,8 +667,11 @@ function SubscriptionDialogContent({
                     autoFocus
                     type={paymentMode === "qr-payment" ? "button" : "submit"}
                     onClick={() => {
-                      if (paymentMode === "qr-payment") {
-                        showQrContent();
+                      if (
+                        paymentMode === "qr-payment" ||
+                        paymentMode === "fonepay_dynamic_qr"
+                      ) {
+                        showQrContent(paymentMode);
                       }
                     }}
                     intent="primary"
@@ -659,7 +690,7 @@ function SubscriptionDialogContent({
                     intent="primary"
                     onClick={() => {
                       if (hasQrOnly) {
-                        showQrContent();
+                        showQrContent(paymentMode);
                       }
                     }}
                     disabled={verifyCouponMutaion?.isPending}
@@ -695,72 +726,327 @@ function SubscriptionDialogContent({
   );
 }
 
-function QrDilaog({
+function QrDialog({
   openQrDialog,
   setOpenQrDialog,
   applyCouponCode,
   proPlan,
   price,
   currentPlan,
+  paymentMode = "fonepay_dynamic_qr",
+  fonePayData,
+  setFonePayData,
+  type,
 }) {
+  const qrExpiryTime = 1 * 60; // 1 minute in seconds
   const { t } = useTranslation();
   const userCountry = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
+  const [timeLeft, setTimeLeft] = useState(qrExpiryTime);
+  const [isLoadingDialogOpen, setIsLoadingDialogOpen] = useState(false);
+  const [congratulationsDialogOpen, setCongratulationsDialogOpen] =
+    useState(false);
+  const [isQrScanned, setIsQrScanned] = useState(false);
 
-  const qrPaymentInstructions = [
-    t("openYourMobileBankingOrPaymentApp"),
-    t("scanQrAndCompletePaymentFill", {
-      price: currencyFormatter(price),
-    }),
-    t("takeScreenShotAndSendReceiptToWhatsAppNumberFill", {
-      whatsAppNumber: userCountry.whatsAppNumber,
-    }),
-    t("ourTeamWillVerifyTransactionAndProcessYourOrder"),
-  ];
+  const [txnid, setTxnid] = useState("");
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+
+  const verifyFonepayQrMutation = useVerifyFonepayQr({
+    onSuccess: (fonePayData) => {
+      const data = {
+        subscription_expiry: fonePayData?.subscription_expiry,
+        package: fonePayData?.package,
+        subscription: fonePayData?.subscription,
+        package_detail: {
+          platform: fonePayData?.platform,
+        },
+      };
+      setCongratulationsDialogOpen(true);
+
+      updateUserInfo(data);
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+    },
+    onError: () => {
+      toast({
+        title: t("paymentHasNotReceivedYet"),
+        intent: "destructiveOutline",
+      });
+    },
+  });
+
+  const qrPaymentInstructions =
+    paymentMode === "fonepay_dynamic_qr"
+      ? [
+          t("openMobileBankingPaymentApp"),
+          t("scanTheAboveQR"),
+          t("completeThePayment"),
+          t("checkThePaymentBelow"),
+        ]
+      : [
+          t("openYourMobileBankingOrPaymentApp"),
+          t("scanQrAndCompletePaymentFill", {
+            price: currencyFormatter(price),
+          }),
+          t("takeScreenShotAndSendReceiptToWhatsAppNumberFill", {
+            whatsAppNumber: userCountry.whatsAppNumber,
+          }),
+          t("ourTeamWillVerifyTransactionAndProcessYourOrder"),
+        ];
+
+  const timeoutRef = useRef(null);
+
+  // Handle QR expiration
+  useEffect(() => {
+    if (timeLeft === 0) {
+      setIsLoadingDialogOpen(true);
+      timeoutRef.current = setTimeout(() => {
+        setIsLoadingDialogOpen(false);
+        setTimeLeft(qrExpiryTime);
+      }, 5000);
+    }
+
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, [timeLeft]);
+
+  // Reset timer and QR scanned state when dialog closes
+  useEffect(() => {
+    if (!openQrDialog) {
+      setTimeLeft(qrExpiryTime);
+      setIsQrScanned(false);
+      setFonePayData(null);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    }
+  }, [openQrDialog, setFonePayData]);
+
+  function handleVerifyFonepayPayment() {
+    verifyFonepayQrMutation.mutate({ txnid: txnid });
+  }
 
   return (
-    <Dialog open={openQrDialog} onOpenChange={setOpenQrDialog}>
-      <DialogContentBordered title="payViaQr" className="max-w-[700px]">
-        <div className="flex flex-col gap-4 pt-4">
-          <SubscriptionPlanCardBackground
-            proPlan={proPlan}
-            currentPlan={currentPlan}
-            price={price}
-            applyCouponCode={applyCouponCode}
-          />
-          <div className="grid grid-cols-2 gap-4">
-            <figure className="w-full aspect-square relative">
-              <RegionImage
-                fill
-                src="subscription-qr.png"
-                alt="subscription qr"
-                className="object-contain bg-background p-4"
-              />
-            </figure>
-            <div className="space-y-4 py-4">
-              <HeadingSm>{t("instructionForQrPayment")}</HeadingSm>
-              <ul className="space-y-4">
-                {qrPaymentInstructions?.map((item, index) => (
-                  <li key={index} className="flex gap-2">
-                    <BodySm className="flex-shrink-0 text-default font-medium">
-                      {t("stepFill", { step: index + 1 })}
-                    </BodySm>
-                    <div
-                      className="text-14 font-normal text-default-secondary"
-                      dangerouslySetInnerHTML={{
-                        __html: item,
+    <>
+      <Dialog open={openQrDialog} onOpenChange={setOpenQrDialog}>
+        <DialogContentBordered
+          title="payViaQr"
+          hidden={isLoadingDialogOpen || congratulationsDialogOpen}
+          className="max-w-[700px]"
+          hideCross={isQrScanned}
+          onInteractOutside={(e) => {
+            if (isQrScanned) e.preventDefault();
+          }}
+          onEscapeKeyDown={(e) => {
+            if (isQrScanned) e.preventDefault();
+          }}
+        >
+          <div className="flex flex-col gap-4 pt-4">
+            <SubscriptionPlanCardBackground
+              proPlan={proPlan}
+              currentPlan={currentPlan}
+              price={price}
+              applyCouponCode={applyCouponCode}
+            />
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col items-center gap-2">
+                <figure className="w-full aspect-[59/54] flex flex-col justify-between items-center bg-background p-6 gap-2 shadow-2 rounded-3">
+                  {/* <RegionImage
+                    fill
+                    src="subscription-qr.png"
+                    alt="subscription qr"
+                    className="object-cover"
+                  /> */}
+                  <Image
+                    src="/img/fonepay-qr.png"
+                    width={83}
+                    height={24}
+                    alt="fonepay"
+                  />
+                  {fonePayData ? (
+                    <ScanQRCode
+                      fonePayData={fonePayData}
+                      onQrScanned={() => setIsQrScanned(true)}
+                      onPaymentSuccess={(data) => {
+                        setTxnid(data.productNumber);
+                        verifyFonepayQrMutation.mutate({
+                          txnid: data.productNumber,
+                        });
                       }}
                     />
-                  </li>
-                ))}
-              </ul>
+                  ) : (
+                    <div className="border-2 inline-block border-transparent">
+                      <div className="animate-pulse bg-surface-disabled w-[200px] aspect-square"></div>
+                    </div>
+                  )}
+                </figure>
+                {paymentMode === "fonepay_dynamic_qr" && (
+                  <div className="flex items-center gap-1">
+                    {isQrScanned ? (
+                      <>
+                        <BodyMd className="text-success">
+                          {t("QRScannedProcessingPayment")}
+                        </BodyMd>
+                      </>
+                    ) : (
+                      <>
+                        <TimerRedIcon />
+                        <BodyMd className="text-error">
+                          {t("QRWillExpireIn")}
+                        </BodyMd>
+                        <CountdownTimer
+                          timeLeft={timeLeft}
+                          setTimeLeft={setTimeLeft}
+                        />
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-4 py-4">
+                <HeadingSm>{t("instructionForQrPayment")}</HeadingSm>
+                <ul className="space-y-4">
+                  {qrPaymentInstructions?.map((item, index) => (
+                    <li key={index} className="flex gap-2">
+                      <BodySm className="flex-shrink-0 text-default font-medium">
+                        {t("stepFill", { step: index + 1 })}
+                      </BodySm>
+                      <div
+                        className="text-14 font-normal text-default-secondary"
+                        dangerouslySetInnerHTML={{
+                          __html: item,
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                {paymentMode === "fonepay_dynamic_qr" && (
+                  <ButtonWithLoader
+                    disabledAndLoading={verifyFonepayQrMutation.isPending}
+                    onClick={() => {
+                      handleVerifyFonepayPayment();
+                    }}
+                    className="w-full !mt-8"
+                  >
+                    {t("checkPayment")}
+                  </ButtonWithLoader>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </DialogContentBordered>
-    </Dialog>
+        </DialogContentBordered>
+      </Dialog>
+      <LoadingDialog
+        isLoadingDialogOpen={isLoadingDialogOpen}
+        setIsLoadingDialogOpen={setIsLoadingDialogOpen}
+        type={type}
+        proPlan={proPlan}
+        price={price}
+        currentPlan={currentPlan}
+        setFonePayData={setFonePayData}
+      />
+      <CongratulationsDialog
+        congratulationsDialogOpen={congratulationsDialogOpen}
+        setCongratulationsDialogOpen={setCongratulationsDialogOpen}
+      />
+    </>
   );
 }
+
+const ScanQRCode = ({ fonePayData, onPaymentSuccess, onQrScanned }) => {
+  const onPaymentSuccessRef = useRef(onPaymentSuccess);
+  const onQrScannedRef = useRef(onQrScanned);
+  const qrVerifiedRef = useRef(false);
+
+  const { t } = useTranslation();
+
+  const { toast } = useToast();
+
+  // Keep the refs updated with latest callbacks
+  useEffect(() => {
+    onPaymentSuccessRef.current = onPaymentSuccess;
+    onQrScannedRef.current = onQrScanned;
+  }, [onPaymentSuccess, onQrScanned]);
+
+  useEffect(() => {
+    if (!fonePayData?.socket_url) return;
+
+    // Reset qrVerified state when socket changes
+    qrVerifiedRef.current = false;
+
+    const ws = new WebSocket(fonePayData.socket_url);
+
+    ws.addEventListener("open", () => {
+      console.log("FonePay WebSocket connection opened");
+    });
+
+    ws.addEventListener("message", (event) => {
+      try {
+        const data = JSON.parse(event.data);
+
+        // Parse the transactionStatus which is a JSON string
+        if (data.transactionStatus) {
+          const transactionStatus = JSON.parse(data.transactionStatus);
+
+          // Message 1: QR scanned - { success: true, qrVerified: true, message: "VERIFIED" }
+          if (transactionStatus.success && transactionStatus.qrVerified) {
+            if (!qrVerifiedRef.current) {
+              qrVerifiedRef.current = true;
+              onQrScannedRef.current?.();
+            }
+          }
+
+          // Message 2: Payment complete - { success: true, paymentSuccess: true, traceId, ... }
+          if (transactionStatus.success && transactionStatus.paymentSuccess) {
+            onPaymentSuccessRef.current?.(transactionStatus);
+          }
+
+          // Handle explicit payment failure
+          if (transactionStatus.success === false) {
+            toast({
+              intent: "destructiveOutline",
+              title: t("paymentFailed"),
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error parsing WebSocket message:", error);
+      }
+    });
+
+    ws.addEventListener("error", (event) => {
+      console.error("FonePay WebSocket error:", event);
+    });
+
+    ws.addEventListener("close", () => {
+      console.log("FonePay WebSocket connection closed");
+    });
+
+    return () => {
+      ws.close();
+    };
+  }, [fonePayData?.socket_url, toast]);
+
+  return (
+    <div className="inline-block border-2 border-white">
+      <QRCode
+        style={{
+          width: "200px",
+          height: "200px",
+        }}
+        value={fonePayData.qr_code}
+      />
+    </div>
+  );
+};
 
 function CongratulationsDialog({
   congratulationsDialogOpen,
@@ -768,11 +1054,11 @@ function CongratulationsDialog({
 }) {
   const { t } = useTranslation();
   return (
-    <Dialog
+    <AlertDialog
       open={congratulationsDialogOpen}
       onOpenChange={setCongratulationsDialogOpen}
     >
-      <DialogContentBasic hideCross className="max-w-[500px]">
+      <AlertDialogContentBase className="max-w-[500px]">
         <CardBody className="items-center text-center p-4">
           <Lottie
             className="w-[220px] h-[220px] mx-auto -my-4"
@@ -807,8 +1093,8 @@ function CongratulationsDialog({
             </BodyMd>
           </div>
         </CardBody>
-      </DialogContentBasic>
-    </Dialog>
+      </AlertDialogContentBase>
+    </AlertDialog>
   );
 }
 
@@ -1085,15 +1371,137 @@ function usePaymentTypes() {
     {
       label: t("qrPayment"),
       value: "qr-payment",
-      image: <Image src="/img/qr-icon.png" width="24" height="24" alt="qr" />,
+      image: (
+        <Image src="/img/qr-icon.png" width="24" height="24" alt="qr-payment" />
+      ),
     },
     {
       label: "Connect IPS",
       value: "connect_ips",
       image: (
-        <Image src="/img/connect-ips.png" width="24" height="24" alt="qr" />
+        <Image
+          src="/img/connect-ips.png"
+          width="24"
+          height="24"
+          alt="connect_ips"
+        />
+      ),
+    },
+    {
+      label: "Fonepay QR",
+      value: "fonepay_dynamic_qr",
+      image: (
+        <Image src="/img/fonepay.png" width="24" height="24" alt="fonepay" />
       ),
     },
   ];
 }
+
+function CountdownTimer({ timeLeft, setTimeLeft }) {
+  useEffect(() => {
+    if (timeLeft <= 0) return;
+
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeft]);
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  };
+
+  return (
+    <HeadingSm className="text-error-hover">{formatTime(timeLeft)}</HeadingSm>
+  );
+}
+
+const LoadingDialog = ({
+  isLoadingDialogOpen,
+  setIsLoadingDialogOpen,
+  type,
+  proPlan,
+  price,
+  currentPlan,
+  setFonePayData,
+}) => {
+  return (
+    <AlertDialog
+      open={isLoadingDialogOpen}
+      onOpenChange={setIsLoadingDialogOpen}
+    >
+      <AlertDialogContentBase className="max-w-[577px]">
+        <LoadingDialogContent
+          type={type}
+          proPlan={proPlan}
+          price={price}
+          currentPlan={currentPlan}
+          setFonePayData={setFonePayData}
+        />
+      </AlertDialogContentBase>
+    </AlertDialog>
+  );
+};
+
+const LoadingDialogContent = ({
+  type,
+  proPlan,
+  price,
+  currentPlan,
+  setFonePayData,
+}) => {
+  const { t } = useTranslation();
+  const createPaymentMutation = useCreatePayment({
+    onSuccess: (data) => {
+      if (data?.payment_method === "fonepay_dynamic_qr") {
+        setFonePayData(data?.fonepay_data);
+      }
+    },
+  });
+
+  useEffect(() => {
+    mixpanel.trackBuySubscriptionCTA({
+      plan: proPlan.title,
+      paymentMethod: "fonepay_dynamic_qr",
+      isExtend: type === "extend",
+    });
+    createPaymentMutation.mutate({
+      amount: price,
+      payment_method: "fonepay_dynamic_qr",
+      payment_type: type,
+      package: proPlan.idx,
+      ...(currentPlan && {
+        package_plan: currentPlan.idx,
+      }),
+    });
+  }, []);
+
+  return (
+    <div className="flex gap-6 items-center">
+      <span className="animate-spin w-fit">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="42"
+          height="42"
+          fill="none"
+          viewBox="0 0 42 42"
+        >
+          <path
+            fill="#65636D"
+            fillRule="evenodd"
+            d="M16.781 1.048a1.5 1.5 0 01-.971 1.878 18.336 18.336 0 00-7.951 5.069 18.505 18.505 0 00-4.408 8.37 18.58 18.58 0 00.295 9.466 18.487 18.487 0 004.92 8.075 18.318 18.318 0 008.25 4.558c3.098.772 6.342.717 9.412-.158 3.07-.875 5.86-2.54 8.095-4.832a18.496 18.496 0 004.65-8.236 1.487 1.487 0 011.817-1.067c.795.21 1.27 1.03 1.06 1.83a21.494 21.494 0 01-5.403 9.57 21.299 21.299 0 01-9.408 5.616 21.196 21.196 0 01-10.937.184 21.288 21.288 0 01-9.59-5.297A21.485 21.485 0 01.896 26.69a21.593 21.593 0 01-.343-11.003 21.506 21.506 0 015.123-9.726A21.31 21.31 0 0114.915.07c.784-.249 1.62.189 1.866.978z"
+            clipRule="evenodd"
+          ></path>
+        </svg>
+      </span>
+      <div>
+        <HeadingMd>{t("QRExpired")}</HeadingMd>
+        <BodyMd>{t("generatingNewQR")}</BodyMd>
+      </div>
+    </div>
+  );
+};
 export { ExtendPlanCard, SubscriptionDialog };
