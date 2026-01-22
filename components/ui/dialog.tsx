@@ -144,11 +144,13 @@ function DialogContentBordered({
   className,
   headerClassName,
   title,
+  hideCross = false,
   ...props
 }: {
   leadingNode?: React.ReactNode;
   trailingNode?: React.ReactNode;
   headerClassName?: string;
+  hideCross?: boolean;
 } & React.ComponentPropsWithoutRef<typeof DialogContentBase>) {
   const { t } = useTranslation();
   return (
@@ -166,7 +168,7 @@ function DialogContentBordered({
         </div>
       )}
       <Slot className="pt-4">{children}</Slot>
-      {!leadingNode && <DialogCross />}
+      {hideCross ? null : !leadingNode && <DialogCross />}
     </DialogContentBase>
   );
 }

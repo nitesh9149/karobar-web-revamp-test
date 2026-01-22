@@ -94,6 +94,14 @@ async function verifyConnectIps(payload) {
   return response.data;
 }
 
+async function verifyFonepayQr(payload) {
+  const response = await authAxios.post(
+    `/subscription/payments/verify-fonepay-qr/`,
+    { txnid: payload.txnid },
+  );
+  return response.data;
+}
+
 async function activateTrial(payload) {
   const response = await authAxios.post(
     `/subscription/payments/activate-trial/`,
@@ -129,4 +137,5 @@ export {
   verifyTazapay,
   verifyConnectIps,
   getTrialPackage,
+  verifyFonepayQr,
 };

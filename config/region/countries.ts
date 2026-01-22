@@ -145,6 +145,7 @@ const countries = {
     availablePaymentMethods: [
       PaymentMethodEnum.Esewa,
       PaymentMethodEnum.Khalti,
+      PaymentMethodEnum.FonepayQr,
     ],
     fiscalYearType: FiscalYearTypeEnum.shrawanToAsad,
     enableBusinessLocation: true,
