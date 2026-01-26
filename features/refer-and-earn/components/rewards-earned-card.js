@@ -1,14 +1,18 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { BodySm, HeadingLg } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useTranslation } from "@/lib/next-i18next";
 
 function TotalEarningsCard({ totalEarnings, isLoading }) {
+  const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <KarobarCoinIcon />
       <div>
-        <BodySm className="text-default-secondary">Total Coins Earned</BodySm>
+        <BodySm className="text-default-secondary">
+          {t("totalCoinsEarned")}
+        </BodySm>
         {isLoading ? (
           <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
         ) : (
@@ -19,30 +23,32 @@ function TotalEarningsCard({ totalEarnings, isLoading }) {
   );
 }
 function FriendsJoinedCard({ friendsJoined, isLoading }) {
+  const { t } = useTranslation();
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <PersonIcon />
       <div>
-        <BodySm className="text-default-secondary">Friends Joined</BodySm>
+        <BodySm className="text-default-secondary">{t("friendsJoined")}</BodySm>
         {isLoading ? (
           <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
         ) : (
-          <HeadingLg>{friendsJoined.length}</HeadingLg>
+          <HeadingLg>{friendsJoined}</HeadingLg>
         )}
       </div>
     </div>
   );
 }
 function PlanPurchasedCard({ planPurchased, isLoading }) {
+  const { t } = useTranslation();
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <PlanIcon />
       <div>
-        <BodySm className="text-default-secondary">Premium Earned</BodySm>
+        <BodySm className="text-default-secondary">{t("premiumEarned")}</BodySm>
         {isLoading ? (
           <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
         ) : (
-          <HeadingLg>{planPurchased.length}</HeadingLg>
+          <HeadingLg>{planPurchased}</HeadingLg>
         )}
       </div>
     </div>

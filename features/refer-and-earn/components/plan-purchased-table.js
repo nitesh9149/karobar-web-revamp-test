@@ -6,39 +6,60 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { BodyMd, BodySm } from "@/components/ui/typography";
+import { BodyMd } from "@/components/ui/typography";
 import { DateTooltip } from "@/components/date-tooltip";
-import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { CrownIcon } from "@/components/icons";
+import { TablePagination } from "./table-pagination";
+import { useTranslation } from "@/lib/next-i18next";
 
-function PlanPurchasedTable({ planPurchased }) {
-  const currencyFormatter = useCurrencyPositionFormatter();
+function PlanPurchasedTable({
+  planPurchased,
+  currentPage = 1,
+  totalPages = 1,
+  onPageChange = () => {},
+  isFetching = false,
+}) {
+  const { t } = useTranslation();
+
   return (
     <Table containerClassName="border-soft">
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Purchased On</TableHead>
-          <TableHead>Premium Earned</TableHead>
+          <TableHead>{t("name")}</TableHead>
+          <TableHead>{t("purchasedOn")}</TableHead>
+          <TableHead>{t("premiumEarned")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
-        {planPurchased?.map(({ idx, full_name, purchased_on, amount }) => {
+        {planPurchased?.map(({ idx, user_details, subscription_days }) => {
+          const months = Math.round(subscription_days / 30);
           return (
             <TableRow key={idx}>
-              <TableCell>{full_name}</TableCell>
+              <TableCell>{user_details?.full_name}</TableCell>
               <TableCell>
-                <DateTooltip date={purchased_on} />
+                <DateTooltip date={user_details?.date_joined} />
               </TableCell>
               <TableCell>
                 <BodyMd className="text-orange flex gap-1 font-medium">
-                  <CrownIcon />
-                  +1 Month
+                  <CrownIcon />+{months}{" "}
+                  {months !== 1 ? t("months") : t("month")}
                 </BodyMd>
               </TableCell>
             </TableRow>
           );
         })}
+        <TableRow className="!bg-secondary">
+          <TableCell colSpan={3} className="py-2">
+            <div className="flex justify-center w-full">
+              <TablePagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={onPageChange}
+                isFetching={isFetching}
+              />
+            </div>
+          </TableCell>
+        </TableRow>
       </TableBody>
     </Table>
   );

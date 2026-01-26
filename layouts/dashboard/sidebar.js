@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { useUserStore } from "@/stores/user";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "settings";
@@ -228,8 +229,6 @@ function SideBarItem({
     }
   }, [activeHref, closeSidebar, settingHrefs, title]);
 
-  console.log("title", title);
-
   return (
     <li className="flex flex-col text-16">
       <Link
@@ -356,6 +355,8 @@ function useSidebarOptions() {
       })),
     );
 
+  const user = useUserStore((state) => state.user);
+
   const isPermissionBusinessCards =
     useStaffPermissionCheck("use_business_cards");
 
@@ -413,7 +414,7 @@ function useSidebarOptions() {
     isPermissionViewPartyReports ||
     isPermissionViewTransactionReports;
 
-  const isReferAndWinEnabled = true;
+  const isReferAndWinEnabled = user?.referralType === "refer_and_win";
 
   return [
     {
@@ -1636,6 +1637,7 @@ function useSidebarOptions() {
 }
 
 const ReferAndEarnDialog = ({ open, onOpenChange }) => {
+  const { t } = useTranslation();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContentBase className="space-y-2">
@@ -1645,15 +1647,16 @@ const ReferAndEarnDialog = ({ open, onOpenChange }) => {
           height={48}
           alt="Info Icon"
         />
-        <AlertDialogTitle>Refer & Earn is Available on Mobile</AlertDialogTitle>
+        <AlertDialogTitle>
+          {t("referAndEarnIsAvailableOnMobile")}
+        </AlertDialogTitle>
         <AlertDialogDescription>
-          The Refer & Earn feature is currently available only on our mobile
-          app. Please open the app to invite friends and earn rewards.
+          {t("referAndEarnIsAvailableOnMobileDescription")}
         </AlertDialogDescription>
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
             <Button size="2" intent="outline">
-              Got It
+              {t("gotIt")}
             </Button>
           </AlertDialogCancel>
         </AlertDialogFooter>

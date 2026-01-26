@@ -1,8 +1,17 @@
 import { authAxios } from "@/lib/axios";
 
-function getReferAndEarn() {
+function getReferAndEarnSummary() {
   return async () => {
-    const response = await authAxios.get("/refer-and-earn/");
+    const response = await authAxios.get("/refer-and-earn/summary/");
+    return response.data;
+  };
+}
+
+function getReferAndEarnEarnings(params) {
+  return async ({ pageParam }) => {
+    const response = await authAxios.get("/refer-and-earn/earnings/", {
+      params: { page: pageParam, ...params },
+    });
     return response.data;
   };
 }
@@ -13,7 +22,7 @@ function getWithdrawalHistory(params) {
       "/refer-and-earn/withdrawal-requests/",
       {
         params: { ...params },
-      }
+      },
     );
     return response.data;
   };
@@ -22,7 +31,7 @@ function getWithdrawalHistory(params) {
 async function requestWithdrawal(payload) {
   const response = await authAxios.post(
     "/refer-and-earn/withdrawal-requests/",
-    payload
+    payload,
   );
   return response.data;
 }
@@ -30,13 +39,14 @@ async function requestWithdrawal(payload) {
 async function sendReminder(payload) {
   const response = await authAxios.post(
     "/engagements/reminders/remind-friend/",
-    payload
+    payload,
   );
   return response.data;
 }
 export {
-  getReferAndEarn,
+  getReferAndEarnSummary,
   getWithdrawalHistory,
   requestWithdrawal,
   sendReminder,
+  getReferAndEarnEarnings,
 };
