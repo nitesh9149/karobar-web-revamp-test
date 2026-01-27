@@ -7,60 +7,47 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import { NotificationIcon } from "@/components/icons";
+import { KarobarCoin, NotificationIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useSendReminder } from "@/features/refer-and-earn/queries-mutations";
 import { DateTooltip } from "@/components/date-tooltip";
+import { BodyMd } from "@/components/ui/typography";
+import { TablePagination } from "./table-pagination";
+import { useTranslation } from "@/lib/next-i18next";
 
-function FriendsJoinedTable({ friendsJoined, isLoading }) {
-  const { toast } = useToast();
-  const sendReminderMutation = useSendReminder({
-    onSuccess: (data) => {
-      toast({
-        intent: "successOutline",
-        title: data?.detail,
-      });
-    },
-    onError: (error) => {
-      toast({
-        intent: "destructiveOutline",
-        title: error?.response?.data?.detail || "Something Went Wrong",
-      });
-    },
-  });
-  function sendReminder(idx) {
-    const payload = { friend_idx: idx };
-    sendReminderMutation.mutate(payload);
-  }
+function FriendsJoinedTable({
+  friendsJoined,
+  isLoading,
+  currentPage = 1,
+  totalPages = 1,
+  onPageChange = () => {},
+  isFetching = false,
+}) {
+  const { t } = useTranslation();
+
   return (
     <Table containerClassName="border-soft">
       <TableHeader>
         <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Date Joined</TableHead>
-          <TableHead>Action</TableHead>
+          <TableHead>{t("name")}</TableHead>
+          <TableHead>{t("dateJoined")}</TableHead>
+          <TableHead>{t("coinsEarned")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {!isLoading ? (
-          friendsJoined?.map(({ idx, full_name, joined_on, friend_idx }) => {
+          friendsJoined?.map(({ idx, user_details, coins }) => {
             return (
               <TableRow key={idx}>
-                <TableCell>{full_name}</TableCell>
+                <TableCell>{user_details?.full_name}</TableCell>
                 <TableCell>
-                  <DateTooltip date={joined_on} />
+                  <DateTooltip date={user_details?.date_joined} />
                 </TableCell>
                 <TableCell>
-                  <Button
-                    size="2"
-                    onClick={() => sendReminder(friend_idx)}
-                    className="p-0 h-fit"
-                    iconStart={NotificationIcon}
-                    intent="plain"
-                  >
-                    Send Reminder
-                  </Button>
+                  <BodyMd className="flex gap-1 font-medium text-warning-active">
+                    <KarobarCoin /> {coins}+
+                  </BodyMd>
                 </TableCell>
               </TableRow>
             );
@@ -68,6 +55,18 @@ function FriendsJoinedTable({ friendsJoined, isLoading }) {
         ) : (
           <TableSkeleton col={3} row={5} />
         )}
+        <TableRow className="!bg-secondary">
+          <TableCell colSpan={3} className="py-2">
+            <div className="flex justify-center w-full">
+              <TablePagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={onPageChange}
+                isFetching={isFetching}
+              />
+            </div>
+          </TableCell>
+        </TableRow>
       </TableBody>
     </Table>
   );

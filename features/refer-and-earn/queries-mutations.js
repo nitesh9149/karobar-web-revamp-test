@@ -1,17 +1,37 @@
 import {
-  getReferAndEarn,
+  getReferAndEarnEarnings,
+  getReferAndEarnSummary,
   getWithdrawalHistory,
   requestWithdrawal,
   sendReminder,
 } from "./services";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
-function useReferAndEarn() {
+function useReferAndEarnSummary() {
   return useQuery({
-    queryKey: ["refer-earn-list"],
-    queryFn: getReferAndEarn(),
+    queryKey: ["refer-and-earn-summary"],
+    queryFn: getReferAndEarnSummary(),
   });
 }
+
+function useInfiniteReferAndEarnEarnings(params = {}) {
+  return useInfiniteQuery({
+    initialPageParam: 1,
+    queryKey: ["refer-and-earn-earnings", "list", "infinite", params],
+    getNextPageParam(lastPage, allPages) {
+      return lastPage.next ? allPages.length + 1 : undefined;
+    },
+    placeholderData: keepPreviousData,
+    queryFn: getReferAndEarnEarnings(params),
+  });
+}
+
 function useWithdrawalHistory(params) {
   return useQuery({
     queryKey: ["withdrawal-history-list", params],
@@ -47,8 +67,9 @@ function useRequestWithdrawal({ onSuccess, onError }) {
 }
 
 export {
-  useReferAndEarn,
+  useReferAndEarnSummary,
   useWithdrawalHistory,
   useRequestWithdrawal,
   useSendReminder,
+  useInfiniteReferAndEarnEarnings,
 };
