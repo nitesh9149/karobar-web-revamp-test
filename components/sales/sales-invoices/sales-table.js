@@ -1,10 +1,13 @@
 import React, { Fragment, useEffect, useRef, useState } from "react";
 import {
   AutoRenewIcon,
+  ChevronDown,
   DownloadIcon,
   EditIcon,
+  FileCopyIcon,
   PdfIcon,
   PrintIcon,
+  SalesIcon,
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
@@ -81,6 +84,8 @@ import {
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_TITLE_CASH,
   INVOICE_TYPE_DATE,
+  CONVERT_INVOICE_TYPE_TITLE,
+  CONVERT_INVOICE_TYPE_LINK,
 } from "../create-edit-invoice-form";
 import Image from "next/image";
 import {
@@ -110,6 +115,13 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { MultiUserEntriesSection } from "../multi-user-entries-section";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuIcon,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 function SalesTable({
   type,
@@ -402,6 +414,11 @@ const SalesDialogContent = ({
 
   const isQuotation = type === "estimate";
 
+  const createPermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "create_sale"
+      : "create_purchase";
+
   const editPermissionKey =
     type === "sale" || type === "sale-return" || type === "estimate"
       ? "edit_sale"
@@ -414,6 +431,9 @@ const SalesDialogContent = ({
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
 
+  const isPermissionCreateSaleOrPurchase =
+    useStaffPermissionCheck(createPermissionKey);
+
   const isPermissionEditSaleOrPurchase =
     useStaffPermissionCheck(editPermissionKey);
 
@@ -423,6 +443,10 @@ const SalesDialogContent = ({
   const isPermissionViewParty = useStaffPermissionCheck(
     `view_${invoiceDetails?.party_details?.party_type}`,
   );
+
+  const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
+
+  const isSaleOrPurchase = type === "sale" || type === "purchase";
 
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
@@ -445,10 +469,6 @@ const SalesDialogContent = ({
   const additionalCharges =
     invoiceDetails?.details.meta?.additional_charges || [];
 
-  const totalCharges = additionalCharges?.reduce(
-    (total, curr) => total + Number(curr.charge),
-    0,
-  );
   const roundOff = Number(invoiceDetails?.details.round_off);
 
   const totalAmount = Number(invoiceDetails?.total_amount);
@@ -840,7 +860,8 @@ const SalesDialogContent = ({
           {!isCurrentBusinessArchived() && (
             <DialogFooterBordered
               className={
-                isQuotation && isPermissionCreateSale
+                (isQuotation && isPermissionCreateSale) ||
+                (isPermissionCreateSaleOrPurchase && isSaleOrPurchase)
                   ? "justify-between"
                   : "justify-end"
               }
@@ -862,6 +883,55 @@ const SalesDialogContent = ({
                   {t("convertToSale")}
                 </ButtonLink>
               )}
+
+              {isPermissionCreateSaleOrPurchase && isSaleOrPurchase && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      className="font-normal text-default-secondary"
+                      size="2"
+                      iconEnd={ChevronDown}
+                      intent="outline"
+                    >
+                      {t("moreActions")}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" side="top">
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        router.push({
+                          pathname: `${INVOICE_TYPE_LINK[type]}/create`,
+                          query: {
+                            transaction: invoiceDetails.idx,
+                          },
+                        })
+                      }
+                    >
+                      <DropdownMenuIcon>
+                        <FileCopyIcon />
+                      </DropdownMenuIcon>
+                      Duplicate Transaction
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        router.push({
+                          pathname: `${CONVERT_INVOICE_TYPE_LINK[type]}/create`,
+                          query: {
+                            transaction: invoiceDetails.idx,
+                          },
+                        })
+                      }
+                    >
+                      <DropdownMenuIcon>
+                        <SalesIcon />
+                      </DropdownMenuIcon>
+                      Convert to {convertedInvoiceTypeTitle}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+
               <div className="flex gap-2">
                 {isPermissionDeleteSaleOrPurchase && (
                   <AlertDialogDeleteInvoice
@@ -895,6 +965,29 @@ const SalesDialogContent = ({
                       </IconButton>
                     </TooltipTrigger>
                     <TooltipContent title="editInvoice" />
+                  </Tooltip>
+                )}
+
+                {isPermissionCreateSale && isQuotation && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <IconButton
+                        label="Duplicate Transaction"
+                        intent="neutralOutline"
+                        className="bg-transparent"
+                        onClick={() => {
+                          router.push({
+                            pathname: `${INVOICE_TYPE_LINK[type]}/create`,
+                            query: {
+                              transaction: invoiceDetails.idx,
+                            },
+                          });
+                        }}
+                      >
+                        <FileCopyIcon />
+                      </IconButton>
+                    </TooltipTrigger>
+                    <TooltipContent title="Duplicate Transaction" />
                   </Tooltip>
                 )}
 

@@ -97,6 +97,7 @@ function CreateEditInvoiceForm({
   isConvertToSale = false,
 }) {
   const router = useRouter();
+  const hasTransactionIdxInParam = Boolean(router.query.transaction);
   const { toast } = useToast();
   const { t } = useTranslation();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
@@ -112,7 +113,7 @@ function CreateEditInvoiceForm({
       Number(transactionDetail?.used_amount),
   );
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
-    editMode ? true : false,
+    editMode || hasTransactionIdxInParam ? true : false,
   );
   const [dueDays, setDueDays] = useState("none");
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
@@ -210,9 +211,10 @@ function CreateEditInvoiceForm({
 
   const requiredDueDay = dueDates.find((day) => day.value == daysInDueDate);
 
-  const taxDropdownValue = editMode
-    ? transactionDetail?.details?.tax_percent
-    : "None";
+  const taxDropdownValue =
+    editMode || hasTransactionIdxInParam
+      ? transactionDetail?.details?.tax_percent
+      : "None";
 
   const isPermissionViewParty = useStaffPermissionCheck(
     `view_${transactionDetail?.party_details?.party_type}`,
@@ -226,7 +228,9 @@ function CreateEditInvoiceForm({
           ? transactionDetail?.party_details.balance
           : null,
       }
-    : editMode || transactionSettings.setCashSaleByDefault
+    : editMode ||
+        transactionSettings.setCashSaleByDefault ||
+        hasTransactionIdxInParam
       ? { idx: "cash", name: t(INVOICE_TYPE_TITLE_CASH[type]) }
       : "";
 
@@ -249,7 +253,8 @@ function CreateEditInvoiceForm({
       : prevSerialNumber;
 
   const defaultValues = {
-    party: isQuotation && !editMode ? "" : defaultParty,
+    party:
+      isQuotation && !editMode && !hasTransactionIdxInParam ? "" : defaultParty,
     invoiceNumber: defaultInvoiceNumber,
     manualInvoiceNumber:
       editMode && !isConvertToSale
@@ -990,7 +995,8 @@ function CreateEditInvoiceForm({
                       !editMode &&
                       !transactionSettings.setCashSaleByDefault &&
                       !transactionDetail?.party &&
-                      !inventorySettings.directBarcodeScan
+                      !inventorySettings.directBarcodeScan &&
+                      !hasTransactionIdxInParam
                     }
                     type={type}
                     viewOnCashItem={!isQuotation}
@@ -1100,7 +1106,7 @@ function CreateEditInvoiceForm({
             <InvoiceTable
               form={form}
               type={type}
-              editMode={editMode}
+              editMode={editMode || hasTransactionIdxInParam}
               inventorySettings={inventorySettings}
               transactionSettings={transactionSettings}
               taxRate={taxRate}
@@ -2236,6 +2242,16 @@ const INVOICE_TYPE_AMOUNT = {
   "purchase-return": "received",
 };
 
+const CONVERT_INVOICE_TYPE_TITLE = {
+  sale: "salesReturn",
+  purchase: "purchaseReturn",
+};
+
+const CONVERT_INVOICE_TYPE_LINK = {
+  sale: "/sales-return",
+  purchase: "/purchase-return",
+};
+
 function adjustNetQuantitiesItemsWithSecondaryUnit(data) {
   const updated = [];
   const usedQuantities = {}; // track per item idx
@@ -2303,4 +2319,6 @@ export {
   INVOICE_TYPE_DATE,
   adjustNetQuantitiesItemsWithSecondaryUnit,
   combineBillingItems,
+  CONVERT_INVOICE_TYPE_TITLE,
+  CONVERT_INVOICE_TYPE_LINK,
 };

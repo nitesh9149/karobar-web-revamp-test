@@ -1,5 +1,10 @@
 "use client";
-import { EditIcon, TrashIcon } from "@/components/icons";
+import {
+  EditIcon,
+  FileCopyIcon,
+  SalesIcon,
+  TrashIcon,
+} from "@/components/icons";
 import {
   Tooltip,
   TooltipContent,
@@ -10,6 +15,7 @@ import {
   DropdownMenuContent,
   DropdownMenuIcon,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
@@ -29,6 +35,8 @@ import {
 } from "@/query-mutations/sales";
 import { useToast } from "@/hooks/use-toast";
 import {
+  CONVERT_INVOICE_TYPE_LINK,
+  CONVERT_INVOICE_TYPE_TITLE,
   INVOICE_TYPE_LINK,
   INVOICE_TYPE_MESSAGE_TITLE,
   INVOICE_TYPE_TITLE,
@@ -48,6 +56,11 @@ function SalesTableActions({ children, idx, type }) {
   } = useDialogWithDropdown();
   const router = useRouter();
 
+  const createPermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "create_sale"
+      : "create_purchase";
+
   const editPermissionKey =
     type === "sale" || type === "sale-return" || type === "estimate"
       ? "edit_sale"
@@ -58,6 +71,9 @@ function SalesTableActions({ children, idx, type }) {
       ? "delete_sale"
       : "delete_purchase";
 
+  const isPermissionCreateSaleOrPurchase =
+    useStaffPermissionCheck(createPermissionKey);
+
   const isPermissionEditSaleOrPurchase =
     useStaffPermissionCheck(editPermissionKey);
 
@@ -65,6 +81,12 @@ function SalesTableActions({ children, idx, type }) {
     useStaffPermissionCheck(deletePermissionKey);
 
   const translatedInvoiceTypeTitle = t(INVOICE_TYPE_TITLE[type]);
+
+  const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
+
+  const isSaleOrPurchase = type === "sale" || type === "purchase";
+  const isSaleOrPurchaseOrEstimate =
+    type === "sale" || type === "purchase" || type === "estimate";
 
   return (
     <>
@@ -90,6 +112,47 @@ function SalesTableActions({ children, idx, type }) {
               {t("editTextFill", { text: translatedInvoiceTypeTitle })}
             </DropdownMenuItem>
           )}
+
+          {isPermissionCreateSaleOrPurchase && isSaleOrPurchaseOrEstimate && (
+            <>
+              <DropdownMenuItem
+                onSelect={() =>
+                  router.push({
+                    pathname: `${INVOICE_TYPE_LINK[type]}/create`,
+                    query: {
+                      transaction: idx,
+                    },
+                  })
+                }
+              >
+                <DropdownMenuIcon>
+                  <FileCopyIcon />
+                </DropdownMenuIcon>
+                Duplicate Transaction
+              </DropdownMenuItem>
+
+              {isSaleOrPurchase && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    router.push({
+                      pathname: `${CONVERT_INVOICE_TYPE_LINK[type]}/create`,
+                      query: {
+                        transaction: idx,
+                      },
+                    })
+                  }
+                >
+                  <DropdownMenuIcon>
+                    <SalesIcon />
+                  </DropdownMenuIcon>
+                  Convert to {convertedInvoiceTypeTitle}
+                </DropdownMenuItem>
+              )}
+
+              <DropdownMenuSeparator />
+            </>
+          )}
+
           {isPermissionDeleteSaleOrPurchase && (
             <AlertDialogDeleteInvoice
               idx={idx}
