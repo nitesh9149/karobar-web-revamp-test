@@ -72,10 +72,6 @@ export function TablePagination({
     return pages;
   };
 
-  if (totalPages <= 1) {
-    return null;
-  }
-
   const pageNumbers = getPageNumbers();
 
   return (

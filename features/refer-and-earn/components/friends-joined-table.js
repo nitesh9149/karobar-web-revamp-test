@@ -46,7 +46,7 @@ function FriendsJoinedTable({
                 </TableCell>
                 <TableCell>
                   <BodyMd className="flex gap-1 font-medium text-warning-active">
-                    <KarobarCoin /> {coins}+
+                    <KarobarCoin /> +{coins}
                   </BodyMd>
                 </TableCell>
               </TableRow>
@@ -55,18 +55,20 @@ function FriendsJoinedTable({
         ) : (
           <TableSkeleton col={3} row={5} />
         )}
-        <TableRow className="!bg-secondary">
-          <TableCell colSpan={3} className="py-2">
-            <div className="flex justify-center w-full">
-              <TablePagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={onPageChange}
-                isFetching={isFetching}
-              />
-            </div>
-          </TableCell>
-        </TableRow>
+        {totalPages > 1 && (
+          <TableRow className="!bg-secondary">
+            <TableCell colSpan={3} className="py-2">
+              <div className="flex justify-center w-full">
+                <TablePagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={onPageChange}
+                  isFetching={isFetching}
+                />
+              </div>
+            </TableCell>
+          </TableRow>
+        )}
       </TableBody>
     </Table>
   );

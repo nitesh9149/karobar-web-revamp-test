@@ -5,7 +5,6 @@ import { useTranslation } from "@/lib/next-i18next";
 
 function TotalEarningsCard({ totalEarnings, isLoading }) {
   const { t } = useTranslation();
-  const currencyFormatter = useCurrencyPositionFormatter();
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <KarobarCoinIcon />
@@ -16,7 +15,7 @@ function TotalEarningsCard({ totalEarnings, isLoading }) {
         {isLoading ? (
           <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
         ) : (
-          <HeadingLg>{currencyFormatter(totalEarnings)}</HeadingLg>
+          <HeadingLg>{totalEarnings}</HeadingLg>
         )}
       </div>
     </div>
