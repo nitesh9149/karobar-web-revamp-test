@@ -1,69 +1,120 @@
 import { ButtonLink } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BodyMd, BodySm, HeadingLg, HeadingMd } from "@/components/ui/typography";
+import {
+  BodyMd,
+  BodySm,
+  HeadingLg,
+  HeadingMd,
+} from "@/components/ui/typography";
 import { FriendsJoinedTable } from "./friends-joined-table";
 import { PlanPurchasedTable } from "./plan-purchased-table";
 import {
   FriendsJoinedCard,
   PlanPurchasedCard,
   TotalEarningsCard,
-  WithdrawalAmountCard,
 } from "./rewards-earned-card";
+import { useInfiniteReferAndEarnEarnings } from "../queries-mutations";
+import { useState } from "react";
+import { useTranslation } from "@/lib/next-i18next";
 
 function RewardsEarnedSection({
   totalEarnings,
   friendsJoined,
   planPurchased,
-  withdrawalAmount,
   isLoading,
 }) {
+  const [currentTab, setCurrentTab] = useState("coin");
+  const [currentPage, setCurrentPage] = useState(1);
+  const {
+    data,
+    isLoading: isLoadingEarnings,
+    isFetchingNextPage,
+  } = useInfiniteReferAndEarnEarnings({
+    earning_type: currentTab,
+    page_size: 5,
+    page: currentPage,
+  });
+
+  const earningsCount = data?.pages?.[0]?.count ?? 0;
+  const pageSize = 5;
+  const totalPages = Math.ceil(earningsCount / pageSize);
+  const earningsList = data?.pages.flatMap((page) => page.results);
+
+  const isInitialFetch =
+    currentTab === "coin" && !isLoadingEarnings && !earningsList.length;
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+  };
+  const { t } = useTranslation();
   return (
     <section className="background-bg border border-soft rounded-5 p-6 mb-6">
       <header className="flex flex-wrap gap-2 justify-between items-center mb-6">
-        <HeadingMd>Rewards Earned</HeadingMd>
-        <ButtonLink
-          href="/refer-and-earn/withdrawal-history"
+        <HeadingMd>{t("myReferrals")}</HeadingMd>
+        {/* <ButtonLink
+          href="/refer-and-win/withdrawal-history"
           className="p-0"
           intent="plain"
         >
           View Withdrawal History
-        </ButtonLink>
+        </ButtonLink> */}
       </header>
 
-      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        <TotalEarningsCard
-          totalEarnings={totalEarnings}
-          isLoading={isLoading}
-        />
+      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
         <FriendsJoinedCard
           friendsJoined={friendsJoined}
+          isLoading={isLoading}
+        />
+        <TotalEarningsCard
+          totalEarnings={totalEarnings}
           isLoading={isLoading}
         />
         <PlanPurchasedCard
           planPurchased={planPurchased}
           isLoading={isLoading}
         />
-        <WithdrawalAmountCard
+        {/* <WithdrawalAmountCard
           withdrawalAmount={withdrawalAmount}
           isLoading={isLoading}
-        />
+        /> */}
       </div>
-      {(isLoading || friendsJoined?.length > 0) && (
-        <Tabs className="mt-6" defaultValue="friendsJoined">
+      {!isInitialFetch && (
+        <Tabs
+          value={currentTab}
+          onValueChange={(tab) => {
+            setCurrentTab(tab);
+            setCurrentPage(1);
+          }}
+          className="mt-6"
+        >
           <TabsList aria-label="Reminders Tab">
-            <TabsTrigger value="friendsJoined">Friends Joined</TabsTrigger>
-            <TabsTrigger value="planPurchased">Plan Purchased</TabsTrigger>
+            <TabsTrigger value="coin">
+              {t("joined")} ({friendsJoined || 0})
+            </TabsTrigger>
+            <TabsTrigger value="subscription">
+              {t("purchased")} ({planPurchased || 0})
+            </TabsTrigger>
           </TabsList>
           <div className="mt-6">
-            <TabsContent value="friendsJoined">
+            <TabsContent value="coin">
               <FriendsJoinedTable
-                friendsJoined={friendsJoined}
-                isLoading={isLoading}
+                friendsJoined={earningsList}
+                isLoading={isLoadingEarnings}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                isFetching={isFetchingNextPage}
               />
             </TabsContent>
-            <TabsContent value="planPurchased">
-              {planPurchased?.length ? (
-                <PlanPurchasedTable planPurchased={planPurchased} />
+            <TabsContent value="subscription">
+              {earningsList?.length ? (
+                <PlanPurchasedTable
+                  planPurchased={earningsList}
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={handlePageChange}
+                  isFetching={isFetchingNextPage}
+                />
               ) : (
                 <EmptyReferralsState />
               )}
@@ -75,13 +126,13 @@ function RewardsEarnedSection({
   );
 }
 function EmptyReferralsState() {
+  const { t } = useTranslation();
   return (
     <div className="h-[304px] flex items-center justify-center flex-col gap-2 text-center">
       <EmptyReferralsIcon />
-      <HeadingMd className="pt-1">No Referrals Yet</HeadingMd>
+      <HeadingMd className="pt-1">{t("noReferralsYet")}</HeadingMd>
       <BodyMd className="text-default-secondary">
-        Share your referral code with more friends to increase your earning with
-        Karobar
+        {t("noReferralsYetDescription")}
       </BodyMd>
     </div>
   );

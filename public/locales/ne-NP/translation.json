@@ -308,7 +308,7 @@
   "itemCategoryIsRequired": "सामानको क्याटेगरी आवश्यक छ",
   "itemNameLimit": "सामानको नाम 100 वर्णहरू भन्दा बढी हुन सक्दैन",
   "itemLocationLimit": "सामानको स्थान 100 वर्णहरू भन्दा बढी हुन सक्दैन",
-  "itemCodeLimit": "सामानको कोड ५० वर्णभन्दा बढी हुन सक्दैन",
+  "itemCodeLimit": "सामानको कोड २० वर्णभन्दा बढी हुन सक्दैन",
   "itemDescriptionLimit": "सामानको विवरण 300 वर्णहरू भन्दा बढी हुन सक्दैन",
   "categoryIsRequired": "क्याटेगरी आवश्यक छ",
   "enterWholesalePrice": "कृपया Wholesale मूल्य हाल्नुहोस्",

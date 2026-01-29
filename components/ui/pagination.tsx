@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "@/utils";
 import { useTranslation } from "next-i18next";
 import { Button, type ButtonProps } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "../icons";
 
 const Pagination = (props: React.ComponentPropsWithoutRef<"nav">) => (
   <nav role="navigation" aria-label="pagination" {...props} />
@@ -34,18 +35,19 @@ PaginationItem.displayName = "PaginationItem";
 const PaginationLink = ({
   className,
   isActive,
+  isActiveClassName,
   size = "2",
   ...props
-}: ButtonProps & { isActive: boolean }) => (
+}: ButtonProps & { isActive?: boolean; isActiveClassName?: string }) => (
   <Button
     aria-current={isActive ? "page" : undefined}
     {...props}
-    intent={isActive ? "primary" : "ghost"}
     size={size}
     className={cn(
       "w-[40px] h-[40px] border-soft text-default-secondary hover:text-primary hover:border hover:border-soft hover:bg-secondary",
       className,
       isActive && "text-white",
+      isActive && isActiveClassName,
     )}
   />
 );
@@ -72,10 +74,7 @@ const PaginationPrevious = ({
       {...props}
     >
       <>
-        <span className="material-symbols-outlined text-[20px]">
-          chevron_left
-        </span>{" "}
-        {t("prev")}
+        <ChevronLeft className="" /> {t("prev")}
       </>
     </PaginationLink>
   );
@@ -104,9 +103,7 @@ const PaginationNext = ({
     >
       <>
         {t("next")}
-        <span className="material-symbols-outlined text-[20px]">
-          chevron_right
-        </span>
+        <ChevronRight className="" />
       </>
     </PaginationLink>
   );
@@ -114,7 +111,12 @@ const PaginationNext = ({
 
 PaginationNext.displayName = "PaginationNext";
 
-const PaginationEllipsis = ({ className, ...props }) => {
+const PaginationEllipsis = ({
+  className,
+  ...props
+}: {
+  className?: string;
+}) => {
   const { t } = useTranslation();
   return (
     <span
@@ -122,15 +124,38 @@ const PaginationEllipsis = ({ className, ...props }) => {
       className={cn("flex h-9 w-9 items-center justify-center", className)}
       {...props}
     >
-      <span className="material-symbols-outlined text-14 text-default-secondary">
-        more_horiz
-      </span>
+      <MoreHorizontalIcon />
       <span className="sr-only">{t("morePages")}</span>
     </span>
   );
 };
 
 PaginationEllipsis.displayName = "PaginationEllipsis";
+
+const MoreHorizontalIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    fill="none"
+    viewBox="0 0 16 16"
+  >
+    <path
+      stroke="#211F26"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.5"
+      d="M8 8.666a.667.667 0 1 0 0-1.333.667.667 0 0 0 0 1.333"
+    ></path>
+    <path
+      stroke="#211F26"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.25"
+      d="M12.667 8.666a.667.667 0 1 0 0-1.333.667.667 0 0 0 0 1.333M3.333 8.666a.667.667 0 1 0 0-1.333.667.667 0 0 0 0 1.333"
+    ></path>
+  </svg>
+);
 
 export {
   Pagination,

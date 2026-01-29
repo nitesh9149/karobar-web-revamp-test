@@ -4,50 +4,33 @@ import { DashboardLayoutWrapper } from "@/layouts/dashboard";
 import { FaqsList } from "@/features/refer-and-earn/components/faqs-list";
 import { ReferralLinkSection } from "@/features/refer-and-earn/components/referral-link-section";
 import { RewardsEarnedSection } from "@/features/refer-and-earn/components/rewards-earned-section";
-import { useReferAndEarn } from "@/features/refer-and-earn/queries-mutations";
+import { useReferAndEarnSummary } from "@/features/refer-and-earn/queries-mutations";
+import { Trans } from "react-i18next";
+import { useTranslation } from "@/lib/next-i18next";
 
 export default function ReferAndEarnPage() {
-  const { data, isLoading } = useReferAndEarn();
-  const discountPercentage = data?.discount_percentage || "";
-  const commissionPercentage = data?.commission_percentage || "";
-  const howItWorksList = [
-    {
-      id: 1,
-      title: "Share your invite code",
-      subtitle: "Invite your friends with your referral link",
-      Icon: <ShareIcon />,
-    },
-    {
-      id: 2,
-      title: `Friend gets ${Number(discountPercentage)}% off subscription`,
-      subtitle: "When they download the app & subscribe to the plan",
-      Icon: <RewardIcon />,
-    },
-    {
-      id: 3,
-      title: `You earn ${Number(commissionPercentage)}% commission on referral`,
-      subtitle: "When friend buys any subscription of the app",
-      Icon: <EarnIcon />,
-    },
-  ];
+  const { data: referAndEarnDataSummary, isLoading } = useReferAndEarnSummary();
+
+  const referAndWinSummary = referAndEarnDataSummary?.refer_and_win;
+
+  const { t } = useTranslation();
+
   return (
     <Page>
-      <PageHeader title="Refer & Earn" />
+      <PageHeader title="referAndWin" />
       <ReferralLinkSection
-        code={data?.code}
-        commissionPercentage={commissionPercentage}
-        discountPercentage={discountPercentage}
+        code={referAndEarnDataSummary?.code}
+        referAndWinSummary={referAndWinSummary}
       />
       <RewardsEarnedSection
-        totalEarnings={data?.total_earnings}
-        friendsJoined={data?.friends_joined}
-        planPurchased={data?.plan_purchased}
-        withdrawalAmount={data?.withdrawal_amount}
+        totalEarnings={referAndWinSummary?.earned_coins}
+        friendsJoined={referAndWinSummary?.joined_users}
+        planPurchased={referAndWinSummary?.upgraded_users}
         isLoading={isLoading}
       />
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div className="border border-soft rounded-5 p-6">
-          <HeadingMd className="mb-4">How it works?</HeadingMd>
+          <HeadingMd className="mb-4">{t("howItWorks")}</HeadingMd>
           <ul className="py-3">
             {howItWorksList.map((list) => (
               <li key={list.id} className="group flex gap-x-4 pb-8 last:pb-0">
@@ -55,9 +38,14 @@ export default function ReferAndEarnPage() {
                   {list.Icon}
                 </div>
                 <div>
-                  <BodyMd className="font-medium">{list.title}</BodyMd>
+                  <BodyMd className="font-medium">{t(list.title)}</BodyMd>
                   <BodySm className="text-default-secondary">
-                    {list.subtitle}
+                    <Trans
+                      i18nKey={list.subtitle}
+                      components={{
+                        bold: <span className="font-bold" />,
+                      }}
+                    />
                   </BodySm>
                 </div>
               </li>
@@ -70,7 +58,26 @@ export default function ReferAndEarnPage() {
   );
 }
 
-DashboardLayoutWrapper(ReferAndEarnPage);
+const howItWorksList = [
+  {
+    id: 1,
+    title: "shareYourInviteLink",
+    subtitle: "shareYourInviteLinkDescription",
+    Icon: <ShareIcon />,
+  },
+  {
+    id: 2,
+    title: "friendJoinsTheApp",
+    subtitle: "friendJoinsTheAppDescription",
+    Icon: <RewardIcon />,
+  },
+  {
+    id: 3,
+    title: "friendGoesPremium",
+    subtitle: "friendGoesPremiumDescription",
+    Icon: <EarnIcon />,
+  },
+];
 
 function ShareIcon() {
   return (
@@ -186,3 +193,5 @@ function EarnIcon() {
     </svg>
   );
 }
+
+DashboardLayoutWrapper(ReferAndEarnPage);

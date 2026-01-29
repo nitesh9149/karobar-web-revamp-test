@@ -308,7 +308,7 @@
   "itemCategoryIsRequired": "Kategori Barang wajib diisi",
   "itemNameLimit": "Nama Barang tidak boleh lebih dari 100 karakter",
   "itemLocationLimit": "Lokasi Barang tidak boleh lebih dari 100 karakter",
-  "itemCodeLimit": "Kode Barang tidak boleh lebih dari 50 karakter",
+  "itemCodeLimit": "Kode Barang tidak boleh lebih dari 20 karakter",
   "itemDescriptionLimit": "Deskripsi Barang tidak boleh lebih dari 300 karakter",
   "categoryIsRequired": "Kategori wajib diisi",
   "enterWholesalePrice": "Silakan masukkan harga grosir",

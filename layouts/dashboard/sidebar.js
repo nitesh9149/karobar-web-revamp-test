@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { DoubleChevronLeftIcon, MenuIcon } from "@/components/icons";
+import {
+  DoubleChevronLeftIcon,
+  MenuIcon,
+  ReferGiftIcon,
+  ReferGiftIconWhite,
+} from "@/components/icons";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import {
   DarkAndClassicModeImage,
@@ -17,6 +22,18 @@ import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "next-i18next";
 import RegionImage from "@/components/region-image";
 import { region } from "@/config/region";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContentBase,
+  AlertDialogContentBasic,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import { useUserStore } from "@/stores/user";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "settings";
@@ -57,6 +74,7 @@ function Sidebar({
   const sidebarOptions = useSidebarOptions();
   const [activeHref, setActiveHref] = useState(() => pathname);
   const business = useBusinessStore((state) => state.business);
+  const [openReferAndEarnDialog, setOpenReferAndEarnDialog] = useState(false);
 
   const settingHrefs = useMemo(
     () => collectAllHrefs(getSettingLinks(business)),
@@ -81,92 +99,101 @@ function Sidebar({
   }, [pathname]);
 
   return (
-    <MotionConfig
-      transition={{
-        duration: 0.4,
-        type: "tween",
-        ease: [0.77, 0, 0.175, 1],
-      }}
-    >
-      {/* it helps to have that grow and shrink effect for main content */}
-      <motion.div
-        className="hidden md:block flex-shrink-0"
-        initial={false}
-        animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
-      />
-
-      {isOpen && (
-        <div
-          onClick={closeSidebar}
-          className="z-20 md:hidden block  fixed inset-0 bg-overlay-overlay"
-        />
-      )}
-
-      <motion.aside
-        initial={false}
-        animate={{ x: isOpen ? "0%" : "-100%" }}
-        style={{ width: SIDEBAR_WIDTH }}
-        className={cn(
-          "text-white sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-thin scrollbar-track-transparent left-0 bg-sidebar-neutral-2 border-r border-border ",
-          className,
-        )}
+    <>
+      <MotionConfig
+        transition={{
+          duration: 0.4,
+          type: "tween",
+          ease: [0.77, 0, 0.175, 1],
+        }}
       >
-        {text}
+        {/* it helps to have that grow and shrink effect for main content */}
+        <motion.div
+          className="hidden md:block flex-shrink-0"
+          initial={false}
+          animate={{ width: isOpen ? SIDEBAR_WIDTH : 0 }}
+        />
 
-        <div className="flex flex-col">
-          <div className="flex items-center justify-between h-16 px-3 py-5">
-            <SidebarLogo isSidebarOpen={isOpen} />
-            <button
-              tabIndex={isOpen ? 0 : -1}
-              onClick={handleToggleSidebar}
-              className="relative group text-sidebar-neutral-12"
-            >
-              <MenuIcon className="transition-opacity group-hover:opacity-0" />
-              <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
-              <VisuallyHidden>Close Menu</VisuallyHidden>
-            </button>{" "}
-          </div>
+        {isOpen && (
+          <div
+            onClick={closeSidebar}
+            className="z-20 md:hidden block  fixed inset-0 bg-overlay-overlay"
+          />
+        )}
 
-          <div className="px-3 pt-4 w-full flex items-center justify-center">
-            <AccountSwitch />
-          </div>
+        <motion.aside
+          initial={false}
+          animate={{ x: isOpen ? "0%" : "-100%" }}
+          style={{ width: SIDEBAR_WIDTH }}
+          className={cn(
+            "text-white sidebar fixed z-20 inset-y-0 overflow-y-scroll scrollbar-thin scrollbar-track-transparent left-0 bg-sidebar-neutral-2 border-r border-border ",
+            className,
+          )}
+        >
+          {text}
 
-          <div className="px-3 py-4">
-            <ul className="flex-grow space-y-4">
-              {sidebarOptions.map((option) => {
-                if (!option) return null;
-                const { title, categories } = option;
-                return (
-                  <ul key={title}>
-                    <li className="flex gap-2.5 flex-col">
-                      <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
-                        {t(title)}
-                      </h2>
-                      <ul className="space-y-1.5">
-                        {categories.map((option) =>
-                          option ? (
-                            <SideBarItem
-                              key={option.title}
-                              isSidebarOpen={isOpen}
-                              settingHrefs={settingHrefs}
-                              activeHref={activeHref}
-                              closeSidebar={closeSidebar}
-                              updateActiveHref={updateActiveHref}
-                              level={1}
-                              {...option}
-                            />
-                          ) : null,
-                        )}
-                      </ul>
-                    </li>
-                  </ul>
-                );
-              })}
-            </ul>
+          <div className="flex flex-col">
+            <div className="flex items-center justify-between h-16 px-3 py-5">
+              <SidebarLogo isSidebarOpen={isOpen} />
+              <button
+                tabIndex={isOpen ? 0 : -1}
+                onClick={handleToggleSidebar}
+                className="relative group text-sidebar-neutral-12"
+              >
+                <MenuIcon className="transition-opacity group-hover:opacity-0" />
+                <DoubleChevronLeftIcon className="transition-opacity text-icon-active absolute inset-0 group-hover:opacity-100 opacity-0 " />
+                <VisuallyHidden>Close Menu</VisuallyHidden>
+              </button>{" "}
+            </div>
+
+            <div className="px-3 pt-4 w-full flex items-center justify-center">
+              <AccountSwitch />
+            </div>
+
+            <div className="px-3 py-4">
+              <ul className="flex-grow space-y-4">
+                {sidebarOptions.map((option) => {
+                  if (!option) return null;
+                  const { title, categories } = option;
+                  return (
+                    <ul key={title}>
+                      <li className="flex gap-2.5 flex-col">
+                        <h2 className="px-4 py-2 text-sm text-sidebar-neutral-10">
+                          {t(title)}
+                        </h2>
+                        <ul className="space-y-1.5">
+                          {categories.map((option) =>
+                            option ? (
+                              <SideBarItem
+                                key={option.title}
+                                isSidebarOpen={isOpen}
+                                settingHrefs={settingHrefs}
+                                activeHref={activeHref}
+                                closeSidebar={closeSidebar}
+                                updateActiveHref={updateActiveHref}
+                                level={1}
+                                setOpenReferAndEarnDialog={
+                                  setOpenReferAndEarnDialog
+                                }
+                                {...option}
+                              />
+                            ) : null,
+                          )}
+                        </ul>
+                      </li>
+                    </ul>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
-        </div>
-      </motion.aside>
-    </MotionConfig>
+        </motion.aside>
+      </MotionConfig>
+      <ReferAndEarnDialog
+        open={openReferAndEarnDialog}
+        onOpenChange={setOpenReferAndEarnDialog}
+      />
+    </>
   );
 }
 
@@ -181,6 +208,7 @@ function SideBarItem({
   activeHref,
   closeSidebar,
   updateActiveHref,
+  setOpenReferAndEarnDialog,
 }) {
   const { t } = useTranslation();
   const isExpandable = !!categories?.length;
@@ -209,7 +237,12 @@ function SideBarItem({
         style={{
           paddingLeft: level === 1 ? "16px" : "48px",
         }}
-        onClick={() => {
+        onClick={(e) => {
+          if (title === "referAndEarn") {
+            e.preventDefault();
+            setOpenReferAndEarnDialog(true);
+            return;
+          }
           updateActiveHref(itemHref, isExpandable);
           if (title === SETTINGS_LABEL) {
             closeSidebar();
@@ -322,6 +355,8 @@ function useSidebarOptions() {
       })),
     );
 
+  const user = useUserStore((state) => state.user);
+
   const isPermissionBusinessCards =
     useStaffPermissionCheck("use_business_cards");
 
@@ -378,6 +413,8 @@ function useSidebarOptions() {
     isPermissionViewItemReports ||
     isPermissionViewPartyReports ||
     isPermissionViewTransactionReports;
+
+  const isReferAndWinEnabled = user?.referralType === "refer_and_win";
 
   return [
     {
@@ -1231,65 +1268,13 @@ function useSidebarOptions() {
                     },
               ],
             },
-            // {
-            //   title: "Refer & Earn",
-            //   href: "/refer-and-earn",
-            //   Icon({ useFill }) {
-            //     return useFill ? (
-            //       <svg
-            //         xmlns="http://www.w3.org/2000/svg"
-            //         width="18"
-            //         height="18"
-            //         fill="none"
-            //         viewBox="0 0 18 18"
-            //       >
-            //         <mask
-            //           id="mask0_7145_345"
-            //           style={{ maskType: "alpha" }}
-            //           width="18"
-            //           height="18"
-            //           x="0"
-            //           y="0"
-            //           maskUnits="userSpaceOnUse"
-            //         >
-            //           <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-            //         </mask>
-            //         <g mask="url(#mask0_7145_345)">
-            //           <path
-            //             fill="currentColor"
-            //             d="M3 15V8.25c-.413 0-.766-.147-1.06-.44a1.444 1.444 0 01-.44-1.06v-1.5c0-.412.147-.766.44-1.06.294-.293.647-.44 1.06-.44h2.4a1.049 1.049 0 01-.122-.356A2.654 2.654 0 015.25 3c0-.625.219-1.156.656-1.594A2.17 2.17 0 017.5.75c.287 0 .556.053.806.16.25.106.482.253.694.44.213-.2.444-.35.694-.45.25-.1.518-.15.806-.15a2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a1.865 1.865 0 01-.15.75H15c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v1.5c0 .412-.147.766-.44 1.06-.294.293-.647.44-1.06.44V15c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 15zm7.5-12.75a.726.726 0 00-.534.216A.726.726 0 009.75 3c0 .212.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 0011.25 3a.726.726 0 00-.216-.534.726.726 0 00-.534-.216zM6.75 3c0 .212.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 008.25 3a.726.726 0 00-.216-.534.726.726 0 00-.534-.216.726.726 0 00-.534.216A.726.726 0 006.75 3zM3 5.25v1.5h5.25v-1.5H3zM8.25 15V8.25H4.5V15h3.75zm1.5 0h3.75V8.25H9.75V15zM15 6.75v-1.5H9.75v1.5H15z"
-            //           ></path>
-            //         </g>
-            //       </svg>
-            //     ) : (
-            //       <svg
-            //         xmlns="http://www.w3.org/2000/svg"
-            //         width="18"
-            //         height="18"
-            //         fill="none"
-            //         viewBox="0 0 18 18"
-            //       >
-            //         <mask
-            //           id="mask0_7145_345"
-            //           style={{ maskType: "alpha" }}
-            //           width="18"
-            //           height="18"
-            //           x="0"
-            //           y="0"
-            //           maskUnits="userSpaceOnUse"
-            //         >
-            //           <path fill="#D9D9D9" d="M0 0H18V18H0z"></path>
-            //         </mask>
-            //         <g mask="url(#mask0_7145_345)">
-            //           <path
-            //             fill="currentColor"
-            //             d="M3 15V8.25c-.413 0-.766-.147-1.06-.44a1.444 1.444 0 01-.44-1.06v-1.5c0-.412.147-.766.44-1.06.294-.293.647-.44 1.06-.44h2.4a1.049 1.049 0 01-.122-.356A2.654 2.654 0 015.25 3c0-.625.219-1.156.656-1.594A2.17 2.17 0 017.5.75c.287 0 .556.053.806.16.25.106.482.253.694.44.213-.2.444-.35.694-.45.25-.1.518-.15.806-.15a2.17 2.17 0 011.594.656c.437.438.656.969.656 1.594a1.865 1.865 0 01-.15.75H15c.412 0 .766.147 1.06.44.293.294.44.647.44 1.06v1.5c0 .412-.147.766-.44 1.06-.294.293-.647.44-1.06.44V15c0 .412-.147.766-.44 1.06-.294.293-.648.44-1.06.44h-9c-.412 0-.766-.147-1.06-.44A1.445 1.445 0 013 15zm7.5-12.75a.726.726 0 00-.534.216A.726.726 0 009.75 3c0 .212.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 0011.25 3a.726.726 0 00-.216-.534.726.726 0 00-.534-.216zM6.75 3c0 .212.072.39.216.534a.726.726 0 00.534.216c.213 0 .39-.072.534-.216A.726.726 0 008.25 3a.726.726 0 00-.216-.534.726.726 0 00-.534-.216.726.726 0 00-.534.216A.726.726 0 006.75 3zM3 5.25v1.5h5.25v-1.5H3zM8.25 15V8.25H4.5V15h3.75zm1.5 0h3.75V8.25H9.75V15zM15 6.75v-1.5H9.75v1.5H15z"
-            //           ></path>
-            //         </g>
-            //       </svg>
-            //     );
-            //   },
-            // },
+            {
+              title: isReferAndWinEnabled ? "referAndWin" : "referAndEarn",
+              href: "/refer-and-win",
+              Icon({ useFill }) {
+                return useFill ? <ReferGiftIconWhite /> : <ReferGiftIcon />;
+              },
+            },
           ],
         },
     {
@@ -1650,5 +1635,34 @@ function useSidebarOptions() {
     },
   ];
 }
+
+const ReferAndEarnDialog = ({ open, onOpenChange }) => {
+  const { t } = useTranslation();
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContentBase className="space-y-2">
+        <Image
+          src="/img/info-icon.png"
+          width={48}
+          height={48}
+          alt="Info Icon"
+        />
+        <AlertDialogTitle>
+          {t("referAndEarnIsAvailableOnMobile")}
+        </AlertDialogTitle>
+        <AlertDialogDescription>
+          {t("referAndEarnIsAvailableOnMobileDescription")}
+        </AlertDialogDescription>
+        <AlertDialogFooter>
+          <AlertDialogCancel asChild>
+            <Button size="2" intent="outline">
+              {t("gotIt")}
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBase>
+    </AlertDialog>
+  );
+};
 
 export { Sidebar };

@@ -33,6 +33,7 @@ function PaginationSection({
           <PaginationItem key={pageNo}>
             <PaginationLink
               isActive={pageNo == currentPage}
+              intent={pageNo == currentPage ? "primary" : "ghost"}
               onClick={() => {
                 setCurrentPage(pageNo);
               }}
