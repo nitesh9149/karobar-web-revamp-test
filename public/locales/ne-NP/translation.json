@@ -1611,7 +1611,7 @@
   "partyBalanceAddedSuccessfully": "पार्टी ब्यालेन्स सफलतापूर्वक थपियो",
   "partyBalanceReducedSuccessfully": "पार्टी ब्यालेन्स सफलतापूर्वक हट्यो",
   "usbModeDesc": "प्रिन्ट गर्नु अघि USB मोड प्रयोग गर्न <link/> डाउनलोड गर्नुहोस्",
-  "egCollectPaymentFromName": "जस्तै: {{party_name}} बाट पैसा उठाउन बाँकी",
+  "egCollectPaymentFromName": "eg. Customer बाट पैसा उठाउने ",
   "normalView": "सामान्य View ",
   "accountingView": "अकाउन्टिङ View ",
   "partyStatementFilenameFill": "{{party}}_स्टेट्मेन्ट ",

@@ -128,7 +128,7 @@ function SalesTableActions({ children, idx, type }) {
                 <DropdownMenuIcon>
                   <FileCopyIcon />
                 </DropdownMenuIcon>
-                Duplicate Transaction
+                {t("duplicateTransaction")}
               </DropdownMenuItem>
 
               {isSaleOrPurchase && (
@@ -145,7 +145,7 @@ function SalesTableActions({ children, idx, type }) {
                   <DropdownMenuIcon>
                     <SalesIcon />
                   </DropdownMenuIcon>
-                  Convert to {convertedInvoiceTypeTitle}
+                  {t("convertToTextFill", { text: convertedInvoiceTypeTitle })}
                 </DropdownMenuItem>
               )}
 

@@ -173,7 +173,7 @@ const InvoicePdfActions = ({
                   <DropdownMenuIcon>
                     <SmallPurchaseIcon />
                   </DropdownMenuIcon>
-                  Convert to Sale
+                  {t("convertToSale")}
                 </DropdownMenuItem>
               )}
 
@@ -193,7 +193,7 @@ const InvoicePdfActions = ({
                       <DropdownMenuIcon>
                         <FileCopyIcon />
                       </DropdownMenuIcon>
-                      Duplicate Transaction
+                      {t("duplicateTransaction")}
                     </DropdownMenuItem>
 
                     {isSaleOrPurchase && (
@@ -210,7 +210,9 @@ const InvoicePdfActions = ({
                         <DropdownMenuIcon>
                           <SalesIcon />
                         </DropdownMenuIcon>
-                        Convert to {convertedInvoiceTypeTitle}
+                        {t("convertToTextFill", {
+                          text: convertedInvoiceTypeTitle,
+                        })}
                       </DropdownMenuItem>
                     )}
 

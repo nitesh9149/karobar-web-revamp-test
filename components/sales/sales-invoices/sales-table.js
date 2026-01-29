@@ -910,7 +910,7 @@ const SalesDialogContent = ({
                       <DropdownMenuIcon>
                         <FileCopyIcon />
                       </DropdownMenuIcon>
-                      Duplicate Transaction
+                      {t("duplicateTransaction")}
                     </DropdownMenuItem>
 
                     <DropdownMenuItem
@@ -926,7 +926,9 @@ const SalesDialogContent = ({
                       <DropdownMenuIcon>
                         <SalesIcon />
                       </DropdownMenuIcon>
-                      Convert to {convertedInvoiceTypeTitle}
+                      {t("convertToTextFill", {
+                        text: convertedInvoiceTypeTitle,
+                      })}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -987,7 +989,7 @@ const SalesDialogContent = ({
                         <FileCopyIcon />
                       </IconButton>
                     </TooltipTrigger>
-                    <TooltipContent title="Duplicate Transaction" />
+                    <TooltipContent title="duplicateTransaction" />
                   </Tooltip>
                 )}
 

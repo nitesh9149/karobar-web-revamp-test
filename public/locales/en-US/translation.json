@@ -1820,5 +1820,7 @@
   "friendJoinsTheAppDescription": "When your friend signs up using your link, you earn <bold>150 coins</bold> instantly.",
   "friendGoesPremium": "Friend Goes Premium",
   "friendGoesPremiumDescription": "If your friend purchases Premium, <bold>both of you get 1 Month Premium</bold> added to your account.",
-  "faqs": "FAQs"
+  "faqs": "FAQs",
+  "duplicateTransaction": "Duplicate Transaction",
+  "convertToTextFill": "Convert to {{text}}"
 }
