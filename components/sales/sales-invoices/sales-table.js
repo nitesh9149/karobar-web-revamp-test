@@ -8,6 +8,7 @@ import {
   PdfIcon,
   PrintIcon,
   SalesIcon,
+  ShoppingCartIcon,
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
@@ -924,7 +925,11 @@ const SalesDialogContent = ({
                       }
                     >
                       <DropdownMenuIcon>
-                        <SalesIcon />
+                        {type === "purchase" ? (
+                          <ShoppingCartIcon />
+                        ) : (
+                          <SalesIcon />
+                        )}
                       </DropdownMenuIcon>
                       {t("convertToTextFill", {
                         text: convertedInvoiceTypeTitle,
