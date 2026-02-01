@@ -51,6 +51,7 @@ export default function CreateQuotationPage() {
     images: [],
     date: new Date(),
     due_date: null,
+    manual_number: null,
   };
 
   const createInvoiceSelectedparty = {

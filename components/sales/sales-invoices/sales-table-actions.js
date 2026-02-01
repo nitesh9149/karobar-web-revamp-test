@@ -3,6 +3,7 @@ import {
   EditIcon,
   FileCopyIcon,
   SalesIcon,
+  ShoppingCartIcon,
   TrashIcon,
 } from "@/components/icons";
 import {
@@ -143,7 +144,7 @@ function SalesTableActions({ children, idx, type }) {
                   }
                 >
                   <DropdownMenuIcon>
-                    <SalesIcon />
+                    {type === "purchase" ? <ShoppingCartIcon /> : <SalesIcon />}
                   </DropdownMenuIcon>
                   {t("convertToTextFill", { text: convertedInvoiceTypeTitle })}
                 </DropdownMenuItem>
