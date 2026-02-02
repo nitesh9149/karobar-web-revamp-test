@@ -39,7 +39,11 @@ function ReferralLinkSection({ code, referAndWinSummary }) {
           <div className="flex gap-1.5 max-w-[400px] mb-3 mt-1">
             <Input
               id="referralLink"
-              value={code ? `https://karobar.link/${code}` : ""}
+              value={
+                code
+                  ? `${process.env.NEXT_PUBLIC_REFER_INVITATION_URL}/${code}`
+                  : ""
+              }
               readOnly={true}
               disabled
               ref={inputRef}
