@@ -20,18 +20,29 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const { t } = useTranslation();
-  const [count, setCount] = useState(1);
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const currentItem = fields?.find((field) => field.idx === item?.idx);
   const currentIndex = fields?.findIndex((field) => field.idx === item?.idx);
   const isItemSelected = currentItem?.idx === item?.idx;
 
+  // Initialize count from currentItem if selected, otherwise default to 1
+  const [count, setCount] = useState(currentItem?.quantity ?? 1);
+
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
 
+  // Sync local count state with currentItem.quantity when component remounts or item changes
   useEffect(() => {
-    update(currentIndex, { ...currentItem, quantity: count });
-  }, [count, currentIndex]);
+    if (isItemSelected && currentItem?.quantity !== count) {
+      setCount(currentItem?.quantity);
+    }
+  }, [isItemSelected, currentItem?.quantity]);
+
+  useEffect(() => {
+    if (isItemSelected && currentItem && count !== currentItem.quantity) {
+      update(currentIndex, { ...currentItem, quantity: count });
+    }
+  }, [count, currentIndex, isItemSelected]);
 
   return (
     <div
