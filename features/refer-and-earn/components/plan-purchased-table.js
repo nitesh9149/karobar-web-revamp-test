@@ -48,18 +48,20 @@ function PlanPurchasedTable({
             </TableRow>
           );
         })}
-        <TableRow className="!bg-secondary">
-          <TableCell colSpan={3} className="py-2">
-            <div className="flex justify-center w-full">
-              <TablePagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={onPageChange}
-                isFetching={isFetching}
-              />
-            </div>
-          </TableCell>
-        </TableRow>
+        {totalPages > 1 && (
+          <TableRow className="!bg-secondary">
+            <TableCell colSpan={3} className="py-2">
+              <div className="flex justify-center w-full">
+                <TablePagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={onPageChange}
+                  isFetching={isFetching}
+                />
+              </div>
+            </TableCell>
+          </TableRow>
+        )}
       </TableBody>
     </Table>
   );

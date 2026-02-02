@@ -7,6 +7,7 @@ import { RewardsEarnedSection } from "@/features/refer-and-earn/components/rewar
 import { useReferAndEarnSummary } from "@/features/refer-and-earn/queries-mutations";
 import { Trans } from "react-i18next";
 import { useTranslation } from "@/lib/next-i18next";
+import { is } from "date-fns/locale";
 
 export default function ReferAndEarnPage() {
   const { data: referAndEarnDataSummary, isLoading } = useReferAndEarnSummary();
@@ -15,6 +16,8 @@ export default function ReferAndEarnPage() {
 
   const { t } = useTranslation();
 
+  const initialViewState = !isLoading && referAndWinSummary?.joined_users > 0;
+
   return (
     <Page>
       <PageHeader title="referAndWin" />
@@ -22,12 +25,14 @@ export default function ReferAndEarnPage() {
         code={referAndEarnDataSummary?.code}
         referAndWinSummary={referAndWinSummary}
       />
-      <RewardsEarnedSection
-        totalEarnings={referAndWinSummary?.earned_coins}
-        friendsJoined={referAndWinSummary?.joined_users}
-        planPurchased={referAndWinSummary?.upgraded_users}
-        isLoading={isLoading}
-      />
+      {initialViewState && (
+        <RewardsEarnedSection
+          totalEarnings={referAndWinSummary?.earned_coins}
+          friendsJoined={referAndWinSummary?.joined_users}
+          planPurchased={referAndWinSummary?.upgraded_users}
+          isLoading={isLoading}
+        />
+      )}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div className="border border-soft rounded-5 p-6">
           <HeadingMd className="mb-4">{t("howItWorks")}</HeadingMd>

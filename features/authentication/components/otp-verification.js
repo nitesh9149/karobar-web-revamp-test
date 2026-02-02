@@ -35,6 +35,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   const [otp, setOtp] = useState("");
   const encryptDataMutation = useEncryptData();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+  const referralCode = router.query.referCode ?? null;
 
   const {
     mutate: otpLoginFn,
@@ -113,8 +114,9 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
     otpLoginFn({
       otp,
       phone_number: phoneNumber,
+      ...(referralCode ? { referral_code: referralCode, platform: "web" } : {}),
     });
-  }, [otp, otpLoginFn, phoneNumber]);
+  }, [otp, otpLoginFn, phoneNumber, referralCode]);
 
   useEffect(() => {
     mixpanel.trackPageView("otpVerification");
