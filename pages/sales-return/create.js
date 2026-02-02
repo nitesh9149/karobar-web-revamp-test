@@ -59,6 +59,7 @@ export default function CreateSalesReturnPage() {
     images: [],
     date: new Date(),
     due_date: null,
+    manual_number: null,
   };
 
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =

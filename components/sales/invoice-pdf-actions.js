@@ -15,6 +15,7 @@ import {
   SalesIcon,
   SettingsIcon,
   ShareIcon,
+  ShoppingCartIcon,
   SmallPurchaseIcon,
   TrashIcon,
   VerticalDotsIcon,
@@ -208,7 +209,11 @@ const InvoicePdfActions = ({
                         }
                       >
                         <DropdownMenuIcon>
-                          <SalesIcon />
+                          {type === "purchase" ? (
+                            <ShoppingCartIcon />
+                          ) : (
+                            <SalesIcon />
+                          )}
                         </DropdownMenuIcon>
                         {t("convertToTextFill", {
                           text: convertedInvoiceTypeTitle,

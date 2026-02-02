@@ -475,6 +475,8 @@ function CreateEditInvoiceForm({
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
+      const invoiceNumber = form.getValues()?.invoiceNumber;
+      updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       if (!editMode) {
         mixpanel.trackCreateTransaction({
           type: data.type,
@@ -498,12 +500,7 @@ function CreateEditInvoiceForm({
           amount: Number(data.total_amount),
           saveAndAddNew: saveAndAddNewMode,
         });
-
-        const invoiceNumber = form.getValues()?.invoiceNumber;
-        updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
-      } else {
       }
-
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
       } else {

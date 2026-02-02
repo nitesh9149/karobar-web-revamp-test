@@ -58,6 +58,7 @@ export default function CreateSalesPage() {
     images: [],
     date: new Date(),
     due_date: null,
+    manual_number: null,
   };
 
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
