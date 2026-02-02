@@ -22,7 +22,7 @@ const BillingItemCard = ({ item, remove, update, index }) => {
       ...item,
       quantity: count,
     });
-  }, [count, index]);
+  }, [count, item?.discountPercent, index]);
 
   const totalAmount =
     item?.quantity * Number(item?.rate) - Number(discountAmount);
