@@ -1792,7 +1792,7 @@
   "referAndEarnIsAvailableOnMobileDescription": "The Refer & Earn feature is currently available only on our mobile app. Please open the app to invite friends and earn rewards.",
   "gotIt": "Got it",
   "inviteFriendsGetRewarded": "Invite Friends. Get Rewarded.",
-  "inviteFriendsGetRewardedDescription": "Share your invite link and earn <bold>150 Coins</bold> when your friends join, and <bold>1 Month Free </bold> when your friend upgrades.",
+  "inviteFriendsGetRewardedDescription": "Share your invite link and earn <bold>{{coins}} Coins</bold> when your friends join, and <bold>{{period}} Month Free </bold> when your friend upgrades.",
   "copyInviteLink": "Copy Invite Link",
   "shareYourInviteLinkAndEarn": "Share your invite link and earn",
   "getCoins": "Get {{coins}} Coins",

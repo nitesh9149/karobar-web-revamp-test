@@ -1568,19 +1568,20 @@ function CreateEditInvoiceForm({
                           {t("addCharges")}
                         </Button>
                       )}
-                    {fields.length > 0 && (
-                      <Button
-                        onClick={() => {
-                          append({ title: "", charge: "" });
-                          setChargeTitleFocus(true);
-                        }}
-                        className="flex-shrink-0 p-0"
-                        iconStart={PlusIcon}
-                        intent="plain"
-                      >
-                        {t("addMoreCharges")}
-                      </Button>
-                    )}
+                    {fields.length > 0 &&
+                      transactionSettings.enableAdditionalCharges && (
+                        <Button
+                          onClick={() => {
+                            append({ title: "", charge: "" });
+                            setChargeTitleFocus(true);
+                          }}
+                          className="flex-shrink-0 p-0"
+                          iconStart={PlusIcon}
+                          intent="plain"
+                        >
+                          {t("addMoreCharges")}
+                        </Button>
+                      )}
                     {!showRoundoff && transactionSettings.enableRoundOff && (
                       <Button
                         onClick={() => {
