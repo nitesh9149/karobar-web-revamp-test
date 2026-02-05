@@ -4,9 +4,32 @@ import { CopyIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { Trans, useTranslation } from "@/lib/next-i18next";
+import { useReferAndEarnSummary } from "@/features/refer-and-earn/queries-mutations";
+import { writeTextToClipboard } from "@/utils";
+import { useToast } from "@/hooks/use-toast";
 
 function ReferAndWinCard() {
   const { t } = useTranslation();
+  const { data: referAndEarnDataSummary, isLoading } = useReferAndEarnSummary();
+
+  const referAndWinSummary = referAndEarnDataSummary?.refer_and_win;
+  const months = Math.floor(
+    referAndWinSummary?.default_reward_subscription_days / 30,
+  );
+  const { toast } = useToast();
+
+  function handleCopy() {
+    const text = `${process.env.NEXT_PUBLIC_REFER_INVITATION_URL}/${referAndEarnDataSummary?.code}`;
+    writeTextToClipboard(text);
+    toast({
+      intent: "successOutline",
+      title: t("linkCopiedToClipboard"),
+    });
+  }
+
+  if (isLoading || !referAndWinSummary) {
+    return null;
+  }
   return (
     <DashboardCard className="border-none bg-secondary">
       <DashboardContent className="px-5 py-5">
@@ -21,15 +44,28 @@ function ReferAndWinCard() {
           <BodySm>
             <Trans
               i18nKey="inviteFriendsGetRewardedDescription"
+              values={{
+                coins: referAndWinSummary?.default_reward_coins,
+                period: months,
+              }}
               components={{
                 bold: <span className="font-semibold text-default" />,
               }}
             />
           </BodySm>
         </div>
-        <Button iconStart={CopyIcon} intent="neutralAccent" className="h-12">
-          {t("copyInviteLink")}
-        </Button>
+        {referAndEarnDataSummary?.code && (
+          <Button
+            onClick={(e) => {
+              handleCopy();
+            }}
+            iconStart={CopyIcon}
+            intent="neutralAccent"
+            className="h-12"
+          >
+            {t("copyInviteLink")}
+          </Button>
+        )}
       </DashboardContent>
     </DashboardCard>
   );
