@@ -90,6 +90,9 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               t("somethingWentWrong"),
       });
     },
+    params: {
+      ...(referralCode ? { referral_code: referralCode, platform: "web" } : {}),
+    },
   });
 
   function onSubmit(event) {
@@ -114,9 +117,8 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
     otpLoginFn({
       otp,
       phone_number: phoneNumber,
-      ...(referralCode ? { referral_code: referralCode, platform: "web" } : {}),
     });
-  }, [otp, otpLoginFn, phoneNumber, referralCode]);
+  }, [otp, otpLoginFn, phoneNumber]);
 
   useEffect(() => {
     mixpanel.trackPageView("otpVerification");

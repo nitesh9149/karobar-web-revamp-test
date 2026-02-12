@@ -52,9 +52,9 @@ function useLogout() {
   });
 }
 
-function useOtpLogin({ onSuccess, onError = {} }) {
+function useOtpLogin({ onSuccess, onError = {}, params = {} }) {
   return useMutation({
-    mutationFn: otpLogin,
+    mutationFn: (payload) => otpLogin(payload, params),
     onSuccess: (data) => {
       onSuccess?.(data);
     },
