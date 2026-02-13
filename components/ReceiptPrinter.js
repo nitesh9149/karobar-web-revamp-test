@@ -970,6 +970,41 @@ export default function ThermalPrinterButton({
           .text(numberToWordFormatter(invoiceDetails?.total_amount ?? 0))
           .text("-".repeat(dottedLineValue));
 
+    if (invoiceDetails?.note && invoiceSettings?.showRemarksOnInvoice) {
+      const remarksTitleCanvas = renderTextToCanvas(
+        `${t("remarks")}:`,
+        printPageSize,
+        "bold",
+        "left",
+      );
+
+      const remarksCanvas = renderTextToCanvas(
+        invoiceDetails?.note,
+        printPageSize,
+        "",
+        "left",
+      );
+
+      defaultRegex?.test(invoiceDetails?.note)
+        ? encoder
+            .image(
+              remarksTitleCanvas,
+              remarksTitleCanvas.width,
+              remarksTitleCanvas.height,
+            )
+            .image(remarksCanvas, remarksCanvas.width, remarksCanvas.height)
+            .text("-".repeat(dottedLineValue))
+        : encoder
+            .newline()
+            .bold(true)
+            .align("left")
+            .text("Remarks:")
+            .bold(false)
+            .newline()
+            .text(invoiceDetails?.note)
+            .text("-".repeat(dottedLineValue));
+    }
+
     if (
       invoiceSettings?.termsAndConditions &&
       invoiceSettings?.showTermsAndConditionOnInvoice

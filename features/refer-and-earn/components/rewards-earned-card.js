@@ -5,6 +5,7 @@ import { useTranslation } from "@/lib/next-i18next";
 
 function TotalEarningsCard({ totalEarnings, isLoading }) {
   const { t } = useTranslation();
+  if (!totalEarnings) return null;
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <KarobarCoinIcon />
@@ -23,6 +24,7 @@ function TotalEarningsCard({ totalEarnings, isLoading }) {
 }
 function FriendsJoinedCard({ friendsJoined, isLoading }) {
   const { t } = useTranslation();
+  if (!friendsJoined) return null;
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <PersonIcon />
@@ -39,6 +41,7 @@ function FriendsJoinedCard({ friendsJoined, isLoading }) {
 }
 function PlanPurchasedCard({ planPurchased, isLoading }) {
   const { t } = useTranslation();
+  if (!planPurchased) return null;
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <PlanIcon />
