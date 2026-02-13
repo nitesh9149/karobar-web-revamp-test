@@ -1281,6 +1281,15 @@ function useSidebarOptions() {
       title: "others",
       categories: [
         isPersonalFinance
+          ? {
+              title: isReferAndWinEnabled ? "referAndWin" : "referAndEarn",
+              href: "/refer-and-win",
+              Icon({ useFill }) {
+                return useFill ? <ReferGiftIconWhite /> : <ReferGiftIcon />;
+              },
+            }
+          : null,
+        isPersonalFinance
           ? // Usefull Tool's Item is in two places one under personal and one under Other's
             // So Don't forgot to edit in all occurences.
             // Useful Tools is renamed to business tools in another instance

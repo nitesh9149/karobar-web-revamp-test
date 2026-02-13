@@ -112,6 +112,13 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
     }
   }
 
+  useEffect(() => {
+    if (invoiceSettings?.showRemarksOnInvoice === undefined) {
+      updateInvoiceSettings({ ["showRemarksOnInvoice"]: true });
+      mutate({ meta: { ["show_remarks_on_invoice"]: true } });
+    }
+  }, [invoiceSettings?.showRemarksOnInvoice, mutate, updateInvoiceSettings]);
+
   return (
     <div className="space-y-4 w-full">
       <SettingsCardWrapper
@@ -396,6 +403,7 @@ export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
                     {t(title, { appName: region.appName })}
                   </BodyMd>
                   <Switch
+                    key={invoiceSettings?.[value]}
                     aria-label={title}
                     defaultChecked={invoiceSettings?.[value]}
                     onCheckedChange={debounce((checked) => {
@@ -772,6 +780,12 @@ function getCustomizationOptions(country, printType) {
           trackingName: "hideHsCodeOnInvoice",
         }
       : null,
+    {
+      title: "showRemarksOnInvoice",
+      value: "showRemarksOnInvoice",
+      mutateValue: "show_remarks_on_invoice",
+      trackingName: "showRemarksOnInvoice",
+    },
 
     printType === "thermal"
       ? null

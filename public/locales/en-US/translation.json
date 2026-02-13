@@ -1822,5 +1822,6 @@
   "friendGoesPremiumDescription": "If your friend purchases Premium, <bold>both of you get 1 Month Premium</bold> added to your account.",
   "faqs": "FAQs",
   "duplicateTransaction": "Duplicate Transaction",
-  "convertToTextFill": "Convert to {{text}}"
+  "convertToTextFill": "Convert to {{text}}",
+  "showRemarksOnInvoice": "Show Remarks on Invoice"
 }

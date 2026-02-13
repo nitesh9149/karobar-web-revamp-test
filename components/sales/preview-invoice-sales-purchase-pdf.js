@@ -892,6 +892,20 @@ const TermsSectionThermal = ({ invoiceSettings }) => {
   );
 };
 
+const RemarksSectionThermal = ({ invoiceDetails }) => {
+  const { t } = useBridgeContext();
+  const { pdfStyle, scale } = usePDFStyle();
+  if (!invoiceDetails?.note) return null;
+  return (
+    <View style={{ ...pdfStyle.flexRow, gap: 1 * scale, flexWrap: "wrap" }}>
+      <PDFHeadingMd fontSize={6 * scale} color="black">
+        {t("remarks")}:{" "}
+      </PDFHeadingMd>
+      <PDFBodySmThermal>{invoiceDetails.note}</PDFBodySmThermal>
+    </View>
+  );
+};
+
 const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
   const { t } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
@@ -1594,7 +1608,9 @@ const StandardPreviewInvoicePdf = ({
             style={{ ...pdfStyle.flexCol, gap: 18.5 * scale, height: "100%" }}
           >
             <AmountDetailSection invoiceDetails={invoiceDetails} />
-            <RemarksSection invoiceDetails={invoiceDetails} />
+            {invoiceSettings?.showRemarksOnInvoice && (
+              <RemarksSection invoiceDetails={invoiceDetails} />
+            )}
             <TermsSection invoiceSettings={invoiceSettings} />
             <BankDetailSection
               accountDetail={accountDetail}
@@ -1694,7 +1710,9 @@ const CompactPreviewInvoicePdf = ({
             style={{ ...pdfStyle.flexCol, gap: 10.5 * scale, height: "100%" }}
           >
             <AmountDetailSectionCompact invoiceDetails={invoiceDetails} />
-            <RemarksSectionCompact invoiceDetails={invoiceDetails} />
+            {invoiceSettings?.showRemarksOnInvoice && (
+              <RemarksSectionCompact invoiceDetails={invoiceDetails} />
+            )}
             <TermsSectionCompact invoiceSettings={invoiceSettings} />
             <BankDetailSectionCompact
               accountDetail={accountDetail}
@@ -1804,6 +1822,14 @@ const ThermalPreviewInvoicePdf = ({
 
         <AmountDetailSectionThermal invoiceDetails={invoiceDetails} />
         <DottedLine />
+
+        {invoiceSettings?.showRemarksOnInvoice && (
+          <>
+            <RemarksSectionThermal invoiceDetails={invoiceDetails} />
+            <DottedLine />
+          </>
+        )}
+
         <TermsSectionThermal invoiceSettings={invoiceSettings} />
 
         <View

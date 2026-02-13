@@ -267,7 +267,9 @@ const PreviewPaymentPdf = ({ paymentDetails, accountDetail }) => {
         <PaymentDetailSection paymentDetails={paymentDetails} />
         <View style={{ height: 2.5, backgroundColor: styleColor }} />
         <AmountDetailSection paymentDetails={paymentDetails} />
-        <RemarksSection paymentDetails={paymentDetails} />
+        {invoiceSettings?.showRemarksOnInvoice && (
+          <RemarksSection paymentDetails={paymentDetails} />
+        )}
         <TermsSection invoiceSettings={invoiceSettings} />
         <BankDetailSection
           accountDetail={accountDetail}

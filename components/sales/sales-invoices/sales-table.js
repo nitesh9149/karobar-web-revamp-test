@@ -406,7 +406,11 @@ const SalesDialogContent = ({
   const { business, invoiceSettings, permissions } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
-      invoiceSettings: state.settings.invoiceSettings,
+      invoiceSettings: {
+        ...state.settings.invoiceSettings,
+        showRemarksOnInvoice:
+          state.settings.invoiceSettings.showRemarksOnInvoice ?? true,
+      },
       permissions: state.permissions,
     })),
   );
