@@ -40,9 +40,11 @@ export default function CreatePurchaseReturnPage() {
     { enabled: partyId ? true : false },
   );
 
+  const hasTransactionIdxInParam = Boolean(transactionIdx);
+
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(transactionIdx, {
-      enabled: Boolean(transactionIdx),
+      enabled: hasTransactionIdxInParam,
     });
 
   const modifiedTransactionDetail = {
@@ -107,7 +109,9 @@ export default function CreatePurchaseReturnPage() {
               serialNumbers={serialNumbers}
               prevSerialNumber={prevSerialNumber}
               transactionDetail={
-                modifiedTransactionDetail || createInvoiceSelectedparty
+                hasTransactionIdxInParam
+                  ? modifiedTransactionDetail
+                  : createInvoiceSelectedparty
               }
               showDiscountSection={
                 Number(transactionDetail?.details.discount_amount) > 0
