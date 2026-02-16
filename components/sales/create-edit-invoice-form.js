@@ -467,10 +467,10 @@ function CreateEditInvoiceForm({
   ]);
 
   useEffect(() => {
-    if (prevSerialNumber && !editMode) {
+    if (prevSerialNumber && (!editMode || isConvertToSale)) {
       setValue("invoiceNumber", prevSerialNumber);
     }
-  }, [prevSerialNumber, setValue, editMode]);
+  }, [prevSerialNumber, setValue, editMode, isConvertToSale]);
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
