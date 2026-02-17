@@ -20,6 +20,7 @@ import { useTranslation } from "@/lib/next-i18next";
 function RewardsEarnedSection({
   totalEarnings,
   friendsJoined,
+  upgradedUsers,
   planPurchased,
   isLoading,
 }) {
@@ -92,7 +93,7 @@ function RewardsEarnedSection({
               {t("joined")} ({friendsJoined || 0})
             </TabsTrigger>
             <TabsTrigger value="subscription">
-              {t("purchased")} ({planPurchased || 0})
+              {t("purchased")} ({upgradedUsers || 0})
             </TabsTrigger>
           </TabsList>
           <div className="mt-6">

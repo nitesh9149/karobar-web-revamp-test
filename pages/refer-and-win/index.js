@@ -7,7 +7,6 @@ import { RewardsEarnedSection } from "@/features/refer-and-earn/components/rewar
 import { useReferAndEarnSummary } from "@/features/refer-and-earn/queries-mutations";
 import { Trans } from "react-i18next";
 import { useTranslation } from "@/lib/next-i18next";
-import { is } from "date-fns/locale";
 
 export default function ReferAndEarnPage() {
   const { data: referAndEarnDataSummary, isLoading } = useReferAndEarnSummary();
@@ -29,7 +28,8 @@ export default function ReferAndEarnPage() {
         <RewardsEarnedSection
           totalEarnings={referAndWinSummary?.earned_coins}
           friendsJoined={referAndWinSummary?.joined_users}
-          planPurchased={referAndWinSummary?.upgraded_users}
+          upgradedUsers={referAndWinSummary?.upgraded_users}
+          planPurchased={referAndWinSummary?.earned_subscription_days}
           isLoading={isLoading}
         />
       )}
