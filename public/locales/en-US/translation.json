@@ -1780,7 +1780,7 @@
   "completeThePayment": "Complete the payment",
   "checkThePaymentBelow": "Check the payment below",
   "QRWillExpireIn": "QR will expire in",
-  "QRScannedProcessingPayment": "QR Scanned! Processing payment...",
+  "QRScannedProcessingPayment": "QR Scanned! Waiting for payment...",
   "checkPayment": "Check Payment",
   "paymentHasNotReceivedYet": "Payment has not received yet",
   "QRExpired": "QR Expired!",

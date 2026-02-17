@@ -1778,7 +1778,7 @@
   "completeThePayment": "Complete the payment",
   "checkThePaymentBelow": "Check the payment below",
   "QRWillExpireIn": "Muda wa QR utaisha baada ya",
-  "QRScannedProcessingPayment": "QR Scanned! Processing payment...",
+  "QRScannedProcessingPayment": "QR Scanned! Waiting for payment...",
   "checkPayment": "Hakiki kama malipo yamefika",
   "paymentHasNotReceivedYet": "Payment has not received yet",
   "QRExpired": "QR Expired!",
