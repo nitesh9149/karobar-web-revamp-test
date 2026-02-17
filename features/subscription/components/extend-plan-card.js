@@ -1355,24 +1355,17 @@ function usePaymentTypes() {
       image: <Image src="/img/esewa.png" width="24" height="24" alt="esewa" />,
     },
     {
+      label: "Fonepay QR",
+      value: "fonepay_dynamic_qr",
+      image: (
+        <Image src="/img/fonepay.png" width="24" height="24" alt="fonepay" />
+      ),
+    },
+    {
       label: "Khalti",
       value: "khalti",
       image: (
         <Image src="/img/khalti.png" width="24" height="24" alt="khalti" />
-      ),
-    },
-    {
-      label: "Tazapay",
-      value: "tazapay",
-      image: (
-        <Image src="/img/tazapay.png" width="24" height="24" alt="tazapay" />
-      ),
-    },
-    {
-      label: t("qrPayment"),
-      value: "qr-payment",
-      image: (
-        <Image src="/img/qr-icon.png" width="24" height="24" alt="qr-payment" />
       ),
     },
     {
@@ -1388,10 +1381,17 @@ function usePaymentTypes() {
       ),
     },
     {
-      label: "Fonepay QR",
-      value: "fonepay_dynamic_qr",
+      label: "Tazapay",
+      value: "tazapay",
       image: (
-        <Image src="/img/fonepay.png" width="24" height="24" alt="fonepay" />
+        <Image src="/img/tazapay.png" width="24" height="24" alt="tazapay" />
+      ),
+    },
+    {
+      label: t("qrPayment"),
+      value: "qr-payment",
+      image: (
+        <Image src="/img/qr-icon.png" width="24" height="24" alt="qr-payment" />
       ),
     },
   ];

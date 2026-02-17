@@ -42,6 +42,8 @@ function FriendsJoinedCard({ friendsJoined, isLoading }) {
 function PlanPurchasedCard({ planPurchased, isLoading }) {
   const { t } = useTranslation();
   if (!planPurchased) return null;
+  const months = Math.round(planPurchased / 30);
+
   return (
     <div className="flex rounded-5 border border-soft gap-3 p-4">
       <PlanIcon />
@@ -50,7 +52,9 @@ function PlanPurchasedCard({ planPurchased, isLoading }) {
         {isLoading ? (
           <Skeleton className="h-[20px] w-[5rem] mt-1 rounded-5" />
         ) : (
-          <HeadingLg>{planPurchased}</HeadingLg>
+          <HeadingLg>
+            {months} {t("months")}
+          </HeadingLg>
         )}
       </div>
     </div>
