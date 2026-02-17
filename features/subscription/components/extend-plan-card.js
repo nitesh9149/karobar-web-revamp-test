@@ -748,7 +748,6 @@ function QrDialog({
     useState(false);
   const [isQrScanned, setIsQrScanned] = useState(false);
 
-  const [txnid, setTxnid] = useState("");
   const router = useRouter();
   const { toast } = useToast();
 
@@ -830,7 +829,7 @@ function QrDialog({
   }, [openQrDialog, setFonePayData]);
 
   function handleVerifyFonepayPayment() {
-    verifyFonepayQrMutation.mutate({ txnid: txnid });
+    verifyFonepayQrMutation.mutate({ txnid: fonePayData?.txnid });
   }
 
   return (
@@ -875,7 +874,6 @@ function QrDialog({
                       fonePayData={fonePayData}
                       onQrScanned={() => setIsQrScanned(true)}
                       onPaymentSuccess={(data) => {
-                        setTxnid(data.productNumber);
                         verifyFonepayQrMutation.mutate({
                           txnid: data.productNumber,
                         });
