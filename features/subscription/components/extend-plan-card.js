@@ -800,7 +800,7 @@ function QrDialog({
   setFonePayData,
   type,
 }) {
-  const qrExpiryTime = 1 * 60; // 1 minute in seconds
+  const qrExpiryTime = 1 * 60 * 5; // 5 minutes in seconds
   const { t } = useTranslation();
   const userCountry = useUserCountry();
   const currencyFormatter = useCurrencyPositionFormatter();
