@@ -514,7 +514,9 @@ function CreateEditInvoiceForm({
           }
         }
       }
-      form.reset(defaultValues);
+      if (!editMode) {
+        form.reset(defaultValues);
+      }
 
       toast({
         intent: "successOutline",
@@ -590,7 +592,9 @@ function CreateEditInvoiceForm({
           }
         }
       }
-      form.reset(defaultValues);
+      if (!editMode) {
+        form.reset(defaultValues);
+      }
 
       toast({
         intent: "successOutline",
@@ -665,7 +669,9 @@ function CreateEditInvoiceForm({
           }
         }
       }
-      form.reset(defaultValues);
+      if (!editMode) {
+        form.reset(defaultValues);
+      }
 
       toast({
         intent: "successOutline",

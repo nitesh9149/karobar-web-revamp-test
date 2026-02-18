@@ -146,9 +146,7 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
                           {getFirstCharUpperCase(item?.name)}
                         </AvatarFallback>
                       </Avatar>
-                      <BodySm className="break-all">
-                        {capitalize(item?.name)}
-                      </BodySm>
+                      <BodySm className="break-all">{item?.name}</BodySm>
                     </div>
                     <div>
                       {item?.item_type === "service" ? (

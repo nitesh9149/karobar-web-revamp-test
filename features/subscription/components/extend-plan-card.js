@@ -918,33 +918,38 @@ function QrDialog({
             />
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col items-center gap-2">
-                <figure className="w-full aspect-[59/54] flex flex-col justify-between items-center bg-background p-6 gap-2 shadow-2 rounded-3">
-                  {/* <RegionImage
-                    fill
-                    src="subscription-qr.png"
-                    alt="subscription qr"
-                    className="object-cover"
-                  /> */}
-                  <Image
-                    src="/img/fonepay-qr.png"
-                    width={83}
-                    height={24}
-                    alt="fonepay"
-                  />
-                  {fonePayData ? (
-                    <ScanQRCode
-                      fonePayData={fonePayData}
-                      onQrScanned={() => setIsQrScanned(true)}
-                      onPaymentSuccess={(data) => {
-                        verifyFonepayQrMutation.mutate({
-                          txnid: data.productNumber,
-                        });
-                      }}
-                    />
+                <figure className="w-full relative aspect-[59/54] flex flex-col justify-between items-center bg-background p-6 gap-2 shadow-2 rounded-3">
+                  {paymentMode === "fonepay_dynamic_qr" ? (
+                    <>
+                      <Image
+                        src="/img/fonepay-qr.png"
+                        width={83}
+                        height={24}
+                        alt="fonepay"
+                      />
+                      {fonePayData ? (
+                        <ScanQRCode
+                          fonePayData={fonePayData}
+                          onQrScanned={() => setIsQrScanned(true)}
+                          onPaymentSuccess={(data) => {
+                            verifyFonepayQrMutation.mutate({
+                              txnid: data.productNumber,
+                            });
+                          }}
+                        />
+                      ) : (
+                        <div className="border-2 inline-block border-transparent">
+                          <div className="animate-pulse bg-surface-disabled w-[200px] aspect-square"></div>
+                        </div>
+                      )}
+                    </>
                   ) : (
-                    <div className="border-2 inline-block border-transparent">
-                      <div className="animate-pulse bg-surface-disabled w-[200px] aspect-square"></div>
-                    </div>
+                    <RegionImage
+                      fill
+                      src="subscription-qr.png"
+                      alt="subscription qr"
+                      className="object-contain"
+                    />
                   )}
                 </figure>
                 {paymentMode === "fonepay_dynamic_qr" && (
