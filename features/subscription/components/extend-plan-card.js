@@ -373,7 +373,7 @@ function SubscriptionDialogContent({
     },
   });
 
-  function handleCouponCode() {
+  async function handleCouponCode() {
     const payload = {
       package: proPlan.idx,
       code: couponCode,
@@ -381,7 +381,7 @@ function SubscriptionDialogContent({
         package_plan: currentPlan.idx,
       }),
     };
-    verifyCouponMutaion.mutate(payload);
+    return verifyCouponMutaion.mutateAsync(payload);
   }
 
   const createPaymentMutation = useCreatePayment({
@@ -458,25 +458,27 @@ function SubscriptionDialogContent({
     },
   });
 
-  function onSubmit() {
+  function onSubmit({ discountedPrice, coupon } = {}) {
     const { paymentMode } = form.getValues();
+    const finalPrice = discountedPrice ?? price;
+    const finalCoupon = coupon ?? couponIdx;
 
     mixpanel.trackBuySubscriptionCTA({
       plan: proPlan.title,
       paymentMethod: paymentMode,
       isExtend: type === "extend",
-      applyCoupon: Boolean(couponIdx),
+      applyCoupon: Boolean(finalCoupon),
     });
 
     createPaymentMutation.mutate({
-      amount: price,
+      amount: finalPrice,
       payment_method: paymentMode,
       payment_type: type,
       package: proPlan.idx,
       ...(currentPlan && {
         package_plan: currentPlan.idx,
       }),
-      coupon: couponIdx || "",
+      coupon: finalCoupon || "",
     });
   }
 
@@ -575,13 +577,31 @@ function SubscriptionDialogContent({
               hasOnlyOnePaymentMethod && "mt-0",
               showCouponCode && !applyCouponCode && "mt-0",
             )}
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              if (hasQrOnly || (showCouponCode && !applyCouponCode)) {
-                handleCouponCode();
-              } else {
-                form.handleSubmit(onSubmit(e));
+              let couponData;
+              if (
+                hasQrOnly ||
+                (showCouponCode && !applyCouponCode && couponCode)
+              ) {
+                try {
+                  couponData = await handleCouponCode();
+                } catch {
+                  return;
+                }
+                if (
+                  couponData?.discount === 0 ||
+                  couponData?.payable_amount === 0
+                ) {
+                  return;
+                }
               }
+              form.handleSubmit(() =>
+                onSubmit({
+                  discountedPrice: couponData?.payable_amount,
+                  coupon: couponData?.coupon,
+                }),
+              )();
             }}
           >
             {showCouponCode && !applyCouponCode && (
@@ -599,10 +619,24 @@ function SubscriptionDialogContent({
                           intent="transparent"
                           placeholder="enterCouponCode"
                           {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            if (form.formState.errors.code) {
+                              form.clearErrors("code");
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              if (field.value) {
+                                handleCouponCode().catch(() => {});
+                              }
+                            }
+                          }}
                         />
                         <ButtonWithLoader
                           className="flex-shrink-0"
-                          onClick={handleCouponCode}
+                          onClick={() => handleCouponCode().catch(() => {})}
                           disabled={field.value ? false : true}
                           disabledAndLoading={verifyCouponMutaion.isPending}
                         >
@@ -666,11 +700,25 @@ function SubscriptionDialogContent({
                   <ButtonWithLoader
                     autoFocus
                     type={paymentMode === "qr-payment" ? "button" : "submit"}
-                    onClick={() => {
+                    onClick={async () => {
                       if (
                         paymentMode === "qr-payment" ||
                         paymentMode === "fonepay_dynamic_qr"
                       ) {
+                        if (showCouponCode && !applyCouponCode && couponCode) {
+                          let couponData;
+                          try {
+                            couponData = await handleCouponCode();
+                          } catch {
+                            return;
+                          }
+                          if (
+                            couponData?.discount === 0 ||
+                            couponData?.payable_amount === 0
+                          ) {
+                            return;
+                          }
+                        }
                         showQrContent(paymentMode);
                       }
                     }}
@@ -688,8 +736,22 @@ function SubscriptionDialogContent({
                     className="w-full"
                     type={hasQrOnly ? "button" : "submit"}
                     intent="primary"
-                    onClick={() => {
+                    onClick={async () => {
                       if (hasQrOnly) {
+                        if (showCouponCode && !applyCouponCode && couponCode) {
+                          let couponData;
+                          try {
+                            couponData = await handleCouponCode();
+                          } catch {
+                            return;
+                          }
+                          if (
+                            couponData?.discount === 0 ||
+                            couponData?.payable_amount === 0
+                          ) {
+                            return;
+                          }
+                        }
                         showQrContent(paymentMode);
                       }
                     }}
