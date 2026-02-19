@@ -1823,5 +1823,5 @@
   "faqs": "FAQs",
   "duplicateTransaction": "Duplicate Transaction",
   "convertToTextFill": "Convert to {{text}}",
-  "showRemarksOnInvoice": "Show Remarks on Invoice"
+  "showRemarksOnInvoice": "Show Notes on Invoice"
 }
