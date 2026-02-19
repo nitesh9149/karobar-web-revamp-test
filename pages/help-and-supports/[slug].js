@@ -42,43 +42,47 @@ export default function HelpAndSupportsDetailPage() {
                     defaultValue={data?.faqs[0].idx}
                     collapsible
                   >
-                    {data?.faqs.map(({ question, answer, idx, video_link }) => (
-                      <AccordionItem
-                        key={idx}
-                        value={idx}
-                        onClick={() => {
-                          mixpanel.trackViewFaq({
-                            faqIdx: idx,
-                            categoryIdx: slug,
-                          });
-                        }}
-                      >
-                        <AccordionTrigger>
-                          <HeadingMd className="py-4 font-medium">
-                            {question}
-                          </HeadingMd>
-                        </AccordionTrigger>
-                        <AccordionContent>
-                          <BodyMd className="text-default-secondary font-normal whitespace-pre-line">
-                            {answer}
-                          </BodyMd>
-                          {video_link && (
-                            <WatchVideoDialog
-                              title={question}
-                              className="mt-4"
-                              videoLabel="Watch Video"
-                              onClick={() => {
-                                mixpanel.trackWatchFaqVideo({
-                                  faqIdx: idx,
-                                  videoLink: video_link,
-                                });
-                              }}
-                              linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
-                            />
-                          )}
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
+                    {data?.faqs.map(
+                      ({ question, answer, idx, video_link, translation }) => (
+                        <AccordionItem
+                          key={idx}
+                          value={idx}
+                          onClick={() => {
+                            mixpanel.trackViewFaq({
+                              faqIdx: idx,
+                              categoryIdx: slug,
+                            });
+                          }}
+                        >
+                          <AccordionTrigger>
+                            <HeadingMd className="py-4 font-medium">
+                              {translation?.question || question}
+                            </HeadingMd>
+                          </AccordionTrigger>
+                          <AccordionContent>
+                            <BodyMd className="text-default-secondary font-normal whitespace-pre-line">
+                              {translation?.answer || answer}
+                            </BodyMd>
+                            {video_link && (
+                              <WatchVideoDialog
+                                title={translation?.question || question}
+                                className="mt-4"
+                                videoLabel="Watch Video"
+                                onClick={() => {
+                                  mixpanel.trackWatchFaqVideo({
+                                    faqIdx: idx,
+                                    videoLink: video_link,
+                                  });
+                                }}
+                                linkEmbed={getYoutubeIdFromEmbedLink(
+                                  video_link,
+                                )}
+                              />
+                            )}
+                          </AccordionContent>
+                        </AccordionItem>
+                      ),
+                    )}
                   </Accordion>
                 ) : (
                   <FaqsEmpty />

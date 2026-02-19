@@ -68,28 +68,30 @@ function FaqCategoriesListSection() {
                 {faqsCount + " " + t("results")}
               </BodyLg>
               <Accordion type="multiple">
-                {faqsSearchList.map(({ question, answer, idx, video_link }) => (
-                  <AccordionItem key={idx} value={idx}>
-                    <AccordionTrigger>
-                      <HeadingMd className="py-4 font-medium">
-                        {question}
-                      </HeadingMd>
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <BodyMd className="text-default-secondary font-normal whitespace-pre-line">
-                        {answer}
-                      </BodyMd>
-                      {video_link && (
-                        <WatchVideoDialog
-                          className="mt-2"
-                          title={question}
-                          videoLabel="watchVideo"
-                          linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
-                        />
-                      )}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
+                {faqsSearchList.map(
+                  ({ question, answer, idx, video_link, translation }) => (
+                    <AccordionItem key={idx} value={idx}>
+                      <AccordionTrigger>
+                        <HeadingMd className="py-4 font-medium">
+                          {translation?.question || question}
+                        </HeadingMd>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <BodyMd className="text-default-secondary font-normal whitespace-pre-line">
+                          {translation?.answer || answer}
+                        </BodyMd>
+                        {video_link && (
+                          <WatchVideoDialog
+                            className="mt-2"
+                            title={question}
+                            videoLabel="watchVideo"
+                            linkEmbed={getYoutubeIdFromEmbedLink(video_link)}
+                          />
+                        )}
+                      </AccordionContent>
+                    </AccordionItem>
+                  ),
+                )}
               </Accordion>
               {faqs.hasNextPage && (
                 <div className="flex items-center justify-center">
@@ -122,7 +124,7 @@ function FaqCategoriesListSection() {
               </>
             ) : (
               <>
-                {cardList?.map(({ title, body, icon, idx }) => (
+                {cardList?.map(({ title, body, icon, idx, translation }) => (
                   <Link
                     key={idx}
                     href={`/help-and-supports/${idx}`}
@@ -136,11 +138,13 @@ function FaqCategoriesListSection() {
                         width={36}
                         height={36}
                         src={icon ? icon : "/img/logo-placeholder.png"}
-                        alt={title}
+                        alt={translation?.title || title}
                       />
-                      <HeadingMd className="pt-5 leading-7">{title}</HeadingMd>
+                      <HeadingMd className="pt-5 leading-7">
+                        {translation?.title || title}
+                      </HeadingMd>
                       <BodyMd className="text-default-secondary leading-6 font-normal">
-                        {body}
+                        {translation?.body || body}
                       </BodyMd>
                     </div>
                   </Link>
