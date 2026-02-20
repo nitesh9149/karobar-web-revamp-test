@@ -17,6 +17,33 @@ export default function ReferAndEarnPage() {
 
   const initialViewState = !isLoading && referAndWinSummary?.joined_users > 0;
 
+  const howItWorksList = [
+    {
+      id: 1,
+      title: "shareYourInviteLink",
+      subtitle: "shareYourInviteLinkDescription",
+      Icon: <ShareIcon />,
+    },
+    {
+      id: 2,
+      title: "friendJoinsTheApp",
+      subtitle: t("friendJoinsTheAppDescription", {
+        coins: referAndWinSummary?.default_reward_coins,
+      }),
+      Icon: <RewardIcon />,
+    },
+    {
+      id: 3,
+      title: "friendGoesPremium",
+      subtitle: t("friendGoesPremiumDescription", {
+        months: Math.floor(
+          referAndWinSummary?.default_reward_subscription_days / 30,
+        ),
+      }),
+      Icon: <EarnIcon />,
+    },
+  ];
+
   return (
     <Page>
       <PageHeader title="referAndWin" />
@@ -62,27 +89,6 @@ export default function ReferAndEarnPage() {
     </Page>
   );
 }
-
-const howItWorksList = [
-  {
-    id: 1,
-    title: "shareYourInviteLink",
-    subtitle: "shareYourInviteLinkDescription",
-    Icon: <ShareIcon />,
-  },
-  {
-    id: 2,
-    title: "friendJoinsTheApp",
-    subtitle: "friendJoinsTheAppDescription",
-    Icon: <RewardIcon />,
-  },
-  {
-    id: 3,
-    title: "friendGoesPremium",
-    subtitle: "friendGoesPremiumDescription",
-    Icon: <EarnIcon />,
-  },
-];
 
 function ShareIcon() {
   return (
