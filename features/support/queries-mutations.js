@@ -21,13 +21,15 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useLanguage } from "@/hooks/use-language";
 
 function useFaqs(params = {}) {
   const user = useUserStore((state) => state.user);
+  const [language] = useLanguage();
 
   params.country = user?.country.code;
   params.platform = "web";
-  params.language = "english";
+  params.language = language?.name;
   params.ordering = "order";
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -42,10 +44,11 @@ function useFaqs(params = {}) {
 
 function useFaqsCategories(params = {}) {
   const user = useUserStore((state) => state.user);
+  const [language] = useLanguage();
 
   params.country = user?.country.code;
   params.platform = "web";
-  params.language = "english";
+  params.language = language?.name;
   params.ordering = "order";
 
   return useInfiniteQuery({
@@ -62,8 +65,9 @@ function useFaqsCategories(params = {}) {
 
 function useFaqCategoryDetail(idx, params) {
   const user = useUserStore((state) => state.user);
+  const [language] = useLanguage();
   params.country = user?.country.code;
-  params.language = "english";
+  params.language = language?.name;
   params.ordering = "order";
   return useQuery({
     queryKey: ["faq-categories-detail", idx, params],
@@ -98,9 +102,10 @@ function useContactInfo(params = {}) {
 
 function useTutorials(params = {}) {
   const user = useUserStore((state) => state.user);
+  const [language] = useLanguage();
   params.country = user?.country.code;
   params.platform = "web";
-  params.language = "english";
+  params.language = language?.name;
   params.ordering = "order";
   return useInfiniteQuery({
     initialPageParam: 1,
@@ -115,9 +120,10 @@ function useTutorials(params = {}) {
 
 function useFeaturedTutorials(params = {}) {
   const user = useUserStore((state) => state.user);
+  const [language] = useLanguage();
   params.country = user?.country.code;
   params.platform = "web";
-  params.language = "english";
+  params.language = language?.name;
   params.ordering = "order";
   return useQuery({
     queryKey: ["tutorials-featured", params],
@@ -127,9 +133,10 @@ function useFeaturedTutorials(params = {}) {
 
 function useTutorialCategories(params = {}) {
   const user = useUserStore((state) => state.user);
+  const [language] = useLanguage();
   params.country = user?.country.code;
   params.platform = "web";
-  params.language = "english";
+  params.language = language?.name;
   params.page_size = 1000;
   params.ordering = "order";
   return useQuery({

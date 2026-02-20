@@ -71,17 +71,19 @@ function TutorialsCategoryList({ isActiveCategory, SetIsActiveCategory }) {
         className="flex gap-3 overflow-x-auto scrollbar-none p-1"
       >
         {!tutorialCategories.isLoading ? (
-          tutorialCategories.data?.results.map(({ idx, title }) => (
-            <Button
-              className="flex-shrink-0"
-              onClick={() => SetIsActiveCategory(idx)}
-              key={idx}
-              intent={idx === isActiveCategory ? "primary" : "neutralAccent"}
-              size="2"
-            >
-              {title}
-            </Button>
-          ))
+          tutorialCategories.data?.results.map(
+            ({ idx, title, translation }) => (
+              <Button
+                className="flex-shrink-0"
+                onClick={() => SetIsActiveCategory(idx)}
+                key={idx}
+                intent={idx === isActiveCategory ? "primary" : "neutralAccent"}
+                size="2"
+              >
+                {translation?.title || title}
+              </Button>
+            ),
+          )
         ) : (
           <Fragment>
             <Skeleton className="h-9 w-28 rounded-4" />
