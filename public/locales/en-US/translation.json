@@ -1817,7 +1817,7 @@
   "shareYourInviteLink": "Share Your Invite Link",
   "shareYourInviteLinkDescription": "Send your invite link to friends using WhatsApp, Instagram, or any platform you like.",
   "friendJoinsTheApp": "Friend Joins the App",
-  "friendJoinsTheAppDescription": "When your friend signs up using your link, you earn <bold>150 coins</bold> instantly.",
+  "friendJoinsTheAppDescription": "When your friend signs up using your link, you earn <bold>{{coins}} coins</bold> instantly.",
   "friendGoesPremium": "Friend Goes Premium",
   "friendGoesPremiumDescription": "If your friend purchases Premium, <bold>both of you get 1 Month Premium</bold> added to your account.",
   "faqs": "FAQs",

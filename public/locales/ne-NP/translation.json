@@ -1817,6 +1817,7 @@
   "shareYourInviteLink": "आफ्नो Invite लिंक सेयर गर्नुहोस्",
   "shareYourInviteLinkDescription": "WhatsApp, Instagram, वा मनपर्ने जुनसुकै Platform मार्फत साथीहरूलाई Invite लिंक पठाउनुहोस्।",
   "friendJoinsTheApp": "साथी App मा जोडिन्छ",
+  "friendJoinsTheAppDescription": "तपाईंको लिङ्क प्रयोग गरेर साथी साइन अप गर्दा तपाईंले तुरुन्तै <bold>{{coins}} Coins</bold> पाउनुहुन्छ।",
   "friendGoesPremium": "साथीले प्रिमियम लिन्छ",
   "friendGoesPremiumDescription": "तपाईंको साथीले Premium खरिद गर्दा, <bold>तपाईं दुवैको खातामा 1 महिना Premium</bold> थपिन्छ।",
   "faqs": "प्रश्नहरू",
