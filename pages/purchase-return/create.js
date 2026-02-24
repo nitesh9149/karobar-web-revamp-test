@@ -104,6 +104,7 @@ export default function CreatePurchaseReturnPage() {
           ) : (
             <CreateEditInvoiceForm
               type="purchase-return"
+              key={hasTransactionIdxInParam}
               editMode={false}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
