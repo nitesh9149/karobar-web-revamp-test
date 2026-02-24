@@ -103,6 +103,7 @@ export default function CreatePurchasePage() {
           ) : (
             <CreateEditInvoiceForm
               type="purchase"
+              key={hasTransactionIdxInParam}
               editMode={false}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}

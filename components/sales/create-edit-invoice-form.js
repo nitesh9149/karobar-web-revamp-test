@@ -125,6 +125,7 @@ function CreateEditInvoiceForm({
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
+  const partiesComboboxRef = useRef();
   const currencyFormatter = useCurrencyPositionFormatter();
   const { mutate } = useUpdateInventorySettings();
 
@@ -503,6 +504,14 @@ function CreateEditInvoiceForm({
       }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
+        if (router.query.transaction) {
+          const { transaction, ...restQuery } = router.query;
+          router.replace(
+            { pathname: router.pathname, query: restQuery },
+            undefined,
+            { shallow: true },
+          );
+        }
       } else {
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
@@ -516,6 +525,7 @@ function CreateEditInvoiceForm({
       }
       if (!editMode) {
         form.reset(defaultValues);
+        partiesComboboxRef.current?.focus();
       }
 
       toast({
@@ -581,6 +591,14 @@ function CreateEditInvoiceForm({
       }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
+        if (router.query.transaction) {
+          const { transaction, ...restQuery } = router.query;
+          router.replace(
+            { pathname: router.pathname, query: restQuery },
+            undefined,
+            { shallow: true },
+          );
+        }
       } else {
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
@@ -594,6 +612,7 @@ function CreateEditInvoiceForm({
       }
       if (!editMode) {
         form.reset(defaultValues);
+        partiesComboboxRef.current?.focus();
       }
 
       toast({
@@ -658,6 +677,14 @@ function CreateEditInvoiceForm({
       }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
+        if (router.query.transaction) {
+          const { transaction, ...restQuery } = router.query;
+          router.replace(
+            { pathname: router.pathname, query: restQuery },
+            undefined,
+            { shallow: true },
+          );
+        }
       } else {
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
@@ -671,6 +698,7 @@ function CreateEditInvoiceForm({
       }
       if (!editMode) {
         form.reset(defaultValues);
+        partiesComboboxRef.current?.focus();
       }
 
       toast({
@@ -984,7 +1012,9 @@ function CreateEditInvoiceForm({
             <FormField
               control={form.control}
               name="party"
-              render={({ field: { value, onChange, ...rest } }) => (
+              render={({
+                field: { value, onChange, ref: fieldRef, ...rest },
+              }) => (
                 <FormItem className="w-full sm:w-auto">
                   <div className="flex items-center justify-between">
                     <FormLabel>{t("selectParty")}</FormLabel>
@@ -994,6 +1024,11 @@ function CreateEditInvoiceForm({
                       )}
                   </div>
                   <PartiesCombobox
+                    ref={(node) => {
+                      partiesComboboxRef.current = node;
+                      if (typeof fieldRef === "function") fieldRef(node);
+                      else if (fieldRef) fieldRef.current = node;
+                    }}
                     autoFocus={
                       !editMode &&
                       !transactionSettings.setCashSaleByDefault &&

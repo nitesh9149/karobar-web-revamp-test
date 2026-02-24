@@ -76,8 +76,6 @@ export default function CreateSalesPage() {
     isPartyLoading ||
     isLoadingTransactions;
 
-  console.log("modifiedTransactionDetail", modifiedTransactionDetail);
-
   return (
     <>
       <NextSeo title="createSalesInvoice" />
@@ -105,6 +103,7 @@ export default function CreateSalesPage() {
           ) : (
             <CreateEditInvoiceForm
               type="sale"
+              key={hasTransactionIdxInParam}
               editMode={false}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
