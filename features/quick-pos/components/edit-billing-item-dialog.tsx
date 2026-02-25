@@ -117,6 +117,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       discountPercent: data.discount.discountPercent,
       discountAmount: data.discount.discountAmount,
       isSecondaryUnit: data.quantity.type === "secondary" ? true : false,
+      totalAmount: subtotal,
     };
     update(index, billingData);
     onSuccess();
