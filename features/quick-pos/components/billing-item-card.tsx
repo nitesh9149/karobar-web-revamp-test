@@ -4,7 +4,7 @@ import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input";
 import { EditBillingItemDialog } from "./edit-billing-item-dialog";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const BillingItemCard = ({ item, remove, update, index }) => {

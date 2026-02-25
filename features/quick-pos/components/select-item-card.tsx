@@ -40,7 +40,18 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
 
   useEffect(() => {
     if (isItemSelected && currentItem && count !== currentItem.quantity) {
-      update(currentIndex, { ...currentItem, quantity: count });
+      const newDiscountAmount =
+        count *
+        Number(currentItem?.rate) *
+        (Number(currentItem?.discountPercent || 0) / 100);
+      const newTotalAmount =
+        count * Number(currentItem?.rate) - Number(newDiscountAmount);
+      update(currentIndex, {
+        ...currentItem,
+        quantity: count,
+        discountAmount: Number(newDiscountAmount.toFixed(2)),
+        totalAmount: newTotalAmount,
+      });
     }
   }, [count, currentIndex, isItemSelected]);
 
@@ -63,7 +74,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
             isSecondaryUnit: false,
             wholesalePrice: item?.wholesale_price,
             wholesaleQuantity: item?.wholesale_quantity,
-            totalAmount: 0,
+            totalAmount: Number(item?.sales_price),
             itemType: item?.item_type,
             netQuantity: item?.net_quantity,
             lowStock: item?.low_stock,
