@@ -473,6 +473,16 @@ function CreateEditInvoiceForm({
     }
   }, [prevSerialNumber, setValue, editMode, isConvertToSale]);
 
+  const isCashSaleByDefault =
+    transactionSettings.setCashSaleByDefault && !isQuotation;
+
+  const enableAutoFocusOnParty =
+    !editMode &&
+    !isCashSaleByDefault &&
+    !transactionDetail?.party &&
+    !inventorySettings.directBarcodeScan &&
+    !hasTransactionIdxInParam;
+
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
@@ -525,7 +535,9 @@ function CreateEditInvoiceForm({
       }
       if (!editMode) {
         form.reset(defaultValues);
-        partiesComboboxRef.current?.focus();
+        if (enableAutoFocusOnParty) {
+          partiesComboboxRef.current?.focus();
+        }
       }
 
       toast({
@@ -612,7 +624,9 @@ function CreateEditInvoiceForm({
       }
       if (!editMode) {
         form.reset(defaultValues);
-        partiesComboboxRef.current?.focus();
+        if (enableAutoFocusOnParty) {
+          partiesComboboxRef.current?.focus();
+        }
       }
 
       toast({
@@ -698,7 +712,9 @@ function CreateEditInvoiceForm({
       }
       if (!editMode) {
         form.reset(defaultValues);
-        partiesComboboxRef.current?.focus();
+        if (enableAutoFocusOnParty) {
+          partiesComboboxRef.current?.focus();
+        }
       }
 
       toast({
@@ -1029,13 +1045,7 @@ function CreateEditInvoiceForm({
                       if (typeof fieldRef === "function") fieldRef(node);
                       else if (fieldRef) fieldRef.current = node;
                     }}
-                    autoFocus={
-                      !editMode &&
-                      !transactionSettings.setCashSaleByDefault &&
-                      !transactionDetail?.party &&
-                      !inventorySettings.directBarcodeScan &&
-                      !hasTransactionIdxInParam
-                    }
+                    autoFocus={enableAutoFocusOnParty}
                     type={type}
                     viewOnCashItem={!isQuotation}
                     value={value}
