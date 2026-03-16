@@ -74,7 +74,7 @@ const InfoTextCompact = ({ label, value, showValue = false }) => {
       }}
     >
       <View style={{ flexShrink: 0 }}>
-        <PDFBodySmCompact>{label}:</PDFBodySmCompact>
+        <PDFBodySmCompact>{label}</PDFBodySmCompact>
       </View>
       <View style={{ width: 85 * scale }}>
         <PDFBodyMdCompact>{value}</PDFBodyMdCompact>
@@ -212,7 +212,7 @@ const InvoiceDetailsection = ({
               }
             />
             <InfoText
-              label={t(isQuotation ? "validUpto" : "dueDate")}
+              label={`${t(isQuotation ? "validUpto" : "dueDate")}:`}
               value={
                 invoiceDetails?.due_date
                   ? dateFormatter(new Date(invoiceDetails.due_date))
@@ -244,13 +244,13 @@ const InvoiceDetailsection = ({
             }
           />
           <InfoTextCompact
-            label={t("paymentMode")}
+            label={`${t("paymentMode")}:`}
             value={
               isPaymentCredit ? t("credit") : invoiceDetails?.from_account_name
             }
           />
           <InfoTextCompact
-            label={t(isQuotation ? "validUpto" : "dueDate")}
+            label={`${t(isQuotation ? "validUpto" : "dueDate")}:`}
             value={
               invoiceDetails?.due_date
                 ? dateFormatter(new Date(invoiceDetails.due_date))
@@ -258,28 +258,28 @@ const InvoiceDetailsection = ({
             }
           />
           <InfoTextCompact
-            label={t("party")}
+            label={`${t("party")}:`}
             value={
               invoiceDetails?.party_details?.name ||
               t(INVOICE_TYPE_TITLE_CASH[invoiceDetails?.type])
             }
           />
           <InfoTextCompact
-            label={`${t("phoneNo")}`}
+            label={`${t("phoneNo")}:`}
             value={invoiceDetails?.party_details?.phone_number}
           />
           <InfoTextCompact
-            label={t("address")}
+            label={`${t("address")}:`}
             value={invoiceDetails?.party_details?.address}
           />
 
           <InfoTextCompact
-            label={t(country.reportPanNumberTerm)}
+            label={`${t(country.reportPanNumberTerm)}:`}
             value={invoiceDetails?.party_details?.pan_number}
           />
           {showPartyBalanceOnInvoice && (
             <InfoTextCompact
-              label={t("balance")}
+              label={`${t("balance")}:`}
               value={
                 invoiceDetails?.party_details?.balance
                   ? currencyPositionFormatter(
@@ -888,6 +888,20 @@ const TermsSectionThermal = ({ invoiceSettings }) => {
     <View style={{ display: "flex", flexDirection: "column", gap: 5 * scale }}>
       <PDFBodyMdThermal>{invoiceSettings.termsAndConditions}</PDFBodyMdThermal>
       <DottedLine />
+    </View>
+  );
+};
+
+const RemarksSectionThermal = ({ invoiceDetails }) => {
+  const { t } = useBridgeContext();
+  const { pdfStyle, scale } = usePDFStyle();
+  if (!invoiceDetails?.note) return null;
+  return (
+    <View style={{ ...pdfStyle.flexRow, gap: 1 * scale, flexWrap: "wrap" }}>
+      <PDFHeadingMd fontSize={6 * scale} color="black">
+        {t("remarks")}:{" "}
+      </PDFHeadingMd>
+      <PDFBodySmThermal>{invoiceDetails.note}</PDFBodySmThermal>
     </View>
   );
 };
@@ -1594,7 +1608,9 @@ const StandardPreviewInvoicePdf = ({
             style={{ ...pdfStyle.flexCol, gap: 18.5 * scale, height: "100%" }}
           >
             <AmountDetailSection invoiceDetails={invoiceDetails} />
-            <RemarksSection invoiceDetails={invoiceDetails} />
+            {invoiceSettings?.showRemarksOnInvoice && (
+              <RemarksSection invoiceDetails={invoiceDetails} />
+            )}
             <TermsSection invoiceSettings={invoiceSettings} />
             <BankDetailSection
               accountDetail={accountDetail}
@@ -1694,7 +1710,9 @@ const CompactPreviewInvoicePdf = ({
             style={{ ...pdfStyle.flexCol, gap: 10.5 * scale, height: "100%" }}
           >
             <AmountDetailSectionCompact invoiceDetails={invoiceDetails} />
-            <RemarksSectionCompact invoiceDetails={invoiceDetails} />
+            {invoiceSettings?.showRemarksOnInvoice && (
+              <RemarksSectionCompact invoiceDetails={invoiceDetails} />
+            )}
             <TermsSectionCompact invoiceSettings={invoiceSettings} />
             <BankDetailSectionCompact
               accountDetail={accountDetail}
@@ -1804,6 +1822,14 @@ const ThermalPreviewInvoicePdf = ({
 
         <AmountDetailSectionThermal invoiceDetails={invoiceDetails} />
         <DottedLine />
+
+        {invoiceSettings?.showRemarksOnInvoice && (
+          <>
+            <RemarksSectionThermal invoiceDetails={invoiceDetails} />
+            <DottedLine />
+          </>
+        )}
+
         <TermsSectionThermal invoiceSettings={invoiceSettings} />
 
         <View

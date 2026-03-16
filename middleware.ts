@@ -209,8 +209,22 @@ export async function middleware(req: NextRequest) {
     isStaffInvitationPage ||
     isUpgradePlanPage
   ) {
-    return NextResponse.redirect(new URL("/", req.url));
+    const redirectUrl = new URL("/", req.url);
+    redirectUrl.searchParams.delete("referCode");
+    return NextResponse.redirect(redirectUrl);
   }
+
+  // Remove referCode query param after login if present
+  if (req.nextUrl.searchParams.has("referCode")) {
+    const cleanUrl = new URL(req.nextUrl.pathname, req.url);
+    req.nextUrl.searchParams.forEach((value, key) => {
+      if (key !== "referCode") {
+        cleanUrl.searchParams.set(key, value);
+      }
+    });
+    return NextResponse.redirect(cleanUrl);
+  }
+
   return null;
 }
 

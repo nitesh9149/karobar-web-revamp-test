@@ -97,6 +97,7 @@ function CreateEditInvoiceForm({
   isConvertToSale = false,
 }) {
   const router = useRouter();
+  const hasTransactionIdxInParam = Boolean(router.query.transaction);
   const { toast } = useToast();
   const { t } = useTranslation();
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
@@ -112,7 +113,7 @@ function CreateEditInvoiceForm({
       Number(transactionDetail?.used_amount),
   );
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
-    editMode ? true : false,
+    editMode || hasTransactionIdxInParam ? true : false,
   );
   const [dueDays, setDueDays] = useState("none");
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
@@ -124,6 +125,7 @@ function CreateEditInvoiceForm({
   const discountPercentRef = useRef();
   const taxSelectRef = useRef();
   const roundOffRef = useRef();
+  const partiesComboboxRef = useRef();
   const currencyFormatter = useCurrencyPositionFormatter();
   const { mutate } = useUpdateInventorySettings();
 
@@ -210,9 +212,10 @@ function CreateEditInvoiceForm({
 
   const requiredDueDay = dueDates.find((day) => day.value == daysInDueDate);
 
-  const taxDropdownValue = editMode
-    ? transactionDetail?.details?.tax_percent
-    : "None";
+  const taxDropdownValue =
+    editMode || hasTransactionIdxInParam
+      ? transactionDetail?.details?.tax_percent
+      : "None";
 
   const isPermissionViewParty = useStaffPermissionCheck(
     `view_${transactionDetail?.party_details?.party_type}`,
@@ -226,7 +229,9 @@ function CreateEditInvoiceForm({
           ? transactionDetail?.party_details.balance
           : null,
       }
-    : editMode || transactionSettings.setCashSaleByDefault
+    : editMode ||
+        transactionSettings.setCashSaleByDefault ||
+        hasTransactionIdxInParam
       ? { idx: "cash", name: t(INVOICE_TYPE_TITLE_CASH[type]) }
       : "";
 
@@ -249,7 +254,8 @@ function CreateEditInvoiceForm({
       : prevSerialNumber;
 
   const defaultValues = {
-    party: isQuotation && !editMode ? "" : defaultParty,
+    party:
+      isQuotation && !editMode && !hasTransactionIdxInParam ? "" : defaultParty,
     invoiceNumber: defaultInvoiceNumber,
     manualInvoiceNumber:
       editMode && !isConvertToSale
@@ -462,14 +468,26 @@ function CreateEditInvoiceForm({
   ]);
 
   useEffect(() => {
-    if (prevSerialNumber && !editMode) {
+    if (prevSerialNumber && (!editMode || isConvertToSale)) {
       setValue("invoiceNumber", prevSerialNumber);
     }
-  }, [prevSerialNumber, setValue, editMode]);
+  }, [prevSerialNumber, setValue, editMode, isConvertToSale]);
+
+  const isCashSaleByDefault =
+    transactionSettings.setCashSaleByDefault && !isQuotation;
+
+  const enableAutoFocusOnParty =
+    !editMode &&
+    !isCashSaleByDefault &&
+    !transactionDetail?.party &&
+    !inventorySettings.directBarcodeScan &&
+    !hasTransactionIdxInParam;
 
   const createOrUpdateSalesMutation = useCreateOrUpdateSales({
     editMode,
     onSuccess: (data) => {
+      const invoiceNumber = form.getValues()?.invoiceNumber;
+      updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
       if (!editMode) {
         mixpanel.trackCreateTransaction({
           type: data.type,
@@ -493,14 +511,17 @@ function CreateEditInvoiceForm({
           amount: Number(data.total_amount),
           saveAndAddNew: saveAndAddNewMode,
         });
-
-        const invoiceNumber = form.getValues()?.invoiceNumber;
-        updatePrefixInLocalStorage({ [type]: invoiceNumber.prefix });
-      } else {
       }
-
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
+        if (router.query.transaction) {
+          const { transaction, ...restQuery } = router.query;
+          router.replace(
+            { pathname: router.pathname, query: restQuery },
+            undefined,
+            { shallow: true },
+          );
+        }
       } else {
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
@@ -512,7 +533,12 @@ function CreateEditInvoiceForm({
           }
         }
       }
-      form.reset(defaultValues);
+      if (!editMode) {
+        form.reset(defaultValues);
+        if (enableAutoFocusOnParty) {
+          partiesComboboxRef.current?.focus();
+        }
+      }
 
       toast({
         intent: "successOutline",
@@ -577,6 +603,14 @@ function CreateEditInvoiceForm({
       }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
+        if (router.query.transaction) {
+          const { transaction, ...restQuery } = router.query;
+          router.replace(
+            { pathname: router.pathname, query: restQuery },
+            undefined,
+            { shallow: true },
+          );
+        }
       } else {
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
@@ -588,7 +622,12 @@ function CreateEditInvoiceForm({
           }
         }
       }
-      form.reset(defaultValues);
+      if (!editMode) {
+        form.reset(defaultValues);
+        if (enableAutoFocusOnParty) {
+          partiesComboboxRef.current?.focus();
+        }
+      }
 
       toast({
         intent: "successOutline",
@@ -652,6 +691,14 @@ function CreateEditInvoiceForm({
       }
       if (saveAndAddNewMode) {
         setSaveAndAddNewMode(false);
+        if (router.query.transaction) {
+          const { transaction, ...restQuery } = router.query;
+          router.replace(
+            { pathname: router.pathname, query: restQuery },
+            undefined,
+            { shallow: true },
+          );
+        }
       } else {
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
@@ -663,7 +710,12 @@ function CreateEditInvoiceForm({
           }
         }
       }
-      form.reset(defaultValues);
+      if (!editMode) {
+        form.reset(defaultValues);
+        if (enableAutoFocusOnParty) {
+          partiesComboboxRef.current?.focus();
+        }
+      }
 
       toast({
         intent: "successOutline",
@@ -976,7 +1028,9 @@ function CreateEditInvoiceForm({
             <FormField
               control={form.control}
               name="party"
-              render={({ field: { value, onChange, ...rest } }) => (
+              render={({
+                field: { value, onChange, ref: fieldRef, ...rest },
+              }) => (
                 <FormItem className="w-full sm:w-auto">
                   <div className="flex items-center justify-between">
                     <FormLabel>{t("selectParty")}</FormLabel>
@@ -986,12 +1040,12 @@ function CreateEditInvoiceForm({
                       )}
                   </div>
                   <PartiesCombobox
-                    autoFocus={
-                      !editMode &&
-                      !transactionSettings.setCashSaleByDefault &&
-                      !transactionDetail?.party &&
-                      !inventorySettings.directBarcodeScan
-                    }
+                    ref={(node) => {
+                      partiesComboboxRef.current = node;
+                      if (typeof fieldRef === "function") fieldRef(node);
+                      else if (fieldRef) fieldRef.current = node;
+                    }}
+                    autoFocus={enableAutoFocusOnParty}
                     type={type}
                     viewOnCashItem={!isQuotation}
                     value={value}
@@ -1100,7 +1154,7 @@ function CreateEditInvoiceForm({
             <InvoiceTable
               form={form}
               type={type}
-              editMode={editMode}
+              editMode={editMode || hasTransactionIdxInParam}
               inventorySettings={inventorySettings}
               transactionSettings={transactionSettings}
               taxRate={taxRate}
@@ -1565,19 +1619,20 @@ function CreateEditInvoiceForm({
                           {t("addCharges")}
                         </Button>
                       )}
-                    {fields.length > 0 && (
-                      <Button
-                        onClick={() => {
-                          append({ title: "", charge: "" });
-                          setChargeTitleFocus(true);
-                        }}
-                        className="flex-shrink-0 p-0"
-                        iconStart={PlusIcon}
-                        intent="plain"
-                      >
-                        {t("addMoreCharges")}
-                      </Button>
-                    )}
+                    {fields.length > 0 &&
+                      transactionSettings.enableAdditionalCharges && (
+                        <Button
+                          onClick={() => {
+                            append({ title: "", charge: "" });
+                            setChargeTitleFocus(true);
+                          }}
+                          className="flex-shrink-0 p-0"
+                          iconStart={PlusIcon}
+                          intent="plain"
+                        >
+                          {t("addMoreCharges")}
+                        </Button>
+                      )}
                     {!showRoundoff && transactionSettings.enableRoundOff && (
                       <Button
                         onClick={() => {
@@ -2236,6 +2291,16 @@ const INVOICE_TYPE_AMOUNT = {
   "purchase-return": "received",
 };
 
+const CONVERT_INVOICE_TYPE_TITLE = {
+  sale: "salesReturn",
+  purchase: "purchaseReturn",
+};
+
+const CONVERT_INVOICE_TYPE_LINK = {
+  sale: "/sales-return",
+  purchase: "/purchase-return",
+};
+
 function adjustNetQuantitiesItemsWithSecondaryUnit(data) {
   const updated = [];
   const usedQuantities = {}; // track per item idx
@@ -2303,4 +2368,6 @@ export {
   INVOICE_TYPE_DATE,
   adjustNetQuantitiesItemsWithSecondaryUnit,
   combineBillingItems,
+  CONVERT_INVOICE_TYPE_TITLE,
+  CONVERT_INVOICE_TYPE_LINK,
 };

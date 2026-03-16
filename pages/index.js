@@ -17,6 +17,7 @@ import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 import { QuickPosButton } from "@/components/quick-pos-button";
+import ReferAndWinCard from "@/features/dashboard/components/refer-and-win-card";
 
 function DashboardPage() {
   const { t } = useTranslation();
@@ -83,6 +84,7 @@ function DashboardPage() {
             <PersonalCallOutCardSlider />
           )}
           <UpcomingReminders />
+          <ReferAndWinCard />
         </div>
       </div>
     </Page>

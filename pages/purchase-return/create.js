@@ -7,7 +7,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/features/transaction/queries-mutations";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
@@ -30,10 +33,27 @@ export default function CreatePurchaseReturnPage() {
 
   const partyId = router.query.partyId;
 
+  const transactionIdx = router.query.transaction;
+
   const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
     partyId,
     { enabled: partyId ? true : false },
   );
+
+  const hasTransactionIdxInParam = Boolean(transactionIdx);
+
+  const { data: transactionDetail, isLoading: isLoadingTransactions } =
+    useTransactionDetail(transactionIdx, {
+      enabled: hasTransactionIdxInParam,
+    });
+
+  const modifiedTransactionDetail = {
+    ...transactionDetail,
+    images: [],
+    date: new Date(),
+    due_date: null,
+    manual_number: null,
+  };
 
   const createInvoiceSelectedparty = {
     party: partyId,
@@ -52,7 +72,10 @@ export default function CreatePurchaseReturnPage() {
   );
 
   const isLoading =
-    isLoadingSerialNumber || isLoadingPaymentAccount || isPartyLoading;
+    isLoadingSerialNumber ||
+    isLoadingPaymentAccount ||
+    isPartyLoading ||
+    isLoadingTransactions;
 
   return (
     <>
@@ -81,11 +104,27 @@ export default function CreatePurchaseReturnPage() {
           ) : (
             <CreateEditInvoiceForm
               type="purchase-return"
+              key={hasTransactionIdxInParam}
               editMode={false}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}
               prevSerialNumber={prevSerialNumber}
-              transactionDetail={createInvoiceSelectedparty}
+              transactionDetail={
+                hasTransactionIdxInParam
+                  ? modifiedTransactionDetail
+                  : createInvoiceSelectedparty
+              }
+              showDiscountSection={
+                Number(transactionDetail?.details.discount_amount) > 0
+                  ? true
+                  : false
+              }
+              showTaxSection={
+                transactionDetail?.details.tax_percent === null ? false : true
+              }
+              showRoundoffSection={
+                Number(transactionDetail?.details.round_off) != 0 ? true : false
+              }
             />
           )}
         </div>

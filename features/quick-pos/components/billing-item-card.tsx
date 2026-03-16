@@ -4,36 +4,33 @@ import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input";
 import { EditBillingItemDialog } from "./edit-billing-item-dialog";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 
 const BillingItemCard = ({ item, remove, update, index }) => {
-  const [count, setCount] = useState(item?.quantity);
   const [openEditDialog, setOpenEditDialog] = useState(false);
-  const [discountAmount, setDiscountAmount] = useState(0);
+
+  const discountAmount = Number(item?.discountAmount) || 0;
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
-  useEffect(() => {
-    const discountAmount =
-      count * Number(item?.rate) * (Number(item?.discountPercent) / 100);
-    setDiscountAmount(discountAmount);
+  // When user changes quantity via IncreaseOrDecreaseNumberInput,
+  // recalculate discount from discountPercent
+  const handleSetCount = (newCount) => {
+    const newDiscountAmount =
+      newCount * Number(item?.rate) * (Number(item?.discountPercent) / 100);
+    const newTotalAmount =
+      newCount * Number(item?.rate) - Number(newDiscountAmount);
     update(index, {
       ...item,
-      quantity: count,
+      quantity: newCount,
+      discountAmount: Number(newDiscountAmount.toFixed(2)),
+      totalAmount: newTotalAmount,
     });
-  }, [count, index]);
+  };
 
   const totalAmount =
     item?.quantity * Number(item?.rate) - Number(discountAmount);
-
-  useEffect(() => {
-    update(index, {
-      ...item,
-      totalAmount: totalAmount,
-      discountAmount: Number(Number(discountAmount.toFixed(2))),
-    });
-  }, [totalAmount, discountAmount, index]);
 
   return (
     <Card
@@ -88,7 +85,7 @@ const BillingItemCard = ({ item, remove, update, index }) => {
       <div className="flex justify-between items-center gap-2 w-full">
         <IncreaseOrDecreaseNumberInput
           count={item?.quantity}
-          setCount={setCount}
+          setCount={handleSetCount}
         />
         <BodyMd className="text-primary font-medium">
           {currencyFormatter(totalAmount)}

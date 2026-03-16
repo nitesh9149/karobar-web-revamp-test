@@ -35,6 +35,7 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
   const [otp, setOtp] = useState("");
   const encryptDataMutation = useEncryptData();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
+  const referralCode = router.query.referCode ?? null;
 
   const {
     mutate: otpLoginFn,
@@ -88,6 +89,9 @@ export function OtpVerification({ country, phoneNumber, stepBack }) {
               errorObj?.otp?.[0] ||
               t("somethingWentWrong"),
       });
+    },
+    params: {
+      ...(referralCode ? { referral_code: referralCode, platform: "web" } : {}),
     },
   });
 

@@ -11,8 +11,12 @@ import {
 import {
   DuplicateIcon,
   EditIcon,
+  FileCopyIcon,
+  SalesIcon,
   SettingsIcon,
   ShareIcon,
+  ShoppingCartIcon,
+  SmallPurchaseIcon,
   TrashIcon,
   VerticalDotsIcon,
 } from "@/components/icons";
@@ -38,7 +42,11 @@ import {
   useDeleteQuotation,
   useDeleteSales,
 } from "@/query-mutations/sales";
-import { INVOICE_TYPE_LINK } from "./create-edit-invoice-form";
+import {
+  CONVERT_INVOICE_TYPE_LINK,
+  CONVERT_INVOICE_TYPE_TITLE,
+  INVOICE_TYPE_LINK,
+} from "./create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 
@@ -58,6 +66,11 @@ const InvoicePdfActions = ({
   } = useDialogWithDropdown();
   const router = useRouter();
 
+  const createPermissionKey =
+    type === "sale" || type === "sale-return" || type === "estimate"
+      ? "create_sale"
+      : "create_purchase";
+
   const editPermissionKey =
     type === "sale" || type === "sale-return" || type === "estimate"
       ? "edit_sale"
@@ -68,11 +81,25 @@ const InvoicePdfActions = ({
       ? "delete_sale"
       : "delete_purchase";
 
+  const isQuotation = type === "estimate";
+
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+
   const isPermissionEditSaleOrPurchase =
     useStaffPermissionCheck(editPermissionKey);
 
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
+
+  const isSaleOrPurchase = type === "sale" || type === "purchase";
+
+  const isPermissionCreateSaleOrPurchase =
+    useStaffPermissionCheck(createPermissionKey);
+
+  const isSaleOrPurchaseOrEstimate =
+    type === "sale" || type === "purchase" || type === "estimate";
+
+  const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
   return (
     <div>
       <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
@@ -135,6 +162,68 @@ const InvoicePdfActions = ({
                   {t("editInvoice")}
                 </DropdownMenuItem>
               )}
+
+              {isQuotation && isPermissionCreateSale && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    router.push({
+                      pathname: `/quotations/convert-to-sale/${invoiceDetails?.idx}`,
+                    })
+                  }
+                >
+                  <DropdownMenuIcon>
+                    <SmallPurchaseIcon />
+                  </DropdownMenuIcon>
+                  {t("convertToSale")}
+                </DropdownMenuItem>
+              )}
+
+              {isPermissionCreateSaleOrPurchase &&
+                isSaleOrPurchaseOrEstimate && (
+                  <>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        router.push({
+                          pathname: `${INVOICE_TYPE_LINK[type]}/create`,
+                          query: {
+                            transaction: invoiceDetails?.idx,
+                          },
+                        })
+                      }
+                    >
+                      <DropdownMenuIcon>
+                        <FileCopyIcon />
+                      </DropdownMenuIcon>
+                      {t("duplicateTransaction")}
+                    </DropdownMenuItem>
+
+                    {isSaleOrPurchase && (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          router.push({
+                            pathname: `${CONVERT_INVOICE_TYPE_LINK[type]}/create`,
+                            query: {
+                              transaction: invoiceDetails?.idx,
+                            },
+                          })
+                        }
+                      >
+                        <DropdownMenuIcon>
+                          {type === "purchase" ? (
+                            <ShoppingCartIcon />
+                          ) : (
+                            <SalesIcon />
+                          )}
+                        </DropdownMenuIcon>
+                        {t("convertToTextFill", {
+                          text: convertedInvoiceTypeTitle,
+                        })}
+                      </DropdownMenuItem>
+                    )}
+
+                    <DropdownMenuSeparator />
+                  </>
+                )}
 
               {isPermissionDeleteSaleOrPurchase && (
                 <AlertDialog

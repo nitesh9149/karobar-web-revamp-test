@@ -121,7 +121,11 @@ const ConfirmSaleForm = ({
   const { business, invoiceSettings, transactionSettings } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
-      invoiceSettings: state.settings.invoiceSettings,
+      invoiceSettings: {
+        ...state.settings.invoiceSettings,
+        showRemarksOnInvoice:
+          state.settings.invoiceSettings.showRemarksOnInvoice ?? true,
+      },
       transactionSettings: state.settings.transactionSettings,
     })),
   );

@@ -92,38 +92,45 @@ function BrowseTutorialsList() {
                     : "sm:grid-cols-2 md:grid-cols-2",
                 )}
               >
-                {filteredTutorials?.map(({ idx, title, video_link }) => {
-                  const link =
-                    "https://www.youtube.com/embed/" +
-                    getYoutubeIdFromEmbedLink(video_link);
-                  return (
-                    <Dialog key={idx}>
-                      <DialogTrigger asChild>
-                        <div
-                          className="flex items-center justify-between border border-border rounded-5 p-4 cursor-pointer"
-                          onClick={() => {
-                            if (video_link && title) {
-                              mixpanel.trackWatchTutorialVideo({
-                                title,
-                                link: video_link,
-                              });
-                            }
-                          }}
-                        >
-                          <BodyLg className="font-medium">{title}</BodyLg>
-                          <span className="material-symbols-outlined filled-icon text-primary">
-                            play_circle
-                          </span>
-                        </div>
-                      </DialogTrigger>
-                      {video_link && (
-                        <DialogContentBasic className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
-                          <IFrameWithFallback linkEmbed={link} title={title} />
-                        </DialogContentBasic>
-                      )}
-                    </Dialog>
-                  );
-                })}
+                {filteredTutorials?.map(
+                  ({ idx, title, video_link, translation }) => {
+                    const link =
+                      "https://www.youtube.com/embed/" +
+                      getYoutubeIdFromEmbedLink(video_link);
+                    return (
+                      <Dialog key={idx}>
+                        <DialogTrigger asChild>
+                          <div
+                            className="flex items-center justify-between border border-border rounded-5 p-4 cursor-pointer"
+                            onClick={() => {
+                              if (video_link && title) {
+                                mixpanel.trackWatchTutorialVideo({
+                                  title: translation?.title || title,
+                                  link: video_link,
+                                });
+                              }
+                            }}
+                          >
+                            <BodyLg className="font-medium">
+                              {translation?.title || title}
+                            </BodyLg>
+                            <span className="material-symbols-outlined filled-icon text-primary">
+                              play_circle
+                            </span>
+                          </div>
+                        </DialogTrigger>
+                        {video_link && (
+                          <DialogContentBasic className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0">
+                            <IFrameWithFallback
+                              linkEmbed={link}
+                              title={translation?.title || title}
+                            />
+                          </DialogContentBasic>
+                        )}
+                      </Dialog>
+                    );
+                  },
+                )}
               </div>
             ) : (
               <>

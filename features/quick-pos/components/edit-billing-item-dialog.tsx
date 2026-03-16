@@ -117,6 +117,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       discountPercent: data.discount.discountPercent,
       discountAmount: data.discount.discountAmount,
       isSecondaryUnit: data.quantity.type === "secondary" ? true : false,
+      totalAmount: subtotal,
     };
     update(index, billingData);
     onSuccess();
@@ -172,28 +173,44 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         onChange={onChange}
                         onInputChange={(val) => {
                           onChange({ ...value, stock: val });
+                          let currentRate = rate;
                           if (
                             Number(val) >= Number(wholesaleQuantity) &&
                             Number(wholesaleQuantity) &&
                             unitType !== "secondary"
                           ) {
+                            currentRate = Number(wholesalePrice ?? 0);
                             form.setValue("rate", {
-                              price: Number(wholesalePrice ?? 0),
+                              price: currentRate,
                             });
                           } else if (
                             Number(wholesaleQuantity) &&
                             unitType !== "secondary"
                           ) {
+                            currentRate = Number(salesPrice ?? 0);
                             form.setValue("rate", {
-                              price: Number(salesPrice ?? 0),
+                              price: currentRate,
+                            });
+                          }
+                          // Recalculate discount amount based on new quantity
+                          if (discountPercent) {
+                            const newTotalAmount = Number(val) * currentRate;
+                            const newDiscountAmount =
+                              newTotalAmount * (Number(discountPercent) / 100);
+                            form.setValue("discount", {
+                              discountPercent: discountPercent,
+                              discountAmount: Number(
+                                newDiscountAmount.toFixed(2),
+                              ),
                             });
                           }
                         }}
                         onSelectChange={(val) => {
                           onChange({ ...value, type: val });
+                          let newRate = 0;
                           if (val === "secondary") {
                             //if the type is secondary use secondary_unit_Sales_price else sales or purchase_price divided by conversion_rate
-                            const updateRate =
+                            newRate =
                               Number(secondaryUnitSalesPrice) > 0
                                 ? Number(secondaryUnitSalesPrice)
                                 : Number(salesPrice) > 0
@@ -201,18 +218,32 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                                     Number(conversionRate || 1)
                                   : 0;
                             form.setValue("rate", {
-                              price: parseFloat(updateRate.toFixed(2)),
+                              price: parseFloat(newRate.toFixed(2)),
                             });
                           } else if (
                             Number(quantity) >= Number(wholesaleQuantity) &&
                             Number(wholesaleQuantity)
                           ) {
+                            newRate = parseFloat(wholesalePrice ?? 0);
                             form.setValue("rate", {
-                              price: parseFloat(wholesalePrice ?? 0),
+                              price: newRate,
                             });
                           } else {
+                            newRate = parseFloat(salesPrice ?? 0);
                             form.setValue("rate", {
-                              price: parseFloat(salesPrice ?? 0),
+                              price: newRate,
+                            });
+                          }
+                          // Recalculate discount amount based on new rate
+                          if (discountPercent) {
+                            const newTotalAmount = quantity * newRate;
+                            const newDiscountAmount =
+                              newTotalAmount * (Number(discountPercent) / 100);
+                            form.setValue("discount", {
+                              discountPercent: discountPercent,
+                              discountAmount: Number(
+                                newDiscountAmount.toFixed(2),
+                              ),
                             });
                           }
                         }}
@@ -236,16 +267,32 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                           value={value.stock}
                           onChange={(val) => {
                             onChange({ ...value, stock: val });
+                            let currentRate = rate;
                             if (
                               Number(val) >= Number(wholesaleQuantity) &&
                               Number(wholesaleQuantity)
                             ) {
+                              currentRate = parseFloat(wholesalePrice ?? 0);
                               form.setValue("rate", {
-                                price: parseFloat(wholesalePrice ?? 0),
+                                price: currentRate,
                               });
                             } else if (Number(wholesaleQuantity)) {
+                              currentRate = parseFloat(salesPrice ?? 0);
                               form.setValue("rate", {
-                                price: parseFloat(salesPrice ?? 0),
+                                price: currentRate,
+                              });
+                            }
+                            // Recalculate discount amount based on new quantity
+                            if (discountPercent) {
+                              const newTotalAmount = Number(val) * currentRate;
+                              const newDiscountAmount =
+                                newTotalAmount *
+                                (Number(discountPercent) / 100);
+                              form.setValue("discount", {
+                                discountPercent: discountPercent,
+                                discountAmount: Number(
+                                  newDiscountAmount.toFixed(2),
+                                ),
                               });
                             }
                           }}
@@ -269,7 +316,21 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                       <InputWithCurrencyPrefix
                         value={value.price}
                         intent="transparent"
-                        onChange={(val) => onChange({ ...value, price: val })}
+                        onChange={(val) => {
+                          onChange({ ...value, price: val });
+                          // Recalculate discount amount based on new rate
+                          if (discountPercent) {
+                            const newTotalAmount = quantity * Number(val);
+                            const newDiscountAmount =
+                              newTotalAmount * (Number(discountPercent) / 100);
+                            form.setValue("discount", {
+                              discountPercent: discountPercent,
+                              discountAmount: Number(
+                                newDiscountAmount.toFixed(2),
+                              ),
+                            });
+                          }
+                        }}
                         {...rest}
                       />
                     </FormControl>

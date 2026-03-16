@@ -43,8 +43,6 @@ function UpgradePaymentSection({ proPlan }) {
 
   const { data: trialPackage } = useTrialPackage();
 
-  console.log("trialPackage", trialPackage);
-
   const isPlanExpired =
     user?.subscription === "paid" &&
     user?.subscriptionExpired &&
