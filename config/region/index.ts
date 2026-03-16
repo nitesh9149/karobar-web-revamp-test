@@ -29,6 +29,7 @@ class Region {
   enableMultiStaff: boolean;
   enableAccountDeletion: boolean;
   pdfFontName: string;
+  enableReferAndEarnOrWin: boolean;
 
   constructor({
     appName,
@@ -52,6 +53,7 @@ class Region {
     enableMultiStaff,
     enableAccountDeletion,
     pdfFontName,
+    enableReferAndEarnOrWin,
   }: {
     appName: string;
     appDescription: string;
@@ -74,6 +76,7 @@ class Region {
     enableMultiStaff: boolean;
     enableAccountDeletion: boolean;
     pdfFontName: string;
+    enableReferAndEarnOrWin: boolean;
   }) {
     this.appName = appName;
     this.appDescription = appDescription;
@@ -95,6 +98,7 @@ class Region {
     this.enableMultiStaff = enableMultiStaff;
     this.enableAccountDeletion = enableAccountDeletion;
     this.pdfFontName = pdfFontName;
+    this.enableReferAndEarnOrWin = enableReferAndEarnOrWin;
   }
 
   get hasMoreThanOneCountry() {
@@ -128,6 +132,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiBusiness: true,
     enableMultiStaff: true,
     enableAccountDeletion: true,
+    enableReferAndEarnOrWin: true,
   }),
 
   indonesia: new Region({
@@ -151,6 +156,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiBusiness: true,
     enableMultiStaff: true,
     enableAccountDeletion: true,
+    enableReferAndEarnOrWin: false,
   }),
 
   bangladesh: new Region({
@@ -174,6 +180,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiBusiness: true,
     enableMultiStaff: true,
     enableAccountDeletion: true,
+    enableReferAndEarnOrWin: false,
   }),
 
   nigeria: new Region({
@@ -197,6 +204,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiBusiness: true,
     enableMultiStaff: true,
     enableAccountDeletion: true,
+    enableReferAndEarnOrWin: false,
   }),
 
   philippines: new Region({
@@ -220,6 +228,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiBusiness: true,
     enableMultiStaff: true,
     enableAccountDeletion: true,
+    enableReferAndEarnOrWin: false,
   }),
 };
 

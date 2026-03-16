@@ -242,6 +242,8 @@ const archivedBusinessRestrictedRoutes = [
 // It'll store a list of route from where we can delete business
 const accountDeleteRoutes = ["/settings/business/delete"];
 
+const referAndEarnOrWinRoutes = ["/refer-and-win"];
+
 const referralTypeRestrictedRoutes = {
   refer_and_earn: ["/refer-and-win"],
 };
@@ -270,6 +272,10 @@ function ProtectedLayout({ children }) {
   const isAccountDeleteRoute =
     accountDeleteRoutes.includes(router.pathname) ||
     accountDeleteRoutes.includes(asPathWithoutQuery);
+
+  const isReferAndEarnOrWinRoute =
+    referAndEarnOrWinRoutes.includes(router.pathname) ||
+    referAndEarnOrWinRoutes.includes(asPathWithoutQuery);
 
   const referralType = user?.referralType;
 
@@ -340,6 +346,12 @@ function ProtectedLayout({ children }) {
     }
   }, [isAccountDeleteRoute, router]);
 
+  useEffect(() => {
+    if (!region.enableReferAndEarnOrWin && isReferAndEarnOrWinRoute) {
+      router.replace("/");
+    }
+  }, [isReferAndEarnOrWinRoute, router]);
+
   const isReferralTypeRestrictedRoute =
     referralType &&
     referralTypeRestrictedRoutes[referralType] &&
@@ -369,6 +381,7 @@ function ProtectedLayout({ children }) {
     (role !== "admin" && isPagesWithBusinessAdminRoleReq) ||
     (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
     (!region.enableAccountDeletion && isAccountDeleteRoute) ||
+    (!region.enableReferAndEarnOrWin && isReferAndEarnOrWinRoute) ||
     isReferralTypeRestrictedRoute;
 
   if (

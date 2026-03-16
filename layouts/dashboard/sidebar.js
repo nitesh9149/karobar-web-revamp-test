@@ -414,6 +414,8 @@ function useSidebarOptions() {
     isPermissionViewPartyReports ||
     isPermissionViewTransactionReports;
 
+  const enableReferAndEarnOrWin = region.enableReferAndEarnOrWin;
+
   const isReferAndWinEnabled = user?.referralType === "refer_and_win";
 
   return [
@@ -1268,19 +1270,21 @@ function useSidebarOptions() {
                     },
               ],
             },
-            {
-              title: isReferAndWinEnabled ? "referAndWin" : "referAndEarn",
-              href: "/refer-and-win",
-              Icon({ useFill }) {
-                return useFill ? <ReferGiftIconWhite /> : <ReferGiftIcon />;
-              },
-            },
+            enableReferAndEarnOrWin
+              ? {
+                  title: isReferAndWinEnabled ? "referAndWin" : "referAndEarn",
+                  href: "/refer-and-win",
+                  Icon({ useFill }) {
+                    return useFill ? <ReferGiftIconWhite /> : <ReferGiftIcon />;
+                  },
+                }
+              : null,
           ],
         },
     {
       title: "others",
       categories: [
-        isPersonalFinance
+        isPersonalFinance && enableReferAndEarnOrWin
           ? {
               title: isReferAndWinEnabled ? "referAndWin" : "referAndEarn",
               href: "/refer-and-win",
