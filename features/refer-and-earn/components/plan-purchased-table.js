@@ -11,6 +11,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { CrownIcon } from "@/components/icons";
 import { TablePagination } from "./table-pagination";
 import { useTranslation } from "@/lib/next-i18next";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 function PlanPurchasedTable({
   planPurchased,
@@ -35,9 +36,15 @@ function PlanPurchasedTable({
           const months = Math.round(subscription_days / 30);
           return (
             <TableRow key={idx}>
-              <TableCell>{user_details?.full_name}</TableCell>
               <TableCell>
-                <DateTooltip date={user_details?.date_joined} />
+                {user_details?.full_name || t("deletedUser")}
+              </TableCell>
+              <TableCell>
+                {user_details?.date_joined ? (
+                  <DateTooltip date={user_details?.date_joined} />
+                ) : (
+                  TABLE_FALLBACK_TEXT
+                )}
               </TableCell>
               <TableCell>
                 <BodyMd className="text-orange flex gap-1 font-medium">

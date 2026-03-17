@@ -15,6 +15,7 @@ import { DateTooltip } from "@/components/date-tooltip";
 import { BodyMd } from "@/components/ui/typography";
 import { TablePagination } from "./table-pagination";
 import { useTranslation } from "@/lib/next-i18next";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 
 function FriendsJoinedTable({
   friendsJoined,
@@ -40,9 +41,15 @@ function FriendsJoinedTable({
           friendsJoined?.map(({ idx, user_details, coins }) => {
             return (
               <TableRow key={idx}>
-                <TableCell>{user_details?.full_name}</TableCell>
                 <TableCell>
-                  <DateTooltip date={user_details?.date_joined} />
+                  {user_details?.full_name || t("deletedUser")}
+                </TableCell>
+                <TableCell>
+                  {user_details?.date_joined ? (
+                    <DateTooltip date={user_details?.date_joined} />
+                  ) : (
+                    TABLE_FALLBACK_TEXT
+                  )}
                 </TableCell>
                 <TableCell>
                   <BodyMd className="flex gap-1 font-medium text-warning-active">
