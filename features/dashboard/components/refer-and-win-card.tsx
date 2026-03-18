@@ -7,9 +7,11 @@ import { Trans, useTranslation } from "@/lib/next-i18next";
 import { useReferAndEarnSummary } from "@/features/refer-and-earn/queries-mutations";
 import { writeTextToClipboard } from "@/utils";
 import { useToast } from "@/hooks/use-toast";
+import { region } from "@/config/region";
 
 function ReferAndWinCard() {
   const { t } = useTranslation();
+  const enableReferAndEarnOrWin = region.enableReferAndEarnOrWin;
   const { data: referAndEarnDataSummary, isLoading } = useReferAndEarnSummary();
 
   const referAndWinSummary = referAndEarnDataSummary?.refer_and_win;
@@ -27,7 +29,7 @@ function ReferAndWinCard() {
     });
   }
 
-  if (isLoading || !referAndWinSummary) {
+  if (isLoading || !referAndWinSummary || !enableReferAndEarnOrWin) {
     return null;
   }
   return (
