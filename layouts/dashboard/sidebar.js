@@ -34,6 +34,8 @@ import {
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { useUserStore } from "@/stores/user";
+import { useFirebaseRemoteConfigCountryWise } from "@/hooks/use-firestore";
+import useFeatureWiseAppVersionChecker from "@/hooks/use-feature-wise-app-version-checker";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "settings";
@@ -75,6 +77,8 @@ function Sidebar({
   const [activeHref, setActiveHref] = useState(() => pathname);
   const business = useBusinessStore((state) => state.business);
   const [openReferAndEarnDialog, setOpenReferAndEarnDialog] = useState(false);
+  const [openAppUpdateRequiredDialog, setOpenAppUpdateRequiredDialog] =
+    useState(false);
 
   const settingHrefs = useMemo(
     () => collectAllHrefs(getSettingLinks(business)),
@@ -175,6 +179,9 @@ function Sidebar({
                                 setOpenReferAndEarnDialog={
                                   setOpenReferAndEarnDialog
                                 }
+                                setOpenAppUpdateRequiredDialog={
+                                  setOpenAppUpdateRequiredDialog
+                                }
                                 {...option}
                               />
                             ) : null,
@@ -193,6 +200,10 @@ function Sidebar({
         open={openReferAndEarnDialog}
         onOpenChange={setOpenReferAndEarnDialog}
       />
+      <AppUpdateRequiredDialog
+        open={openAppUpdateRequiredDialog}
+        onOpenChange={setOpenAppUpdateRequiredDialog}
+      />
     </>
   );
 }
@@ -209,6 +220,7 @@ function SideBarItem({
   closeSidebar,
   updateActiveHref,
   setOpenReferAndEarnDialog,
+  setOpenAppUpdateRequiredDialog,
 }) {
   const { t } = useTranslation();
   const isExpandable = !!categories?.length;
@@ -229,6 +241,13 @@ function SideBarItem({
     }
   }, [activeHref, closeSidebar, settingHrefs, title]);
 
+  const { updateRequiredForFeatures } = useFeatureWiseAppVersionChecker({
+    features: ["bill_gallery", "notebook"],
+  });
+
+  const updateRequiredForBillGallery = updateRequiredForFeatures.billGallery;
+  const updateRequiredForNotebook = updateRequiredForFeatures.notebook;
+
   return (
     <li className="flex flex-col text-16">
       <Link
@@ -241,6 +260,16 @@ function SideBarItem({
           if (title === "referAndEarn") {
             e.preventDefault();
             setOpenReferAndEarnDialog(true);
+            return;
+          }
+          if (
+            (updateRequiredForBillGallery &&
+              itemHref?.startsWith("/business-tools/bill-gallery")) ||
+            (updateRequiredForNotebook &&
+              itemHref?.startsWith("/business-tools/notebook"))
+          ) {
+            e.preventDefault();
+            setOpenAppUpdateRequiredDialog(true);
             return;
           }
           updateActiveHref(itemHref, isExpandable);
@@ -332,6 +361,9 @@ function SideBarItem({
                     settingHrefs={settingHrefs}
                     activeHref={activeHref}
                     updateActiveHref={updateActiveHref}
+                    setOpenAppUpdateRequiredDialog={
+                      setOpenAppUpdateRequiredDialog
+                    }
                     {...option}
                   />
                 ) : null,
@@ -1674,6 +1706,26 @@ const ReferAndEarnDialog = ({ open, onOpenChange }) => {
           </AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContentBase>
+    </AlertDialog>
+  );
+};
+
+const AppUpdateRequiredDialog = ({ open, onOpenChange }) => {
+  const { t } = useTranslation();
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContentBasic
+        title={t("mobileAppUpdateRequired")}
+        description={t("mobileAppUpdateRequiredDescription")}
+      >
+        <AlertDialogFooter>
+          <AlertDialogCancel asChild>
+            <Button size="2" intent="outline">
+              {t("gotIt")}
+            </Button>
+          </AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContentBasic>
     </AlertDialog>
   );
 };
