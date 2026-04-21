@@ -100,13 +100,19 @@ DialogFooter.displayName = "DialogFooter";
 
 // specific structure
 function DialogContentBasic({
-  title,
-  leadingNode,
+  title = undefined,
+  leadingNode = undefined,
   children,
-  description,
+  description = undefined,
   hideCross = false,
   ...props
-}) {
+}: {
+  title?: string;
+  leadingNode?: React.ReactNode;
+  children?: React.ReactNode;
+  description?: string;
+  hideCross?: boolean;
+} & React.ComponentPropsWithoutRef<typeof DialogContentBase>) {
   const { t } = useTranslation();
   return (
     <DialogContentBase {...props}>

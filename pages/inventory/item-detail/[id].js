@@ -17,6 +17,7 @@ import mixpanel from "@/lib/mixpanel";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 import { useTranslation } from "@/lib/next-i18next";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import BannerAdSection from "@/features/banner-and-ads/componentss/banner-ad-section";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -87,6 +88,11 @@ function ItemDetailPage() {
           </div>
         </>
       )}
+
+      <BannerAdSection
+        bannerSectionName="webItemDetailsPage"
+        className="h-[64px] mt-8"
+      />
 
       <div className="mt-8">
         <Tabs
