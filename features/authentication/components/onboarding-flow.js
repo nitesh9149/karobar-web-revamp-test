@@ -13,7 +13,7 @@ import { region } from "@/config/region";
 import { useTranslation } from "next-i18next";
 import { LanguageSelect } from "@/components/language-select";
 import RegionImage from "@/components/region-image";
-import { LoginViaGoogle } from "./social-sign-in";
+import { LoginViaApple, LoginViaGoogle } from "./social-sign-in";
 
 function OnboardingFlow() {
   const { t } = useTranslation();
@@ -82,9 +82,14 @@ function OnboardingFlow() {
 
                 <ul className="[&>li>button]:w-full space-y-4">
                   {region.hasSocialLogin && (
-                    <li>
-                      <LoginViaGoogle />
-                    </li>
+                    <>
+                      <li>
+                        <LoginViaGoogle />
+                      </li>
+                      <li>
+                        <LoginViaApple />
+                      </li>
+                    </>
                   )}
                   <li>
                     <LoginViaQrCode />

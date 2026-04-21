@@ -673,7 +673,7 @@
   "unableToLinkAccount": "खाता अनलिंक गर्न मिलेन",
   "atLeastOneAccountToEnsureSecurityAppFill": "तपाईंको डाटाको सुरक्षाको लागि {{app}} मा तपाईंले आफ्नो खाता एपबाट अनलिंक गर्नु अघि कम्तिमा एउटा ब्याकअप खाता थप्नुपर्छ।",
   "unlinkedSuccessfully": "सफलतापूर्वक अनलिंक भयो",
-  "UnlinkYourAccount": "खाता अनलिंक गर्नुहोस्",
+  "unlinkYourAccount": "खाता अनलिंक गर्नुहोस्",
   "unlinkAccount": "खाता अनलिंक गर्नुहोस्",
   "unlinkAccountConfirmFill": "के तपाईं आफ्नो {{ type }} अकाउन्ट {{app}} बाट अनलिंक गर्न निश्चित हुनुहुन्छ?",
   "notConnected": "जोडिएको छैन",

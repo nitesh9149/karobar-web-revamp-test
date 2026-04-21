@@ -673,7 +673,7 @@
   "unableToLinkAccount": "Tidak Dapat Memutus Tautan Akun",
   "atLeastOneAccountToEnsureSecurityAppFill": "Untuk memastikan keamanan data Anda, Anda harus menambahkan setidaknya satu akun cadangan atau memberikan nomor telepon sebelum memutus hubungan akun Anda dari {{app}}.",
   "unlinkedSuccessfully": "Berhasil Memutus Tautan",
-  "UnlinkYourAccount": "Putuskan Tautan Akun Anda",
+  "unlinkYourAccount": "Putuskan Tautan Akun Anda",
   "unlinkAccount": "Putuskan Tautan Akun",
   "unlinkAccountConfirmFill": "Apakah Anda yakin ingin memutus tautan akun {{ type }} Anda dari {{app}}",
   "notConnected": "Tidak Terhubung",

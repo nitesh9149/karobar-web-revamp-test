@@ -673,7 +673,7 @@
   "unableToLinkAccount": "অ্যাকাউন্ট আনলিঙ্ক করা যাচ্ছে না",
   "atLeastOneAccountToEnsureSecurityAppFill": "আপনার ডেটার নিরাপত্তার জন্য, কমপক্ষে একটি ব্যাকআপ অ্যাকাউন্ট বা ফোন নম্বর সংযুক্ত করুন, তারপর {{app}} থেকে আনলিঙ্ক করুন",
   "unlinkedSuccessfully": "সফলভাবে আনলিঙ্ক করা হয়েছে",
-  "UnlinkYourAccount": "আপনার অ্যাকাউন্ট আনলিঙ্ক করুন",
+  "unlinkYourAccount": "আপনার অ্যাকাউন্ট আনলিঙ্ক করুন",
   "unlinkAccount": "অ্যাকাউন্ট আনলিঙ্ক করুন",
   "unlinkAccountConfirmFill": "আপনি কি নিশ্চিত যে আপনি আপনার {{ type }} অ্যাকাউন্ট {{app}} থেকে আনলিঙ্ক করতে চান?",
   "notConnected": "সংযুক্ত নয়",
