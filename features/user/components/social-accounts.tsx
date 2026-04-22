@@ -20,11 +20,15 @@ import { useGoogleLogin } from "@react-oauth/google";
 import { PhoneNumberVerificationDialog } from "@/components/phone-number-verification-dialog";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
-import { useLoginViaGoogle } from "@/features/authentication/queries-mutations";
+import {
+  useLoginViaApple,
+  useLoginViaGoogle,
+} from "@/features/authentication/queries-mutations";
 import { useUnlinkSocialAccount } from "../queries-mutations";
 import { useTranslation } from "next-i18next";
 import { region } from "@/config/region";
 import { useOs } from "@/hooks/use-os";
+import AppleSignInButton from "react-apple-signin-auth";
 
 export const SocialAccounts = () => {
   const { t } = useTranslation();
@@ -64,6 +68,8 @@ function SocialAccountStatus({ type, account }) {
         <UnableToUnLinkSocialAccountAlertDialog />
       ) : type === "google" ? (
         <GoogleConnectBtn />
+      ) : type === "apple" ? (
+        <AppleConnectBtn />
       ) : null}
     </Fragment>
   );
@@ -281,10 +287,72 @@ function GoogleConnectBtn() {
 }
 
 function AppleConnectBtn() {
+  const { t } = useTranslation();
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    })),
+  );
+
+  const { toast } = useToast();
+  const loginViaAppleMutation = useLoginViaApple({
+    onSuccess(data) {
+      const socialAccount = data.social_accounts?.[0];
+      if (!socialAccount) return;
+
+      updateUserInfo({
+        email: user.email || socialAccount.email,
+        socialAccounts: user.socialAccounts.concat(socialAccount),
+      });
+
+      toast({ title: t("accountLinkedSuccessfully") });
+    },
+
+    onError(error) {
+      const message = error?.response?.data?.detail || t("somethingWentWrong");
+      toast({
+        intent: "destructiveOutline",
+        title: message,
+      });
+    },
+  });
+
   return (
-    <Button intent="plain" iconStart={LinkIcon}>
-      Connect
-    </Button>
+    <AppleSignInButton
+      authOptions={{
+        usePopup: true,
+        clientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID as string,
+        redirectURI: `${typeof window !== "undefined" ? window.origin : ""}/`,
+        scope: "name email",
+      }}
+      uiType="light"
+      noDefaultStyle
+      onSuccess={(data) => {
+        const accessToken = data?.authorization?.id_token;
+        loginViaAppleMutation.mutate({
+          access_token: accessToken,
+        } as never);
+      }}
+      onError={(error) => {
+        if (error?.error === "popup_closed_by_user") return;
+        toast({
+          intent: "destructiveOutline",
+          title: error?.error ?? t("somethingWentWrong"),
+        });
+      }}
+      render={({ onClick }) => (
+        <ButtonWithLoader
+          intent="plain"
+          iconStart={LinkIcon}
+          className="!bg-transparent"
+          onClick={onClick}
+          disabledAndLoading={loginViaAppleMutation.isPending}
+        >
+          {t("connect")}
+        </ButtonWithLoader>
+      )}
+    />
   );
 }
 
@@ -296,8 +364,8 @@ function useSocialLinkOptions() {
     { type: "apple", icon: AppleIcon },
   ];
 
-  // return socialLinkOptions;
-  return ["macos", "ios"].includes(os)
-    ? socialLinkOptions
-    : socialLinkOptions.filter(({ type }) => type !== "apple");
+  return socialLinkOptions;
+  // return ["macos", "ios"].includes(os)
+  //   ? socialLinkOptions
+  //   : socialLinkOptions.filter(({ type }) => type !== "apple");
 }

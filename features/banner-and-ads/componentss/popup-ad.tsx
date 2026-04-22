@@ -15,7 +15,7 @@ export const PopupAdDialog = ({}) => {
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
 
   const { data: banners } = useBanners();
-  const webPopupAdBanner = banners?.["web_popup"]?.[0] || null;
+  const webPopupAdBanner = banners?.["popups"]?.[0] || null;
 
   useEffect(() => {
     if (webPopupAdBanner && !dismissed) {
