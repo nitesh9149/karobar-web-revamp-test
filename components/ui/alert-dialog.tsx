@@ -99,7 +99,7 @@ function AlertDialogContentBasic({
   title,
   children,
   description,
-  note,
+  note = "",
   descriptionClassName = "",
   hideCancel = false,
   ...props

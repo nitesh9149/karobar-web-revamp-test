@@ -673,7 +673,7 @@
   "unableToLinkAccount": "Imeshindikana Kuondoa Akaunti",
   "atLeastOneAccountToEnsureSecurityAppFill": "Ili kulinda data",
   "unlinkedSuccessfully": "Imeondolewa Kikamilifu",
-  "UnlinkYourAccount": "Ondoa Akaunti Yako",
+  "unlinkYourAccount": "Ondoa Akaunti Yako",
   "unlinkAccount": "Ondoa Akaunti",
   "unlinkAccountConfirmFill": "Una uhakika unataka kuondoa akaunti ya {{ type }} kwenye {{app}}?",
   "notConnected": "Haijaunganishwa",

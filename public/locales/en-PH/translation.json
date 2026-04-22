@@ -673,7 +673,7 @@
   "unableToLinkAccount": "Unable to Unlink Account",
   "atLeastOneAccountToEnsureSecurityAppFill": "To ensure the security of your data, you must add at least one backup account or provide a phone number before unlinking your account from {{app}}.",
   "unlinkedSuccessfully": "Unlinked Successfully",
-  "UnlinkYourAccount": "Unlink Your Account",
+  "unlinkYourAccount": "Unlink Your Account",
   "unlinkAccount": "Unlink Account",
   "unlinkAccountConfirmFill": "Are you sure you want to unlink your {{ type }} account from {{app}} ?",
   "notConnected": "Not Connected",
