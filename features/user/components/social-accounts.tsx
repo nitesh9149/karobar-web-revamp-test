@@ -310,7 +310,10 @@ function AppleConnectBtn() {
     },
 
     onError(error) {
-      const message = error?.response?.data?.detail || t("somethingWentWrong");
+      const message =
+        error?.response?.data?.detail?.email?.[0] ||
+        error?.response?.data?.detail ||
+        t("somethingWentWrong");
       toast({
         intent: "destructiveOutline",
         title: message,
