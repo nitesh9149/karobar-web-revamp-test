@@ -22,6 +22,7 @@ const BannerImageCarousel = () => {
   if (isLoading || bannersForPage.length === 0) return;
   const actionType = bannersForPage[0]?.action_type;
   const isLinkable = actionType === "go_to_page" || actionType === "open_link";
+  const hasMultipleBanners = bannersForPage.length > 1;
   return (
     <Carousel
       opts={{ loop: true }}
@@ -78,15 +79,23 @@ const BannerImageCarousel = () => {
                     />
                   </WatchVideoBannerDialog>
                 )}
-                <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#211F26] to-[#211F2600] opacity-0 group-hover:opacity-40 transition-opacity" />
-                <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#211F26] to-[#211F2600] opacity-0 group-hover:opacity-40 transition-opacity" />
+                {hasMultipleBanners && (
+                  <>
+                    <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#211F26] to-[#211F2600] opacity-0 group-hover:opacity-40 transition-opacity" />
+                    <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#211F26] to-[#211F2600] opacity-0 group-hover:opacity-40 transition-opacity" />
+                  </>
+                )}
               </figure>
             </CarouselItem>
           ),
         )}
       </CarouselContent>
-      <CarouselPrevious className="left-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-      <CarouselNext className="right-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+      {hasMultipleBanners && (
+        <>
+          <CarouselPrevious className="left-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+          <CarouselNext className="right-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+        </>
+      )}
     </Carousel>
   );
 };
