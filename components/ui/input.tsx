@@ -364,6 +364,7 @@ const DatePicker = React.forwardRef<
   ) => {
     const dateFormatter = useDateFormatter();
     const [open, setOpen] = React.useState(false);
+    console.log("date", date);
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <FormControl>
