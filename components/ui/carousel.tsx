@@ -185,7 +185,7 @@ function CarouselPrevious({
       intent={intent}
       size={size}
       className={cn(
-        "absolute size-7 p-0 touch-manipulation rounded-full bg-[#FFFFFF1A] hover:bg-[#FFFFFF33] active:bg-[#FFFFFF4D] backdrop-blur-[34px] transition-colors",
+        "absolute size-7 p-0 touch-manipulation rounded-full bg-[#FFFFFF1A] hover:bg-[#FFFFFF33] active:bg-[#FFFFFF4D] backdrop-blur-[34px] transition-colors focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0",
         orientation === "horizontal"
           ? "top-1/2 -left-12 -translate-y-1/2"
           : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
@@ -215,7 +215,7 @@ function CarouselNext({
       intent={intent}
       size={size}
       className={cn(
-        "absolute size-7 p-0 touch-manipulation rounded-full bg-[#FFFFFF1A] hover:bg-[#FFFFFF33] active:bg-[#FFFFFF4D] backdrop-blur-[34px] transition-colors",
+        "absolute size-7 p-0 touch-manipulation rounded-full bg-[#FFFFFF1A] hover:bg-[#FFFFFF33] active:bg-[#FFFFFF4D] backdrop-blur-[34px] transition-colors focus:ring-0 focus:ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0",
         orientation === "horizontal"
           ? "top-1/2 -right-12 -translate-y-1/2"
           : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
