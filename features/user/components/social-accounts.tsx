@@ -367,8 +367,8 @@ function useSocialLinkOptions() {
     { type: "apple", icon: AppleIcon },
   ];
 
-  return socialLinkOptions;
-  // return ["macos", "ios"].includes(os)
-  //   ? socialLinkOptions
-  //   : socialLinkOptions.filter(({ type }) => type !== "apple");
+  // return socialLinkOptions;
+  return ["macos", "ios"].includes(os)
+    ? socialLinkOptions
+    : socialLinkOptions.filter(({ type }) => type !== "apple");
 }
