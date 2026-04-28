@@ -11,8 +11,8 @@ export default function ItemsListPage() {
       <NextSeo title="items" />
       <Page className="h-full">
         <BannerAdSection
-          bannerSectionName="webPartyDetailsPage"
-          className="h-[100px] mb-6"
+          bannerSectionName="webInventoryPage"
+          className="h-[100px] -mb-[100px]"
         />
         <ItemsTable />
       </Page>
