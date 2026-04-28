@@ -30,9 +30,9 @@ const BannerAdSection = ({ bannerSectionName, className }) => {
         {isLinkable ? (
           <Link
             href={
-              actionType === "go_to_page"
+              (actionType === "go_to_page"
                 ? bannersForPage[0]?.page_route
-                : bannersForPage[0]?.link
+                : bannersForPage[0]?.link) || "#"
             }
             target={actionType === "open_link" ? "_blank" : "_self"}
           >

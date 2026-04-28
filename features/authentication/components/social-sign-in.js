@@ -80,6 +80,14 @@ function LoginViaGoogle() {
         access_token: credentials.access_token,
       });
     },
+    onError: (error) => {
+      if (error?.error === "popup_closed_by_user") return;
+      toast({
+        intent: "destructiveOutline",
+        title:
+          error?.error_description ?? error?.error ?? t("somethingWentWrong"),
+      });
+    },
   });
 
   return (

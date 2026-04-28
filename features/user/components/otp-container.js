@@ -67,7 +67,7 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
           <DialogClose asChild>
             <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
-          <ButtonWithLoader disabledAndLoading={isPending}>
+          <ButtonWithLoader autoFocus disabledAndLoading={isPending}>
             {t("verifyOTP")}
           </ButtonWithLoader>
         </DialogFooter>
