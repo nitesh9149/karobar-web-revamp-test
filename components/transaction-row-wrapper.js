@@ -45,6 +45,8 @@ const TransactionRowWrapper = ({
 }) => {
   const { t } = useTranslation();
   const [isSalesOpen, _setSalesOpen] = useState(false);
+  const [hideDialogOnImagePreview, setHideDialogOnImagePreview] =
+    useState(false);
   const [isPaymentOpen, _setPaymentOpen] = useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
   const [isIncomeExpenseOpen, _setIncomeExpenseOpen] = useState(false);
@@ -232,7 +234,7 @@ const TransactionRowWrapper = ({
           onOpenChange={setPartyAdjustBalanceDialogOpen}
         >
           <PartyAdjustBalanceDialogContent
-            hidden={deleteConfirmationDialogOpen}
+            hidden={deleteConfirmationDialogOpen || hideDialogOnImagePreview}
           >
             <PartyAdjustBalanceForm
               editMode
@@ -240,11 +242,15 @@ const TransactionRowWrapper = ({
               partyId={transaction.party}
               partyName={getPartyName(transaction)}
               partyBalance={getPartyBalance(transaction)}
+              setHideDialogOnImagePreview={setHideDialogOnImagePreview}
               initialValues={{
                 remarks: transaction.note,
                 asOfDate: transaction.date,
                 adjustmentType: transaction.type,
                 adjustmentAmount: transaction.total_amount,
+                imageData: {
+                  images: transaction.images ?? [],
+                },
               }}
               deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
               setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}

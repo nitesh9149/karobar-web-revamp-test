@@ -575,6 +575,8 @@ function AdjustBalanceDropdownMenuItem({
 }) {
   const closeDialog = () => onOpenChange(false);
   const { t } = useTranslation();
+  const [hideDialogOnImagePreview, setHideDialogOnImagePreview] =
+    useState(false);
   return (
     <Dialog
       open={open}
@@ -613,10 +615,11 @@ function AdjustBalanceDropdownMenuItem({
           {t("adjustBalance")}
         </DropdownMenuItem>
       </DialogTrigger>
-      <PartyAdjustBalanceDialogContent>
+      <PartyAdjustBalanceDialogContent hidden={hideDialogOnImagePreview}>
         <PartyAdjustBalanceForm
           partyBalance={balance}
           partyId={party}
+          setHideDialogOnImagePreview={setHideDialogOnImagePreview}
           afterSuccess={() => {
             closeDialog();
             closeDropdownMenu();
