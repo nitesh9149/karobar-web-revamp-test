@@ -106,6 +106,7 @@ function usePartyCategories(params) {
     queryKey: partyKeys.categoryList(params),
     queryFn: () => getPartyCategories(params),
     placeholderData: keepPreviousData,
+    staleTime: 1000 * 60 * 30,
   });
 }
 

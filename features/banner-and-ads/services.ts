@@ -9,4 +9,21 @@ function getBanners() {
   };
 }
 
-export { getBanners };
+function getBannersWebImpressions(
+  idx: string,
+  params: {
+    update_type: "view" | "click";
+  },
+) {
+  return async () => {
+    const response = await authAxios.get(
+      `banners/banners/${idx}/web-impressions/`,
+      {
+        params: { ...params },
+      },
+    );
+    return response.data;
+  };
+}
+
+export { getBanners, getBannersWebImpressions };
