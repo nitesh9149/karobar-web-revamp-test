@@ -349,11 +349,11 @@ const AllTransactionsReportSection = ({ type }) => {
             />
             <ReportCard
               amount={overview?.total_incomes ?? 0}
-              description="totalIncomes"
+              description="totalIncome"
             />
             <ReportCard
               amount={overview?.total_expenses ?? 0}
-              description="totalExpenses"
+              description="totalExpense"
             />
           </ReportCardWrapper>
 
