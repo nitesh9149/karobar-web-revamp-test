@@ -48,6 +48,7 @@ function usePermissions() {
   return useQuery({
     queryKey: ["business", "staffs", "permissions"],
     queryFn: getPermissions(params),
+    staleTime: 1000 * 60 * 60,
   });
 }
 
