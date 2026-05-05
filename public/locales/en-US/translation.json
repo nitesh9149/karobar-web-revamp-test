@@ -675,7 +675,7 @@
   "unlinkedSuccessfully": "Account Unlinked Successfully",
   "unlinkYourAccount": "Unlink Your Account",
   "unlinkAccount": "Unlink Account",
-  "unlinkAccountConfirmFill": "Are you sure you want to unlink your {{ type }} account from {{app}} ?",
+  "unlinkAccountConfirmFill": "Are you sure you want to unlink your {{ type }} account from {{app}}?",
   "notConnected": "Not Connected",
   "accountLinkedSuccessfully": "Account Linked Successfully",
   "connect": "Connect",

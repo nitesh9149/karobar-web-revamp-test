@@ -84,6 +84,8 @@ const BusinessProfileForm = () => {
   const country = useUserCountry();
   const business = useBusinessStore((state) => state.business);
 
+  const isBangladesh = country?.name === "Bangladesh";
+
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
     onError: ({ response }) => {
       const backEndToFrontendMap = {
@@ -155,7 +157,10 @@ const BusinessProfileForm = () => {
 
     formData.append("province", province);
     formData.append("district", district);
-    formData.append("municipality", municipality);
+    if (!isBangladesh) {
+      formData.append("municipality", municipality);
+    }
+
     formData.append("address", street);
 
     formData.append(
@@ -333,17 +338,22 @@ const BusinessProfileForm = () => {
                     )}
                   />
 
-                  <FormField
-                    control={form.control}
-                    name="municipality"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t(country.municipalityTerm)}</FormLabel>
-                        <MunicipalityComboBox district={district} {...field} />
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {!isBangladesh && (
+                    <FormField
+                      control={form.control}
+                      name="municipality"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t(country.municipalityTerm)}</FormLabel>
+                          <MunicipalityComboBox
+                            district={district}
+                            {...field}
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
                 </>
               )}
 
