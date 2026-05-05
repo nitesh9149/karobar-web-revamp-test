@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { getBanners, getBannersWebImpressions } from "./services";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { getBanners, trackBannerClick, trackBannerView } from "./services";
 
 function useBanners() {
   return useQuery({
@@ -9,16 +9,16 @@ function useBanners() {
   });
 }
 
-function useBannersWebImpressions(
-  idx: string,
-  params: {
-    update_type: "view" | "click";
-  },
-) {
-  return useQuery({
-    queryKey: ["banners", idx, params],
-    queryFn: getBannersWebImpressions(idx, params),
+function useTrackBannerView() {
+  return useMutation({
+    mutationFn: (idx: string) => trackBannerView(idx),
   });
 }
 
-export { useBanners, useBannersWebImpressions };
+function useTrackBannerClick() {
+  return useMutation({
+    mutationFn: (idx: string) => trackBannerClick(idx),
+  });
+}
+
+export { useBanners, useTrackBannerView, useTrackBannerClick };

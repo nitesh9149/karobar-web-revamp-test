@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { useBanners } from "../queries-mutations";
+import { useBannerImpression } from "../use-banner-impression";
 import { cn } from "@/utils";
 import Link from "next/link";
 
@@ -14,14 +15,18 @@ const BannerAdSection = ({ bannerSectionName, className }) => {
   const { data: banners, isLoading } = useBanners();
 
   const bannersForPage = banners?.[snakeCaseBannerSection] || [];
+  const banner = bannersForPage[0];
+
+  const { ref, onClick } = useBannerImpression(banner?.idx);
 
   if (isLoading || bannersForPage.length === 0) return;
-  const actionType = bannersForPage[0]?.action_type;
+  const actionType = banner?.action_type;
   const isLinkable = actionType === "go_to_page" || actionType === "open_link";
 
   return (
     <>
       <figure
+        ref={ref}
         className={cn(
           "relative w-full h-[100px] rounded-4 overflow-hidden",
           className,
@@ -31,36 +36,35 @@ const BannerAdSection = ({ bannerSectionName, className }) => {
           <Link
             href={
               (actionType === "go_to_page"
-                ? bannersForPage[0]?.page_route
-                : bannersForPage[0]?.link) || "#"
+                ? banner?.page_route
+                : banner?.link) || "#"
             }
             target={actionType === "open_link" ? "_blank" : "_self"}
+            onClick={onClick}
           >
-            <Image
-              src={bannersForPage[0]?.image}
-              alt={bannersForPage[0]?.title}
-              fill
-            />
+            <Image src={banner?.image} alt={banner?.title} fill />
           </Link>
         ) : actionType === "show_dialog" ? (
           <BannerAdDialog bannersForPage={bannersForPage}>
             <Image
-              src={bannersForPage[0]?.image}
-              alt={bannersForPage[0]?.title}
+              src={banner?.image}
+              alt={banner?.title}
               fill
               className="cursor-pointer"
+              onClick={onClick}
             />
           </BannerAdDialog>
         ) : (
           <WatchVideoBannerDialog
-            linkEmbed={bannersForPage[0]?.link}
-            title={bannersForPage[0]?.title}
+            linkEmbed={banner?.link}
+            title={banner?.title}
           >
             <Image
-              src={bannersForPage[0]?.image}
-              alt={bannersForPage[0]?.title}
+              src={banner?.image}
+              alt={banner?.title}
               fill
               className="cursor-pointer"
+              onClick={onClick}
             />
           </WatchVideoBannerDialog>
         )}
