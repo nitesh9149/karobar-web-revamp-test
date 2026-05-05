@@ -77,12 +77,12 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label="totalIncomes"
+              label="totalIncome"
               value={currencyPositionFormatter(pdfProps?.totalIncomes)}
             />
             <ReportPDFLabelValueDisplay
               width="140"
-              label="totalExpenses"
+              label="totalExpense"
               value={currencyPositionFormatter(pdfProps?.totalExpenses)}
             />
           </ReportPDFInfoSection>
