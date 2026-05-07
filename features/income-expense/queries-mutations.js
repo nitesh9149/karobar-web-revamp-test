@@ -48,6 +48,7 @@ function useIncomeExpenseCategories({ params, options } = {}) {
     },
     placeholderData: keepPreviousData,
     queryFn: getIncomeExpenseCategories(params),
+    staleTime: 1000 * 60 * 30,
     ...options,
   });
 }
@@ -57,6 +58,7 @@ function useAllIncomeExpenseCategories({ params, ...options } = {}) {
     queryKey: incomeExpenseKeys.categoryList(params),
     placeholderData: keepPreviousData,
     queryFn: getAllIncomeExpenseCategories(params),
+    staleTime: 1000 * 60 * 30,
     ...options,
   });
 }

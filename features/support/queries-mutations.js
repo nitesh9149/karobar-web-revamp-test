@@ -39,6 +39,7 @@ function useFaqs(params = {}) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
+    staleTime: 1000 * 60 * 60,
   });
 }
 
@@ -60,6 +61,7 @@ function useFaqsCategories(params = {}) {
     },
     placeholderData: keepPreviousData,
     enabled: params.country ? true : false,
+    staleTime: 1000 * 60 * 60,
   });
 }
 
@@ -97,6 +99,7 @@ function useContactInfo(params = {}) {
   return useQuery({
     queryKey: ["contact-info", params],
     queryFn: getContactInfo(params),
+    staleTime: 1000 * 60 * 60,
   });
 }
 
@@ -115,6 +118,7 @@ function useTutorials(params = {}) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
+    staleTime: 1000 * 60 * 60,
   });
 }
 
@@ -128,6 +132,7 @@ function useFeaturedTutorials(params = {}) {
   return useQuery({
     queryKey: ["tutorials-featured", params],
     queryFn: getFeaturedTutorials(params),
+    staleTime: 1000 * 60 * 30,
   });
 }
 
@@ -142,6 +147,7 @@ function useTutorialCategories(params = {}) {
   return useQuery({
     queryKey: ["tutorial-categories", params],
     queryFn: getTutorialCategories(params),
+    staleTime: 1000 * 60 * 30,
   });
 }
 

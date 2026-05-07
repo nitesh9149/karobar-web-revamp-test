@@ -75,6 +75,16 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               label="totalPaymentsOut"
               value={currencyPositionFormatter(pdfProps?.totalPaymentsOut)}
             />
+            <ReportPDFLabelValueDisplay
+              width="140"
+              label="totalIncome"
+              value={currencyPositionFormatter(pdfProps?.totalIncomes)}
+            />
+            <ReportPDFLabelValueDisplay
+              width="140"
+              label="totalExpense"
+              value={currencyPositionFormatter(pdfProps?.totalExpenses)}
+            />
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo

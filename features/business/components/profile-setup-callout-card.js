@@ -137,7 +137,7 @@ function BusinessProfileSetUpCalloutCard() {
   );
 }
 
-function useBusinessSchema() {
+function useBusinessSchema({ isBangladesh } = {}) {
   const { t } = useTranslation();
   const country = useUserCountry();
 
@@ -153,11 +153,13 @@ function useBusinessSchema() {
         term: t(country.districtTerm),
       }),
     }),
-    municipality: z.string().min(1, {
-      message: t("isRequiredFill", {
-        term: t(country.municipalityTerm),
-      }),
-    }),
+    municipality: isBangladesh
+      ? z.string().optional()
+      : z.string().min(1, {
+          message: t("isRequiredFill", {
+            term: t(country.municipalityTerm),
+          }),
+        }),
 
     streetAddress: z
       .string()
@@ -172,7 +174,9 @@ function MultiStepBusinessForm({ afterSuccess }) {
   const [step, setStep] = useState(0);
   const businessIdx = useBusinessStore((state) => state.business.idx);
 
-  const schema = useBusinessSchema();
+  const isBangladesh = country?.name === "Bangladesh";
+
+  const schema = useBusinessSchema({ isBangladesh });
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -196,7 +200,9 @@ function MultiStepBusinessForm({ afterSuccess }) {
     formData.append("business_type", values.businessType);
     formData.append("province", values.province);
     formData.append("district", values.district);
-    formData.append("municipality", values.municipality);
+    if (!isBangladesh) {
+      formData.append("municipality", values.municipality);
+    }
     formData.append("address", values.streetAddress);
 
     updateBusinessMutation.mutate(formData);
@@ -286,21 +292,23 @@ function MultiStepBusinessForm({ afterSuccess }) {
                     )}
                   />
 
-                  <FormField
-                    name="municipality"
-                    control={form.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t(country.municipalityTerm)}</FormLabel>
-                        <MunicipalityComboBox
-                          district={district}
-                          triggerIntent="transparent"
-                          {...field}
-                        />
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {!isBangladesh && (
+                    <FormField
+                      name="municipality"
+                      control={form.control}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t(country.municipalityTerm)}</FormLabel>
+                          <MunicipalityComboBox
+                            district={district}
+                            triggerIntent="transparent"
+                            {...field}
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
 
                   <FormField
                     name="streetAddress"

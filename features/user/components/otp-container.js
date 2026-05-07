@@ -53,7 +53,12 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
     <>
       <div className="space-y-6 pt-6">
         <div className="flex flex-col gap-3 items-start justify-center">
-          <InputOTP value={otp} onChange={setOtp} maxLength={maxOtpLength}>
+          <InputOTP
+            autoFocus
+            value={otp}
+            onChange={setOtp}
+            maxLength={maxOtpLength}
+          >
             <InputOTPGroup>
               {[...Array(maxOtpLength).keys()].map((idx) => (
                 <InputOTPSlot key={idx} index={idx} />
@@ -67,7 +72,7 @@ export const OtpContainer = ({ afterSuccess, phoneNumber }) => {
           <DialogClose asChild>
             <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
-          <ButtonWithLoader autoFocus disabledAndLoading={isPending}>
+          <ButtonWithLoader disabledAndLoading={isPending}>
             {t("verifyOTP")}
           </ButtonWithLoader>
         </DialogFooter>

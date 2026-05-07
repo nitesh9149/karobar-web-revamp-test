@@ -12,7 +12,7 @@ export default function ItemsListPage() {
       <Page className="h-full">
         <BannerAdSection
           bannerSectionName="webInventoryPage"
-          className="h-[100px] -mb-[100px]"
+          className="h-[100px] mb-6"
         />
         <ItemsTable />
       </Page>

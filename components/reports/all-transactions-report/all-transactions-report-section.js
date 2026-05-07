@@ -240,6 +240,8 @@ const AllTransactionsReportSection = ({ type }) => {
               totalPurchases: overview?.total_purchases,
               totalPaymentsIn: overview?.payment_in,
               totalPaymentsOut: overview?.payment_out,
+              totalIncomes: overview?.total_incomes,
+              totalExpenses: overview?.total_expenses,
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
@@ -344,6 +346,14 @@ const AllTransactionsReportSection = ({ type }) => {
             <ReportCard
               amount={overview?.payment_out ?? 0}
               description="totalPaymentsOut"
+            />
+            <ReportCard
+              amount={overview?.total_incomes ?? 0}
+              description="totalIncome"
+            />
+            <ReportCard
+              amount={overview?.total_expenses ?? 0}
+              description="totalExpense"
             />
           </ReportCardWrapper>
 
