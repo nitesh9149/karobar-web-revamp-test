@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTrackBannerClick, useTrackBannerView } from "./queries-mutations";
 
 const VIEW_THRESHOLD = 0.75;
@@ -6,7 +6,10 @@ const VIEW_DWELL_MS = 2000;
 const VIEW_COOLDOWN_MS = 5000;
 
 export function useBannerImpression(bannerId: string | undefined) {
-  const ref = useRef<HTMLElement | null>(null);
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  const ref = useCallback((el: HTMLElement | null) => {
+    setNode(el);
+  }, []);
   const dwellTimerRef = useRef<number | null>(null);
   const lastViewAtRef = useRef<number>(0);
 
@@ -30,7 +33,6 @@ export function useBannerImpression(bannerId: string | undefined) {
 
   // Set up IntersectionObserver + Page Visibility tracking
   useEffect(() => {
-    const node = ref.current;
     if (!bannerId || !node || typeof IntersectionObserver === "undefined") {
       return;
     }
@@ -82,7 +84,7 @@ export function useBannerImpression(bannerId: string | undefined) {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       clearDwellTimer();
     };
-  }, [bannerId, registerView]);
+  }, [bannerId, node, registerView]);
 
   const onClick = useCallback(() => {
     if (!bannerId) return;

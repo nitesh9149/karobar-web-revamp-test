@@ -8,12 +8,24 @@ import { useTranslation } from "@/lib/next-i18next";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { IFrameWithFallback } from "@/components/iframe";
 
-function WatchVideoBannerDialog({ linkEmbed, title, children }) {
+function WatchVideoBannerDialog({
+  linkEmbed,
+  title,
+  children,
+  open,
+  onOpenChange,
+}: {
+  linkEmbed: string;
+  title?: string;
+  children?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { t } = useTranslation();
   const link = "https://www.youtube.com/embed/" + linkEmbed;
   return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContentBasic
         hideCross={true}
         title={" "}
