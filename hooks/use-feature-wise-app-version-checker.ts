@@ -49,6 +49,12 @@ const useFeatureWiseAppVersionChecker = ({
 
   const osType = user?.osType?.toLowerCase();
   const appVersion = user?.appVersion;
+  const staffs = (user?.staffs ?? []) as Array<{
+    idx?: string;
+    user?: string | null;
+    platform?: string | null;
+    version?: string | null;
+  }>;
 
   const feature_flags = config?.feature_flags as unknown as Array<{
     feature: featuresUnionType;
@@ -57,6 +63,26 @@ const useFeatureWiseAppVersionChecker = ({
     ios?: string;
   }>;
 
+  /**
+   * Returns true when the given (platform, version) pair is below the
+   * required version configured for the feature.
+   */
+  function isBelowRequired(
+    platform: string | null | undefined,
+    version: string | null | undefined,
+    flag: { android?: string; ios?: string },
+  ): boolean {
+    if (!platform || !version) return false;
+    const normalizedPlatform = platform.toLowerCase();
+    if (normalizedPlatform === "android" && flag.android) {
+      return compareVersions(version, flag.android) < 0;
+    }
+    if (normalizedPlatform === "ios" && flag.ios) {
+      return compareVersions(version, flag.ios) < 0;
+    }
+    return false;
+  }
+
   const updateRequiredForFeatures = features.reduce(
     (acc, feature) => {
       let isUpdateRequired = false;
@@ -64,15 +90,23 @@ const useFeatureWiseAppVersionChecker = ({
         (flag) => flag.feature === feature,
       );
 
-      if (appVersionOfFeature && appVersion) {
-        if (osType === "android" && appVersionOfFeature.android) {
-          isUpdateRequired =
-            compareVersions(appVersion, appVersionOfFeature.android) < 0;
+      if (appVersionOfFeature) {
+        // Check the current logged-in user's app version
+        if (appVersion) {
+          isUpdateRequired = isBelowRequired(
+            osType,
+            appVersion,
+            appVersionOfFeature,
+          );
         }
 
-        if (osType === "ios" && appVersionOfFeature.ios) {
-          isUpdateRequired =
-            compareVersions(appVersion, appVersionOfFeature.ios) < 0;
+        // If still not flagged, check every staff. If at least one staff has
+        // a version lower than the required version for their platform, the
+        // update is required.
+        if (!isUpdateRequired && staffs.length > 0) {
+          isUpdateRequired = staffs.some((staff) =>
+            isBelowRequired(staff.platform, staff.version, appVersionOfFeature),
+          );
         }
       }
       // Convert snake_case feature name to camelCase for the key in the result object
