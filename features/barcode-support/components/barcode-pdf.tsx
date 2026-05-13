@@ -255,7 +255,7 @@ const BarcodePdf = () => {
                     const fontSize = {
                       business: 8 * config.fontScale,
                       item: 9 * config.fontScale,
-                      price: 7 * config.fontScale,
+                      price: 8.5 * config.fontScale,
                       barcode: 10 * config.fontScale,
                     };
 
@@ -276,7 +276,7 @@ const BarcodePdf = () => {
                       let yOffset = fontSize.business;
                       const businessY = includeBusinessName ? yOffset : 0;
                       yOffset = includeBusinessName
-                        ? yOffset + fontSize.business + 2
+                        ? yOffset + fontSize.business - 1
                         : yOffset;
 
                       const itemY = includeItemName
