@@ -107,7 +107,7 @@ const StaffReportSection = () => {
           },
           {
             type: "amount",
-            column: "recPaidAmount",
+            column: "rec/paidAmount",
             accessor: (v) => v?.used_amount,
           },
           {
@@ -265,7 +265,7 @@ function StaffReportTable({ reportData, isLoading, isFetchingNextPage, view }) {
               <TableHead>{t("txnType")}</TableHead>
               <TableHead>{t("name")}</TableHead>
               <TableHead>{t("totalAmount")}</TableHead>
-              <TableHead>{t("recPaidAmount")}</TableHead>
+              <TableHead>{t("rec/paidAmount")}</TableHead>
               <TableHead>{t("balanceAmount")}</TableHead>
             </>
           )}
