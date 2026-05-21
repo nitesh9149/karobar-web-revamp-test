@@ -22,15 +22,16 @@ import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { useLanguage } from "@/hooks/use-language";
 
-function useInfiniteStaffs() {
+function useInfiniteStaffs({ params, ...options } = {}) {
   return useInfiniteQuery({
     initialPageParam: 1,
-    queryKey: ["business", "staffs", "infinite", "list"],
+    queryKey: ["business", "staffs", "infinite", "list", params],
     getNextPageParam(lastPage, allPages) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     placeholderData: keepPreviousData,
-    queryFn: getStaffs(),
+    queryFn: getStaffs(params),
+    ...options,
   });
 }
 

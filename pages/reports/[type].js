@@ -13,6 +13,7 @@ import { LowStockReportSection } from "@/components/reports/low-stock-report/low
 import { PartyStatementReportSection } from "@/components/reports/party-statement/party-statement-section";
 import { ProfitAndLossReportSection } from "@/components/reports/profit-and-loss-report/profit-and-loss-report-section";
 import { SalesReportSection } from "@/components/reports/sales-report/sales-report-section";
+import { StaffReportSection } from "@/components/reports/staff-report/staff-report-section";
 import { StockQuantityReportSection } from "@/components/reports/stock-quantity-report/stock-quantity-report-section";
 import { StockSummaryReportSection } from "@/components/reports/stock-summary-report/stock-summary-report-section";
 import { VATSalesReportSection } from "@/components/reports/vat-sales-report/vat-sales-report-section";
@@ -112,6 +113,9 @@ const ReportTypePage = () => {
       break;
     case "profit-and-loss":
       Comp = ProfitAndLossReportSection;
+      break;
+    case "staff-report":
+      Comp = StaffReportSection;
       break;
 
     default:

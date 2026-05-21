@@ -1,4 +1,9 @@
 import { authAxios } from "@/lib/axios";
+import {
+  dummyStaffInventoryReport,
+  dummyStaffPartiesReport,
+  dummyStaffTransactionsReport,
+} from "@/components/reports/staff-report/dummy-staff-data";
 
 function getReportsIncomeExpenseTransactions(params) {
   return async ({ pageParam }) => {
@@ -266,6 +271,29 @@ function getReportsCombinedIncomeExpenseTransactions(params) {
   };
 }
 
+// Dummy staff report service — returns shape matching infinite query
+// consumers ({ results, count, next, previous }). Switches dataset by
+// `selected_type`.
+function getReportsStaff(params) {
+  return async () => {
+    const type = params?.selected_type;
+    let results;
+    if (type === "parties") {
+      results = dummyStaffPartiesReport;
+    } else if (type === "inventory-items") {
+      results = dummyStaffInventoryReport;
+    } else {
+      results = dummyStaffTransactionsReport;
+    }
+    return {
+      results,
+      count: results.length,
+      next: null,
+      previous: null,
+    };
+  };
+}
+
 function getTotalStockValue(params) {
   return async () => {
     const response = await authAxios.get("/reports/total-stock-value/", {
@@ -305,4 +333,5 @@ export {
   getCombinedIncomeExpenseOverview,
   getReportsCombinedIncomeExpenseTransactions,
   getTotalStockValue,
+  getReportsStaff,
 };
