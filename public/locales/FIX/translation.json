@@ -1823,5 +1823,10 @@
   "faqs": "",
   "duplicateTransaction": "",
   "convertToTextFill": "",
-  "showRemarksOnInvoice": ""
+  "showRemarksOnInvoice": "",
+  "deletedUser": "",
+  "mobileAppUpdateRequired": "",
+  "mobileAppUpdateRequiredDescription": "",
+  "showBothEnglishAndNepaliDateOnInvoice": "",
+  "miti": ""
 }

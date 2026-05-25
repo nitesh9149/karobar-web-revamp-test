@@ -1823,5 +1823,10 @@
   "faqs": "प्रश्नहरू",
   "duplicateTransaction": "कारोबार डुप्लिकेट गर्नुहोस्",
   "convertToTextFill": "{{text}} मा बदल्नुहोस्",
-  "showRemarksOnInvoice": "इनभ्वाइसमा नोट देखाउनुहोस्"
+  "showRemarksOnInvoice": "इनभ्वाइसमा नोट देखाउनुहोस्",
+  "deletedUser": "डिलिट भएको युजर",
+  "mobileAppUpdateRequired": "मोबाइल एप अपडेट गर्नुहोस्",
+  "mobileAppUpdateRequiredDescription": "यो सुविधा प्रयोग गर्नको लागि सबै लग इन भएका फोनहरू (स्टाफको फोन पनि) मा एपको नयाँ version हुनु अनिवार्य छ। कृपया Playstore वा Appstore बाट एप अपडेट गर्नुहोस्।",
+  "showBothEnglishAndNepaliDateOnInvoice": "Invoice मा English र नेपाली मिति दुवै देखाउनुहोस्",
+  "miti": "मिति"
 }
