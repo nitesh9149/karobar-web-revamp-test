@@ -39,7 +39,7 @@ import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { region } from "@/config/region";
 
-function useBusinessProfileSchema() {
+function useBusinessProfileSchema({ isBangladesh } = {}) {
   const { t } = useTranslation();
   return z
     .object({
@@ -62,7 +62,9 @@ function useBusinessProfileSchema() {
     })
 
     .superRefine((val, ctx) => {
-      const addressFields = ["province", "district", "municipality"];
+      const addressFields = isBangladesh
+        ? ["province", "district"]
+        : ["province", "district", "municipality"];
       if (addressFields.some((field) => val[field])) {
         addressFields.forEach((field) => {
           const value = val[field];
@@ -83,6 +85,8 @@ const BusinessProfileForm = () => {
   const { t } = useTranslation();
   const country = useUserCountry();
   const business = useBusinessStore((state) => state.business);
+
+  const isBangladesh = country?.name === "Bangladesh";
 
   const { mutate: updateBusinessFn, isPending } = useUpdateBusinessInfo({
     onError: ({ response }) => {
@@ -106,7 +110,7 @@ const BusinessProfileForm = () => {
     },
   });
 
-  const businessProfileSchema = useBusinessProfileSchema();
+  const businessProfileSchema = useBusinessProfileSchema({ isBangladesh });
 
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
@@ -155,7 +159,10 @@ const BusinessProfileForm = () => {
 
     formData.append("province", province);
     formData.append("district", district);
-    formData.append("municipality", municipality);
+    if (!isBangladesh) {
+      formData.append("municipality", municipality);
+    }
+
     formData.append("address", street);
 
     formData.append(
@@ -333,17 +340,22 @@ const BusinessProfileForm = () => {
                     )}
                   />
 
-                  <FormField
-                    control={form.control}
-                    name="municipality"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t(country.municipalityTerm)}</FormLabel>
-                        <MunicipalityComboBox district={district} {...field} />
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {!isBangladesh && (
+                    <FormField
+                      control={form.control}
+                      name="municipality"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t(country.municipalityTerm)}</FormLabel>
+                          <MunicipalityComboBox
+                            district={district}
+                            {...field}
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
                 </>
               )}
 

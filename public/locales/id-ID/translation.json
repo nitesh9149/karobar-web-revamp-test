@@ -673,7 +673,7 @@
   "unableToLinkAccount": "Tidak Dapat Memutus Tautan Akun",
   "atLeastOneAccountToEnsureSecurityAppFill": "Untuk memastikan keamanan data Anda, Anda harus menambahkan setidaknya satu akun cadangan atau memberikan nomor telepon sebelum memutus hubungan akun Anda dari {{app}}.",
   "unlinkedSuccessfully": "Berhasil Memutus Tautan",
-  "UnlinkYourAccount": "Putuskan Tautan Akun Anda",
+  "unlinkYourAccount": "Putuskan Tautan Akun Anda",
   "unlinkAccount": "Putuskan Tautan Akun",
   "unlinkAccountConfirmFill": "Apakah Anda yakin ingin memutus tautan akun {{ type }} Anda dari {{app}}",
   "notConnected": "Tidak Terhubung",
@@ -1823,5 +1823,10 @@
   "faqs": "FAQ",
   "duplicateTransaction": "Duplikat Transaksi",
   "convertToTextFill": "Ubah ke {{text}}",
-  "showRemarksOnInvoice": "Tampilkan Catatan di Faktur"
+  "showRemarksOnInvoice": "Tampilkan Catatan di Faktur",
+  "deletedUser": "Deleted User",
+  "mobileAppUpdateRequired": "Mobile App Update Required",
+  "mobileAppUpdateRequiredDescription": "This feature requires all logged in phones to use the latest version of the app (including the staffs phone if any). Please update the app in your phone from Playstore or Appstore.",
+  "showBothEnglishAndNepaliDateOnInvoice": "Show both English & Nepali date on Invoice",
+  "miti": "Miti"
 }

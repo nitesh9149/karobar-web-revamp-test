@@ -60,7 +60,7 @@ export const AddPhoneNumberForm = ({
 
   async function onSubmit(values) {
     try {
-      const { data } = await updateUserInfo({
+      const data = await updateUserInfo({
         phone_number: values.phoneNumber,
         country: country.code,
       });

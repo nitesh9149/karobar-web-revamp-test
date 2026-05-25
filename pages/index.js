@@ -18,6 +18,9 @@ import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 import { QuickPosButton } from "@/components/quick-pos-button";
 import ReferAndWinCard from "@/features/dashboard/components/refer-and-win-card";
+import { PopupAdDialog } from "@/features/banner-and-ads/componentss/popup-ad";
+import BannerImageCarousel from "@/features/banner-and-ads/componentss/banner-image-carousel";
+import BannerAdSection from "@/features/banner-and-ads/componentss/banner-ad-section";
 
 function DashboardPage() {
   const { t } = useTranslation();
@@ -54,6 +57,8 @@ function DashboardPage() {
     <Page>
       <NextSeo title="dashboard" />
 
+      <PopupAdDialog />
+
       <div className="gap-3 pb-6 flex md:flex-row flex-col md:items-center">
         <HeadingXl>
           {isCurrentBusinessArchived()
@@ -76,10 +81,12 @@ function DashboardPage() {
       <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
         <div className="space-y-6">
           {isPermissionViewHomepageStats && <CashFlowSection />}
+          <BannerImageCarousel />
           {isPermissionViewTransactionReports && <RecentTransactions />}
         </div>
         <div className="space-y-6">
           {isPermissionViewHomepageStats && <TotalBalanceSection />}
+          <BannerAdSection bannerSectionName="webDashboardTop" />
           {!isPersonalFinance && !isCurrentBusinessArchived() && (
             <PersonalCallOutCardSlider />
           )}

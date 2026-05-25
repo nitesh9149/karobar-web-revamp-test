@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
 import { useUserStore } from "@/stores/user";
@@ -9,6 +9,7 @@ import { useInvitationDetail } from "@/features/staffs/queries-mutations";
 import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 import { region } from "@/config/region";
+import useFeatureWiseAppVersionChecker from "@/hooks/use-feature-wise-app-version-checker";
 
 const routePermissionMapping = {
   "/sale-insights": "view_homepage_stats",
@@ -253,6 +254,13 @@ function ProtectedLayout({ children }) {
   const { ready } = useTranslation();
   const asPathWithoutQuery = router.asPath?.split("?")[0];
 
+  const { updateRequiredForFeatures } = useFeatureWiseAppVersionChecker({
+    features: ["bill_gallery", "notebook"],
+  });
+
+  const updateRequiredForBillGallery = updateRequiredForFeatures.billGallery;
+  const updateRequiredForNotebook = updateRequiredForFeatures.notebook;
+
   const user = useUserStore((state) => state.user);
   const { isLoading: isInvitationDetailLoading } = useInvitationDetail();
 
@@ -364,6 +372,18 @@ function ProtectedLayout({ children }) {
     }
   }, [isReferralTypeRestrictedRoute, router]);
 
+  const isAppUpdateRestrictedRoute =
+    (updateRequiredForBillGallery &&
+      asPathWithoutQuery.startsWith("/business-tools/bill-gallery")) ||
+    (updateRequiredForNotebook &&
+      asPathWithoutQuery.startsWith("/business-tools/notebook"));
+
+  useEffect(() => {
+    if (isAppUpdateRestrictedRoute) {
+      router.replace("/");
+    }
+  }, [isAppUpdateRestrictedRoute, router]);
+
   const isPageWithoutBusinessRequired = [
     "/account-setup",
     "/choose-account",
@@ -382,7 +402,8 @@ function ProtectedLayout({ children }) {
     (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
     (!region.enableAccountDeletion && isAccountDeleteRoute) ||
     (!region.enableReferAndEarnOrWin && isReferAndEarnOrWinRoute) ||
-    isReferralTypeRestrictedRoute;
+    isReferralTypeRestrictedRoute ||
+    isAppUpdateRestrictedRoute;
 
   if (
     !user ||

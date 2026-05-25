@@ -22,6 +22,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
+import BannerAdSection from "@/features/banner-and-ads/componentss/banner-ad-section";
 
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();
@@ -30,8 +31,16 @@ function PartiesLayout({ children }) {
     !partyListQuery?.isLoading && !parties?.length;
   return (
     <Fragment>
+      {noPartiesOnInitialFetch && (
+        <BannerAdSection
+          bannerSectionName="webPartiesPage"
+          className="h-[100px] -mb-[100px]"
+        />
+      )}
       <BrowseAndDetailLayout
-        className={noPartiesOnInitialFetch && "items-center justify-center"}
+        className={
+          noPartiesOnInitialFetch ? "items-center justify-center" : "-m-6"
+        }
       >
         {noPartiesOnInitialFetch ? (
           <PartiesEmptyView />
@@ -93,7 +102,7 @@ function PartiesEmptyView() {
 function PartiesLayoutWrapper(component) {
   component.getLayout = (page) => (
     <ProtectedLayout>
-      <DashboardLayout>
+      <DashboardLayout className="p-6">
         <PartiesLayout>{page}</PartiesLayout>
       </DashboardLayout>
     </ProtectedLayout>

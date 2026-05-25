@@ -1,5 +1,6 @@
 import { region } from "@/config/region";
 import { PREFERENCES_KEY, TOKEN_KEY } from "@/data/constants";
+import { getStaffs } from "@/features/staffs/services";
 import { getUser } from "@/features/user/services";
 import { snakeToCamelCase } from "@/utils";
 import Cookies from "js-cookie";
@@ -38,6 +39,21 @@ const useUserStore = create(
         if (token) {
           const user = await getUser();
 
+          let staffs = [];
+
+          try {
+            const staffsResponse = await getStaffs({ page_size: 10 })();
+            staffs =
+              staffsResponse?.results?.map((staff) => ({
+                idx: staff.idx,
+                user: staff.user,
+                platform: staff.platform ?? null,
+                version: staff.version ?? null,
+              })) ?? [];
+          } catch {
+            // ignore - keep staffs as empty array if staffs fetch fails
+          }
+
           set((state) => {
             return {
               user: {
@@ -45,6 +61,7 @@ const useUserStore = create(
                 ...snakeToCamelCase(user),
                 // use empty string as a fallback for migrated user
                 fullName: user.full_name ?? "",
+                staffs,
               },
               preferences: { ...state.preferences },
             };

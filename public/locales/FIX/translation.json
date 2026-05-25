@@ -673,7 +673,7 @@
   "unableToLinkAccount": "",
   "atLeastOneAccountToEnsureSecurityAppFill": "",
   "unlinkedSuccessfully": "",
-  "UnlinkYourAccount": "",
+  "unlinkYourAccount": "",
   "unlinkAccount": "",
   "unlinkAccountConfirmFill": "",
   "notConnected": "",
@@ -1823,5 +1823,10 @@
   "faqs": "",
   "duplicateTransaction": "",
   "convertToTextFill": "",
-  "showRemarksOnInvoice": ""
+  "showRemarksOnInvoice": "",
+  "deletedUser": "",
+  "mobileAppUpdateRequired": "",
+  "mobileAppUpdateRequiredDescription": "",
+  "showBothEnglishAndNepaliDateOnInvoice": "",
+  "miti": ""
 }

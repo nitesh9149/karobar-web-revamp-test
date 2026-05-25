@@ -4,6 +4,7 @@ import { ButtonWithLoader } from "@/components/ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import { Fragment } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useOs } from "@/hooks/use-os";
 import { RedirectLoader } from "@/components/redirect-loader";
 import { useRouter } from "next/router";
 import Cookies from "js-cookie";
@@ -79,6 +80,14 @@ function LoginViaGoogle() {
         access_token: credentials.access_token,
       });
     },
+    onError: (error) => {
+      if (error?.error === "popup_closed_by_user") return;
+      toast({
+        intent: "destructiveOutline",
+        title:
+          error?.error_description ?? error?.error ?? t("somethingWentWrong"),
+      });
+    },
   });
 
   return (
@@ -100,8 +109,11 @@ function LoginViaGoogle() {
 }
 
 function LoginViaApple() {
-  const isMacOs = true;
+  const os = useOs();
+  const isAppleDevice = os === "macos" || os === "ios";
+
   const { toast } = useToast();
+  const { t } = useTranslation();
   const router = useRouter();
   const unlockAppMutation = useEncryptData();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
@@ -148,15 +160,15 @@ function LoginViaApple() {
     },
   });
 
-  return isMacOs ? (
+  return isAppleDevice ? (
     <Fragment>
       {isSuccess && <RedirectLoader />}
 
-      <AppleLogin
+      {/* <AppleLogin
         usePopup
         scope="name email"
         clientId={process.env.NEXT_PUBLIC_APPLE_CLIENT_ID}
-        redirectURI={`${window.origin}/`}
+        redirectURI={`${typeof window !== 'undefined' ? window.origin : ''}/`}
         callback={(data) => {
           const accessToken = data?.authorization?.id_token;
           loginViaApple({
@@ -175,21 +187,40 @@ function LoginViaApple() {
             </ButtonWithLoader>
           );
         }}
-      />
+      /> */}
 
       <AppleSignInButton
         authOptions={{
           usePopup: true,
           clientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID,
-          redirectURI: `${window.origin}/`,
+          redirectURI: `${typeof window !== "undefined" ? window.origin : ""}/`,
           scope: "name email",
         }}
+        uiType="light"
+        noDefaultStyle
         onSuccess={(data) => {
           const accessToken = data?.authorization?.id_token;
           loginViaApple({
             access_token: accessToken,
           });
         }}
+        onError={(error) => {
+          if (error?.error === "popup_closed_by_user") return;
+          toast({
+            intent: "destructiveOutline",
+            title: error?.error ?? t("somethingWentWrong"),
+          });
+        }}
+        render={({ onClick }) => (
+          <ButtonWithLoader
+            disabledAndLoading={isPending || unlockAppMutation.isPending}
+            onClick={onClick}
+            iconStart={AppleIcon}
+            intent="neutralAccent"
+          >
+            Continue with Apple
+          </ButtonWithLoader>
+        )}
       />
     </Fragment>
   ) : null;

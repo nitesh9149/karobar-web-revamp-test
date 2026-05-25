@@ -1,7 +1,12 @@
 import React, { Fragment, useRef, useState } from "react";
 import { BodyMd, BodySm } from "@/components/ui/typography";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
-import { GoogleIcon, LinkIcon, UnlinkIcon } from "@/components/icons";
+import {
+  AppleIcon,
+  GoogleIcon,
+  LinkIcon,
+  UnlinkIcon,
+} from "@/components/icons";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -10,15 +15,20 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/utils";
-import { toast, useToast } from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 import { useGoogleLogin } from "@react-oauth/google";
 import { PhoneNumberVerificationDialog } from "@/components/phone-number-verification-dialog";
 import { useUserStore } from "@/stores/user";
 import { useShallow } from "zustand/react/shallow";
-import { useLoginViaGoogle } from "@/features/authentication/queries-mutations";
+import {
+  useLoginViaApple,
+  useLoginViaGoogle,
+} from "@/features/authentication/queries-mutations";
 import { useUnlinkSocialAccount } from "../queries-mutations";
 import { useTranslation } from "next-i18next";
 import { region } from "@/config/region";
+import { useOs } from "@/hooks/use-os";
+import AppleSignInButton from "react-apple-signin-auth";
 
 export const SocialAccounts = () => {
   const { t } = useTranslation();
@@ -58,13 +68,15 @@ function SocialAccountStatus({ type, account }) {
         <UnableToUnLinkSocialAccountAlertDialog />
       ) : type === "google" ? (
         <GoogleConnectBtn />
+      ) : type === "apple" ? (
+        <AppleConnectBtn />
       ) : null}
     </Fragment>
   );
 }
 
 function UnableToUnLinkSocialAccountAlertDialog() {
-  const triggerRef = useRef();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation();
   const [isUnlinkDialogOpen, setUnlinkDialogOpen] = useState(false);
   const [isPhoneDialogOpen, setPhoneDialogOpen] = useState(false);
@@ -115,6 +127,8 @@ function UnableToUnLinkSocialAccountAlertDialog() {
 
 function UnlinkSocialAccountAlertDialog({ type }) {
   const { toast } = useToast();
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
 
   const { user, updateUserInfo } = useUserStore(
     useShallow((state) => ({
@@ -134,33 +148,34 @@ function UnlinkSocialAccountAlertDialog({ type }) {
       );
 
       updateUserInfo({
-        email: user.email === unlinkedSocialAccount.email ? "" : user.email,
+        email: user.email === unlinkedSocialAccount?.email ? "" : user.email,
         socialAccounts: updatedSocialAccounts,
       });
 
+      setOpen(false);
       toast({
         title: t("unlinkedSuccessfully"),
       });
     },
     onError(error) {
+      const detail = error?.response?.data?.detail;
+      const message =
+        (typeof detail === "string" && detail) ||
+        detail?.provider?.[0] ||
+        error?.response?.data?.message ||
+        t("somethingWentWrong");
       toast({
         intent: "destructiveOutline",
-        title:
-          error?.response?.data?.detail ||
-          error?.response?.data?.message ||
-          t("somethingWentWrong"),
+        title: message,
       });
     },
   });
 
   function handleUnLink() {
-    unlinkSocialAccountMutation.mutate({
-      provider: type,
-    });
+    unlinkSocialAccountMutation.mutate({ provider: type } as never);
   }
-
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button intent="plainError" iconStart={UnlinkIcon}>
           {t("unlink")}
@@ -178,7 +193,7 @@ function UnlinkSocialAccountAlertDialog({ type }) {
             size="2"
             intent="outline"
             className="text-error"
-            onClick={() => handleUnLink()}
+            onClick={handleUnLink}
             disabledAndLoading={unlinkSocialAccountMutation.isPending}
           >
             {t("unlinkAccount")}
@@ -194,7 +209,14 @@ function UnlinkSocialAccountAlertDialog({ type }) {
   );
 }
 
-const SocialItem = ({ type, account, icon: Icon, children, className }) => {
+const SocialItem = ({
+  type,
+  account,
+  icon: Icon,
+  children,
+  className = "",
+}) => {
+  const { t } = useTranslation();
   return (
     <li
       className={cn(
@@ -223,9 +245,11 @@ function GoogleConnectBtn() {
     })),
   );
 
+  const { toast } = useToast();
   const loginViaGoogleMutation = useLoginViaGoogle({
     onSuccess(data) {
-      const socialAccount = data.social_accounts[0];
+      const socialAccount = data.social_accounts?.[0];
+      if (!socialAccount) return;
 
       updateUserInfo({
         email: user.email || socialAccount.email,
@@ -266,23 +290,88 @@ function GoogleConnectBtn() {
 }
 
 function AppleConnectBtn() {
+  const { t } = useTranslation();
+  const { user, updateUserInfo } = useUserStore(
+    useShallow((state) => ({
+      user: state.user,
+      updateUserInfo: state.updateUserInfo,
+    })),
+  );
+
+  const { toast } = useToast();
+  const loginViaAppleMutation = useLoginViaApple({
+    onSuccess(data) {
+      const socialAccount = data.social_accounts?.[0];
+      if (!socialAccount) return;
+
+      updateUserInfo({
+        email: user.email || socialAccount.email,
+        socialAccounts: user.socialAccounts.concat(socialAccount),
+      });
+
+      toast({ title: t("accountLinkedSuccessfully") });
+    },
+
+    onError(error) {
+      const message =
+        error?.response?.data?.detail?.email?.[0] ||
+        error?.response?.data?.detail ||
+        t("somethingWentWrong");
+      toast({
+        intent: "destructiveOutline",
+        title: message,
+      });
+    },
+  });
+
   return (
-    <Button intent="plain" iconStart={LinkIcon}>
-      Connect
-    </Button>
+    <AppleSignInButton
+      authOptions={{
+        usePopup: true,
+        clientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID as string,
+        redirectURI: `${typeof window !== "undefined" ? window.origin : ""}/`,
+        scope: "name email",
+      }}
+      uiType="light"
+      noDefaultStyle
+      onSuccess={(data) => {
+        const accessToken = data?.authorization?.id_token;
+        loginViaAppleMutation.mutate({
+          access_token: accessToken,
+        } as never);
+      }}
+      onError={(error) => {
+        if (error?.error === "popup_closed_by_user") return;
+        toast({
+          intent: "destructiveOutline",
+          title: error?.error ?? t("somethingWentWrong"),
+        });
+      }}
+      render={({ onClick }) => (
+        <ButtonWithLoader
+          intent="plain"
+          iconStart={LinkIcon}
+          className="!bg-transparent"
+          onClick={onClick}
+          disabledAndLoading={loginViaAppleMutation.isPending}
+        >
+          {t("connect")}
+        </ButtonWithLoader>
+      )}
+    />
   );
 }
 
 function useSocialLinkOptions() {
-  // const os = useOs();
+  const os = useOs();
 
   const socialLinkOptions = [
-    // { type: "google", icon: GoogleIcon },
-    // { type: "apple", icon: AppleIcon },
+    { type: "google", icon: GoogleIcon },
+    { type: "apple", icon: AppleIcon },
   ];
 
-  return socialLinkOptions;
-  // return ["macos", "ios"].includes(os)
-  //   ? socialLinkOptions
-  //   : socialLinkOptions.filter(({ type }) => type !== "apple");
+  // return socialLinkOptions;
+  return ["macos", "ios"].includes(os)
+    ? socialLinkOptions
+    : socialLinkOptions.filter(({ type }) => type !== "apple");
 }

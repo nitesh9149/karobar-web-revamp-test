@@ -673,7 +673,7 @@
   "unableToLinkAccount": "खाता अनलिंक गर्न मिलेन",
   "atLeastOneAccountToEnsureSecurityAppFill": "तपाईंको डाटाको सुरक्षाको लागि {{app}} मा तपाईंले आफ्नो खाता एपबाट अनलिंक गर्नु अघि कम्तिमा एउटा ब्याकअप खाता थप्नुपर्छ।",
   "unlinkedSuccessfully": "सफलतापूर्वक अनलिंक भयो",
-  "UnlinkYourAccount": "खाता अनलिंक गर्नुहोस्",
+  "unlinkYourAccount": "खाता अनलिंक गर्नुहोस्",
   "unlinkAccount": "खाता अनलिंक गर्नुहोस्",
   "unlinkAccountConfirmFill": "के तपाईं आफ्नो {{ type }} अकाउन्ट {{app}} बाट अनलिंक गर्न निश्चित हुनुहुन्छ?",
   "notConnected": "जोडिएको छैन",
@@ -1823,5 +1823,10 @@
   "faqs": "प्रश्नहरू",
   "duplicateTransaction": "कारोबार डुप्लिकेट गर्नुहोस्",
   "convertToTextFill": "{{text}} मा बदल्नुहोस्",
-  "showRemarksOnInvoice": "इनभ्वाइसमा नोट देखाउनुहोस्"
+  "showRemarksOnInvoice": "इनभ्वाइसमा नोट देखाउनुहोस्",
+  "deletedUser": "डिलिट भएको युजर",
+  "mobileAppUpdateRequired": "मोबाइल एप अपडेट गर्नुहोस्",
+  "mobileAppUpdateRequiredDescription": "यो सुविधा प्रयोग गर्नको लागि सबै लग इन भएका फोनहरू (स्टाफको फोन पनि) मा एपको नयाँ version हुनु अनिवार्य छ। कृपया Playstore वा Appstore बाट एप अपडेट गर्नुहोस्।",
+  "showBothEnglishAndNepaliDateOnInvoice": "Invoice मा English र नेपाली मिति दुवै देखाउनुहोस्",
+  "miti": "मिति"
 }

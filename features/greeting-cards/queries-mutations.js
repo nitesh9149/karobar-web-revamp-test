@@ -10,6 +10,7 @@ function useGreetingCards({ params } = {}) {
     queryKey: ["greeting-card-categories", params],
     queryFn: getGreetingCards(params),
     placeholderData: keepPreviousData,
+    staleTime: 1000 * 60 * 60,
   });
 }
 
