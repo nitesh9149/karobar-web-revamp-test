@@ -1821,5 +1821,10 @@
   "faqs": "FAQs",
   "duplicateTransaction": "Duplicate Transaction",
   "convertToTextFill": "Convert to {{text}}",
-  "showRemarksOnInvoice": "Show Notes on Invoice"
+  "showRemarksOnInvoice": "Show Notes on Invoice",
+  "deletedUser": "Deleted User",
+  "mobileAppUpdateRequired": "Mobile App Update Required",
+  "mobileAppUpdateRequiredDescription": "This feature requires all logged in phones to use the latest version of the app (including the staffs phone if any). Please update the app in your phone from Playstore or Appstore.",
+  "showBothEnglishAndNepaliDateOnInvoice": "Show both English & Nepali date on Invoice",
+  "miti": "Miti"
 }
