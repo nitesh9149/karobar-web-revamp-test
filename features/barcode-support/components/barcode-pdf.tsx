@@ -34,26 +34,50 @@ const LABEL_CONFIGS: Record<
     isLabelPrinter?: boolean;
     pageWidth?: number;
     pageHeight?: number;
+    topMargin?: number;
+    leftMargin?: number;
+    horizontalPitch?: number;
+    verticalPitch?: number;
+    barcodeShiftRight?: number;
+    // When true the cell anchors content to the top and removes top/bottom
+    // padding — used for small labels where centered layout would clip the
+    // bottom content. Larger labels stay centered (default false).
+    tightVerticalLayout?: boolean;
   }
 > = {
+  // ST-65 A4100 (Oddy / L-7651): 5 across × 13 along on A4
   "65_labels": {
-    width: 38 * MM_TO_PT,
-    height: 21 * MM_TO_PT,
+    width: 38.1 * MM_TO_PT,
+    height: 21.2 * MM_TO_PT,
     cols: 5,
     rows: 13,
-    fontScale: 0.6,
-    barcodeHeight: 22,
-    padding: 3,
+    fontScale: 0.7,
+    barcodeHeight: 16,
+    padding: 2,
+    topMargin: 10.897 * MM_TO_PT,
+    leftMargin: 4.191 * MM_TO_PT,
+    horizontalPitch: 40.564 * MM_TO_PT,
+    verticalPitch: 21.184 * MM_TO_PT,
+    barcodeShiftRight: 5,
+    tightVerticalLayout: true,
   },
+  // ST-48 A4100: 4 across × 12 along on A4 (45.7 × 21.1 mm labels)
   "48_labels": {
-    width: 48 * MM_TO_PT,
-    height: 24 * MM_TO_PT,
+    width: 45.7 * MM_TO_PT,
+    height: 21.1 * MM_TO_PT,
     cols: 4,
     rows: 12,
     fontScale: 0.75,
-    barcodeHeight: 28,
-    padding: 4,
+    barcodeHeight: 16,
+    padding: 2,
+    topMargin: 21.336 * MM_TO_PT,
+    leftMargin: 9.652 * MM_TO_PT,
+    horizontalPitch: 48.26 * MM_TO_PT,
+    verticalPitch: 21.082 * MM_TO_PT,
+    barcodeShiftRight: 6,
+    tightVerticalLayout: true,
   },
+  // ST-24 A4100: 3 across × 8 along on A4 (64 × 34 mm labels)
   "24_labels": {
     width: 64 * MM_TO_PT,
     height: 34 * MM_TO_PT,
@@ -62,15 +86,24 @@ const LABEL_CONFIGS: Record<
     fontScale: 1,
     barcodeHeight: 40,
     padding: 5,
+    topMargin: 12.979 * MM_TO_PT,
+    leftMargin: 4.597 * MM_TO_PT,
+    horizontalPitch: 66.472 * MM_TO_PT,
+    verticalPitch: 33.858 * MM_TO_PT,
   },
+  // ST-12 A4100: 2 across × 6 along on A4 (100 × 44.15 mm labels)
   "12_labels": {
     width: 100 * MM_TO_PT,
-    height: 44 * MM_TO_PT,
+    height: 44.15 * MM_TO_PT,
     cols: 2,
     rows: 6,
     fontScale: 1.2,
     barcodeHeight: 55,
     padding: 6,
+    topMargin: 7.62 * MM_TO_PT,
+    leftMargin: 3.81 * MM_TO_PT,
+    horizontalPitch: 103.124 * MM_TO_PT,
+    verticalPitch: 46.482 * MM_TO_PT,
   },
   // Label Printer configurations - custom page sizes
   "2_labels": {
@@ -151,6 +184,32 @@ const styles = StyleSheet.create({
   },
 });
 
+type BarcodeItem = {
+  name?: string;
+  barcode?: string;
+  mrp?: number;
+  price?: number;
+  quantity?: number;
+};
+
+type BarcodeBridgeContext = {
+  selectedPaperSize: string;
+  items: BarcodeItem[];
+  business: { name?: string };
+  includeOptions: {
+    includeBusinessName: boolean;
+    includeItemName: boolean;
+    includePrice: boolean;
+    includeMRP: boolean;
+    includeCurrency: boolean;
+  };
+  currencyPositionFormatter: (
+    amount: number | undefined,
+    options: { showCurrencySymbol: boolean },
+  ) => string;
+  t: (key: string) => string;
+};
+
 const BarcodePdf = () => {
   const {
     selectedPaperSize,
@@ -159,7 +218,7 @@ const BarcodePdf = () => {
     includeOptions,
     currencyPositionFormatter,
     t,
-  } = useBridgeContext();
+  } = useBridgeContext() as BarcodeBridgeContext;
 
   const {
     includeBusinessName,
@@ -180,16 +239,44 @@ const BarcodePdf = () => {
   const pageWidth = isLabelPrinter ? config.pageWidth! : A4_WIDTH;
   const pageHeight = isLabelPrinter ? config.pageHeight! : A4_HEIGHT;
 
-  // Calculate spacing to distribute labels evenly
+  // When the config carries exact paper specs (margins + pitches from the
+  // sticker datasheet) we honor them verbatim so the print lands on the
+  // pre-cut labels. Otherwise we fall back to evenly distributing labels.
+  const hasExactPaperSpecs =
+    !isLabelPrinter &&
+    config.topMargin !== undefined &&
+    config.leftMargin !== undefined &&
+    config.horizontalPitch !== undefined &&
+    config.verticalPitch !== undefined;
+
   const totalLabelsWidth = config.cols * config.width;
   const horizontalGap = isLabelPrinter
     ? 0
-    : (pageWidth - totalLabelsWidth) / (config.cols + 1);
+    : hasExactPaperSpecs
+      ? Math.max(0, config.horizontalPitch! - config.width)
+      : (pageWidth - totalLabelsWidth) / (config.cols + 1);
 
   const totalLabelsHeight = config.rows * config.height;
   const verticalGap = isLabelPrinter
     ? 0
-    : (pageHeight - totalLabelsHeight) / (config.rows + 1);
+    : hasExactPaperSpecs
+      ? Math.max(0, config.verticalPitch! - config.height)
+      : (pageHeight - totalLabelsHeight) / (config.rows + 1);
+
+  const pageTopPadding = isLabelPrinter
+    ? 0
+    : hasExactPaperSpecs
+      ? config.topMargin!
+      : verticalGap;
+  const pageLeftPadding = isLabelPrinter
+    ? 0
+    : hasExactPaperSpecs
+      ? config.leftMargin!
+      : horizontalGap;
+  const pageRightPadding =
+    isLabelPrinter || hasExactPaperSpecs ? 0 : horizontalGap;
+  const pageBottomPadding =
+    isLabelPrinter || hasExactPaperSpecs ? 0 : verticalGap;
 
   // Generate barcode encoding data for all items and repeat based on quantity
   // Using react-pdf's SVG components for crisp vector rendering
@@ -199,13 +286,13 @@ const BarcodePdf = () => {
       .fill(null)
       .map(() => ({
         ...item,
-        barcodeEncoding: generateBarcodeEncoding(item?.barcode),
+        barcodeEncoding: generateBarcodeEncoding(item?.barcode ?? ""),
       }));
   });
 
   // Split items into pages
   const labelsPerPage = config.cols * config.rows;
-  const pages = [];
+  const pages: (typeof itemsWithBarcodes)[] = [];
   for (let i = 0; i < itemsWithBarcodes.length; i += labelsPerPage) {
     pages.push(itemsWithBarcodes.slice(i, i + labelsPerPage));
   }
@@ -225,7 +312,7 @@ const BarcodePdf = () => {
     <Document>
       {pages.map((pageItems, pageIndex) => {
         // Split page items into rows
-        const rows = [];
+        const rows: (typeof pageItems)[] = [];
         for (let i = 0; i < pageItems.length; i += config.cols) {
           rows.push(pageItems.slice(i, i + config.cols));
         }
@@ -234,10 +321,10 @@ const BarcodePdf = () => {
           <Page key={pageIndex} size={getPageSize()} style={styles.page}>
             <View
               style={{
-                paddingTop: verticalGap,
-                paddingLeft: horizontalGap,
-                paddingRight: horizontalGap,
-                paddingBottom: verticalGap,
+                paddingTop: pageTopPadding,
+                paddingLeft: pageLeftPadding,
+                paddingRight: pageRightPadding,
+                paddingBottom: pageBottomPadding,
               }}
             >
               {rows.map((rowItems, rowIndex) => (
@@ -372,13 +459,13 @@ const BarcodePdf = () => {
                             {/* Barcode bars */}
                             {item.barcodeEncoding && (
                               <G>
-                                {item.barcodeEncoding.bars.map(
-                                  (bar, barIndex) => {
+                                {(() => {
+                                  const encoding = item.barcodeEncoding;
+                                  return encoding.bars.map((bar, barIndex) => {
                                     const barcodeGap = labelWidth * 0.2; // 20% gap on each side
                                     const barcodeWidth =
                                       labelWidth - barcodeGap * 2;
-                                    const scale =
-                                      barcodeWidth / item.barcodeEncoding.width;
+                                    const scale = barcodeWidth / encoding.width;
                                     return (
                                       <Rect
                                         key={barIndex}
@@ -389,8 +476,8 @@ const BarcodePdf = () => {
                                         fill="#000000"
                                       />
                                     );
-                                  },
-                                )}
+                                  });
+                                })()}
                               </G>
                             )}
 
@@ -421,12 +508,23 @@ const BarcodePdf = () => {
                         style={{
                           width: config.width,
                           height: config.height,
-                          border: "1px solid #CCC",
-                          padding: config.padding,
+                          ...(hasExactPaperSpecs
+                            ? {}
+                            : { border: "1px solid #CCC" }),
+                          paddingLeft: config.padding,
+                          paddingRight: config.padding,
+                          paddingTop: config.tightVerticalLayout
+                            ? 0
+                            : config.padding,
+                          paddingBottom: config.tightVerticalLayout
+                            ? 0
+                            : config.padding,
                           display: "flex",
                           flexDirection: "column",
                           alignItems: "center",
-                          justifyContent: "center",
+                          justifyContent: config.tightVerticalLayout
+                            ? "flex-start"
+                            : "center",
                         }}
                       >
                         {/* Business Name */}
@@ -487,27 +585,33 @@ const BarcodePdf = () => {
                         </Text>
 
                         {/* Barcode SVG */}
-                        {item.barcodeEncoding && (
-                          <Svg
-                            viewBox={`0 0 ${item.barcodeEncoding.width} ${item.barcodeEncoding.height}`}
-                            style={{
-                              width: labelWidth,
-                              height: config.barcodeHeight,
-                              marginBottom: 1,
-                            }}
-                          >
-                            {item.barcodeEncoding.bars.map((bar, barIndex) => (
-                              <Rect
-                                key={barIndex}
-                                x={bar.x}
-                                y={0}
-                                width={bar.width}
-                                height={item.barcodeEncoding.height}
-                                fill="#000000"
-                              />
-                            ))}
-                          </Svg>
-                        )}
+                        {item.barcodeEncoding &&
+                          (() => {
+                            const encoding = item.barcodeEncoding;
+                            const shift = config.barcodeShiftRight ?? 0;
+                            return (
+                              <Svg
+                                viewBox={`0 0 ${encoding.width} ${encoding.height}`}
+                                style={{
+                                  width: labelWidth - shift,
+                                  height: config.barcodeHeight,
+                                  marginLeft: shift,
+                                  marginBottom: 1,
+                                }}
+                              >
+                                {encoding.bars.map((bar, barIndex) => (
+                                  <Rect
+                                    key={barIndex}
+                                    x={bar.x}
+                                    y={0}
+                                    width={bar.width}
+                                    height={encoding.height}
+                                    fill="#000000"
+                                  />
+                                ))}
+                              </Svg>
+                            );
+                          })()}
 
                         {/* Barcode Number */}
                         <Text
