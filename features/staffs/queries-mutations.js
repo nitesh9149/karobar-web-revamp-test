@@ -87,6 +87,11 @@ function useDeleteStaff({ onSuccess, ...options }) {
   });
 }
 
+// Module-level cache of invitation codes the server has rejected.
+// Once a code fails it can never be retried in this session, even if the
+// URL still carries it (prevents refetch loops on mount/remount).
+const invalidInvitationCodes = new Set();
+
 // This is not tied to a particular business So
 // It will not have business as key in queryKey
 function useInvitationDetail() {
@@ -95,9 +100,19 @@ function useInvitationDetail() {
 
   return useQuery({
     queryKey: ["invitation", "detail", code],
-    queryFn: () => getInvitationDetail(code),
-    enabled: Boolean(code),
+    queryFn: async () => {
+      try {
+        return await getInvitationDetail(code);
+      } catch (err) {
+        if (code) invalidInvitationCodes.add(code);
+        throw err;
+      }
+    },
+    enabled: Boolean(code) && !invalidInvitationCodes.has(code),
     staleTime: Infinity,
+    retry: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
   });
 }
 
