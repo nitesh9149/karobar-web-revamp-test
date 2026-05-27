@@ -68,6 +68,21 @@ const nextConfig = {
         hostname: "revamp-migration.karobarapp.com",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "revamp-beta.karobarapp.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "mybisnis.s3.ap-southeast-3.amazonaws.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "sokobook.s3.af-south-1.amazonaws.com",
+        pathname: "/**",
+      },
     ],
   },
   typescript: {
