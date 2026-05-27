@@ -8,12 +8,64 @@ import { useTranslation } from "@/lib/next-i18next";
 import VisuallyHidden from "@/components/ui/visually-hidden";
 import { IFrameWithFallback } from "@/components/iframe";
 
-function WatchVideoBannerDialog({ linkEmbed, title, children }) {
+function getYoutubeEmbedUrl(input: string): string {
+  if (!input) return "";
+  const value = input.trim();
+
+  if (/^[A-Za-z0-9_-]{11}$/.test(value)) {
+    return `https://www.youtube.com/embed/${value}`;
+  }
+
+  try {
+    const url = new URL(
+      /^https?:\/\//i.test(value) ? value : `https://${value}`,
+    );
+    const host = url.hostname.replace(/^www\./, "");
+
+    if (host === "youtu.be") {
+      const id = url.pathname.split("/").filter(Boolean)[0];
+      if (id) return `https://www.youtube.com/embed/${id}`;
+    }
+
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      if (url.pathname === "/watch") {
+        const id = url.searchParams.get("v");
+        if (id) return `https://www.youtube.com/embed/${id}`;
+      }
+      const parts = url.pathname.split("/").filter(Boolean);
+      if (
+        parts[0] === "embed" ||
+        parts[0] === "shorts" ||
+        parts[0] === "live"
+      ) {
+        if (parts[1]) return `https://www.youtube.com/embed/${parts[1]}`;
+      }
+    }
+  } catch {
+    // fall through
+  }
+
+  return `https://www.youtube.com/embed/${value}`;
+}
+
+function WatchVideoBannerDialog({
+  linkEmbed,
+  title,
+  children,
+  open,
+  onOpenChange,
+}: {
+  linkEmbed: string;
+  title?: string;
+  children?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { t } = useTranslation();
-  const link = "https://www.youtube.com/embed/" + linkEmbed;
+  const link = getYoutubeEmbedUrl(linkEmbed);
   return (
-    <Dialog>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {children ? <DialogTrigger asChild>{children}</DialogTrigger> : null}
       <DialogContentBasic
         hideCross={true}
         title={" "}

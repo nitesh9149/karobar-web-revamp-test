@@ -39,7 +39,7 @@ import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { region } from "@/config/region";
 
-function useBusinessProfileSchema() {
+function useBusinessProfileSchema({ isBangladesh } = {}) {
   const { t } = useTranslation();
   return z
     .object({
@@ -62,7 +62,9 @@ function useBusinessProfileSchema() {
     })
 
     .superRefine((val, ctx) => {
-      const addressFields = ["province", "district", "municipality"];
+      const addressFields = isBangladesh
+        ? ["province", "district"]
+        : ["province", "district", "municipality"];
       if (addressFields.some((field) => val[field])) {
         addressFields.forEach((field) => {
           const value = val[field];
@@ -108,7 +110,7 @@ const BusinessProfileForm = () => {
     },
   });
 
-  const businessProfileSchema = useBusinessProfileSchema();
+  const businessProfileSchema = useBusinessProfileSchema({ isBangladesh });
 
   const form = useForm({
     resolver: zodResolver(businessProfileSchema),
