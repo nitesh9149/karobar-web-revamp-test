@@ -70,7 +70,10 @@ function HeaderAndSidebar({ children, className }) {
         intent: "destructiveOutline",
         title: error?.response?.data?.detail ?? "Something went wrong",
       });
-      router.replace("/");
+      const { invitationCode, code, ...rest } = router.query;
+      router.replace({ pathname: router.pathname, query: rest }, undefined, {
+        shallow: true,
+      });
     }
   }, [error, router]);
 
