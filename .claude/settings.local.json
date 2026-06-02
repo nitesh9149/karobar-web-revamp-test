@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(git log *)",
-      "Bash(node -e \"console.log\\(require\\('./node_modules/@react-pdf/renderer/package.json'\\).version\\)\")",
-      "Bash(npx tsc *)"
-    ]
-  }
-}
