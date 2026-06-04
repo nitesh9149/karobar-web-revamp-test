@@ -81,9 +81,9 @@ const staffReportTransactionTypes = [
   { label: "otherIncome", value: "income" },
   { label: "salesReturn", value: "sale-return" },
   { label: "purchaseReturn", value: "purchase-return" },
-  { label: "deliveryNote", value: "delivery-note" },
-  { label: "salesOrder", value: "sales-order" },
-  { label: "purchaseOrder", value: "purchase-order" },
+  // { label: "deliveryNote", value: "delivery-note" },
+  // { label: "salesOrder", value: "sales-order" },
+  // { label: "purchaseOrder", value: "purchase-order" },
 ];
 
 const sortByOptions = [

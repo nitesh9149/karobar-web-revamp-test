@@ -34,6 +34,7 @@ import {
   getReportsCombinedIncomeExpenseTransactions,
   getTotalStockValue,
   getReportsStaff,
+  getReportsStaffTransactionOverview,
 } from "./services";
 
 export const reportKeys = {
@@ -161,6 +162,11 @@ export const staffReportsKeys = {
   staffReportInfiniteList: (params) => [
     ...staffReportsKeys.all,
     "list",
+    { ...params },
+  ],
+  staffReportTransactionOverview: (params) => [
+    ...staffReportsKeys.all,
+    "transaction-overview",
     { ...params },
   ],
 };
@@ -530,6 +536,14 @@ function useReportsStaff(params, options) {
   });
 }
 
+function useReportsStaffTransactionOverview(params, options) {
+  return useQuery({
+    queryKey: staffReportsKeys.staffReportTransactionOverview(params),
+    queryFn: getReportsStaffTransactionOverview(params),
+    ...options,
+  });
+}
+
 function useTotalStockValue(params, options) {
   return useQuery({
     queryKey: stockReportsKeys.stockValue(params),
@@ -569,4 +583,5 @@ export {
   useReportsCombinedIncomeExpenseList,
   useTotalStockValue,
   useReportsStaff,
+  useReportsStaffTransactionOverview,
 };

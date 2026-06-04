@@ -1,9 +1,4 @@
 import { authAxios } from "@/lib/axios";
-import {
-  dummyStaffInventoryReport,
-  dummyStaffPartiesReport,
-  dummyStaffTransactionsReport,
-} from "@/components/reports/staff-report/dummy-staff-data";
 
 function getReportsIncomeExpenseTransactions(params) {
   return async ({ pageParam }) => {
@@ -271,26 +266,31 @@ function getReportsCombinedIncomeExpenseTransactions(params) {
   };
 }
 
-// Dummy staff report service — returns shape matching infinite query
-// consumers ({ results, count, next, previous }). Switches dataset by
-// `selected_type`.
-function getReportsStaff(params) {
+// Staff report service — switches endpoint by `selected_type`.
+function getReportsStaff({ selected_type, ...params }) {
+  let endpoint;
+  if (selected_type === "parties") {
+    endpoint = "/reports/staff-report/parties/";
+  } else if (selected_type === "inventory-items") {
+    endpoint = "/reports/staff-report/items/";
+  } else {
+    endpoint = "/reports/staff-report/transactions/";
+  }
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(endpoint, {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
+function getReportsStaffTransactionOverview(params) {
   return async () => {
-    const type = params?.selected_type;
-    let results;
-    if (type === "parties") {
-      results = dummyStaffPartiesReport;
-    } else if (type === "inventory-items") {
-      results = dummyStaffInventoryReport;
-    } else {
-      results = dummyStaffTransactionsReport;
-    }
-    return {
-      results,
-      count: results.length,
-      next: null,
-      previous: null,
-    };
+    const response = await authAxios.get(
+      "/reports/staff-report/transactions-overview/",
+      { params },
+    );
+    return response.data;
   };
 }
 
@@ -334,4 +334,5 @@ export {
   getReportsCombinedIncomeExpenseTransactions,
   getTotalStockValue,
   getReportsStaff,
+  getReportsStaffTransactionOverview,
 };
