@@ -176,6 +176,14 @@ const PDF_SCALE_MAP = {
   inch4: 1.8,
 };
 
+// S3 image hosts don't return CORS headers, so @react-pdf/renderer's fetch()
+// is blocked in the browser. Route the image through our same-origin proxy.
+const toPdfImageSrc = (url) => {
+  if (typeof url !== "string" || !url) return url;
+  if (url.startsWith("/") || url.startsWith("data:")) return url;
+  return `/api/proxy-image?url=${encodeURIComponent(url)}`;
+};
+
 const PDFEllipsis = () => {
   return (
     <Svg
@@ -199,16 +207,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
         {(showAll || invoiceSettings?.showBusinessLogoOnInvoice) &&
           business?.photo && (
             <Image
-              src={{
-                uri: business?.photo,
-                method: "GET",
-                headers:
-                  process.env.NEXT_PUBLIC_API_URL ===
-                  "https://revamp-migration.karobarapp.com/api/v3"
-                    ? {}
-                    : { "Cache-Control": "no-cache" },
-                body: "",
-              }}
+              src={toPdfImageSrc(business.photo)}
               style={{
                 ...pdfStyle.businessLogo,
                 width: "auto",
@@ -277,16 +276,7 @@ const PDFCompactHeaderSection = () => {
         {invoiceSettings?.showBusinessLogoOnInvoice && business?.photo && (
           <Image
             style={pdfStyle.compactBusinessLogo}
-            src={{
-              uri: business?.photo,
-              method: "GET",
-              headers:
-                process.env.NEXT_PUBLIC_API_URL ===
-                "https://revamp-migration.karobarapp.com/api/v3"
-                  ? {}
-                  : { "Cache-Control": "no-cache" },
-              body: "",
-            }}
+            src={toPdfImageSrc(business.photo)}
             alt={business?.name}
           />
         )}
@@ -1137,4 +1127,5 @@ export {
   PDFTableCellItem,
   insertSpacesEvery,
   lineBreakForNonSpacedCharacter,
+  toPdfImageSrc,
 };

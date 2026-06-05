@@ -102,7 +102,6 @@ function useSerialNumbers(options) {
   return useQuery({
     queryKey: transactionKeys.serialNumbers(),
     queryFn: getSerialNumbers,
-    staleTime: 1000 * 60 * 60,
     ...options,
   });
 }
