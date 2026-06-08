@@ -86,7 +86,7 @@ export const ReportsSection = () => {
 
   return (
     <>
-      <section className="flex flex-col sm:flex-row gap-y-2 items-start sm:items-center pb-6">
+      <section className="flex flex-col items-start pb-6 sm:flex-row gap-y-2 sm:items-center">
         <PageHeader title="browseVariousReports" />
         <PageActions>
           <SearchInput
@@ -98,7 +98,7 @@ export const ReportsSection = () => {
           />
         </PageActions>
       </section>
-      <section className="space-y-8 h-full">
+      <section className="h-full space-y-8">
         {!searchValue && !isPersonalFinance && (
           <ReportNavigationSection
             buttonsList={buttonsList}
@@ -110,26 +110,26 @@ export const ReportsSection = () => {
           filteredCards?.filter(Boolean)?.map((item) => {
             return (
               <div key={item.title}>
-                <HeadingSm className="text-default-secondary pb-4">
+                <HeadingSm className="pb-4 text-default-secondary">
                   {t(item.title)}
                 </HeadingSm>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                   {item?.cards?.filter(Boolean)?.length > 0 &&
                     item?.cards?.filter(Boolean)?.map((card) => {
                       return (
                         <Link
                           key={card.value}
                           href={`/reports/${card.href}`}
-                          className="group space-y-2 bg-background hover:bg-secondary p-4 rounded-5 border border-soft"
+                          className="p-4 space-y-2 border group bg-background hover:bg-secondary rounded-5 border-soft"
                         >
-                          <div className="flex justify-between gap-2 items-center">
+                          <div className="flex items-center justify-between gap-2">
                             <BodyMd className="font-medium truncate">
                               {t(card.label)}
                             </BodyMd>
                             <Button
                               intent="plain"
                               iconEnd={ArrowRight}
-                              className="py-0 hidden group-hover:flex flex-shrink-0 gap-x-1"
+                              className="flex-shrink-0 hidden py-0 group-hover:flex gap-x-1"
                             >
                               {t("viewReport")}
                             </Button>{" "}
@@ -321,6 +321,12 @@ const getReportCards = (
     title: "businessStatus",
     value: "businessStatus",
     cards: [
+      {
+        label: "staffReport",
+        value: "staffReport",
+        href: "staff-report",
+        description: "staffReportDescription",
+      },
       {
         label: "cashInHandStatement",
         value: "cashInHandStatement",

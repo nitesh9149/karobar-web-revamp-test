@@ -266,6 +266,34 @@ function getReportsCombinedIncomeExpenseTransactions(params) {
   };
 }
 
+// Staff report service — switches endpoint by `selected_type`.
+function getReportsStaff({ selected_type, ...params }) {
+  let endpoint;
+  if (selected_type === "parties") {
+    endpoint = "/reports/staff-report/parties/";
+  } else if (selected_type === "inventory-items") {
+    endpoint = "/reports/staff-report/items/";
+  } else {
+    endpoint = "/reports/staff-report/transactions/";
+  }
+  return async ({ pageParam }) => {
+    const response = await authAxios.get(endpoint, {
+      params: { page: pageParam, ...params },
+    });
+    return response.data;
+  };
+}
+
+function getReportsStaffTransactionOverview(params) {
+  return async () => {
+    const response = await authAxios.get(
+      "/reports/staff-report/transactions-overview/",
+      { params },
+    );
+    return response.data;
+  };
+}
+
 function getTotalStockValue(params) {
   return async () => {
     const response = await authAxios.get("/reports/total-stock-value/", {
@@ -305,4 +333,6 @@ export {
   getCombinedIncomeExpenseOverview,
   getReportsCombinedIncomeExpenseTransactions,
   getTotalStockValue,
+  getReportsStaff,
+  getReportsStaffTransactionOverview,
 };

@@ -1838,5 +1838,7 @@
   "inventoryItems": "Inventory Items",
   "deliveryNote": "Delivery Note",
   "salesOrder": "Sales Order",
-  "purchaseOrder": "Purchase Order"
+  "purchaseOrder": "Purchase Order",
+  "types": "Types",
+  "activity": "Activity"
 }
