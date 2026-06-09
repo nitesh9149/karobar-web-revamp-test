@@ -1,10 +1,10 @@
 import { FormField, FormItem } from "@/components/ui/form";
-import { ItemsComboBox } from "@/components/items-combo-box";
+import { ItemsComboBox as ItemsComboBoxBase } from "@/components/items-combo-box";
 import { TableRow } from "@/components/ui/table";
 import { InfoIconBlueFilled, TrashFillIcon } from "@/components/icons";
 import {
   Select,
-  SelectContent,
+  SelectContent as SelectContentBase,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
@@ -26,6 +26,38 @@ import { usePartyWiseItemRate } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { authAxios } from "@/lib/axios";
+import {
+  buildUnits,
+  clampDecimalInput,
+  createEmptyBillingItem,
+  getDeletedTransactionItems,
+} from "./invoice-form-utils";
+
+type UnitOption = { title: string; value: number };
+
+interface PartyWiseItemRate {
+  rate?: number | string;
+  changed?: boolean;
+  secondary_unit?: boolean;
+}
+
+// The cell renders different inputs based on `name`, so it accepts a flexible
+// prop set. Type-only — does not change any runtime behaviour.
+interface InvoiceInputCellProps {
+  [key: string]: any;
+}
+
+// Row receives a flexible prop set from the invoice table (some passed-through
+// props are not consumed here). Type-only — does not change runtime behaviour.
+interface InvoiceTableRowProps {
+  [key: string]: any;
+}
+
+// `ItemsComboBox` (authored in plain JS) and `SelectContent` (typed with
+// stricter required props than its runtime contract) are aliased with
+// permissive types so this file type-checks. Casts only — no runtime change.
+const ItemsComboBox: React.ComponentType<any> = ItemsComboBoxBase as any;
+const SelectContent: React.ComponentType<any> = SelectContentBase as any;
 
 const InvoiceTableRow = ({
   settings,
@@ -45,10 +77,10 @@ const InvoiceTableRow = ({
   setIsTotalDiscountFocused,
   deletedItems,
   setDeletedItems,
-}) => {
+}: InvoiceTableRowProps) => {
   const [showItemDialog, setShowItemDialog] = useState(false);
   const [itemName, setItemName] = useState("");
-  const [units, setUnits] = useState([]);
+  const [units, setUnits] = useState<UnitOption[]>([]);
   const [currentUnitValue, setCurrentUnitValue] = useState(0);
   const [isAmountFocused, setIsAmountFocused] = useState(false);
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
@@ -65,7 +97,8 @@ const InvoiceTableRow = ({
   const [isInitialMount, setIsInitialMount] = useState(true);
 
   const [isUnitSelected, setIsUnitSelected] = useState(false);
-  const [partyWiseItemRate, setPartyWiseItemRate] = useState(null);
+  const [partyWiseItemRate, setPartyWiseItemRate] =
+    useState<PartyWiseItemRate | null>(null);
 
   const { inventorySettings } = useBusinessStore(
     useShallow((state) => ({
@@ -75,7 +108,7 @@ const InvoiceTableRow = ({
 
   const partyIdx = form.getValues("party")?.idx;
 
-  const inputRef = useRef();
+  const inputRef = useRef<HTMLInputElement>(null);
   const barcodeInitializedRef = useRef(false);
   const programmaticUnitChangeRef = useRef(false);
   const userOverriddenUnitRef = useRef(false);
@@ -160,16 +193,7 @@ const InvoiceTableRow = ({
 
   useEffect(() => {
     if (editMode && isInitialMount) {
-      const units = [];
-      if (itemField?.name?.primary_unit_title) {
-        units.push({ title: itemField?.name?.primary_unit_title, value: 0 });
-      }
-      if (itemField?.name?.secondary_unit_title) {
-        units.push({
-          title: itemField?.name?.secondary_unit_title,
-          value: itemField?.name?.conversion_rate,
-        });
-      }
+      const units = buildUnits(itemField?.name);
 
       if (transactionItem && inventorySettings?.partyWiseItemRate) {
         let editPartyWiseItem = {
@@ -274,37 +298,16 @@ const InvoiceTableRow = ({
         );
       }
 
-      const units = [];
-      if (itemField?.name?.primary_unit_title) {
-        units.push({
-          title: itemField?.name?.primary_unit_title,
-          value: 0,
-        });
-      }
-      if (itemField?.name?.secondary_unit_title) {
-        units.push({
-          title: itemField?.name?.secondary_unit_title,
-          value: itemField?.name?.conversion_rate,
-        });
-      }
-      setUnits(units);
+      setUnits(buildUnits(itemField?.name));
 
       setCurrentUnitValue(0);
 
-      const invoiceItemsIdxSet = new Set(invoiceItems?.map((obj) => obj.idx));
-      const missingObjects = transactionItems?.filter(
-        (obj) => !invoiceItemsIdxSet?.has(obj?.idx),
+      const missingObjects = getDeletedTransactionItems(
+        invoiceItems,
+        transactionItems,
       );
-
       if (missingObjects?.length) {
-        setDeletedItems([
-          ...missingObjects?.map((item) => {
-            return {
-              itemTransaction: item.idx,
-              itemIdx: item?.item,
-            };
-          }),
-        ]);
+        setDeletedItems(missingObjects);
       }
     }
   }, [itemField?.fromBarcodeScan]);
@@ -376,71 +379,25 @@ const InvoiceTableRow = ({
                           Number(data.secondary_unit_sales_price),
                         );
                       }
-                      const units = [];
-                      if (data?.primary_unit_title) {
-                        units.push({
-                          title: data?.primary_unit_title,
-                          value: 0,
-                        });
-                      }
-                      if (data?.secondary_unit_title) {
-                        units.push({
-                          title: data?.secondary_unit_title,
-                          value: data?.conversion_rate,
-                        });
-                      }
-                      setUnits(units);
+                      setUnits(buildUnits(data));
                       setCurrentUnitValue(0);
                       if (index === totalFields - 1) {
-                        append(
-                          {
-                            idx: "",
-                            name: "",
-                            quantity: "",
-                            rate: "",
-                            discountPercent: "",
-                            discountAmount: "",
-                            taxPercent: "",
-                            taxAmount: "",
-                            amount: "",
-                          },
-                          { shouldFocus: false },
-                        );
+                        append(createEmptyBillingItem(), {
+                          shouldFocus: false,
+                        });
                       }
-                      const invoiceItemsIdxSet = new Set(
-                        invoiceItems?.map((obj) => obj.idx),
-                      );
-                      const missingObjects = transactionItems?.filter(
-                        (obj) => !invoiceItemsIdxSet?.has(obj?.idx),
+                      const missingObjects = getDeletedTransactionItems(
+                        invoiceItems,
+                        transactionItems,
                       );
                       if (missingObjects?.length) {
-                        setDeletedItems([
-                          ...missingObjects?.map((item) => {
-                            return {
-                              itemTransaction: item.idx,
-                              itemIdx: item?.item,
-                            };
-                          }),
-                        ]);
+                        setDeletedItems(missingObjects);
                       }
                     }
                   }}
                   addNewRow={() => {
                     if (index === totalFields - 1) {
-                      append(
-                        {
-                          idx: "",
-                          name: "",
-                          quantity: "",
-                          rate: "",
-                          discountPercent: "",
-                          discountAmount: "",
-                          taxPercent: "",
-                          taxAmount: "",
-                          amount: "",
-                        },
-                        { shouldFocus: false },
-                      );
+                      append(createEmptyBillingItem(), { shouldFocus: false });
                     }
                   }}
                   value={value}
@@ -766,44 +723,60 @@ const InvoiceTableRow = ({
           );
           form.setValue(`invoiceItems.${index}.secondaryUnit`, false);
           setTimeout(() => {
-            inputRef.current.focus();
+            inputRef.current?.focus();
           }, 0);
 
-          const units = [];
-          if (data?.primary_unit_title) {
-            units.push({ title: data?.primary_unit_title, value: 0 });
-          }
-          if (data?.secondary_unit_title) {
-            units.push({
-              title: data?.secondary_unit_title,
-              value: data?.conversion_rate,
-            });
-          }
-          setUnits(units);
+          setUnits(buildUnits(data));
           setCurrentUnitValue(0);
-          const invoiceItemsIdxSet = new Set(
-            invoiceItems?.map((obj) => obj.idx),
+          const missingObjects = getDeletedTransactionItems(
+            invoiceItems,
+            transactionItems,
           );
-          const missingObjects = transactionItems?.filter(
-            (obj) => !invoiceItemsIdxSet?.has(obj?.idx),
-          );
-
           if (missingObjects?.length) {
-            setDeletedItems([
-              ...missingObjects?.map((item) => {
-                return {
-                  itemTransaction: item.idx,
-                  itemIdx: item?.item,
-                };
-              }),
-            ]);
+            setDeletedItems(missingObjects);
           }
         }}
       />
     </>
   );
 };
-const InvoiceInputCell = React.forwardRef(
+
+// Locale decimal separator (e.g. "." or ",") derived from the user's country.
+function useDecimalSeparator() {
+  const country = useUserCountry();
+  const parts = new Intl.NumberFormat(
+    country.intlCodeForNumberFormat,
+  ).formatToParts(123.23);
+  return parts.find((part) => {
+    if (part.type === "decimal") {
+      return part.value;
+    }
+  })!.value;
+}
+
+// Currency prefix/suffix shown inside amount cells, based on the user's
+// currency-position preference.
+function useCurrencyAffix() {
+  const { preferences } = useUserStore();
+  const { t } = useTranslation();
+
+  const isCurrencyPositionStart =
+    preferences.currencyPosition.toLowerCase() === CurrencyPositionEnum.start;
+  const translatedCurrencyCode = t(preferences.currency.translation || "npr");
+
+  const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
+  const removeTrailingDot = translatedCurrencyCode.includes(".")
+    ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
+    : translatedCurrencyCode;
+  const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
+
+  return { startIcon, endIcon };
+}
+
+const InvoiceInputCell = React.forwardRef<
+  HTMLInputElement,
+  InvoiceInputCellProps
+>(
   (
     {
       className,
@@ -830,6 +803,7 @@ const InvoiceInputCell = React.forwardRef(
     ref,
   ) => {
     const country = useUserCountry();
+    const { t } = useTranslation();
     const { inventorySettings } = useBusinessStore(
       useShallow((state) => ({
         inventorySettings: state.settings.inventorySettings,
@@ -839,53 +813,18 @@ const InvoiceInputCell = React.forwardRef(
       disablePartyWiseItemRate,
     );
 
-    const parts = new Intl.NumberFormat(
-      country.intlCodeForNumberFormat,
-    ).formatToParts(123.23);
-
-    const decimalSeparator = parts.find((part) => {
-      if (part.type === "decimal") {
-        return part.value;
-      }
-    })!.value;
-
-    const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
+    const decimalSeparator = useDecimalSeparator();
+    const { startIcon, endIcon } = useCurrencyAffix();
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      let input = e.target.value;
-
-      input = input.replace(regex, "");
-
-      const parts = input.split(decimalSeparator);
-
-      let output = "";
-
-      if (parts[0].length > country.amountLength) {
-        parts[0] = parts[0].substring(0, country.amountLength);
-      }
-
-      if (parts.length > 1 && parts[1].length > decimalPlace) {
-        parts[1] = parts[1].substring(0, decimalPlace);
-      }
-
-      output =
-        parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
-      onChange(output.replace(decimalSeparator, "."));
+      onChange(
+        clampDecimalInput(e.target.value, {
+          decimalSeparator,
+          amountLength: country.amountLength,
+          decimalPlace,
+        }),
+      );
     };
-
-    const { preferences } = useUserStore();
-
-    const isCurrencyPositionStart =
-      preferences.currencyPosition.toLowerCase() === CurrencyPositionEnum.start;
-    const { t } = useTranslation();
-    const translatedCurrencyCode = t(preferences.currency.translation || "npr");
-    const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
-
-    const removeTrailingDot = translatedCurrencyCode.includes(".")
-      ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
-      : translatedCurrencyCode;
-
-    const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
 
     const showInfoIcon =
       !!(
@@ -1091,78 +1030,29 @@ const DiscountCell = ({
   ...props
 }) => {
   const country = useUserCountry();
+  const decimalSeparator = useDecimalSeparator();
+  const { startIcon, endIcon } = useCurrencyAffix();
 
-  const parts = new Intl.NumberFormat(
-    country.intlCodeForNumberFormat,
-  ).formatToParts(123.23);
-
-  const decimalSeparator = parts.find((part) => {
-    if (part.type === "decimal") {
-      return part.value;
-    }
-  })!.value;
-
-  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let input = e.target.value;
-
-    input = input.replace(regex, "");
-
-    const parts = input.split(decimalSeparator);
-
-    let output = "";
-
-    if (parts[0].length > country.amountLength) {
-      parts[0] = parts[0].substring(0, country.amountLength);
-    }
-
-    if (parts.length > 1 && parts[1].length > decimalPlace) {
-      parts[1] = parts[1].substring(0, decimalPlace);
-    }
-
-    output =
-      parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
-    onChange(output.replace(decimalSeparator, "."));
-  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    onChange(
+      clampDecimalInput(e.target.value, {
+        decimalSeparator,
+        amountLength: country.amountLength,
+        decimalPlace,
+      }),
+    );
 
   const handleChangeDiscountPercent = (
     e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    let input = e.target.value;
-
-    input = input.replace(regex, "");
-
-    const parts = input.split(decimalSeparator);
-
-    let output = "";
-
-    if (parts[0].length > country.amountLength) {
-      parts[0] = parts[0].substring(0, 3);
-    }
-
-    if (parts.length > 1 && parts[1].length > decimalPlace) {
-      parts[1] = parts[1].substring(0, decimalPlace);
-    }
-
-    output =
-      parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
-    onChange(output.replace(decimalSeparator, "."));
-  };
-  const { preferences } = useUserStore();
-
-  const isCurrencyPositionStart =
-    preferences.currencyPosition.toLowerCase() === CurrencyPositionEnum.start;
-  const { t } = useTranslation();
-  const translatedCurrencyCode = t(preferences.currency.translation || "npr");
-
-  const startIcon = isCurrencyPositionStart ? translatedCurrencyCode : null;
-
-  const removeTrailingDot = translatedCurrencyCode.includes(".")
-    ? translatedCurrencyCode.slice(0, translatedCurrencyCode.length - 1)
-    : translatedCurrencyCode;
-
-  const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
+  ) =>
+    onChange(
+      clampDecimalInput(e.target.value, {
+        decimalSeparator,
+        amountLength: country.amountLength,
+        decimalPlace,
+        integerTrimLength: 3,
+      }),
+    );
   return (
     <>
       {name === "discountPercent" ? (

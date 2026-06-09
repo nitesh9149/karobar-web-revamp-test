@@ -65,13 +65,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUploadSkeleton } from "../transactions-form-skeletons";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { BlobProvider, PDFDownloadLink } from "@react-pdf/renderer";
-import { BridgeContextProvider } from "@/context/bridge-context";
-import {
-  CompactPreviewInvoicePdf,
-  StandardPreviewInvoicePdf,
-  ThermalPreviewInvoicePdf,
-} from "../preview-invoice-sales-purchase-pdf";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -108,7 +101,7 @@ import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-ca
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import ThermalPrinterButton from "@/components/ReceiptPrinter";
+import dynamic from "next/dynamic";
 import { useTranslation } from "@/lib/next-i18next";
 import { TRANSACTION_STATUS_BADGE_INTENT_MAPPING } from "@/features/transaction/constants";
 import { useLanguage } from "@/hooks/use-language";
@@ -123,6 +116,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+// The invoice print/download actions pull in the heavy @react-pdf cluster (~2 MB),
+// so they load lazily (only when an invoice dialog is opened), not on the list page.
+const InvoicePrintDownloadActions = dynamic(
+  () => import("../invoice-print-download-actions"),
+  { ssr: false },
+);
 
 function SalesTable({
   type,
@@ -390,7 +390,6 @@ const SalesDialogContent = ({
   onImagePreview,
 }) => {
   const router = useRouter();
-  const targetRef = useRef(null);
   const country = useUserCountry();
   const dateFormatter = useDateFormatter();
   const { preferences, user } = useUserStore();
@@ -496,46 +495,6 @@ const SalesDialogContent = ({
     numberToWordFormatter,
     numberFormatter,
     decimalFormatter,
-  };
-
-  const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
-
-  const previewInvoiceStyle =
-    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
-      <ThermalPreviewInvoicePdf
-        user={user}
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-        isLoading={isLoading}
-      />
-    ) : defaultInvoiceStyle.style === "compact" ? (
-      <CompactPreviewInvoicePdf
-        isLoading={isLoading}
-        user={user}
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-      />
-    ) : (
-      <StandardPreviewInvoicePdf
-        user={user}
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-        isLoading={isLoading}
-      />
-    );
-
-  const handlePrint = (url) => {
-    if (url) {
-      const iframe = targetRef.current;
-      iframe.src = url;
-      iframe.onload = () => {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-      };
-    }
   };
 
   const showDiscountColumn = invoiceDetails?.items.some(
@@ -1002,83 +961,17 @@ const SalesDialogContent = ({
                   </Tooltip>
                 )}
 
-                {invoiceSettings?.defaultPrintType === "thermal" ? (
-                  <ThermalPrinterButton
-                    isLoading={isLoading}
-                    business={business}
-                    invoiceSettings={invoiceSettings}
-                    invoiceDetails={invoiceDetails}
-                  />
-                ) : (
-                  <BlobProvider
-                    document={
-                      <BridgeContextProvider value={contextValues}>
-                        {previewInvoiceStyle}
-                      </BridgeContextProvider>
-                    }
-                  >
-                    {({ url, loading, error }) => (
-                      <button
-                        className={cn(
-                          buttonVariants({
-                            size: 2,
-                            intent: "outline",
-                            disabled: isLoading || loading || !!error,
-                            className: "cursor-pointer",
-                          }),
-                        )}
-                        onClick={() => {
-                          handlePrint(url);
-                          mixpanel.trackViewTransactionAction({
-                            type,
-                            print: true,
-                          });
-                        }}
-                      >
-                        <span>
-                          <PrintIcon />
-                        </span>
-                        {t("printPDF")}
-                      </button>
-                    )}
-                  </BlobProvider>
-                )}
-
-                {invoiceSettings?.defaultPrintType !== "thermal" && (
-                  <PDFDownloadLink
-                    document={
-                      <BridgeContextProvider value={contextValues}>
-                        {previewInvoiceStyle}
-                      </BridgeContextProvider>
-                    }
-                    fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-                      INVOICE_TYPE_TITLE[invoiceDetails?.type]
-                    }.pdf`}
-                  >
-                    {({ loading, error }) => (
-                      <button
-                        onClick={() => {
-                          mixpanel.trackViewTransactionAction({
-                            type,
-                            download: true,
-                          });
-                        }}
-                        className={cn(
-                          buttonVariants({
-                            size: 2,
-                            disabled: isLoading || loading || !!error,
-                          }),
-                        )}
-                      >
-                        <span>
-                          <DownloadIcon />
-                        </span>
-                        {t("downloadPDF")}
-                      </button>
-                    )}
-                  </PDFDownloadLink>
-                )}
-                <iframe ref={targetRef} className="hidden" />
+                <InvoicePrintDownloadActions
+                  type={type}
+                  isQuotation={isQuotation}
+                  invoiceDetails={invoiceDetails}
+                  invoiceSettings={invoiceSettings}
+                  isLoading={isLoading}
+                  business={business}
+                  user={user}
+                  accountDetail={accountDetail}
+                  contextValues={contextValues}
+                />
               </div>
             </DialogFooterBordered>
           )}

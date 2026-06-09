@@ -25,7 +25,6 @@ import {
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
 import mixpanel from "@/lib/mixpanel";
-import ThermalPrinterButton from "../ReceiptPrinter";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
@@ -37,6 +36,11 @@ import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
+  ssr: false,
+});
+
+// Lazily loaded: ReceiptPrinter pulls in jsprintmanager (~280 KB), only needed on print.
+const ThermalPrinterButton = dynamic(() => import("../ReceiptPrinter"), {
   ssr: false,
 });
 
