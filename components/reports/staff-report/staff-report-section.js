@@ -48,7 +48,9 @@ const entriesOptions = [
 const StaffReportSection = () => {
   const { t } = useTranslation();
   const [staff, setStaff] = useState(null);
-  const [selectedType, setSelectedType] = useState(null);
+  const [selectedType, setSelectedType] = useState(
+    staffReportTransactionTypes[0].value,
+  );
   const [selectedEntriesType, setSelectedEntriesType] = useState(
     entriesOptions[0].value,
   );
@@ -353,7 +355,7 @@ const StaffReportSection = () => {
           </ReportCardWrapper>
         )}
         {!filtersReady ? (
-          <NotFoundSection />
+          <NotFoundSection title="selectStaffToViewReport" />
         ) : !isLoading && reportCount < 1 ? (
           <NotFoundSection />
         ) : (

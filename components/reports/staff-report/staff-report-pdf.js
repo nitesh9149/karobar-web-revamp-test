@@ -22,6 +22,7 @@ import {
   getNameFromTransactionType,
   TRANSACTION_TYPES,
 } from "../all-transactions-report/all-transactions-report-section";
+import { isSameDay } from "date-fns";
 
 // API returns created_on / modified_on; pick the one matching the activity.
 const getReportDate = (report, activityValue) =>
@@ -32,6 +33,12 @@ const getReportDate = (report, activityValue) =>
 const StaffPdfInfoSection = ({ pdfProps, children }) => {
   const { pdfStyle } = usePDFStyle();
   const { t, dateFormatter } = useBridgeContext();
+  // Same calendar day (e.g. today/yesterday) → show a single "Date" instead of
+  // a From/To range.
+  const showSingleDate =
+    pdfProps?.fromDate &&
+    pdfProps?.toDate &&
+    isSameDay(new Date(pdfProps.fromDate), new Date(pdfProps.toDate));
   return (
     <View
       style={{
@@ -60,15 +67,17 @@ const StaffPdfInfoSection = ({ pdfProps, children }) => {
           width="35"
         />
         <ReportPDFLabelValueDisplay
-          label="from"
+          label={showSingleDate || !pdfProps?.toDate ? "date" : "from"}
           type="date"
           value={pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null}
         />
-        <ReportPDFLabelValueDisplay
-          label="to"
-          type="date"
-          value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-        />
+        {!showSingleDate && (
+          <ReportPDFLabelValueDisplay
+            label="to"
+            type="date"
+            value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
+          />
+        )}
       </View>
       <View style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "55%" }}>
         <ReportPDFLabelValueDisplay
