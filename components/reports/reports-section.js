@@ -62,6 +62,9 @@ export const ReportsSection = () => {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
+  const role = useBusinessStore((state) => state.role);
+
+  const isAdmin = role === "admin";
 
   const filteredCards = filterCards(
     searchValue,
@@ -73,6 +76,7 @@ export const ReportsSection = () => {
     isPermissionViewItemReports,
     isPermissionViewPartyReports,
     isPermissionViewTransactionReports,
+    isAdmin,
   );
 
   const handleNavigationClick = (value) => {
@@ -183,6 +187,7 @@ const getReportCards = (
   isPermissionViewItemReports,
   isPermissionViewPartyReports,
   isPermissionViewTransactionReports,
+  isAdmin,
 ) => [
   isPermissionViewTransactionReports && {
     title: "transactionReport",
@@ -321,12 +326,13 @@ const getReportCards = (
     title: "businessStatus",
     value: "businessStatus",
     cards: [
-      {
-        label: "staffReport",
-        value: "staffReport",
-        href: "staff-report",
-        description: "staffReportDescription",
-      },
+      isAdmin &&
+        !isPersonalFinance && {
+          label: "staffReport",
+          value: "staffReport",
+          href: "staff-report",
+          description: "staffReportDescription",
+        },
       {
         label: "cashInHandStatement",
         value: "cashInHandStatement",
@@ -371,6 +377,7 @@ function filterCards(
   isPermissionViewItemReports,
   isPermissionViewPartyReports,
   isPermissionViewTransactionReports,
+  isAdmin,
 ) {
   const cards = getReportCards(
     country,
@@ -380,6 +387,7 @@ function filterCards(
     isPermissionViewItemReports,
     isPermissionViewPartyReports,
     isPermissionViewTransactionReports,
+    isAdmin,
   );
   const searchTerm = searchValue.toLowerCase().split(" ").join("");
   if (searchValue === "") {

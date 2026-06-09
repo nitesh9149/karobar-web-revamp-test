@@ -1840,5 +1840,6 @@
   "salesOrder": "Sales Order",
   "purchaseOrder": "Purchase Order",
   "types": "Types",
-  "activity": "Activity"
+  "activity": "Activity",
+  "selectStaffToViewReport": "Select Staff to View Report"
 }
