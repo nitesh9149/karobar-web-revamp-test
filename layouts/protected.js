@@ -178,6 +178,7 @@ const personalFinanceRestrictedRoutes = [
   "/reports/tax-sales",
   "/reports/tax-purchase",
   "/reports/day-book",
+  "/reports/staff-report",
   "/import-data/parties",
   "/import-data/items",
 
@@ -337,9 +338,13 @@ function ProtectedLayout({ children }) {
   }, [router, business, isArchivedBusinessRestrictedRoute]);
 
   // This will check for pages which need's admine role and isn't tied to a particula permission key
-  const isPagesWithBusinessAdminRoleReq = ["/settings/subscription"].includes(
-    router.pathname || asPathWithoutQuery,
-  );
+  const adminRoleRequiredRoutes = [
+    "/settings/subscription",
+    "/reports/staff-report",
+  ];
+  const isPagesWithBusinessAdminRoleReq =
+    adminRoleRequiredRoutes.includes(router.pathname) ||
+    adminRoleRequiredRoutes.includes(asPathWithoutQuery);
 
   // Page check for other than business admin
   useEffect(() => {

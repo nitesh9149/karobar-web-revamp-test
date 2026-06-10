@@ -125,7 +125,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               const isTransactionPurchaseOrSaleReturn =
                 report.type === "purchase" || report.type === "sale-return";
               return (
-                <Fragment key={report.idx}>
+                <View key={report.idx} wrap={false}>
                   <PDFTableRow>
                     <PDFTableCell>
                       {report?.date
@@ -220,7 +220,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                       </PDFRemarksTableCell>
                     </PDFTableRow>
                   ) : null}
-                </Fragment>
+                </View>
               );
             })}
           </PDFTable>

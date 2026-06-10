@@ -264,7 +264,6 @@ const PaymentForm = ({
 
   const createOrUpdatePaymentMutation = useCreateOrUpdatePayment({
     isEditMode,
-    invalidateSerialNumbers: !!isSaveAndNewMode,
     paymentId: isEditMode ? paymentDetails?.idx : null,
     onSuccess: (data) => {
       if (isEditMode) {

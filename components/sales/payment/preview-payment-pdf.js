@@ -9,6 +9,7 @@ import {
   PDFHeadingXL,
   PDFTitle,
   usePDFStyle,
+  toPdfImageSrc,
 } from "@/components/pdf-components";
 import { capitalize } from "@/utils";
 import { getPartyStatus } from "@/features/parties/utils";
@@ -214,7 +215,7 @@ const SignatureSection = () => {
           <Image
             alt="business signature"
             style={pdfStyle.signature}
-            src={business.signature}
+            src={toPdfImageSrc(business.signature)}
           />
         )}
       </View>
@@ -295,7 +296,11 @@ const PreviewPaymentPdf = ({ paymentDetails, accountDetail }) => {
         {business.bankQr && invoiceSettings.showBankQrOnInvoice && (
           <View style={pdfStyle.flexCol}>
             <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
-            <Image alt="QR scan" style={pdfStyle.qr} src={business.bankQr} />
+            <Image
+              alt="QR scan"
+              style={pdfStyle.qr}
+              src={toPdfImageSrc(business.bankQr)}
+            />
           </View>
         )}
         <SignatureSection />

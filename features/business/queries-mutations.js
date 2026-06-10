@@ -27,6 +27,7 @@ function useBusinessCategories() {
   return useQuery({
     queryKey: businessKeys.categoryLists(),
     queryFn: getBusinessCategories,
+    staleTime: 1000 * 60 * 60,
   });
 }
 

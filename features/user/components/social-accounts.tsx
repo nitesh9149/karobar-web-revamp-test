@@ -158,12 +158,15 @@ function UnlinkSocialAccountAlertDialog({ type }) {
       });
     },
     onError(error) {
+      const detail = error?.response?.data?.detail;
+      const message =
+        (typeof detail === "string" && detail) ||
+        detail?.provider?.[0] ||
+        error?.response?.data?.message ||
+        t("somethingWentWrong");
       toast({
         intent: "destructiveOutline",
-        title:
-          error?.response?.data?.detail ||
-          error?.response?.data?.message ||
-          t("somethingWentWrong"),
+        title: message,
       });
     },
   });
@@ -367,8 +370,8 @@ function useSocialLinkOptions() {
     { type: "apple", icon: AppleIcon },
   ];
 
-  return socialLinkOptions;
-  // return ["macos", "ios"].includes(os)
-  //   ? socialLinkOptions
-  //   : socialLinkOptions.filter(({ type }) => type !== "apple");
+  // return socialLinkOptions;
+  return ["macos", "ios"].includes(os)
+    ? socialLinkOptions
+    : socialLinkOptions.filter(({ type }) => type !== "apple");
 }

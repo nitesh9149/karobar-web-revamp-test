@@ -162,7 +162,7 @@ const REGIONS: Record<string, Region> = {
   bangladesh: new Region({
     appName: "Karbar",
     appDescription: "ডিজিটাল খাতা",
-    pdfFontName: "notoSansBengali",
+    pdfFontName: "hindSiliguri",
     defaultCountry: countries.bangladesh,
     countries: [countries.bangladesh],
     defaultLanguage: languages.english,

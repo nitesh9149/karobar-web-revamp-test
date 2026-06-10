@@ -29,6 +29,7 @@ import {
   PDFTitle,
   usePDFStyle,
   insertSpacesEvery,
+  toPdfImageSrc,
 } from "@/components/pdf-components";
 import { capitalize } from "@/utils";
 import {
@@ -1493,16 +1494,7 @@ const SignatureSection = () => {
         {business?.signature && (
           <Image
             alt="business signature"
-            src={{
-              uri: business.signature,
-              method: "GET",
-              headers:
-                process.env.NEXT_PUBLIC_API_URL ===
-                "https://revamp-migration.karobarapp.com/api/v3"
-                  ? {}
-                  : { "Cache-Control": "no-cache" },
-              body: "",
-            }}
+            src={toPdfImageSrc(business.signature)}
             style={pdfStyle.signature}
           />
         )}
@@ -1532,16 +1524,7 @@ const SignatureSectionThermal = () => {
           <Image
             alt="business signature"
             style={pdfStyle.thermalSignature}
-            src={{
-              uri: business?.signature,
-              method: "GET",
-              headers:
-                process.env.NEXT_PUBLIC_API_URL ===
-                "https://revamp-migration.karobarapp.com/api/v3"
-                  ? {}
-                  : { "Cache-Control": "no-cache" },
-              body: "",
-            }}
+            src={toPdfImageSrc(business.signature)}
           />
         )}
       </View>
@@ -1678,16 +1661,7 @@ const StandardPreviewInvoicePdf = ({
                 <Image
                   alt="QR scan"
                   style={pdfStyle.qr}
-                  src={{
-                    uri: business?.bankQr,
-                    method: "GET",
-                    headers:
-                      process.env.NEXT_PUBLIC_API_URL ===
-                      "https://revamp-migration.karobarapp.com/api/v3"
-                        ? {}
-                        : { "Cache-Control": "no-cache" },
-                    body: "",
-                  }}
+                  src={toPdfImageSrc(business.bankQr)}
                 />
               </View>
             ) : invoiceDetails?.type === "sale" &&
@@ -1773,7 +1747,7 @@ const CompactPreviewInvoicePdf = ({
                 <Image
                   alt="QR scan"
                   style={pdfStyle.qr}
-                  src={business.bankQr}
+                  src={toPdfImageSrc(business.bankQr)}
                 />
               </View>
             )}

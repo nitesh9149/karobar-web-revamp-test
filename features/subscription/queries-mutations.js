@@ -28,6 +28,7 @@ function usePackages(params = {}) {
   return useQuery({
     queryKey: ["subscription", "packages", "list", params],
     queryFn: getPackages(params),
+    staleTime: 1000 * 60 * 30,
   });
 }
 
@@ -53,6 +54,7 @@ function useTestimonials() {
   return useQuery({
     queryKey: ["subscription", "testimonials", "list"],
     queryFn: getTestimonials(),
+    staleTime: 1000 * 60 * 60,
   });
 }
 
@@ -60,6 +62,7 @@ function useOffers() {
   return useQuery({
     queryKey: ["subscription", "offers", "list"],
     queryFn: getOffers(),
+    staleTime: 1000 * 60 * 30,
   });
 }
 
@@ -72,6 +75,7 @@ function useProPlan(params = {}) {
   return useQuery({
     queryKey: ["subscription", "packages", "pro-plan", "list", params],
     queryFn: getProPlan(params),
+    staleTime: 1000 * 60 * 30,
   });
 }
 
@@ -180,6 +184,7 @@ function useTrialPackage(params = {}) {
   return useQuery({
     queryKey: ["subscription", "packages", "trial-package", "list", params],
     queryFn: getTrialPackage(params),
+    staleTime: 1000 * 60 * 30,
   });
 }
 
