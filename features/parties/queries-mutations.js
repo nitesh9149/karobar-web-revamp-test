@@ -29,10 +29,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useRouter } from "next/router";
-import {
-  transactionKeys,
-  useInvalidateAllQueriesRelatedToTransaction,
-} from "../transaction/queries-mutations";
+import { transactionKeys } from "../transaction/queries-mutations";
+import { staffReportsKeys } from "../reports/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { TRANSACTION_TYPE } from "../transaction/constants";
@@ -347,6 +345,7 @@ function useCreatePartyAdjustments({ onSuccess, ...rest }) {
 function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const invalidateQueriesRelatedtoPartyAdjustment =
     useInvalidatePartyAdjustmentRelatedQueries();
 
@@ -354,6 +353,7 @@ function useUpdatePartyAdjustments({ onSuccess, ...rest }) {
     mutationFn: updatePartyAdjustments,
     onSuccess: (data) => {
       invalidateQueriesRelatedtoPartyAdjustment();
+      queryClient.invalidateQueries({ queryKey: staffReportsKeys.all });
 
       onSuccess(data);
 

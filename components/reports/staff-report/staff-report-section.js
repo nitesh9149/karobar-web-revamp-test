@@ -39,6 +39,11 @@ import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 import { formatDateToISOWithTime } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useRouter } from "next/router";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 
 const entriesOptions = [
   { label: "createdEntries", value: "createdEntries" },
@@ -47,6 +52,7 @@ const entriesOptions = [
 
 const StaffReportSection = () => {
   const { t } = useTranslation();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const [staff, setStaff] = useState(null);
   const [selectedType, setSelectedType] = useState(
     staffReportTransactionTypes[0].value,
@@ -216,8 +222,16 @@ const StaffReportSection = () => {
         ]
       : [
           { type: "date", column: "date", accessor: getRowDate },
-          { column: "txnType", accessor: (v) => v?.type },
-          { column: "name", accessor: (v) => v?.party_name },
+          {
+            column: "txnType",
+            accessor: (v) =>
+              translateTypeWithNumber({
+                type: v?.type,
+                number: v?.number,
+                manualNumber: v?.manual_number,
+              }),
+          },
+          { column: "name", accessor: (v) => getNameFromTransactionType(v, t) },
           {
             type: "amount",
             column: "totalAmount",
@@ -390,6 +404,7 @@ function StaffReportTable({
   fetchMoreOnBottomReached,
 }) {
   const { t } = useTranslation();
+  const { data: paymentMethods } = usePaymentAccounts();
 
   const colCount = view === "parties" ? 4 : view === "inventory" ? 3 : 6;
 
@@ -438,7 +453,12 @@ function StaffReportTable({
           ))
         ) : (
           reportData?.map((row) => (
-            <TransactionRow key={row.idx} row={row} getRowDate={getRowDate} />
+            <TransactionRow
+              key={row.idx}
+              row={row}
+              getRowDate={getRowDate}
+              paymentMethods={paymentMethods}
+            />
           ))
         )}
         {isFetchingNextPage && <TableSkeleton row={5} col={colCount} />}
@@ -448,11 +468,23 @@ function StaffReportTable({
 }
 
 function PartyRow({ row, getRowDate }) {
+  const router = useRouter();
   const dateFormatter = useDateFormatter();
   const { t } = useTranslation();
   const date = getRowDate(row);
+  const isPermissionViewParty = useStaffPermissionCheck(
+    row?.party_type === "supplier" ? "view_supplier" : "view_customer",
+  );
   return (
-    <TableRow>
+    <TableRow
+      className="cursor-pointer"
+      onClick={() => {
+        if (isPermissionViewParty) {
+          router.push(`/parties/${row.idx}`);
+        }
+        mixpanel.trackViewTransactionDetail(row?.party_type);
+      }}
+    >
       <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>{row?.name || TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>
@@ -464,10 +496,19 @@ function PartyRow({ row, getRowDate }) {
 }
 
 function InventoryRow({ row, getRowDate }) {
+  const router = useRouter();
   const dateFormatter = useDateFormatter();
   const date = getRowDate(row);
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
-    <TableRow>
+    <TableRow
+      className="cursor-pointer"
+      onClick={() => {
+        if (isPermissionViewItem) {
+          router.push(`/inventory/item-detail/${row.idx}`);
+        }
+      }}
+    >
       <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>{row?.name || TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>{row?.category_name || TABLE_FALLBACK_TEXT}</TableCell>
@@ -475,7 +516,7 @@ function InventoryRow({ row, getRowDate }) {
   );
 }
 
-function TransactionRow({ row, getRowDate }) {
+function TransactionRow({ row, getRowDate, paymentMethods }) {
   const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const dateFormatter = useDateFormatter();
@@ -483,7 +524,7 @@ function TransactionRow({ row, getRowDate }) {
   const date = getRowDate(row);
 
   return (
-    <TableRow>
+    <TransactionRowWrapper transaction={row} paymentMethods={paymentMethods}>
       <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>
         {translateTypeWithNumber({
@@ -508,7 +549,7 @@ function TransactionRow({ row, getRowDate }) {
           ? currencyPositionFormatter(row.balance_amount)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
-    </TableRow>
+    </TransactionRowWrapper>
   );
 }
 
