@@ -44,6 +44,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { DateTooltip } from "@/components/date-tooltip";
 
 const entriesOptions = [
   { label: "createdEntries", value: "createdEntries" },
@@ -469,7 +470,6 @@ function StaffReportTable({
 
 function PartyRow({ row, getRowDate }) {
   const router = useRouter();
-  const dateFormatter = useDateFormatter();
   const { t } = useTranslation();
   const date = getRowDate(row);
   const isPermissionViewParty = useStaffPermissionCheck(
@@ -485,7 +485,9 @@ function PartyRow({ row, getRowDate }) {
         mixpanel.trackViewTransactionDetail(row?.party_type);
       }}
     >
-      <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
+      <TableCell>
+        {date ? <DateTooltip date={date} /> : TABLE_FALLBACK_TEXT}
+      </TableCell>
       <TableCell>{row?.name || TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>
         {row?.party_type ? t(row.party_type) : TABLE_FALLBACK_TEXT}
@@ -497,7 +499,6 @@ function PartyRow({ row, getRowDate }) {
 
 function InventoryRow({ row, getRowDate }) {
   const router = useRouter();
-  const dateFormatter = useDateFormatter();
   const date = getRowDate(row);
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
@@ -509,7 +510,9 @@ function InventoryRow({ row, getRowDate }) {
         }
       }}
     >
-      <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
+      <TableCell>
+        {date ? <DateTooltip date={date} /> : TABLE_FALLBACK_TEXT}
+      </TableCell>
       <TableCell>{row?.name || TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>{row?.category_name || TABLE_FALLBACK_TEXT}</TableCell>
     </TableRow>
@@ -519,13 +522,14 @@ function InventoryRow({ row, getRowDate }) {
 function TransactionRow({ row, getRowDate, paymentMethods }) {
   const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const dateFormatter = useDateFormatter();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const date = getRowDate(row);
 
   return (
     <TransactionRowWrapper transaction={row} paymentMethods={paymentMethods}>
-      <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
+      <TableCell>
+        {date ? <DateTooltip date={date} /> : TABLE_FALLBACK_TEXT}
+      </TableCell>
       <TableCell>
         {translateTypeWithNumber({
           type: row.type,
