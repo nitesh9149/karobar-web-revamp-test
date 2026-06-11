@@ -124,93 +124,100 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 
               const isTransactionPurchaseOrSaleReturn =
                 report.type === "purchase" || report.type === "sale-return";
+              const hasItems =
+                showItemsInPdf && report?.items && report.items.length > 0;
               return (
-                <View key={report.idx} wrap={false}>
-                  <PDFTableRow>
-                    <PDFTableCell>
-                      {report?.date
-                        ? dateFormatter(report.date)
-                        : PDF_FALLBACK_TEXT}
-                    </PDFTableCell>
-                    <PDFTableCell flexBasis="12%" charWidth={33}>
-                      {translateTypeWithNumber({
-                        type: report.type,
-                        number: report.number,
-                        manualNumber: report.manual_number,
-                        balanceAmount: report.balance_amount,
-                      })}
-                    </PDFTableCell>
-                    {isSwitchActive && <PDFTableCell></PDFTableCell>}
-                    {isSwitchActive ? (
+                <Fragment key={report.idx}>
+                  <View wrap={false}>
+                    <PDFTableRow>
                       <PDFTableCell>
-                        {report?.debit
-                          ? currencyPositionFormatter(Math.abs(report.debit))
-                          : isTransactionSaleOrPurchaseReturn
-                            ? currencyPositionFormatter(0)
-                            : PDF_FALLBACK_TEXT}
-                      </PDFTableCell>
-                    ) : (
-                      <PDFTableCell>
-                        {report?.total_amount
-                          ? currencyPositionFormatter(
-                              Math.abs(report.total_amount),
-                            )
+                        {report?.date
+                          ? dateFormatter(report.date)
                           : PDF_FALLBACK_TEXT}
                       </PDFTableCell>
-                    )}
-
-                    {isSwitchActive ? (
-                      <PDFTableCell>
-                        {report?.credit
-                          ? currencyPositionFormatter(Math.abs(report.credit))
-                          : isTransactionPurchaseOrSaleReturn
-                            ? currencyPositionFormatter(0)
-                            : PDF_FALLBACK_TEXT}
+                      <PDFTableCell flexBasis="12%" charWidth={33}>
+                        {translateTypeWithNumber({
+                          type: report.type,
+                          number: report.number,
+                          manualNumber: report.manual_number,
+                          balanceAmount: report.balance_amount,
+                        })}
                       </PDFTableCell>
-                    ) : (
-                      <PDFTableCell>
-                        {report?.type === "opening-balance" ||
-                        report?.type === "party-opening-balance" ||
-                        isPartyAdjustmentType(report?.type)
-                          ? PDF_FALLBACK_TEXT
-                          : ["payment-in", "payment-out"].includes(report?.type)
+                      {isSwitchActive && <PDFTableCell></PDFTableCell>}
+                      {isSwitchActive ? (
+                        <PDFTableCell>
+                          {report?.debit
+                            ? currencyPositionFormatter(Math.abs(report.debit))
+                            : isTransactionSaleOrPurchaseReturn
+                              ? currencyPositionFormatter(0)
+                              : PDF_FALLBACK_TEXT}
+                        </PDFTableCell>
+                      ) : (
+                        <PDFTableCell>
+                          {report?.total_amount
                             ? currencyPositionFormatter(
-                                report.total_amount ?? 0,
+                                Math.abs(report.total_amount),
                               )
-                            : Number(report.used_amount) > 0
+                            : PDF_FALLBACK_TEXT}
+                        </PDFTableCell>
+                      )}
+
+                      {isSwitchActive ? (
+                        <PDFTableCell>
+                          {report?.credit
+                            ? currencyPositionFormatter(Math.abs(report.credit))
+                            : isTransactionPurchaseOrSaleReturn
+                              ? currencyPositionFormatter(0)
+                              : PDF_FALLBACK_TEXT}
+                        </PDFTableCell>
+                      ) : (
+                        <PDFTableCell>
+                          {report?.type === "opening-balance" ||
+                          report?.type === "party-opening-balance" ||
+                          isPartyAdjustmentType(report?.type)
+                            ? PDF_FALLBACK_TEXT
+                            : ["payment-in", "payment-out"].includes(
+                                  report?.type,
+                                )
                               ? currencyPositionFormatter(
-                                  report.used_amount ?? 0,
+                                  report.total_amount ?? 0,
+                                )
+                              : Number(report.used_amount) > 0
+                                ? currencyPositionFormatter(
+                                    report.used_amount ?? 0,
+                                  )
+                                : PDF_FALLBACK_TEXT}
+                        </PDFTableCell>
+                      )}
+
+                      {!isSwitchActive && (
+                        <PDFTableCell>
+                          {isPartyAdjustmentType(report?.type) ||
+                          report?.type === "payment-in" ||
+                          report?.type === "payment-out"
+                            ? PDF_FALLBACK_TEXT
+                            : report?.balance_amount
+                              ? currencyPositionFormatter(
+                                  Math.abs(report.balance_amount ?? 0),
+                                  ReportPDFInfoSection,
                                 )
                               : PDF_FALLBACK_TEXT}
-                      </PDFTableCell>
-                    )}
-
-                    {!isSwitchActive && (
+                        </PDFTableCell>
+                      )}
                       <PDFTableCell>
-                        {isPartyAdjustmentType(report?.type) ||
-                        report?.type === "payment-in" ||
-                        report?.type === "payment-out"
-                          ? PDF_FALLBACK_TEXT
-                          : report?.balance_amount
-                            ? currencyPositionFormatter(
-                                Math.abs(report.balance_amount ?? 0),
-                                ReportPDFInfoSection,
-                              )
-                            : PDF_FALLBACK_TEXT}
+                        {currencyPositionFormatter(report?.running_total ?? 0)}
                       </PDFTableCell>
-                    )}
-                    <PDFTableCell>
-                      {currencyPositionFormatter(report?.running_total ?? 0)}
-                    </PDFTableCell>
-                  </PDFTableRow>
+                    </PDFTableRow>
 
-                  {showItemsInPdf && (
-                    <BillingItemsRow
-                      scale={scale}
-                      pdfStyle={pdfStyle}
-                      items={report?.items}
-                    />
-                  )}
+                    {hasItems && (
+                      <BillingItemsHeaderRow
+                        scale={scale}
+                        pdfStyle={pdfStyle}
+                      />
+                    )}
+                  </View>
+
+                  {hasItems && <BillingItemsDataRows items={report.items} />}
 
                   {report?.note ? (
                     <PDFTableRow>
@@ -220,7 +227,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                       </PDFRemarksTableCell>
                     </PDFTableRow>
                   ) : null}
-                </View>
+                </Fragment>
               );
             })}
           </PDFTable>
@@ -230,10 +237,41 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
   );
 };
 
-const BillingItemsRow = ({ items, pdfStyle, scale }) => {
+const BillingItemsHeaderRow = ({ pdfStyle, scale }) => {
+  const { t } = useBridgeContext();
+  const fontWeight = 500;
+  const headerTextStyle = {
+    ...pdfStyle.bodySm,
+    fontSize: 6.4 * scale,
+    fontWeight,
+    paddingTop: 8,
+  };
+
+  return (
+    <PDFTableRow>
+      <PDFTableCellItem></PDFTableCellItem>
+      <PDFTableCellItem flexBasis="12%">
+        <Text style={headerTextStyle}>{t("items")}</Text>
+      </PDFTableCellItem>
+      <PDFTableCellItem>
+        <Text style={headerTextStyle}>{t("total")}</Text>
+      </PDFTableCellItem>
+      <PDFTableCellItem>
+        <Text style={headerTextStyle}>{t("quantity")}</Text>
+      </PDFTableCellItem>
+      <PDFTableCellItem>
+        <Text style={headerTextStyle}>{t("rate")}</Text>
+      </PDFTableCellItem>
+      <PDFTableCellItem>
+        <Text style={headerTextStyle}>{t("discount")}</Text>
+      </PDFTableCellItem>
+    </PDFTableRow>
+  );
+};
+
+const BillingItemsDataRows = ({ items }) => {
   const {
     currencyPositionFormatter,
-    t,
     quantityFormatter,
     decimalFormatter,
     numberFormatter,
@@ -241,98 +279,29 @@ const BillingItemsRow = ({ items, pdfStyle, scale }) => {
 
   if (!items || items.length === 0) return null;
 
-  const itemsList = items?.map((item) => {
-    return {
-      itemName: item.item_name,
-      total: currencyPositionFormatter(item.total),
-      quantity: `${quantityFormatter(item.quantity)} ${item.unit}`,
-      rate: currencyPositionFormatter(item.rate),
-      discount:
-        Number(item.discount_amount) > 0
-          ? `${currencyPositionFormatter(item.discount_amount)} (${numberFormatter(
-              decimalFormatter(Number(item.discount_percent)),
-            )}%)`
-          : "--",
-    };
-  });
+  return items.map((item, idx) => {
+    const discount =
+      Number(item.discount_amount) > 0
+        ? `${currencyPositionFormatter(item.discount_amount)} (${numberFormatter(
+            decimalFormatter(Number(item.discount_percent)),
+          )}%)`
+        : "--";
 
-  const fontWeight = 500;
-
-  return (
-    <>
-      <PDFTableRow>
+    return (
+      <PDFTableRow key={idx}>
         <PDFTableCellItem></PDFTableCellItem>
-        <PDFTableCellItem flexBasis="12%">
-          <Text
-            style={{
-              ...pdfStyle.bodySm,
-              fontSize: 6.4 * scale,
-              fontWeight,
-              paddingTop: 8,
-            }}
-          >
-            {t("items")}
-          </Text>
+        <PDFTableCellItem flexBasis="12%">{item.item_name}</PDFTableCellItem>
+        <PDFTableCellItem>
+          {currencyPositionFormatter(item.total)}
         </PDFTableCellItem>
         <PDFTableCellItem>
-          <Text
-            style={{
-              ...pdfStyle.bodySm,
-              fontSize: 6.4 * scale,
-              fontWeight,
-              paddingTop: 8,
-            }}
-          >
-            {t("total")}
-          </Text>
+          {`${quantityFormatter(item.quantity)} ${item.unit}`}
         </PDFTableCellItem>
         <PDFTableCellItem>
-          <Text
-            style={{
-              ...pdfStyle.bodySm,
-              fontSize: 6.4 * scale,
-              fontWeight,
-              paddingTop: 8,
-            }}
-          >
-            {t("quantity")}
-          </Text>
+          {currencyPositionFormatter(item.rate)}
         </PDFTableCellItem>
-        <PDFTableCellItem>
-          <Text
-            style={{
-              ...pdfStyle.bodySm,
-              fontSize: 6.4 * scale,
-              fontWeight,
-              paddingTop: 8,
-            }}
-          >
-            {t("rate")}
-          </Text>
-        </PDFTableCellItem>
-        <PDFTableCellItem>
-          <Text
-            style={{
-              ...pdfStyle.bodySm,
-              fontSize: 6.4 * scale,
-              fontWeight,
-              paddingTop: 8,
-            }}
-          >
-            {t("discount")}
-          </Text>
-        </PDFTableCellItem>
+        <PDFTableCellItem>{discount}</PDFTableCellItem>
       </PDFTableRow>
-      {itemsList?.map((item, idx) => (
-        <PDFTableRow key={idx}>
-          <PDFTableCellItem></PDFTableCellItem>
-          <PDFTableCellItem flexBasis="12%">{item?.itemName}</PDFTableCellItem>
-          <PDFTableCellItem>{item?.total}</PDFTableCellItem>
-          <PDFTableCellItem>{item?.quantity}</PDFTableCellItem>
-          <PDFTableCellItem>{item?.rate}</PDFTableCellItem>
-          <PDFTableCellItem>{item?.discount}</PDFTableCellItem>
-        </PDFTableRow>
-      ))}
-    </>
-  );
+    );
+  });
 };
