@@ -67,10 +67,9 @@ const StaffReportSection = () => {
 
   const filtersReady = Boolean(staff) && Boolean(selectedType);
 
-  // API expects action=created|updated, with date filters keyed by the action.
+  // API expects action=created|updated.
   const action =
     selectedEntriesType === "lastModifiedEntries" ? "updated" : "created";
-  const isUpdated = action === "updated";
 
   // selectedType drives the endpoint (parties / inventory-items / transactions);
   // for the transactions endpoint it also doubles as the `type` filter value.
@@ -78,22 +77,17 @@ const StaffReportSection = () => {
   const isInventoryView = selectedType === "inventory-items";
   const isTransactionsView = !isPartiesView && !isInventoryView;
 
-  // The "all transactions" option carries the full type array; its amount-wise
-  // breakdown cards only make sense when that option is selected.
-  const allTransactionsValue = staffReportTransactionTypes.find(
-    (option) => option.label === "allTransactions",
-  )?.value;
+  // The "all transactions" option sends an empty type and shows the full
+  // amount-wise breakdown; specific types show only their matching total.
   const isAllTransactions =
-    isTransactionsView && String(selectedType) === String(allTransactionsValue);
+    isTransactionsView && selectedType === "all-transactions";
 
   const filterObj = {
     staff: staff?.idx,
     selected_type: selectedType,
     action,
-    [isUpdated ? "updated_start_date" : "created_start_date"]:
-      formatDateToISOWithTime(selectedDate?.from),
-    [isUpdated ? "updated_end_date" : "created_end_date"]:
-      formatDateToISOWithTime(selectedDate?.to, false),
+    start_date: formatDateToISOWithTime(selectedDate?.from),
+    end_date: formatDateToISOWithTime(selectedDate?.to, false),
     ...(isTransactionsView
       ? { type: isAllTransactions ? "" : selectedType }
       : {}),
@@ -202,27 +196,21 @@ const StaffReportSection = () => {
     ];
   }, [cardVisibility, totalEntries, overviewData]);
 
-  // API returns created_on / modified_on; show the one matching the activity.
-  const getRowDate = (v) =>
-    selectedEntriesType === "lastModifiedEntries"
-      ? v?.modified_on
-      : v?.created_on;
-
   const STAFF_COLUMN_MAP = isPartiesView
     ? [
-        { type: "date", column: "date", accessor: getRowDate },
+        { type: "date", column: "date", accessor: (v) => v?.date },
         { column: "partyName", accessor: (v) => v?.name },
         { column: "partyType", accessor: (v) => v?.party_type },
         { column: "phoneNumber", accessor: (v) => v?.phone_number },
       ]
     : isInventoryView
       ? [
-          { type: "date", column: "date", accessor: getRowDate },
+          { type: "date", column: "date", accessor: (v) => v?.date },
           { column: "itemName", accessor: (v) => v?.name },
           { column: "itemCategory", accessor: (v) => v?.category_name },
         ]
       : [
-          { type: "date", column: "date", accessor: getRowDate },
+          { type: "date", column: "date", accessor: (v) => v?.date },
           {
             column: "txnType",
             accessor: (v) =>
@@ -378,7 +366,6 @@ const StaffReportSection = () => {
             isLoading={isLoading}
             isFetchingNextPage={isFetchingNextPage}
             reportData={reportData}
-            getRowDate={getRowDate}
             tableContainerRef={tableContainerRef}
             fetchMoreOnBottomReached={fetchMoreOnBottomReached}
             view={
@@ -400,7 +387,6 @@ function StaffReportTable({
   isLoading,
   isFetchingNextPage,
   view,
-  getRowDate,
   tableContainerRef,
   fetchMoreOnBottomReached,
 }) {
@@ -445,19 +431,14 @@ function StaffReportTable({
         {isLoading ? (
           <TableSkeleton col={colCount} />
         ) : view === "parties" ? (
-          reportData?.map((row) => (
-            <PartyRow key={row.idx} row={row} getRowDate={getRowDate} />
-          ))
+          reportData?.map((row) => <PartyRow key={row.idx} row={row} />)
         ) : view === "inventory" ? (
-          reportData?.map((row) => (
-            <InventoryRow key={row.idx} row={row} getRowDate={getRowDate} />
-          ))
+          reportData?.map((row) => <InventoryRow key={row.idx} row={row} />)
         ) : (
           reportData?.map((row) => (
             <TransactionRow
               key={row.idx}
               row={row}
-              getRowDate={getRowDate}
               paymentMethods={paymentMethods}
             />
           ))
@@ -468,10 +449,10 @@ function StaffReportTable({
   );
 }
 
-function PartyRow({ row, getRowDate }) {
+function PartyRow({ row }) {
   const router = useRouter();
   const { t } = useTranslation();
-  const date = getRowDate(row);
+  const date = row?.date;
   const isPermissionViewParty = useStaffPermissionCheck(
     row?.party_type === "supplier" ? "view_supplier" : "view_customer",
   );
@@ -497,9 +478,9 @@ function PartyRow({ row, getRowDate }) {
   );
 }
 
-function InventoryRow({ row, getRowDate }) {
+function InventoryRow({ row }) {
   const router = useRouter();
-  const date = getRowDate(row);
+  const date = row?.date;
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
     <TableRow
@@ -519,11 +500,11 @@ function InventoryRow({ row, getRowDate }) {
   );
 }
 
-function TransactionRow({ row, getRowDate, paymentMethods }) {
+function TransactionRow({ row, paymentMethods }) {
   const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
-  const date = getRowDate(row);
+  const date = row?.date;
 
   return (
     <TransactionRowWrapper transaction={row} paymentMethods={paymentMethods}>
