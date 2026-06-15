@@ -42,6 +42,7 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { CalendarTypeEnum } from "@/config/region";
 
 export default function ThermalPrinterButton({
   isLoading,
@@ -145,6 +146,8 @@ export default function ThermalPrinterButton({
   };
 
   const dateFormatter = useDateFormatter();
+  const nepaliDateFormatter = useDateFormatter(CalendarTypeEnum.bs);
+  const adDateFormatter = useDateFormatter(CalendarTypeEnum.ad);
   const currencyPositionFormatter = useCurrencyPositionFormatter({
     options: { showCurrencySymbol: country?.code === "ph" ? false : true },
   });
@@ -201,6 +204,9 @@ export default function ThermalPrinterButton({
     // };
 
     const dottedLineValue = printPageSize === "inch2" ? 32 : 48;
+
+    const showBothEnglishAndNepaliDateOnInvoice =
+      invoiceSettings?.showBothEnglishAndNepaliDateOnInvoice ?? false;
 
     encoder.initialize();
 
@@ -329,13 +335,15 @@ export default function ThermalPrinterButton({
 
     const invoiceDateCanvas = renderTwoColumnSeparateCanvasRightWrap(
       t(INVOICE_TYPE_DATE[invoiceDetails?.type]),
-      dateFormatter(new Date(invoiceDetails.date)).trim(),
+      showBothEnglishAndNepaliDateOnInvoice
+        ? adDateFormatter(new Date(invoiceDetails.date)).trim()
+        : dateFormatter(new Date(invoiceDetails.date)).trim(),
       printPageSize,
     );
 
     defaultRegex?.test(
       t(INVOICE_TYPE_DATE[invoiceDetails?.type]) +
-        dateFormatter(new Date(invoiceDetails.date)).trim(),
+        `${showBothEnglishAndNepaliDateOnInvoice ? adDateFormatter(new Date(invoiceDetails.date)).trim() : dateFormatter(new Date(invoiceDetails.date)).trim()}`,
     )
       ? encoder.image(
           invoiceDateCanvas,
@@ -346,10 +354,36 @@ export default function ThermalPrinterButton({
       : encoder.line(
           formatTwoColumn(
             t(INVOICE_TYPE_DATE[invoiceDetails?.type]),
-            dateFormatter(new Date(invoiceDetails.date)).trim(),
+            showBothEnglishAndNepaliDateOnInvoice
+              ? adDateFormatter(new Date(invoiceDetails.date)).trim()
+              : dateFormatter(new Date(invoiceDetails.date)).trim(),
             printPageSize,
           ),
         );
+
+    if (showBothEnglishAndNepaliDateOnInvoice) {
+      const nepaliDateCanvas = renderTwoColumnSeparateCanvasRightWrap(
+        t("miti"),
+        nepaliDateFormatter(new Date(invoiceDetails.date)).trim(),
+        printPageSize,
+      );
+      defaultRegex?.test(
+        t("miti") + nepaliDateFormatter(new Date(invoiceDetails.date)).trim(),
+      )
+        ? encoder.image(
+            nepaliDateCanvas,
+            nepaliDateCanvas.width,
+            nepaliDateCanvas.height,
+            "atkinson",
+          )
+        : encoder.line(
+            formatTwoColumn(
+              t("miti"),
+              nepaliDateFormatter(new Date(invoiceDetails.date)).trim(),
+              printPageSize,
+            ),
+          );
+    }
 
     const dueDateText = isQuotation ? `${t("validUpto")}:` : `${t("dueDate")}:`;
 

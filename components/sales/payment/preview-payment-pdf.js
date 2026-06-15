@@ -41,6 +41,8 @@ const PaymentDetailSection = ({ paymentDetails }) => {
     t,
     country,
     dateFormatter,
+    nepaliDateFormatter,
+    adDateFormatter,
     currencyPositionFormatter,
     invoiceSettings,
   } = useBridgeContext();
@@ -55,6 +57,9 @@ const PaymentDetailSection = ({ paymentDetails }) => {
     invoiceSettings?.showPartyBalanceOnInvoice &&
     paymentDetails?.party_details?.balance &&
     isPermissionViewParty;
+
+  const showBothEnglishAndNepaliDateOnInvoice =
+    invoiceSettings?.showBothEnglishAndNepaliDateOnInvoice ?? false;
   return (
     <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
       <View style={pdfStyle.paymentDetailCol}>
@@ -104,10 +109,22 @@ const PaymentDetailSection = ({ paymentDetails }) => {
           label={`${t("date")}`}
           value={
             paymentDetails?.date
-              ? dateFormatter(new Date(paymentDetails.date))
+              ? showBothEnglishAndNepaliDateOnInvoice
+                ? adDateFormatter(new Date(paymentDetails.date))
+                : dateFormatter(new Date(paymentDetails.date))
               : null
           }
         />
+        {showBothEnglishAndNepaliDateOnInvoice && (
+          <InfoText
+            label={`${t("miti")}:`}
+            value={
+              paymentDetails?.date
+                ? nepaliDateFormatter(new Date(paymentDetails.date))
+                : null
+            }
+          />
+        )}
         <InfoText
           label={`${t("paymentMode")}:`}
           value={paymentDetails?.from_account_name}
