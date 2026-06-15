@@ -827,7 +827,6 @@ const PDFTableCell = ({
 };
 
 function lineBreakForNonSpacedCharacter(character, charWidth = 15) {
-  console.log(character);
   // This regex checks for bangla, nepali and emoji characters
   const regex = /[\u0900-\u097F\u0980-\u09FF\u{1F000}-\u{1FAFF}]/u;
 

@@ -37,9 +37,15 @@ const ReportsStaffCombobox = React.forwardRef(function (
       gcTime: 0,
     });
 
+  const normalizedQuery = debouncedQuery.trim().toLowerCase();
   const staffsData = data?.pages
     .flatMap((page) => page.results)
-    ?.filter((staff) => staff.status === "accepted");
+    ?.filter((staff) => staff.status === "accepted")
+    ?.filter((staff) =>
+      normalizedQuery
+        ? staff.name?.toLowerCase().includes(normalizedQuery)
+        : true,
+    );
   const staffsCount = staffsData?.length ?? 0;
 
   const [selectContainerRef, fetchMoreOnBottomReached] =

@@ -247,8 +247,6 @@ function StockForm({
   const isPermissionEditStock = useStaffPermissionCheck("edit_adjustments");
   const isPermissionDeleteStock = useStaffPermissionCheck("delete_adjustments");
 
-  console.log({ type });
-
   return (
     <Form {...form}>
       <form

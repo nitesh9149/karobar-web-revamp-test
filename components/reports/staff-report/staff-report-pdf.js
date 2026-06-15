@@ -24,12 +24,6 @@ import {
 } from "../all-transactions-report/all-transactions-report-section";
 import { isSameDay } from "date-fns";
 
-// API returns created_on / modified_on; pick the one matching the activity.
-const getReportDate = (report, activityValue) =>
-  activityValue === "lastModifiedEntries"
-    ? report?.modified_on
-    : report?.created_on;
-
 const StaffPdfInfoSection = ({ pdfProps, children }) => {
   const { pdfStyle } = usePDFStyle();
   const { t, dateFormatter } = useBridgeContext();
@@ -114,7 +108,7 @@ const StaffReportPartiesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>{t("phoneNumber")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = getReportDate(report, pdfProps?.activityValue);
+              const date = report?.date;
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -165,7 +159,7 @@ const StaffReportInventoryPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>{t("itemCategory")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = getReportDate(report, pdfProps?.activityValue);
+              const date = report?.date;
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -270,7 +264,7 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => {
-                const date = getReportDate(report, pdfProps?.activityValue);
+                const date = report?.date;
                 return (
                   <PDFTableRow key={report.idx}>
                     <PDFTableCell>
