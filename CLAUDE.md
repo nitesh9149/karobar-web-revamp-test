@@ -46,6 +46,8 @@ DashboardLayoutWrapper(ItemsListPage);   // or ProtectedLayoutWrapper(...)
 - The React Query client is configured in `context/global.js`: `retry: 0`, no refetch on window focus, and a global `onError` that toasts a permission message on any `403`.
 - API responses are typically `snake_case`; convert with `snakeToCamelCase` from `@/utils` (see `stores/business.js`).
 
+**Local Next.js API routes** live in `pages/api/` (these run server-side, separate from the main backend): `firebase.ts` (server-side fetch of Firebase Remote Config flags), `proxy-image.js` (image proxy gated by an `ALLOWED_HOSTS` allowlist of per-region S3 buckets — add new hosts there), and `encrypt.js` (JWT signing via `jose`). Most app data still goes through the backend via `authAxios`; reach for an API route only when you need a server-side secret or a proxy.
+
 ## State management
 
 Zustand stores in `stores/`:
@@ -59,6 +61,7 @@ Zustand stores in `stores/`:
 - **`features/`** — primary unit of organization (~21 features: subscription, parties, inventory, quick-pos, transaction, reports, etc.). Each has a `components/` folder and optionally its own services/queries.
 - **`components/ui/`** — shadcn-style design system built on Radix primitives + `class-variance-authority` + `tailwind-merge` (use the `cn` helper from `@/utils`).
 - **`components/`** (root) — shared app-level components not tied to one feature.
+- **`components/reports/`** — the report UI lives here, not under `features/reports/`. **Reports is the exception** to the per-feature pattern: `features/reports/` holds only the data layer (`services.js`, `queries-mutations.js`, `utils.ts`) while each report type gets a folder under `components/reports/` (e.g. `day-book-report`, `profit-and-loss-report`, `vat-sales-report`, `stock-summary-report`, `cash-in-hand-statement`, `party-statement`, `staff-report`, …). Shared report scaffolding sits alongside: `report-pdf.js` / `reports-pdf-components.js` (`@react-pdf/renderer` building blocks), `report-navigation-section.js`, `report-card.js`, and `static-data.js` (shared filter option lists, e.g. invoice/transaction-type dropdowns). `pages/reports/[type].js` dispatches on the URL `type` param via a `switch` that renders the matching `*ReportSection` component. Add a new report by creating a folder under `components/reports/` and adding a `case` to that switch.
 - **`layouts/`** — `dashboard`, `settings`, `protected`, etc. (header + sidebar shells).
 - **`hooks/`** — many region/locale-aware formatters (currency, dates, Nepali numbers, decimal places). Use these rather than formatting inline.
 - **`utils.ts`** — large shared utilities helper (`cn`, case converters, business helpers).
