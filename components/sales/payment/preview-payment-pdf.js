@@ -199,7 +199,8 @@ const SignatureSection = () => {
   const { pdfStyle } = usePDFStyle();
   const { t, business, invoiceSettings } = useBridgeContext();
 
-  if (!invoiceSettings?.showSignatureOnInvoice) return null;
+  if (!invoiceSettings?.showSignatureOnInvoice || !business?.signature)
+    return null;
 
   return (
     <View

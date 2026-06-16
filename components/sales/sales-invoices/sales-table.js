@@ -64,8 +64,9 @@ import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUploadSkeleton } from "../transactions-form-skeletons";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { CalendarTypeEnum } from "@/config/region";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { BlobProvider, PDFDownloadLink } from "@react-pdf/renderer";
+import { pdf } from "@react-pdf/renderer";
 import { BridgeContextProvider } from "@/context/bridge-context";
 import {
   CompactPreviewInvoicePdf,
@@ -393,6 +394,8 @@ const SalesDialogContent = ({
   const targetRef = useRef(null);
   const country = useUserCountry();
   const dateFormatter = useDateFormatter();
+  const nepaliDateFormatter = useDateFormatter(CalendarTypeEnum.bs);
+  const adDateFormatter = useDateFormatter(CalendarTypeEnum.ad);
   const { preferences, user } = useUserStore();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -491,6 +494,8 @@ const SalesDialogContent = ({
     business,
     invoiceSettings,
     dateFormatter,
+    nepaliDateFormatter,
+    adDateFormatter,
     quantityFormatter,
     currencyPositionFormatter,
     numberToWordFormatter,
@@ -527,6 +532,20 @@ const SalesDialogContent = ({
       />
     );
 
+  const [isGeneratingPrint, setIsGeneratingPrint] = useState(false);
+  const [isGeneratingDownload, setIsGeneratingDownload] = useState(false);
+
+  // Build the PDF document only when the user asks for it. Rendering both the
+  // print and download documents eagerly (the old BlobProvider + PDFDownloadLink
+  // approach) kicked off two concurrent react-pdf layout passes on the shared
+  // yoga-layout WASM engine, which races during init and throws
+  // "BindingError: Expected null or instance of Config".
+  const buildPdfDocument = () => (
+    <BridgeContextProvider value={contextValues}>
+      {previewInvoiceStyle}
+    </BridgeContextProvider>
+  );
+
   const handlePrint = (url) => {
     if (url) {
       const iframe = targetRef.current;
@@ -534,7 +553,39 @@ const SalesDialogContent = ({
       iframe.onload = () => {
         iframe.contentWindow.focus();
         iframe.contentWindow.print();
+        URL.revokeObjectURL(url);
       };
+    }
+  };
+
+  const handlePrintClick = async () => {
+    if (isGeneratingPrint) return;
+    try {
+      setIsGeneratingPrint(true);
+      const blob = await pdf(buildPdfDocument()).toBlob();
+      handlePrint(URL.createObjectURL(blob));
+      mixpanel.trackViewTransactionAction({ type, print: true });
+    } finally {
+      setIsGeneratingPrint(false);
+    }
+  };
+
+  const handleDownloadClick = async () => {
+    if (isGeneratingDownload) return;
+    try {
+      setIsGeneratingDownload(true);
+      const blob = await pdf(buildPdfDocument()).toBlob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${invoiceDetails?.party_details?.name || "Cash"} ${
+        INVOICE_TYPE_TITLE[invoiceDetails?.type]
+      }.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+      mixpanel.trackViewTransactionAction({ type, download: true });
+    } finally {
+      setIsGeneratingDownload(false);
     }
   };
 
@@ -1010,73 +1061,39 @@ const SalesDialogContent = ({
                     invoiceDetails={invoiceDetails}
                   />
                 ) : (
-                  <BlobProvider
-                    document={
-                      <BridgeContextProvider value={contextValues}>
-                        {previewInvoiceStyle}
-                      </BridgeContextProvider>
-                    }
-                  >
-                    {({ url, loading, error }) => (
-                      <button
-                        className={cn(
-                          buttonVariants({
-                            size: 2,
-                            intent: "outline",
-                            disabled: isLoading || loading || !!error,
-                            className: "cursor-pointer",
-                          }),
-                        )}
-                        onClick={() => {
-                          handlePrint(url);
-                          mixpanel.trackViewTransactionAction({
-                            type,
-                            print: true,
-                          });
-                        }}
-                      >
-                        <span>
-                          <PrintIcon />
-                        </span>
-                        {t("printPDF")}
-                      </button>
+                  <button
+                    className={cn(
+                      buttonVariants({
+                        size: 2,
+                        intent: "outline",
+                        disabled: isLoading || isGeneratingPrint,
+                        className: "cursor-pointer",
+                      }),
                     )}
-                  </BlobProvider>
+                    onClick={handlePrintClick}
+                  >
+                    <span>
+                      <PrintIcon />
+                    </span>
+                    {t("printPDF")}
+                  </button>
                 )}
 
                 {invoiceSettings?.defaultPrintType !== "thermal" && (
-                  <PDFDownloadLink
-                    document={
-                      <BridgeContextProvider value={contextValues}>
-                        {previewInvoiceStyle}
-                      </BridgeContextProvider>
-                    }
-                    fileName={`${invoiceDetails?.party_details?.name || "Cash"} ${
-                      INVOICE_TYPE_TITLE[invoiceDetails?.type]
-                    }.pdf`}
-                  >
-                    {({ loading, error }) => (
-                      <button
-                        onClick={() => {
-                          mixpanel.trackViewTransactionAction({
-                            type,
-                            download: true,
-                          });
-                        }}
-                        className={cn(
-                          buttonVariants({
-                            size: 2,
-                            disabled: isLoading || loading || !!error,
-                          }),
-                        )}
-                      >
-                        <span>
-                          <DownloadIcon />
-                        </span>
-                        {t("downloadPDF")}
-                      </button>
+                  <button
+                    onClick={handleDownloadClick}
+                    className={cn(
+                      buttonVariants({
+                        size: 2,
+                        disabled: isLoading || isGeneratingDownload,
+                      }),
                     )}
-                  </PDFDownloadLink>
+                  >
+                    <span>
+                      <DownloadIcon />
+                    </span>
+                    {t("downloadPDF")}
+                  </button>
                 )}
                 <iframe ref={targetRef} className="hidden" />
               </div>
