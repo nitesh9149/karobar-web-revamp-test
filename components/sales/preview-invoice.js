@@ -9,6 +9,7 @@ import { Skeleton } from "../ui/skeleton";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { CalendarTypeEnum } from "@/config/region";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
@@ -55,6 +56,8 @@ const PreviewInvoice = () => {
 
   const preferences = useUserStore((state) => state.preferences);
   const dateFormatter = useDateFormatter();
+  const nepaliDateFormatter = useDateFormatter(CalendarTypeEnum.bs);
+  const adDateFormatter = useDateFormatter(CalendarTypeEnum.ad);
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
@@ -106,6 +109,8 @@ const PreviewInvoice = () => {
     business,
     invoiceSettings,
     dateFormatter,
+    nepaliDateFormatter,
+    adDateFormatter,
     currencyPositionFormatter,
     numberToWordFormatter,
     translateTypeWithNumber,

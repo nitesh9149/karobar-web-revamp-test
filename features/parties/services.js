@@ -126,8 +126,20 @@ async function createPartyAdjustments(payload) {
   return response.data;
 }
 
-async function updatePartyAdjustments({ idx, ...rest }) {
-  const response = await authAxios.patch(`/party-adjustments/${idx}/`, rest);
+async function updatePartyAdjustments(payload) {
+  // Support both FormData ({ idx, formData }) and plain object payloads ({ idx, ...rest })
+  const isFormDataPayload =
+    payload &&
+    typeof payload === "object" &&
+    payload.formData instanceof FormData;
+  const idx = payload.idx;
+  const body = isFormDataPayload
+    ? payload.formData
+    : (() => {
+        const { idx: _omit, ...rest } = payload;
+        return rest;
+      })();
+  const response = await authAxios.patch(`/party-adjustments/${idx}/`, body);
   return response.data;
 }
 

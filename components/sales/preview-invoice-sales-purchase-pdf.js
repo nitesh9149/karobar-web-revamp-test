@@ -133,7 +133,8 @@ const InvoiceDetailsection = ({
   type = "standard",
   invoiceSettings,
 }) => {
-  const { t, dateFormatter, country } = useBridgeContext();
+  const { t, dateFormatter, nepaliDateFormatter, adDateFormatter, country } =
+    useBridgeContext();
   const { pdfStyle, scale } = usePDFStyle();
   const { currencyPositionFormatter } = useBridgeContext();
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
@@ -150,6 +151,9 @@ const InvoiceDetailsection = ({
 
   const showPartyBalanceOnInvoice =
     invoiceSettings?.showPartyBalanceOnInvoice && isPermissionViewParty;
+
+  const showBothEnglishAndNepaliDateOnInvoice =
+    invoiceSettings?.showBothEnglishAndNepaliDateOnInvoice ?? false;
 
   return (
     <>
@@ -200,10 +204,22 @@ const InvoiceDetailsection = ({
               label={`${t(INVOICE_TYPE_DATE[invoiceDetails?.type])}:`}
               value={
                 invoiceDetails?.date
-                  ? dateFormatter(new Date(invoiceDetails.date))
+                  ? showBothEnglishAndNepaliDateOnInvoice
+                    ? adDateFormatter(new Date(invoiceDetails.date))
+                    : dateFormatter(new Date(invoiceDetails.date))
                   : null
               }
             />
+            {showBothEnglishAndNepaliDateOnInvoice && (
+              <InfoText
+                label={`${t("miti")}:`}
+                value={
+                  invoiceDetails?.date
+                    ? nepaliDateFormatter(new Date(invoiceDetails.date))
+                    : null
+                }
+              />
+            )}
             <InfoText
               label={`${t("paymentMode")}:`}
               value={
@@ -240,7 +256,17 @@ const InvoiceDetailsection = ({
             label={`${t(INVOICE_TYPE_DATE[invoiceDetails?.type])}:`}
             value={
               invoiceDetails?.date
-                ? dateFormatter(new Date(invoiceDetails.date))
+                ? showBothEnglishAndNepaliDateOnInvoice
+                  ? adDateFormatter(new Date(invoiceDetails.date))
+                  : dateFormatter(new Date(invoiceDetails.date))
+                : null
+            }
+          />
+          <InfoTextCompact
+            label={`${t("miti")}:`}
+            value={
+              invoiceDetails?.date
+                ? nepaliDateFormatter(new Date(invoiceDetails.date))
                 : null
             }
           />
@@ -299,8 +325,14 @@ const InvoiceDetailsection = ({
 };
 const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
   const { pdfStyle, scale } = usePDFStyle();
-  const { t, country, currencyPositionFormatter, dateFormatter } =
-    useBridgeContext();
+  const {
+    t,
+    country,
+    currencyPositionFormatter,
+    dateFormatter,
+    nepaliDateFormatter,
+    adDateFormatter,
+  } = useBridgeContext();
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceLabel = t(BALANCE_LABEL_MAPPINGS_THERMAL[partyStatus]) + ":";
   const isQuotation = invoiceDetails?.type === "estimate";
@@ -315,6 +347,9 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
   const isPaymentCredit = !isQuotation
     ? Number(invoiceDetails?.used_amount) === 0
     : false;
+
+  const showBothEnglishAndNepaliDateOnInvoice =
+    invoiceSettings?.showBothEnglishAndNepaliDateOnInvoice ?? false;
 
   return (
     <View
@@ -333,10 +368,23 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
         label={`${t(INVOICE_TYPE_DATE[invoiceDetails?.type])}:`}
         value={
           invoiceDetails?.date
-            ? dateFormatter(new Date(invoiceDetails.date))
+            ? showBothEnglishAndNepaliDateOnInvoice
+              ? adDateFormatter(new Date(invoiceDetails.date))
+              : dateFormatter(new Date(invoiceDetails.date))
             : null
         }
       />
+
+      {showBothEnglishAndNepaliDateOnInvoice && (
+        <InfoTextThermal
+          label={`${t("miti")}:`}
+          value={
+            invoiceDetails?.date
+              ? nepaliDateFormatter(new Date(invoiceDetails.date))
+              : null
+          }
+        />
+      )}
 
       <InfoTextThermal
         label={`${isQuotation ? t("validUpto") : t("dueDate")}:`}
@@ -1431,7 +1479,8 @@ const SignatureSection = () => {
   const { pdfStyle } = usePDFStyle();
   const { t, business, invoiceSettings } = useBridgeContext();
 
-  if (!invoiceSettings?.showSignatureOnInvoice) return null;
+  if (!invoiceSettings?.showSignatureOnInvoice || !business?.signature)
+    return null;
 
   return (
     <View
@@ -1460,7 +1509,8 @@ const SignatureSectionThermal = () => {
   const { pdfStyle } = usePDFStyle();
   const { t, business, invoiceSettings } = useBridgeContext();
 
-  if (!invoiceSettings?.showSignatureOnInvoice) return null;
+  if (!invoiceSettings?.showSignatureOnInvoice || !business?.signature)
+    return null;
 
   return (
     <View

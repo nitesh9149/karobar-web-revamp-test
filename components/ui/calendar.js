@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
-import {} from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
 import { useUserStore } from "@/stores/user";
-import { CalendarTypeEnum } from "@/config/region";
+import { CalendarTypeEnum, region as regionConfig } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
 import {
   EPOCH_YEAR,
@@ -15,13 +14,49 @@ import {
 import { useLanguage } from "@/hooks/use-language";
 import { useNepaliCalendarLanguageCode } from "@/hooks/use-nepali-calendar-language-code";
 
-function Calendar(props) {
-  const calendarType = useUserStore((state) => state.preferences.calendarType);
+function Calendar({ showCalendarTypeSwitch = true, ...props }) {
+  const preferredCalendarType = useUserStore(
+    (state) => state.preferences.calendarType,
+  );
+  const [calendarType, setCalendarType] = useState(preferredCalendarType);
+
+  const switchButton = showCalendarTypeSwitch ? (
+    <SwitchCalendarTypeButton
+      calendarType={calendarType}
+      setCalendarType={setCalendarType}
+    />
+  ) : null;
 
   return CalendarTypeEnum.bs === calendarType ? (
-    <NepaliCalendar {...props} />
+    <NepaliCalendar {...props} switchCalendarTypeButton={switchButton} />
   ) : (
-    <StandardCalendar {...props} />
+    <StandardCalendar {...props} switchCalendarTypeButton={switchButton} />
+  );
+}
+
+function SwitchCalendarTypeButton({ calendarType, setCalendarType }) {
+  // Only render when the region actually supports both calendar types.
+  const supportsBoth =
+    regionConfig.calendarTypes.includes(CalendarTypeEnum.ad) &&
+    regionConfig.calendarTypes.includes(CalendarTypeEnum.bs);
+
+  if (!supportsBoth) return null;
+
+  const isBS = calendarType === CalendarTypeEnum.bs;
+  const targetType = isBS ? CalendarTypeEnum.ad : CalendarTypeEnum.bs;
+
+  return (
+    <Button
+      intent="plain"
+      size="1"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setCalendarType(targetType);
+      }}
+    >
+      Switch to {targetType}
+    </Button>
   );
 }
 
@@ -30,6 +65,7 @@ function StandardCalendar({
   classNames,
   selected,
   showOutsideDays = true,
+  switchCalendarTypeButton,
   ...props
 }) {
   const [language] = useLanguage();
@@ -88,6 +124,17 @@ function StandardCalendar({
       components={{
         IconLeft: () => <ChevronLeft />,
         IconRight: () => <ChevronLeft className="rotate-180" />,
+        CaptionLabel: ({ displayMonth }) => (
+          <div className="flex flex-col items-center">
+            <span className="text-14 text-default font-medium">
+              {displayMonth.toLocaleString(
+                language.dateLocale?.code ?? undefined,
+                { month: "long", year: "numeric" },
+              )}
+            </span>
+            {switchCalendarTypeButton}
+          </div>
+        ),
       }}
       {...props}
     />
@@ -101,8 +148,8 @@ function NepaliCalendar({
   onSelect,
   className,
   disabled,
+  switchCalendarTypeButton,
 }) {
-  console.log({ disabled });
   const nepaliCalendarLanguageCode = useNepaliCalendarLanguageCode();
 
   const [month, setMonth] = useState(() => {
@@ -303,8 +350,9 @@ function NepaliCalendar({
             </Button>
           )}
 
-          <div className="text-14 text-default font-medium">
+          <div className="text-14 text-default font-medium flex flex-col items-center">
             {monthName} {year}
+            {switchCalendarTypeButton}
           </div>
 
           {EPOCH_YEAR + monthDaysMappings.length - 1 === year ? null : (
@@ -326,7 +374,7 @@ function NepaliCalendar({
                   key={weekName}
                   className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14"
                 >
-                  {weekName}
+                  {weekName.slice(0, 2)}
                 </span>
               ),
             )}
@@ -342,8 +390,6 @@ function NepaliCalendar({
                 typeof disabled === "function"
                   ? disabled(date.toJsDate())
                   : disabled;
-
-              console.log({ disableDay, date: date.getDate() });
 
               const rangePosition =
                 mode === "range" ? getRangeValue(date) : null;

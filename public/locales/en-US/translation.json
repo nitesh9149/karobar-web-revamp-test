@@ -518,7 +518,7 @@
   "prepareForPDFDownload": "Preparing pdf file. Please Wait..",
   "dayBookReport": "Day Book Report",
   "searchEntries": "Search entries",
-  "totalEntries": "Total entries",
+  "totalEntries": "Total Entries",
   "netAmount": "Net Amount",
   "transactionType": "Transaction Type",
   "allTransactionsReport": "All Transactions Report",
@@ -1840,5 +1840,6 @@
   "salesOrder": "Sales Order",
   "purchaseOrder": "Purchase Order",
   "types": "Types",
-  "activity": "Activity"
+  "activity": "Activity",
+  "selectStaffToViewReport": "Select Staff to View Report"
 }

@@ -38,6 +38,7 @@ import { Trans, useTranslation } from "@/lib/next-i18next";
 import { useThermalPrint } from "@/context/thermal-print-context";
 import { JSPrintManager as JSPM } from "jsprintmanager";
 import { region } from "@/config/region";
+import { CalendarTypeEnum } from "@/config/region/calendar-type";
 
 export const ManageInvoiceSettingsSection = ({ paymentMethods }) => {
   const { t } = useTranslation();
@@ -766,6 +767,15 @@ function getCustomizationOptions(country, printType) {
     //   value: "showItemImageOnInvoice",
     //   mutateValue: "show_item_image_on_invoice",
     // },
+    region.calendarTypes?.includes(CalendarTypeEnum.ad) &&
+    region.calendarTypes?.includes(CalendarTypeEnum.bs)
+      ? {
+          title: "showBothEnglishAndNepaliDateOnInvoice",
+          value: "showBothEnglishAndNepaliDateOnInvoice",
+          mutateValue: "show_both_english_and_nepali_date_on_invoice",
+          trackingName: "showBothEnglishAndNepaliDate",
+        }
+      : null,
     {
       title: "showItemUnitOnInvoice",
       value: "showItemUnitOnInvoice",

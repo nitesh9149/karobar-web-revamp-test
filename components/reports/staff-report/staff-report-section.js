@@ -39,6 +39,12 @@ import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 import { formatDateToISOWithTime } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useRouter } from "next/router";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import mixpanel from "@/lib/mixpanel";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { DateTooltip } from "@/components/date-tooltip";
 
 const entriesOptions = [
   { label: "createdEntries", value: "createdEntries" },
@@ -47,8 +53,11 @@ const entriesOptions = [
 
 const StaffReportSection = () => {
   const { t } = useTranslation();
+  const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const [staff, setStaff] = useState(null);
-  const [selectedType, setSelectedType] = useState(null);
+  const [selectedType, setSelectedType] = useState(
+    staffReportTransactionTypes[0].value,
+  );
   const [selectedEntriesType, setSelectedEntriesType] = useState(
     entriesOptions[0].value,
   );
@@ -58,10 +67,9 @@ const StaffReportSection = () => {
 
   const filtersReady = Boolean(staff) && Boolean(selectedType);
 
-  // API expects action=created|updated, with date filters keyed by the action.
+  // API expects action=created|updated.
   const action =
     selectedEntriesType === "lastModifiedEntries" ? "updated" : "created";
-  const isUpdated = action === "updated";
 
   // selectedType drives the endpoint (parties / inventory-items / transactions);
   // for the transactions endpoint it also doubles as the `type` filter value.
@@ -69,22 +77,17 @@ const StaffReportSection = () => {
   const isInventoryView = selectedType === "inventory-items";
   const isTransactionsView = !isPartiesView && !isInventoryView;
 
-  // The "all transactions" option carries the full type array; its amount-wise
-  // breakdown cards only make sense when that option is selected.
-  const allTransactionsValue = staffReportTransactionTypes.find(
-    (option) => option.label === "allTransactions",
-  )?.value;
+  // The "all transactions" option sends an empty type and shows the full
+  // amount-wise breakdown; specific types show only their matching total.
   const isAllTransactions =
-    isTransactionsView && String(selectedType) === String(allTransactionsValue);
+    isTransactionsView && selectedType === "all-transactions";
 
   const filterObj = {
     staff: staff?.idx,
     selected_type: selectedType,
     action,
-    [isUpdated ? "updated_start_date" : "created_start_date"]:
-      formatDateToISOWithTime(selectedDate?.from),
-    [isUpdated ? "updated_end_date" : "created_end_date"]:
-      formatDateToISOWithTime(selectedDate?.to, false),
+    start_date: formatDateToISOWithTime(selectedDate?.from),
+    end_date: formatDateToISOWithTime(selectedDate?.to, false),
     ...(isTransactionsView
       ? { type: isAllTransactions ? "" : selectedType }
       : {}),
@@ -193,29 +196,31 @@ const StaffReportSection = () => {
     ];
   }, [cardVisibility, totalEntries, overviewData]);
 
-  // API returns created_on / modified_on; show the one matching the activity.
-  const getRowDate = (v) =>
-    selectedEntriesType === "lastModifiedEntries"
-      ? v?.modified_on
-      : v?.created_on;
-
   const STAFF_COLUMN_MAP = isPartiesView
     ? [
-        { type: "date", column: "date", accessor: getRowDate },
+        { type: "date", column: "date", accessor: (v) => v?.date },
         { column: "partyName", accessor: (v) => v?.name },
         { column: "partyType", accessor: (v) => v?.party_type },
         { column: "phoneNumber", accessor: (v) => v?.phone_number },
       ]
     : isInventoryView
       ? [
-          { type: "date", column: "date", accessor: getRowDate },
+          { type: "date", column: "date", accessor: (v) => v?.date },
           { column: "itemName", accessor: (v) => v?.name },
           { column: "itemCategory", accessor: (v) => v?.category_name },
         ]
       : [
-          { type: "date", column: "date", accessor: getRowDate },
-          { column: "txnType", accessor: (v) => v?.type },
-          { column: "name", accessor: (v) => v?.party_name },
+          { type: "date", column: "date", accessor: (v) => v?.date },
+          {
+            column: "txnType",
+            accessor: (v) =>
+              translateTypeWithNumber({
+                type: v?.type,
+                number: v?.number,
+                manualNumber: v?.manual_number,
+              }),
+          },
+          { column: "name", accessor: (v) => getNameFromTransactionType(v, t) },
           {
             type: "amount",
             column: "totalAmount",
@@ -353,7 +358,7 @@ const StaffReportSection = () => {
           </ReportCardWrapper>
         )}
         {!filtersReady ? (
-          <NotFoundSection />
+          <NotFoundSection title="selectStaffToViewReport" />
         ) : !isLoading && reportCount < 1 ? (
           <NotFoundSection />
         ) : (
@@ -361,7 +366,6 @@ const StaffReportSection = () => {
             isLoading={isLoading}
             isFetchingNextPage={isFetchingNextPage}
             reportData={reportData}
-            getRowDate={getRowDate}
             tableContainerRef={tableContainerRef}
             fetchMoreOnBottomReached={fetchMoreOnBottomReached}
             view={
@@ -383,11 +387,11 @@ function StaffReportTable({
   isLoading,
   isFetchingNextPage,
   view,
-  getRowDate,
   tableContainerRef,
   fetchMoreOnBottomReached,
 }) {
   const { t } = useTranslation();
+  const { data: paymentMethods } = usePaymentAccounts();
 
   const colCount = view === "parties" ? 4 : view === "inventory" ? 3 : 6;
 
@@ -427,16 +431,16 @@ function StaffReportTable({
         {isLoading ? (
           <TableSkeleton col={colCount} />
         ) : view === "parties" ? (
-          reportData?.map((row) => (
-            <PartyRow key={row.idx} row={row} getRowDate={getRowDate} />
-          ))
+          reportData?.map((row) => <PartyRow key={row.idx} row={row} />)
         ) : view === "inventory" ? (
-          reportData?.map((row) => (
-            <InventoryRow key={row.idx} row={row} getRowDate={getRowDate} />
-          ))
+          reportData?.map((row) => <InventoryRow key={row.idx} row={row} />)
         ) : (
           reportData?.map((row) => (
-            <TransactionRow key={row.idx} row={row} getRowDate={getRowDate} />
+            <TransactionRow
+              key={row.idx}
+              row={row}
+              paymentMethods={paymentMethods}
+            />
           ))
         )}
         {isFetchingNextPage && <TableSkeleton row={5} col={colCount} />}
@@ -445,13 +449,26 @@ function StaffReportTable({
   );
 }
 
-function PartyRow({ row, getRowDate }) {
-  const dateFormatter = useDateFormatter();
+function PartyRow({ row }) {
+  const router = useRouter();
   const { t } = useTranslation();
-  const date = getRowDate(row);
+  const date = row?.date;
+  const isPermissionViewParty = useStaffPermissionCheck(
+    row?.party_type === "supplier" ? "view_supplier" : "view_customer",
+  );
   return (
-    <TableRow>
-      <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
+    <TableRow
+      className="cursor-pointer"
+      onClick={() => {
+        if (isPermissionViewParty) {
+          router.push(`/parties/${row.idx}`);
+        }
+        mixpanel.trackViewTransactionDetail(row?.party_type);
+      }}
+    >
+      <TableCell>
+        {date ? <DateTooltip date={date} /> : TABLE_FALLBACK_TEXT}
+      </TableCell>
       <TableCell>{row?.name || TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>
         {row?.party_type ? t(row.party_type) : TABLE_FALLBACK_TEXT}
@@ -461,28 +478,39 @@ function PartyRow({ row, getRowDate }) {
   );
 }
 
-function InventoryRow({ row, getRowDate }) {
-  const dateFormatter = useDateFormatter();
-  const date = getRowDate(row);
+function InventoryRow({ row }) {
+  const router = useRouter();
+  const date = row?.date;
+  const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
-    <TableRow>
-      <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
+    <TableRow
+      className="cursor-pointer"
+      onClick={() => {
+        if (isPermissionViewItem) {
+          router.push(`/inventory/item-detail/${row.idx}`);
+        }
+      }}
+    >
+      <TableCell>
+        {date ? <DateTooltip date={date} /> : TABLE_FALLBACK_TEXT}
+      </TableCell>
       <TableCell>{row?.name || TABLE_FALLBACK_TEXT}</TableCell>
       <TableCell>{row?.category_name || TABLE_FALLBACK_TEXT}</TableCell>
     </TableRow>
   );
 }
 
-function TransactionRow({ row, getRowDate }) {
+function TransactionRow({ row, paymentMethods }) {
   const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
-  const dateFormatter = useDateFormatter();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
-  const date = getRowDate(row);
+  const date = row?.date;
 
   return (
-    <TableRow>
-      <TableCell>{date ? dateFormatter(date) : TABLE_FALLBACK_TEXT}</TableCell>
+    <TransactionRowWrapper transaction={row} paymentMethods={paymentMethods}>
+      <TableCell>
+        {date ? <DateTooltip date={date} /> : TABLE_FALLBACK_TEXT}
+      </TableCell>
       <TableCell>
         {translateTypeWithNumber({
           type: row.type,
@@ -506,7 +534,7 @@ function TransactionRow({ row, getRowDate }) {
           ? currencyPositionFormatter(row.balance_amount)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
-    </TableRow>
+    </TransactionRowWrapper>
   );
 }
 

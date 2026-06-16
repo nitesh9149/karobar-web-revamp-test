@@ -58,17 +58,7 @@ const reportTransactionTypes = [
 const staffReportTransactionTypes = [
   {
     label: "allTransactions",
-    value: [
-      "sale",
-      "purchase",
-      "payment-in",
-      "payment-out",
-      "sale-return",
-      "purchase-return",
-      "expense",
-      "income",
-      "estimate",
-    ],
+    value: "all-transactions",
   },
   { label: "inventoryItems", value: "inventory-items" },
   { label: "parties", value: "parties" },
@@ -81,6 +71,8 @@ const staffReportTransactionTypes = [
   { label: "otherIncome", value: "income" },
   { label: "salesReturn", value: "sale-return" },
   { label: "purchaseReturn", value: "purchase-return" },
+  { label: "addBalance", value: "add-balance" },
+  { label: "reduceBalance", value: "reduce-balance" },
   // { label: "deliveryNote", value: "delivery-note" },
   // { label: "salesOrder", value: "sales-order" },
   // { label: "purchaseOrder", value: "purchase-order" },

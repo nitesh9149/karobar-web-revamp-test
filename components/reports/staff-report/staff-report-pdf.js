@@ -22,16 +22,17 @@ import {
   getNameFromTransactionType,
   TRANSACTION_TYPES,
 } from "../all-transactions-report/all-transactions-report-section";
-
-// API returns created_on / modified_on; pick the one matching the activity.
-const getReportDate = (report, activityValue) =>
-  activityValue === "lastModifiedEntries"
-    ? report?.modified_on
-    : report?.created_on;
+import { isSameDay } from "date-fns";
 
 const StaffPdfInfoSection = ({ pdfProps, children }) => {
   const { pdfStyle } = usePDFStyle();
   const { t, dateFormatter } = useBridgeContext();
+  // Same calendar day (e.g. today/yesterday) → show a single "Date" instead of
+  // a From/To range.
+  const showSingleDate =
+    pdfProps?.fromDate &&
+    pdfProps?.toDate &&
+    isSameDay(new Date(pdfProps.fromDate), new Date(pdfProps.toDate));
   return (
     <View
       style={{
@@ -60,15 +61,17 @@ const StaffPdfInfoSection = ({ pdfProps, children }) => {
           width="35"
         />
         <ReportPDFLabelValueDisplay
-          label="from"
+          label={showSingleDate || !pdfProps?.toDate ? "date" : "from"}
           type="date"
           value={pdfProps?.fromDate ? dateFormatter(pdfProps.fromDate) : null}
         />
-        <ReportPDFLabelValueDisplay
-          label="to"
-          type="date"
-          value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
-        />
+        {!showSingleDate && (
+          <ReportPDFLabelValueDisplay
+            label="to"
+            type="date"
+            value={pdfProps?.toDate ? dateFormatter(pdfProps.toDate) : null}
+          />
+        )}
       </View>
       <View style={{ ...pdfStyle.reportsLabelValueWrapper, maxWidth: "55%" }}>
         <ReportPDFLabelValueDisplay
@@ -105,7 +108,7 @@ const StaffReportPartiesPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>{t("phoneNumber")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = getReportDate(report, pdfProps?.activityValue);
+              const date = report?.date;
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -156,7 +159,7 @@ const StaffReportInventoryPdf = ({ reports, pdfProps }) => {
               <PDFTableHead>{t("itemCategory")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = getReportDate(report, pdfProps?.activityValue);
+              const date = report?.date;
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -261,7 +264,7 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => {
-                const date = getReportDate(report, pdfProps?.activityValue);
+                const date = report?.date;
                 return (
                   <PDFTableRow key={report.idx}>
                     <PDFTableCell>

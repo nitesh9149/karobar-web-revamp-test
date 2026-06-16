@@ -64,6 +64,7 @@ import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageUploadSkeleton } from "../transactions-form-skeletons";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { CalendarTypeEnum } from "@/config/region";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
@@ -392,6 +393,8 @@ const SalesDialogContent = ({
   const router = useRouter();
   const country = useUserCountry();
   const dateFormatter = useDateFormatter();
+  const nepaliDateFormatter = useDateFormatter(CalendarTypeEnum.bs);
+  const adDateFormatter = useDateFormatter(CalendarTypeEnum.ad);
   const { preferences, user } = useUserStore();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -490,6 +493,8 @@ const SalesDialogContent = ({
     business,
     invoiceSettings,
     dateFormatter,
+    nepaliDateFormatter,
+    adDateFormatter,
     quantityFormatter,
     currencyPositionFormatter,
     numberToWordFormatter,
