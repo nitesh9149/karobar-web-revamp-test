@@ -709,6 +709,10 @@ function useSidebarOptions() {
                   title: "salesReturn",
                   href: "/sales-return",
                 },
+                {
+                  title: "salesOrder",
+                  href: "/sales-order",
+                },
               ],
             },
         isPersonalFinance || !isPermissionViewPurchase
@@ -786,6 +790,10 @@ function useSidebarOptions() {
                 {
                   title: "purchaseReturn",
                   href: "/purchase-return",
+                },
+                {
+                  title: "purchaseOrder",
+                  href: "/purchase-order",
                 },
               ],
             },

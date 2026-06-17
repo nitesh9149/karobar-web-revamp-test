@@ -126,8 +126,8 @@ SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
 const SelectContent = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & {
-    sameAsTriggerWidth: boolean;
-    occupyAvailableHeight: boolean;
+    sameAsTriggerWidth?: boolean;
+    occupyAvailableHeight?: boolean;
     fixedContent?: React.ReactNode;
   }
 >(

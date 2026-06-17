@@ -180,6 +180,58 @@ export const ManageTransactionsSection = () => {
         </div>
       )}
 
+      {!isPersonalFinance && (
+        <div className="space-y-2">
+          <BodyMd className="font-medium text-default-tertiary">
+            {t("transactionOptions")}
+          </BodyMd>
+          <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
+            {getTransactionOptions(canEnableOtherIncomeTransaction)
+              .filter(Boolean)
+              .map(({ title, value, mutateValue, trackingName }) => (
+                <div
+                  key={value}
+                  className="flex items-center justify-between py-4 space-y-4"
+                >
+                  <div className="flex gap-2 items-center">
+                    <BodyMd className="font-normal">{t(title)}</BodyMd>
+                    {/* {info && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <IconButton intent="ghost" size="1">
+                            <InfoIcon />
+                          </IconButton>
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-64" title={info} />
+                      </Tooltip>
+                    )} */}
+                  </div>
+                  {value === "decimalPlaces" ? (
+                    <DecimalPlacesSection
+                      value={transactionSettings.decimalPlaces}
+                      onChange={debounce((value) => {
+                        updateTransactionSettings({ decimalPlaces: value });
+                        mutate({ meta: { decimal_places: value } });
+                      }, 300)}
+                    />
+                  ) : (
+                    <Switch
+                      defaultChecked={transactionSettings?.[value] ?? false}
+                      onCheckedChange={debounce((checked) => {
+                        mixpanel.trackTransactionSettings({
+                          [trackingName]: checked,
+                        });
+                        updateTransactionSettings({ [value]: checked });
+                        mutate({ meta: { [mutateValue]: checked } });
+                      }, 300)}
+                    />
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+
       {isPersonalFinance || !hasPermissionForTransactions ? null : (
         <div className="space-y-2">
           <BodyMd className="font-medium text-default-tertiary">
@@ -294,15 +346,15 @@ const getTransactionSettingCards = (
           trackingName: "enableDueDate",
         },
 
-    isPersonalFinance || !canEnableOtherIncomeTransaction
-      ? null
-      : {
-          title: "enableOtherIncomeTransaction",
-          description: "enableOtherIncomeTransactionDesc",
-          value: "enableIncomeTransaction",
-          mutateValue: "enable_income_transaction",
-          trackingName: "incomeTransaction",
-        },
+    // isPersonalFinance || !canEnableOtherIncomeTransaction
+    //   ? null
+    //   : {
+    //       title: "enableOtherIncomeTransaction",
+    //       description: "enableOtherIncomeTransactionDesc",
+    //       value: "enableIncomeTransaction",
+    //       mutateValue: "enable_income_transaction",
+    //       trackingName: "incomeTransaction",
+    //     },
   ];
 };
 
@@ -342,6 +394,23 @@ function getOtherSettings(isPersonalFinance) {
   ];
 }
 
+function getTransactionOptions(canEnableOtherIncomeTransaction) {
+  return [
+    canEnableOtherIncomeTransaction && {
+      title: "otherIncome",
+      value: "enableIncomeTransaction",
+      mutateValue: "enable_income_transaction",
+      trackingName: "incomeTransaction",
+    },
+    {
+      title: "salesPurchaseOrder",
+      value: "enableSalesPurchaseOrder",
+      mutateValue: "enable_sales_purchase_order",
+      trackingName: "salesPurchaseOrder",
+    },
+  ];
+}
+
 const prefixLinks = [
   {
     title: "salesPrefix",
@@ -358,5 +427,13 @@ const prefixLinks = [
   {
     title: "quotationPrefix",
     href: "/settings/feature-settings/transactions/prefix/estimate",
+  },
+  {
+    title: "salesOrderPrefix",
+    href: "/settings/feature-settings/transactions/prefix/sales-order",
+  },
+  {
+    title: "purchaseOrderPrefix",
+    href: "/settings/feature-settings/transactions/prefix/purchase-order",
   },
 ];

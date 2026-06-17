@@ -1838,8 +1838,18 @@
   "inventoryItems": "Inventory Items",
   "deliveryNote": "Delivery Note",
   "salesOrder": "Sales Order",
+  "orderNo": "Order No.",
   "purchaseOrder": "Purchase Order",
   "types": "Types",
   "activity": "Activity",
-  "selectStaffToViewReport": "Select Staff to View Report"
+  "selectStaffToViewReport": "Select Staff to View Report",
+  "transactionOptions": "Transaction Options",
+  "salesPurchaseOrder": "Sales/Purchase Order",
+  "salesOrderPrefix": "Sales Order Prefix",
+  "purchaseOrderPrefix": "Purchase Order Prefix",
+  "createNewOrder": "Create New Order",
+  "createFirstSalesOrder": "Create your first sales order",
+  "clickToCreateSalesOrder": "Click on the Create New Sales Order button and start managing your transactions.",
+  "createNewSalesOrder": "Create New Sales Order",
+  "searchSalesOrder": "Search sales order"
 }
