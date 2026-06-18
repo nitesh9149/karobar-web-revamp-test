@@ -22,7 +22,7 @@ import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useTranslation } from "@/lib/next-i18next";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
@@ -53,8 +53,19 @@ const entriesOptions = [
 
 const StaffReportSection = () => {
   const { t } = useTranslation();
+  const router = useRouter();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const [staff, setStaff] = useState(null);
+
+  // Pre-select the staff when navigated here with ?staff=<idx>&name=<name>
+  // (e.g. from the staff list "View Staff Report" action).
+  const { staff: staffIdxParam, name: staffNameParam } = router.query;
+  useEffect(() => {
+    if (staffIdxParam) {
+      setStaff({ idx: staffIdxParam, name: staffNameParam });
+    }
+  }, [staffIdxParam, staffNameParam]);
+
   const [selectedType, setSelectedType] = useState(
     staffReportTransactionTypes[0].value,
   );
@@ -274,7 +285,11 @@ const StaffReportSection = () => {
           excelSummary={excelSummary}
         />
         <div className="flex flex-wrap items-start justify-start gap-3">
-          <ReportsStaffCombobox value={staff} onChange={setStaff} />
+          <ReportsStaffCombobox
+            value={staff}
+            onChange={setStaff}
+            autoFocus={!staffIdxParam}
+          />
 
           <Select value={selectedType ?? ""} onValueChange={setSelectedType}>
             <SelectTrigger intent="outline">

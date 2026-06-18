@@ -1841,5 +1841,6 @@
   "purchaseOrder": "Purchase Order",
   "types": "Types",
   "activity": "Activity",
-  "selectStaffToViewReport": "Select Staff to View Report"
+  "selectStaffToViewReport": "Select Staff to View Report",
+  "viewStaffReport": "View Staff Report"
 }
