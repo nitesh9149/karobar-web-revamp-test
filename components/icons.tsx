@@ -4746,6 +4746,28 @@ const ChevronRightWhiteIcon = () => (
   </svg>
 );
 
+const ViewStaffReportIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    fill="none"
+    viewBox="0 0 16 16"
+  >
+    <g clipPath="url(#clip0_1158_2652)">
+      <path
+        fill="currentColor"
+        d="M5.333 11.333a.67.67 0 0 1-.666-.666V7.333c0-.366.3-.666.666-.666s.667.3.667.666v3.334c0 .366-.3.666-.667.666m2.667 0a.67.67 0 0 1-.667-.666V5.333c0-.366.3-.666.667-.666s.667.3.667.666v5.334c0 .366-.3.666-.667.666m2.667 0a.67.67 0 0 1-.667-.666V9.333c0-.366.3-.666.667-.666.366 0 .666.3.666.666v1.334c0 .366-.3.666-.666.666M12 12.667H4A.67.67 0 0 1 3.333 12V4c0-.367.3-.667.667-.667h8c.367 0 .667.3.667.667v8c0 .367-.3.667-.667.667M12.667 2H3.333C2.6 2 2 2.6 2 3.333v9.334C2 13.4 2.6 14 3.333 14h9.334C13.4 14 14 13.4 14 12.667V3.333C14 2.6 13.4 2 12.667 2"
+      ></path>
+    </g>
+    <defs>
+      <clipPath id="clip0_1158_2652">
+        <path fill="#fff" d="M0 0h16v16H0z"></path>
+      </clipPath>
+    </defs>
+  </svg>
+);
+
 export {
   MenuIcon,
   PlusIcon,
@@ -4778,4 +4800,5 @@ export {
   ShoppingCartIcon,
   ChevronLeftWhiteIcon,
   ChevronRightWhiteIcon,
+  ViewStaffReportIcon,
 };
