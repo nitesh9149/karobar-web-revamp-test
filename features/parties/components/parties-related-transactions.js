@@ -560,6 +560,7 @@ const filterByOptions = [
   { label: "salesReturn", value: "sale-return" },
   { label: "purchaseReturn", value: "purchase-return" },
   { label: "quotation", value: "estimate" },
+  { label: "salesOrder", value: "sales-order" },
   { label: "addBalance", value: TRANSACTION_TYPE.addBalance },
   { label: "reduceBalance", value: TRANSACTION_TYPE.reduceBalance },
 ];

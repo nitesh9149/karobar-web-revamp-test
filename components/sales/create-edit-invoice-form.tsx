@@ -17,6 +17,7 @@ import { IconButton as IconButtonBase } from "@/components/ui/icon-button";
 import {
   CheckIcon,
   ChevronDown,
+  EditIcon,
   MinusIcon,
   PdfIcon,
   PlusIcon,
@@ -95,6 +96,7 @@ import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { ConfirmTransactionDialog } from "./confirm-transaction-diloag";
 import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
+import AddShippingDetailsDialog from "./add-shipping-details-dialog";
 
 // These imported components are authored in plain JS or typed with stricter
 // prop contracts than their actual runtime behaviour. They are aliased with
@@ -176,6 +178,7 @@ function CreateEditInvoiceForm({
   const formRef = useRef<any>(null);
   const invoiceMessageTitle = t(INVOICE_TYPE_MESSAGE_TITLE[type]);
   const isQuotation = type === "estimate";
+  const isSalesOrder = type === "sales-order";
 
   const dueDates = useDueDates();
 
@@ -334,6 +337,7 @@ function CreateEditInvoiceForm({
       deletedImagesId: [],
     },
     lowStockWarningSetting: false,
+    shippingDetails: null,
   };
 
   const form = useForm<any>({
@@ -1082,7 +1086,7 @@ function CreateEditInvoiceForm({
                     }}
                     autoFocus={enableAutoFocusOnParty}
                     type={type}
-                    viewOnCashItem={!isQuotation}
+                    viewOnCashItem={!isQuotation && !isSalesOrder}
                     value={value}
                     onChange={(partyValue) => {
                       if (partyValue?.idx !== "cash") {
@@ -1221,6 +1225,57 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               />
+              {form.watch("shippingDetails") && (
+                <div className="border border-border p-3 rounded-4">
+                  <div className="flex justify-between items-center mb-1.5">
+                    <BodySm className="font-semibold text-default">
+                      {t("shippingDetails")}
+                    </BodySm>
+                    <div className="flex items-center gap-2">
+                      <AddShippingDetailsDialog
+                        onSuccess={(values) =>
+                          setValue("shippingDetails", values)
+                        }
+                        defaultValues={form.watch("shippingDetails")}
+                      >
+                        <IconButton size="1" intent="ghost">
+                          <EditIcon />
+                        </IconButton>
+                      </AddShippingDetailsDialog>
+                      <IconButton
+                        size="1"
+                        intent="ghost"
+                        onClick={() => setValue("shippingDetails", null)}
+                      >
+                        <TrashFillIcon />
+                      </IconButton>
+                    </div>
+                  </div>
+                  <div>
+                    {form.watch("shippingDetails")?.shippingAddress && (
+                      <BodySm>
+                        {form.watch("shippingDetails").shippingAddress}
+                      </BodySm>
+                    )}
+                    {(form.watch("shippingDetails")?.vehicleNumber ||
+                      form.watch("shippingDetails")?.driverName) && (
+                      <BodySm>
+                        {[
+                          form.watch("shippingDetails").vehicleNumber,
+                          form.watch("shippingDetails").driverName,
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </BodySm>
+                    )}
+                    {form.watch("shippingDetails")?.contactNumber && (
+                      <BodySm>
+                        {form.watch("shippingDetails").contactNumber}
+                      </BodySm>
+                    )}
+                  </div>
+                </div>
+              )}
               <FormField
                 control={form.control}
                 name="imageData"
@@ -1235,6 +1290,33 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               />
+              {/* <FormField
+                control={form.control}
+                name="imageData"
+                render={({ field: { value, onChange } }) => (
+                  <FormItem className="w-fit">
+                    <FormLabel>{t("attachImages")}</FormLabel>
+                    <MultiImageUploadWithDeletedImagesId
+                      imageCount={3}
+                      value={value}
+                      onChange={onChange}
+                    />
+                  </FormItem>
+                )}
+              /> */}
+              {!form.watch("shippingDetails") && (
+                <AddShippingDetailsDialog
+                  onSuccess={(values) => setValue("shippingDetails", values)}
+                >
+                  <Button
+                    intent="ghost"
+                    iconStart={PlusIcon}
+                    className="w-fit py-0 px-1"
+                  >
+                    Add Shipping Details
+                  </Button>
+                </AddShippingDetailsDialog>
+              )}
             </div>
             <ul className="w-[450px] flex flex-col gap-4">
               {showAdditionalDetails && (
@@ -1337,7 +1419,7 @@ function CreateEditInvoiceForm({
                                     discountAmount: "",
                                   });
                                 }}
-                                intent="plain"
+                                intent="ghost"
                               >
                                 <TrashFillIcon />
                               </IconButton>
@@ -1433,7 +1515,7 @@ function CreateEditInvoiceForm({
                                     taxAmount: "",
                                   });
                                 }}
-                                intent="plain"
+                                intent="ghost"
                               >
                                 <TrashFillIcon />
                               </IconButton>
@@ -1482,7 +1564,7 @@ function CreateEditInvoiceForm({
                                       onClick={() => {
                                         remove(index);
                                       }}
-                                      intent="plain"
+                                      intent="ghost"
                                     >
                                       <TrashFillIcon />
                                     </IconButton>
@@ -1573,7 +1655,7 @@ function CreateEditInvoiceForm({
                                     setShowRoundoff(false);
                                     form.setValue("roundOff", "");
                                   }}
-                                  intent="plain"
+                                  intent="ghost"
                                 >
                                   <TrashFillIcon />
                                 </IconButton>
@@ -2258,6 +2340,7 @@ const INVOICE_TYPE_TITLE: Record<string, string> = {
   estimate: "quotation",
   purchase: "purchaseBill",
   "purchase-return": "purchaseReturn",
+  "sales-order": "salesOrder",
 };
 
 const INVOICE_TYPE_TITLE_CASH: Record<string, string> = {
@@ -2273,6 +2356,7 @@ const INVOICE_TYPE_MESSAGE_TITLE: Record<string, string> = {
   estimate: "quotation",
   purchase: "purchaseBill",
   "purchase-return": "purchaseReturn",
+  "sales-order": "salesOrder",
 };
 
 const INVOICE_TYPE_LINK: Record<string, string> = {
@@ -2281,6 +2365,7 @@ const INVOICE_TYPE_LINK: Record<string, string> = {
   estimate: "/quotations",
   purchase: "/purchase",
   "purchase-return": "/purchase-return",
+  "sales-order": "/sales-order",
 };
 
 const INVOICE_TYPE_NUMBER: Record<string, string> = {
@@ -2291,6 +2376,7 @@ const INVOICE_TYPE_NUMBER: Record<string, string> = {
   "purchase-return": "returnNo",
   "payment-in": "voucherNo",
   "payment-out": "voucherNo",
+  "sales-order": "orderNo",
 };
 
 // const INVOICE_TYPE_DATE = {
@@ -2311,6 +2397,7 @@ const INVOICE_TYPE_DATE: Record<string, string> = {
   "purchase-return": "returnDate",
   "payment-in": "voucherDate",
   "payment-out": "voucherDate",
+  "sales-order": "date",
 };
 
 const INVOICE_TYPE_AMOUNT: Record<string, string> = {
@@ -2318,6 +2405,7 @@ const INVOICE_TYPE_AMOUNT: Record<string, string> = {
   "sale-return": "paid",
   purchase: "paid",
   "purchase-return": "received",
+  "sales-order": "advance",
 };
 
 const CONVERT_INVOICE_TYPE_TITLE: Record<string, string> = {

@@ -338,6 +338,49 @@ export function AddTransactionDropdownMenu({
             closeDropdownMenu={closeDropdownMenu}
           />
         )}
+
+        <DropdownMenuItemLink
+          type="sales-order"
+          party={party}
+          href="/sales-order/create"
+          icon={
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              fill="none"
+              viewBox="0 0 16 16"
+            >
+              <path
+                fill="currentColor"
+                d="M11.532 2q.47 0 .803.336.332.336.332.81v3.998a3.6 3.6 0 0 0-.941-.271V3.146a.19.19 0 0 0-.061-.134.18.18 0 0 0-.133-.062H3.135a.19.19 0 0 0-.133.062.19.19 0 0 0-.06.134v8.708h3.896q.06.375.177.721.115.346.31.657l-.057.059-.828-.737-.892.779-.894-.78-.892.78-.893-.78-.869.78V3.146q0-.474.332-.81A1.1 1.1 0 0 1 3.135 2zm-4.36 7.373q-.106.228-.178.462-.073.235-.114.488H3.81v-.95zm3.401-2.462q-.646.03-1.219.283-.57.252-1.023.667h-4.52v-.95zm.283-2.462V5.4H3.811v-.95z"
+              ></path>
+              <rect
+                width="5.994"
+                height="5.994"
+                x="8.336"
+                y="8.336"
+                fill="currentColor"
+                stroke="currentColor"
+                strokeWidth="0.672"
+                rx="2.997"
+              ></rect>
+              <g clipPath="url(#clip0_1184_16891)">
+                <path
+                  fill="#fff"
+                  d="M10.166 12.5h.238l1.629-1.63-.237-.237-1.63 1.63zm-.166.333a.16.16 0 0 1-.12-.048.16.16 0 0 1-.047-.118v-.405a.33.33 0 0 1 .096-.233l2.104-2.1a.4.4 0 0 1 .11-.07.345.345 0 0 1 .256 0 .3.3 0 0 1 .109.074l.23.234q.05.045.072.108a.36.36 0 0 1 0 .252.3.3 0 0 1-.073.11l-2.1 2.1a.32.32 0 0 1-.233.096zm1.912-2.079-.117-.12.238.237z"
+                ></path>
+              </g>
+              <defs>
+                <clipPath id="clip0_1184_16891">
+                  <path fill="#fff" d="M9.334 9.333h4v4h-4z"></path>
+                </clipPath>
+              </defs>
+            </svg>
+          }
+        >
+          {t("salesOrder")}
+        </DropdownMenuItemLink>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -357,7 +400,8 @@ function DropdownMenuItemLink({ type, party, href, icon, children }) {
           params.set("partyId", partyId);
         }
         mixpanel.trackTransactionCTA({ type });
-        router.push(`${href}?${params.toString()}`);
+        const queryString = params.toString();
+        router.push(queryString ? `${href}?${queryString}` : href);
       }}
     >
       <DropdownMenuIcon>{icon}</DropdownMenuIcon>

@@ -1851,5 +1851,16 @@
   "createFirstSalesOrder": "Create your first sales order",
   "clickToCreateSalesOrder": "Click on the Create New Sales Order button and start managing your transactions.",
   "createNewSalesOrder": "Create New Sales Order",
-  "searchSalesOrder": "Search sales order"
+  "searchSalesOrder": "Search sales order",
+  "createSalesOrder": "Create Sales Order",
+  "advanceAmount": "Advance Amount",
+  "advance": "Advance",
+  "shippingAddress": "Shipping Address",
+  "enterShippingAddress": "Enter shipping address",
+  "vehicleNumber": "Vehicle Number",
+  "enterVehicleNumber": "Enter vehicle number",
+  "driverName": "Driver Name",
+  "enterDriverName": "Enter driver name",
+  "contactNumber": "Contact Number",
+  "shippingDetails": "Shipping Details"
 }

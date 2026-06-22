@@ -37,7 +37,7 @@ export default function CreateSalesPage() {
   const { data: partyDetail, isLoading: isPartyLoading } = usePartyDetail(
     partyId,
     { enabled: Boolean(partyId) },
-  );
+  ) as any;
 
   const createInvoiceSelectedparty = {
     party: partyId,
@@ -53,7 +53,7 @@ export default function CreateSalesPage() {
   const { data: transactionDetail, isLoading: isLoadingTransactions } =
     useTransactionDetail(transactionIdx, {
       enabled: hasTransactionIdxInParam,
-    });
+    }) as any;
 
   const modifiedTransactionDetail = {
     ...transactionDetail,
@@ -64,7 +64,7 @@ export default function CreateSalesPage() {
   };
 
   const { data: paymentMethods, isLoading: isLoadingPaymentAccount } =
-    usePaymentAccounts();
+    usePaymentAccounts() as any;
 
   const isPermissionEditTransactionSettings = useStaffPermissionCheck(
     "edit_transaction_settings",
@@ -103,7 +103,7 @@ export default function CreateSalesPage() {
           ) : (
             <CreateEditInvoiceForm
               type="sale"
-              key={hasTransactionIdxInParam}
+              key={String(hasTransactionIdxInParam)}
               editMode={false}
               paymentMethods={paymentMethods}
               serialNumbers={serialNumbers}

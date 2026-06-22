@@ -1,0 +1,162 @@
+import { useForm } from "react-hook-form";
+import {
+  Dialog,
+  DialogClose,
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooterBordered,
+  DialogTrigger,
+} from "../ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "../ui/form";
+import { Input } from "../ui/input";
+import { useTranslation } from "@/lib/next-i18next";
+import { Button, ButtonWithLoader } from "../ui/button";
+import { useState } from "react";
+
+const AddShippingDetailsDialog = ({
+  children,
+  onSuccess,
+  defaultValues = undefined,
+}) => {
+  const [openDialog, setOpenDialog] = useState(false);
+  function onSuccessForm(values) {
+    onSuccess?.(values);
+    setOpenDialog(false);
+  }
+  return (
+    <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContentBordered title="Add Shipping Details">
+        <div>
+          <AddShippingDetailsForm
+            onSuccessForm={onSuccessForm}
+            defaultValues={defaultValues}
+          />
+        </div>
+      </DialogContentBordered>
+    </Dialog>
+  );
+};
+
+const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
+  const { t } = useTranslation();
+  const form = useForm({
+    defaultValues: defaultValues ?? {
+      shippingAddress: "",
+      vehicleNumber: "",
+      driverName: "",
+      contactNumber: "",
+    },
+  });
+
+  function onSubmit(values) {
+    console.log(values);
+    onSuccessForm(values);
+  }
+  return (
+    <Form {...form}>
+      <form
+        onSubmit={(e) => {
+          e.stopPropagation();
+          form.handleSubmit(onSubmit)(e);
+        }}
+      >
+        <DialogContentBorderedScrollableArea>
+          <div className="space-y-6">
+            <FormField
+              control={form.control}
+              name="shippingAddress"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("shippingAddress")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      intent="transparent"
+                      placeholder="enterShippingAddress"
+                      autoComplete="off"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="vehicleNumber"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("vehicleNumber")}</FormLabel>
+                    <FormControl>
+                      <Input
+                        intent="transparent"
+                        placeholder="enterVehicleNumber"
+                        autoComplete="off"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="driverName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("driverName")}</FormLabel>
+                    <FormControl>
+                      <Input
+                        intent="transparent"
+                        placeholder="enterDriverName"
+                        autoComplete="off"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="contactNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("contactNumber")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      intent="transparent"
+                      placeholder="enterContactNumber"
+                      autoComplete="off"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </DialogContentBorderedScrollableArea>
+        <DialogFooterBordered>
+          <DialogClose asChild>
+            <Button intent="outline">{t("cancel")}</Button>
+          </DialogClose>
+          <ButtonWithLoader intent="primary" type="submit">
+            {t("save")}
+          </ButtonWithLoader>
+        </DialogFooterBordered>
+      </form>
+    </Form>
+  );
+};
+
+export default AddShippingDetailsDialog;
