@@ -31,6 +31,7 @@ import {
   PartyAdjustBalanceForm,
 } from "@/features/parties/components/party-adjust-balance";
 import { useTranslation } from "@/lib/next-i18next";
+import { PurchaseOrderIcon } from "./icons";
 
 export function AddTransactionDropdownMenu({
   children,
@@ -380,6 +381,14 @@ export function AddTransactionDropdownMenu({
           }
         >
           {t("salesOrder")}
+        </DropdownMenuItemLink>
+        <DropdownMenuItemLink
+          type="purchase-order"
+          party={party}
+          href="/purchase-order/create"
+          icon={<PurchaseOrderIcon />}
+        >
+          {t("purchaseOrder")}
         </DropdownMenuItemLink>
       </DropdownMenuContent>
     </DropdownMenu>

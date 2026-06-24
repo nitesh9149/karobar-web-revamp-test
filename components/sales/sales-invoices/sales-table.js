@@ -141,6 +141,9 @@ function SalesTable({
   });
 
   const isQuotation = type === "estimate";
+  // Sales/purchase orders share the same list layout (no status badge, a "Due"
+  // column, and an order-specific action cell).
+  const isOrder = type === "sales-order" || type === "purchase-order";
 
   useEffect(() => {
     if (hasNextPage && inView) {
@@ -157,10 +160,12 @@ function SalesTable({
               <TableHead>{t(INVOICE_TYPE_NUMBER[type])}</TableHead>
               <TableHead>{t("partyName")}</TableHead>
               <TableHead>{t("date")}</TableHead>
-              {!isQuotation && <TableHead>{t("status")}</TableHead>}
+              {!isQuotation && !isOrder && <TableHead>{t("status")}</TableHead>}
               <TableHead>{t("totalAmount")}</TableHead>
               <TableHead>
-                {t(isQuotation ? "validUpto" : "unpaidAmount")}
+                {t(
+                  isQuotation ? "validUpto" : isOrder ? "due" : "unpaidAmount",
+                )}
               </TableHead>
               {!isCurrentBusinessArchived() && (
                 <TableHead>{t("action")}</TableHead>
@@ -174,6 +179,7 @@ function SalesTable({
                   key={sale.idx}
                   sale={sale}
                   isQuotation={isQuotation}
+                  isOrder={isOrder}
                 />
               ))
             ) : (
@@ -206,7 +212,7 @@ function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
   );
 }
 
-const SalesTableRow = ({ sale, isQuotation }) => {
+const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
   const { t } = useTranslation();
   const [showSalesDialog, setShowSalesDialog] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
@@ -233,7 +239,10 @@ const SalesTableRow = ({ sale, isQuotation }) => {
   );
 
   const viewPermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "estimate" ||
+    type === "sales-order"
       ? "view_sale"
       : "view_purchase";
 
@@ -241,12 +250,17 @@ const SalesTableRow = ({ sale, isQuotation }) => {
     useStaffPermissionCheck(viewPermissionKey);
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
+  const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
+  const isSalesOrder = type === "sales-order";
+  const isPurchaseOrder = type === "purchase-order";
   const invoiceNo = manual_number || number;
   return (
     <>
       <TableRow
-        className="cursor-pointer"
+        className={isOrder ? "" : "cursor-pointer"}
         onClick={() => {
+          if (isOrder) return;
           setShowSalesDialog(true);
           mixpanel.trackViewTransactionDetail(type);
         }}
@@ -265,7 +279,7 @@ const SalesTableRow = ({ sale, isQuotation }) => {
         <TableCell>
           <DateTooltip date={date} />
         </TableCell>
-        {!isQuotation && (
+        {!isQuotation && !isOrder && (
           <TableCell>
             <Badge
               intent={TRANSACTION_STATUS_BADGE_INTENT_MAPPING[statusTransKey]}
@@ -291,27 +305,50 @@ const SalesTableRow = ({ sale, isQuotation }) => {
         </TableCell>
         {!isCurrentBusinessArchived() && (
           <TableCell
-            className={isQuotation ? "w-[250px] pl-0" : ""}
+            className={isQuotation || isOrder ? "w-[250px] pl-0" : ""}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="gap-x-6 flex items-center justify-end w-fit">
-              {isQuotation && isPermissionCreateSale && (
-                <ButtonLink
-                  size="2"
-                  intent="ghost"
-                  className="min-w-[10rem]"
-                  iconStart={AutoRenewIcon}
-                  href={`/quotations/convert-to-sale/${idx}`}
-                  onClick={() => {
-                    mixpanel.trackViewTransactionAction({
-                      type,
-                      convert: true,
-                    });
-                  }}
-                >
-                  {t("convertToSale")}
-                </ButtonLink>
-              )}
+              {isPurchaseOrder
+                ? isPermissionCreatePurchase && (
+                    <ButtonLink
+                      size="2"
+                      intent="ghost"
+                      className="min-w-[10rem] whitespace-nowrap"
+                      iconStart={AutoRenewIcon}
+                      href={`/purchase-order/convert-to-purchase/${idx}`}
+                      onClick={() => {
+                        mixpanel.trackViewTransactionAction({
+                          type,
+                          convert: true,
+                        });
+                      }}
+                    >
+                      {t("convertToPurchase")}
+                    </ButtonLink>
+                  )
+                : (isQuotation || isSalesOrder) &&
+                  isPermissionCreateSale && (
+                    <ButtonLink
+                      size="2"
+                      intent="ghost"
+                      className="min-w-[10rem]"
+                      iconStart={AutoRenewIcon}
+                      href={
+                        isSalesOrder
+                          ? `/sales-order/convert-to-sale/${idx}`
+                          : `/quotations/convert-to-sale/${idx}`
+                      }
+                      onClick={() => {
+                        mixpanel.trackViewTransactionAction({
+                          type,
+                          convert: true,
+                        });
+                      }}
+                    >
+                      {t("convertToSale")}
+                    </ButtonLink>
+                  )}
               {isPermissionViewSaleOrPurchase && (
                 <Tooltip>
                   <TooltipTrigger asChild>

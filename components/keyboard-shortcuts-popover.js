@@ -66,6 +66,12 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   });
 
   useHotKeys("alt+f", () => push("/sales-order/create"), {
+    preventDefault: true,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
+  });
+
+  useHotKeys("alt+g", () => push("/purchase-order/create"), {
+    preventDefault: true,
     enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });
 

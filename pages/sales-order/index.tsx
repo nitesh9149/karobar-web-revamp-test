@@ -5,8 +5,9 @@ import {
   sortByOptions,
   statusOptions,
 } from "@/components/sales/sales-order/filter";
+import { SalesTable } from "@/components/sales/sales-invoices/sales-table";
+import { DUMMY_SALES_ORDERS } from "@/components/sales/sales-order/dummy-sales-orders";
 import SalesOrderPageActions from "@/components/sales/sales-order/sales-order-page-actions";
-import { SalesOrderTable } from "@/components/sales/sales-order/sales-order-table";
 import { Page, ResponsivePageHeader } from "@/components/ui/page";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -49,7 +50,13 @@ export default function SalesOrderPage() {
             status={status}
             setStatus={setStatus}
           />
-          <SalesOrderTable />
+          <SalesTable
+            type="sales-order"
+            salesList={DUMMY_SALES_ORDERS}
+            isLoading={false}
+            hasNextPage={false}
+            fetchNextPage={() => {}}
+          />
         </div>
       </Page>
       {/* <EmptyTransactionState

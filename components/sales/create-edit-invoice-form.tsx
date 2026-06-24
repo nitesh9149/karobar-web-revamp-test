@@ -124,6 +124,7 @@ interface CreateEditInvoiceFormProps {
   showTaxSection?: boolean;
   showRoundoffSection?: boolean;
   isConvertToSale?: boolean;
+  isConvertToPurchase?: boolean;
 }
 
 function CreateEditInvoiceForm({
@@ -137,11 +138,15 @@ function CreateEditInvoiceForm({
   showTaxSection = false,
   showRoundoffSection = false,
   isConvertToSale = false,
+  isConvertToPurchase = false,
 }: CreateEditInvoiceFormProps) {
   const router = useRouter();
   const hasTransactionIdxInParam = Boolean(router.query.transaction);
   const { toast } = useToast();
   const { t } = useTranslation();
+  // Either conversion (order/quotation → invoice) shares the same prefill resets
+  // and "new document" cosmetics.
+  const isConvertMode = isConvertToSale || isConvertToPurchase;
   // Aliased at render time (not module scope) to avoid a circular-import TDZ:
   // parties-combobox imports INVOICE_TYPE_TITLE_CASH from this module.
   const PartiesCombobox: any = PartiesComboboxBase;
@@ -164,7 +169,7 @@ function CreateEditInvoiceForm({
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
   const [deletedItems, setDeletedItems] = useState<any[]>([]);
   const [isManualInvoiceNumber, setIsManualInvoiceNumber] = useState(
-    transactionDetail?.manual_number && !isConvertToSale ? true : false,
+    transactionDetail?.manual_number && !isConvertMode ? true : false,
   );
   const [openConfirmSaleDialog, setOpenConfirmSaleDialog] = useState(false);
   const discountPercentRef = useRef<any>(null);
@@ -179,6 +184,7 @@ function CreateEditInvoiceForm({
   const invoiceMessageTitle = t(INVOICE_TYPE_MESSAGE_TITLE[type]);
   const isQuotation = type === "estimate";
   const isSalesOrder = type === "sales-order";
+  const isPurchaseOrder = type === "purchase-order";
 
   const dueDates = useDueDates();
 
@@ -295,7 +301,7 @@ function CreateEditInvoiceForm({
     : false;
 
   const defaultInvoiceNumber =
-    editMode && !isConvertToSale && !isInitalManualNumber
+    editMode && !isConvertMode && !isInitalManualNumber
       ? (extractSerialNumber as any)(transactionDetail?.number, type, false)
       : prevSerialNumber;
 
@@ -304,11 +310,11 @@ function CreateEditInvoiceForm({
       isQuotation && !editMode && !hasTransactionIdxInParam ? "" : defaultParty,
     invoiceNumber: defaultInvoiceNumber,
     manualInvoiceNumber:
-      editMode && !isConvertToSale
+      editMode && !isConvertMode
         ? (transactionDetail?.manual_number ?? "")
         : "",
     date:
-      transactionDetail?.date && !isConvertToSale
+      transactionDetail?.date && !isConvertMode
         ? new Date(transactionDetail?.date)
         : new Date(),
     invoiceItems: invoiceItemsDetail || [
@@ -364,6 +370,11 @@ function CreateEditInvoiceForm({
   const watchTotalAmount = form.watch("totalAmount");
 
   const watchreceivedAmount = form.watch("receivedAmount");
+
+  // A purchase order with no advance is non-financial (like a quotation): no
+  // payment account is collected. Entering an advance ( > 0 ) makes it financial.
+  const isNonFinancialPurchaseOrder =
+    isPurchaseOrder && !(Number(watchreceivedAmount) > 0);
 
   const totalAmountSum =
     Number(form.watch("totalAmount")) - Number(form.watch("receivedAmount"));
@@ -510,10 +521,10 @@ function CreateEditInvoiceForm({
   ]);
 
   useEffect(() => {
-    if (prevSerialNumber && (!editMode || isConvertToSale)) {
+    if (prevSerialNumber && (!editMode || isConvertMode)) {
       setValue("invoiceNumber", prevSerialNumber);
     }
-  }, [prevSerialNumber, setValue, editMode, isConvertToSale]);
+  }, [prevSerialNumber, setValue, editMode, isConvertMode]);
 
   const isCashSaleByDefault =
     transactionSettings.setCashSaleByDefault && !isQuotation;
@@ -1086,7 +1097,9 @@ function CreateEditInvoiceForm({
                     }}
                     autoFocus={enableAutoFocusOnParty}
                     type={type}
-                    viewOnCashItem={!isQuotation && !isSalesOrder}
+                    viewOnCashItem={
+                      !isQuotation && !isSalesOrder && !isPurchaseOrder
+                    }
                     value={value}
                     onChange={(partyValue) => {
                       if (partyValue?.idx !== "cash") {
@@ -1304,7 +1317,7 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               /> */}
-              {!form.watch("shippingDetails") && (
+              {!isPurchaseOrder && !form.watch("shippingDetails") && (
                 <AddShippingDetailsDialog
                   onSuccess={(values) => setValue("shippingDetails", values)}
                 >
@@ -1889,7 +1902,7 @@ function CreateEditInvoiceForm({
                 )}
               </>
 
-              {!isQuotation && (
+              {!isQuotation && !isNonFinancialPurchaseOrder && (
                 <li>
                   <FormField
                     control={form.control}
@@ -1988,10 +2001,10 @@ function CreateEditInvoiceForm({
         <div
           className={cn(
             "flex justify-end gap-3 mt-8",
-            editMode && !isConvertToSale && "justify-between",
+            editMode && !isConvertMode && "justify-between",
           )}
         >
-          {editMode && !isConvertToSale && (
+          {editMode && !isConvertMode && (
             <AlertDialogDeleteInvoice
               type={type}
               idx={transactionDetail?.idx}
@@ -2053,11 +2066,13 @@ function CreateEditInvoiceForm({
                   {t(
                     isConvertToSale
                       ? "convertToSale"
-                      : editMode
-                        ? "update"
-                        : "save",
+                      : isConvertToPurchase
+                        ? "convertToPurchase"
+                        : editMode
+                          ? "update"
+                          : "save",
                   )}{" "}
-                  {!isConvertToSale && t(INVOICE_TYPE_TITLE[type])}
+                  {!isConvertMode && t(INVOICE_TYPE_TITLE[type])}
                 </ButtonWithLoader>
                 {!editMode && (
                   <DropdownMenu>
@@ -2341,6 +2356,7 @@ const INVOICE_TYPE_TITLE: Record<string, string> = {
   purchase: "purchaseBill",
   "purchase-return": "purchaseReturn",
   "sales-order": "salesOrder",
+  "purchase-order": "purchaseOrder",
 };
 
 const INVOICE_TYPE_TITLE_CASH: Record<string, string> = {
@@ -2357,6 +2373,7 @@ const INVOICE_TYPE_MESSAGE_TITLE: Record<string, string> = {
   purchase: "purchaseBill",
   "purchase-return": "purchaseReturn",
   "sales-order": "salesOrder",
+  "purchase-order": "purchaseOrder",
 };
 
 const INVOICE_TYPE_LINK: Record<string, string> = {
@@ -2366,6 +2383,7 @@ const INVOICE_TYPE_LINK: Record<string, string> = {
   purchase: "/purchase",
   "purchase-return": "/purchase-return",
   "sales-order": "/sales-order",
+  "purchase-order": "/purchase-order",
 };
 
 const INVOICE_TYPE_NUMBER: Record<string, string> = {
@@ -2377,6 +2395,7 @@ const INVOICE_TYPE_NUMBER: Record<string, string> = {
   "payment-in": "voucherNo",
   "payment-out": "voucherNo",
   "sales-order": "orderNo",
+  "purchase-order": "orderNo",
 };
 
 // const INVOICE_TYPE_DATE = {
@@ -2398,6 +2417,7 @@ const INVOICE_TYPE_DATE: Record<string, string> = {
   "payment-in": "voucherDate",
   "payment-out": "voucherDate",
   "sales-order": "date",
+  "purchase-order": "date",
 };
 
 const INVOICE_TYPE_AMOUNT: Record<string, string> = {
@@ -2406,16 +2426,19 @@ const INVOICE_TYPE_AMOUNT: Record<string, string> = {
   purchase: "paid",
   "purchase-return": "received",
   "sales-order": "advance",
+  "purchase-order": "advance",
 };
 
 const CONVERT_INVOICE_TYPE_TITLE: Record<string, string> = {
   sale: "salesReturn",
   purchase: "purchaseReturn",
+  estimate: "salesOrder",
 };
 
 const CONVERT_INVOICE_TYPE_LINK: Record<string, string> = {
   sale: "/sales-return",
   purchase: "/purchase-return",
+  estimate: "/sales-order",
 };
 
 function adjustNetQuantitiesItemsWithSecondaryUnit(data: any) {

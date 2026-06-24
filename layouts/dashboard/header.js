@@ -5,6 +5,7 @@ import { UserProfileDropdown } from "@/components/user-profile-dropdown";
 import {
   DoubleChevronLeftIcon,
   MenuIcon,
+  PurchaseOrderIcon,
   SearchIcon,
 } from "@/components/icons";
 import VisuallyHidden from "@/components/ui/visually-hidden";
@@ -401,6 +402,10 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
     ...(isPermissionCreateSale && {
       [ADD_SHORTCUT_ID.salesOrder]: "/sales-order/create",
     }),
+
+    ...(isPermissionCreatePurchase && {
+      [ADD_SHORTCUT_ID.purchaseOrder]: "/purchase-order/create",
+    }),
   };
 
   // if it doesn't have a url for respective Id, then we know that It has a corresponding dialog
@@ -782,6 +787,7 @@ const ADD_SHORTCUT_ID = {
   purchaseReturn: "add-purchase-return",
   quotation: "add-quotation",
   salesOrder: "add-sales-order",
+  purchaseOrder: "add-purchase-order",
   expense: "add-expense",
   item: "add-item",
   party: "add-party",
@@ -1045,6 +1051,14 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
                     </defs>
                   </svg>
                 ),
+              },
+          isPersonalFinance
+            ? null
+            : {
+                label: "purchaseOrder",
+                id: ADD_SHORTCUT_ID.purchaseOrder,
+                key: `${altKey} G`,
+                icon: <PurchaseOrderIcon />,
               },
           {
             label: "expense",

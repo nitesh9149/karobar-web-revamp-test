@@ -57,7 +57,6 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
   });
 
   function onSubmit(values) {
-    console.log(values);
     onSuccessForm(values);
   }
   return (
@@ -100,6 +99,7 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
                         intent="transparent"
                         placeholder="enterVehicleNumber"
                         autoComplete="off"
+                        maxLength={15}
                         {...field}
                       />
                     </FormControl>
@@ -137,7 +137,11 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
                       intent="transparent"
                       placeholder="enterContactNumber"
                       autoComplete="off"
+                      maxLength={15}
                       {...field}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.replace(/[^0-9 +]/g, ""))
+                      }
                     />
                   </FormControl>
                   <FormMessage />

@@ -342,6 +342,7 @@
   "unpaidAmount": "Unpaid Amount",
   "action": "Action",
   "convertToSale": "Convert To Sale",
+  "convertToPurchase": "Convert To Purchase",
   "phoneNo": "Phone No",
   "invoiceDate": "Invoice Date",
   "paymentMode": "Payment Mode",
@@ -1400,9 +1401,11 @@
   "manageYourBusinessFromMobileAppEasily": "Manage your business from your mobile easily on the go anytime, anywhere!",
   "joinBusiness": "Join Business",
   "editPurchaseBill": "Edit Purchase Bill",
+  "editPurchaseOrder": "Edit Purchase Order",
   "editPurchaseReturn": "Edit Purchase Return",
   "editQuotation": "Edit Quotation",
   "editSalesInvoice": "Edit Sales Invoice",
+  "editSalesOrder": "Edit Sales Order",
   "editSalesReturn": "Edit Sales Return",
   "invoiceStyles&Color": "Invoice Styles & Color",
   "quotationNo": "Quotation No",
@@ -1862,5 +1865,11 @@
   "driverName": "Driver Name",
   "enterDriverName": "Enter driver name",
   "contactNumber": "Contact Number",
-  "shippingDetails": "Shipping Details"
+  "shippingDetails": "Shipping Details",
+  "convertToSalesOrder": "Convert to Sales Order",
+  "searchPurchaseOrder": "Search purchase order",
+  "createPurchaseOrder": "Create Purchase Order",
+  "createFirstPurchaseOrder": "Create your first purchase order",
+  "clickToCreatePurchaseOrder": "Click on the Create New Purchase Order button and start managing your transactions.",
+  "createNewPurchaseOrder": "Create New Purchase Order"
 }
