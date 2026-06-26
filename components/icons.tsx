@@ -4768,6 +4768,31 @@ const ViewStaffReportIcon = () => (
   </svg>
 );
 
+const InfoIconOrangeFilled = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    fill="none"
+    viewBox="0 0 16 16"
+  >
+    <g clipPath="url(#clip0_1466_2817)">
+      <path
+        fill="#F76808"
+        d="M8 1.333A6.67 6.67 0 0 0 1.333 8 6.67 6.67 0 0 0 8 14.667 6.67 6.67 0 0 0 14.666 8 6.67 6.67 0 0 0 8 1.333m0 7.334A.67.67 0 0 1 7.333 8V5.333c0-.366.3-.666.667-.666.366 0 .666.3.666.666V8c0 .367-.3.667-.666.667m.666 2.666H7.333V10h1.333z"
+      ></path>
+    </g>
+    <defs>
+      <clipPath id="clip0_1466_2817">
+        <path
+          fill="#fff"
+          d="M0 8c0-3.771 0-5.657 1.172-6.828S4.229 0 8 0s5.657 0 6.828 1.172S16 4.229 16 8s0 5.657-1.172 6.828S11.771 16 8 16s-5.657 0-6.828-1.172S0 11.771 0 8"
+        ></path>
+      </clipPath>
+    </defs>
+  </svg>
+);
+
 export {
   MenuIcon,
   PlusIcon,
@@ -4801,4 +4826,5 @@ export {
   ChevronLeftWhiteIcon,
   ChevronRightWhiteIcon,
   ViewStaffReportIcon,
+  InfoIconOrangeFilled,
 };

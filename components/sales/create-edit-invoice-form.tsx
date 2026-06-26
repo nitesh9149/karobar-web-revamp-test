@@ -201,6 +201,8 @@ function CreateEditInvoiceForm({
           lowStockWarning: inventorySettings.lowStockWarning ?? false,
           directBarcodeScan: inventorySettings.directBarcodeScan ?? false,
           enableBarcodeScan: inventorySettings.enableBarcodeScan ?? false,
+          preventOutOfStockSale:
+            inventorySettings.preventOutOfStockSale ?? false,
         },
         updateInventorySettings: state.updateInventorySettings,
 
@@ -826,6 +828,20 @@ function CreateEditInvoiceForm({
       return;
     }
 
+    // Block sales when "Prevent out of stock sale" is on and any product line's
+    // quantity exceeds its available stock (would take the item below zero).
+    if (
+      type === "sale" &&
+      inventorySettings?.preventOutOfStockSale &&
+      billingItemsOutOfStock.length > 0
+    ) {
+      toast({
+        intent: "destructiveOutline",
+        title: t("cannotCreateSalesInvoiceOutOfStock"),
+      });
+      return;
+    }
+
     // const duplicateItem = () => {
     //   for (let i = 0; i < isBillingItems.length; i++) {
     //     for (let j = i + 1; j < isBillingItems.length; j++) {
@@ -1002,6 +1018,20 @@ function CreateEditInvoiceForm({
   }
 
   function onSubmitWithConfirmation(data) {
+    // Out-of-stock takes precedence over the low-stock warning dialog: block the
+    // sale outright instead of asking the user to confirm.
+    if (
+      type === "sale" &&
+      inventorySettings?.preventOutOfStockSale &&
+      billingItemsOutOfStock.length > 0
+    ) {
+      toast({
+        intent: "destructiveOutline",
+        title: t("cannotCreateSalesInvoiceOutOfStock"),
+      });
+      return;
+    }
+
     if (
       inventorySettings?.lowStockWarning &&
       billingItemsWithLowStock?.length > 0 &&
@@ -1050,6 +1080,15 @@ function CreateEditInvoiceForm({
         (Number(item?.currentStock) - Number(item?.quantity)).toFixed(2),
       ) <= Number(Number(item?.lowStock).toFixed(2)) &&
       item?.itemType === "product",
+  );
+
+  // Product lines whose (cumulative) quantity exceeds available stock — i.e. the
+  // sale would take the item below zero. Used to block the sale when the
+  // "Prevent out of stock sale" setting is enabled.
+  const billingItemsOutOfStock = billingItemsCombined.filter(
+    (item) =>
+      item?.itemType === "product" &&
+      Number(item?.quantity) > Number(item?.currentStock),
   );
 
   return (

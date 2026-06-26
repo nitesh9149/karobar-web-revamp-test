@@ -1,7 +1,11 @@
 import { FormField, FormItem } from "@/components/ui/form";
 import { ItemsComboBox as ItemsComboBoxBase } from "@/components/items-combo-box";
 import { TableRow } from "@/components/ui/table";
-import { InfoIconBlueFilled, TrashFillIcon } from "@/components/icons";
+import {
+  InfoIconBlueFilled,
+  InfoIconOrangeFilled,
+  TrashFillIcon,
+} from "@/components/icons";
 import {
   Select,
   SelectContent as SelectContentBase,
@@ -139,6 +143,23 @@ const InvoiceTableRow = ({
   const getDiscountAmount = Number(invoiceItems[index]?.discountAmount);
 
   const isSecondaryUnitEnabled = invoiceItems[index]?.secondaryUnit;
+
+  // When "Prevent out of stock sale" is enabled, flag a sale row whose quantity
+  // exceeds the item's available stock. Secondary-unit quantities are converted
+  // back to primary units before comparing against `net_quantity`.
+  const selectedItem = invoiceItems[index]?.name;
+  const availableStock = Number(selectedItem?.net_quantity ?? 0);
+  const effectiveQuantity =
+    isSecondaryUnitEnabled && Number(currentUnitValue)
+      ? Number(quantity) / Number(currentUnitValue)
+      : Number(quantity);
+  const hasInsufficientStock =
+    type === "sale" &&
+    !!inventorySettings?.preventOutOfStockSale &&
+    selectedItem?.item_type === "product" &&
+    !!selectedItem?.idx &&
+    Number(quantity) > 0 &&
+    effectiveQuantity > availableStock;
 
   const taxPercent =
     invoiceItems[index]?.taxPercent === "None"
@@ -419,6 +440,7 @@ const InvoiceTableRow = ({
                 partyWiseItemRate={partyWiseItemRate}
                 currentUnitValue={currentUnitValue}
                 programmaticUnitChangeRef={programmaticUnitChangeRef}
+                showInsufficientStock={hasInsufficientStock}
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
@@ -798,6 +820,7 @@ const InvoiceInputCell = React.forwardRef<
       isUnitSelected = false,
       wholeSaleApplied = false,
       disablePartyWiseItemRate = true,
+      showInsufficientStock = false,
       ...props
     },
     ref,
@@ -896,9 +919,29 @@ const InvoiceInputCell = React.forwardRef<
               className={cn(
                 "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
                 units.length > 0 && "pr-[65px]",
+                showInsufficientStock && units.length > 0 && "pr-[90px]",
+                showInsufficientStock && units.length === 0 && "pr-10",
               )}
               {...props}
             />
+            {showInsufficientStock && (
+              <Tooltip>
+                <TooltipTrigger type="button">
+                  <span
+                    className={cn(
+                      "absolute inset-y-0 right-3 flex items-center",
+                      units.length > 0 && "right-[68px]",
+                    )}
+                  >
+                    <InfoIconOrangeFilled />
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="bottom"
+                  title={t("insufficientStockCannotAddQuantity")}
+                />
+              </Tooltip>
+            )}
             {showUnitsSelect && units?.length > 0 && (
               <Select
                 value={currentUnitValue}
