@@ -395,6 +395,8 @@ const DatePicker = React.forwardRef<
               const nextDate = dateValue ?? date;
               setOpen(false);
 
+              if (!nextDate) return;
+
               const currentDateAndTime = new Date();
               const dateWithTimeAttached = new Date(
                 nextDate.getFullYear(),
@@ -406,7 +408,7 @@ const DatePicker = React.forwardRef<
                 currentDateAndTime.getMilliseconds(),
               );
 
-              setDate(dateWithTimeAttached);
+              setDate?.(dateWithTimeAttached);
             }}
             disabled={
               prevDateDisabled
