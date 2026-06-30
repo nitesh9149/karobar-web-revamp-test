@@ -1828,19 +1828,5 @@
   "mobileAppUpdateRequired": "मोबाइल एप अपडेट गर्नुहोस्",
   "mobileAppUpdateRequiredDescription": "यो सुविधा प्रयोग गर्नको लागि सबै लग इन भएका फोनहरू (स्टाफको फोन पनि) मा एपको नयाँ version हुनु अनिवार्य छ। कृपया Playstore वा Appstore बाट एप अपडेट गर्नुहोस्।",
   "showBothEnglishAndNepaliDateOnInvoice": "Invoice मा English र नेपाली मिति दुवै देखाउनुहोस्",
-  "miti": "मिति",
-  "staffReport": "",
-  "staffReportDescription": "",
-  "createdEntries": "",
-  "lastModifiedEntries": "",
-  "totalOtherIncome": "",
-  "searchForStaff": "",
-  "inventoryItems": "",
-  "deliveryNote": "",
-  "salesOrder": "",
-  "purchaseOrder": "",
-  "types": "",
-  "activity": "",
-  "selectStaffToViewReport": "",
-  "viewStaffReport": ""
+  "miti": "मिति"
 }

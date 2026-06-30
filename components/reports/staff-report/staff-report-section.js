@@ -209,14 +209,14 @@ const StaffReportSection = () => {
 
   const STAFF_COLUMN_MAP = isPartiesView
     ? [
-        { type: "date", column: "date", accessor: (v) => v?.date },
+        { type: "date", column: "addedDate", accessor: (v) => v?.created_on },
         { column: "partyName", accessor: (v) => v?.name },
         { column: "partyType", accessor: (v) => v?.party_type },
         { column: "phoneNumber", accessor: (v) => v?.phone_number },
       ]
     : isInventoryView
       ? [
-          { type: "date", column: "date", accessor: (v) => v?.date },
+          { type: "date", column: "addedDate", accessor: (v) => v?.created_on },
           { column: "itemName", accessor: (v) => v?.name },
           { column: "itemCategory", accessor: (v) => v?.category_name },
         ]
@@ -256,7 +256,7 @@ const StaffReportSection = () => {
           count={filtersReady ? reportCount : 0}
           title="staffReport"
           filterObj={filterObj}
-          disabled={!filtersReady}
+          disabled={!filtersReady || isLoading || reportCount < 1}
           pdfProps={{
             selectedType,
             transactionType: selectedTypeOption
@@ -417,7 +417,11 @@ function StaffReportTable({
     >
       <TableHeader>
         <TableRow>
-          <TableHead>{t("date")}</TableHead>
+          <TableHead>
+            {view === "parties" || view === "inventory"
+              ? t("addedDate")
+              : t("date")}
+          </TableHead>
           {view === "parties" && (
             <>
               <TableHead>{t("partyName")}</TableHead>
@@ -467,7 +471,7 @@ function StaffReportTable({
 function PartyRow({ row }) {
   const router = useRouter();
   const { t } = useTranslation();
-  const date = row?.date;
+  const date = row?.created_on;
   const isPermissionViewParty = useStaffPermissionCheck(
     row?.party_type === "supplier" ? "view_supplier" : "view_customer",
   );
@@ -495,7 +499,7 @@ function PartyRow({ row }) {
 
 function InventoryRow({ row }) {
   const router = useRouter();
-  const date = row?.date;
+  const date = row?.created_on;
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
     <TableRow
