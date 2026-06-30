@@ -116,7 +116,7 @@ function StandardCalendar({
           "day-outside text-disabled aria-selected:bg-surface-primary aria-selected:text-default",
         day_disabled: "text-disabled opacity-50",
         day_range_middle:
-          "aria-selected:bg-surface-primary aria-selected:text-default",
+          "day-range-middle [&.day-range-middle]:!bg-surface-primary [&.day-range-middle]:!text-default",
         day_hidden: "invisible",
 
         ...classNames,
