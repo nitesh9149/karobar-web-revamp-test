@@ -262,14 +262,16 @@ const InvoiceDetailsection = ({
                 : null
             }
           />
-          <InfoTextCompact
-            label={`${t("miti")}:`}
-            value={
-              invoiceDetails?.date
-                ? nepaliDateFormatter(new Date(invoiceDetails.date))
-                : null
-            }
-          />
+          {showBothEnglishAndNepaliDateOnInvoice && (
+            <InfoTextCompact
+              label={`${t("miti")}:`}
+              value={
+                invoiceDetails?.date
+                  ? nepaliDateFormatter(new Date(invoiceDetails.date))
+                  : null
+              }
+            />
+          )}
           <InfoTextCompact
             label={`${t("paymentMode")}:`}
             value={
