@@ -102,13 +102,13 @@ const StaffReportPartiesPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("addedDate")}</PDFTableHead>
               <PDFTableHead flexValue="1 1 28%">{t("partyName")}</PDFTableHead>
               <PDFTableHead>{t("partyType")}</PDFTableHead>
               <PDFTableHead>{t("phoneNumber")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = report?.date;
+              const date = report?.created_on;
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -154,12 +154,12 @@ const StaffReportInventoryPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("addedDate")}</PDFTableHead>
               <PDFTableHead flexValue="1 1 28%">{t("itemName")}</PDFTableHead>
               <PDFTableHead>{t("itemCategory")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = report?.date;
+              const date = report?.created_on;
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>

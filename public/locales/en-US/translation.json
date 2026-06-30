@@ -1842,5 +1842,6 @@
   "types": "Types",
   "activity": "Activity",
   "selectStaffToViewReport": "Select Staff to View Report",
-  "viewStaffReport": "View Staff Report"
+  "viewStaffReport": "View Staff Report",
+  "addedDate": "Added Date"
 }
