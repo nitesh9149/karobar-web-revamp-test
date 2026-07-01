@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
-import {} from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
 import { useUserStore } from "@/stores/user";
@@ -25,11 +24,36 @@ function Calendar(props) {
   );
 }
 
+const AD_FROM_YEAR = 2000;
+const AD_TO_YEAR = new Date().getFullYear() + 10;
+
+const calendarDropdownClassName =
+  "cursor-pointer rounded-3 border border-border bg-background px-2 py-1 text-14 font-medium text-default hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-focus";
+
+function CalendarDropdown({ name, value, onChange, children, ...props }) {
+  return (
+    <select
+      name={name}
+      aria-label={props["aria-label"]}
+      value={value}
+      onChange={onChange}
+      className={cn(
+        calendarDropdownClassName,
+        name === "months" ? "w-[104px]" : "w-[68px]",
+      )}
+    >
+      {children}
+    </select>
+  );
+}
+
 function StandardCalendar({
   className,
   classNames,
   selected,
   showOutsideDays = true,
+  fromYear = AD_FROM_YEAR,
+  toYear = AD_TO_YEAR,
   ...props
 }) {
   const [language] = useLanguage();
@@ -38,19 +62,24 @@ function StandardCalendar({
       locale={language.dateLocale}
       selected={typeof selected === "string" ? new Date(selected) : selected}
       showOutsideDays={showOutsideDays}
+      captionLayout="dropdown-buttons"
+      fromYear={fromYear}
+      toYear={toYear}
       className={cn(
-        "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
+        "p-3 w-[280px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
         className,
       )}
       classNames={{
         months: "flex flex-col space-y-4",
         month: "space-y-4",
-        caption: "flex justify-center pt-1 relative items-center",
+        caption: "flex justify-center pt-1 relative items-center px-8",
         caption_label: "text-14 text-default font-medium",
+        caption_dropdowns: "flex items-center gap-1 justify-center",
+        vhidden: "sr-only",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ intent: "ghost" }),
-          "absolute text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0",
+          "absolute text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0",
         ),
         nav_button_previous: "left-1",
         nav_button_next: "right-1",
@@ -88,6 +117,7 @@ function StandardCalendar({
       components={{
         IconLeft: () => <ChevronLeft />,
         IconRight: () => <ChevronLeft className="rotate-180" />,
+        Dropdown: CalendarDropdown,
       }}
       {...props}
     />
@@ -102,7 +132,6 @@ function NepaliCalendar({
   className,
   disabled,
 }) {
-  console.log({ disabled });
   const nepaliCalendarLanguageCode = useNepaliCalendarLanguageCode();
 
   const [month, setMonth] = useState(() => {
@@ -257,10 +286,17 @@ function NepaliCalendar({
 
   const year = month.getYear();
   const monthIndex = month.getMonth();
-  const monthName =
-    formatObj[nepaliCalendarLanguageCode]["month"]["long"][monthIndex];
   const monthStartDayOfWeek = getMonthStartDayOfWeek(month);
   const dates = useMemo(() => getDatesOfMonth(month), [month]);
+  const monthOptions = formatObj[nepaliCalendarLanguageCode]["month"]["long"];
+  const yearOptions = useMemo(() => {
+    // Clamp "current + 10" to the range the BS<->AD converter actually supports.
+    const maxYear = EPOCH_YEAR + monthDaysMappings.length - 1;
+    const toYear = Math.min(new NepaliDate().getYear() + 10, maxYear);
+    const years = [];
+    for (let y = EPOCH_YEAR; y <= toYear; y++) years.push(y);
+    return years;
+  }, []);
 
   useEffect(() => {
     if (mode === "single") {
@@ -287,31 +323,58 @@ function NepaliCalendar({
   return (
     <div
       className={cn(
-        "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
+        "p-3 w-[280px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
         className,
       )}
     >
       <div className="space-y-4">
-        <div className="pt-1 justify-center relative flex items-center">
+        <div className="pt-1 px-8 justify-center relative flex items-center">
           {year === EPOCH_YEAR && monthIndex === 0 ? null : (
             <Button
               intent="ghost"
               onClick={previousMonth}
-              className="absolute left-1 text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
+              className="absolute left-1 text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0"
             >
               <ChevronLeft />
             </Button>
           )}
 
-          <div className="text-14 text-default font-medium">
-            {monthName} {year}
+          <div className="flex items-center gap-1">
+            <select
+              aria-label="Month"
+              value={monthIndex}
+              onChange={(e) =>
+                setMonth(new NepaliDate(year, Number(e.target.value), 1))
+              }
+              className={cn(calendarDropdownClassName, "w-[104px]")}
+            >
+              {monthOptions.map((name, idx) => (
+                <option key={idx} value={idx}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Year"
+              value={year}
+              onChange={(e) =>
+                setMonth(new NepaliDate(Number(e.target.value), monthIndex, 1))
+              }
+              className={cn(calendarDropdownClassName, "w-[68px]")}
+            >
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
           </div>
 
           {EPOCH_YEAR + monthDaysMappings.length - 1 === year ? null : (
             <Button
               intent="ghost"
               onClick={nextMonth}
-              className="absolute right-1 text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
+              className="absolute right-1 text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0"
             >
               <ChevronLeft className="rotate-180" />
             </Button>
@@ -342,8 +405,6 @@ function NepaliCalendar({
                 typeof disabled === "function"
                   ? disabled(date.toJsDate())
                   : disabled;
-
-              console.log({ disableDay, date: date.getDate() });
 
               const rangePosition =
                 mode === "range" ? getRangeValue(date) : null;
