@@ -25,17 +25,21 @@ function Calendar(props) {
 }
 
 const AD_FROM_YEAR = 2000;
-// Cap the AD calendar at the AD year of the last date the BS<->AD converter
-// supports (BS 2090 ≈ Apr 2034). Beyond this an AD date can't be converted to
-// BS, which would break switching to the Nepali calendar.
+// Cap the AD calendar at the last AD year fully covered by the BS<->AD
+// converter (BS goes up to 2090 ≈ 13 Apr 2034). That final AD year is only
+// partial, so drop it — every selectable AD year then maps to an in-range BS
+// year (otherwise picking e.g. Dec 2034 would break switching to BS).
 const BS_MAX_YEAR = EPOCH_YEAR + monthDaysMappings.length - 1;
-const AD_TO_YEAR = new NepaliDate(
+const MAX_SUPPORTED_AD_DATE = new NepaliDate(
   BS_MAX_YEAR,
   11,
   monthDaysMappings[getYearIndex(BS_MAX_YEAR)][11][0],
-)
-  .toJsDate()
-  .getFullYear();
+).toJsDate();
+const AD_TO_YEAR =
+  MAX_SUPPORTED_AD_DATE.getMonth() === 11 &&
+  MAX_SUPPORTED_AD_DATE.getDate() === 31
+    ? MAX_SUPPORTED_AD_DATE.getFullYear()
+    : MAX_SUPPORTED_AD_DATE.getFullYear() - 1;
 
 const calendarDropdownClassName =
   "cursor-pointer rounded-3 border border-border bg-background px-2 py-1 text-14 font-medium text-default hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-focus";
