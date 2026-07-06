@@ -9,7 +9,7 @@ import Image from "next/image";
 import { PartiesLayoutWrapper } from "@/layouts/parties";
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
-import BannerAdSection from "@/features/banner-and-ads/componentss/banner-ad-section";
+import BannerAds from "@/features/banner-and-ads/componentss/banner-ads";
 
 function PartiesPage() {
   const { t } = useTranslation();
@@ -17,7 +17,7 @@ function PartiesPage() {
     <Fragment>
       <NextSeo title="parties" />
       <div className="p-6 h-full">
-        <BannerAdSection
+        <BannerAds
           bannerSectionName="webPartiesPage"
           className="h-[64px] -mb-16"
         />
