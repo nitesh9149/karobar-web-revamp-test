@@ -25,7 +25,17 @@ function Calendar(props) {
 }
 
 const AD_FROM_YEAR = 2000;
-const AD_TO_YEAR = new Date().getFullYear() + 10;
+// Cap the AD calendar at the AD year of the last date the BS<->AD converter
+// supports (BS 2090 ≈ Apr 2034). Beyond this an AD date can't be converted to
+// BS, which would break switching to the Nepali calendar.
+const BS_MAX_YEAR = EPOCH_YEAR + monthDaysMappings.length - 1;
+const AD_TO_YEAR = new NepaliDate(
+  BS_MAX_YEAR,
+  11,
+  monthDaysMappings[getYearIndex(BS_MAX_YEAR)][11][0],
+)
+  .toJsDate()
+  .getFullYear();
 
 const calendarDropdownClassName =
   "cursor-pointer rounded-3 border border-border bg-background px-2 py-1 text-14 font-medium text-default hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-focus";
@@ -124,6 +134,19 @@ function StandardCalendar({
   );
 }
 
+// Safely convert an AD date to a NepaliDate. Returns undefined when the date
+// falls outside the converter's supported range (BS 2000/01/01 - 2090/12/30)
+// instead of throwing (which would crash the calendar on legacy data).
+function safeFromAD(value) {
+  if (!value) return undefined;
+  const date = typeof value === "string" ? new Date(value) : value;
+  try {
+    return NepaliDate.fromAD(date);
+  } catch {
+    return undefined;
+  }
+}
+
 function NepaliCalendar({
   mode,
   selected: initiallySelected,
@@ -136,37 +159,21 @@ function NepaliCalendar({
 
   const [month, setMonth] = useState(() => {
     if (mode === "single") {
-      return initiallySelected
-        ? NepaliDate.fromAD(
-            typeof initiallySelected === "string"
-              ? new Date(initiallySelected)
-              : initiallySelected,
-          )
-        : new NepaliDate();
+      return safeFromAD(initiallySelected) ?? new NepaliDate();
     } else if (mode === "range") {
-      const { from } = initiallySelected;
-      if (from) {
-        return NepaliDate.fromAD(from);
-      }
-      return new NepaliDate();
+      return safeFromAD(initiallySelected?.from) ?? new NepaliDate();
     }
   });
 
   const [selected, setSelected] = useState(() => {
     if (mode === "single") {
-      return initiallySelected
-        ? NepaliDate.fromAD(
-            typeof initiallySelected === "string"
-              ? new Date(initiallySelected)
-              : initiallySelected,
-          )
-        : undefined;
+      return safeFromAD(initiallySelected);
     } else if (mode === "range") {
       const { from, to } = initiallySelected;
       if (from && to) {
         return {
-          from: NepaliDate.fromAD(from),
-          to: NepaliDate.fromAD(to),
+          from: safeFromAD(from),
+          to: safeFromAD(to),
         };
       }
       return { from: undefined, to: undefined };
@@ -300,20 +307,14 @@ function NepaliCalendar({
 
   useEffect(() => {
     if (mode === "single") {
-      const selectedBSDate = initiallySelected
-        ? NepaliDate.fromAD(
-            typeof initiallySelected === "string"
-              ? new Date(initiallySelected)
-              : initiallySelected,
-          )
-        : undefined;
+      const selectedBSDate = safeFromAD(initiallySelected);
 
       setSelected(selectedBSDate);
       setMonth(selectedBSDate ?? new NepaliDate());
     } else if (mode === "range") {
       const { from, to } = initiallySelected;
-      const fromBSDate = from ? NepaliDate.fromAD(from) : undefined;
-      const toBsDate = to ? NepaliDate.fromAD(to) : undefined;
+      const fromBSDate = safeFromAD(from);
+      const toBsDate = safeFromAD(to);
 
       fromBSDate && setMonth(fromBSDate);
       setSelected({ from: fromBSDate, to: toBsDate });
