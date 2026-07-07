@@ -146,8 +146,13 @@ const BannerAds = ({
   }
 
   // Multiple banners → autoplaying carousel with per-slide impression tracking.
+  // The caller's `className` (height + spacing/margins) goes on the outer
+  // wrapper so margin utilities behave exactly like the single-banner figure.
+  // On the slides themselves we keep the height but strip margins with `m-0`,
+  // otherwise a caller margin like `-mb-[100px]` would collapse each slide's
+  // box and hide the carousel.
   return (
-    <div ref={containerRef}>
+    <div ref={containerRef} className={cn(className)}>
       <Carousel
         setApi={setApi}
         opts={{ loop: true }}
@@ -167,6 +172,7 @@ const BannerAds = ({
                 className={cn(
                   "p-1 relative w-full h-[100px] rounded-4 overflow-hidden",
                   className,
+                  "m-0",
                 )}
               >
                 <BannerContent
