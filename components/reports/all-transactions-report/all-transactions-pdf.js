@@ -10,7 +10,7 @@ import {
   usePDFStyle,
 } from "@/components/pdf-components";
 import { Document, Page, View } from "@react-pdf/renderer";
-import React, { Fragment } from "react";
+import React from "react";
 import {
   ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
@@ -29,7 +29,6 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
     t,
     currencyPositionFormatter,
     dateFormatter,
-    business,
     translateTypeWithNumber,
   } = useBridgeContext();
 
@@ -51,40 +50,18 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               weight="500"
               value={pdfProps?.transactionType}
             />
-            {business.isPersonalFinance ? null : (
-              <Fragment>
-                <ReportPDFLabelValueDisplay
-                  width="140"
-                  label={`${t("totalSales")} (${t("sales")} - ${t("salesReturn")})`}
-                  value={currencyPositionFormatter(pdfProps?.totalSales)}
-                />
-                <ReportPDFLabelValueDisplay
-                  width="140"
-                  label={`${t("totalPurchases")} (${t("purchase")} - ${t("purchaseReturn")})`}
-                  value={currencyPositionFormatter(pdfProps?.totalPurchases)}
-                />
-              </Fragment>
-            )}
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="totalPaymentsIn"
-              value={currencyPositionFormatter(pdfProps?.totalPaymentsIn)}
-            />
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="totalPaymentsOut"
-              value={currencyPositionFormatter(pdfProps?.totalPaymentsOut)}
-            />
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="totalIncome"
-              value={currencyPositionFormatter(pdfProps?.totalIncomes)}
-            />
-            <ReportPDFLabelValueDisplay
-              width="140"
-              label="totalExpense"
-              value={currencyPositionFormatter(pdfProps?.totalExpenses)}
-            />
+            {pdfProps?.summaryItems?.map(({ label, value, info, type }) => (
+              <ReportPDFLabelValueDisplay
+                key={label}
+                width="140"
+                label={info ? `${label} (${info})` : label}
+                value={
+                  type === "entries"
+                    ? String(value ?? 0)
+                    : currencyPositionFormatter(value)
+                }
+              />
+            ))}
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
