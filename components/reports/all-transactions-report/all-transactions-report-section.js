@@ -125,6 +125,12 @@ const OVERVIEW_FIELDS_BY_TRANSACTION_TYPE = {
   income: { amountKey: "total_incomes", settledLabel: null },
   expense: { amountKey: "total_expenses", settledLabel: null },
   estimate: { amountKey: "total_estimates", settledLabel: null },
+  // Staff report only — not offered in the all-transactions filter.
+  "add-balance": { amountKey: "total_add_party_balance", settledLabel: null },
+  "reduce-balance": {
+    amountKey: "total_reduce_party_balance",
+    settledLabel: null,
+  },
 };
 
 const PERSONAL_FINANCE_TRANSACTION_TYPES = [
@@ -152,7 +158,7 @@ function getTransactionTypeOptions(isPersonalFinance) {
   ];
 }
 
-function getOverviewSummaryItems({
+export function getOverviewSummaryItems({
   selectedType,
   overview,
   isPersonalFinance,
