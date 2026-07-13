@@ -50,18 +50,17 @@ export const AllTransactionsPdf = ({ reports, pdfProps }) => {
               weight="500"
               value={pdfProps?.transactionType}
             />
-            {pdfProps?.summaryItems?.map(({ label, value, info, type }) => (
-              <ReportPDFLabelValueDisplay
-                key={label}
-                width="140"
-                label={info ? `${label} (${info})` : label}
-                value={
-                  type === "entries"
-                    ? String(value ?? 0)
-                    : currencyPositionFormatter(value)
-                }
-              />
-            ))}
+            {/* Total entries is already rendered by ReportPDFTableInfo below. */}
+            {pdfProps?.summaryItems
+              ?.filter(({ type }) => type !== "entries")
+              ?.map(({ label, value, info }) => (
+                <ReportPDFLabelValueDisplay
+                  key={label}
+                  width="140"
+                  label={info ? `${label} (${info})` : label}
+                  value={currencyPositionFormatter(value)}
+                />
+              ))}
           </ReportPDFInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo
