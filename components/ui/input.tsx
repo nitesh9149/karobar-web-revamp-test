@@ -346,6 +346,11 @@ type DatePickerProps = {
   disabled?: boolean;
   setDate?: (date: Date) => void;
   prevDateDisabled?: boolean;
+  // Bounds for the AD calendar's year dropdown / selectable range. Override
+  // for pickers that need a wider window (e.g. date of birth). Ignored by the
+  // BS calendar, which always spans the converter's full supported range.
+  fromYear?: number;
+  toYear?: number;
 };
 
 const DatePicker = React.forwardRef<
@@ -359,6 +364,8 @@ const DatePicker = React.forwardRef<
       disabled,
       setDate,
       prevDateDisabled = false,
+      fromYear,
+      toYear,
     },
     ref,
   ) => {
@@ -389,10 +396,14 @@ const DatePicker = React.forwardRef<
             initialFocus
             defaultMonth={date}
             mode="single"
+            fromYear={fromYear}
+            toYear={toYear}
             selected={date}
             onSelect={(dateValue) => {
               const nextDate = dateValue ?? date;
               setOpen(false);
+
+              if (!nextDate) return;
 
               const currentDateAndTime = new Date();
               const dateWithTimeAttached = new Date(
@@ -405,7 +416,7 @@ const DatePicker = React.forwardRef<
                 currentDateAndTime.getMilliseconds(),
               );
 
-              setDate(dateWithTimeAttached);
+              setDate?.(dateWithTimeAttached);
             }}
             disabled={
               prevDateDisabled

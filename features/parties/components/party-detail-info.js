@@ -22,7 +22,7 @@ import { IconButtonLink } from "@/components/ui/icon-button";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
-import BannerAdSection from "@/features/banner-and-ads/componentss/banner-ad-section";
+import BannerAds from "@/features/banner-and-ads/componentss/banner-ads";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "payable",
@@ -153,7 +153,7 @@ function PartyDetailInfo({ partyDetail, isLoading }) {
               />
             )}
           </div>
-          <BannerAdSection
+          <BannerAds
             bannerSectionName="webPartyDetailsPage"
             className="h-[64px] mt-6"
           />

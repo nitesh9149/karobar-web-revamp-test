@@ -54,12 +54,19 @@ export function useDateFormatter() {
         : "";
 
       if (calendarType === CalendarTypeEnum.bs) {
-        return `${NepaliDate.fromAD(date).format(
-          options.turnOffMapping
-            ? dateFormatStr
-            : NEPALI_DATE_FORMAT_MAPPING[dateFormatStr],
-          options.nepaliCalendarLanguageCode ?? nepaliCalendarLanguageCode,
-        )} ${formattedTime}`;
+        try {
+          return `${NepaliDate.fromAD(date).format(
+            options.turnOffMapping
+              ? dateFormatStr
+              : NEPALI_DATE_FORMAT_MAPPING[dateFormatStr],
+            options.nepaliCalendarLanguageCode ?? nepaliCalendarLanguageCode,
+          )} ${formattedTime}`;
+        } catch {
+          // The date is outside the BS<->AD converter's supported range
+          // (BS 2000/01/01 - 2090/12/30). Fall back to Gregorian formatting
+          // instead of throwing and crashing the page.
+          return `${format(date, dateFormatStr, { locale })} ${formattedTime}`;
+        }
       }
 
       return `${format(date, dateFormatStr, { locale })} ${formattedTime}`;

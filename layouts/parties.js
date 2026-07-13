@@ -22,7 +22,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
-import BannerAdSection from "@/features/banner-and-ads/componentss/banner-ad-section";
+import BannerAds from "@/features/banner-and-ads/componentss/banner-ads";
 
 function PartiesLayout({ children }) {
   const partyListQuery = useInfinitePartiesList();
@@ -32,7 +32,7 @@ function PartiesLayout({ children }) {
   return (
     <Fragment>
       {noPartiesOnInitialFetch && (
-        <BannerAdSection
+        <BannerAds
           bannerSectionName="webPartiesPage"
           className="h-[100px] -mb-[100px]"
         />
