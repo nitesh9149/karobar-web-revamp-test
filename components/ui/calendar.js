@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { DayPicker } from "react-day-picker";
+import {
+  DayPicker,
+  CaptionDropdowns,
+  CaptionNavigation,
+} from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
 import { useUserStore } from "@/stores/user";
@@ -60,12 +64,51 @@ function SwitchCalendarTypeButton({ calendarType, setCalendarType }) {
   );
 }
 
+const AD_FROM_YEAR = 2000;
+// Cap the AD calendar at the last AD year fully covered by the BS<->AD
+// converter (BS goes up to 2090 ≈ 13 Apr 2034). That final AD year is only
+// partial, so drop it — every selectable AD year then maps to an in-range BS
+// year (otherwise picking e.g. Dec 2034 would break switching to BS).
+const BS_MAX_YEAR = EPOCH_YEAR + monthDaysMappings.length - 1;
+const MAX_SUPPORTED_AD_DATE = new NepaliDate(
+  BS_MAX_YEAR,
+  11,
+  monthDaysMappings[getYearIndex(BS_MAX_YEAR)][11][0],
+).toJsDate();
+const AD_TO_YEAR =
+  MAX_SUPPORTED_AD_DATE.getMonth() === 11 &&
+  MAX_SUPPORTED_AD_DATE.getDate() === 31
+    ? MAX_SUPPORTED_AD_DATE.getFullYear()
+    : MAX_SUPPORTED_AD_DATE.getFullYear() - 1;
+
+const calendarDropdownClassName =
+  "cursor-pointer rounded-3 border border-border bg-background px-2 py-1 text-14 font-medium text-default hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-focus";
+
+function CalendarDropdown({ name, value, onChange, children, ...props }) {
+  return (
+    <select
+      name={name}
+      aria-label={props["aria-label"]}
+      value={value}
+      onChange={onChange}
+      className={cn(
+        calendarDropdownClassName,
+        name === "months" ? "w-[104px]" : "w-[68px]",
+      )}
+    >
+      {children}
+    </select>
+  );
+}
+
 function StandardCalendar({
   className,
   classNames,
   selected,
   showOutsideDays = true,
   switchCalendarTypeButton,
+  fromYear = AD_FROM_YEAR,
+  toYear = AD_TO_YEAR,
   ...props
 }) {
   const [language] = useLanguage();
@@ -74,19 +117,24 @@ function StandardCalendar({
       locale={language.dateLocale}
       selected={typeof selected === "string" ? new Date(selected) : selected}
       showOutsideDays={showOutsideDays}
+      captionLayout="dropdown-buttons"
+      fromYear={fromYear}
+      toYear={toYear}
       className={cn(
-        "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
+        "p-3 w-[280px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
         className,
       )}
       classNames={{
         months: "flex flex-col space-y-4",
-        month: "space-y-4",
-        caption: "flex justify-center pt-1 relative items-center",
+        month: "space-y-2",
+        caption: "flex justify-center pt-1 relative items-center px-8",
         caption_label: "text-14 text-default font-medium",
+        caption_dropdowns: "flex items-center gap-1 justify-center",
+        vhidden: "sr-only",
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ intent: "ghost" }),
-          "absolute text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0",
+          "absolute text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0",
         ),
         nav_button_previous: "left-1",
         nav_button_next: "right-1",
@@ -110,13 +158,13 @@ function StandardCalendar({
         day_range_end:
           "day-range-end !text-primary-on-bg-fill !bg-fill-primary",
         day_selected:
-          "bg-fill-primary text-primary-on-bg-fill hover:bg-fill-primary-hover  focus:bg-fill-primary focus:text-primary-on-bg-fill",
+          "!bg-fill-primary !text-primary-on-bg-fill hover:bg-fill-primary-hover  focus:!bg-fill-primary focus:!text-primary-on-bg-fill",
         day_today: "bg-surface-primary text-default",
         day_outside:
           "day-outside text-disabled aria-selected:bg-surface-primary aria-selected:text-default",
         day_disabled: "text-disabled opacity-50",
         day_range_middle:
-          "aria-selected:bg-surface-primary aria-selected:text-default",
+          "day-range-middle [&.day-range-middle]:!bg-surface-primary [&.day-range-middle]:!text-default",
         day_hidden: "invisible",
 
         ...classNames,
@@ -124,14 +172,19 @@ function StandardCalendar({
       components={{
         IconLeft: () => <ChevronLeft />,
         IconRight: () => <ChevronLeft className="rotate-180" />,
-        CaptionLabel: ({ displayMonth }) => (
-          <div className="flex flex-col items-center">
-            <span className="text-14 text-default font-medium">
-              {displayMonth.toLocaleString(
-                language.dateLocale?.code ?? undefined,
-                { month: "long", year: "numeric" },
-              )}
-            </span>
+        Dropdown: CalendarDropdown,
+        // Custom caption so the AD/BS switch button sits between the
+        // month/year dropdowns and the day grid (matches the BS calendar).
+        Caption: ({ displayMonth, displayIndex, id }) => (
+          <div className="flex flex-col items-center gap-1 pt-1">
+            <div className="relative flex w-full items-center justify-center px-8">
+              <CaptionDropdowns
+                displayMonth={displayMonth}
+                displayIndex={displayIndex}
+                id={id}
+              />
+              <CaptionNavigation displayMonth={displayMonth} id={id} />
+            </div>
             {switchCalendarTypeButton}
           </div>
         ),
@@ -139,6 +192,19 @@ function StandardCalendar({
       {...props}
     />
   );
+}
+
+// Safely convert an AD date to a NepaliDate. Returns undefined when the date
+// falls outside the converter's supported range (BS 2000/01/01 - 2090/12/30)
+// instead of throwing (which would crash the calendar on legacy data).
+function safeFromAD(value) {
+  if (!value) return undefined;
+  const date = typeof value === "string" ? new Date(value) : value;
+  try {
+    return NepaliDate.fromAD(date);
+  } catch {
+    return undefined;
+  }
 }
 
 function NepaliCalendar({
@@ -154,37 +220,21 @@ function NepaliCalendar({
 
   const [month, setMonth] = useState(() => {
     if (mode === "single") {
-      return initiallySelected
-        ? NepaliDate.fromAD(
-            typeof initiallySelected === "string"
-              ? new Date(initiallySelected)
-              : initiallySelected,
-          )
-        : new NepaliDate();
+      return safeFromAD(initiallySelected) ?? new NepaliDate();
     } else if (mode === "range") {
-      const { from } = initiallySelected;
-      if (from) {
-        return NepaliDate.fromAD(from);
-      }
-      return new NepaliDate();
+      return safeFromAD(initiallySelected?.from) ?? new NepaliDate();
     }
   });
 
   const [selected, setSelected] = useState(() => {
     if (mode === "single") {
-      return initiallySelected
-        ? NepaliDate.fromAD(
-            typeof initiallySelected === "string"
-              ? new Date(initiallySelected)
-              : initiallySelected,
-          )
-        : undefined;
+      return safeFromAD(initiallySelected);
     } else if (mode === "range") {
       const { from, to } = initiallySelected;
       if (from && to) {
         return {
-          from: NepaliDate.fromAD(from),
-          to: NepaliDate.fromAD(to),
+          from: safeFromAD(from),
+          to: safeFromAD(to),
         };
       }
       return { from: undefined, to: undefined };
@@ -304,27 +354,28 @@ function NepaliCalendar({
 
   const year = month.getYear();
   const monthIndex = month.getMonth();
-  const monthName =
-    formatObj[nepaliCalendarLanguageCode]["month"]["long"][monthIndex];
   const monthStartDayOfWeek = getMonthStartDayOfWeek(month);
   const dates = useMemo(() => getDatesOfMonth(month), [month]);
+  const monthOptions = formatObj[nepaliCalendarLanguageCode]["month"]["long"];
+  const yearOptions = useMemo(() => {
+    // Clamp "current + 10" to the range the BS<->AD converter actually supports.
+    const maxYear = EPOCH_YEAR + monthDaysMappings.length - 1;
+    const toYear = Math.min(new NepaliDate().getYear() + 10, maxYear);
+    const years = [];
+    for (let y = EPOCH_YEAR; y <= toYear; y++) years.push(y);
+    return years;
+  }, []);
 
   useEffect(() => {
     if (mode === "single") {
-      const selectedBSDate = initiallySelected
-        ? NepaliDate.fromAD(
-            typeof initiallySelected === "string"
-              ? new Date(initiallySelected)
-              : initiallySelected,
-          )
-        : undefined;
+      const selectedBSDate = safeFromAD(initiallySelected);
 
       setSelected(selectedBSDate);
       setMonth(selectedBSDate ?? new NepaliDate());
     } else if (mode === "range") {
       const { from, to } = initiallySelected;
-      const fromBSDate = from ? NepaliDate.fromAD(from) : undefined;
-      const toBsDate = to ? NepaliDate.fromAD(to) : undefined;
+      const fromBSDate = safeFromAD(from);
+      const toBsDate = safeFromAD(to);
 
       fromBSDate && setMonth(fromBSDate);
       setSelected({ from: fromBSDate, to: toBsDate });
@@ -334,37 +385,67 @@ function NepaliCalendar({
   return (
     <div
       className={cn(
-        "p-3 w-[250px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
+        "p-3 w-[280px] bg-secondary  rounded-4 border border-border shadow-4 font-normal",
         className,
       )}
     >
-      <div className="space-y-4">
-        <div className="pt-1 justify-center relative flex items-center">
+      <div className="space-y-2">
+        <div className="pt-1 px-8 justify-center relative flex items-center">
           {year === EPOCH_YEAR && monthIndex === 0 ? null : (
             <Button
               intent="ghost"
               onClick={previousMonth}
-              className="absolute left-1 text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
+              className="absolute left-1 text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0"
             >
               <ChevronLeft />
             </Button>
           )}
 
-          <div className="text-14 text-default font-medium flex flex-col items-center">
-            {monthName} {year}
-            {switchCalendarTypeButton}
+          <div className="flex items-center gap-1">
+            <select
+              aria-label="Month"
+              value={monthIndex}
+              onChange={(e) =>
+                setMonth(new NepaliDate(year, Number(e.target.value), 1))
+              }
+              className={cn(calendarDropdownClassName, "w-[104px]")}
+            >
+              {monthOptions.map((name, idx) => (
+                <option key={idx} value={idx}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Year"
+              value={year}
+              onChange={(e) =>
+                setMonth(new NepaliDate(Number(e.target.value), monthIndex, 1))
+              }
+              className={cn(calendarDropdownClassName, "w-[68px]")}
+            >
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
           </div>
 
           {EPOCH_YEAR + monthDaysMappings.length - 1 === year ? null : (
             <Button
               intent="ghost"
               onClick={nextMonth}
-              className="absolute right-1 text-icon-active rounded-3 flex items-center justify-center h-9 w-9 p-0"
+              className="absolute right-1 text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0"
             >
               <ChevronLeft className="rotate-180" />
             </Button>
           )}
         </div>
+
+        {switchCalendarTypeButton && (
+          <div className="flex justify-center">{switchCalendarTypeButton}</div>
+        )}
 
         <div>
           <div className="grid grid-cols-7 py-2">

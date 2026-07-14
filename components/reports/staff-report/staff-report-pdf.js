@@ -102,13 +102,13 @@ const StaffReportPartiesPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("addedDate")}</PDFTableHead>
               <PDFTableHead flexValue="1 1 28%">{t("partyName")}</PDFTableHead>
               <PDFTableHead>{t("partyType")}</PDFTableHead>
               <PDFTableHead>{t("phoneNumber")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = report?.date;
+              const date = report?.created_on;
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -154,12 +154,12 @@ const StaffReportInventoryPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t("addedDate")}</PDFTableHead>
               <PDFTableHead flexValue="1 1 28%">{t("itemName")}</PDFTableHead>
               <PDFTableHead>{t("itemCategory")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = report?.date;
+              const date = report?.created_on;
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -189,7 +189,6 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
     t,
     currencyPositionFormatter,
     dateFormatter,
-    business,
     translateTypeWithNumber,
   } = useBridgeContext();
   return (
@@ -199,54 +198,17 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <StaffPdfInfoSection pdfProps={pdfProps}>
-            {!business?.isPersonalFinance &&
-              pdfProps?.cardVisibility?.totalSales && (
+            {/* Total entries is already rendered by ReportPDFTableInfo below. */}
+            {pdfProps?.summaryItems
+              ?.filter(({ type }) => type !== "entries")
+              ?.map(({ label, value, info }) => (
                 <ReportPDFLabelValueDisplay
+                  key={label}
                   width="140"
-                  label={`${t("totalSales")} (${t("sales")} - ${t(
-                    "salesReturn",
-                  )})`}
-                  value={currencyPositionFormatter(pdfProps?.totalSales)}
+                  label={info ? `${label} (${info})` : label}
+                  value={currencyPositionFormatter(value)}
                 />
-              )}
-            {!business?.isPersonalFinance &&
-              pdfProps?.cardVisibility?.totalPurchases && (
-                <ReportPDFLabelValueDisplay
-                  width="140"
-                  label={`${t("totalPurchases")} (${t("purchase")} - ${t(
-                    "purchaseReturn",
-                  )})`}
-                  value={currencyPositionFormatter(pdfProps?.totalPurchases)}
-                />
-              )}
-            {pdfProps?.cardVisibility?.totalPaymentsIn && (
-              <ReportPDFLabelValueDisplay
-                width="140"
-                label="totalPaymentsIn"
-                value={currencyPositionFormatter(pdfProps?.totalPaymentsIn)}
-              />
-            )}
-            {pdfProps?.cardVisibility?.totalPaymentsOut && (
-              <ReportPDFLabelValueDisplay
-                width="140"
-                label="totalPaymentsOut"
-                value={currencyPositionFormatter(pdfProps?.totalPaymentsOut)}
-              />
-            )}
-            {pdfProps?.cardVisibility?.totalOtherIncome && (
-              <ReportPDFLabelValueDisplay
-                width="140"
-                label="totalIncome"
-                value={currencyPositionFormatter(pdfProps?.totalOtherIncome)}
-              />
-            )}
-            {pdfProps?.cardVisibility?.totalExpense && (
-              <ReportPDFLabelValueDisplay
-                width="140"
-                label="totalExpense"
-                value={currencyPositionFormatter(pdfProps?.totalExpenses)}
-              />
-            )}
+              ))}
           </StaffPdfInfoSection>
           <ReportPDFSeparator />
           <ReportPDFTableInfo

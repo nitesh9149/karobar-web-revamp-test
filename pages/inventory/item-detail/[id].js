@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { ItemsLayoutWrapper } from "@/layouts/inventory/items";
 import { useRouter } from "next/router";
+import { useErrorBoundary } from "react-error-boundary";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -17,7 +18,7 @@ import mixpanel from "@/lib/mixpanel";
 import { usePrivacyMode } from "@/hooks/use-privacy-mode";
 import { useTranslation } from "@/lib/next-i18next";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import BannerAdSection from "@/features/banner-and-ads/componentss/banner-ad-section";
+import BannerAds from "@/features/banner-and-ads/componentss/banner-ads";
 
 function ItemDetailPage() {
   const router = useRouter();
@@ -26,10 +27,15 @@ function ItemDetailPage() {
   const privacyMode = usePrivacyMode();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
+  const { showBoundary } = useErrorBoundary();
+  const { data: itemDetail, isLoading, error } = useInventoryItemDetail(itemId);
   const hasHidePurchasePricePerm = useStaffPermissionCheck(
     "hide_purchase_price",
   );
+
+  if (error?.response?.status === 404) {
+    showBoundary(error);
+  }
 
   return (
     <Page>
@@ -89,7 +95,7 @@ function ItemDetailPage() {
         </>
       )}
 
-      <BannerAdSection
+      <BannerAds
         bannerSectionName="webItemDetailsPage"
         className="h-[64px] mt-8"
       />

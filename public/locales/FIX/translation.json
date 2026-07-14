@@ -1828,5 +1828,19 @@
   "mobileAppUpdateRequired": "",
   "mobileAppUpdateRequiredDescription": "",
   "showBothEnglishAndNepaliDateOnInvoice": "",
-  "miti": ""
+  "miti": "",
+  "staffReport": "",
+  "staffReportDescription": "",
+  "createdEntries": "",
+  "lastModifiedEntries": "",
+  "totalOtherIncome": "",
+  "searchForStaff": "",
+  "inventoryItems": "",
+  "deliveryNote": "",
+  "salesOrder": "",
+  "purchaseOrder": "",
+  "types": "",
+  "activity": "",
+  "selectStaffToViewReport": "",
+  "viewStaffReport": ""
 }
