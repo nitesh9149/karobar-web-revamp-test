@@ -168,14 +168,13 @@ export function getOverviewSummaryItems({
 
   if (!fields) {
     return [
+      {
+        type: "entries",
+        label: t("totalEntries"),
+        value: overview?.total_entries ?? 0,
+      },
       ...(isPersonalFinance
-        ? [
-            {
-              type: "entries",
-              label: t("totalEntries"),
-              value: overview?.total_entries ?? 0,
-            },
-          ]
+        ? []
         : [
             {
               label: t("totalSales"),
