@@ -16,7 +16,6 @@ import {
 } from "./sales/payment/payment-form";
 import { Dialog } from "./ui/dialog";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
-import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useHotKeys } from "@/hooks/use-hot-keys";
@@ -30,7 +29,6 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
   const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
   const [partyDialogOpen, setPartyDialogOpen] = useState(false);
-  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
@@ -83,7 +81,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     enabled: isPermissionCreatePurchase && !isCurrentBusinessArchived(),
   });
 
-  useHotKeys("alt+e", () => setExpenseDialogOpen(true), {
+  useHotKeys("alt+e", () => push("/expense/create"), {
     preventDefault: true,
     checkDialogInDOM: true,
     enabled: isPermissionCreateIncomeExpense && !isCurrentBusinessArchived(),
@@ -241,12 +239,6 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
           <PaymentForm closeDialog={() => setPaymentOutDialogOpen(false)} />
         </PaymentDialogContent>
       </Dialog>
-
-      <AddEditIncomeExpenseDialogWrapper
-        type="expense"
-        open={expenseDialogOpen}
-        onOpenChange={setExpenseDialogOpen}
-      />
     </Fragment>
   );
 }

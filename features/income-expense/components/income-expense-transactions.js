@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { HeadingSm } from "@/components/ui/typography";
 import { EditIcon, TrashIcon, UnfoldIcon } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton, IconButtonLink } from "@/components/ui/icon-button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -169,31 +169,49 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                           />
                         </TableCell>
                         <TableCell>
-                          <AddEditIncomeExpenseDialog
-                            type={type}
-                            editMode
-                            expenseDetail={expense}
-                            category={{
-                              idx: expense?.category,
-                              name: expense?.category_name,
-                              type: type,
-                            }}
-                            paymentMethods={paymentMethods}
-                          >
+                          {type === "expense" ? (
                             <Tooltip>
-                              <DialogTrigger asChild>
-                                <TooltipTrigger asChild>
-                                  <IconButton intent="ghost" size="2">
-                                    <EditIcon />
-                                  </IconButton>
-                                </TooltipTrigger>
-                              </DialogTrigger>
-
+                              <TooltipTrigger asChild>
+                                <IconButtonLink
+                                  intent="ghost"
+                                  size="2"
+                                  label="Edit Expense Item"
+                                  href={`/expense/${expense.idx}`}
+                                >
+                                  <EditIcon />
+                                </IconButtonLink>
+                              </TooltipTrigger>
                               <TooltipContent
                                 title={t("editFill", { text: typeTitle })}
                               />
                             </Tooltip>
-                          </AddEditIncomeExpenseDialog>
+                          ) : (
+                            <AddEditIncomeExpenseDialog
+                              type={type}
+                              editMode
+                              expenseDetail={expense}
+                              category={{
+                                idx: expense?.category,
+                                name: expense?.category_name,
+                                type: type,
+                              }}
+                              paymentMethods={paymentMethods}
+                            >
+                              <Tooltip>
+                                <DialogTrigger asChild>
+                                  <TooltipTrigger asChild>
+                                    <IconButton intent="ghost" size="2">
+                                      <EditIcon />
+                                    </IconButton>
+                                  </TooltipTrigger>
+                                </DialogTrigger>
+
+                                <TooltipContent
+                                  title={t("editFill", { text: typeTitle })}
+                                />
+                              </Tooltip>
+                            </AddEditIncomeExpenseDialog>
+                          )}
                           <DeleteOperation
                             expenseIdx={expense.idx}
                             type={type}

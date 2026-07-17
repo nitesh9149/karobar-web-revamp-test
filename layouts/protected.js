@@ -80,6 +80,8 @@ const routePermissionMapping = {
 
   "/income": "view_income_expense",
   "/expense": "view_income_expense",
+  "/expense/create": "create_income_expense",
+  "/expense/[id]": "edit_income_expense",
 
   "/settings/feature-settings/transactions/manage-income-categories":
     "view_income_expense",
@@ -197,6 +199,9 @@ const archivedBusinessRestrictedRoutes = [
   "/manage-staffs",
   "/inventory/add",
   "/inventory/[id]/edit",
+
+  "/expense/create",
+  "/expense/[id]",
 
   "/purchase/create",
   "/purchase-return/create",

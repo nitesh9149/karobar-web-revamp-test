@@ -24,23 +24,20 @@ function DashboardQuickActions({ privacyMode }) {
     <Fragment>
       {isPersonalFinance ? (
         <Fragment>
-          <AddEditIncomeExpenseDialogWrapper type="expense">
-            <DialogTrigger asChild>
-              <Button
-                size="2"
-                intent="secondary"
-                iconStart={PlusIcon}
-                onClick={() => {
-                  mixpanel.trackTransactionCTA({
-                    type: "expense",
-                    isBtn: true,
-                  });
-                }}
-              >
-                {t("addExpense")}
-              </Button>
-            </DialogTrigger>
-          </AddEditIncomeExpenseDialogWrapper>
+          <ButtonLink
+            size="2"
+            intent="secondary"
+            iconStart={PlusIcon}
+            href="/expense/create"
+            onClick={() => {
+              mixpanel.trackTransactionCTA({
+                type: "expense",
+                isBtn: true,
+              });
+            }}
+          >
+            {t("addExpense")}
+          </ButtonLink>
           <AddEditIncomeExpenseDialogWrapper type="income">
             <DialogTrigger asChild>
               <Button

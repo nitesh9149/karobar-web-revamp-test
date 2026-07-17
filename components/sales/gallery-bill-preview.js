@@ -13,6 +13,7 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { ExpenseDetailDialog } from "@/features/income-expense/components/expense/expense-detail-dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { BodyXs } from "../ui/typography";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
@@ -193,43 +194,60 @@ const GalleryBillDialogContent = ({
           </PopoverContent>
         </Popover>
         {isIncomeExpense ? (
-          <Dialog
-            hidden={deleteConfirmationDialogOpen}
-            open={isIcomeExpenseOpen}
-            onOpenChange={setIncomeExpenseOpen}
-          >
-            <DialogTrigger asChild>
-              <Button iconStart={EyeIcon} size="2">
+          transaction?.type === "expense" ? (
+            <>
+              <Button
+                iconStart={EyeIcon}
+                size="2"
+                onClick={() => setIncomeExpenseOpen(true)}
+              >
                 {t("viewFullTransaction")}
               </Button>
-            </DialogTrigger>
-            <IncomeExpenseDialogContent
-              hidden={deleteConfirmationDialogOpen}
-              editMode={true}
-              type={transaction?.type}
-            >
-              <IncomeExpenseForm
-                editMode
-                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-                setDeleteConfirmationDialogOpen={
-                  setDeleteConfirmationDialogOpen
-                }
-                initialDisableField
-                type={transaction?.type}
-                expenseDetail={transaction}
-                category={{
-                  idx: transaction?.category,
-                  name:
-                    transaction?.category_name || transaction?.category_title,
-                  type: transaction?.type,
-                }}
-                paymentMethods={paymentMethods}
-                onSaveExpense={() => {
-                  setIncomeExpenseOpen(false);
-                }}
+              <ExpenseDetailDialog
+                idx={transaction?.idx}
+                open={isIcomeExpenseOpen}
+                onOpenChange={setIncomeExpenseOpen}
               />
-            </IncomeExpenseDialogContent>
-          </Dialog>
+            </>
+          ) : (
+            <Dialog
+              hidden={deleteConfirmationDialogOpen}
+              open={isIcomeExpenseOpen}
+              onOpenChange={setIncomeExpenseOpen}
+            >
+              <DialogTrigger asChild>
+                <Button iconStart={EyeIcon} size="2">
+                  {t("viewFullTransaction")}
+                </Button>
+              </DialogTrigger>
+              <IncomeExpenseDialogContent
+                hidden={deleteConfirmationDialogOpen}
+                editMode={true}
+                type={transaction?.type}
+              >
+                <IncomeExpenseForm
+                  editMode
+                  deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                  setDeleteConfirmationDialogOpen={
+                    setDeleteConfirmationDialogOpen
+                  }
+                  initialDisableField
+                  type={transaction?.type}
+                  expenseDetail={transaction}
+                  category={{
+                    idx: transaction?.category,
+                    name:
+                      transaction?.category_name || transaction?.category_title,
+                    type: transaction?.type,
+                  }}
+                  paymentMethods={paymentMethods}
+                  onSaveExpense={() => {
+                    setIncomeExpenseOpen(false);
+                  }}
+                />
+              </IncomeExpenseDialogContent>
+            </Dialog>
+          )
         ) : (
           <ButtonLink href={fullTransactionLink} iconStart={EyeIcon} size="2">
             {t("viewFullTransaction")}

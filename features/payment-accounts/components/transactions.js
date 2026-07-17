@@ -63,6 +63,7 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { ExpenseDetailDialog } from "@/features/income-expense/components/expense/expense-detail-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
@@ -571,9 +572,16 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           </Dialog>
         )}
 
-      {[TRANSACTION_TYPE.income, TRANSACTION_TYPE.expense].includes(
-        transaction.type,
-      ) &&
+      {TRANSACTION_TYPE.expense === transaction.type &&
+        isPermissionViewIncomeExpense && (
+          <ExpenseDetailDialog
+            idx={transaction.idx}
+            open={open}
+            onOpenChange={setOpen}
+          />
+        )}
+
+      {TRANSACTION_TYPE.income === transaction.type &&
         isPermissionViewIncomeExpense && (
           <Dialog open={open} onOpenChange={setOpen}>
             <IncomeExpenseDialogContent

@@ -1,0 +1,391 @@
+import React, { useState } from "react";
+import { useRouter } from "next/router";
+
+import {
+  Dialog,
+  DialogContentBordered,
+  DialogContentBorderedScrollableArea,
+  DialogFooterBordered,
+} from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { IconButton } from "@/components/ui/icon-button";
+import { BodyMd, BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
+import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+
+import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import { DeleteIncomeExpenseItem } from "@/features/income-expense/components/income-expense-transactions";
+import { IncomeExpenseFormSkeleton } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { getPartyStatus } from "@/features/parties/utils";
+import {
+  BALANCE_CLASSNAME_MAPPINGS,
+  PARTY_STATUS,
+} from "@/features/parties/constants";
+
+import { cn, isCurrentBusinessArchived } from "@/utils";
+import { TABLE_FALLBACK_TEXT } from "@/data/constants";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useTranslation } from "@/lib/next-i18next";
+
+const BALANCE_LABEL_MAPPINGS = {
+  [PARTY_STATUS.give]: "toGive",
+  [PARTY_STATUS.receive]: "toReceive",
+  [PARTY_STATUS.settled]: "settled",
+};
+
+function ExpenseDetailDialog({ idx, open, onOpenChange }) {
+  const router = useRouter();
+  const { t } = useTranslation();
+  const currencyFormatter = useCurrencyPositionFormatter();
+  const dateFormatter = useDateFormatter();
+  const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
+    useState(false);
+
+  const { data, isLoading } = useTransactionDetail(idx, {
+    enabled: Boolean(idx) && open,
+  });
+  const expenseDetail = data as any;
+
+  const isPermissionEditIncomeExpense = useStaffPermissionCheck(
+    "edit_income_expense",
+  );
+  const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
+    "delete_income_expense",
+  );
+
+  const breakdownItems =
+    expenseDetail?.details?.meta?.income_expense_title_breakdown ?? [];
+
+  const hasItems = breakdownItems.length > 0;
+
+  const subtotal = breakdownItems.reduce(
+    (total, item) =>
+      total +
+      Number(item?.amount ?? Number(item?.quantity) * Number(item?.rate)),
+    0,
+  );
+
+  const { totalDiscountAmount, totalTaxAmount } = breakdownItems.reduce(
+    (total, item) => ({
+      totalDiscountAmount:
+        total.totalDiscountAmount + Number(item?.discount_amount || 0),
+      totalTaxAmount: total.totalTaxAmount + Number(item?.tax_amount || 0),
+    }),
+    { totalDiscountAmount: 0, totalTaxAmount: 0 },
+  );
+
+  const totalAmount = Number(expenseDetail?.total_amount) || 0;
+  const paidAmount = Number(expenseDetail?.used_amount) || 0;
+  const balanceDue = totalAmount - paidAmount;
+
+  const hasParty = Boolean(expenseDetail?.party);
+  const partyBalance = expenseDetail?.party_details?.balance;
+  const partyStatus = getPartyStatus(Number(partyBalance));
+
+  const imagesForPreview =
+    expenseDetail?.images?.map((image) => image.image) ?? [];
+
+  const expenseNumber =
+    expenseDetail?.manual_number || expenseDetail?.number || "";
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContentBordered
+        hidden={deleteConfirmationDialogOpen}
+        className="max-w-[900px]"
+        title={`${t("expense")} #${expenseNumber}`}
+      >
+        {isLoading ? (
+          <IncomeExpenseFormSkeleton />
+        ) : (
+          <>
+            <DialogContentBorderedScrollableArea>
+              <div className="space-y-6">
+                <div className="flex flex-wrap justify-between gap-6">
+                  <ul className="space-y-3">
+                    <DetailListItem label={t("category")}>
+                      {expenseDetail?.category_name || TABLE_FALLBACK_TEXT}
+                    </DetailListItem>
+                    {hasParty && (
+                      <>
+                        <DetailListItem label={t("party")}>
+                          {expenseDetail?.party_details?.name}
+                        </DetailListItem>
+                        {expenseDetail?.party_details?.phone_number && (
+                          <DetailListItem label={t("phoneNo")}>
+                            {expenseDetail?.party_details?.phone_number}
+                          </DetailListItem>
+                        )}
+                        {partyBalance !== null &&
+                          partyBalance !== undefined && (
+                            <DetailListItem label={t("balance")}>
+                              <span
+                                className={cn(
+                                  "font-medium",
+                                  BALANCE_CLASSNAME_MAPPINGS[partyStatus],
+                                )}
+                              >
+                                {currencyFormatter(
+                                  Math.abs(Number(partyBalance)),
+                                )}{" "}
+                                ({t(BALANCE_LABEL_MAPPINGS[partyStatus])})
+                              </span>
+                            </DetailListItem>
+                          )}
+                      </>
+                    )}
+                  </ul>
+                  <ul className="space-y-3">
+                    <DetailListItem label={`${t("expenseNo")}.`}>
+                      #{expenseNumber}
+                    </DetailListItem>
+                    <DetailListItem label={t("date")}>
+                      {expenseDetail?.date &&
+                        dateFormatter(expenseDetail?.date)}
+                    </DetailListItem>
+                    <DetailListItem label={t("paymentMode")}>
+                      {expenseDetail?.from_account_name || TABLE_FALLBACK_TEXT}
+                    </DetailListItem>
+                  </ul>
+                </div>
+
+                {hasItems && (
+                  <div className="overflow-hidden border border-border rounded-4">
+                    <Table containerClassName="border-none rounded-b-none max-h-none">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-4">{t("sn")}</TableHead>
+                          <TableHead>{t("name")}</TableHead>
+                          <TableHead>{t("quantity")}</TableHead>
+                          <TableHead className="text-right">
+                            {t("rate")}
+                          </TableHead>
+                          <TableHead className="text-right">
+                            {t("discount")}
+                          </TableHead>
+                          <TableHead className="text-right">
+                            {t("tax")}
+                          </TableHead>
+                          <TableHead className="text-right">
+                            {t("amount")}
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {breakdownItems.map((item, index) => (
+                          <TableRow key={index}>
+                            <TableCell>{index + 1}</TableCell>
+                            <TableCell>{item?.name}</TableCell>
+                            <TableCell>{Number(item?.quantity)}</TableCell>
+                            <TableCell className="text-right">
+                              {currencyFormatter(Number(item?.rate))}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {Number(item?.discount_amount) ? (
+                                <span className="inline-flex flex-col">
+                                  {currencyFormatter(
+                                    Number(item?.discount_amount),
+                                  )}
+                                  {Number(item?.discount_percent) > 0 && (
+                                    <BodyXs>
+                                      ({Number(item?.discount_percent)}%)
+                                    </BodyXs>
+                                  )}
+                                </span>
+                              ) : (
+                                TABLE_FALLBACK_TEXT
+                              )}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {Number(item?.tax_amount) ? (
+                                <span className="inline-flex flex-col">
+                                  {currencyFormatter(Number(item?.tax_amount))}
+                                  {item?.tax_percent !== null &&
+                                    item?.tax_percent !== undefined && (
+                                      <BodyXs>
+                                        ({Number(item?.tax_percent)}%)
+                                      </BodyXs>
+                                    )}
+                                </span>
+                              ) : (
+                                TABLE_FALLBACK_TEXT
+                              )}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {currencyFormatter(
+                                Number(
+                                  item?.amount ??
+                                    Number(item?.quantity) * Number(item?.rate),
+                                ),
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                        <TableRow className="bg-secondary">
+                          <TableCell colSpan={4} className="py-3">
+                            <BodySm className="font-medium text-default">
+                              {t("subTotal")}
+                            </BodySm>
+                          </TableCell>
+                          <TableCell className="py-3 text-right">
+                            <BodySm className="font-medium text-default">
+                              {totalDiscountAmount > 0 &&
+                                currencyFormatter(totalDiscountAmount)}
+                            </BodySm>
+                          </TableCell>
+                          <TableCell className="py-3 text-right">
+                            <BodySm className="font-medium text-default">
+                              {totalTaxAmount > 0 &&
+                                currencyFormatter(totalTaxAmount)}
+                            </BodySm>
+                          </TableCell>
+                          <TableCell className="py-3 text-right">
+                            <BodySm className="font-medium text-default">
+                              {currencyFormatter(subtotal)}
+                            </BodySm>
+                          </TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap justify-between gap-6">
+                  <div className="flex flex-col gap-6 max-w-[400px]">
+                    {expenseDetail?.note && (
+                      <div className="space-y-1">
+                        <BodySm>{t("remarks")}</BodySm>
+                        <BodyMd className="break-words whitespace-pre-wrap text-default">
+                          {expenseDetail?.note}
+                        </BodyMd>
+                      </div>
+                    )}
+                    {imagesForPreview.length > 0 && (
+                      <div className="space-y-1">
+                        <BodySm>{t("images")}</BodySm>
+                        <ImageGridWithPreviews
+                          images={imagesForPreview}
+                          className=""
+                          imageClassName="w-12 h-12 rounded-2"
+                          onOpen={undefined}
+                          onClose={undefined}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <ul className="w-full sm:w-[320px] flex flex-col gap-3">
+                    {hasItems && (
+                      <li className="flex justify-between gap-4">
+                        <BodyMd>{t("subTotal")}:</BodyMd>
+                        <BodyMd className="text-default">
+                          {currencyFormatter(subtotal)}
+                        </BodyMd>
+                      </li>
+                    )}
+                    <li className="flex items-center justify-between gap-4">
+                      <HeadingSm>{t("totalAmount")}:</HeadingSm>
+                      <HeadingSm>{currencyFormatter(totalAmount)}</HeadingSm>
+                    </li>
+                    {hasParty && (
+                      <>
+                        <li className="flex justify-between gap-4">
+                          <BodyMd>{t("paidAmount")}:</BodyMd>
+                          <BodyMd className="text-default">
+                            {currencyFormatter(paidAmount)}
+                          </BodyMd>
+                        </li>
+                        {balanceDue > 0 && (
+                          <li className="flex justify-between gap-4">
+                            <BodyMd>{t("balanceDue")}:</BodyMd>
+                            <BodyMd className="text-default">
+                              {currencyFormatter(balanceDue)}
+                            </BodyMd>
+                          </li>
+                        )}
+                      </>
+                    )}
+                  </ul>
+                </div>
+              </div>
+            </DialogContentBorderedScrollableArea>
+            {!isCurrentBusinessArchived() && (
+              <DialogFooterBordered>
+                <div className="flex items-center gap-2 ml-auto">
+                  {isPermissionDeleteIncomeExpense && (
+                    <AlertDialog
+                      open={deleteConfirmationDialogOpen}
+                      onOpenChange={setDeleteConfirmationDialogOpen}
+                    >
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <AlertDialogTrigger asChild>
+                            <IconButton
+                              intent="neutralOutline"
+                              label="Delete Expense"
+                            >
+                              <FilledTrashIcon />
+                            </IconButton>
+                          </AlertDialogTrigger>
+                        </TooltipTrigger>
+                        <TooltipContent
+                          title={t("deleteFill", { text: t("expense") })}
+                        />
+                      </Tooltip>
+                      <DeleteIncomeExpenseItem
+                        type="expense"
+                        expenseIdx={idx}
+                        afterSuccess={() => onOpenChange(false)}
+                      />
+                    </AlertDialog>
+                  )}
+                  {isPermissionEditIncomeExpense && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <IconButton
+                          intent="neutralOutline"
+                          label="Edit Expense"
+                          onClick={() => router.push(`/expense/${idx}`)}
+                        >
+                          <FilledEditIcon />
+                        </IconButton>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        title={t("editFill", { text: t("expense") })}
+                      />
+                    </Tooltip>
+                  )}
+                </div>
+              </DialogFooterBordered>
+            )}
+          </>
+        )}
+      </DialogContentBordered>
+    </Dialog>
+  );
+}
+
+function DetailListItem({ label, children }) {
+  return (
+    <li className="flex items-baseline gap-4">
+      <BodySm className="w-[110px] flex-shrink-0">{label}:</BodySm>
+      <BodySm className="font-medium text-default">{children}</BodySm>
+    </li>
+  );
+}
+
+export { ExpenseDetailDialog };
