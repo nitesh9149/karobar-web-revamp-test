@@ -59,23 +59,7 @@ export default function CreateExpensePage() {
     <>
       <NextSeo title="addExpense" />
       <Page>
-        <PageHeader back title="addExpense">
-          <PageActions>
-            {isPermissionEditTransactionSettings && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <IconButtonLink
-                    intent="neutralOutline"
-                    href="/settings/feature-settings/transactions"
-                  >
-                    <SettingsIcon />
-                  </IconButtonLink>
-                </TooltipTrigger>
-                <TooltipContent title="transactionSettings" />
-              </Tooltip>
-            )}
-          </PageActions>
-        </PageHeader>
+        <PageHeader back title="addExpense" />
         <div className="mb-8 min-h-16 mt-7">
           {isLoading ? (
             <InvoiceLoadingSkeleton />

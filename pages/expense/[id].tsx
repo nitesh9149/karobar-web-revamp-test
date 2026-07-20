@@ -50,23 +50,8 @@ export default function EditExpensePage() {
     <>
       <NextSeo title={editExpenseTitle} />
       <Page>
-        <PageHeader back title={editExpenseTitle}>
-          <PageActions>
-            {isPermissionEditTransactionSettings && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <IconButtonLink
-                    intent="neutralOutline"
-                    href="/settings/feature-settings/transactions"
-                  >
-                    <SettingsIcon />
-                  </IconButtonLink>
-                </TooltipTrigger>
-                <TooltipContent title="transactionSettings" />
-              </Tooltip>
-            )}
-          </PageActions>
-        </PageHeader>
+        <PageHeader back title={editExpenseTitle} />
+
         <div className="min-h-16 mt-7 mb-8">
           {isLoading ? (
             <InvoiceLoadingSkeleton />

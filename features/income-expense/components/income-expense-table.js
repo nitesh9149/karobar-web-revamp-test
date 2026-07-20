@@ -53,6 +53,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
+import { BodyLg, BodySm } from "@/components/ui/typography";
 
 function IncomeExpenseTable({
   type = "expense",
@@ -251,6 +252,7 @@ const IncomeExpenseTableRow = ({
         </TableCell>
         <TableCell className="max-w-48">
           {expense.category_name ? expense.category_name : TABLE_FALLBACK_TEXT}
+          <BodySm>{expense.party_name || ""}</BodySm>
         </TableCell>
         <TableCell>
           <DateTooltip date={expense.date} />
@@ -380,4 +382,5 @@ function NoIncomeExpenseEmptyView() {
     </Empty>
   );
 }
+
 export { IncomeExpenseTable };

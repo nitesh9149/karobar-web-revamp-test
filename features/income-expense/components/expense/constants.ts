@@ -1,3 +1,5 @@
+export const EXPENSE_LIST_LINK = "/expense";
+
 export const EXPENSE_RATE_TYPE = {
   without: "without",
   with: "with",

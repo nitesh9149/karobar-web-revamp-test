@@ -1,9 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { useFieldArray } from "react-hook-form";
 import { PlusIcon, TrashFillIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
 import { FormField } from "@/components/ui/form";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -13,24 +18,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Select,
-  SelectContent,
-  SelectItemWithItemText,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { BodySm } from "@/components/ui/typography";
-import { cn } from "@/utils";
-import { useUserStore } from "@/stores/user";
 import { CurrencyPositionEnum } from "@/config/region";
-import { useUserCountry } from "@/hooks/use-user-country";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useUserCountry } from "@/hooks/use-user-country";
 import { useTranslation } from "@/lib/next-i18next";
+import { useUserStore } from "@/stores/user";
+import { cn } from "@/utils";
+import React, { useEffect, useState } from "react";
+import { useFieldArray } from "react-hook-form";
 import {
   EMPTY_EXPENSE_ITEM,
   EXPENSE_RATE_TYPE,
@@ -48,9 +48,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
 
   const expenseItems = form.watch("expenseItems");
 
-  const { subtotal, totalTaxAmount, totalDiscountAmount } = (
-    expenseItems ?? []
-  ).reduce(
+  const { subtotal } = (expenseItems ?? []).reduce(
     (total, curr) => ({
       subtotal: total.subtotal + Number(curr.amount || 0),
       totalTaxAmount: total.totalTaxAmount + Number(curr.taxAmount || 0),
@@ -137,7 +135,6 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
 
 function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
   const { t } = useTranslation();
-  const currencyFormatter = useCurrencyPositionFormatter();
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
     editMode ? true : false,
   );

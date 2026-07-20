@@ -1,11 +1,13 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/router";
-import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { formatISO } from "date-fns";
+import { useRouter } from "next/router";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
 import { useShallow } from "zustand/react/shallow";
 
+import { MinusIcon, PlusIcon, TrashFillIcon } from "@/components/icons";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -14,13 +16,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
-import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
-import { Textarea } from "@/components/ui/text-area";
-import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker, Input, PositiveDecimalInput } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { BodyMd } from "@/components/ui/typography";
 import {
   Select,
   SelectContent,
@@ -28,24 +26,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContentBasic,
-  AlertDialogFooter,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { MinusIcon, PlusIcon, TrashFillIcon } from "@/components/icons";
+import { Textarea } from "@/components/ui/text-area";
+import { BodyMd } from "@/components/ui/typography";
 
-import { PartiesCombobox as PartiesComboboxBase } from "@/components/parties-combobox";
-import { PaymentSelect as PaymentSelectBase } from "@/components/payment-select";
 import { IncomeExpenseCategorySelect as IncomeExpenseCategorySelectBase } from "@/components/income-expense-category-select";
-import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/prefix-and-serial-input";
 import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/components/input-with-currency-prefix";
 import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
-import { MultiUserEntriesSection } from "@/components/sales/multi-user-entries-section";
+import { PartiesCombobox as PartiesComboboxBase } from "@/components/parties-combobox";
+import { PaymentSelect as PaymentSelectBase } from "@/components/payment-select";
+import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/prefix-and-serial-input";
 import { AmountIndicator } from "@/components/sales/create-edit-invoice-form";
+import { MultiUserEntriesSection } from "@/components/sales/multi-user-entries-section";
 
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useToast } from "@/hooks/use-toast";
+import { useUserCountry } from "@/hooks/use-user-country";
+import mixpanel from "@/lib/mixpanel";
+import { useTranslation } from "@/lib/next-i18next";
+import { useBusinessStore } from "@/stores/business";
 import {
   cn,
   extractImageFiles,
@@ -55,25 +54,15 @@ import {
   getIsHiddenInvoiceNumber,
   isGreaterThanGivenDigits,
 } from "@/utils";
-import { useToast } from "@/hooks/use-toast";
-import { useUserCountry } from "@/hooks/use-user-country";
-import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useBusinessStore } from "@/stores/business";
-import mixpanel from "@/lib/mixpanel";
-import { useTranslation } from "@/lib/next-i18next";
 
+import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
 import {
-  useCreateOrUpdateIncomeExpense,
-  useDeleteIncomeExpense,
-} from "@/features/income-expense/queries-mutations";
-import { ExpenseItemsTable } from "./expense-items-table";
-import {
+  EXPENSE_LIST_LINK,
   mapBreakdownItemToFormValue,
   mapFormValueToBreakdownItem,
 } from "./constants";
-
-const EXPENSE_LIST_LINK = "/expense";
+import { ExpenseItemsTable } from "./expense-items-table";
+import { useExpenseSchema } from "./use-expense-schema";
 
 // These shared form controls are untyped forwardRef JS components; the `any`
 // aliases let them accept their runtime props inside this TSX file.
@@ -1185,13 +1174,9 @@ function CreateEditExpenseForm({
         <div
           className={cn(
             "flex justify-end gap-3 mt-8",
-            editMode && "justify-between",
+            editMode && "justify-end",
           )}
         >
-          {editMode && (
-            <AlertDialogDeleteExpense idx={transactionDetail?.idx} />
-          )}
-
           {(isPermissionEditIncomeExpense || !editMode) && (
             <ButtonWithLoader
               disabledAndLoading={
@@ -1223,139 +1208,6 @@ function CreateEditExpenseForm({
       </form>
     </Form>
   );
-}
-
-const AlertDialogDeleteExpense = ({ idx }) => {
-  const router = useRouter();
-  const { toast } = useToast();
-  const { t } = useTranslation();
-
-  const isPermissionDeleteIncomeExpense = useStaffPermissionCheck(
-    "delete_income_expense",
-  );
-
-  const { isPending, mutate } = useDeleteIncomeExpense({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: t("deletedSuccessfully", { text: t("expense") }),
-      });
-      router.push(EXPENSE_LIST_LINK);
-    },
-  });
-
-  if (!isPermissionDeleteIncomeExpense) return <div></div>;
-
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <ButtonWithLoader
-          intent="dangerOutline"
-          className="border-error-solid hover:bg-fill-error hover:text-white"
-        >
-          {t("delete")}
-        </ButtonWithLoader>
-      </AlertDialogTrigger>
-      <AlertDialogContentBasic
-        className="max-w-[432px]"
-        title={t("deleteItemFill", { text: t("expense") })}
-        description={t("deleteItemConfirmFill", { text: t("expense") })}
-      >
-        <AlertDialogFooter>
-          <ButtonWithLoader
-            disabledAndLoading={isPending}
-            onClick={() => mutate(idx)}
-            size="2"
-            intent="outline"
-          >
-            {t("yesDelete")}
-          </ButtonWithLoader>
-          <AlertDialogCancel asChild>
-            <Button size="2" intent="danger">
-              {t("cancel")}
-            </Button>
-          </AlertDialogCancel>
-        </AlertDialogFooter>
-      </AlertDialogContentBasic>
-    </AlertDialog>
-  );
-};
-
-function useExpenseSchema({ isManualNumber }) {
-  const { t } = useTranslation();
-  return z
-    .object({
-      number: z
-        .object({
-          prefix: z.string().optional(),
-          serialNumber: z.coerce.number().optional(),
-        })
-        .optional(),
-      manualNumber: z.string().optional(),
-      date: z.coerce.date(),
-      category: z.any().optional(),
-      party: z.any().optional(),
-      expenseItems: z.array(
-        z.object({
-          name: z.string().optional(),
-          quantity: z.coerce.number().optional(),
-          rate: z.coerce.number().optional(),
-          rateType: z.string().optional(),
-          discountPercent: z.any().optional(),
-          discountAmount: z.coerce.number().optional(),
-          taxPercent: z.string().optional(),
-          taxAmount: z.coerce.number().optional(),
-          amount: z.coerce.number().optional(),
-        }),
-      ),
-      discount: z.object({
-        discountPercent: z.coerce.number().optional(),
-        discountAmount: z.coerce.number().optional(),
-      }),
-      tax: z.object({
-        taxPercent: z.string().optional(),
-        taxAmount: z.coerce.number().optional(),
-      }),
-      charges: z.array(
-        z.object({
-          title: z.string().optional(),
-          charge: z.coerce.number().optional(),
-        }),
-      ),
-      roundOff: z.coerce.number().optional(),
-      totalAmount: z.coerce
-        .number()
-        .gt(0, { message: t("totalAmountIsRequired") }),
-      paidAmount: z.coerce.number().optional(),
-      paymentMethod: z
-        .string()
-        .min(1, { message: t("paymentMethodIsRequired") }),
-      note: z.string().optional(),
-      imageData: z.object({
-        images: z.array(z.any()).optional(),
-        deletedImagesId: z.array(z.any()).optional(),
-      }),
-    })
-    .refine((val) => val?.category?.idx, {
-      message: t("expenseCategoryIsRequired"),
-      path: ["category"],
-    })
-    .superRefine((val, ctx) => {
-      if (!val.number?.serialNumber && !isManualNumber) {
-        ctx.addIssue({
-          path: ["number"],
-          code: z.ZodIssueCode.custom,
-          message: t("expenseNoIsRequired"),
-        });
-      }
-      if (!val.manualNumber && isManualNumber) {
-        ctx.addIssue({
-          path: ["manualNumber"],
-          code: z.ZodIssueCode.custom,
-          message: t("expenseNoIsRequired"),
-        });
-      }
-    });
 }
 
 export { CreateEditExpenseForm };
