@@ -66,13 +66,6 @@ import { ImageUploadSkeleton } from "../transactions-form-skeletons";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { CalendarTypeEnum } from "@/config/region";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
-import { pdf } from "@react-pdf/renderer";
-import { BridgeContextProvider } from "@/context/bridge-context";
-import {
-  CompactPreviewInvoicePdf,
-  StandardPreviewInvoicePdf,
-  ThermalPreviewInvoicePdf,
-} from "../preview-invoice-sales-purchase-pdf";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
@@ -109,7 +102,7 @@ import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-ca
 import { useRouter } from "next/router";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
-import ThermalPrinterButton from "@/components/ReceiptPrinter";
+import dynamic from "next/dynamic";
 import { useTranslation } from "@/lib/next-i18next";
 import { TRANSACTION_STATUS_BADGE_INTENT_MAPPING } from "@/features/transaction/constants";
 import { useLanguage } from "@/hooks/use-language";
@@ -124,6 +117,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+// The invoice print/download actions pull in the heavy @react-pdf cluster (~2 MB),
+// so they load lazily (only when an invoice dialog is opened), not on the list page.
+const InvoicePrintDownloadActions = dynamic(
+  () => import("../invoice-print-download-actions"),
+  { ssr: false },
+);
 
 function SalesTable({
   type,
@@ -391,7 +391,6 @@ const SalesDialogContent = ({
   onImagePreview,
 }) => {
   const router = useRouter();
-  const targetRef = useRef(null);
   const country = useUserCountry();
   const dateFormatter = useDateFormatter();
   const nepaliDateFormatter = useDateFormatter(CalendarTypeEnum.bs);
@@ -501,92 +500,6 @@ const SalesDialogContent = ({
     numberToWordFormatter,
     numberFormatter,
     decimalFormatter,
-  };
-
-  const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
-
-  const previewInvoiceStyle =
-    invoiceSettings?.defaultPrintType === "thermal" && !isQuotation ? (
-      <ThermalPreviewInvoicePdf
-        user={user}
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-        isLoading={isLoading}
-      />
-    ) : defaultInvoiceStyle.style === "compact" ? (
-      <CompactPreviewInvoicePdf
-        isLoading={isLoading}
-        user={user}
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-      />
-    ) : (
-      <StandardPreviewInvoicePdf
-        user={user}
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-        isLoading={isLoading}
-      />
-    );
-
-  const [isGeneratingPrint, setIsGeneratingPrint] = useState(false);
-  const [isGeneratingDownload, setIsGeneratingDownload] = useState(false);
-
-  // Build the PDF document only when the user asks for it. Rendering both the
-  // print and download documents eagerly (the old BlobProvider + PDFDownloadLink
-  // approach) kicked off two concurrent react-pdf layout passes on the shared
-  // yoga-layout WASM engine, which races during init and throws
-  // "BindingError: Expected null or instance of Config".
-  const buildPdfDocument = () => (
-    <BridgeContextProvider value={contextValues}>
-      {previewInvoiceStyle}
-    </BridgeContextProvider>
-  );
-
-  const handlePrint = (url) => {
-    if (url) {
-      const iframe = targetRef.current;
-      iframe.src = url;
-      iframe.onload = () => {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-        URL.revokeObjectURL(url);
-      };
-    }
-  };
-
-  const handlePrintClick = async () => {
-    if (isGeneratingPrint) return;
-    try {
-      setIsGeneratingPrint(true);
-      const blob = await pdf(buildPdfDocument()).toBlob();
-      handlePrint(URL.createObjectURL(blob));
-      mixpanel.trackViewTransactionAction({ type, print: true });
-    } finally {
-      setIsGeneratingPrint(false);
-    }
-  };
-
-  const handleDownloadClick = async () => {
-    if (isGeneratingDownload) return;
-    try {
-      setIsGeneratingDownload(true);
-      const blob = await pdf(buildPdfDocument()).toBlob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${invoiceDetails?.party_details?.name || "Cash"} ${
-        INVOICE_TYPE_TITLE[invoiceDetails?.type]
-      }.pdf`;
-      link.click();
-      URL.revokeObjectURL(url);
-      mixpanel.trackViewTransactionAction({ type, download: true });
-    } finally {
-      setIsGeneratingDownload(false);
-    }
   };
 
   const showDiscountColumn = invoiceDetails?.items.some(
@@ -1053,49 +966,17 @@ const SalesDialogContent = ({
                   </Tooltip>
                 )}
 
-                {invoiceSettings?.defaultPrintType === "thermal" ? (
-                  <ThermalPrinterButton
-                    isLoading={isLoading}
-                    business={business}
-                    invoiceSettings={invoiceSettings}
-                    invoiceDetails={invoiceDetails}
-                  />
-                ) : (
-                  <button
-                    className={cn(
-                      buttonVariants({
-                        size: 2,
-                        intent: "outline",
-                        disabled: isLoading || isGeneratingPrint,
-                        className: "cursor-pointer",
-                      }),
-                    )}
-                    onClick={handlePrintClick}
-                  >
-                    <span>
-                      <PrintIcon />
-                    </span>
-                    {t("printPDF")}
-                  </button>
-                )}
-
-                {invoiceSettings?.defaultPrintType !== "thermal" && (
-                  <button
-                    onClick={handleDownloadClick}
-                    className={cn(
-                      buttonVariants({
-                        size: 2,
-                        disabled: isLoading || isGeneratingDownload,
-                      }),
-                    )}
-                  >
-                    <span>
-                      <DownloadIcon />
-                    </span>
-                    {t("downloadPDF")}
-                  </button>
-                )}
-                <iframe ref={targetRef} className="hidden" />
+                <InvoicePrintDownloadActions
+                  type={type}
+                  isQuotation={isQuotation}
+                  invoiceDetails={invoiceDetails}
+                  invoiceSettings={invoiceSettings}
+                  isLoading={isLoading}
+                  business={business}
+                  user={user}
+                  accountDetail={accountDetail}
+                  contextValues={contextValues}
+                />
               </div>
             </DialogFooterBordered>
           )}

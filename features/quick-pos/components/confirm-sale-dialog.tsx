@@ -3,7 +3,7 @@ import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-up
 import { PartiesCombobox } from "@/components/parties-combobox";
 import { PaymentSelect } from "@/components/payment-select";
 import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
-import ThermalPrinterButton from "@/components/ReceiptPrinter";
+import dynamic from "next/dynamic";
 import {
   AmountIndicator,
   INVOICE_TYPE_MESSAGE_TITLE,
@@ -54,6 +54,12 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useShallow } from "zustand/react/shallow";
+
+// Lazily loaded: ReceiptPrinter pulls in jsprintmanager (~280 KB), only needed on print.
+const ThermalPrinterButton: any = dynamic(
+  () => import("@/components/ReceiptPrinter"),
+  { ssr: false },
+);
 
 const ConfirmSaleDialog = ({
   children,
