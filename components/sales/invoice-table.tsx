@@ -24,6 +24,7 @@ interface InvoiceTableProps {
   transactionSettings?: any;
   clearAdditionalDetails: () => void;
   transactionDetail?: any;
+  stockAddBackByItem?: Record<string, number>;
   taxRate?: any;
   editMode?: boolean;
   type?: string;
@@ -39,6 +40,7 @@ function InvoiceTable({
   transactionSettings,
   clearAdditionalDetails,
   transactionDetail,
+  stockAddBackByItem,
   taxRate,
   editMode,
   type,
@@ -148,6 +150,7 @@ function InvoiceTable({
                 update={update}
                 transactionItem={transactionDetail?.items?.[index]}
                 transactionItems={transactionDetail?.items}
+                stockAddBackByItem={stockAddBackByItem}
                 type={type}
                 setIsTotalDiscountFocused={setIsDiscountAmountFocused}
                 deletedItems={deletedItems}

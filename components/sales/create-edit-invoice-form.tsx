@@ -233,6 +233,8 @@ function CreateEditInvoiceForm({
         primary_unit_title: item.primary_unit_title,
         secondary_unit_title: item.secondary_unit_title,
         conversion_rate: item.conversion_rate,
+        net_quantity: item.net_quantity,
+        item_type: item.item_type,
       },
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
@@ -1082,14 +1084,28 @@ function CreateEditInvoiceForm({
       item?.itemType === "product",
   );
 
-  // Product lines whose (cumulative) quantity exceeds available stock — i.e. the
-  // sale would take the item below zero. Used to block the sale when the
-  // "Prevent out of stock sale" setting is enabled.
-  const billingItemsOutOfStock = billingItemsCombined.filter(
-    (item) =>
-      item?.itemType === "product" &&
-      Number(item?.quantity) > Number(item?.currentStock),
-  );
+  const stockAddBackByItem: Record<string, number> = {};
+  if (editMode && type === "sale" && !isConvertToSale) {
+    (transactionDetail?.items ?? []).forEach((item: any) => {
+      const conversionRate = Number(item?.conversion_rate);
+      const effectiveQuantity =
+        item?.secondary_unit && conversionRate
+          ? Number(item?.quantity) / conversionRate
+          : Number(item?.quantity);
+      if (Number.isFinite(effectiveQuantity)) {
+        stockAddBackByItem[item?.item] =
+          (stockAddBackByItem[item?.item] ?? 0) + effectiveQuantity;
+      }
+    });
+  }
+
+  // Product lines whose (cumulative) quantity exceeds available stock
+  const billingItemsOutOfStock = billingItemsCombined.filter((item) => {
+    if (item?.itemType !== "product") return false;
+    const availableStock =
+      Number(item?.currentStock) + Number(stockAddBackByItem[item?.idx] ?? 0);
+    return Number(item?.quantity) > availableStock;
+  });
 
   return (
     <Form {...form}>
@@ -1233,6 +1249,7 @@ function CreateEditInvoiceForm({
               transactionSettings={transactionSettings}
               taxRate={taxRate}
               transactionDetail={transactionDetail}
+              stockAddBackByItem={stockAddBackByItem}
               deletedItems={deletedItems}
               setDeletedItems={setDeletedItems}
               clearAdditionalDetails={resetAdditionalDetails}
