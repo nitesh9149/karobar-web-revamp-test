@@ -1,13 +1,16 @@
-import React, { useState } from "react";
 import { useRouter } from "next/router";
+import { useState } from "react";
 
+import { EditIcon, FilledTrashIcon } from "@/components/icons";
+import { ImageGridWithPreviews } from "@/components/image-preview";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContentBordered,
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
   TableBody,
@@ -21,26 +24,23 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd, BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
-import { FilledEditIcon, FilledTrashIcon } from "@/components/icons";
-import { ImageGridWithPreviews } from "@/components/image-preview";
 
-import { useTransactionDetail } from "@/features/transaction/queries-mutations";
-import { DeleteIncomeExpenseItem } from "@/features/income-expense/components/income-expense-transactions";
 import { IncomeExpenseFormSkeleton } from "@/features/income-expense/components/add-edit-income-expense-form";
-import { getPartyStatus } from "@/features/parties/utils";
+import { DeleteIncomeExpenseItem } from "@/features/income-expense/components/income-expense-transactions";
 import {
   BALANCE_CLASSNAME_MAPPINGS,
   PARTY_STATUS,
 } from "@/features/parties/constants";
+import { getPartyStatus } from "@/features/parties/utils";
+import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 
-import { cn, isCurrentBusinessArchived } from "@/utils";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
+import { cn, isCurrentBusinessArchived } from "@/utils";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "toGive",
@@ -107,15 +107,16 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContentBordered
         hidden={deleteConfirmationDialogOpen}
-        className="max-w-[900px]"
+        className="max-w-[900px] pb-0 overflow-hidden"
         title={`${t("expense")} #${expenseNumber}`}
+        headerClassName="-my-0 py-4 bg-tertiary"
       >
         {isLoading ? (
           <IncomeExpenseFormSkeleton />
         ) : (
           <>
-            <DialogContentBorderedScrollableArea>
-              <div className="space-y-6">
+            <DialogContentBorderedScrollableArea className="p-0 -my-0">
+              <div className="p-6 space-y-6">
                 <div className="flex flex-wrap justify-between gap-6">
                   <ul className="space-y-3">
                     <DetailListItem label={t("category")}>
@@ -324,8 +325,8 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
               </div>
             </DialogContentBorderedScrollableArea>
             {!isCurrentBusinessArchived() && (
-              <DialogFooterBordered>
-                <div className="flex items-center gap-2 ml-auto">
+              <DialogFooterBordered className="py-4 mt-0 bg-tertiary">
+                <div className="flex items-center gap-2 ml-auto ">
                   {isPermissionDeleteIncomeExpense && (
                     <AlertDialog
                       open={deleteConfirmationDialogOpen}
@@ -361,7 +362,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                           label="Edit Expense"
                           onClick={() => router.push(`/expense/${idx}`)}
                         >
-                          <FilledEditIcon />
+                          <EditIcon />
                         </IconButton>
                       </TooltipTrigger>
                       <TooltipContent
