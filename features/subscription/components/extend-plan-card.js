@@ -946,7 +946,7 @@ function QrDialog({
                   ) : (
                     <RegionImage
                       fill
-                      src="subscription-qr.png"
+                      src="subscription-qr.jpeg"
                       alt="subscription qr"
                       className="object-contain"
                     />
