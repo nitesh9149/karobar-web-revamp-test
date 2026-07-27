@@ -71,6 +71,7 @@ const ReportSectionHeaders = ({
   fileName = "",
   pdfComponent: PDFComponent = () => {},
   excelSummary,
+  showColumnTotals = false,
 }) => {
   const targetRef = useRef(null);
   const { t } = useTranslation();
@@ -321,6 +322,23 @@ const ReportSectionHeaders = ({
           return sanitizeExcelValueOfObj(transformedReport);
         });
 
+        if (showColumnTotals && transformedReports.length) {
+          const totalRow = {};
+          translatedColumnMap.forEach((column, index) => {
+            if (index === 0) {
+              totalRow[column.column] = t("total");
+            } else if (column.type === "amount" || column.type === "quantity") {
+              totalRow[column.column] = memoizedReports.reduce(
+                (sum, report) => sum + Number(column.accessor(report) ?? 0),
+                0,
+              );
+            } else {
+              totalRow[column.column] = "";
+            }
+          });
+          transformedReports.push(sanitizeExcelValueOfObj(totalRow));
+        }
+
         let worksheet;
         if (memoizedExcelSummary?.length) {
           // Prepend label/value summary rows, then a blank row, then the table.
@@ -374,6 +392,8 @@ const ReportSectionHeaders = ({
     preferences?.calendarType,
     isFetchingReports,
     memoizedExcelSummary,
+    showColumnTotals,
+    t,
   ]);
 
   return (
