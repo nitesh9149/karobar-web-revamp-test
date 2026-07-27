@@ -6,13 +6,36 @@ import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input"
 import { EditBillingItemDialog } from "./edit-billing-item-dialog";
 import { useState } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+import { getStockQuantityLimit } from "../stock-utils";
+import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/next-i18next";
 
 const BillingItemCard = ({ item, remove, update, index }) => {
+  const { t } = useTranslation();
   const [openEditDialog, setOpenEditDialog] = useState(false);
 
   const discountAmount = Number(item?.discountAmount) || 0;
 
   const currencyFormatter = useCurrencyPositionFormatter();
+  const { toast } = useToast();
+
+  const { preventOutOfStockSale } = useBusinessStore(
+    useShallow((state) => ({
+      preventOutOfStockSale:
+        state.settings.inventorySettings?.preventOutOfStockSale,
+    })),
+  );
+
+  // Cap the quantity control at available stock when the setting is on.
+  const quantityLimit = getStockQuantityLimit(item, preventOutOfStockSale);
+
+  const showInsufficientStockToast = () =>
+    toast({
+      intent: "destructiveOutline",
+      title: t("insufficientStockCannotAddQuantity"),
+    });
 
   // When user changes quantity via IncreaseOrDecreaseNumberInput,
   // recalculate discount from discountPercent
@@ -86,6 +109,10 @@ const BillingItemCard = ({ item, remove, update, index }) => {
         <IncreaseOrDecreaseNumberInput
           count={item?.quantity}
           setCount={handleSetCount}
+          limit={quantityLimit}
+          onLimitReached={
+            quantityLimit === undefined ? undefined : showInsufficientStockToast
+          }
         />
         <BodyMd className="text-primary font-medium">
           {currencyFormatter(totalAmount)}

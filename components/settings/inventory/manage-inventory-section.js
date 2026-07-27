@@ -547,7 +547,7 @@ const PreventOutOfStockSaleCard = ({
               <Button
                 ref={turnOnButtonRef}
                 size="2"
-                className="bg-fill-orange hover:bg-fill-orange-hover"
+                className="bg-fill-orange hover:bg-fill-orange-hover active:bg-fill-orange-active"
                 onClick={handleConfirm}
               >
                 {t("turnOn")}
