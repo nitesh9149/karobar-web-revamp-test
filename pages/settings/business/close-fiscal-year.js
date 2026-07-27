@@ -88,7 +88,10 @@ function CloseFiscalYearPage() {
   const fiscalYearSchema = useFiscalYearSchema();
 
   const form = useForm({
-    defaultValues: { profileName: profileName, closingDate: new Date(2026, 6, 16) },
+    defaultValues: {
+      profileName: profileName,
+      closingDate: new Date(2026, 6, 16),
+    },
     resolver: zodResolver(fiscalYearSchema),
   });
 
