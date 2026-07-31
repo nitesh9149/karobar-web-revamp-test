@@ -51,6 +51,7 @@ import {
 } from "@/utils";
 import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
 import { formatISO } from "date-fns";
+import { useIsTransactionDateLocked } from "@/hooks/use-staff-permission-check";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
@@ -157,6 +158,7 @@ function PartyAdjustBalanceForm({
   const [isEditingEnabled, setIsEditingEnabled] = useState(!editMode);
   const currencyFormatter = useCurrencyPositionFormatter();
   const decimalPlaceFormatter = useDecimalPlaceFormatter();
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const mutationOptions = { onSuccess: () => afterSuccess() };
 
@@ -324,6 +326,7 @@ function PartyAdjustBalanceForm({
                       date={field.value}
                       disabled={!isEditingEnabled}
                       setDate={field.onChange}
+                      notPermittedToUse={isTransactionDateLocked}
                     />
                   </FormItem>
                 )}

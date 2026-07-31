@@ -62,6 +62,7 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { Slot } from "@radix-ui/react-slot";
 import { useTranslation } from "@/lib/next-i18next";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { useIsTransactionDateLocked } from "@/hooks/use-staff-permission-check";
 
 const BalanceDialogContent = ({ title, children, hidden, ...props }) => {
   const { t } = useTranslation();
@@ -126,6 +127,7 @@ function TransferBalanceForm({
   const accountId = router.query.id;
   const queryClient = useQueryClient();
   const [disableField, setDisableField] = useState(editMode);
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const deleteTransactionMutation = useDeleteTransaction({
     onSuccess: () => {
@@ -338,6 +340,7 @@ function TransferBalanceForm({
                           disabled={disableField}
                           date={field.value}
                           setDate={field.onChange}
+                          notPermittedToUse={isTransactionDateLocked}
                         />
                       </FormControl>
                       <FormMessage />
@@ -487,6 +490,7 @@ function AddOrReduceBalanceForm({
   const accountId = router.query.id;
   const queryClient = useQueryClient();
   const [disableField, setDisableField] = useState(editMode);
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const deleteTransactionMutation = useDeleteTransaction({
     onSuccess: () => {
@@ -716,6 +720,7 @@ function AddOrReduceBalanceForm({
                           disabled={disableField}
                           date={field.value}
                           setDate={field.onChange}
+                          notPermittedToUse={isTransactionDateLocked}
                         />
                       </FormControl>
                       <FormMessage />
