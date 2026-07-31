@@ -89,7 +89,10 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import {
+  useIsTransactionDateLocked,
+  useStaffPermissionCheck,
+} from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
@@ -267,6 +270,8 @@ function CreateEditInvoiceForm({
   const isPermissionViewParty = useStaffPermissionCheck(
     `view_${transactionDetail?.party_details?.party_type}`,
   );
+
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const defaultParty = transactionDetail?.party
     ? {
@@ -1233,6 +1238,7 @@ function CreateEditInvoiceForm({
                           setValue("dueDate", dueDate);
                         }
                       }}
+                      notPermittedToUse={isTransactionDateLocked}
                     />
                   </FormItem>
                 )}

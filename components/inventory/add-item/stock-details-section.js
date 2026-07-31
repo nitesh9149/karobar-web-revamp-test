@@ -44,6 +44,7 @@ import {
 } from "@/components/ui/select";
 import { useShallow } from "zustand/react/shallow";
 import { useBusinessStore } from "@/stores/business";
+import { useIsTransactionDateLocked } from "@/hooks/use-staff-permission-check";
 
 export const StockDetailsSection = ({
   control,
@@ -67,6 +68,7 @@ export const StockDetailsSection = ({
   const [isStockAlert, toggleStockAlert] = useToggle(!!watchLowStock.stock);
   const [isSerialTracking, toggleSerialTracking] = useToggle();
   const [isBatchTracking, toggleBatchTracking] = useToggle();
+  const isTransactionDateLocked = useIsTransactionDateLocked();
   const [isBatchCloseDialogOpen, toggleBatchCloseDialog] = useToggle();
   const [isSerialCloseDialogOpen, toggleSerialCloseDialog] = useToggle();
   const { primaryUnit, secondaryUnit, conversionRate } = units;
@@ -255,6 +257,7 @@ export const StockDetailsSection = ({
                     date={field.value}
                     setDate={(value) => field.onChange(value)}
                     {...field}
+                    notPermittedToUse={isTransactionDateLocked}
                   />
                 </FormControl>
                 <FormMessage />

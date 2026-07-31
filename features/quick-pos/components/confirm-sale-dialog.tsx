@@ -30,6 +30,7 @@ import {
   FormSeparator,
 } from "@/components/ui/form";
 import { DatePicker, Input } from "@/components/ui/input";
+import { useIsTransactionDateLocked } from "@/hooks/use-staff-permission-check";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd } from "@/components/ui/typography";
@@ -130,6 +131,7 @@ const ConfirmSaleForm = ({
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [transactionDetail, setTransactionDetail] = useState();
   const [isSaveAndPrint, setIsSaveAndPrint] = useState(false);
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const { business, invoiceSettings, transactionSettings } = useBusinessStore(
     useShallow((state) => ({
@@ -421,7 +423,11 @@ const ConfirmSaleForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t("invoiceDate")}</FormLabel>
-                      <DatePicker date={field.value} setDate={field.onChange} />
+                      <DatePicker
+                        date={field.value}
+                        setDate={field.onChange}
+                        notPermittedToUse={isTransactionDateLocked}
+                      />
                     </FormItem>
                   )}
                 />

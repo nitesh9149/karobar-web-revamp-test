@@ -49,7 +49,10 @@ import {
 } from "@/components/sales/transactions-form-skeletons";
 import { Slot } from "@radix-ui/react-slot";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import {
+  useIsTransactionDateLocked,
+  useStaffPermissionCheck,
+} from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useTranslation } from "@/lib/next-i18next";
@@ -336,6 +339,8 @@ const IncomeExpenseForm = ({
     "delete_income_expense",
   );
 
+  const isTransactionDateLocked = useIsTransactionDateLocked();
+
   return (
     <>
       {(isLoading || isFetching) && editMode ? (
@@ -425,6 +430,7 @@ const IncomeExpenseForm = ({
                           date={field.value}
                           setDate={field.onChange}
                           {...field}
+                          notPermittedToUse={isTransactionDateLocked}
                         />
                         <FormMessage />
                       </FormItem>
