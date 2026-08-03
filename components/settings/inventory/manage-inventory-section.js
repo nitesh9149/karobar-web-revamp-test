@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment, useRef, useState } from "react";
 import { BodyMd, BodySm } from "../../ui/typography";
 import { CaretRight, InfoIcon, MinusIcon, PlusIcon } from "../../icons";
 import { Switch } from "../../ui/switch";
@@ -18,6 +18,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContentBasic,
+  AlertDialogFooter,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import {
   DefaultUnitDialogContent,
@@ -204,6 +211,12 @@ export const ManageInventorySections = () => {
               );
             },
           )}
+
+          <PreventOutOfStockSaleCard
+            inventorySettings={inventorySettings}
+            updateInventorySettings={updateInventorySettings}
+            mutate={mutate}
+          />
 
           <DefaultUnitSection
             inventorySettings={inventorySettings}
@@ -474,6 +487,79 @@ export const DecimalPlacesSection = ({ value, onChange }) => {
   );
 };
 
+const PreventOutOfStockSaleCard = ({
+  updateInventorySettings,
+  inventorySettings,
+  mutate,
+}) => {
+  const { t } = useTranslation();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const turnOnButtonRef = useRef(null);
+  const [checked, setChecked] = useState(
+    inventorySettings?.preventOutOfStockSale || false,
+  );
+
+  const applyChange = (value) => {
+    mixpanel.trackInventorySettings({ preventOutOfStockSale: value });
+    updateInventorySettings({ preventOutOfStockSale: value });
+    mutate({ meta: { prevent_out_of_stock_sale: value } });
+  };
+
+  const handleConfirm = () => {
+    setChecked(true);
+    applyChange(true);
+    setDialogOpen(false);
+  };
+
+  return (
+    <div className="py-5">
+      <InventorySettingsCard
+        controlled
+        title="preventOutOfStockSale"
+        info="preventOutOfStockSaleDescription"
+        checked={checked}
+        onChange={(value) => {
+          if (value) {
+            setDialogOpen(true);
+          } else {
+            setChecked(false);
+            applyChange(false);
+          }
+        }}
+      />
+      <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <AlertDialogContentBasic
+          className="lg:max-w-md"
+          title={`${t("preventOutOfStockSale")}?`}
+          description="preventOutOfStockSaleDescription"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            turnOnButtonRef.current?.focus();
+          }}
+        >
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button intent="outline" size="2">
+                {t("cancel")}
+              </Button>
+            </AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Button
+                ref={turnOnButtonRef}
+                size="2"
+                className="bg-fill-orange hover:bg-fill-orange-hover active:bg-fill-orange-active"
+                onClick={handleConfirm}
+              >
+                {t("turnOn")}
+              </Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      </AlertDialog>
+    </div>
+  );
+};
+
 const DefaultUnitSection = ({
   updateInventorySettings,
   inventorySettings,
@@ -619,7 +705,6 @@ const pricingOptions = [
     mutateValue: "low_stock_warning",
     info: "lowStockWarningDialogDescription",
   },
-
   // {
   //   title: "Party Wise Item Rate Location",
   //   value: "party_wise_item_rate",

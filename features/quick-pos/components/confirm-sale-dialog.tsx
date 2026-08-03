@@ -1,9 +1,9 @@
-import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
-import { PartiesCombobox } from "@/components/parties-combobox";
-import { PaymentSelect } from "@/components/payment-select";
-import { PrefixAndSerialInput } from "@/components/prefix-and-serial-input";
-import ThermalPrinterButton from "@/components/ReceiptPrinter";
+import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/components/input-with-currency-prefix";
+import { MultiImageUploadWithDeletedImagesId as MultiImageUploadWithDeletedImagesIdBase } from "@/components/multi-image-upload";
+import { PartiesCombobox as PartiesComboboxBase } from "@/components/parties-combobox";
+import { PaymentSelect as PaymentSelectBase } from "@/components/payment-select";
+import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/prefix-and-serial-input";
+import dynamic from "next/dynamic";
 import {
   AmountIndicator,
   INVOICE_TYPE_MESSAGE_TITLE,
@@ -30,6 +30,7 @@ import {
   FormSeparator,
 } from "@/components/ui/form";
 import { DatePicker, Input } from "@/components/ui/input";
+import { useIsTransactionDateLocked } from "@/hooks/use-staff-permission-check";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd } from "@/components/ui/typography";
@@ -54,6 +55,19 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useShallow } from "zustand/react/shallow";
+
+// Lazily loaded: ReceiptPrinter pulls in jsprintmanager (~280 KB), only needed on print.
+const ThermalPrinterButton: any = dynamic(
+  () => import("@/components/ReceiptPrinter"),
+  { ssr: false },
+);
+
+const InputWithCurrencyPrefix: any = InputWithCurrencyPrefixBase;
+const MultiImageUploadWithDeletedImagesId: any =
+  MultiImageUploadWithDeletedImagesIdBase;
+const PartiesCombobox: any = PartiesComboboxBase;
+const PaymentSelect: any = PaymentSelectBase;
+const PrefixAndSerialInput: any = PrefixAndSerialInputBase;
 
 const ConfirmSaleDialog = ({
   children,
@@ -117,6 +131,7 @@ const ConfirmSaleForm = ({
   const [receiveChecked, setReceiveChecked] = useState(false);
   const [transactionDetail, setTransactionDetail] = useState();
   const [isSaveAndPrint, setIsSaveAndPrint] = useState(false);
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const { business, invoiceSettings, transactionSettings } = useBusinessStore(
     useShallow((state) => ({
@@ -161,7 +176,7 @@ const ConfirmSaleForm = ({
           message: t("partyNameIsRequired"),
         });
       }
-      if (!val.invoiceNumber.serialNumber && !isManualInvoiceNumber) {
+      if (!val.invoiceNumber?.serialNumber && !isManualInvoiceNumber) {
         ctx.addIssue({
           path: ["invoiceNumber"],
           code: z.ZodIssueCode.custom,
@@ -198,7 +213,7 @@ const ConfirmSaleForm = ({
     defaultValues: defaultValues,
   });
 
-  const isOnCash = form.watch("party")?.idx === "cash";
+  const isOnCash = (form.watch("party") as any)?.idx === "cash";
 
   const watchreceivedAmount = Number(form.watch("receivedAmount"));
 
@@ -240,8 +255,7 @@ const ConfirmSaleForm = ({
       } else {
         errorMessage = response?.data?.detail?.number?.[0]
           ? t("invoiceWithThisNumberAlreadyExist")
-          : (null ??
-            response?.data?.detail?.total_amount?.[0] ??
+          : (response?.data?.detail?.total_amount?.[0] ??
             response?.data?.detail?.note?.[0]);
       }
 
@@ -409,7 +423,11 @@ const ConfirmSaleForm = ({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t("invoiceDate")}</FormLabel>
-                      <DatePicker date={field.value} setDate={field.onChange} />
+                      <DatePicker
+                        date={field.value}
+                        setDate={field.onChange}
+                        notPermittedToUse={isTransactionDateLocked}
+                      />
                     </FormItem>
                   )}
                 />
@@ -421,9 +439,11 @@ const ConfirmSaleForm = ({
                   <FormItem className="w-full sm:w-auto">
                     <div className="flex items-center justify-between">
                       <FormLabel>{t("billTo")}</FormLabel>
-                      {typeof field.value?.balance === "number" &&
-                        !isNaN(field.value?.balance) && (
-                          <AmountIndicator value={field.value?.balance} />
+                      {typeof (field.value as any)?.balance === "number" &&
+                        !isNaN((field.value as any)?.balance) && (
+                          <AmountIndicator
+                            value={(field.value as any)?.balance}
+                          />
                         )}
                     </div>
                     <PartiesCombobox
@@ -456,7 +476,7 @@ const ConfirmSaleForm = ({
                             disabled={isOnCash}
                             checked={receiveChecked}
                             onCheckedChange={(checked) => {
-                              setReceiveChecked(checked);
+                              setReceiveChecked(checked === true);
                               if (checked) {
                                 field.onChange(totalAmount);
                               }

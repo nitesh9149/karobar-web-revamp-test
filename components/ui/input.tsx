@@ -13,6 +13,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { region } from "@/config/region";
+import { toast } from "@/hooks/use-toast";
 
 const inputVariants = cva(
   "flex items-center hover:border-hover hover:bg-secondary active:border-hover active:bg-secondary w-full rounded-4 border border-border   placeholder:text-default-tertiary text-default disabled:cursor-not-allowed disabled:bg-fill-primary-disabled disabled:placeholder:text-disabled disabled:text-disabled focus:outline-none focus:ring-2 focus:ring-focus focus:ring-offset-soft focus:ring-offset-2 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
@@ -351,6 +352,9 @@ type DatePickerProps = {
   // BS calendar, which always spans the converter's full supported range.
   fromYear?: number;
   toYear?: number;
+  // Keeps the trigger clickable but blocks the calendar from opening and
+  // toasts instead, so the user learns why the date can't be changed.
+  notPermittedToUse?: boolean;
 };
 
 const DatePicker = React.forwardRef<
@@ -366,13 +370,28 @@ const DatePicker = React.forwardRef<
       prevDateDisabled = false,
       fromYear,
       toYear,
+      notPermittedToUse = false,
     },
     ref,
   ) => {
+    const { t } = useTranslation();
     const dateFormatter = useDateFormatter();
     const [open, setOpen] = React.useState(false);
+
+    const handleOpenChange = (nextOpen: boolean) => {
+      if (nextOpen && notPermittedToUse) {
+        toast({
+          intent: "destructiveOutline",
+          title: t("youDontHavePermissionToChangeTheDate"),
+        });
+        return;
+      }
+
+      setOpen(nextOpen);
+    };
+
     return (
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={handleOpenChange}>
         <FormControl>
           <PopoverTrigger asChild>
             <ButtonAsInput

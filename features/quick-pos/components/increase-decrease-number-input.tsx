@@ -8,6 +8,7 @@ const IncreaseOrDecreaseNumberInput = ({
   disabled = true,
   limit = 99999999,
   enableDecimal = false,
+  onLimitReached,
 }) => {
   const [inputValue, setInputValue] = useState(count.toString());
 
@@ -100,9 +101,13 @@ const IncreaseOrDecreaseNumberInput = ({
 
       <IconButton
         onClick={() => {
+          if (count >= limit) {
+            onLimitReached?.();
+            return;
+          }
           setCount(count + 1);
         }}
-        disabled={count >= limit}
+        disabled={onLimitReached ? false : count >= limit}
         intent="neutralAccent"
         className="w-7 h-7"
       >

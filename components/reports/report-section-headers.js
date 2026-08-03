@@ -70,6 +70,8 @@ const ReportSectionHeaders = ({
   disabled,
   fileName = "",
   pdfComponent: PDFComponent = () => {},
+  excelSummary,
+  showColumnTotals = false,
 }) => {
   const targetRef = useRef(null);
   const { t } = useTranslation();
@@ -144,6 +146,7 @@ const ReportSectionHeaders = ({
   const memoizedFilterObj = useMemo(() => filterObj, [filterObj]);
   const memoizedPDFProps = useMemo(() => pdfProps, [pdfProps]);
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);
+  const memoizedExcelSummary = useMemo(() => excelSummary, [excelSummary]);
 
   const [instance, updateInstance] = usePDF({
     document: (
@@ -319,11 +322,44 @@ const ReportSectionHeaders = ({
           return sanitizeExcelValueOfObj(transformedReport);
         });
 
-        const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
-          raw: false,
-          header: columns,
-          dateNF: 'dd"/"mm"/"yyyy',
-        });
+        if (showColumnTotals && transformedReports.length) {
+          const totalRow = {};
+          translatedColumnMap.forEach((column, index) => {
+            if (index === 0) {
+              totalRow[column.column] = t("total");
+            } else if (column.type === "amount" || column.type === "quantity") {
+              totalRow[column.column] = memoizedReports.reduce(
+                (sum, report) => sum + Number(column.accessor(report) ?? 0),
+                0,
+              );
+            } else {
+              totalRow[column.column] = "";
+            }
+          });
+          transformedReports.push(sanitizeExcelValueOfObj(totalRow));
+        }
+
+        let worksheet;
+        if (memoizedExcelSummary?.length) {
+          // Prepend label/value summary rows, then a blank row, then the table.
+          const summaryRows = memoizedExcelSummary.map(({ label, value }) => [
+            t(label),
+            value,
+          ]);
+          worksheet = XLSX.utils.aoa_to_sheet([...summaryRows, []]);
+          XLSX.utils.sheet_add_json(worksheet, transformedReports, {
+            raw: false,
+            header: columns,
+            dateNF: 'dd"/"mm"/"yyyy',
+            origin: -1,
+          });
+        } else {
+          worksheet = XLSX.utils.json_to_sheet(transformedReports, {
+            raw: false,
+            header: columns,
+            dateNF: 'dd"/"mm"/"yyyy',
+          });
+        }
 
         worksheet["!cols"] = columns.map(() => ({ wch: 25 })); // 50 characters wide
         const workbook = XLSX.utils.book_new();
@@ -355,6 +391,9 @@ const ReportSectionHeaders = ({
     fileName,
     preferences?.calendarType,
     isFetchingReports,
+    memoizedExcelSummary,
+    showColumnTotals,
+    t,
   ]);
 
   return (

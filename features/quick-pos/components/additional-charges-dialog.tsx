@@ -1,5 +1,5 @@
 import { PlusIcon, TrashFillIcon, TrashIconRed } from "@/components/icons";
-import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/components/input-with-currency-prefix";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +19,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
+
+const InputWithCurrencyPrefix: any = InputWithCurrencyPrefixBase;
 
 const AdditionalChargesDialog = ({
   children,

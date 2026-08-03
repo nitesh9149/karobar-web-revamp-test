@@ -1,4 +1,10 @@
 import { withSentryConfig } from "@sentry/nextjs";
+import bundleAnalyzer from "@next/bundle-analyzer";
+
+// Generates an interactive bundle report when ANALYZE=true (via `npm run analyze`).
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+});
 const securityHeaders = [
   {
     key: "X-Frame-Options",
@@ -13,9 +19,14 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ["geist"],
-  compiler: {
-    removeConsole: process.env.REMOVE_CONSOLE === "true" ? true : false,
-  },
+  // `compiler.removeConsole` only affects the production build (webpack) and is
+  // not supported by Turbopack, so it is gated to production to keep `next dev
+  // --turbo` warning-free. Production behaviour is unchanged.
+  ...(process.env.NODE_ENV === "production" && {
+    compiler: {
+      removeConsole: process.env.REMOVE_CONSOLE === "true" ? true : false,
+    },
+  }),
   async headers() {
     return [
       {
@@ -123,6 +134,8 @@ const sentryWebpackPluginOptions = {
   automaticVercelMonitors: true,
 };
 
-export default process.env.NODE_ENV === "production"
-  ? withSentryConfig(nextConfig, sentryWebpackPluginOptions)
-  : nextConfig;
+export default withBundleAnalyzer(
+  process.env.NODE_ENV === "production"
+    ? withSentryConfig(nextConfig, sentryWebpackPluginOptions)
+    : nextConfig,
+);

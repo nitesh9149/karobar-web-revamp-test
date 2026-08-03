@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { DayPicker } from "react-day-picker";
+import {
+  DayPicker,
+  CaptionDropdowns,
+  CaptionNavigation,
+} from "react-day-picker";
 import { cn } from "@/utils";
 import { Button, buttonVariants } from "./button";
 import { useUserStore } from "@/stores/user";
-import { CalendarTypeEnum } from "@/config/region";
+import { CalendarTypeEnum, region as regionConfig } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
 import {
   EPOCH_YEAR,
@@ -14,13 +18,49 @@ import {
 import { useLanguage } from "@/hooks/use-language";
 import { useNepaliCalendarLanguageCode } from "@/hooks/use-nepali-calendar-language-code";
 
-function Calendar(props) {
-  const calendarType = useUserStore((state) => state.preferences.calendarType);
+function Calendar({ showCalendarTypeSwitch = true, ...props }) {
+  const preferredCalendarType = useUserStore(
+    (state) => state.preferences.calendarType,
+  );
+  const [calendarType, setCalendarType] = useState(preferredCalendarType);
+
+  const switchButton = showCalendarTypeSwitch ? (
+    <SwitchCalendarTypeButton
+      calendarType={calendarType}
+      setCalendarType={setCalendarType}
+    />
+  ) : null;
 
   return CalendarTypeEnum.bs === calendarType ? (
-    <NepaliCalendar {...props} />
+    <NepaliCalendar {...props} switchCalendarTypeButton={switchButton} />
   ) : (
-    <StandardCalendar {...props} />
+    <StandardCalendar {...props} switchCalendarTypeButton={switchButton} />
+  );
+}
+
+function SwitchCalendarTypeButton({ calendarType, setCalendarType }) {
+  // Only render when the region actually supports both calendar types.
+  const supportsBoth =
+    regionConfig.calendarTypes.includes(CalendarTypeEnum.ad) &&
+    regionConfig.calendarTypes.includes(CalendarTypeEnum.bs);
+
+  if (!supportsBoth) return null;
+
+  const isBS = calendarType === CalendarTypeEnum.bs;
+  const targetType = isBS ? CalendarTypeEnum.ad : CalendarTypeEnum.bs;
+
+  return (
+    <Button
+      intent="plain"
+      size="1"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setCalendarType(targetType);
+      }}
+    >
+      Switch to {targetType}
+    </Button>
   );
 }
 
@@ -66,6 +106,7 @@ function StandardCalendar({
   classNames,
   selected,
   showOutsideDays = true,
+  switchCalendarTypeButton,
   fromYear = AD_FROM_YEAR,
   toYear = AD_TO_YEAR,
   ...props
@@ -85,7 +126,7 @@ function StandardCalendar({
       )}
       classNames={{
         months: "flex flex-col space-y-4",
-        month: "space-y-4",
+        month: "space-y-2",
         caption: "flex justify-center pt-1 relative items-center px-8",
         caption_label: "text-14 text-default font-medium",
         caption_dropdowns: "flex items-center gap-1 justify-center",
@@ -117,13 +158,13 @@ function StandardCalendar({
         day_range_end:
           "day-range-end !text-primary-on-bg-fill !bg-fill-primary",
         day_selected:
-          "bg-fill-primary text-primary-on-bg-fill hover:bg-fill-primary-hover  focus:bg-fill-primary focus:text-primary-on-bg-fill",
+          "!bg-fill-primary !text-primary-on-bg-fill hover:bg-fill-primary-hover  focus:!bg-fill-primary focus:!text-primary-on-bg-fill",
         day_today: "bg-surface-primary text-default",
         day_outside:
           "day-outside text-disabled aria-selected:bg-surface-primary aria-selected:text-default",
         day_disabled: "text-disabled opacity-50",
         day_range_middle:
-          "aria-selected:bg-surface-primary aria-selected:text-default",
+          "day-range-middle [&.day-range-middle]:!bg-surface-primary [&.day-range-middle]:!text-default",
         day_hidden: "invisible",
 
         ...classNames,
@@ -132,6 +173,21 @@ function StandardCalendar({
         IconLeft: () => <ChevronLeft />,
         IconRight: () => <ChevronLeft className="rotate-180" />,
         Dropdown: CalendarDropdown,
+        // Custom caption so the AD/BS switch button sits between the
+        // month/year dropdowns and the day grid (matches the BS calendar).
+        Caption: ({ displayMonth, displayIndex, id }) => (
+          <div className="flex flex-col items-center gap-1 pt-1">
+            <div className="relative flex w-full items-center justify-center px-8">
+              <CaptionDropdowns
+                displayMonth={displayMonth}
+                displayIndex={displayIndex}
+                id={id}
+              />
+              <CaptionNavigation displayMonth={displayMonth} id={id} />
+            </div>
+            {switchCalendarTypeButton}
+          </div>
+        ),
       }}
       {...props}
     />
@@ -158,6 +214,7 @@ function NepaliCalendar({
   onSelect,
   className,
   disabled,
+  switchCalendarTypeButton,
 }) {
   const nepaliCalendarLanguageCode = useNepaliCalendarLanguageCode();
 
@@ -332,7 +389,7 @@ function NepaliCalendar({
         className,
       )}
     >
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="pt-1 px-8 justify-center relative flex items-center">
           {year === EPOCH_YEAR && monthIndex === 0 ? null : (
             <Button
@@ -386,6 +443,10 @@ function NepaliCalendar({
           )}
         </div>
 
+        {switchCalendarTypeButton && (
+          <div className="flex justify-center">{switchCalendarTypeButton}</div>
+        )}
+
         <div>
           <div className="grid grid-cols-7 py-2">
             {formatObj[nepaliCalendarLanguageCode]["day"]["short"].map(
@@ -394,7 +455,7 @@ function NepaliCalendar({
                   key={weekName}
                   className="text-default-secondary rounded-3 w-full flex items-center justify-center font-normal text-14"
                 >
-                  {weekName}
+                  {weekName.slice(0, 2)}
                 </span>
               ),
             )}

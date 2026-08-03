@@ -228,6 +228,7 @@ function CalendarRangeWithKeywords({
               onSelect={handleCalendarRange}
               month={month}
               onMonthChange={setMonth}
+              showCalendarTypeSwitch={false}
               className="w-full border-soft bg-inherit shadow-none"
             />
           </div>

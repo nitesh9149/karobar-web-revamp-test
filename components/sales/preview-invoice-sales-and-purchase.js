@@ -7,6 +7,7 @@ import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useUserStore } from "@/stores/user";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { CalendarTypeEnum } from "@/config/region";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useNumberToWordFormatter } from "@/hooks/use-number-to-words-formatter";
 import { useBusinessStore } from "@/stores/business";
@@ -25,7 +26,6 @@ import {
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
 import mixpanel from "@/lib/mixpanel";
-import ThermalPrinterButton from "../ReceiptPrinter";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
@@ -37,6 +37,11 @@ import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 const DynamicPdfViewer = dynamic(() => import("./pdf-viewer"), {
+  ssr: false,
+});
+
+// Lazily loaded: ReceiptPrinter pulls in jsprintmanager (~280 KB), only needed on print.
+const ThermalPrinterButton = dynamic(() => import("../ReceiptPrinter"), {
   ssr: false,
 });
 
@@ -59,6 +64,8 @@ const PreviewInvoice = () => {
 
   const { preferences, user } = useUserStore();
   const dateFormatter = useDateFormatter();
+  const nepaliDateFormatter = useDateFormatter(CalendarTypeEnum.bs);
+  const adDateFormatter = useDateFormatter(CalendarTypeEnum.ad);
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
   const numberToWordFormatter = useNumberToWordFormatter();
@@ -103,6 +110,8 @@ const PreviewInvoice = () => {
     business,
     invoiceSettings,
     dateFormatter,
+    nepaliDateFormatter,
+    adDateFormatter,
     currencyPositionFormatter,
     quantityFormatter,
     numberToWordFormatter,
