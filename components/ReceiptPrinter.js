@@ -1092,6 +1092,15 @@ export default function ThermalPrinterButton({
     }
 
     encoder.newline().newline().newline().cut("full");
+
+    // Kick the cash drawer open after the cut, but only when money actually
+    // changed hands - quotations and fully unpaid (credit) invoices should not
+    // pop the drawer.
+    // ESC p (0x1B 0x70) = generate pulse on drawer pin 2, ~102ms on / ~96ms off
+    if (!isQuotation && !isPaymentCredit) {
+      encoder.raw([0x1b, 0x70, 0x30, 0x33, 0x30]);
+    }
+
     return encoder.encode();
   }, [invoiceDetails, business, invoiceSettings, language, t, sigcanvas]);
 

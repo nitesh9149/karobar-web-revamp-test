@@ -1848,5 +1848,6 @@
   "preventOutOfStockSaleDescription": "You will not be able to sell these items if they are already out of stock or if the sale would cause them to go beyond out of stock.",
   "turnOn": "Turn On",
   "insufficientStockCannotAddQuantity": "Insufficient stock. Cannot add this quantity.",
-  "cannotCreateSalesInvoiceOutOfStock": "Cannot create sales invoice due to out of stock billing items."
+  "cannotCreateSalesInvoiceOutOfStock": "Cannot create sales invoice due to out of stock billing items.",
+  "youDontHavePermissionToChangeTheDate": "You don't have permission to change the date."
 }

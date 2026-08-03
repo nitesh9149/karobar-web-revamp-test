@@ -43,7 +43,10 @@ import { calculateBalanceType } from "../utils";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import {
+  useIsTransactionDateLocked,
+  useStaffPermissionCheck,
+} from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
 
@@ -106,6 +109,7 @@ function PartyOpeningBalanceForm({
     `delete_${partyType}`,
   );
   const isPermissionEditParty = useStaffPermissionCheck(`edit_${partyType}`);
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   function onSubmit(values) {
     const debitOrCredit =
@@ -159,6 +163,7 @@ function PartyOpeningBalanceForm({
                       disabled={disabledView}
                       setDate={(value) => field.onChange(value)}
                       {...field}
+                      notPermittedToUse={isTransactionDateLocked}
                     />
                   </FormControl>
                 </FormItem>
