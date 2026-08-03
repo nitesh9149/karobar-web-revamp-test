@@ -64,10 +64,12 @@ import { useUserCountry } from "@/hooks/use-user-country";
 
 const CUSTOMER = "customer";
 const SUPPLIER = "supplier";
+const OTHERS = "others";
 
 const partyTypes = [
   { label: "customer", value: CUSTOMER },
   { label: "supplier", value: SUPPLIER },
+  { label: "others", value: OTHERS },
 ];
 
 function usePartySchema() {
@@ -113,16 +115,18 @@ const AddEditPartyForm = ({
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
   const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
 
-  const partyTypesByPermissions =
-    !isPermissionCreateCustomer && !editMode
-      ? partyTypes.filter((type) => type.value === SUPPLIER)
-      : !isPermissionCreateSupplier && !editMode
-        ? partyTypes.filter((type) => type.value === CUSTOMER)
-        : partyTypes;
+  const partyTypePermissions = {
+    [CUSTOMER]: isPermissionCreateCustomer,
+    [SUPPLIER]: isPermissionCreateSupplier,
+    [OTHERS]: true,
+  };
+  const partyTypesByPermissions = editMode
+    ? partyTypes
+    : partyTypes.filter((type) => partyTypePermissions[type.value]);
 
-  // const partySpecificCustomFields = partyDetail?.meta?.custom_fields;
-
-  const defaultPartyType = !isPermissionCreateCustomer ? SUPPLIER : CUSTOMER;
+  const defaultPartyType =
+    partyTypes.find((type) => partyTypePermissions[type.value])?.value ??
+    CUSTOMER;
   const partySchema = usePartySchema();
 
   const form = useForm({
@@ -303,7 +307,7 @@ const AddEditPartyForm = ({
       <form onSubmit={form.handleSubmit(onSubmit)} {...props}>
         <DialogContentBorderedScrollableArea>
           <div className="space-y-6">
-            <div className="flex flex-col md:flex-row items-center md:items-start self-stretch gap-7">
+            <div className="flex flex-col items-center self-stretch md:flex-row md:items-start gap-7">
               {showPartyImageUpload ? (
                 <FormField
                   control={form.control}
@@ -324,7 +328,7 @@ const AddEditPartyForm = ({
                 />
               ) : null}
 
-              <div className="w-full grid lg:grid-cols-2 gap-6">
+              <div className="grid w-full gap-6 lg:grid-cols-2">
                 <FormField
                   control={form.control}
                   name="fullName"
@@ -398,6 +402,7 @@ const AddEditPartyForm = ({
                             const partyTypeMappingsToPaymentType = {
                               [CUSTOMER]: PARTY_OPENING_BALANCE_TYPE.toReceive,
                               [SUPPLIER]: PARTY_OPENING_BALANCE_TYPE.toGive,
+                              [OTHERS]: PARTY_OPENING_BALANCE_TYPE.toReceive,
                             };
 
                             field.onChange(value);
@@ -592,7 +597,7 @@ const AddEditPartyForm = ({
                           defaultValue={field_type === "number" ? 0 : ""}
                           render={({ field }) => (
                             <FormItem className="relative group">
-                              <FormLabel className="capitalize pr-4">
+                              <FormLabel className="pr-4 capitalize">
                                 {field_name}
                               </FormLabel>
                               <FormControl>
