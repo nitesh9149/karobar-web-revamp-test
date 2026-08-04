@@ -1849,5 +1849,7 @@
   "turnOn": "अन गर्नुहोस्",
   "insufficientStockCannotAddQuantity": "स्टक पुगेन। यो थप्न सकिँदैन।",
   "cannotCreateSalesInvoiceOutOfStock": "बिलिङ सामानहरूको स्टक सकिएकाले बिक्री इनभ्वाइस बनाउन मिल्दैन।",
-  "youDontHavePermissionToChangeTheDate": "तपाईँलाई मिति परिवर्तन गर्ने अनुमति छैन।"
+  "youDontHavePermissionToChangeTheDate": "तपाईँलाई मिति परिवर्तन गर्ने अनुमति छैन।",
+  "createdOn": "बनाइएको मिति",
+  "modifiedOn": "एडिट भएको मिति"
 }
