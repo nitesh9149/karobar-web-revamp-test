@@ -5,6 +5,10 @@ import { useTranslation } from "@/lib/next-i18next";
 import { CurrencyPositionEnum } from "@/config/region";
 
 const InputWithCurrencyPrefix = forwardRef(
+  /**
+   * @param {{ currencyCodeAtStart?: boolean } & Record<string, any>} props
+   * @param {any} ref
+   */
   ({ currencyCodeAtStart, ...props }, ref) => {
     const { t } = useTranslation();
     const { preferences } = useUserStore();

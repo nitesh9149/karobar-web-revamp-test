@@ -1842,5 +1842,12 @@
   "types": "",
   "activity": "",
   "selectStaffToViewReport": "",
-  "viewStaffReport": ""
+  "viewStaffReport": "",
+  "addedDate": "",
+  "preventOutOfStockSale": "",
+  "preventOutOfStockSaleDescription": "",
+  "turnOn": "",
+  "insufficientStockCannotAddQuantity": "",
+  "cannotCreateSalesInvoiceOutOfStock": "",
+  "youDontHavePermissionToChangeTheDate": ""
 }

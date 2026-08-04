@@ -1842,5 +1842,12 @@
   "types": "Jenis",
   "activity": "Aktivitas",
   "selectStaffToViewReport": "Pilih Staf untuk Melihat Laporan",
-  "viewStaffReport": "Lihat Laporan Staf"
+  "viewStaffReport": "Lihat Laporan Staf",
+  "addedDate": "",
+  "preventOutOfStockSale": "Cegah Penjualan Saat Stok Habis",
+  "preventOutOfStockSaleDescription": "Anda tidak akan dapat menjual item ini jika stoknya sudah habis atau jika penjualan akan menyebabkan stok menjadi habis.",
+  "turnOn": "Aktifkan",
+  "insufficientStockCannotAddQuantity": "Stok tidak mencukupi. Tidak dapat menambahkan jumlah ini.",
+  "cannotCreateSalesInvoiceOutOfStock": "",
+  "youDontHavePermissionToChangeTheDate": "Anda tidak memiliki izin untuk mengubah tanggal."
 }
