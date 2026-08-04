@@ -35,6 +35,19 @@ import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
 
+// Most reports filter on plain start_date/end_date, but some (e.g. the staff
+// report) key the range by action instead — created_* or updated_*.
+const getFilterRangeDates = (filterObj) => ({
+  fromDate:
+    filterObj?.start_date ??
+    filterObj?.created_start_date ??
+    filterObj?.updated_start_date,
+  toDate:
+    filterObj?.end_date ??
+    filterObj?.created_end_date ??
+    filterObj?.updated_end_date,
+});
+
 const getReportTitle = ({ title, fromDate, toDate, calendarType }) => {
   const areDateValuesEqual = areDatesEqual(fromDate, toDate);
   const formattedFromDate = fromDate
@@ -279,8 +292,7 @@ const ReportSectionHeaders = ({
           "download",
           `${getReportTitle({
             title: fileName ? fileName : t(title),
-            fromDate: memoizedFilterObj?.start_date,
-            toDate: memoizedFilterObj?.end_date,
+            ...getFilterRangeDates(memoizedFilterObj),
             calendarType: preferences?.calendarType,
           })}.pdf`,
         );
@@ -368,8 +380,7 @@ const ReportSectionHeaders = ({
           workbook,
           `${getReportTitle({
             title: fileName || t(title),
-            fromDate: memoizedFilterObj?.start_date,
-            toDate: memoizedFilterObj?.end_date,
+            ...getFilterRangeDates(memoizedFilterObj),
             calendarType: preferences?.calendarType,
           })}.xlsx`,
         );
