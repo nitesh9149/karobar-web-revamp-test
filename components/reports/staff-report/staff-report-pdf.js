@@ -23,6 +23,7 @@ import {
   TRANSACTION_TYPES,
 } from "../all-transactions-report/all-transactions-report-section";
 import { isSameDay } from "date-fns";
+import { getEntryDate, getEntryDateLabel, isUpdatedActivity } from "./utils";
 
 const StaffPdfInfoSection = ({ pdfProps, children }) => {
   const { pdfStyle } = usePDFStyle();
@@ -88,6 +89,7 @@ const StaffPdfInfoSection = ({ pdfProps, children }) => {
 const StaffReportPartiesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, dateFormatter } = useBridgeContext();
+  const isUpdated = isUpdatedActivity(pdfProps?.activityValue);
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -102,13 +104,13 @@ const StaffReportPartiesPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>{t("addedDate")}</PDFTableHead>
+              <PDFTableHead>{t(getEntryDateLabel(isUpdated))}</PDFTableHead>
               <PDFTableHead flexValue="1 1 28%">{t("partyName")}</PDFTableHead>
               <PDFTableHead>{t("partyType")}</PDFTableHead>
               <PDFTableHead>{t("phoneNumber")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = report?.created_on;
+              const date = getEntryDate(report, isUpdated);
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -140,6 +142,7 @@ const StaffReportPartiesPdf = ({ reports, pdfProps }) => {
 const StaffReportInventoryPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, dateFormatter } = useBridgeContext();
+  const isUpdated = isUpdatedActivity(pdfProps?.activityValue);
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -154,12 +157,12 @@ const StaffReportInventoryPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>{t("addedDate")}</PDFTableHead>
+              <PDFTableHead>{t(getEntryDateLabel(isUpdated))}</PDFTableHead>
               <PDFTableHead flexValue="1 1 28%">{t("itemName")}</PDFTableHead>
               <PDFTableHead>{t("itemCategory")}</PDFTableHead>
             </PDFTableHeaderRow>
             {reports?.map((report) => {
-              const date = report?.created_on;
+              const date = getEntryDate(report, isUpdated);
               return (
                 <PDFTableRow key={report.idx}>
                   <PDFTableCell>
@@ -191,6 +194,7 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
     dateFormatter,
     translateTypeWithNumber,
   } = useBridgeContext();
+  const isUpdated = isUpdatedActivity(pdfProps?.activityValue);
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
@@ -217,7 +221,7 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
           />
           <PDFTable>
             <PDFTableHeaderRow>
-              <PDFTableHead>{t("date")}</PDFTableHead>
+              <PDFTableHead>{t(getEntryDateLabel(isUpdated))}</PDFTableHead>
               <PDFTableHead>{t("txnType")}</PDFTableHead>
               <PDFTableHead>{t("name")}</PDFTableHead>
               <PDFTableHead>{t("totalAmount")}</PDFTableHead>
@@ -226,7 +230,7 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
             </PDFTableHeaderRow>
             {reports?.length > 0 &&
               reports.map((report) => {
-                const date = report?.date;
+                const date = getEntryDate(report, isUpdated);
                 return (
                   <PDFTableRow key={report.idx}>
                     <PDFTableCell>

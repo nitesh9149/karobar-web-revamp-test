@@ -720,10 +720,20 @@ function formatDateToISOWithTime(value: Date, start: boolean = true) {
 }
 
 function coerceToDate(
-  value: string | Date,
+  value: string | Date | null | undefined,
+  options: { fallback: true },
+): Date;
+function coerceToDate(
+  value: string | Date | null | undefined,
+  options?: { fallback?: boolean },
+): Date | null;
+function coerceToDate(
+  value: string | Date | null | undefined,
   options: { fallback?: boolean } = { fallback: false },
 ) {
   if (value instanceof Date) return value;
+
+  if (!value) return options.fallback ? new Date() : null;
 
   const date = new Date(value);
 

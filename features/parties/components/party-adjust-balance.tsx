@@ -6,7 +6,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import {
   Form,
   FormControl,
@@ -68,9 +68,8 @@ function calculatePartyAdjustedBalance({
 }) {
   if (adjustmentType === addBalance) {
     return partyBalance - oldAdjustmentAmount + currentAdjustmentAmount;
-  } else if (adjustmentType === reduceBalance) {
-    return partyBalance + oldAdjustmentAmount - currentAdjustmentAmount;
   }
+  return partyBalance + oldAdjustmentAmount - currentAdjustmentAmount;
 }
 
 function PartyAdjustBalanceDialogContent({
@@ -178,7 +177,11 @@ function PartyAdjustBalanceForm({
   console.log("initial values: ", initialValues);
 
   const form = useForm<PartyAdjustBalanceFormValues>({
-    resolver: zodResolver(partyAdjustBalanceSchema),
+    // the schema coerces adjustmentAmount to a number, so its output type
+    // differs from the form values; pin the resolver to the form values type
+    resolver: zodResolver(
+      partyAdjustBalanceSchema,
+    ) as Resolver<PartyAdjustBalanceFormValues>,
     defaultValues: {
       asOfDate: coerceToDate(initialValues?.asOfDate, { fallback: true }),
       remarks: initialValues?.remarks ?? "",
@@ -351,17 +354,11 @@ function PartyAdjustBalanceForm({
                 </FormItem>
               )}
             />
-
-            <FormField
+            {/* hide photo in party adjustment for now */}
+            {/* <FormField
               control={form.control}
               name="imageData"
               render={({ field: { value, onChange } }) =>
-                /*
-                  If the form is currently in disabled (view) mode and there
-                  are no images attached, hide the field entirely. Once the
-                  user clicks "Edit Details" the field becomes interactive so
-                  images can be added or removed.
-                */
                 !isEditingEnabled && watchedImages.length === 0 ? (
                   <></>
                 ) : (
@@ -378,7 +375,7 @@ function PartyAdjustBalanceForm({
                   </FormItem>
                 )
               }
-            />
+            /> */}
 
             {!!isEditingEnabled && (
               <div className="flex flex-col gap-y-3 p-6 bg-tertiary rounded-4">
@@ -414,7 +411,7 @@ function PartyAdjustBalanceForm({
         </DialogContentBorderedScrollableArea>
         {!isCurrentBusinessArchived() && (
           <DialogFooterBordered
-            className={editMode && !isEditingEnabled && "justify-between"}
+            className={cn(editMode && !isEditingEnabled && "justify-between")}
           >
             {editMode && !isEditingEnabled ? null : (
               <DialogClose asChild>
@@ -467,16 +464,16 @@ function DeletePartyAdjustBalanceAlertDialog({
   onOpenChange,
   afterDeleteSuccess,
 }: {
-  idx: string;
-  open: boolean;
-  partyName: string;
+  idx?: string;
+  open?: boolean;
+  partyName?: string;
   afterDeleteSuccess?: () => void;
-  onOpenChange: React.Dispatch<React.SetStateAction<boolean>>;
+  onOpenChange?: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const { t } = useTranslation();
   const deletePartyAdjustmentsMutation = useDeletePartyAdjustments({
     onSuccess: () => {
-      onOpenChange(false);
+      onOpenChange?.(false);
       afterDeleteSuccess?.();
     },
   });
