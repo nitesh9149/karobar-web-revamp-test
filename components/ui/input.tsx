@@ -218,6 +218,9 @@ const PositiveDecimalInput = React.forwardRef<
     if (parts.length > 1 && parts[1].length > decimalPlace) {
       parts[1] = parts[1].substring(0, decimalPlace);
     }
+    if (parts.length > 1 && parts[0] === "") {
+      parts[0] = "0";
+    }
 
     output =
       parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
