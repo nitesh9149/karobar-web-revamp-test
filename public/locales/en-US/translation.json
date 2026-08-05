@@ -1851,5 +1851,6 @@
   "cannotCreateSalesInvoiceOutOfStock": "Cannot create sales invoice due to out of stock billing items.",
   "youDontHavePermissionToChangeTheDate": "You don't have permission to change the date.",
   "createdOn": "Created on",
-  "modifiedOn": "Modified on"
+  "modifiedOn": "Modified on",
+  "switchToCalendarType": "Switch to {{calendarType}}"
 }

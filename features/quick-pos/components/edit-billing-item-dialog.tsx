@@ -138,10 +138,11 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 
   const unitType = form.watch("quantity").type;
 
-  const { preventOutOfStockSale } = useBusinessStore(
+  const { preventOutOfStockSale, decimalPlaces } = useBusinessStore(
     useShallow((state) => ({
       preventOutOfStockSale:
         state.settings.inventorySettings?.preventOutOfStockSale,
+      decimalPlaces: state.settings.inventorySettings?.decimalPlaces,
     })),
   );
 
@@ -196,6 +197,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                     <FormLabel>{t("quantity")}</FormLabel>
                     {primaryUnit && secondaryUnit ? (
                       <UnitsInputWIthSelect
+                        decimalPlaces={decimalPlaces ?? 2}
                         intent="transparent"
                         value={value}
                         onChange={onChange}
@@ -291,6 +293,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                     ) : (
                       <FormControl>
                         <PositiveDecimalInput
+                          decimalPlace={decimalPlaces ?? 2}
                           intent="transparent"
                           value={String(value.stock)}
                           onChange={(val) => {

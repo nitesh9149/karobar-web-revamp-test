@@ -2,7 +2,7 @@ import { EditIcon, InfoIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd } from "@/components/ui/typography";
-import { cn, getInitialsOfFirstTwoWords } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords, roundOffQuantity } from "@/utils";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input";
@@ -120,7 +120,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           // Reached available stock — incrementing would oversell.
           showInsufficientStockToast();
         } else if (count < 99999999) {
-          setCount((prevCount) => prevCount + 1);
+          setCount((prevCount) => roundOffQuantity(prevCount + 1));
         }
       }}
       className={cn(

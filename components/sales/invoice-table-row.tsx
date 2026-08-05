@@ -447,6 +447,7 @@ const InvoiceTableRow = ({
                 value={field.value}
                 units={units}
                 ref={inputRef}
+                decimalPlace={inventorySettings?.decimalPlaces ?? 2}
                 partyWiseItemRate={partyWiseItemRate}
                 currentUnitValue={currentUnitValue}
                 programmaticUnitChangeRef={programmaticUnitChangeRef}
