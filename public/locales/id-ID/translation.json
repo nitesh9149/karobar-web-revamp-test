@@ -1848,6 +1848,8 @@
   "preventOutOfStockSaleDescription": "Anda tidak akan dapat menjual item ini jika stoknya sudah habis atau jika penjualan akan menyebabkan stok menjadi habis.",
   "turnOn": "Aktifkan",
   "insufficientStockCannotAddQuantity": "Stok tidak mencukupi. Tidak dapat menambahkan jumlah ini.",
-  "cannotCreateSalesInvoiceOutOfStock": "",
-  "youDontHavePermissionToChangeTheDate": "Anda tidak memiliki izin untuk mengubah tanggal."
+  "cannotCreateSalesInvoiceOutOfStock": "Tidak dapat membuat faktur penjualan karena ada item yang stoknya habis.",
+  "youDontHavePermissionToChangeTheDate": "Anda tidak memiliki izin untuk mengubah tanggal.",
+  "createdOn": "Dibuat pada",
+  "modifiedOn": "Diubah pada"
 }

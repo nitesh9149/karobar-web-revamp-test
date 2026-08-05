@@ -1851,5 +1851,6 @@
   "cannotCreateSalesInvoiceOutOfStock": "बिलिङ सामानहरूको स्टक सकिएकाले बिक्री इनभ्वाइस बनाउन मिल्दैन।",
   "youDontHavePermissionToChangeTheDate": "तपाईँलाई मिति परिवर्तन गर्ने अनुमति छैन।",
   "createdOn": "बनाइएको मिति",
-  "modifiedOn": "एडिट भएको मिति"
+  "modifiedOn": "एडिट भएको मिति",
+  "switchToCalendarType": "{{calendarType}} मा स्विच गर्नुहोस्"
 }

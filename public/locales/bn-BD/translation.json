@@ -1849,5 +1849,7 @@
   "turnOn": "চালু করুন",
   "insufficientStockCannotAddQuantity": "পর্যাপ্ত স্টক নেই। এই পরিমাণ যোগ করা সম্ভব নয়।",
   "cannotCreateSalesInvoiceOutOfStock": "বিলিং-এর আইটেম স্টকে না থাকায় বিক্রয় ইনভয়েস তৈরি করা যাচ্ছে না।",
-  "youDontHavePermissionToChangeTheDate": "তারিখ পরিবর্তন করার অনুমতি আপনার নেই।"
+  "youDontHavePermissionToChangeTheDate": "তারিখ পরিবর্তন করার অনুমতি আপনার নেই।",
+  "createdOn": "তৈরির তারিখ",
+  "modifiedOn": "পরিবর্তন করা হয়েছে"
 }
