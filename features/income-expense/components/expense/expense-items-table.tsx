@@ -322,29 +322,12 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
         control={form.control}
         name={`expenseItems.${index}.taxPercent`}
         render={({ field }) => (
-          <TableCell className="relative p-0 h-12 border-border border w-[10%] min-w-[6rem] md:min-w-[6rem] bg-background hover:bg-secondary text-16">
-            <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger
-                intent="ghost"
-                className="w-full h-full p-3 px-3 bg-transparent rounded-none outline-none hover:bg-transparent focus:ring-focus focus:ring-1 focus:ring-offset-0"
-              >
-                <SelectValue placeholder={t("none")} />
-              </SelectTrigger>
-              <SelectContent
-                sameAsTriggerWidth={false}
-                occupyAvailableHeight={false}
-              >
-                {taxRate?.map((item) => (
-                  <SelectItemWithItemText
-                    key={Object.keys(item)[0]}
-                    value={Object.keys(item)[0]}
-                  >
-                    {item[Object.keys(item)[0]]}
-                  </SelectItemWithItemText>
-                ))}
-              </SelectContent>
-            </Select>
-          </TableCell>
+          <ExpenseTaxCell
+            value={field.value}
+            onChange={field.onChange}
+            taxRate={taxRate}
+            taxAmount={taxAmount}
+          />
         )}
       />
       <FormField
@@ -497,6 +480,49 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
             ))}
           </SelectContent>
         </Select>
+      </div>
+    </TableCell>
+  );
+}
+
+function ExpenseTaxCell({ value, onChange, taxRate, taxAmount }) {
+  const { t } = useTranslation();
+  const currencyFormatter = useCurrencyPositionFormatter();
+
+  const hasTaxAmount = Number(taxAmount) > 0;
+
+  return (
+    <TableCell className="relative p-0 h-14 border-border border w-[10%] min-w-[8rem] md:min-w-[8rem] text-16">
+      <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
+        <Select value={value} onValueChange={onChange}>
+          <SelectTrigger
+            intent="ghost"
+            className={cn(
+              "flex-grow min-h-0 w-full p-3 bg-transparent rounded-none outline-none hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0",
+              hasTaxAmount && "pb-0",
+            )}
+          >
+            <SelectValue placeholder={t("none")} />
+          </SelectTrigger>
+          <SelectContent
+            sameAsTriggerWidth={false}
+            occupyAvailableHeight={false}
+          >
+            {taxRate?.map((item) => (
+              <SelectItemWithItemText
+                key={Object.keys(item)[0]}
+                value={Object.keys(item)[0]}
+              >
+                {item[Object.keys(item)[0]]}
+              </SelectItemWithItemText>
+            ))}
+          </SelectContent>
+        </Select>
+        {hasTaxAmount && (
+          <span className="flex-shrink-0 px-3 pb-1 truncate text-12 text-default-secondary">
+            {currencyFormatter(Number(taxAmount))}
+          </span>
+        )}
       </div>
     </TableCell>
   );

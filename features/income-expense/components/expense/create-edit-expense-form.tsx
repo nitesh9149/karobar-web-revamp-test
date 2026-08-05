@@ -55,7 +55,7 @@ import {
   isGreaterThanGivenDigits,
 } from "@/utils";
 
-import { useCreateOrUpdateIncomeExpense } from "@/features/income-expense/queries-mutations";
+import { useCreateOrUpdatePartyWiseExpense } from "@/features/income-expense/queries-mutations";
 import {
   EXPENSE_LIST_LINK,
   mapBreakdownItemToFormValue,
@@ -348,7 +348,7 @@ function CreateEditExpenseForm({
     }
   }, [prevSerialNumber, setValue, editMode]);
 
-  const createOrUpdateExpenseMutation = useCreateOrUpdateIncomeExpense(
+  const createOrUpdateExpenseMutation = useCreateOrUpdatePartyWiseExpense(
     transactionDetail?.idx,
     {
       editMode,

@@ -33,7 +33,10 @@ import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteIncomeExpense } from "@/features/income-expense/queries-mutations";
+import {
+  useDeleteIncomeExpense,
+  useDeletePartyWiseExpense,
+} from "@/features/income-expense/queries-mutations";
 import {
   Empty,
   EmptyDescription,
@@ -161,15 +164,23 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   const { t } = useTranslation();
   const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
 
-  const { isPending, mutate } = useDeleteIncomeExpense({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: t("deletedSuccessfully", { text: typeTitle }),
-      });
-      afterSuccess();
-    },
+  function onDeleteSuccess() {
+    toast({
+      intent: "successOutline",
+      title: t("deletedSuccessfully", { text: typeTitle }),
+    });
+    afterSuccess();
+  }
+
+  const deleteIncomeMutation = useDeleteIncomeExpense({
+    onSuccess: onDeleteSuccess,
   });
+  const deletePartyWiseExpenseMutation = useDeletePartyWiseExpense({
+    onSuccess: onDeleteSuccess,
+  });
+
+  const { isPending, mutate } =
+    type === "expense" ? deletePartyWiseExpenseMutation : deleteIncomeMutation;
 
   function deleteExpense() {
     mutate(expenseIdx);

@@ -9,10 +9,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 
-import { useToast } from "@/hooks/use-toast";
+import { useDeletePartyWiseExpense } from "@/features/income-expense/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/next-i18next";
-import { useDeleteIncomeExpense } from "@/features/income-expense/queries-mutations";
 import { EXPENSE_LIST_LINK } from "./constants";
 
 const AlertDialogDeleteExpense = ({ idx }) => {
@@ -24,7 +24,7 @@ const AlertDialogDeleteExpense = ({ idx }) => {
     "delete_income_expense",
   );
 
-  const { isPending, mutate } = useDeleteIncomeExpense({
+  const { isPending, mutate } = useDeletePartyWiseExpense({
     onSuccess() {
       toast({
         intent: "successOutline",

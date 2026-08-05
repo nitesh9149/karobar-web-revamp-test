@@ -1,5 +1,6 @@
 import { PlusIcon, TrashFillIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
@@ -8,21 +9,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn, roundOffUptoTwoDecimalPlaces } from "@/utils";
-import { useFieldArray } from "react-hook-form";
-import { FormField } from "@/components/ui/form";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import React, { useEffect, useRef, useState } from "react";
+import { CurrencyPositionEnum } from "@/config/region";
 import { useUserStore } from "@/stores/user";
-import { currencies, CurrencyPositionEnum } from "@/config/region";
+import { cn, roundOffUptoTwoDecimalPlaces } from "@/utils";
+import React, { useEffect, useRef, useState } from "react";
+import { useFieldArray } from "react-hook-form";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
-import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useTranslation } from "@/lib/next-i18next";
 
 export const AddEditIncomeExpenseItem = ({
   disabled,
@@ -31,7 +31,7 @@ export const AddEditIncomeExpenseItem = ({
   type = "expense",
 }) => {
   const { t } = useTranslation();
-  const addItemRef = useRef();
+  const addItemRef = useRef<HTMLButtonElement>(null);
   const expenseItems = form.watch("expenseItems");
   const [autoFocusItems, setAutoFocusItems] = useState(true);
   const { fields, append, remove } = useFieldArray({
@@ -123,7 +123,7 @@ export const AddEditIncomeExpenseItem = ({
                       onChange={field.onChange}
                       onDeleteClick={() => {
                         remove(index);
-                        addItemRef.current.focus();
+                        addItemRef?.current?.focus();
                         if (expenseItems?.length == 1) {
                           setValue("totalAmount", "");
                         }
@@ -225,7 +225,7 @@ const IncomeExpenseInputCell = ({
       )}
     >
       {name === "rate" && startIcon && (
-        <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+        <span className="absolute inset-y-0 flex items-center pointer-events-none left-3">
           {startIcon}
         </span>
       )}
@@ -256,7 +256,7 @@ const IncomeExpenseInputCell = ({
         : name === "rate" && (
             <span
               onClick={onDeleteClick}
-              className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
+              className="absolute inset-y-0 flex items-center cursor-pointer right-3 text-icon-error hover:text-icon-error"
             >
               <Tooltip>
                 <TooltipTrigger asChild>

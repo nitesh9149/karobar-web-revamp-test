@@ -44,7 +44,10 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteIncomeExpense } from "@/features/income-expense/queries-mutations";
+import {
+  useDeleteIncomeExpense,
+  useDeletePartyWiseExpense,
+} from "@/features/income-expense/queries-mutations";
 import { useRouter } from "next/router";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -94,9 +97,9 @@ function IncomeExpenseTransactions({ type = "expense" }) {
   return (
     <>
       {!isInitialFetch ? (
-        <div className="pt-7 border-t border-border ">
+        <div className="border-t pt-7 border-border ">
           <div className="space-y-6">
-            <div className="flex gap-3 items-center">
+            <div className="flex items-center gap-3">
               <HeadingSm>
                 {t(`all${typeTitle}`)}{" "}
                 {incomeExpenseCount ? `(${incomeExpenseCount})` : ""}
@@ -310,15 +313,23 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   const { t } = useTranslation();
   const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
 
-  const { isPending, mutate } = useDeleteIncomeExpense({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: t("deletedSuccessfully", { text: typeTitle }),
-      });
-      afterSuccess?.();
-    },
+  function onDeleteSuccess() {
+    toast({
+      intent: "successOutline",
+      title: t("deletedSuccessfully", { text: typeTitle }),
+    });
+    afterSuccess?.();
+  }
+
+  const deleteIncomeMutation = useDeleteIncomeExpense({
+    onSuccess: onDeleteSuccess,
   });
+  const deletePartyWiseExpenseMutation = useDeletePartyWiseExpense({
+    onSuccess: onDeleteSuccess,
+  });
+
+  const { isPending, mutate } =
+    type === "expense" ? deletePartyWiseExpenseMutation : deleteIncomeMutation;
 
   function deleteExpense() {
     mutate(expenseIdx);
