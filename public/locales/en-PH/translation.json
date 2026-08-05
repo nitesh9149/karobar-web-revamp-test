@@ -1849,5 +1849,7 @@
   "turnOn": "Turn On",
   "insufficientStockCannotAddQuantity": "Insufficient stock. Cannot add this quantity.",
   "cannotCreateSalesInvoiceOutOfStock": "Cannot create sales invoice due to out of stock billing items.",
-  "youDontHavePermissionToChangeTheDate": "You don't have permission to change the date."
+  "youDontHavePermissionToChangeTheDate": "You don't have permission to change the date.",
+  "createdOn": "Created on",
+  "modifiedOn": "Modified on"
 }
