@@ -1849,5 +1849,7 @@
   "turnOn": "",
   "insufficientStockCannotAddQuantity": "",
   "cannotCreateSalesInvoiceOutOfStock": "",
-  "youDontHavePermissionToChangeTheDate": ""
+  "youDontHavePermissionToChangeTheDate": "",
+  "createdOn": "",
+  "modifiedOn": ""
 }
