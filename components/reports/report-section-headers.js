@@ -22,7 +22,7 @@ import * as XLSX from "xlsx";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { format } from "date-fns";
-import { areDatesEqual, sanitizeExcelValueOfObj } from "@/utils";
+import { areDatesEqual, roundOffQuantity } from "@/utils";
 import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
@@ -320,18 +320,20 @@ const ReportSectionHeaders = ({
           translatedColumnMap.forEach((column) => {
             const accessedValue = column.accessor(report);
             const formattedValue =
-              column.type === "amount" || column.type === "quantity"
-                ? Number(accessedValue)
-                : column.type === "date"
-                  ? preferences?.calendarType === "BS"
-                    ? NepaliDate.fromAD(new Date(accessedValue)).format(
-                        "DD/MM/YYYY",
-                      )
-                    : new Date(accessedValue)
-                  : accessedValue;
+              column.type === "quantity"
+                ? roundOffQuantity(accessedValue ?? 0)
+                : column.type === "amount"
+                  ? Number(accessedValue)
+                  : column.type === "date"
+                    ? preferences?.calendarType === "BS"
+                      ? NepaliDate.fromAD(new Date(accessedValue)).format(
+                          "DD/MM/YYYY",
+                        )
+                      : new Date(accessedValue)
+                    : accessedValue;
             transformedReport[column.column] = formattedValue;
           });
-          return sanitizeExcelValueOfObj(transformedReport);
+          return transformedReport;
         });
 
         if (showColumnTotals && transformedReports.length) {
@@ -340,15 +342,19 @@ const ReportSectionHeaders = ({
             if (index === 0) {
               totalRow[column.column] = t("total");
             } else if (column.type === "amount" || column.type === "quantity") {
-              totalRow[column.column] = memoizedReports.reduce(
+              const columnTotal = memoizedReports.reduce(
                 (sum, report) => sum + Number(column.accessor(report) ?? 0),
                 0,
               );
+              totalRow[column.column] =
+                column.type === "quantity"
+                  ? roundOffQuantity(columnTotal)
+                  : columnTotal;
             } else {
               totalRow[column.column] = "";
             }
           });
-          transformedReports.push(sanitizeExcelValueOfObj(totalRow));
+          transformedReports.push(totalRow);
         }
 
         let worksheet;
