@@ -1,8 +1,8 @@
 export const EXPENSE_LIST_LINK = "/expense";
 
 export const EXPENSE_RATE_TYPE = {
-  without: "without",
-  with: "with",
+  without: "without_tax",
+  with: "with_tax",
 } as const;
 
 export type ExpenseRateType =
@@ -42,11 +42,11 @@ export interface ExpenseItemBreakdown {
   quantity: number;
   rate: number;
   rate_type?: ExpenseRateType;
-  discount_percent?: number;
-  discount_amount?: number;
-  tax_percent?: number | null;
-  tax_amount?: number;
-  amount?: number;
+  discount_percent?: string | number;
+  discount_amount?: string | number;
+  tax_percent?: string | number | null;
+  tax_amount?: string | number;
+  amount?: string | number;
 }
 
 export function mapBreakdownItemToFormValue(
@@ -74,15 +74,26 @@ export function mapBreakdownItemToFormValue(
 export function mapFormValueToBreakdownItem(
   item: ExpenseItemFormValue,
 ): ExpenseItemBreakdown {
+  const discountPercent = Number(item.discountPercent) || 0;
+  const discountAmount = Number(item.discountAmount) || 0;
+  const hasTax = item.taxPercent !== "None" && Boolean(item.taxPercent);
+
+  // optional keys are omitted rather than sent as null/0, matching the API sample
   return {
     name: item.name,
     quantity: Number(item.quantity),
     rate: Number(item.rate),
     rate_type: item.rateType,
-    discount_percent: Number(item.discountPercent) || 0,
-    discount_amount: Number(Number(item.discountAmount || 0).toFixed(2)),
-    tax_percent: item.taxPercent === "None" ? null : Number(item.taxPercent),
-    tax_amount: Number(Number(item.taxAmount || 0).toFixed(2)),
-    amount: Number(Number(item.amount || 0).toFixed(2)),
+    amount: Number(item.amount || 0).toFixed(2),
+    ...(discountPercent > 0 && {
+      discount_percent: String(discountPercent),
+    }),
+    ...(discountAmount > 0 && {
+      discount_amount: discountAmount.toFixed(2),
+    }),
+    ...(hasTax && {
+      tax_percent: String(Number(item.taxPercent)),
+      tax_amount: (Number(item.taxAmount) || 0).toFixed(2),
+    }),
   };
 }

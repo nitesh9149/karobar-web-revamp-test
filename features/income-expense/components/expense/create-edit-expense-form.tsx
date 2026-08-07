@@ -254,6 +254,8 @@ function CreateEditExpenseForm({
 
   const showAdditionalDetails = hasAnyItemQuantityOrRate;
 
+  const showPaidAmount = hasParty && expenseItems.length > 0;
+
   const balanceDue = Number(watchTotalAmount) - Number(watchPaidAmount);
 
   function clearAdditionalDetails() {
@@ -341,6 +343,13 @@ function CreateEditExpenseForm({
     prevItemsCountRef.current = expenseItems.length;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showAdditionalDetails, expenseItems.length]);
+
+  useEffect(() => {
+    // hidden paid amount must not keep a stale partial payment on submit
+    if (!showPaidAmount) {
+      setPaidChecked(true);
+    }
+  }, [showPaidAmount]);
 
   useEffect(() => {
     if (prevSerialNumber && !editMode) {
@@ -1099,7 +1108,7 @@ function CreateEditExpenseForm({
                   )}
                 />
               </li>
-              {hasParty && watchTotalAmount > 0 && (
+              {showPaidAmount && (
                 <Fragment>
                   <li>
                     <FormField
