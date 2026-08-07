@@ -30,10 +30,6 @@ export default function EditExpensePage() {
   );
   const transactionDetail = data as any;
 
-  const isPermissionEditTransactionSettings = useStaffPermissionCheck(
-    "edit_transaction_settings",
-  );
-
   const isLoading = isLoadingPaymentAccount || isLoadingTransactions;
 
   if (transactionDetail?.type && transactionDetail?.type !== "expense") {
@@ -52,7 +48,7 @@ export default function EditExpensePage() {
       <Page>
         <PageHeader back title={editExpenseTitle} />
 
-        <div className="min-h-16 mt-7 mb-8">
+        <div className="mb-8 min-h-16 mt-7">
           {isLoading ? (
             <InvoiceLoadingSkeleton />
           ) : (

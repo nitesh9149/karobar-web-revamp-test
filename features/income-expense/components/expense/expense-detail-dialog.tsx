@@ -38,6 +38,8 @@ import { useTransactionDetail } from "@/features/transaction/queries-mutations";
 import { TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
+import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
+import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
 import { cn, isCurrentBusinessArchived } from "@/utils";
@@ -53,6 +55,8 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const dateFormatter = useDateFormatter();
+  const numberFormatter = useNumberFormatter();
+  const decimalFormatter = useDecimalPlaceFormatter();
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
 
@@ -88,6 +92,32 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     }),
     { totalDiscountAmount: 0, totalTaxAmount: 0 },
   );
+
+  // invoice-level adjustments are stored inside `details.meta.details`, the way
+  // they were submitted; `details.*` is the fallback for records the API mapped
+  const detailsMeta = expenseDetail?.details?.meta;
+  const metaDetails = detailsMeta?.details ?? {};
+
+  const invoiceDiscountAmount =
+    Number(
+      metaDetails.discount_amount ?? expenseDetail?.details?.discount_amount,
+    ) || 0;
+  const invoiceDiscountPercent = invoiceDiscountAmount
+    ? (invoiceDiscountAmount / subtotal) * 100
+    : 0;
+
+  const invoiceTaxPercent =
+    metaDetails.tax_percent ?? expenseDetail?.details?.tax_percent ?? null;
+  const invoiceTaxAmount =
+    invoiceTaxPercent === null || invoiceTaxPercent === undefined
+      ? 0
+      : ((subtotal - invoiceDiscountAmount) * Number(invoiceTaxPercent)) / 100;
+
+  const additionalCharges =
+    metaDetails.additional_charges ?? detailsMeta?.additional_charges ?? [];
+
+  const roundOff =
+    Number(metaDetails.round_off ?? expenseDetail?.details?.round_off) || 0;
 
   const totalAmount = Number(expenseDetail?.total_amount) || 0;
   const paidAmount = Number(expenseDetail?.used_amount) || 0;
@@ -295,6 +325,58 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                         <BodyMd>{t("subTotal")}:</BodyMd>
                         <BodyMd className="text-default">
                           {currencyFormatter(subtotal)}
+                        </BodyMd>
+                      </li>
+                    )}
+                    {invoiceDiscountAmount > 0 && (
+                      <li className="flex justify-between gap-4">
+                        <BodyMd>
+                          {t("discount")} (
+                          {numberFormatter(
+                            decimalFormatter(
+                              Number(invoiceDiscountPercent.toFixed(2)),
+                            ),
+                          )}
+                          %):
+                        </BodyMd>
+                        <BodyMd className="text-default">
+                          {currencyFormatter(invoiceDiscountAmount)}
+                        </BodyMd>
+                      </li>
+                    )}
+                    {invoiceTaxPercent !== null &&
+                      invoiceTaxPercent !== undefined && (
+                        <li className="flex justify-between gap-4">
+                          <BodyMd>
+                            {t("tax")} (
+                            {numberFormatter(Number(invoiceTaxPercent))}
+                            %):
+                          </BodyMd>
+                          <BodyMd className="text-default">
+                            {currencyFormatter(invoiceTaxAmount)}
+                          </BodyMd>
+                        </li>
+                      )}
+                    {additionalCharges.map((charge, index) => (
+                      <li
+                        key={index}
+                        className="flex items-start justify-between gap-4"
+                      >
+                        <BodyMd className="break-words max-w-[20rem]">
+                          {charge?.title}
+                        </BodyMd>
+                        <BodyMd className="flex-shrink-0 text-default">
+                          {currencyFormatter(Number(charge?.charge) || 0)}
+                        </BodyMd>
+                      </li>
+                    ))}
+                    {Math.abs(roundOff) > 0 && (
+                      <li className="flex justify-between gap-4">
+                        <BodyMd>
+                          {t("roundOff")} {roundOff > 0 ? "(+)" : "(-)"}:
+                        </BodyMd>
+                        <BodyMd className="text-default">
+                          {currencyFormatter(Math.abs(roundOff))}
                         </BodyMd>
                       </li>
                     )}

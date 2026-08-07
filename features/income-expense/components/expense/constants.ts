@@ -92,7 +92,8 @@ export function mapFormValueToBreakdownItem(
       discount_amount: discountAmount.toFixed(2),
     }),
     ...(hasTax && {
-      tax_percent: String(Number(item.taxPercent)),
+      // sent verbatim: it is a tax-rate option key ("13.00"), not a plain number
+      tax_percent: item.taxPercent,
       tax_amount: (Number(item.taxAmount) || 0).toFixed(2),
     }),
   };

@@ -64,8 +64,6 @@ import {
 import { ExpenseItemsTable } from "./expense-items-table";
 import { useExpenseSchema } from "./use-expense-schema";
 
-// These shared form controls are untyped forwardRef JS components; the `any`
-// aliases let them accept their runtime props inside this TSX file.
 const PartiesCombobox = PartiesComboboxBase as any;
 const PaymentSelect = PaymentSelectBase as any;
 const IncomeExpenseCategorySelect = IncomeExpenseCategorySelectBase as any;
@@ -87,25 +85,32 @@ function CreateEditExpenseForm({
   const expenseDetails = transactionDetail?.details;
   const detailsMeta = expenseDetails?.meta;
   const breakdownItems = detailsMeta?.income_expense_title_breakdown ?? [];
-  const additionalCharges = detailsMeta?.additional_charges ?? [];
+
+  const metaDetails = detailsMeta?.details ?? {};
+
+  const additionalCharges =
+    metaDetails.additional_charges ?? detailsMeta?.additional_charges ?? [];
+
+  const detailDiscountAmount =
+    Number(metaDetails.discount_amount ?? expenseDetails?.discount_amount) || 0;
+
+  const detailTaxPercent =
+    metaDetails.tax_percent ?? expenseDetails?.tax_percent ?? null;
+
+  const detailRoundOff =
+    Number(metaDetails.round_off ?? expenseDetails?.round_off) || 0;
 
   const [saveAndAddNewMode, setSaveAndAddNewMode] = useState(false);
   const [isManualNumber, setIsManualNumber] = useState(
     editMode && transactionDetail?.manual_number ? true : false,
   );
-  const [showDiscount, setShowDiscount] = useState(
-    Number(expenseDetails?.discount_amount) > 0,
-  );
+  const [showDiscount, setShowDiscount] = useState(detailDiscountAmount > 0);
   const [showTax, setShowTax] = useState(
-    expenseDetails?.tax_percent !== null &&
-      expenseDetails?.tax_percent !== undefined,
+    detailTaxPercent !== null && detailTaxPercent !== undefined,
   );
-  const [showRoundoff, setShowRoundoff] = useState(
-    Number(expenseDetails?.round_off) !== 0 &&
-      !Number.isNaN(Number(expenseDetails?.round_off)),
-  );
+  const [showRoundoff, setShowRoundoff] = useState(detailRoundOff !== 0);
   const [isAddRoundOff, setIsAddRoundOff] = useState(
-    Number(expenseDetails?.round_off) < 0 ? false : true,
+    detailRoundOff < 0 ? false : true,
   );
   const [paidChecked, setPaidChecked] = useState(
     editMode && transactionDetail?.party
@@ -166,7 +171,7 @@ function CreateEditExpenseForm({
   );
 
   const discountPercentFromDetail =
-    (Number(expenseDetails?.discount_amount) / defaultSubtotal) * 100;
+    (detailDiscountAmount / defaultSubtotal) * 100;
 
   const defaultValues = {
     number: defaultNumber,
@@ -184,21 +189,20 @@ function CreateEditExpenseForm({
     party: defaultParty,
     expenseItems: defaultItems,
     discount: {
-      discountPercent: Number(expenseDetails?.discount_amount)
+      discountPercent: detailDiscountAmount
         ? Number(discountPercentFromDetail.toFixed(2))
         : "",
-      discountAmount: Number(expenseDetails?.discount_amount) || "",
+      discountAmount: detailDiscountAmount || "",
     },
     tax: {
       taxPercent:
-        expenseDetails?.tax_percent === null ||
-        expenseDetails?.tax_percent === undefined
+        detailTaxPercent === null || detailTaxPercent === undefined
           ? "None"
-          : String(expenseDetails?.tax_percent),
+          : String(detailTaxPercent),
       taxAmount: "",
     },
     charges: additionalCharges,
-    roundOff: Math.abs(Number(expenseDetails?.round_off)) || "",
+    roundOff: Math.abs(detailRoundOff) || "",
     totalAmount: Number(transactionDetail?.total_amount) || "",
     paidAmount: Number(transactionDetail?.used_amount) || "",
     paymentMethod: transactionDetail?.from_account || paymentMethods[0]?.idx,
