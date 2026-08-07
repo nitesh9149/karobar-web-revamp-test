@@ -1,21 +1,13 @@
-import { SettingsIcon } from "@/components/icons";
-import { IconButtonLink } from "@/components/ui/icon-button";
-import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Page, PageHeader } from "@/components/ui/page";
+import { CreateEditExpenseForm } from "@/features/income-expense/components/expense/create-edit-expense-form";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useTransactionDetail } from "@/features/transaction/queries-mutations";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { InvoiceLoadingSkeleton } from "@/pages/sales-invoices/[id]";
-import { CreateEditExpenseForm } from "@/features/income-expense/components/expense/create-edit-expense-form";
-import { useRouter } from "next/router";
-import { useErrorBoundary } from "react-error-boundary";
 import { useTranslation } from "@/lib/next-i18next";
 import { NextSeo } from "@/lib/next-seo";
+import { InvoiceLoadingSkeleton } from "@/pages/sales-invoices/[id]";
+import { useRouter } from "next/router";
+import { useErrorBoundary } from "react-error-boundary";
 
 export default function EditExpensePage() {
   const router = useRouter();
