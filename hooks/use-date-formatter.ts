@@ -33,16 +33,21 @@ type FormatterOptions = {
   nepaliCalendarLanguageCode?: "np" | "en";
 };
 
-export function useDateFormatter() {
+export function useDateFormatter(customCalendarType?: CalendarTypeEnum) {
   const [language] = useLanguage();
   const nepaliCalendarLanguageCode = useNepaliCalendarLanguageCode();
-  const { dateFormat, timeFormat, calendarType } = useUserStore(
+  const {
+    dateFormat,
+    timeFormat,
+    calendarType: preferredCalendarType,
+  } = useUserStore(
     useShallow((state) => ({
       timeFormat: state.preferences.timeFormat,
       dateFormat: state.preferences.dateFormat,
       calendarType: state.preferences.calendarType,
     })),
   );
+  const calendarType = customCalendarType ?? preferredCalendarType;
 
   const formatter = useCallback(
     (value: Date | number | string, options: FormatterOptions = {}) => {

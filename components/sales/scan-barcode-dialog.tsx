@@ -28,6 +28,7 @@ import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { authAxios } from "@/lib/axios";
+import { roundOffQuantity } from "@/utils";
 
 interface BarcodeItem {
   idx: string;
@@ -257,7 +258,7 @@ const ScanBarcodeDialogContent = ({
         const existingItem = fields[existingItemIndex];
         update(existingItemIndex, {
           ...existingItem,
-          count: (existingItem.count || 1) + 1,
+          count: roundOffQuantity((existingItem.count || 1) + 1),
         });
         return;
       }
@@ -303,8 +304,9 @@ const ScanBarcodeDialogContent = ({
           // Item exists, increase quantity - only update this specific item
           updatedItems[existingIndex] = {
             ...updatedItems[existingIndex],
-            quantity:
+            quantity: roundOffQuantity(
               (updatedItems[existingIndex].quantity || 0) + newItem.quantity,
+            ),
           };
         } else {
           // New item, collect for appending
@@ -437,6 +439,7 @@ const ScanBarcodeDialogContent = ({
                     index={index}
                     remove={remove}
                     update={update}
+                    decimalPlace={inventorySettings?.decimalPlaces ?? 2}
                   />
                 ))}
               </ul>
@@ -465,7 +468,7 @@ const ScanBarcodeDialogContent = ({
   );
 };
 
-const BarcodeItemCard = ({ field, remove, index, update }) => {
+const BarcodeItemCard = ({ field, remove, index, update, decimalPlace }) => {
   const handleCountChange = (newCount: number | ((prev: number) => number)) => {
     const updatedCount =
       typeof newCount === "function" ? newCount(field.count || 1) : newCount;
@@ -491,6 +494,7 @@ const BarcodeItemCard = ({ field, remove, index, update }) => {
           setCount={handleCountChange}
           disabled={false}
           enableDecimal
+          decimalPlace={decimalPlace}
         />
         <IconButton intent="ghost" onClick={() => remove(index)}>
           <RedCrossIcon />

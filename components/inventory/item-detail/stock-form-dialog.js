@@ -65,7 +65,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import {
+  useIsTransactionDateLocked,
+  useStaffPermissionCheck,
+} from "@/hooks/use-staff-permission-check";
 
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
@@ -246,8 +249,7 @@ function StockForm({
 
   const isPermissionEditStock = useStaffPermissionCheck("edit_adjustments");
   const isPermissionDeleteStock = useStaffPermissionCheck("delete_adjustments");
-
-  console.log({ type });
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   return (
     <Form {...form}>
@@ -416,6 +418,7 @@ function StockForm({
                       date={field.value}
                       disabled={disableField}
                       setDate={field.onChange}
+                      notPermittedToUse={isTransactionDateLocked}
                     />
                     <FormMessage />
                   </FormItem>

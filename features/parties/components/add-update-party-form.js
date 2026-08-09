@@ -55,7 +55,10 @@ import {
 import { calculateBalanceType } from "../utils";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useBusinessStore } from "@/stores/business";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import {
+  useIsTransactionDateLocked,
+  useStaffPermissionCheck,
+} from "@/hooks/use-staff-permission-check";
 import { useUserStore } from "@/stores/user";
 import mixpanel from "@/lib/mixpanel";
 import { debounceMixpanelTracking } from "@/utils";
@@ -112,6 +115,7 @@ const AddEditPartyForm = ({
   const partyDetail = editMode ? partyDetailQuery?.data : undefined;
   const isPermissionCreateCustomer = useStaffPermissionCheck("create_customer");
   const isPermissionCreateSupplier = useStaffPermissionCheck("create_supplier");
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const partyTypesByPermissions =
     !isPermissionCreateCustomer && !editMode
@@ -513,6 +517,7 @@ const AddEditPartyForm = ({
                           <DatePicker
                             date={field.value}
                             setDate={field.onChange}
+                            notPermittedToUse={isTransactionDateLocked}
                           />
                           <FormMessage />
                         </FormItem>

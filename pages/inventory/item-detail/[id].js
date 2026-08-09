@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BodyMd, BodySm, HeadingLg } from "@/components/ui/typography";
 import { ItemsLayoutWrapper } from "@/layouts/inventory/items";
 import { useRouter } from "next/router";
+import { useErrorBoundary } from "react-error-boundary";
 import { useInventoryItemDetail } from "@/query-mutations/inventory";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -26,10 +27,15 @@ function ItemDetailPage() {
   const privacyMode = usePrivacyMode();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
-  const { data: itemDetail, isLoading } = useInventoryItemDetail(itemId);
+  const { showBoundary } = useErrorBoundary();
+  const { data: itemDetail, isLoading, error } = useInventoryItemDetail(itemId);
   const hasHidePurchasePricePerm = useStaffPermissionCheck(
     "hide_purchase_price",
   );
+
+  if (error?.response?.status === 404) {
+    showBoundary(error);
+  }
 
   return (
     <Page>

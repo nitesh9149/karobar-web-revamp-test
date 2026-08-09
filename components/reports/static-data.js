@@ -55,6 +55,29 @@ const reportTransactionTypes = [
   { label: "quotation", value: "estimate" },
 ];
 
+const staffReportTransactionTypes = [
+  {
+    label: "allTransactions",
+    value: "all-transactions",
+  },
+  { label: "inventoryItems", value: "inventory-items" },
+  { label: "parties", value: "parties" },
+  { label: "sales", value: "sale" },
+  { label: "purchase", value: "purchase" },
+  { label: "paymentIn", value: "payment-in" },
+  { label: "paymentOut", value: "payment-out" },
+  { label: "quotation", value: "estimate" },
+  { label: "expense", value: "expense" },
+  { label: "otherIncome", value: "income" },
+  { label: "salesReturn", value: "sale-return" },
+  { label: "purchaseReturn", value: "purchase-return" },
+  { label: "addBalance", value: "add-balance" },
+  { label: "reduceBalance", value: "reduce-balance" },
+  // { label: "deliveryNote", value: "delivery-note" },
+  // { label: "salesOrder", value: "sales-order" },
+  // { label: "purchaseOrder", value: "purchase-order" },
+];
+
 const sortByOptions = [
   { label: "Latest", value: "latest" },
   { label: "Oldest", value: "oldest" },
@@ -111,4 +134,5 @@ export {
   bankTypes,
   stockCategories,
   stockItems,
+  staffReportTransactionTypes,
 };
