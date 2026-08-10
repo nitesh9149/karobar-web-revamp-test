@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { EditIcon, TrashIcon } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton, IconButtonLink } from "@/components/ui/icon-button";
+import { ExpenseDetailDialog } from "./expense/expense-detail-dialog";
 import {
   Table,
   TableBody,
@@ -32,7 +33,10 @@ import { RemarkHoverCard, TextHoverCard } from "@/components/hover-cards";
 import { AddEditIncomeExpenseDialog } from "./add-edit-income-expense-dialog";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteIncomeExpense } from "@/features/income-expense/queries-mutations";
+import {
+  useDeleteIncomeExpense,
+  useDeletePartyWiseExpense,
+} from "@/features/income-expense/queries-mutations";
 import {
   Empty,
   EmptyDescription,
@@ -52,6 +56,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
+import { BodyLg, BodySm } from "@/components/ui/typography";
 
 function IncomeExpenseTable({
   type = "expense",
@@ -159,15 +164,23 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   const { t } = useTranslation();
   const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
 
-  const { isPending, mutate } = useDeleteIncomeExpense({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: t("deletedSuccessfully", { text: typeTitle }),
-      });
-      afterSuccess();
-    },
+  function onDeleteSuccess() {
+    toast({
+      intent: "successOutline",
+      title: t("deletedSuccessfully", { text: typeTitle }),
+    });
+    afterSuccess();
+  }
+
+  const deleteIncomeMutation = useDeleteIncomeExpense({
+    onSuccess: onDeleteSuccess,
   });
+  const deletePartyWiseExpenseMutation = useDeletePartyWiseExpense({
+    onSuccess: onDeleteSuccess,
+  });
+
+  const { isPending, mutate } =
+    type === "expense" ? deletePartyWiseExpenseMutation : deleteIncomeMutation;
 
   function deleteExpense() {
     mutate(expenseIdx);
@@ -206,6 +219,7 @@ const IncomeExpenseTableRow = ({
   mode,
 }) => {
   const { t } = useTranslation();
+  const isExpense = type === "expense";
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const openCategoryDialog = () => {
@@ -249,6 +263,7 @@ const IncomeExpenseTableRow = ({
         </TableCell>
         <TableCell className="max-w-48">
           {expense.category_name ? expense.category_name : TABLE_FALLBACK_TEXT}
+          <BodySm>{expense.party_name || ""}</BodySm>
         </TableCell>
         <TableCell>
           <DateTooltip date={expense.date} />
@@ -266,34 +281,51 @@ const IncomeExpenseTableRow = ({
         </TableCell>
         {!isCurrentBusinessArchived() && (
           <TableCell onClick={(e) => e.stopPropagation()}>
-            {isPermissionEditIncomeExpense && (
-              <AddEditIncomeExpenseDialog
-                type={type}
-                editMode
-                expenseDetail={expense}
-                paymentMethods={paymentMethods}
-                category={{
-                  idx: expense?.category,
-                  name: expense?.category_name,
-                  type: type,
-                }}
-              >
+            {isPermissionEditIncomeExpense &&
+              (isExpense ? (
                 <Tooltip>
-                  <DialogTrigger asChild>
-                    <TooltipTrigger asChild>
-                      <IconButton
-                        intent="ghost"
-                        size="2"
-                        label="Edit Expense Item"
-                      >
-                        <EditIcon />
-                      </IconButton>
-                    </TooltipTrigger>
-                  </DialogTrigger>
+                  <TooltipTrigger asChild>
+                    <IconButtonLink
+                      intent="ghost"
+                      size="2"
+                      label="Edit Expense Item"
+                      href={`/expense/${expense.idx}`}
+                    >
+                      <EditIcon />
+                    </IconButtonLink>
+                  </TooltipTrigger>
                   <TooltipContent title={t("editFill", { text: typeTitle })} />
                 </Tooltip>
-              </AddEditIncomeExpenseDialog>
-            )}
+              ) : (
+                <AddEditIncomeExpenseDialog
+                  type={type}
+                  editMode
+                  expenseDetail={expense}
+                  paymentMethods={paymentMethods}
+                  category={{
+                    idx: expense?.category,
+                    name: expense?.category_name,
+                    type: type,
+                  }}
+                >
+                  <Tooltip>
+                    <DialogTrigger asChild>
+                      <TooltipTrigger asChild>
+                        <IconButton
+                          intent="ghost"
+                          size="2"
+                          label="Edit Expense Item"
+                        >
+                          <EditIcon />
+                        </IconButton>
+                      </TooltipTrigger>
+                    </DialogTrigger>
+                    <TooltipContent
+                      title={t("editFill", { text: typeTitle })}
+                    />
+                  </Tooltip>
+                </AddEditIncomeExpenseDialog>
+              ))}
 
             {isPermissionDeleteIncomeExpense && (
               <DeleteOperation type={type} expenseIdx={expense.idx} />
@@ -302,37 +334,42 @@ const IncomeExpenseTableRow = ({
         )}
       </TableRow>
 
-      <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
-        <IncomeExpenseDialogContent
-          hidden={showPrefixDialog}
-          type={type}
-          // title={t(mode === "Add" ? "addFill" : "editFill", {
-          //   text: typeTitle,
-          // })}
-          title={dialogTitle}
-        >
-          <IncomeExpenseForm
-            editMode
+      {isExpense ? (
+        <ExpenseDetailDialog
+          idx={expense.idx}
+          open={showExpenseDialog}
+          onOpenChange={setShowExpenseDialog}
+        />
+      ) : (
+        <Dialog open={showExpenseDialog} onOpenChange={setShowExpenseDialog}>
+          <IncomeExpenseDialogContent
+            hidden={showPrefixDialog}
             type={type}
-            expenseDetail={expense}
-            initialDisableField={
-              !isPermissionEditIncomeExpense || isCurrentBusinessArchived()
-            }
-            category={{
-              idx: expense?.category,
-              name: expense?.category_name,
-              type: type,
-            }}
-            openCategoryDialog={openCategoryDialog}
-            showPrefixDialog={showPrefixDialog}
-            togglePrefixDialog={togglePrefixDialog}
-            paymentMethods={paymentMethods}
-            onSaveExpense={() => {
-              setShowExpenseDialog(false);
-            }}
-          />
-        </IncomeExpenseDialogContent>
-      </Dialog>
+            title={dialogTitle}
+          >
+            <IncomeExpenseForm
+              editMode
+              type={type}
+              expenseDetail={expense}
+              initialDisableField={
+                !isPermissionEditIncomeExpense || isCurrentBusinessArchived()
+              }
+              category={{
+                idx: expense?.category,
+                name: expense?.category_name,
+                type: type,
+              }}
+              openCategoryDialog={openCategoryDialog}
+              showPrefixDialog={showPrefixDialog}
+              togglePrefixDialog={togglePrefixDialog}
+              paymentMethods={paymentMethods}
+              onSaveExpense={() => {
+                setShowExpenseDialog(false);
+              }}
+            />
+          </IncomeExpenseDialogContent>
+        </Dialog>
+      )}
     </>
   );
 };
@@ -356,4 +393,5 @@ function NoIncomeExpenseEmptyView() {
     </Empty>
   );
 }
+
 export { IncomeExpenseTable };

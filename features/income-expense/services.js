@@ -15,7 +15,7 @@ function getAllIncomeExpenseCategories(params) {
       "/income-expense-categories/search-categories/",
       {
         params,
-      }
+      },
     );
     return response.data;
   };
@@ -28,7 +28,7 @@ async function createIncomeExpenseCategory(payload) {
 async function updateIncomeExpenseCategory({ idx, ...payload }) {
   const response = await authAxios.patch(
     `/income-expense-categories/${idx}/`,
-    payload
+    payload,
   );
   return response.data;
 }
@@ -51,7 +51,7 @@ function getIncomeExpenseCategoryOverview(params) {
       "/reports/income-expense-category-overview/",
       {
         params: { ...params },
-      }
+      },
     );
     return response.data;
   };
@@ -70,6 +70,24 @@ async function deleteIncomeExpense(idx) {
   const response = await authAxios.delete(`/income-expense/${idx}/`);
   return response.data;
 }
+
+async function createPartyWiseExpense(formData) {
+  const response = await authAxios.post("/party-wise-expense/", formData);
+  return response.data;
+}
+function updatePartyWiseExpense(idx) {
+  return async (formData) => {
+    const response = await authAxios.patch(
+      `/party-wise-expense/${idx}/`,
+      formData,
+    );
+    return response.data;
+  };
+}
+async function deletePartyWiseExpense(idx) {
+  const response = await authAxios.delete(`/party-wise-expense/${idx}/`);
+  return response.data;
+}
 export {
   getIncomeExpenseCategories,
   getAllIncomeExpenseCategories,
@@ -81,4 +99,7 @@ export {
   createIncomeExpense,
   updateIncomeExpense,
   deleteIncomeExpense,
+  createPartyWiseExpense,
+  updatePartyWiseExpense,
+  deletePartyWiseExpense,
 };

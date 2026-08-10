@@ -19,6 +19,7 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { ExpenseDetailDialog } from "@/features/income-expense/components/expense/expense-detail-dialog";
 
 const TRANSACTION_TYPE_WITH_CURSOR_POINTER = [
   "payment-in",
@@ -164,35 +165,45 @@ const TransactionRowWrapper = ({
         </Dialog>
       )}
 
-      {isPermissionViewIncomeExpense && (
-        <Dialog
-          hidden={deleteConfirmationDialogOpen}
-          open={isIncomeExpenseOpen}
-          onOpenChange={setIncomeExpenseOpen}
-        >
-          <IncomeExpenseDialogContent
-            editMode
+      {isPermissionViewIncomeExpense &&
+        (transaction?.type === "expense" ? (
+          <ExpenseDetailDialog
+            idx={transaction.idx}
+            open={isIncomeExpenseOpen}
+            onOpenChange={setIncomeExpenseOpen}
+          />
+        ) : (
+          <Dialog
             hidden={deleteConfirmationDialogOpen}
-            type={transaction.type}
+            open={isIncomeExpenseOpen}
+            onOpenChange={setIncomeExpenseOpen}
           >
-            <IncomeExpenseForm
+            <IncomeExpenseDialogContent
               editMode
-              initialDisableField
-              type={transaction?.type}
-              expenseDetail={transaction}
-              deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
-              setDeleteConfirmationDialogOpen={setDeleteConfirmationDialogOpen}
-              category={{
-                idx: transaction?.category,
-                type: transaction?.type,
-                name: transaction?.category_name || transaction?.category_title,
-              }}
-              paymentMethods={paymentMethods}
-              onSaveExpense={() => setIncomeExpenseOpen(false)}
-            />
-          </IncomeExpenseDialogContent>
-        </Dialog>
-      )}
+              hidden={deleteConfirmationDialogOpen}
+              type={transaction.type}
+            >
+              <IncomeExpenseForm
+                editMode
+                initialDisableField
+                type={transaction?.type}
+                expenseDetail={transaction}
+                deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}
+                setDeleteConfirmationDialogOpen={
+                  setDeleteConfirmationDialogOpen
+                }
+                category={{
+                  idx: transaction?.category,
+                  type: transaction?.type,
+                  name:
+                    transaction?.category_name || transaction?.category_title,
+                }}
+                paymentMethods={paymentMethods}
+                onSaveExpense={() => setIncomeExpenseOpen(false)}
+              />
+            </IncomeExpenseDialogContent>
+          </Dialog>
+        ))}
 
       {isPermissionViewSaleOrPurchase && (
         <Dialog open={isSalesOpen} onOpenChange={setSalesOpen}>

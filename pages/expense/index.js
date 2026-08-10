@@ -22,10 +22,8 @@ import {
   sortByOptions,
 } from "@/features/income-expense/components/filter";
 import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
-import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
-import { DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { useDateRangeFilter } from "@/components/date-range-filter";
@@ -152,32 +150,21 @@ export default function ExpensesPage() {
             {isPermissionCreateIncomeExpense &&
               !isCurrentBusinessArchived() && (
                 <EmptyFooter>
-                  <AddEditIncomeExpenseDialog
-                    type="expense"
-                    isDisableSaveAndAddnew={true}
-                    isSerialLoading={isSerialLoading || isSerialFetching}
-                    paymentMethods={paymentMethods}
-                    prevSerialNumber={prevSerialNumber}
+                  <ButtonLink
+                    iconStart={PlusIcon}
+                    size="2"
+                    href="/expense/create"
+                    onClick={() => {
+                      mixpanel.trackTransactionCTA({
+                        isBtn: true,
+                        type: TRANSACTION_TYPE.expense,
+                      });
+                    }}
                   >
-                    <DialogTrigger asChild>
-                      <Button
-                        iconStart={PlusIcon}
-                        size="2"
-                        onClick={() => {
-                          mixpanel.trackTransactionCTA({
-                            isBtn: true,
-                            type: TRANSACTION_TYPE.expense,
-                          });
-                        }}
-                      >
-                        {t("addNewFill", {
-                          text: t(
-                            INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
-                          ),
-                        })}
-                      </Button>
-                    </DialogTrigger>
-                  </AddEditIncomeExpenseDialog>
+                    {t("addNewFill", {
+                      text: t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"]),
+                    })}
+                  </ButtonLink>
                 </EmptyFooter>
               )}
           </Empty>

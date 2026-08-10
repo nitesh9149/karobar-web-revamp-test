@@ -1,12 +1,18 @@
-import { useInvalidateAllQueriesRelatedToTransaction } from "@/features/transaction/queries-mutations";
+import {
+  transactionKeys,
+  useInvalidateAllQueriesRelatedToTransaction,
+} from "@/features/transaction/queries-mutations";
 import {
   createIncomeExpense,
   createIncomeExpenseCategory,
+  createPartyWiseExpense,
   deleteIncomeExpense,
   deleteIncomeExpenseCategory,
+  deletePartyWiseExpense,
   getIncomeExpenseCategories,
   updateIncomeExpense,
   updateIncomeExpenseCategory,
+  updatePartyWiseExpense,
   getAllIncomeExpenseCategories,
   getIncomeExpenseTransactionOverview,
   getIncomeExpenseCategoryOverview,
@@ -166,6 +172,63 @@ function useDeleteIncomeExpense({
     },
   });
 }
+
+function useCreateOrUpdatePartyWiseExpense(
+  expenseId,
+  { editMode = false, invalidateSerialNumbers = true, onSuccess, onError } = {},
+) {
+  const invalidateQueriesRelatedToTransaction =
+    useInvalidateAllQueriesRelatedToTransaction({
+      invalidateSerialNumbers,
+    });
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: editMode
+      ? updatePartyWiseExpense(expenseId)
+      : createPartyWiseExpense,
+    onSuccess(data) {
+      invalidateQueriesRelatedToTransaction();
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.detail(expenseId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["bill-gallery", "detail"],
+      });
+      onSuccess?.(data);
+    },
+    onError: (error) => {
+      onError?.(error);
+    },
+  });
+}
+
+function useDeletePartyWiseExpense({
+  onSuccess,
+  onError,
+  invalidateSerialNumbers = false,
+} = {}) {
+  const invalidateQueriesRelatedToTransaction =
+    useInvalidateAllQueriesRelatedToTransaction({
+      invalidateSerialNumbers,
+    });
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deletePartyWiseExpense,
+    onSuccess: (data) => {
+      invalidateQueriesRelatedToTransaction();
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.details(),
+      });
+      onSuccess?.(data);
+    },
+    onError: (error) => {
+      onError?.(error);
+    },
+  });
+}
+
 export {
   useIncomeExpenseCategories,
   useAllIncomeExpenseCategories,
@@ -175,5 +238,7 @@ export {
   useDeleteIncomeExpenseCategory,
   useCreateOrUpdateIncomeExpense,
   useDeleteIncomeExpense,
+  useCreateOrUpdatePartyWiseExpense,
+  useDeletePartyWiseExpense,
   incomeExpenseKeys,
 };

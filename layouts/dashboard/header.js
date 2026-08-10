@@ -62,7 +62,6 @@ import {
   PaymentForm,
 } from "@/components/sales/payment/payment-form";
 import { AddEditPartyWithCustomField } from "@/features/parties/components/add-edit-party-with-custom-field";
-import { AddEditIncomeExpenseDialogWrapper } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import Link from "next/link";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useRouter } from "next/router";
@@ -373,10 +372,17 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+  const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
+    "create_income_expense",
+  );
 
   const idUrlMapping = {
     ...(isPermissionCreateSale && {
       [ADD_SHORTCUT_ID.saleInvoice]: "/sales-invoices/create",
+    }),
+
+    ...(isPermissionCreateIncomeExpense && {
+      [ADD_SHORTCUT_ID.expense]: "/expense/create",
     }),
 
     ...(isPermissionCreateSale && {
@@ -427,14 +433,6 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
           </div>
         </Comp>
       </li>
-
-      {ADD_SHORTCUT_ID.expense === id && (
-        <AddEditIncomeExpenseDialogWrapper
-          open={open}
-          type="expense"
-          onOpenChange={setOpen}
-        />
-      )}
 
       {ADD_SHORTCUT_ID.party === id && (
         <AddEditPartyWithCustomField

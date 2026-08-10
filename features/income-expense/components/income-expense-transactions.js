@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { HeadingSm } from "@/components/ui/typography";
 import { EditIcon, TrashIcon, UnfoldIcon } from "@/components/icons";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton, IconButtonLink } from "@/components/ui/icon-button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -44,7 +44,10 @@ import {
 } from "@/components/ui/empty-state";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
-import { useDeleteIncomeExpense } from "@/features/income-expense/queries-mutations";
+import {
+  useDeleteIncomeExpense,
+  useDeletePartyWiseExpense,
+} from "@/features/income-expense/queries-mutations";
 import { useRouter } from "next/router";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -94,9 +97,9 @@ function IncomeExpenseTransactions({ type = "expense" }) {
   return (
     <>
       {!isInitialFetch ? (
-        <div className="pt-7 border-t border-border ">
+        <div className="border-t pt-7 border-border ">
           <div className="space-y-6">
-            <div className="flex gap-3 items-center">
+            <div className="flex items-center gap-3">
               <HeadingSm>
                 {t(`all${typeTitle}`)}{" "}
                 {incomeExpenseCount ? `(${incomeExpenseCount})` : ""}
@@ -169,31 +172,49 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                           />
                         </TableCell>
                         <TableCell>
-                          <AddEditIncomeExpenseDialog
-                            type={type}
-                            editMode
-                            expenseDetail={expense}
-                            category={{
-                              idx: expense?.category,
-                              name: expense?.category_name,
-                              type: type,
-                            }}
-                            paymentMethods={paymentMethods}
-                          >
+                          {type === "expense" ? (
                             <Tooltip>
-                              <DialogTrigger asChild>
-                                <TooltipTrigger asChild>
-                                  <IconButton intent="ghost" size="2">
-                                    <EditIcon />
-                                  </IconButton>
-                                </TooltipTrigger>
-                              </DialogTrigger>
-
+                              <TooltipTrigger asChild>
+                                <IconButtonLink
+                                  intent="ghost"
+                                  size="2"
+                                  label="Edit Expense Item"
+                                  href={`/expense/${expense.idx}`}
+                                >
+                                  <EditIcon />
+                                </IconButtonLink>
+                              </TooltipTrigger>
                               <TooltipContent
                                 title={t("editFill", { text: typeTitle })}
                               />
                             </Tooltip>
-                          </AddEditIncomeExpenseDialog>
+                          ) : (
+                            <AddEditIncomeExpenseDialog
+                              type={type}
+                              editMode
+                              expenseDetail={expense}
+                              category={{
+                                idx: expense?.category,
+                                name: expense?.category_name,
+                                type: type,
+                              }}
+                              paymentMethods={paymentMethods}
+                            >
+                              <Tooltip>
+                                <DialogTrigger asChild>
+                                  <TooltipTrigger asChild>
+                                    <IconButton intent="ghost" size="2">
+                                      <EditIcon />
+                                    </IconButton>
+                                  </TooltipTrigger>
+                                </DialogTrigger>
+
+                                <TooltipContent
+                                  title={t("editFill", { text: typeTitle })}
+                                />
+                              </Tooltip>
+                            </AddEditIncomeExpenseDialog>
+                          )}
                           <DeleteOperation
                             expenseIdx={expense.idx}
                             type={type}
@@ -292,15 +313,23 @@ const DeleteIncomeExpenseItem = ({ type, expenseIdx, afterSuccess }) => {
   const { t } = useTranslation();
   const typeTitle = t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]);
 
-  const { isPending, mutate } = useDeleteIncomeExpense({
-    onSuccess() {
-      toast({
-        intent: "successOutline",
-        title: t("deletedSuccessfully", { text: typeTitle }),
-      });
-      afterSuccess?.();
-    },
+  function onDeleteSuccess() {
+    toast({
+      intent: "successOutline",
+      title: t("deletedSuccessfully", { text: typeTitle }),
+    });
+    afterSuccess?.();
+  }
+
+  const deleteIncomeMutation = useDeleteIncomeExpense({
+    onSuccess: onDeleteSuccess,
   });
+  const deletePartyWiseExpenseMutation = useDeletePartyWiseExpense({
+    onSuccess: onDeleteSuccess,
+  });
+
+  const { isPending, mutate } =
+    type === "expense" ? deletePartyWiseExpenseMutation : deleteIncomeMutation;
 
   function deleteExpense() {
     mutate(expenseIdx);
