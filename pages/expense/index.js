@@ -39,6 +39,7 @@ export default function ExpensesPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
+  const [party, setParty] = useState("");
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
@@ -61,6 +62,7 @@ export default function ExpensesPage() {
       ordering: sortBy,
       search: debouncedSearchValue,
       category: category === "all" ? null : category,
+      party: party?.idx || null,
       start_date: formatDateToISOWithTime(selectedDate?.from),
       end_date: formatDateToISOWithTime(selectedDate?.to, false),
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
@@ -75,6 +77,7 @@ export default function ExpensesPage() {
     !debouncedSearchValue &&
     sortBy === sortByOptions[0].value &&
     category === "all" &&
+    !party?.idx &&
     selectedPaymentMode === "all" &&
     !selectedDate.from &&
     !selectedDate.to;
@@ -115,6 +118,8 @@ export default function ExpensesPage() {
               setSortBy={setSortBy}
               category={category}
               setCategory={setCategory}
+              party={party}
+              setParty={setParty}
             />
             <IncomeExpenseTable
               type="expense"
