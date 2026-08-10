@@ -34,7 +34,7 @@ const AlertDialogDeleteExpense = ({ idx }) => {
     },
   });
 
-  if (!isPermissionDeleteIncomeExpense) return <div></div>;
+  if (!isPermissionDeleteIncomeExpense) return null;
 
   return (
     <AlertDialog>

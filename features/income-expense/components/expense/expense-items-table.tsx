@@ -213,7 +213,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
         control={form.control}
         name={`expenseItems.${index}.name`}
         render={({ field }) => (
-          <TableCell className="relative p-0 h-12 border-border border min-w-0 md:min-w-0 xl:min-w-[14rem] text-16">
+          <TableCell className="relative p-0 h-12 border-border border min-w-0 md:min-w-0 xl:min-w-[16rem] text-16">
             <Input
               maxLength={100}
               value={field.value}

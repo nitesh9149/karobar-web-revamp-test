@@ -102,9 +102,10 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     Number(
       metaDetails.discount_amount ?? expenseDetail?.details?.discount_amount,
     ) || 0;
-  const invoiceDiscountPercent = invoiceDiscountAmount
-    ? (invoiceDiscountAmount / subtotal) * 100
-    : 0;
+  const invoiceDiscountPercent =
+    invoiceDiscountAmount && subtotal > 0
+      ? (invoiceDiscountAmount / subtotal) * 100
+      : 0;
 
   const invoiceTaxPercent =
     metaDetails.tax_percent ?? expenseDetail?.details?.tax_percent ?? null;

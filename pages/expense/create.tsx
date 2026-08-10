@@ -1,21 +1,14 @@
-import { SettingsIcon } from "@/components/icons";
-import { IconButtonLink } from "@/components/ui/icon-button";
-import { Page, PageActions, PageHeader } from "@/components/ui/page";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { useSerialNumbers } from "@/features/transaction/queries-mutations";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { Page, PageHeader } from "@/components/ui/page";
+import { CreateEditExpenseForm } from "@/features/income-expense/components/expense/create-edit-expense-form";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
+import { useSerialNumbers } from "@/features/transaction/queries-mutations";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
-import { InvoiceLoadingSkeleton } from "@/pages/sales-invoices/[id]";
-import { CreateEditExpenseForm } from "@/features/income-expense/components/expense/create-edit-expense-form";
-import { useRouter } from "next/router";
 import { NextSeo } from "@/lib/next-seo";
+import { InvoiceLoadingSkeleton } from "@/pages/sales-invoices/[id]";
+import { useRouter } from "next/router";
 
 export default function CreateExpensePage() {
   const router = useRouter();
@@ -41,6 +34,7 @@ export default function CreateExpensePage() {
           balance: partyDetail?.balance,
           idx: partyDetail?.idx,
           name: partyDetail?.name,
+          party_type: partyDetail?.party_type,
         },
       }
     : undefined;

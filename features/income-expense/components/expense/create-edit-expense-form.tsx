@@ -171,7 +171,7 @@ function CreateEditExpenseForm({
   );
 
   const discountPercentFromDetail =
-    (detailDiscountAmount / defaultSubtotal) * 100;
+    defaultSubtotal > 0 ? (detailDiscountAmount / defaultSubtotal) * 100 : 0;
 
   const defaultValues = {
     number: defaultNumber,
