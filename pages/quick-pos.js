@@ -49,6 +49,7 @@ import {
 } from "@/query-mutations/inventory";
 import { useUpdateInventorySettings } from "@/query-mutations/inventory-settings";
 import { useBusinessStore } from "@/stores/business";
+import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
@@ -155,7 +156,7 @@ export default function QuickPosPage() {
         {itemsList?.length || isLoading ? (
           <div
             ref={containerRef}
-            className="grid grid-cols-[repeat(auto-fit,minmax(224px,1fr))] gap-3 max-h-[calc(100dvh-248px)] overflow-y-auto scrollbar-thin"
+            className="grid grid-cols-[repeat(auto-fit,minmax(226px,1fr))] gap-3 max-h-[calc(100dvh-248px)] overflow-y-auto scrollbar-thin"
           >
             {isLoading
               ? [...Array(12).keys()].map((id) => (
@@ -206,6 +207,7 @@ const BillingItemsSection = ({
   const [openConfirmSale, setOpenConfirmSale] = useState(false);
   const [openConfirmSaleItems, setOpenConfirmSaleItems] = useState(false);
   const { t } = useTranslation();
+  const { toast } = useToast();
   const userCountry = useUserCountry();
   const discountPercent = form.watch("discount").discountPercent || 0;
   const discountAmount = form.watch("discount").discountAmount || 0;
@@ -320,6 +322,12 @@ const BillingItemsSection = ({
       item?.itemType === "product",
   );
 
+  const billingItemsOutOfStock = billingItemsCombined.filter(
+    (item) =>
+      item?.itemType === "product" &&
+      Number(item?.quantity) > Number(item?.currentStock),
+  );
+
   function handleSubmit(accepted) {
     setOpenConfirmSaleItems(false);
     if (inventorySettings.lowStockWarning) {
@@ -337,6 +345,19 @@ const BillingItemsSection = ({
   }
 
   function handleContinueBilling() {
+    // Out-of-stock takes precedence over the low-stock warning: block the sale
+    // outright instead of asking the user to confirm.
+    if (
+      inventorySettings?.preventOutOfStockSale &&
+      billingItemsOutOfStock.length > 0
+    ) {
+      toast({
+        intent: "destructiveOutline",
+        title: t("cannotCreateSalesInvoiceOutOfStock"),
+      });
+      return;
+    }
+
     if (
       inventorySettings?.lowStockWarning &&
       billingItemsWithLowStock?.length > 0

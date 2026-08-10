@@ -17,6 +17,7 @@ import {
 } from "nepali-date-converter/dist/lib/nepali-date-helper";
 import { useLanguage } from "@/hooks/use-language";
 import { useNepaliCalendarLanguageCode } from "@/hooks/use-nepali-calendar-language-code";
+import { useTranslation } from "@/lib/next-i18next";
 
 function Calendar({ showCalendarTypeSwitch = true, ...props }) {
   const preferredCalendarType = useUserStore(
@@ -39,6 +40,8 @@ function Calendar({ showCalendarTypeSwitch = true, ...props }) {
 }
 
 function SwitchCalendarTypeButton({ calendarType, setCalendarType }) {
+  const { t } = useTranslation();
+
   // Only render when the region actually supports both calendar types.
   const supportsBoth =
     regionConfig.calendarTypes.includes(CalendarTypeEnum.ad) &&
@@ -59,7 +62,7 @@ function SwitchCalendarTypeButton({ calendarType, setCalendarType }) {
         setCalendarType(targetType);
       }}
     >
-      Switch to {targetType}
+      {t("switchToCalendarType", { calendarType: targetType })}
     </Button>
   );
 }

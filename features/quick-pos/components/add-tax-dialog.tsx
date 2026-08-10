@@ -1,5 +1,5 @@
 import { TrashIconRed } from "@/components/icons";
-import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
+import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/components/input-with-currency-prefix";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/form";
 import {
   Select,
-  SelectContent,
+  SelectContent as SelectContentBase,
   SelectItemWithItemText,
   SelectTrigger,
   SelectValue,
@@ -26,6 +26,9 @@ import { useTranslation } from "@/lib/next-i18next";
 import { cn } from "@/utils";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+
+const InputWithCurrencyPrefix: any = InputWithCurrencyPrefixBase;
+const SelectContent: any = SelectContentBase;
 
 const AddTaxDialog = ({
   children,

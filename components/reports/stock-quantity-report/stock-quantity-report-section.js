@@ -138,6 +138,7 @@ const StockQuantityReportSection = ({ type }) => {
           fetchFn={getReportsStockQuantity}
           querykeyFn={stockReportsKeys.stockQuantityInfiniteList}
           pdfComponent={StockQuantityPdf}
+          showColumnTotals
         />
         <div className="flex items-start justify-start flex-wrap gap-3">
           <div className="w-full sm:max-w-80">

@@ -1,6 +1,17 @@
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { IconButton } from "@/components/ui/icon-button";
+import { roundOffQuantity } from "@/utils";
 import { useEffect, useState } from "react";
+
+interface IncreaseOrDecreaseNumberInputProps {
+  count: any;
+  setCount: (value: any) => void;
+  disabled?: boolean;
+  limit?: number;
+  enableDecimal?: boolean;
+  decimalPlace?: number;
+  onLimitReached?: () => void;
+}
 
 const IncreaseOrDecreaseNumberInput = ({
   count,
@@ -8,13 +19,21 @@ const IncreaseOrDecreaseNumberInput = ({
   disabled = true,
   limit = 99999999,
   enableDecimal = false,
-}) => {
-  const [inputValue, setInputValue] = useState(count.toString());
+  decimalPlace = 2,
+  onLimitReached,
+}: IncreaseOrDecreaseNumberInputProps) => {
+  const normalisedCount = roundOffQuantity(count);
+  const [inputValue, setInputValue] = useState(normalisedCount.toString());
+  const allowDecimal = enableDecimal && decimalPlace > 0;
+  const roundToDecimalPlace = (value: number) => {
+    const factor = 10 ** decimalPlace;
+    return Math.round(value * factor) / factor;
+  };
 
   useEffect(() => {
-    setCount(count);
-    setInputValue(count.toString());
-  }, [count]);
+    setCount(normalisedCount);
+    setInputValue(normalisedCount.toString());
+  }, [normalisedCount]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -25,8 +44,11 @@ const IncreaseOrDecreaseNumberInput = ({
       return;
     }
 
-    // Regex: integers up to 8 digits, or decimals up to 2 decimal places if enabled
-    const regex = enableDecimal ? /^\d{1,8}(\.\d{0,2})?$/ : /^\d{1,8}$/;
+    // Regex: integers up to 8 digits, or decimals up to the allowed number of
+    // decimal places if enabled
+    const regex = allowDecimal
+      ? new RegExp(`^\\d{1,8}(\\.\\d{0,${decimalPlace}})?$`)
+      : /^\d{1,8}$/;
 
     if (regex.test(value)) {
       const numValue = parseFloat(value);
@@ -34,7 +56,7 @@ const IncreaseOrDecreaseNumberInput = ({
       if (!isNaN(numValue) && numValue <= limit) {
         setInputValue(value);
         if (numValue > 0) {
-          setCount(enableDecimal ? numValue : Math.floor(numValue));
+          setCount(allowDecimal ? numValue : Math.floor(numValue));
         }
       } else if (!isNaN(numValue) && numValue > limit) {
         // Cap at limit
@@ -53,13 +75,11 @@ const IncreaseOrDecreaseNumberInput = ({
       setCount(1);
       setInputValue("1");
     } else if (numValue > limit) {
-      // Cap at limit
       setCount(limit);
       setInputValue(limit.toString());
     } else {
-      // Round to 2 decimal places if decimal is enabled, otherwise use integer
-      const finalValue = enableDecimal
-        ? Math.round(numValue * 100) / 100
+      const finalValue = allowDecimal
+        ? roundToDecimalPlace(numValue)
         : Math.floor(numValue);
       setCount(finalValue);
       setInputValue(finalValue.toString());
@@ -75,9 +95,9 @@ const IncreaseOrDecreaseNumberInput = ({
     >
       <IconButton
         onClick={() => {
-          setCount(count - 1);
+          setCount(roundOffQuantity(normalisedCount - 1));
         }}
-        disabled={count <= 1}
+        disabled={normalisedCount <= 1}
         intent="neutralAccent"
         className="w-7 h-7"
       >
@@ -100,9 +120,13 @@ const IncreaseOrDecreaseNumberInput = ({
 
       <IconButton
         onClick={() => {
-          setCount(count + 1);
+          if (normalisedCount >= limit) {
+            onLimitReached?.();
+            return;
+          }
+          setCount(roundOffQuantity(normalisedCount + 1));
         }}
-        disabled={count >= limit}
+        disabled={onLimitReached ? false : normalisedCount >= limit}
         intent="neutralAccent"
         className="w-7 h-7"
       >

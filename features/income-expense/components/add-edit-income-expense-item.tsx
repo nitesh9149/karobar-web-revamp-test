@@ -23,6 +23,12 @@ import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense
 
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useTranslation } from "@/lib/next-i18next";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+
+interface IncomeExpenseInputCellProps {
+  [key: string]: any;
+}
 
 export const AddEditIncomeExpenseItem = ({
   disabled,
@@ -33,6 +39,12 @@ export const AddEditIncomeExpenseItem = ({
   const { t } = useTranslation();
   const addItemRef = useRef<HTMLButtonElement>(null);
   const expenseItems = form.watch("expenseItems");
+
+  const { inventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+    })),
+  );
   const [autoFocusItems, setAutoFocusItems] = useState(true);
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
@@ -107,6 +119,7 @@ export const AddEditIncomeExpenseItem = ({
                       className="w-[20%]"
                       value={field.value}
                       onChange={field.onChange}
+                      decimalPlace={inventorySettings?.decimalPlaces ?? 2}
                       name="quantity"
                     />
                   )}
@@ -165,7 +178,7 @@ const IncomeExpenseInputCell = ({
   onChange,
   placeholder = "",
   ...props
-}) => {
+}: IncomeExpenseInputCellProps) => {
   const { t } = useTranslation();
   const { preferences } = useUserStore();
   const isCurrencyPositionStart =
@@ -209,6 +222,10 @@ const IncomeExpenseInputCell = ({
 
     if (parts.length > 1 && parts[1].length > decimalPlace) {
       parts[1] = parts[1].substring(0, decimalPlace);
+    }
+
+    if (parts.length > 1 && parts[0] === "") {
+      parts[0] = "0";
     }
 
     output =

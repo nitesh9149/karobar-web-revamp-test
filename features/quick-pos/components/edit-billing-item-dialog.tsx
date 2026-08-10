@@ -1,6 +1,6 @@
-import { TrashIconRed } from "@/components/icons";
-import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { UnitsInputWIthSelect } from "@/components/inventory/add-item/low-stock-section";
+import { AlertCircleIcon, TrashIconRed } from "@/components/icons";
+import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/components/input-with-currency-prefix";
+import { UnitsInputWIthSelect as UnitsInputWIthSelectBase } from "@/components/inventory/add-item/low-stock-section";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,6 +26,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+
+const UnitsInputWIthSelect: any = UnitsInputWIthSelectBase;
+const InputWithCurrencyPrefix: any = InputWithCurrencyPrefixBase;
 
 const EditBillingItemDialog = ({
   children,
@@ -110,6 +115,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   }, [totalAMmount, discountAmount, setValue]);
 
   function onSubmit(data) {
+    if (hasInsufficientStock) return;
     const billingData = {
       ...item,
       quantity: Number(data.quantity.stock),
@@ -131,6 +137,29 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
   const wholesaleQuantity = item?.wholesaleQuantity;
 
   const unitType = form.watch("quantity").type;
+
+  const { preventOutOfStockSale, decimalPlaces } = useBusinessStore(
+    useShallow((state) => ({
+      preventOutOfStockSale:
+        state.settings.inventorySettings?.preventOutOfStockSale,
+      decimalPlaces: state.settings.inventorySettings?.decimalPlaces,
+    })),
+  );
+
+  // Out-of-stock check
+  const conversionRateNum = Number(conversionRate);
+  const effectivePrimaryQuantity =
+    unitType === "secondary" && conversionRateNum
+      ? quantity / conversionRateNum
+      : quantity;
+  const isStockTracked =
+    item?.itemType === "product" && item?.netQuantity != null;
+  const hasInsufficientStock =
+    !!preventOutOfStockSale &&
+    isStockTracked &&
+    quantity > 0 &&
+    effectivePrimaryQuantity > Number(item?.netQuantity ?? 0);
+
   return (
     <Form {...form}>
       <form
@@ -168,6 +197,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                     <FormLabel>{t("quantity")}</FormLabel>
                     {primaryUnit && secondaryUnit ? (
                       <UnitsInputWIthSelect
+                        decimalPlaces={decimalPlaces ?? 2}
                         intent="transparent"
                         value={value}
                         onChange={onChange}
@@ -263,8 +293,9 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                     ) : (
                       <FormControl>
                         <PositiveDecimalInput
+                          decimalPlace={decimalPlaces ?? 2}
                           intent="transparent"
-                          value={value.stock}
+                          value={String(value.stock)}
                           onChange={(val) => {
                             onChange({ ...value, stock: val });
                             let currentRate = rate;
@@ -302,7 +333,18 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         />
                       </FormControl>
                     )}
-                    <FormMessage />
+                    {hasInsufficientStock ? (
+                      <p className="flex items-center gap-2 text-error text-16 font-normal">
+                        <span className="text-icon-error">
+                          <AlertCircleIcon />
+                        </span>
+                        <span className="text-error">
+                          {t("insufficientStockCannotAddQuantity")}
+                        </span>
+                      </p>
+                    ) : (
+                      <FormMessage />
+                    )}
                   </FormItem>
                 )}
               />
@@ -354,7 +396,7 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                         endIcon="%"
                         intent="transparent"
                         containerClassName="w-[60%]"
-                        value={value.discountPercent}
+                        value={String(value.discountPercent)}
                         onChange={(value) => {
                           const discountValue =
                             Number(value) < 100 ? value : 100;
@@ -428,7 +470,9 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
               <Button intent="outline">{t("cancel")}</Button>
             </DialogClose>
 
-            <Button type="submit">{t("saveItem")}</Button>
+            <Button type="submit" disabled={hasInsufficientStock}>
+              {t("saveItem")}
+            </Button>
           </div>
         </DialogFooterBordered>
       </form>
