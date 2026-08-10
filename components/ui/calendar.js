@@ -1,11 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  DayPicker,
-  CaptionDropdowns,
-  CaptionNavigation,
-} from "react-day-picker";
+import { DayPicker, CaptionDropdowns, useNavigation } from "react-day-picker";
 import { cn } from "@/utils";
-import { Button, buttonVariants } from "./button";
+import { Button } from "./button";
 import { useUserStore } from "@/stores/user";
 import { CalendarTypeEnum, region as regionConfig } from "@/config/region";
 import NepaliDate from "nepali-date-converter";
@@ -85,7 +81,13 @@ const AD_TO_YEAR =
     : MAX_SUPPORTED_AD_DATE.getFullYear() - 1;
 
 const calendarDropdownClassName =
-  "cursor-pointer rounded-3 border border-border bg-background px-2 py-1 text-14 font-medium text-default hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-focus";
+  "cursor-pointer rounded-3 border border-border bg-background px-1.5 py-1 text-14 font-medium text-default hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-focus";
+
+// Wide enough for the longest localised month name / a 4-digit year plus the
+// native select arrow, and narrow enough to leave a gap either side of the
+// prev/next chevrons in the 280px calendar.
+const monthDropdownClassName = "w-[100px]";
+const yearDropdownClassName = "w-[76px]";
 
 function CalendarDropdown({ name, value, onChange, children, ...props }) {
   return (
@@ -96,11 +98,43 @@ function CalendarDropdown({ name, value, onChange, children, ...props }) {
       onChange={onChange}
       className={cn(
         calendarDropdownClassName,
-        name === "months" ? "w-[104px]" : "w-[68px]",
+        name === "months" ? monthDropdownClassName : yearDropdownClassName,
       )}
     >
       {children}
     </select>
+  );
+}
+
+// Caption row shared by both calendars. The prev/next chevrons sit in the
+// normal flow (not absolutely positioned) so they can never overlap the
+// month/year dropdowns, whatever width the calendar is rendered at — the range
+// picker renders it full-width. When a chevron is hidden at the edge of the
+// supported range its slot stays reserved, keeping the dropdowns centred.
+function CalendarCaptionRow({ onPrevious, onNext, children }) {
+  return (
+    <div className="flex w-full items-center gap-1 pt-1">
+      <CaptionNavButton onClick={onPrevious} label="Previous month" />
+      <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
+        {children}
+      </div>
+      <CaptionNavButton onClick={onNext} label="Next month" next />
+    </div>
+  );
+}
+
+function CaptionNavButton({ onClick, label, next }) {
+  if (!onClick) return <span className="h-7 w-7 shrink-0" aria-hidden />;
+
+  return (
+    <Button
+      intent="ghost"
+      aria-label={label}
+      onClick={onClick}
+      className="h-7 w-7 shrink-0 rounded-3 p-0 text-icon-active flex items-center justify-center"
+    >
+      <ChevronLeft className={next ? "rotate-180" : undefined} />
+    </Button>
   );
 }
 
@@ -130,17 +164,9 @@ function StandardCalendar({
       classNames={{
         months: "flex flex-col space-y-4",
         month: "space-y-2",
-        caption: "flex justify-center pt-1 relative items-center px-8",
         caption_label: "text-14 text-default font-medium",
-        caption_dropdowns: "flex items-center gap-1 justify-center",
+        caption_dropdowns: "flex min-w-0 items-center gap-1 justify-center",
         vhidden: "sr-only",
-        nav: "space-x-1 flex items-center",
-        nav_button: cn(
-          buttonVariants({ intent: "ghost" }),
-          "absolute text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0",
-        ),
-        nav_button_previous: "left-1",
-        nav_button_next: "right-1",
 
         table: "w-full border-collapse space-y-1",
         head_row: "flex py-2",
@@ -173,27 +199,43 @@ function StandardCalendar({
         ...classNames,
       }}
       components={{
-        IconLeft: () => <ChevronLeft />,
-        IconRight: () => <ChevronLeft className="rotate-180" />,
         Dropdown: CalendarDropdown,
         // Custom caption so the AD/BS switch button sits between the
         // month/year dropdowns and the day grid (matches the BS calendar).
-        Caption: ({ displayMonth, displayIndex, id }) => (
-          <div className="flex flex-col items-center gap-1 pt-1">
-            <div className="relative flex w-full items-center justify-center px-8">
-              <CaptionDropdowns
-                displayMonth={displayMonth}
-                displayIndex={displayIndex}
-                id={id}
-              />
-              <CaptionNavigation displayMonth={displayMonth} id={id} />
-            </div>
-            {switchCalendarTypeButton}
-          </div>
+        Caption: (captionProps) => (
+          <StandardCalendarCaption
+            {...captionProps}
+            switchCalendarTypeButton={switchCalendarTypeButton}
+          />
         ),
       }}
       {...props}
     />
+  );
+}
+
+function StandardCalendarCaption({
+  displayMonth,
+  displayIndex,
+  id,
+  switchCalendarTypeButton,
+}) {
+  const { previousMonth, nextMonth, goToMonth } = useNavigation();
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <CalendarCaptionRow
+        onPrevious={previousMonth ? () => goToMonth(previousMonth) : undefined}
+        onNext={nextMonth ? () => goToMonth(nextMonth) : undefined}
+      >
+        <CaptionDropdowns
+          displayMonth={displayMonth}
+          displayIndex={displayIndex}
+          id={id}
+        />
+      </CalendarCaptionRow>
+      {switchCalendarTypeButton}
+    </div>
   );
 }
 
@@ -393,58 +435,45 @@ function NepaliCalendar({
       )}
     >
       <div className="space-y-2">
-        <div className="pt-1 px-8 justify-center relative flex items-center">
-          {year === EPOCH_YEAR && monthIndex === 0 ? null : (
-            <Button
-              intent="ghost"
-              onClick={previousMonth}
-              className="absolute left-1 text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0"
-            >
-              <ChevronLeft />
-            </Button>
-          )}
-
-          <div className="flex items-center gap-1">
-            <select
-              aria-label="Month"
-              value={monthIndex}
-              onChange={(e) =>
-                setMonth(new NepaliDate(year, Number(e.target.value), 1))
-              }
-              className={cn(calendarDropdownClassName, "w-[104px]")}
-            >
-              {monthOptions.map((name, idx) => (
-                <option key={idx} value={idx}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="Year"
-              value={year}
-              onChange={(e) =>
-                setMonth(new NepaliDate(Number(e.target.value), monthIndex, 1))
-              }
-              className={cn(calendarDropdownClassName, "w-[68px]")}
-            >
-              {yearOptions.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {EPOCH_YEAR + monthDaysMappings.length - 1 === year ? null : (
-            <Button
-              intent="ghost"
-              onClick={nextMonth}
-              className="absolute right-1 text-icon-active rounded-3 flex items-center justify-center h-7 w-7 p-0"
-            >
-              <ChevronLeft className="rotate-180" />
-            </Button>
-          )}
-        </div>
+        <CalendarCaptionRow
+          onPrevious={
+            year === EPOCH_YEAR && monthIndex === 0 ? undefined : previousMonth
+          }
+          onNext={
+            EPOCH_YEAR + monthDaysMappings.length - 1 === year
+              ? undefined
+              : nextMonth
+          }
+        >
+          <select
+            aria-label="Month"
+            value={monthIndex}
+            onChange={(e) =>
+              setMonth(new NepaliDate(year, Number(e.target.value), 1))
+            }
+            className={cn(calendarDropdownClassName, monthDropdownClassName)}
+          >
+            {monthOptions.map((name, idx) => (
+              <option key={idx} value={idx}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Year"
+            value={year}
+            onChange={(e) =>
+              setMonth(new NepaliDate(Number(e.target.value), monthIndex, 1))
+            }
+            className={cn(calendarDropdownClassName, yearDropdownClassName)}
+          >
+            {yearOptions.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </CalendarCaptionRow>
 
         {switchCalendarTypeButton && (
           <div className="flex justify-center">{switchCalendarTypeButton}</div>
