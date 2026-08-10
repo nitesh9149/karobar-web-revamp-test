@@ -263,7 +263,7 @@ const IncomeExpenseTableRow = ({
         </TableCell>
         <TableCell className="max-w-48">
           {expense.category_name ? expense.category_name : TABLE_FALLBACK_TEXT}
-          <BodySm>{expense.party_name || ""}</BodySm>
+          <BodySm>{expense?.party_details?.name || ""}</BodySm>
         </TableCell>
         <TableCell>
           <DateTooltip date={expense.date} />

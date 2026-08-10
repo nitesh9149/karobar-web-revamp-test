@@ -45,6 +45,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { ImageGridWithPreviews } from "@/components/image-preview";
+import { ExpenseDetailDialog } from "@/features/income-expense/components/expense/expense-detail-dialog";
 import { usePartyDetail } from "../queries-mutations";
 import {
   PaymentForm,
@@ -332,6 +333,10 @@ function PartyTransactionRow({
   const isPermissionViewSaleOrPurchase =
     useStaffPermissionCheck(viewPermissionKey);
 
+  const isPermissionViewIncomeExpense = useStaffPermissionCheck(
+    "view_income_expense",
+  );
+
   const viewPermissionKeyPayment =
     transaction?.type === "payment-in" ? "view_sale" : "view_purchase";
 
@@ -431,6 +436,15 @@ function PartyTransactionRow({
               />
             </PartyOpeningBalanceDialogContent>
           </Dialog>
+        )}
+
+      {TRANSACTION_TYPE.expense === transaction.type &&
+        isPermissionViewIncomeExpense && (
+          <ExpenseDetailDialog
+            idx={transaction.idx}
+            open={open}
+            onOpenChange={setOpen}
+          />
         )}
 
       {[TRANSACTION_TYPE.paymentIn, TRANSACTION_TYPE.paymentOut].includes(

@@ -24,7 +24,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { BodyMd, BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
+import {
+  BodyMd,
+  BodySm,
+  BodyXs,
+  HeadingLg,
+  HeadingSm,
+} from "@/components/ui/typography";
 
 import { IncomeExpenseFormSkeleton } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { DeleteIncomeExpenseItem } from "@/features/income-expense/components/income-expense-transactions";
@@ -329,6 +335,9 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                         </BodyMd>
                       </li>
                     )}
+
+                    <span className="h-px border-t border-dashed border-border"></span>
+
                     {invoiceDiscountAmount > 0 && (
                       <li className="flex justify-between gap-4">
                         <BodyMd>
@@ -382,8 +391,8 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                       </li>
                     )}
                     <li className="flex items-center justify-between gap-4">
-                      <HeadingSm>{t("totalAmount")}:</HeadingSm>
-                      <HeadingSm>{currencyFormatter(totalAmount)}</HeadingSm>
+                      <HeadingLg>{t("totalAmount")}:</HeadingLg>
+                      <HeadingLg>{currencyFormatter(totalAmount)}</HeadingLg>
                     </li>
                     {hasParty && (
                       <>
