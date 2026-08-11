@@ -1,7 +1,11 @@
 import { Page, PageHeader } from "@/components/ui/page";
 import { CreateEditExpenseForm } from "@/features/income-expense/components/expense/create-edit-expense-form";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import { useTransactionDetail } from "@/features/transaction/queries-mutations";
+import {
+  useSerialNumbers,
+  useTransactionDetail,
+} from "@/features/transaction/queries-mutations";
+import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { InvoiceLayoutWrapper } from "@/layouts/dashboard";
 import { useTranslation } from "@/lib/next-i18next";
 import { NextSeo } from "@/lib/next-seo";
@@ -22,7 +26,15 @@ export default function EditExpensePage() {
   );
   const transactionDetail = data as any;
 
-  const isLoading = isLoadingPaymentAccount || isLoadingTransactions;
+  const { data: serialNumbers, isLoading: isLoadingSerialNumber } =
+    useSerialNumbers();
+  const prevSerialNumber = useIncrementSerialNumber({
+    type: "expense",
+    data: serialNumbers,
+  });
+
+  const isLoading =
+    isLoadingPaymentAccount || isLoadingTransactions || isLoadingSerialNumber;
 
   if (transactionDetail?.type && transactionDetail?.type !== "expense") {
     showBoundary({
@@ -48,6 +60,7 @@ export default function EditExpensePage() {
               editMode={true}
               transactionDetail={transactionDetail}
               paymentMethods={paymentMethods as any}
+              prevSerialNumber={prevSerialNumber}
             />
           )}
         </div>
