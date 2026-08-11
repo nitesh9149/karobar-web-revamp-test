@@ -5,7 +5,12 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useShallow } from "zustand/react/shallow";
 
-import { MinusIcon, PlusIcon, TrashFillIcon } from "@/components/icons";
+import {
+  AlertCircleIcon,
+  MinusIcon,
+  PlusIcon,
+  TrashFillIcon,
+} from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -1146,15 +1151,41 @@ function CreateEditExpenseForm({
                       )}
                     />
                   </li>
-                  {!paidChecked && watchPaidAmount > 0 && balanceDue > 0 && (
-                    <li className="flex justify-between p-3 bg-surface-secondary rounded-4">
-                      <BodyMd className="text-secondary-hover">
-                        {t("balanceDue")}:
-                      </BodyMd>
-                      <BodyMd className="font-medium text-secondary-hover">
-                        {currencyFormatter(Math.abs(balanceDue))}
-                      </BodyMd>
-                    </li>
+                  {!paidChecked && watchPaidAmount > 0 && (
+                    <>
+                      {balanceDue > 0 && (
+                        <li className="flex justify-between p-3 bg-surface-secondary rounded-4">
+                          <BodyMd className="text-secondary-hover">
+                            {t("balanceDue")}:
+                          </BodyMd>
+                          <BodyMd className="font-medium text-secondary-hover">
+                            {currencyFormatter(Math.abs(balanceDue))}
+                          </BodyMd>
+                        </li>
+                      )}
+                      {balanceDue < 0 && (
+                        <li className="flex flex-col gap-4">
+                          <BodyMd className="flex items-center gap-2 text-error">
+                            <span className="text-icon-error">
+                              <AlertCircleIcon />
+                            </span>
+                            <span className="text-error">
+                              {t("amountTypeCannotBeGreaterThanTotalAmount", {
+                                amountType: t("paid"),
+                              })}
+                            </span>
+                          </BodyMd>
+                          <div className="flex justify-between p-3 bg-surface-primary rounded-4">
+                            <BodyMd className="text-primary-hover">
+                              {t("changeAmount")}:
+                            </BodyMd>
+                            <BodyMd className="font-medium text-primary-hover">
+                              {currencyFormatter(Math.abs(balanceDue))}
+                            </BodyMd>
+                          </div>
+                        </li>
+                      )}
+                    </>
                   )}
                 </Fragment>
               )}
