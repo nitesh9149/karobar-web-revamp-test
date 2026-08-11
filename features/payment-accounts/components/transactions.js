@@ -464,6 +464,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
               TRANSACTION_TYPE.saleReturn,
               TRANSACTION_TYPE.purchase,
               TRANSACTION_TYPE.purchaseReturn,
+              TRANSACTION_TYPE.expense,
             ].includes(transaction.type)
               ? transaction.used_amount
               : transaction.total_amount,
