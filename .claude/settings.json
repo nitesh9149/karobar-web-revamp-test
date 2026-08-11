@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "PowerShell(npx next lint --file features/income-expense/components/party-filter-combobox.js)"
-    ]
-  }
-}
