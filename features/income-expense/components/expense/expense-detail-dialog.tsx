@@ -78,8 +78,6 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
 
   const taxRate = useBusinessStore((state: any) => state.settings?.taxRate);
 
-  // `tax_percent` is stored as the tax-rate option key ("13.00"); show the
-  // business' label for it ("VAT 13%") and fall back to a plain percent
   const getTaxLabel = (taxPercent) => {
     const option = (taxRate ?? []).find(
       (item) => Number(Object.keys(item)[0]) === Number(taxPercent),
@@ -118,8 +116,6 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     { totalDiscountAmount: 0, totalTaxAmount: 0 },
   );
 
-  // invoice-level adjustments are stored inside `details.meta.details`, the way
-  // they were submitted; `details.*` is the fallback for records the API mapped
   const detailsMeta = expenseDetail?.details?.meta;
   const metaDetails = detailsMeta?.details ?? {};
 
@@ -526,6 +522,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <IconButton
+                          autoFocus
                           intent="neutralOutline"
                           label="Edit Expense"
                           onClick={() => router.push(`/expense/${idx}`)}
