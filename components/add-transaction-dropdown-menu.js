@@ -304,7 +304,7 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {party || hideExpense || !isPermissionCreateIncomeExpense ? null : (
+        {hideExpense || !isPermissionCreateIncomeExpense ? null : (
           <DropdownMenuItemLink
             type="expense"
             party={party}

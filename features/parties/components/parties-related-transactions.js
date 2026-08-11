@@ -573,6 +573,7 @@ const filterByOptions = [
   { label: "paymentOut", value: "payment-out" },
   { label: "salesReturn", value: "sale-return" },
   { label: "purchaseReturn", value: "purchase-return" },
+  { label: "expense", value: "expense" },
   { label: "quotation", value: "estimate" },
   { label: "addBalance", value: TRANSACTION_TYPE.addBalance },
   { label: "reduceBalance", value: TRANSACTION_TYPE.reduceBalance },
