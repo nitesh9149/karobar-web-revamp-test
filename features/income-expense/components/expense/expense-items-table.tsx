@@ -577,7 +577,7 @@ function ExpenseAmountCell({ value, onDeleteClick }) {
 
   return (
     <TableCell className="p-0 h-14 border-border border border-x-0 text-16 ">
-      <div className="flex items-center px-2 h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
+      <div className="flex items-center px-2 h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus ">
         {startIcon && (
           <span className="flex items-center pointer-events-none text-default">
             {startIcon}
@@ -588,7 +588,7 @@ function ExpenseAmountCell({ value, onDeleteClick }) {
           value={String(value).replace(".", decimalSeparator)}
           className={cn(
             inputClassName,
-            "w-full px-2 bg-transparent hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0",
+            "w-full px-2 bg-transparent hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0 active:bg-transparent",
           )}
         />
         {endIcon && (

@@ -121,7 +121,7 @@ function CreateEditExpenseForm({
     editMode && transactionDetail?.party
       ? Number(transactionDetail?.total_amount) ===
           Number(transactionDetail?.used_amount)
-      : true,
+      : false,
   );
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] =
     useState(editMode);
@@ -264,6 +264,7 @@ function CreateEditExpenseForm({
   const showAdditionalDetails = hasAnyItemQuantityOrRate;
 
   const showPaidAmount = hasParty && expenseItems.length > 0;
+  const prevShowPaidAmountRef = useRef(showPaidAmount);
 
   const balanceDue = Number(watchTotalAmount) - Number(watchPaidAmount);
 
@@ -340,12 +341,10 @@ function CreateEditExpenseForm({
   ]);
 
   useEffect(() => {
-    // reset the additional-details section when items no longer drive the total
     if (!showAdditionalDetails && expenseItems.length) {
       clearAdditionalDetails();
     }
 
-    // all item rows were removed: total amount becomes manual again
     if (prevItemsCountRef.current > 0 && expenseItems.length === 0) {
       clearAdditionalDetails();
     }
@@ -354,11 +353,14 @@ function CreateEditExpenseForm({
   }, [showAdditionalDetails, expenseItems.length]);
 
   useEffect(() => {
-    // hidden paid amount must not keep a stale partial payment on submit
-    if (!showPaidAmount) {
-      setPaidChecked(true);
+    if (prevShowPaidAmountRef.current === showPaidAmount) {
+      return;
     }
-  }, [showPaidAmount]);
+    prevShowPaidAmountRef.current = showPaidAmount;
+
+    setPaidChecked(false);
+    setValue("paidAmount", "");
+  }, [showPaidAmount, setValue]);
 
   useEffect(() => {
     if (prevSerialNumber && !editMode) {
@@ -471,7 +473,7 @@ function CreateEditExpenseForm({
       return;
     }
 
-    const paidAmount = hasParty
+    const paidAmount = showPaidAmount
       ? paidChecked
         ? Number(data.totalAmount)
         : Number(data.paidAmount) || 0
@@ -586,10 +588,8 @@ function CreateEditExpenseForm({
                       type="expense"
                       value={value}
                       onChange={(partyValue) => {
-                        if (!partyValue?.idx) {
-                          setValue("paidAmount", "");
-                        }
-                        setPaidChecked(true);
+                        setValue("paidAmount", "");
+                        setPaidChecked(false);
                         onChange(partyValue);
                       }}
                       contentClassname="min-w-[400px]"
