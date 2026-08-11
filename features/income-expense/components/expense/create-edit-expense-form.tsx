@@ -1098,7 +1098,7 @@ function CreateEditExpenseForm({
                       <FormLabel className="flex-shrink-0 text-16">
                         {t("totalAmount")}
                       </FormLabel>
-                      <div className="max-w-[250px] relative flex flex-col gap-1">
+                      <div className="max-w-[250px] w-full relative flex flex-col gap-1">
                         <FormControl>
                           <InputWithCurrencyPrefix
                             disabled={isTotalAmountDisabled}
@@ -1134,7 +1134,7 @@ function CreateEditExpenseForm({
                             {t("paidAmount")}
                           </Label>
                           <FormControl>
-                            <FormItem className="max-w-[250px]">
+                            <FormItem className="max-w-[250px] w-full">
                               <InputWithCurrencyPrefix
                                 disabled={paidChecked}
                                 autoComplete="off"
@@ -1167,7 +1167,7 @@ function CreateEditExpenseForm({
                       <FormLabel className="flex-shrink-0 font-normal text-16">
                         {t("paymentMode")}
                       </FormLabel>
-                      <div className="min-w-[250px] relative flex flex-col gap-1">
+                      <div className="max-w-[250px] w-full relative flex flex-col gap-1">
                         <FormControl>
                           <PaymentSelect
                             value={field.value}
