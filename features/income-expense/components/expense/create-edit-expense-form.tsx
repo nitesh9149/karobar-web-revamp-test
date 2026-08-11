@@ -5,7 +5,12 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useShallow } from "zustand/react/shallow";
 
-import { MinusIcon, PlusIcon, TrashFillIcon } from "@/components/icons";
+import {
+  AlertCircleIcon,
+  MinusIcon,
+  PlusIcon,
+  TrashFillIcon,
+} from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -116,7 +121,7 @@ function CreateEditExpenseForm({
     editMode && transactionDetail?.party
       ? Number(transactionDetail?.total_amount) ===
           Number(transactionDetail?.used_amount)
-      : true,
+      : false,
   );
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] =
     useState(editMode);
@@ -259,6 +264,7 @@ function CreateEditExpenseForm({
   const showAdditionalDetails = hasAnyItemQuantityOrRate;
 
   const showPaidAmount = hasParty && expenseItems.length > 0;
+  const prevShowPaidAmountRef = useRef(showPaidAmount);
 
   const balanceDue = Number(watchTotalAmount) - Number(watchPaidAmount);
 
@@ -335,12 +341,10 @@ function CreateEditExpenseForm({
   ]);
 
   useEffect(() => {
-    // reset the additional-details section when items no longer drive the total
     if (!showAdditionalDetails && expenseItems.length) {
       clearAdditionalDetails();
     }
 
-    // all item rows were removed: total amount becomes manual again
     if (prevItemsCountRef.current > 0 && expenseItems.length === 0) {
       clearAdditionalDetails();
     }
@@ -349,11 +353,14 @@ function CreateEditExpenseForm({
   }, [showAdditionalDetails, expenseItems.length]);
 
   useEffect(() => {
-    // hidden paid amount must not keep a stale partial payment on submit
-    if (!showPaidAmount) {
-      setPaidChecked(true);
+    if (prevShowPaidAmountRef.current === showPaidAmount) {
+      return;
     }
-  }, [showPaidAmount]);
+    prevShowPaidAmountRef.current = showPaidAmount;
+
+    setPaidChecked(false);
+    setValue("paidAmount", "");
+  }, [showPaidAmount, setValue]);
 
   useEffect(() => {
     if (prevSerialNumber && !editMode) {
@@ -466,7 +473,7 @@ function CreateEditExpenseForm({
       return;
     }
 
-    const paidAmount = hasParty
+    const paidAmount = showPaidAmount
       ? paidChecked
         ? Number(data.totalAmount)
         : Number(data.paidAmount) || 0
@@ -581,10 +588,8 @@ function CreateEditExpenseForm({
                       type="expense"
                       value={value}
                       onChange={(partyValue) => {
-                        if (!partyValue?.idx) {
-                          setValue("paidAmount", "");
-                        }
-                        setPaidChecked(true);
+                        setValue("paidAmount", "");
+                        setPaidChecked(false);
                         onChange(partyValue);
                       }}
                       contentClassname="min-w-[400px]"
@@ -1098,7 +1103,7 @@ function CreateEditExpenseForm({
                       <FormLabel className="flex-shrink-0 text-16">
                         {t("totalAmount")}
                       </FormLabel>
-                      <div className="max-w-[250px] relative flex flex-col gap-1">
+                      <div className="max-w-[250px] w-full relative flex flex-col gap-1">
                         <FormControl>
                           <InputWithCurrencyPrefix
                             disabled={isTotalAmountDisabled}
@@ -1134,7 +1139,7 @@ function CreateEditExpenseForm({
                             {t("paidAmount")}
                           </Label>
                           <FormControl>
-                            <FormItem className="max-w-[250px]">
+                            <FormItem className="max-w-[250px] w-full">
                               <InputWithCurrencyPrefix
                                 disabled={paidChecked}
                                 autoComplete="off"
@@ -1146,15 +1151,41 @@ function CreateEditExpenseForm({
                       )}
                     />
                   </li>
-                  {!paidChecked && watchPaidAmount > 0 && balanceDue > 0 && (
-                    <li className="flex justify-between p-3 bg-surface-secondary rounded-4">
-                      <BodyMd className="text-secondary-hover">
-                        {t("balanceDue")}:
-                      </BodyMd>
-                      <BodyMd className="font-medium text-secondary-hover">
-                        {currencyFormatter(Math.abs(balanceDue))}
-                      </BodyMd>
-                    </li>
+                  {!paidChecked && watchPaidAmount > 0 && (
+                    <>
+                      {balanceDue > 0 && (
+                        <li className="flex justify-between p-3 bg-surface-secondary rounded-4">
+                          <BodyMd className="text-secondary-hover">
+                            {t("balanceDue")}:
+                          </BodyMd>
+                          <BodyMd className="font-medium text-secondary-hover">
+                            {currencyFormatter(Math.abs(balanceDue))}
+                          </BodyMd>
+                        </li>
+                      )}
+                      {balanceDue < 0 && (
+                        <li className="flex flex-col gap-4">
+                          <BodyMd className="flex items-center gap-2 text-error">
+                            <span className="text-icon-error">
+                              <AlertCircleIcon />
+                            </span>
+                            <span className="text-error">
+                              {t("amountTypeCannotBeGreaterThanTotalAmount", {
+                                amountType: t("paid"),
+                              })}
+                            </span>
+                          </BodyMd>
+                          <div className="flex justify-between p-3 bg-surface-primary rounded-4">
+                            <BodyMd className="text-primary-hover">
+                              {t("changeAmount")}:
+                            </BodyMd>
+                            <BodyMd className="font-medium text-primary-hover">
+                              {currencyFormatter(Math.abs(balanceDue))}
+                            </BodyMd>
+                          </div>
+                        </li>
+                      )}
+                    </>
                   )}
                 </Fragment>
               )}
@@ -1167,7 +1198,7 @@ function CreateEditExpenseForm({
                       <FormLabel className="flex-shrink-0 font-normal text-16">
                         {t("paymentMode")}
                       </FormLabel>
-                      <div className="min-w-[250px] relative flex flex-col gap-1">
+                      <div className="max-w-[250px] w-full relative flex flex-col gap-1">
                         <FormControl>
                           <PaymentSelect
                             value={field.value}

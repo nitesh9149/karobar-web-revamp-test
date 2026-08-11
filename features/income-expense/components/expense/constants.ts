@@ -20,7 +20,7 @@ export const EMPTY_EXPENSE_ITEM = {
   rateType: EXPENSE_RATE_TYPE.without,
   discountPercent: "",
   discountAmount: "",
-  taxPercent: "None",
+  // taxPercent: "",
   taxAmount: "",
   amount: "",
 };

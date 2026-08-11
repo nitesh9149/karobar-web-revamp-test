@@ -64,7 +64,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
       intent={"plain" as any}
       iconStart={PlusIcon}
       onClick={() => append({ ...EMPTY_EXPENSE_ITEM })}
-      className={cn("px-0 py-1 my-2 top-0", fields.length === 0 && "m-1 px-2")}
+      className={cn("px-0 py-1 top-0", fields.length === 0 && "px-2")}
     >
       {t("addItemFill", { text: t("expense") })}
     </Button>
@@ -79,7 +79,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
       <Table containerClassName="border-none rounded-b-none max-h-none">
         <TableHeader>
           <TableRow>
-            <TableHead className="w-4 text-center border-r border-border">
+            <TableHead className="text-center border-r border-border">
               {t("sn")}
             </TableHead>
             <TableHead className="border-r border-border">
@@ -206,14 +206,14 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
 
   return (
     <TableRow className="border-none">
-      <TableCell className="relative w-4 h-12 min-w-0 p-0 border border-l-0 md:min-w-0 border-border text-16">
+      <TableCell className="relative w-[2%] h-14 min-w-0 p-0 border border-l-0 md:min-w-0 border-border text-16">
         <div className="flex items-center justify-center">{index + 1}</div>
       </TableCell>
       <FormField
         control={form.control}
         name={`expenseItems.${index}.name`}
         render={({ field }) => (
-          <TableCell className="relative p-0 h-12 border-border border min-w-0 md:min-w-0 xl:min-w-[16rem] text-16">
+          <TableCell className="relative p-0 h-14 border-border border text-16 w-[28%]">
             <Input
               maxLength={100}
               value={field.value}
@@ -229,7 +229,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
         name={`expenseItems.${index}.quantity`}
         render={({ field }) => (
           <ExpenseNumericCell
-            className="w-[8%]"
+            className="w-[10%]"
             value={field.value}
             onChange={(value) => {
               setIsDiscountAmountFocused(false);
@@ -263,8 +263,8 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
           />
         )}
       />
-      <TableCell className="relative h-12 min-w-0 p-0 border border-border md:min-w-0 text-16">
-        <div className="flex h-full">
+      <TableCell className="relative h-14 min-w-0 p-0 border border-border md:min-w-0 text-16 w-[18%]">
+        <div className="flex h-full w-full">
           <FormField
             control={form.control}
             name={`expenseItems.${index}.discountPercent`}
@@ -416,7 +416,7 @@ function ExpenseNumericCell({ className, value, onChange, ...props }) {
   return (
     <TableCell
       className={cn(
-        "relative p-0 h-12 border-border border min-w-0 md:min-w-0 text-16",
+        "relative p-0 h-14 border-border border min-w-0 md:min-w-0 text-16",
         className,
       )}
     >
@@ -438,7 +438,7 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
   const { startIcon, endIcon } = useCurrencyAffixes();
 
   return (
-    <TableCell className="relative p-0 h-14 border-border border w-[14%] min-w-[9rem] md:min-w-[9rem] text-16">
+    <TableCell className="relative p-0 h-14 border-border border w-[15%] text-16">
       <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
         <div className="relative flex-grow min-h-0">
           {startIcon && (
@@ -465,14 +465,11 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
         <Select value={rateType} onValueChange={onRateTypeChange}>
           <SelectTrigger
             intent="ghost"
-            className="flex-shrink-0 h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none w-fit text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
+            className="flex-shrink-0 h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none w-auto text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectContent
-            sameAsTriggerWidth={false}
-            occupyAvailableHeight={false}
-          >
+          <SelectContent sameAsTriggerWidth occupyAvailableHeight={false}>
             {EXPENSE_RATE_TYPE_OPTIONS.map(({ label, value }) => (
               <SelectItemWithItemText key={value} value={value}>
                 {t(label)}
@@ -492,7 +489,7 @@ function ExpenseTaxCell({ value, onChange, taxRate, taxAmount }) {
   const hasTaxAmount = Number(taxAmount) > 0;
 
   return (
-    <TableCell className="relative p-0 h-14 border-border border w-[10%] min-w-[8rem] md:min-w-[8rem] text-16">
+    <TableCell className="relative p-0 h-14 border-border border w-[10%]  text-16">
       <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
         <Select value={value} onValueChange={onChange}>
           <SelectTrigger
@@ -504,10 +501,7 @@ function ExpenseTaxCell({ value, onChange, taxRate, taxAmount }) {
           >
             <SelectValue placeholder={t("none")} />
           </SelectTrigger>
-          <SelectContent
-            sameAsTriggerWidth={false}
-            occupyAvailableHeight={false}
-          >
+          <SelectContent sameAsTriggerWidth occupyAvailableHeight={false}>
             {taxRate?.map((item) => (
               <SelectItemWithItemText
                 key={Object.keys(item)[0]}
@@ -537,7 +531,7 @@ function ExpenseDiscountCell({ name, value, onChange }) {
 
   if (name === "discountPercent") {
     return (
-      <div className="relative w-[5rem] mr-[1px] border-r border-border">
+      <div className="relative mr-[1px] border-r border-border w-[40%] ">
         <Input
           className={cn(inputClassName, "pr-[25px]")}
           value={String(value).replace(".", decimalSeparator)}
@@ -549,13 +543,13 @@ function ExpenseDiscountCell({ name, value, onChange }) {
   }
 
   return (
-    <div className="relative">
+    <div className="relative w-[60%]">
       <span className="absolute inset-y-0 flex items-center left-3">
         {startIcon}
       </span>
       <Input
         className={cn(
-          "p-3 w-fit h-full rounded-none border-0 outline-none focus:ring-1 focus:ring-offset-0",
+          "p-3 h-full rounded-none border-0 outline-none focus:ring-1 focus:ring-offset-0  w-full",
           startIcon && "pl-10",
           endIcon && "pr-10",
         )}
@@ -582,35 +576,40 @@ function ExpenseAmountCell({ value, onDeleteClick }) {
   const decimalSeparator = parts.find((part) => part.type === "decimal")!.value;
 
   return (
-    <TableCell className="relative p-0 h-12 border-border border border-r-0 pr-[1px] min-w-[10rem] md:min-w-[10rem] text-16">
-      {startIcon && (
-        <span className="absolute inset-y-0 flex items-center pointer-events-none text-default left-3">
-          {startIcon}
+    <TableCell className="p-0 h-14 border-border border border-x-0 text-16 ">
+      <div className="flex items-center px-2 h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus ">
+        {startIcon && (
+          <span className="flex items-center pointer-events-none text-default">
+            {startIcon}
+          </span>
+        )}
+        <Input
+          readOnly
+          value={String(value).replace(".", decimalSeparator)}
+          className={cn(
+            inputClassName,
+            "w-full px-2 bg-transparent hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0 active:bg-transparent",
+          )}
+        />
+        {endIcon && (
+          <span className="text-default flex items-center pointer-events-none">
+            {endIcon}
+          </span>
+        )}
+        <span
+          onClick={onDeleteClick}
+          className="flex items-center cursor-pointer text-icon-error hover:text-icon-error pl-2"
+        >
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton intent="ghost" size="1" label="Remove Item">
+                <TrashFillIcon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent title={t("removeItem")} />
+          </Tooltip>
         </span>
-      )}
-      <Input
-        readOnly
-        value={String(value).replace(".", decimalSeparator)}
-        className={cn(inputClassName, startIcon && "px-10", endIcon && "pr-16")}
-      />
-      {endIcon && (
-        <span className="absolute text-default inset-y-0 right-[38px] flex items-center pointer-events-none">
-          {endIcon}
-        </span>
-      )}
-      <span
-        onClick={onDeleteClick}
-        className="absolute inset-y-0 flex items-center cursor-pointer right-3 text-icon-error hover:text-icon-error"
-      >
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <IconButton intent="ghost" size="1" label="Remove Item">
-              <TrashFillIcon />
-            </IconButton>
-          </TooltipTrigger>
-          <TooltipContent title={t("removeItem")} />
-        </Tooltip>
-      </span>
+      </div>
     </TableCell>
   );
 }

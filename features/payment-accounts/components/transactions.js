@@ -128,7 +128,7 @@ function Transactions() {
   return isDefaultParams &&
     !transactionsQuery.isLoading &&
     totalTransactionsCount === 0 ? (
-    <Empty className="w-full h-full flex flex-col items-center justify-center gap-6 py-10">
+    <Empty className="flex flex-col items-center justify-center w-full h-full gap-6 py-10">
       <span aria-hidden>
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -433,14 +433,21 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           mixpanel.trackViewTransactionDetail(transaction.type);
         }}
       >
-        <TableCell className="max-w-52 break-words">
+        <TableCell className="break-words max-w-52">
           <div className="flex flex-col gap-1">
             <BodySm className="text-default">{translatedTypeWithNo}</BodySm>
             <p className="font-normal text-12 text-default-secondary">
-              {transaction.party_details?.name ||
-                transaction?.category_name ||
-                t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) ||
-                ""}
+              {transaction.type === "expense"
+                ? transaction.party_details?.name && transaction?.category_name
+                  ? `${transaction?.category_name} - ${transaction?.party_details?.name}`
+                  : transaction?.category_name ||
+                    transaction?.party_details?.name ||
+                    t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) ||
+                    ""
+                : transaction.party_details?.name ||
+                  transaction?.category_name ||
+                  t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) ||
+                  ""}
             </p>
             <ImageGridWithPreviews
               images={transaction.images.map((image) => image.image)}
@@ -457,6 +464,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
               TRANSACTION_TYPE.saleReturn,
               TRANSACTION_TYPE.purchase,
               TRANSACTION_TYPE.purchaseReturn,
+              TRANSACTION_TYPE.expense,
             ].includes(transaction.type)
               ? transaction.used_amount
               : transaction.total_amount,

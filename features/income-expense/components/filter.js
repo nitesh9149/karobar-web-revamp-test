@@ -21,6 +21,7 @@ import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { useTranslation } from "next-i18next";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
+import { PartyFilterCombobox } from "./party-filter-combobox";
 import { isCurrentBusinessArchived } from "@/utils";
 
 const sortByOptions = [
@@ -56,6 +57,8 @@ function Filter({
   setSortBy,
   category,
   setCategory,
+  party,
+  setParty,
 }) {
   const { t } = useTranslation();
   const { data: categories } = useAllIncomeExpenseCategories({
@@ -64,7 +67,7 @@ function Filter({
 
   return (
     <div className="mt-8">
-      <div className="flex md:flex-row flex-col flex-wrap gap-3">
+      <div className="flex flex-col flex-wrap gap-3 md:flex-row">
         <div className="w-full md:max-w-[326px]">
           <SearchInputWithTransactionTracking
             size="slim"
@@ -75,7 +78,7 @@ function Filter({
             })}...`}
           />
         </div>
-        <div className="flex flex-wrap gap-3 flex-1">
+        <div className="flex flex-wrap flex-1 gap-3">
           <Select
             value={category}
             onValueChange={(value) => {
@@ -96,7 +99,7 @@ function Filter({
                 isCurrentBusinessArchived() ? null : (
                   <div className="pb-2">
                     <SelectSeparator />
-                    <div className="flex px-2 items-center justify-center">
+                    <div className="flex items-center justify-center px-2">
                       <ButtonLink
                         intent="ghost"
                         iconStart={CategoryIcon}
@@ -125,6 +128,9 @@ function Filter({
               ))}
             </SelectContent>
           </Select>
+          {setParty && (
+            <PartyFilterCombobox value={party} onChange={setParty} />
+          )}
           <Select
             value={selectedPaymentMode}
             onValueChange={(value) => {

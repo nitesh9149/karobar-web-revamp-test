@@ -24,7 +24,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { BodyMd, BodySm, BodyXs, HeadingSm } from "@/components/ui/typography";
+import {
+  BodyMd,
+  BodySm,
+  BodyXs,
+  HeadingLg,
+  HeadingSm,
+} from "@/components/ui/typography";
 
 import { IncomeExpenseFormSkeleton } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { DeleteIncomeExpenseItem } from "@/features/income-expense/components/income-expense-transactions";
@@ -42,7 +48,12 @@ import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
+import { useBusinessStore } from "@/stores/business";
 import { cn, isCurrentBusinessArchived } from "@/utils";
+
+const COLUMN_DIVIDER_CLASSNAME =
+  "[&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-border";
+const SUBTOTAL_CLASSNAME = "bg-secondary";
 
 const BALANCE_LABEL_MAPPINGS = {
   [PARTY_STATUS.give]: "toGive",
@@ -64,6 +75,18 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     enabled: Boolean(idx) && open,
   });
   const expenseDetail = data as any;
+
+  const taxRate = useBusinessStore((state: any) => state.settings?.taxRate);
+
+  const getTaxLabel = (taxPercent) => {
+    const option = (taxRate ?? []).find(
+      (item) => Number(Object.keys(item)[0]) === Number(taxPercent),
+    );
+
+    return option
+      ? option[Object.keys(option)[0]]
+      : `${numberFormatter(decimalFormatter(Number(taxPercent)))}%`;
+  };
 
   const isPermissionEditIncomeExpense = useStaffPermissionCheck(
     "edit_income_expense",
@@ -93,8 +116,6 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     { totalDiscountAmount: 0, totalTaxAmount: 0 },
   );
 
-  // invoice-level adjustments are stored inside `details.meta.details`, the way
-  // they were submitted; `details.*` is the fallback for records the API mapped
   const detailsMeta = expenseDetail?.details?.meta;
   const metaDetails = detailsMeta?.details ?? {};
 
@@ -200,34 +221,57 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                   <div className="overflow-hidden border border-border rounded-4">
                     <Table containerClassName="border-none rounded-b-none max-h-none">
                       <TableHeader>
-                        <TableRow>
-                          <TableHead className="w-4">{t("sn")}</TableHead>
-                          <TableHead>{t("name")}</TableHead>
-                          <TableHead>{t("quantity")}</TableHead>
-                          <TableHead className="text-right">
+                        <TableRow
+                          className={cn(
+                            "bg-tertiary hover:bg-tertiary",
+                            COLUMN_DIVIDER_CLASSNAME,
+                          )}
+                        >
+                          <TableHead className="w-[56px] text-center">
+                            {t("sn")}
+                          </TableHead>
+                          <TableHead className="w-auto">{t("name")}</TableHead>
+                          <TableHead className="w-[80px] text-center">
+                            {t("quantity")}
+                          </TableHead>
+                          <TableHead className="w-[120px] text-right">
                             {t("rate")}
                           </TableHead>
-                          <TableHead className="text-right">
+                          <TableHead className="w-[120px] text-right">
                             {t("discount")}
                           </TableHead>
-                          <TableHead className="text-right">
+                          <TableHead className="w-[120px] text-right">
                             {t("tax")}
                           </TableHead>
-                          <TableHead className="text-right">
+                          <TableHead className="w-[130px] text-right">
                             {t("amount")}
                           </TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
                         {breakdownItems.map((item, index) => (
-                          <TableRow key={index}>
-                            <TableCell>{index + 1}</TableCell>
-                            <TableCell>{item?.name}</TableCell>
-                            <TableCell>{Number(item?.quantity)}</TableCell>
-                            <TableCell className="text-right">
+                          <TableRow
+                            key={index}
+                            className={cn(
+                              "hover:bg-transparent border-border",
+                              COLUMN_DIVIDER_CLASSNAME,
+                            )}
+                          >
+                            <TableCell className="min-w-0 text-center text-default-secondary">
+                              {numberFormatter(index + 1)}
+                            </TableCell>
+                            <TableCell className="min-w-[160px] break-words whitespace-normal">
+                              {item?.name}
+                            </TableCell>
+                            <TableCell className="min-w-0 text-center">
+                              {numberFormatter(
+                                decimalFormatter(Number(item?.quantity)),
+                              )}
+                            </TableCell>
+                            <TableCell className="min-w-0 text-right">
                               {currencyFormatter(Number(item?.rate))}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="min-w-0 text-right">
                               {Number(item?.discount_amount) ? (
                                 <span className="inline-flex flex-col">
                                   {currencyFormatter(
@@ -235,30 +279,40 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                                   )}
                                   {Number(item?.discount_percent) > 0 && (
                                     <BodyXs>
-                                      ({Number(item?.discount_percent)}%)
+                                      (
+                                      {numberFormatter(
+                                        decimalFormatter(
+                                          Number(item?.discount_percent),
+                                        ),
+                                      )}
+                                      %)
                                     </BodyXs>
                                   )}
                                 </span>
                               ) : (
-                                TABLE_FALLBACK_TEXT
+                                <span className="text-default-secondary">
+                                  {TABLE_FALLBACK_TEXT}
+                                </span>
                               )}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="min-w-0 text-right">
                               {Number(item?.tax_amount) ? (
                                 <span className="inline-flex flex-col">
                                   {currencyFormatter(Number(item?.tax_amount))}
                                   {item?.tax_percent !== null &&
                                     item?.tax_percent !== undefined && (
                                       <BodyXs>
-                                        ({Number(item?.tax_percent)}%)
+                                        ({getTaxLabel(item?.tax_percent)})
                                       </BodyXs>
                                     )}
                                 </span>
                               ) : (
-                                TABLE_FALLBACK_TEXT
+                                <span className="text-default-secondary">
+                                  {TABLE_FALLBACK_TEXT}
+                                </span>
                               )}
                             </TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="min-w-0 font-medium text-right">
                               {currencyFormatter(
                                 Number(
                                   item?.amount ??
@@ -268,25 +322,49 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                             </TableCell>
                           </TableRow>
                         ))}
-                        <TableRow className="bg-secondary">
-                          <TableCell colSpan={4} className="py-3">
+                        <TableRow
+                          className={cn(
+                            "hover:bg-transparent",
+                            COLUMN_DIVIDER_CLASSNAME,
+                          )}
+                        >
+                          <TableCell className={cn("min-w-0 py-3")} />
+                          <TableCell
+                            colSpan={3}
+                            className={cn("min-w-0 py-3", SUBTOTAL_CLASSNAME)}
+                          >
                             <BodySm className="font-medium text-default">
                               {t("subTotal")}
                             </BodySm>
                           </TableCell>
-                          <TableCell className="py-3 text-right">
+                          <TableCell
+                            className={cn(
+                              "min-w-0 py-3 text-right",
+                              SUBTOTAL_CLASSNAME,
+                            )}
+                          >
                             <BodySm className="font-medium text-default">
                               {totalDiscountAmount > 0 &&
                                 currencyFormatter(totalDiscountAmount)}
                             </BodySm>
                           </TableCell>
-                          <TableCell className="py-3 text-right">
+                          <TableCell
+                            className={cn(
+                              "min-w-0 py-3 text-right",
+                              SUBTOTAL_CLASSNAME,
+                            )}
+                          >
                             <BodySm className="font-medium text-default">
                               {totalTaxAmount > 0 &&
                                 currencyFormatter(totalTaxAmount)}
                             </BodySm>
                           </TableCell>
-                          <TableCell className="py-3 text-right">
+                          <TableCell
+                            className={cn(
+                              "min-w-0 py-3 text-right",
+                              SUBTOTAL_CLASSNAME,
+                            )}
+                          >
                             <BodySm className="font-medium text-default">
                               {currencyFormatter(subtotal)}
                             </BodySm>
@@ -329,6 +407,9 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                         </BodyMd>
                       </li>
                     )}
+
+                    <span className="h-px border-t border-dashed border-border"></span>
+
                     {invoiceDiscountAmount > 0 && (
                       <li className="flex justify-between gap-4">
                         <BodyMd>
@@ -382,8 +463,8 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                       </li>
                     )}
                     <li className="flex items-center justify-between gap-4">
-                      <HeadingSm>{t("totalAmount")}:</HeadingSm>
-                      <HeadingSm>{currencyFormatter(totalAmount)}</HeadingSm>
+                      <HeadingLg>{t("totalAmount")}:</HeadingLg>
+                      <HeadingLg>{currencyFormatter(totalAmount)}</HeadingLg>
                     </li>
                     {hasParty && (
                       <>
@@ -441,6 +522,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <IconButton
+                          autoFocus
                           intent="neutralOutline"
                           label="Edit Expense"
                           onClick={() => router.push(`/expense/${idx}`)}
