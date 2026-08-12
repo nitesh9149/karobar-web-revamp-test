@@ -664,7 +664,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   );
 }
 
-function getTransactionTypes(isPersonalFinance) {
+export function getTransactionTypes(isPersonalFinance) {
   const transactionTypes = [
     { label: "allTransactions", value: ALL_TRANSACTIONS },
     isPersonalFinance ? null : { label: "sales", value: "sale" },
