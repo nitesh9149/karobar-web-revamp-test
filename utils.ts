@@ -944,8 +944,42 @@ const generateBarcodeEncoding = (value: string) => {
   }
 };
 
+function clampDecimalInput(
+  rawValue: string | number,
+  {
+    decimalSeparator,
+    amountLength,
+    decimalPlace = 2,
+    integerTrimLength = amountLength,
+  }: {
+    decimalSeparator: string;
+    amountLength: number;
+    decimalPlace?: number;
+    integerTrimLength?: number;
+  },
+) {
+  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
+  const input = String(rawValue).replace(regex, "");
+  const parts = input.split(decimalSeparator);
+
+  if (parts[0].length > amountLength) {
+    parts[0] = parts[0].substring(0, integerTrimLength);
+  }
+  if (parts.length > 1 && parts[1].length > decimalPlace) {
+    parts[1] = parts[1].substring(0, decimalPlace);
+  }
+  if (parts.length > 1 && parts[0] === "") {
+    parts[0] = "0";
+  }
+
+  const output =
+    parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
+  return output.replace(decimalSeparator, ".");
+}
+
 export {
   cn,
+  clampDecimalInput,
   debounce,
   debounceMixpanelTracking,
   parseBoolean,

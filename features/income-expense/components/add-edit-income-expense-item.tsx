@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/tooltip";
 import { CurrencyPositionEnum } from "@/config/region";
 import { useUserStore } from "@/stores/user";
-import { cn, roundOffUptoTwoDecimalPlaces } from "@/utils";
+import { clampDecimalInput, cn, roundOffUptoTwoDecimalPlaces } from "@/utils";
 import React, { useEffect, useRef, useState } from "react";
 import { useFieldArray } from "react-hook-form";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
@@ -25,6 +25,7 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { useDecimalSeparator } from "@/hooks/use-decimal-separator";
 
 interface IncomeExpenseInputCellProps {
   [key: string]: any;
@@ -194,44 +195,16 @@ const IncomeExpenseInputCell = ({
   const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
 
   const country = useUserCountry();
+  const decimalSeparator = useDecimalSeparator();
 
-  const parts = new Intl.NumberFormat(
-    country.intlCodeForNumberFormat,
-  ).formatToParts(123.23);
-
-  const decimalSeparator = parts.find((part) => {
-    if (part.type === "decimal") {
-      return part.value;
-    }
-  })!.value;
-
-  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let input = e.target.value;
-
-    input = input.replace(regex, "");
-
-    const parts = input.split(decimalSeparator);
-
-    let output = "";
-
-    if (parts[0].length > country.amountLength) {
-      parts[0] = parts[0].substring(0, country.amountLength);
-    }
-
-    if (parts.length > 1 && parts[1].length > decimalPlace) {
-      parts[1] = parts[1].substring(0, decimalPlace);
-    }
-
-    if (parts.length > 1 && parts[0] === "") {
-      parts[0] = "0";
-    }
-
-    output =
-      parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
-    onChange(output.replace(decimalSeparator, "."));
-  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    onChange(
+      clampDecimalInput(e.target.value, {
+        decimalSeparator,
+        amountLength: country.amountLength,
+        decimalPlace,
+      }),
+    );
 
   return (
     <td
