@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(git rm *)",
-      "Bash(npx next *)",
-      "Bash(node -p \"require\\('./package.json'\\).devDependencies.tailwindcss || require\\('./package.json'\\).dependencies.tailwindcss\")"
-    ]
-  }
-}
