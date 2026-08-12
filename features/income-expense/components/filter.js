@@ -21,7 +21,7 @@ import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { useTranslation } from "next-i18next";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
-import { PartyFilterCombobox } from "./party-filter-combobox";
+import { ReportsPartyCombobox } from "@/components/reports/party-statement/reports-party-combobox";
 import { isCurrentBusinessArchived } from "@/utils";
 
 const sortByOptions = [
@@ -129,7 +129,13 @@ function Filter({
             </SelectContent>
           </Select>
           {setParty && (
-            <PartyFilterCombobox value={party} onChange={setParty} />
+            <ReportsPartyCombobox
+              value={party}
+              autoFocus={false}
+              onChange={setParty}
+              className="w-auto min-w-[80px] max-w-[220px] pr-8 [field-sizing:content] placeholder:text-default"
+              contentClassname="w-[300px]"
+            />
           )}
           <Select
             value={selectedPaymentMode}
