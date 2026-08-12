@@ -208,7 +208,11 @@ function CreateEditExpenseForm({
           : String(detailTaxPercent),
       taxAmount: "",
     },
-    charges: additionalCharges,
+    charges:
+      additionalCharges?.map((c) => ({
+        title: c.title,
+        charge: Number(c.charge),
+      })) || [],
     roundOff: Math.abs(detailRoundOff) || "",
     totalAmount: Number(transactionDetail?.total_amount) || "",
     paidAmount: Number(transactionDetail?.used_amount) || "",

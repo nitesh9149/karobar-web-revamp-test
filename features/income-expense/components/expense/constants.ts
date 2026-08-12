@@ -32,7 +32,7 @@ export interface ExpenseItemFormValue {
   rateType: ExpenseRateType;
   discountPercent: number | string;
   discountAmount: number | string;
-  taxPercent: string;
+  taxPercent?: string;
   taxAmount: number | string;
   amount: number | string;
 }
@@ -62,9 +62,10 @@ export function mapBreakdownItemToFormValue(
         : EXPENSE_RATE_TYPE.without,
     discountPercent: Number(item?.discount_percent) || "",
     discountAmount: Number(item?.discount_amount) || "",
+    // left undefined so the tax Select stays unmatched and shows its placeholder
     taxPercent:
       item?.tax_percent === null || item?.tax_percent === undefined
-        ? "None"
+        ? undefined
         : String(item.tax_percent),
     taxAmount: Number(item?.tax_amount) || "",
     amount: Number(item?.amount) || Number(item?.quantity) * Number(item?.rate),
