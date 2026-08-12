@@ -20,6 +20,7 @@ import {
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { ExpenseDetailDialog } from "@/features/income-expense/components/expense/expense-detail-dialog";
+import { useBusinessStore } from "@/stores/business";
 
 const TRANSACTION_TYPE_WITH_CURSOR_POINTER = [
   "payment-in",
@@ -45,6 +46,9 @@ const TransactionRowWrapper = ({
   disableDialogTransactionTypes = [],
 }) => {
   const { t } = useTranslation();
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business?.isPersonalFinance,
+  );
   const [isSalesOpen, _setSalesOpen] = useState(false);
   const [hideDialogOnImagePreview, setHideDialogOnImagePreview] =
     useState(false);
@@ -166,7 +170,7 @@ const TransactionRowWrapper = ({
       )}
 
       {isPermissionViewIncomeExpense &&
-        (transaction?.type === "expense" ? (
+        (transaction?.type === "expense" && !isPersonalFinance ? (
           <ExpenseDetailDialog
             idx={transaction.idx}
             open={isIncomeExpenseOpen}

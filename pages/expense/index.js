@@ -22,12 +22,15 @@ import {
   sortByOptions,
 } from "@/features/income-expense/components/filter";
 import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
+import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { DialogTrigger } from "@/components/ui/dialog";
 import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
@@ -84,6 +87,9 @@ export default function ExpensesPage() {
 
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",
+  );
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business?.isPersonalFinance,
   );
   return (
     <>
@@ -155,21 +161,52 @@ export default function ExpensesPage() {
             {isPermissionCreateIncomeExpense &&
               !isCurrentBusinessArchived() && (
                 <EmptyFooter>
-                  <ButtonLink
-                    iconStart={PlusIcon}
-                    size="2"
-                    href="/expense/create"
-                    onClick={() => {
-                      mixpanel.trackTransactionCTA({
-                        isBtn: true,
-                        type: TRANSACTION_TYPE.expense,
-                      });
-                    }}
-                  >
-                    {t("addNewFill", {
-                      text: t(INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"]),
-                    })}
-                  </ButtonLink>
+                  {isPersonalFinance ? (
+                    <AddEditIncomeExpenseDialog
+                      type="expense"
+                      isDisableSaveAndAddnew={true}
+                      isSerialLoading={isSerialLoading || isSerialFetching}
+                      paymentMethods={paymentMethods}
+                      prevSerialNumber={prevSerialNumber}
+                    >
+                      <DialogTrigger asChild>
+                        <Button
+                          iconStart={PlusIcon}
+                          size="2"
+                          onClick={() => {
+                            mixpanel.trackTransactionCTA({
+                              isBtn: true,
+                              type: TRANSACTION_TYPE.expense,
+                            });
+                          }}
+                        >
+                          {t("addNewFill", {
+                            text: t(
+                              INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
+                            ),
+                          })}
+                        </Button>
+                      </DialogTrigger>
+                    </AddEditIncomeExpenseDialog>
+                  ) : (
+                    <ButtonLink
+                      iconStart={PlusIcon}
+                      size="2"
+                      href="/expense/create"
+                      onClick={() => {
+                        mixpanel.trackTransactionCTA({
+                          isBtn: true,
+                          type: TRANSACTION_TYPE.expense,
+                        });
+                      }}
+                    >
+                      {t("addNewFill", {
+                        text: t(
+                          INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
+                        ),
+                      })}
+                    </ButtonLink>
+                  )}
                 </EmptyFooter>
               )}
           </Empty>

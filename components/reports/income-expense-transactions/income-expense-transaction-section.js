@@ -45,6 +45,7 @@ import { IncomeExpenseTransactionPdf } from "./income-expense-transaction-pdf";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { BodySm } from "@/components/ui/typography";
+import { useBusinessStore } from "@/stores/business";
 
 const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
   {
@@ -80,6 +81,9 @@ const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
 
 const IncomeExpenseTransactionSection = () => {
   const { t } = useTranslation();
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business?.isPersonalFinance,
+  );
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [party, setParty] = useState("");
@@ -223,7 +227,7 @@ const IncomeExpenseTransactionSection = () => {
                 </SelectContent>
               </Select>
             )}
-            {selectedType === "expense" && (
+            {selectedType === "expense" && !isPersonalFinance && (
               <ReportsPartyCombobox
                 value={party}
                 autoFocus={false}
