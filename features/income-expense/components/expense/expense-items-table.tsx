@@ -264,7 +264,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
         )}
       />
       <TableCell className="relative h-14 min-w-0 p-0 border border-border md:min-w-0 text-16 w-[18%]">
-        <div className="flex h-full w-full">
+        <div className="flex w-full h-full">
           <FormField
             control={form.control}
             name={`expenseItems.${index}.discountPercent`}
@@ -465,7 +465,7 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
         <Select value={rateType} onValueChange={onRateTypeChange}>
           <SelectTrigger
             intent="ghost"
-            className="flex-shrink-0 h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none w-auto text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
+            className="flex-shrink-0 w-auto h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
           >
             <SelectValue />
           </SelectTrigger>
@@ -576,8 +576,8 @@ function ExpenseAmountCell({ value, onDeleteClick }) {
   const decimalSeparator = parts.find((part) => part.type === "decimal")!.value;
 
   return (
-    <TableCell className="p-0 h-14 border-border border border-x-0 text-16 ">
-      <div className="flex items-center px-2 h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus ">
+    <TableCell className="p-0 border h-14 border-border border-x-0 text-16 ">
+      <div className="flex items-center h-full px-2 overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus ">
         {startIcon && (
           <span className="flex items-center pointer-events-none text-default">
             {startIcon}
@@ -592,13 +592,13 @@ function ExpenseAmountCell({ value, onDeleteClick }) {
           )}
         />
         {endIcon && (
-          <span className="text-default flex items-center pointer-events-none">
+          <span className="flex items-center pointer-events-none text-default">
             {endIcon}
           </span>
         )}
         <span
           onClick={onDeleteClick}
-          className="flex items-center cursor-pointer text-icon-error hover:text-icon-error pl-2"
+          className="flex items-center pl-2 cursor-pointer text-icon-error hover:text-icon-error"
         >
           <Tooltip>
             <TooltipTrigger asChild>
