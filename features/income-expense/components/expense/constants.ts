@@ -32,21 +32,21 @@ export interface ExpenseItemFormValue {
   rateType: ExpenseRateType;
   discountPercent: number | string;
   discountAmount: number | string;
-  taxPercent: string;
+  taxPercent?: string;
   taxAmount: number | string;
   amount: number | string;
 }
 
 export interface ExpenseItemBreakdown {
-  name: string;
-  quantity: number;
-  rate: number;
-  rate_type?: ExpenseRateType;
-  discount_percent?: string | number;
-  discount_amount?: string | number;
+  name?: string | null;
+  quantity?: number | null;
+  rate?: number | null;
+  rate_type?: ExpenseRateType | null;
+  discount_percent?: string | number | null;
+  discount_amount?: string | number | null;
   tax_percent?: string | number | null;
-  tax_amount?: string | number;
-  amount?: string | number;
+  tax_amount?: string | number | null;
+  amount?: string | number | null;
 }
 
 export function mapBreakdownItemToFormValue(
@@ -62,39 +62,43 @@ export function mapBreakdownItemToFormValue(
         : EXPENSE_RATE_TYPE.without,
     discountPercent: Number(item?.discount_percent) || "",
     discountAmount: Number(item?.discount_amount) || "",
+    // left undefined so the tax Select stays unmatched and shows its placeholder
     taxPercent:
       item?.tax_percent === null || item?.tax_percent === undefined
-        ? "None"
+        ? undefined
         : String(item.tax_percent),
     taxAmount: Number(item?.tax_amount) || "",
     amount: Number(item?.amount) || Number(item?.quantity) * Number(item?.rate),
   };
 }
 
+function toNullableNumber(value: number | string) {
+  if (value === "" || value === null || value === undefined) return null;
+  const parsed = Number(value);
+  return Number.isNaN(parsed) ? null : parsed;
+}
+
 export function mapFormValueToBreakdownItem(
   item: ExpenseItemFormValue,
 ): ExpenseItemBreakdown {
+  const quantity = toNullableNumber(item.quantity);
+  const rate = toNullableNumber(item.rate);
+  const amount = toNullableNumber(item.amount);
   const discountPercent = Number(item.discountPercent) || 0;
   const discountAmount = Number(item.discountAmount) || 0;
   const hasTax = item.taxPercent !== "None" && Boolean(item.taxPercent);
 
-  // optional keys are omitted rather than sent as null/0, matching the API sample
+  // every key is always sent; an empty field goes as null so the API clears it
   return {
-    name: item.name,
-    quantity: Number(item.quantity),
-    rate: Number(item.rate),
-    rate_type: item.rateType,
-    amount: Number(item.amount || 0).toFixed(2),
-    ...(discountPercent > 0 && {
-      discount_percent: String(discountPercent),
-    }),
-    ...(discountAmount > 0 && {
-      discount_amount: discountAmount.toFixed(2),
-    }),
-    ...(hasTax && {
-      // sent verbatim: it is a tax-rate option key ("13.00"), not a plain number
-      tax_percent: item.taxPercent,
-      tax_amount: (Number(item.taxAmount) || 0).toFixed(2),
-    }),
+    name: item.name || null,
+    quantity,
+    rate,
+    rate_type: item.rateType || null,
+    amount: amount === null ? null : amount.toFixed(2),
+    discount_percent: discountPercent > 0 ? String(discountPercent) : null,
+    discount_amount: discountAmount > 0 ? discountAmount.toFixed(2) : null,
+    // sent verbatim: it is a tax-rate option key ("13.00"), not a plain number
+    tax_percent: hasTax ? item.taxPercent : null,
+    tax_amount: hasTax ? (Number(item.taxAmount) || 0).toFixed(2) : null,
   };
 }

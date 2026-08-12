@@ -57,11 +57,15 @@ import { useInfiniteTransactions } from "@/features/transaction/queries-mutation
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { useTranslation } from "next-i18next";
+import { useBusinessStore } from "@/stores/business";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
 function IncomeExpenseTransactions({ type = "expense" }) {
   const router = useRouter();
   const { t } = useTranslation();
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business?.isPersonalFinance,
+  );
 
   const [search, setSearch] = useState("");
   const [selectedSortBy, setSelectedSortBy] = useState("");
@@ -172,7 +176,7 @@ function IncomeExpenseTransactions({ type = "expense" }) {
                           />
                         </TableCell>
                         <TableCell>
-                          {type === "expense" ? (
+                          {type === "expense" && !isPersonalFinance ? (
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <IconButtonLink

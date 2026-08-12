@@ -18,13 +18,14 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/utils";
+import { clampDecimalInput, cn } from "@/utils";
 import { IconButton } from "@/components/ui/icon-button";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { AddNewItemDialog } from "./add-new-item-dialog";
 import { currencies, CurrencyPositionEnum } from "@/config/region";
 import { useTranslation } from "@/lib/next-i18next";
+import { useDecimalSeparator } from "@/hooks/use-decimal-separator";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { usePartyWiseItemRate } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
@@ -32,7 +33,6 @@ import { useShallow } from "zustand/react/shallow";
 import { authAxios } from "@/lib/axios";
 import {
   buildUnits,
-  clampDecimalInput,
   createEmptyBillingItem,
   getDeletedTransactionItems,
 } from "./invoice-form-utils";
@@ -773,19 +773,6 @@ const InvoiceTableRow = ({
     </>
   );
 };
-
-// Locale decimal separator (e.g. "." or ",") derived from the user's country.
-function useDecimalSeparator() {
-  const country = useUserCountry();
-  const parts = new Intl.NumberFormat(
-    country.intlCodeForNumberFormat,
-  ).formatToParts(123.23);
-  return parts.find((part) => {
-    if (part.type === "decimal") {
-      return part.value;
-    }
-  })!.value;
-}
 
 // Currency prefix/suffix shown inside amount cells, based on the user's
 // currency-position preference.

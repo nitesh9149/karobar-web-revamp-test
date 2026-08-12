@@ -26,10 +26,12 @@ import {
 import { BodySm } from "@/components/ui/typography";
 import { CurrencyPositionEnum } from "@/config/region";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDecimalSeparator } from "@/hooks/use-decimal-separator";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { useTranslation } from "@/lib/next-i18next";
+import { useBusinessStore } from "@/stores/business";
 import { useUserStore } from "@/stores/user";
-import { cn } from "@/utils";
+import { clampDecimalInput, cn } from "@/utils";
 import React, { useEffect, useState } from "react";
 import { useFieldArray } from "react-hook-form";
 import {
@@ -139,6 +141,9 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
     editMode ? true : false,
   );
+  const quantityDecimalPlaces = useBusinessStore(
+    (state) => state.settings.inventorySettings?.decimalPlaces,
+  );
 
   const expenseItems = form.watch("expenseItems");
   const { setValue } = form;
@@ -230,6 +235,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
         render={({ field }) => (
           <ExpenseNumericCell
             className="w-[10%]"
+            decimalPlace={quantityDecimalPlaces ?? 2}
             value={field.value}
             onChange={(value) => {
               setIsDiscountAmountFocused(false);
@@ -264,7 +270,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
         )}
       />
       <TableCell className="relative h-14 min-w-0 p-0 border border-border md:min-w-0 text-16 w-[18%]">
-        <div className="flex h-full w-full">
+        <div className="flex w-full h-full">
           <FormField
             control={form.control}
             name={`expenseItems.${index}.discountPercent`}
@@ -352,37 +358,16 @@ function useNumericInputHandler({
   maxIntLength = null as number | null,
 }) {
   const country = useUserCountry();
+  const decimalSeparator = useDecimalSeparator();
 
-  const parts = new Intl.NumberFormat(
-    country.intlCodeForNumberFormat,
-  ).formatToParts(123.23);
-
-  const decimalSeparator = parts.find((part) => part.type === "decimal")!.value;
-
-  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
-  const intLength = maxIntLength ?? country.amountLength;
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let input = e.target.value;
-
-    input = input.replace(regex, "");
-
-    const inputParts = input.split(decimalSeparator);
-
-    if (inputParts[0].length > intLength) {
-      inputParts[0] = inputParts[0].substring(0, intLength);
-    }
-
-    if (inputParts.length > 1 && inputParts[1].length > decimalPlace) {
-      inputParts[1] = inputParts[1].substring(0, decimalPlace);
-    }
-
-    const output =
-      inputParts.length > 1
-        ? inputParts[0] + decimalSeparator + inputParts[1]
-        : inputParts[0];
-    onChange(output.replace(decimalSeparator, "."));
-  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    onChange(
+      clampDecimalInput(e.target.value, {
+        decimalSeparator,
+        amountLength: maxIntLength ?? country.amountLength,
+        decimalPlace,
+      }),
+    );
 
   return { handleChange, decimalSeparator };
 }
@@ -408,9 +393,16 @@ function useCurrencyAffixes() {
 const inputClassName =
   "p-3 w-full h-full rounded-none border-0 outline-none bg-background hover:bg-secondary focus:ring-1 focus:ring-focus focus:ring-offset-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none";
 
-function ExpenseNumericCell({ className, value, onChange, ...props }) {
+function ExpenseNumericCell({
+  className,
+  value,
+  onChange,
+  decimalPlace = 2,
+  ...props
+}) {
   const { handleChange, decimalSeparator } = useNumericInputHandler({
     onChange,
+    decimalPlace,
   });
 
   return (
@@ -465,7 +457,7 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
         <Select value={rateType} onValueChange={onRateTypeChange}>
           <SelectTrigger
             intent="ghost"
-            className="flex-shrink-0 h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none w-auto text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
+            className="flex-shrink-0 w-auto h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
           >
             <SelectValue />
           </SelectTrigger>
@@ -568,16 +560,11 @@ function ExpenseDiscountCell({ name, value, onChange }) {
 function ExpenseAmountCell({ value, onDeleteClick }) {
   const { t } = useTranslation();
   const { startIcon, endIcon } = useCurrencyAffixes();
-  const country = useUserCountry();
-
-  const parts = new Intl.NumberFormat(
-    country.intlCodeForNumberFormat,
-  ).formatToParts(123.23);
-  const decimalSeparator = parts.find((part) => part.type === "decimal")!.value;
+  const decimalSeparator = useDecimalSeparator();
 
   return (
-    <TableCell className="p-0 h-14 border-border border border-x-0 text-16 ">
-      <div className="flex items-center px-2 h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus ">
+    <TableCell className="p-0 border h-14 border-border border-x-0 text-16 ">
+      <div className="flex items-center h-full px-2 overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus ">
         {startIcon && (
           <span className="flex items-center pointer-events-none text-default">
             {startIcon}
@@ -592,13 +579,13 @@ function ExpenseAmountCell({ value, onDeleteClick }) {
           )}
         />
         {endIcon && (
-          <span className="text-default flex items-center pointer-events-none">
+          <span className="flex items-center pointer-events-none text-default">
             {endIcon}
           </span>
         )}
         <span
           onClick={onDeleteClick}
-          className="flex items-center cursor-pointer text-icon-error hover:text-icon-error pl-2"
+          className="flex items-center pl-2 cursor-pointer text-icon-error hover:text-icon-error"
         >
           <Tooltip>
             <TooltipTrigger asChild>

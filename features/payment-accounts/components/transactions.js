@@ -378,6 +378,9 @@ function Transactions() {
 
 function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   const { t } = useTranslation();
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business?.isPersonalFinance,
+  );
   const [open, setOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
@@ -581,6 +584,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         )}
 
       {TRANSACTION_TYPE.expense === transaction.type &&
+        !isPersonalFinance &&
         isPermissionViewIncomeExpense && (
           <ExpenseDetailDialog
             idx={transaction.idx}
@@ -589,7 +593,8 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           />
         )}
 
-      {TRANSACTION_TYPE.income === transaction.type &&
+      {(TRANSACTION_TYPE.income === transaction.type ||
+        (TRANSACTION_TYPE.expense === transaction.type && isPersonalFinance)) &&
         isPermissionViewIncomeExpense && (
           <Dialog open={open} onOpenChange={setOpen}>
             <IncomeExpenseDialogContent
@@ -664,7 +669,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   );
 }
 
-function getTransactionTypes(isPersonalFinance) {
+export function getTransactionTypes(isPersonalFinance) {
   const transactionTypes = [
     { label: "allTransactions", value: ALL_TRANSACTIONS },
     isPersonalFinance ? null : { label: "sales", value: "sale" },

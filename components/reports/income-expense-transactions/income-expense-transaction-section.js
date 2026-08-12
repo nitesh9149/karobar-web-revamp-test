@@ -43,6 +43,9 @@ import { formatDateToISOWithTime, getManualOrNumber } from "@/utils";
 import { useTranslation } from "@/lib/next-i18next";
 import { IncomeExpenseTransactionPdf } from "./income-expense-transaction-pdf";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
+import { BodySm } from "@/components/ui/typography";
+import { useBusinessStore } from "@/stores/business";
 
 const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
   {
@@ -78,8 +81,12 @@ const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
 
 const IncomeExpenseTransactionSection = () => {
   const { t } = useTranslation();
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business?.isPersonalFinance,
+  );
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [party, setParty] = useState("");
 
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
@@ -106,6 +113,7 @@ const IncomeExpenseTransactionSection = () => {
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
     category: category === "all" ? null : category,
+    party: selectedType === "expense" ? party?.idx || null : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -175,6 +183,7 @@ const IncomeExpenseTransactionSection = () => {
               onValueChange={(transactionType) => {
                 setSelectedType(transactionType);
                 setCategory("all");
+                setParty("");
                 mixpanel.trackViewReportFilters({
                   selectedType,
                   transactionType,
@@ -217,6 +226,22 @@ const IncomeExpenseTransactionSection = () => {
                   ))}
                 </SelectContent>
               </Select>
+            )}
+            {selectedType === "expense" && !isPersonalFinance && (
+              <ReportsPartyCombobox
+                value={party}
+                autoFocus={false}
+                placeholder="selectParty"
+                onChange={(value) => {
+                  setParty(value);
+                  mixpanel.trackViewReportFilters({
+                    selectedType,
+                    party: value?.idx,
+                  });
+                }}
+                className="w-auto min-w-[80px] max-w-[220px] pr-8 [field-sizing:content] placeholder:text-default cursor-pointer"
+                contentClassname="w-[300px]"
+              />
             )}
             <DateRangeFilter
               selected={selectedDate}
@@ -316,6 +341,9 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         {transaction?.category_title
           ? transaction.category_title
           : TABLE_FALLBACK_TEXT}
+        {transaction?.party_details?.name && (
+          <BodySm>{transaction.party_details.name}</BodySm>
+        )}
       </TableCell>
       <TableCell>
         {transaction?.from_account_name ? (

@@ -124,6 +124,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 
               const isTransactionPurchaseOrSaleReturn =
                 report.type === "purchase" || report.type === "sale-return";
+              const isTransactionExpense = report.type === "expense";
               const hasItems =
                 showItemsInPdf && report?.items && report.items.length > 0;
               return (
@@ -142,6 +143,9 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                           manualNumber: report.manual_number,
                           balanceAmount: report.balance_amount,
                         })}
+                        {isTransactionExpense && report?.category_title
+                          ? ` - ${report.category_title}`
+                          : ""}
                       </PDFTableCell>
                       {isSwitchActive && <PDFTableCell></PDFTableCell>}
                       {isSwitchActive ? (

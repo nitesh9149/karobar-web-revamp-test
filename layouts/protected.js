@@ -142,6 +142,9 @@ const personalFinanceRestrictedRoutes = [
   "/inventory/item-detail/[id]",
   "/inventory/[id]/edit",
 
+  "/expense/create",
+  "/expense/[id]",
+
   "/sales-invoices",
   "/sales-invoices/create",
   "/sales-invoices/[id]",
@@ -442,9 +445,9 @@ function ProtectedLayout({ children }) {
 
 const Loader = () => {
   return (
-    <div className="fixed inset-0 z-50  bg-overlay-overlay flex items-center justify-center">
-      <div className="flex items-center justify-center shadow-5 rounded-5 border border-border bg-secondary p-6">
-        <div className="flex gap-3 items-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-overlay">
+      <div className="flex items-center justify-center p-6 border shadow-5 rounded-5 border-border bg-secondary">
+        <div className="flex items-center gap-3">
           <span className="animate-spin">
             <svg
               aria-hidden

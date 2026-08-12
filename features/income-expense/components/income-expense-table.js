@@ -56,6 +56,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
+import { useBusinessStore } from "@/stores/business";
 import { BodyLg, BodySm } from "@/components/ui/typography";
 
 function IncomeExpenseTable({
@@ -219,7 +220,10 @@ const IncomeExpenseTableRow = ({
   mode,
 }) => {
   const { t } = useTranslation();
-  const isExpense = type === "expense";
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business?.isPersonalFinance,
+  );
+  const isExpense = type === "expense" && !isPersonalFinance;
   const [showExpenseDialog, setShowExpenseDialog] = useState(false);
   const [showPrefixDialog, togglePrefixDialog] = useToggle(false);
   const openCategoryDialog = () => {

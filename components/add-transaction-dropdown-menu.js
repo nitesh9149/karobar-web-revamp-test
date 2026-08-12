@@ -54,6 +54,7 @@ export function AddTransactionDropdownMenu({
   const { data: paymentAccounts } = usePaymentAccounts();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [incomeDialogOpen, setIncomeDialogOpen] = useState(false);
+  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false);
   const [paymentInDialogOpen, setPaymentInDialogOpen] = useState(false);
   const [paymentOutDialogOpen, setPaymentOutDialogOpen] = useState(false);
   const [adjustBalanceDialogOpen, setAdjustBalanceDialogOpen] = useState(false);
@@ -102,6 +103,7 @@ export function AddTransactionDropdownMenu({
           paymentInDialogOpen ||
           paymentOutDialogOpen ||
           incomeDialogOpen ||
+          expenseDialogOpen ||
           adjustBalanceDialogOpen
         }
       >
@@ -304,7 +306,9 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {hideExpense || !isPermissionCreateIncomeExpense ? null : (
+        {hideExpense ||
+        !isPermissionCreateIncomeExpense ||
+        isPersonalFinance ? null : (
           <DropdownMenuItemLink
             type="expense"
             party={party}
@@ -339,6 +343,19 @@ export function AddTransactionDropdownMenu({
           >
             {t("expense")}
           </DropdownMenuItemLink>
+        )}
+
+        {party ||
+        hideExpense ||
+        !isPermissionCreateIncomeExpense ||
+        !isPersonalFinance ? null : (
+          <IncomeExpenseDropdownMenuItem
+            type="expense"
+            open={expenseDialogOpen}
+            paymentAccounts={paymentAccounts}
+            onOpenChange={setExpenseDialogOpen}
+            closeDropdownMenu={closeDropdownMenu}
+          />
         )}
 
         {party ||

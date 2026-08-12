@@ -100,7 +100,9 @@ function CreateEditExpenseForm({
     Number(metaDetails.discount_amount ?? expenseDetails?.discount_amount) || 0;
 
   const detailTaxPercent =
-    metaDetails.tax_percent ?? expenseDetails?.tax_percent ?? null;
+    "tax_percent" in metaDetails
+      ? metaDetails.tax_percent
+      : (expenseDetails?.tax_percent ?? null);
 
   const detailRoundOff =
     Number(metaDetails.round_off ?? expenseDetails?.round_off) || 0;
@@ -206,7 +208,11 @@ function CreateEditExpenseForm({
           : String(detailTaxPercent),
       taxAmount: "",
     },
-    charges: additionalCharges,
+    charges:
+      additionalCharges?.map((c) => ({
+        title: c.title,
+        charge: Number(c.charge),
+      })) || [],
     roundOff: Math.abs(detailRoundOff) || "",
     totalAmount: Number(transactionDetail?.total_amount) || "",
     paidAmount: Number(transactionDetail?.used_amount) || "",
@@ -509,9 +515,8 @@ function CreateEditExpenseForm({
         "meta",
         JSON.stringify({
           details: {
-            ...(data.tax.taxPercent !== "None" && {
-              tax_percent: data.tax.taxPercent,
-            }),
+            tax_percent:
+              data.tax.taxPercent === "None" ? null : data.tax.taxPercent,
             discount_amount: data.discount.discountAmount || 0,
             round_off: isAddRoundOff ? data.roundOff : -data.roundOff,
             additional_charges: filledCharges,
