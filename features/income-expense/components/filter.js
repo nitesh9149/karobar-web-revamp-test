@@ -133,7 +133,7 @@ function Filter({
               value={party}
               autoFocus={false}
               onChange={setParty}
-              className="w-auto min-w-[80px] max-w-[220px] pr-8 [field-sizing:content] placeholder:text-default"
+              className="w-auto min-w-[80px] max-w-[220px] pr-8 [field-sizing:content] placeholder:text-default cursor-pointer"
               contentClassname="w-[300px]"
             />
           )}
