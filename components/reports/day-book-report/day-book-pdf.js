@@ -1,5 +1,7 @@
 import {
   PDF_FALLBACK_TEXT,
+  PDFBodySm,
+  PDFBodySmCompact,
   PDFHeaderSection,
   PDFTable,
   PDFTableCell,
@@ -8,7 +10,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, View } from "@react-pdf/renderer";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -98,6 +100,12 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                   </PDFTableCell>
                   <PDFTableCell flexBasis="15%">
                     {getNameFromTransactionType(report, t)}
+                    {report?.type === "expense" && report?.party_name && (
+                      <Text style={{ fontSize: 8, color: "#211F26" }}>
+                        {"\n"}
+                        {report.party_name}
+                      </Text>
+                    )}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.total_amount

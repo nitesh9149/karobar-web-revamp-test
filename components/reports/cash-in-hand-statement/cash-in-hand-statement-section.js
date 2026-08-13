@@ -38,6 +38,7 @@ import { getTransferBalanceMssg } from "@/features/reports/utils";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { BodySm } from "@/components/ui/typography";
 
 const CASH_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
@@ -221,11 +222,16 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               transaction.from_account_name,
               transaction.to_account_name,
             )
-          : translateTypeWithNumber({
+          : `${translateTypeWithNumber({
               type: transaction.type,
               manualNumber: transaction.manual_number,
               number: transaction.number,
-            })}
+            })} ${transaction?.type === TRANSACTION_TYPE.expense ? `- ${transaction?.category_title}` : ``} `}
+
+        {transaction?.type === TRANSACTION_TYPE.expense &&
+          transaction?.party_name && (
+            <BodySm className="mt-1">{` ${transaction.party_name}`}</BodySm>
+          )}
       </TableCell>
       <TableCell>
         {transaction?.note ? (

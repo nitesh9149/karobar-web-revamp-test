@@ -41,6 +41,7 @@ import mixpanel from "@/lib/mixpanel";
 import { formatDateToISOWithTime } from "@/utils";
 import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { BodySm } from "@/components/ui/typography";
 
 const DayBookReportSection = ({ type }) => {
   const { t } = useTranslation();
@@ -246,6 +247,9 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       </TableCell>
       <TableCell className="max-w-48">
         {getNameFromTransactionType(transaction, t)}
+        {transaction?.type === "expense" && transaction?.party_name && (
+          <BodySm className="mt-1">{` ${transaction.party_name}`}</BodySm>
+        )}
       </TableCell>
       <TableCell>
         {transaction?.total_amount
