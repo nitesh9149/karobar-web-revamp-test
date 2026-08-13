@@ -299,6 +299,7 @@ const IncomeExpenseTransactionSection = () => {
                     transactionData?.map((transaction) => (
                       <TransactionRow
                         key={transaction.idx}
+                        party={party}
                         transaction={transaction}
                         paymentMethods={paymentMethods}
                       />
@@ -315,7 +316,7 @@ const IncomeExpenseTransactionSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, paymentMethods }) => {
+const TransactionRow = ({ transaction, paymentMethods, party }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const translatedTypeWithNo = useTranslatedTypeWithNumber()({
     type: transaction.type,
@@ -341,7 +342,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
         {transaction?.category_title
           ? transaction.category_title
           : TABLE_FALLBACK_TEXT}
-        {transaction?.party_details?.name && (
+        {transaction?.party_details?.name && !Boolean(party) && (
           <BodySm>{transaction.party_details.name}</BodySm>
         )}
       </TableCell>

@@ -107,7 +107,7 @@ const ReportTypePage = () => {
       Comp = VATSalesReportSection;
       type = "sale";
       break;
-    case "tax-purchase":
+    case "tax-purchase-expense":
       Comp = VATSalesReportSection;
       type = "purchase";
       break;
