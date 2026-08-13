@@ -56,6 +56,7 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { BodySm } from "@/components/ui/typography";
 
 export const TRANSACTION_TYPES = [
   "sale",
@@ -529,6 +530,10 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       </TableCell>
       <TableCell className="max-w-48">
         {getNameFromTransactionType(transaction, t)}
+        {transaction?.type === "expense" &&
+          transaction?.party_details?.name && (
+            <BodySm className="mt-1">{` ${transaction.party_details.name}`}</BodySm>
+          )}
       </TableCell>
       <TableCell>
         {Number(transaction?.total_amount)
