@@ -1178,7 +1178,7 @@
   "emptyFileDesc": "ফাইলটি খালি বলে মনে হচ্ছে। দয়া করে বৈধ আইটেমসহ ফাইল আপলোড করুন এবং আবার চেষ্টা করুন।",
   "serverError": "সার্ভার ত্রুটি",
   "serverErrorDesc": "সার্ভারে ত্রুটি ঘটেছে বলে মনে হচ্ছে।",
-  "customerSlashSupplier": "গ্রাহক/সরবরাহকারী",
+  "customerSlashSupplierSlashOthers": "গ্রাহক/সরবরাহকারী/অন্যান্য",
   "receivableSlashPayable": "প্রাপ্য/পরিশোধযোগ্য",
   "isNotAValidChoiceFill": "{{ choice }} একটি সঠিক বিকল্প নয়",
   "itemsToImport": "আমদানি করার আইটেমসমূহ",

@@ -1178,7 +1178,7 @@
   "emptyFileDesc": "फाइलमा कुनै रेकर्डहरु छैन। कृपया सही रेकर्ड भएको फाइल अपलोड गरी फेरि प्रयास गर्नुहोस्।",
   "serverError": "सर्भर इरर",
   "serverErrorDesc": "सर्भरमा इरर भएको जस्तो देखिन्छ।",
-  "customerSlashSupplier": "ग्राहक / सप्लायर ",
+  "customerSlashSupplierSlashOthers": "ग्राहक / सप्लायर / अन्य",
   "receivableSlashPayable": "तपाईंले पाउनुपर्ने/तपाईंले दिनुपर्ने",
   "isNotAValidChoiceFill": "{{choice}} अप्सनमा छैन",
   "itemsToImport": "इम्पोर्ट हुने सामानहरू",

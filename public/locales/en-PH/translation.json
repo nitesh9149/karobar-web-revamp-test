@@ -1178,7 +1178,7 @@
   "emptyFileDesc": "It seems like the file is empty. Please upload file with valid items & try again.",
   "serverError": "Server Error",
   "serverErrorDesc": "It seems like there was an error in the server.",
-  "customerSlashSupplier": "Customer/Supplier",
+  "customerSlashSupplierSlashOthers": "Customer/Supplier/Others",
   "receivableSlashPayable": "Receivable/Payable",
   "isNotAValidChoiceFill": "{{ choice}} is not a valid choice",
   "itemsToImport": "Items to Import",

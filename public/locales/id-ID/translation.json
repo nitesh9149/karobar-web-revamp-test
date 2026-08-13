@@ -1178,7 +1178,7 @@
   "emptyFileDesc": "Sepertinya file Anda kosong. Silakan unggah file yang berisi data item yang valid lalu coba lagi.",
   "serverError": "Kesalahan Server",
   "serverErrorDesc": "Sepertinya terjadi kesalahan pada server.",
-  "customerSlashSupplier": "Pelanggan/Pemasok",
+  "customerSlashSupplierSlashOthers": "Pelanggan/Pemasok/Lainnya",
   "receivableSlashPayable": "Piutang/Utang",
   "isNotAValidChoiceFill": "{{ choice }} bukan pilihan yang valid",
   "itemsToImport": "Item untuk Diimpor",
