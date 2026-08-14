@@ -275,7 +275,13 @@ const AllTransactionsReportSection = ({ type }) => {
     },
     {
       column: "name",
-      accessor: (value) => getNameFromTransactionType(value, t),
+      accessor: (value) => {
+        const name = getNameFromTransactionType(value, t);
+
+        return value?.type === "expense" && value?.party_details?.name
+          ? `${name} (${value.party_details.name})`
+          : name;
+      },
     },
     {
       type: "amount",

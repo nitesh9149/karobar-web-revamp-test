@@ -47,7 +47,7 @@ import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox"
 import { BodySm } from "@/components/ui/typography";
 import { useBusinessStore } from "@/stores/business";
 
-const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
+const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = (hasPartyFilter) => [
   {
     type: "date",
     column: "date",
@@ -63,7 +63,13 @@ const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
     accessor: (value) => value?.type_title,
   },
 
-  { column: "category", accessor: (value) => value?.category_title },
+  {
+    column: "category",
+    accessor: (value) =>
+      value?.party_name && !hasPartyFilter
+        ? `${value?.category_title ?? ""} (${value.party_name})`
+        : value?.category_title,
+  },
 
   { column: "paymentMode", accessor: (value) => value?.from_account_name },
   {
@@ -146,7 +152,7 @@ const IncomeExpenseTransactionSection = () => {
   return (
     <>
       <div className="h-full mb-6">
-        <div className="space-y-4 h-full">
+        <div className="h-full space-y-4">
           <ReportSectionHeaders
             count={transactionCount}
             title="incomeExpenseReport"
@@ -163,13 +169,14 @@ const IncomeExpenseTransactionSection = () => {
               category:
                 categories?.find((cat) => cat.idx === category)?.name ||
                 t("allCategory"),
+              hasPartyFilter: Boolean(party),
             }}
-            columnMap={INCOME_EXPENSE_TRANSACTION_COLUMN_MAP()}
+            columnMap={INCOME_EXPENSE_TRANSACTION_COLUMN_MAP(Boolean(party))}
             fetchFn={getReportsCombinedIncomeExpenseTransactions}
             querykeyFn={transactionRelatedKeys.incomeExpenseInfiniteList}
             pdfComponent={IncomeExpenseTransactionPdf}
           />
-          <div className="flex items-start justify-start flex-wrap gap-3">
+          <div className="flex flex-wrap items-start justify-start gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
                 size="slim"
@@ -335,15 +342,15 @@ const TransactionRow = ({ transaction, paymentMethods, party }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell className="max-w-48 break-words">
+      <TableCell className="break-words max-w-48">
         {translatedTypeWithNo || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-44">
         {transaction?.category_title
           ? transaction.category_title
           : TABLE_FALLBACK_TEXT}
-        {transaction?.party_details?.name && !Boolean(party) && (
-          <BodySm>{transaction.party_details.name}</BodySm>
+        {transaction?.party_name && !Boolean(party) && (
+          <BodySm>{transaction.party_name}</BodySm>
         )}
       </TableCell>
       <TableCell>

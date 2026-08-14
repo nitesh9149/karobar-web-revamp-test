@@ -1,7 +1,5 @@
 import {
   PDF_FALLBACK_TEXT,
-  PDFBodySm,
-  PDFBodySmCompact,
   PDFHeaderSection,
   PDFTable,
   PDFTableCell,
@@ -10,16 +8,15 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
+import { useBridgeContext } from "@/context/bridge-context";
 import { Document, Page, Text, View } from "@react-pdf/renderer";
-import React from "react";
+import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 import {
-  ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
+  ReportPDFLabelValueDisplay,
   ReportPDFSeparator,
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
-import { useBridgeContext } from "@/context/bridge-context";
-import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();

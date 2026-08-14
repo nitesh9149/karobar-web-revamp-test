@@ -95,13 +95,17 @@ const PartyStatementReportSection = () => {
     { column: "date", accessor: (value) => value?.date, type: "date" },
     {
       column: "transaction",
-      accessor: (value) =>
-        translateTypeWithNumber({
+      accessor: (value) => {
+        const transaction = translateTypeWithNumber({
           type: value.type,
           number: value.number,
           manualNumber: value.manual_number,
           balanceAmount: value.balance_amount,
-        }),
+        });
+        return value?.type === "expense" && value?.category_title
+          ? `${transaction} - ${value.category_title}`
+          : transaction;
+      },
     },
     {
       column: "remarks",
@@ -409,6 +413,8 @@ const TransactionRow = ({
   const isTransactionPurchaseOrSaleReturn =
     transaction.type === "purchase" || transaction.type === "sale-return";
 
+  const isTransactionExpense = transaction.type === "expense";
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -435,6 +441,9 @@ const TransactionRow = ({
           manualNumber: transaction.manual_number,
           balanceAmount: transaction.balance_amount,
         })}
+        {isTransactionExpense && transaction?.category_title
+          ? ` - ${transaction.category_title}`
+          : ""}
       </TableCell>
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>

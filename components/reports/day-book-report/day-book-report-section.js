@@ -65,7 +65,13 @@ const DayBookReportSection = ({ type }) => {
     },
     {
       column: "name",
-      accessor: (value) => getNameFromTransactionType(value, t),
+      accessor: (value) => {
+        const name = getNameFromTransactionType(value, t);
+
+        return value?.type === "expense" && value?.party_name
+          ? `${name} (${value.party_name})`
+          : name;
+      },
     },
     {
       type: "amount",
