@@ -240,9 +240,9 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                           <TableHead className="w-[120px] text-right">
                             {t("discount")}
                           </TableHead>
-                          <TableHead className="w-[120px] text-right">
+                          {/* <TableHead className="w-[120px] text-right">
                             {t("tax")}
-                          </TableHead>
+                          </TableHead> */}
                           <TableHead className="w-[130px] text-right">
                             {t("amount")}
                           </TableHead>
@@ -295,7 +295,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                                 </span>
                               )}
                             </TableCell>
-                            <TableCell className="min-w-0 text-right">
+                            {/* <TableCell className="min-w-0 text-right">
                               {Number(item?.tax_amount) ? (
                                 <span className="inline-flex flex-col">
                                   {currencyFormatter(Number(item?.tax_amount))}
@@ -311,7 +311,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                                   {TABLE_FALLBACK_TEXT}
                                 </span>
                               )}
-                            </TableCell>
+                            </TableCell> */}
                             <TableCell className="min-w-0 font-medium text-right">
                               {currencyFormatter(
                                 Number(
@@ -348,17 +348,17 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                                 currencyFormatter(totalDiscountAmount)}
                             </BodySm>
                           </TableCell>
-                          <TableCell
-                            className={cn(
-                              "min-w-0 py-3 text-right",
-                              SUBTOTAL_CLASSNAME,
-                            )}
-                          >
-                            <BodySm className="font-medium text-default">
-                              {totalTaxAmount > 0 &&
-                                currencyFormatter(totalTaxAmount)}
-                            </BodySm>
-                          </TableCell>
+                          {/* <TableCell
+                              className={cn(
+                                "min-w-0 py-3 text-right",
+                                SUBTOTAL_CLASSNAME,
+                              )}
+                            >
+                              <BodySm className="font-medium text-default">
+                                {totalTaxAmount > 0 &&
+                                  currencyFormatter(totalTaxAmount)}
+                              </BodySm>
+                            </TableCell> */}
                           <TableCell
                             className={cn(
                               "min-w-0 py-3 text-right",

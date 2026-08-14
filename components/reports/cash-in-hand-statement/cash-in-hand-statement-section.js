@@ -44,10 +44,25 @@ const CASH_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
   {
     column: "particular",
-    accessor: ({ type, type_title, from_account_name, to_account_name }) =>
-      type === TRANSACTION_TYPE.transferBalance
-        ? getTransferBalanceMssg(from_account_name, to_account_name)
-        : type_title,
+    accessor: ({
+      type,
+      type_title,
+      from_account_name,
+      to_account_name,
+      category_title,
+      party_name,
+    }) => {
+      if (type === TRANSACTION_TYPE.transferBalance) {
+        return getTransferBalanceMssg(from_account_name, to_account_name);
+      }
+
+      if (type !== TRANSACTION_TYPE.expense) return type_title;
+
+      const category = category_title ? ` - ${category_title}` : "";
+      const party = party_name ? ` (${party_name})` : "";
+
+      return `${type_title}${category}${party}`;
+    },
   },
   {
     column: "billNo",

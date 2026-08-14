@@ -125,8 +125,8 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
               const isTransactionPurchaseOrSaleReturn =
                 report.type === "purchase" || report.type === "sale-return";
               const isTransactionExpense = report.type === "expense";
-              const hasItems =
-                showItemsInPdf && report?.items && report.items.length > 0;
+              const items = showItemsInPdf ? getStatementItems(report) : [];
+              const hasItems = items.length > 0;
               return (
                 <Fragment key={report.idx}>
                   <View wrap={false}>
@@ -221,7 +221,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
                     )}
                   </View>
 
-                  {hasItems && <BillingItemsDataRows items={report.items} />}
+                  {hasItems && <BillingItemsDataRows items={items} />}
 
                   {report?.note ? (
                     <PDFTableRow>
@@ -239,6 +239,28 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
       </Page>
     </Document>
   );
+};
+
+const getStatementItems = (report) => {
+  if (report?.items?.length) {
+    return report.items;
+  }
+
+  const breakdown =
+    report?.details?.meta?.income_expense_title_breakdown ??
+    report?.meta?.income_expense_title_breakdown ??
+    report?.income_expense_title_breakdown ??
+    [];
+
+  return breakdown.map((item) => ({
+    item_name: item?.name,
+    total: item?.amount ?? Number(item?.quantity) * Number(item?.rate),
+    quantity: item?.quantity,
+    unit: "",
+    rate: item?.rate,
+    discount_amount: item?.discount_amount,
+    discount_percent: item?.discount_percent,
+  }));
 };
 
 const BillingItemsHeaderRow = ({ pdfStyle, scale }) => {
@@ -299,7 +321,7 @@ const BillingItemsDataRows = ({ items }) => {
           {currencyPositionFormatter(item.total)}
         </PDFTableCellItem>
         <PDFTableCellItem>
-          {`${quantityFormatter(item.quantity)} ${item.unit}`}
+          {`${quantityFormatter(item.quantity)} ${item.unit ?? ""}`.trim()}
         </PDFTableCellItem>
         <PDFTableCellItem>
           {currencyPositionFormatter(item.rate)}

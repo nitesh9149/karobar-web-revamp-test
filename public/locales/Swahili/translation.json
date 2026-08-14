@@ -1178,7 +1178,7 @@
   "emptyFileDesc": "Inaonekana faili halina kitu. Weka vitu kwenye faili na ujaribu tena.",
   "serverError": "Tatizo la Seva",
   "serverErrorDesc": "Kuna tatizo kwenye seva.",
-  "customerSlashSupplier": "Mteja/Muuza",
+  "customerSlashSupplierSlashOthers": "Mteja/Muuza/Wengine",
   "receivableSlashPayable": "Kudai/Kudaiwa",
   "isNotAValidChoiceFill": "{{ choice}} sio chaguo sahihi",
   "itemsToImport": "Bidhaa za Kuingiza",

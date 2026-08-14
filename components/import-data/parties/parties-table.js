@@ -89,7 +89,7 @@ const partyColumnMap = {
 const partyColumnsTransKeyMapping = {
   "party name": "partyName",
   "phone number": "phoneNumber",
-  "customer/supplier": "customerSlashSupplier",
+  "customer/supplier": "customerSlashSupplierSlashOthers",
   "opening balance": "openingBalance",
   "receivable/payable": "receivableSlashPayable",
   address: "address",
