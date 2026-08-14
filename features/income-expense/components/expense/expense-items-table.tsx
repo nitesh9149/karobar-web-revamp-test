@@ -96,7 +96,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
             <TableHead className="border-r border-border">
               {t("discount")}
             </TableHead>
-            <TableHead className="border-r border-border">{t("tax")}</TableHead>
+            {/* <TableHead className="border-r border-border">{t("tax")}</TableHead> */}
             <TableHead>{t("amount")}</TableHead>
           </TableRow>
         </TableHeader>
@@ -116,7 +116,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
               {addItemButton}
             </TableCell>
             <TableCell
-              colSpan={4}
+              colSpan={3}
               className="py-0 border-l bg-secondary border-border"
             >
               <BodySm className="font-medium text-default">
@@ -234,7 +234,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
         name={`expenseItems.${index}.quantity`}
         render={({ field }) => (
           <ExpenseNumericCell
-            className="w-[10%]"
+            className="w-[15%]"
             decimalPlace={quantityDecimalPlaces ?? 2}
             value={field.value}
             onChange={(value) => {
@@ -324,7 +324,8 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
           />
         </div>
       </TableCell>
-      <FormField
+      {/* Currently, the tax selection is commented out, it will be enabled in the future */}
+      {/* <FormField
         control={form.control}
         name={`expenseItems.${index}.taxPercent`}
         render={({ field }) => (
@@ -335,7 +336,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
             taxAmount={taxAmount}
           />
         )}
-      />
+      /> */}
       <FormField
         control={form.control}
         name={`expenseItems.${index}.amount`}
@@ -430,7 +431,7 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
   const { startIcon, endIcon } = useCurrencyAffixes();
 
   return (
-    <TableCell className="relative p-0 h-14 border-border border w-[15%] text-16">
+    <TableCell className="relative p-0 h-14 border-border border w-[10%] text-16">
       <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
         <div className="relative flex-grow min-h-0">
           {startIcon && (
@@ -454,7 +455,8 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
             </span>
           )}
         </div>
-        <Select value={rateType} onValueChange={onRateTypeChange}>
+        {/* currently, the rate type selection is commented out, it will be enabled in the future */}
+        {/* <Select value={rateType} onValueChange={onRateTypeChange}>
           <SelectTrigger
             intent="ghost"
             className="flex-shrink-0 w-auto h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
@@ -468,7 +470,7 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
               </SelectItemWithItemText>
             ))}
           </SelectContent>
-        </Select>
+        </Select> */}
       </div>
     </TableCell>
   );
