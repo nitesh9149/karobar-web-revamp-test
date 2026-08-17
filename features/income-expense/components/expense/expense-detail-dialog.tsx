@@ -50,6 +50,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { cn, isCurrentBusinessArchived } from "@/utils";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const COLUMN_DIVIDER_CLASSNAME =
   "[&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-border";
@@ -148,6 +149,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
   const hasParty = Boolean(expenseDetail?.party);
   const partyBalance = expenseDetail?.party_details?.balance;
   const partyStatus = getPartyStatus(Number(partyBalance));
+  const quantityFormatter = useQuantityFormatter();
 
   const imagesForPreview =
     expenseDetail?.images?.map((image) => image.image) ?? [];
@@ -169,8 +171,8 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
           <>
             <DialogContentBorderedScrollableArea className="p-0 -my-0">
               <div className="p-6 space-y-6">
-                <div className="flex flex-wrap justify-between gap-6">
-                  <ul className="space-y-3">
+                <div className="flex justify-between gap-40">
+                  <ul className="grid min-w-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3">
                     <DetailListItem label={t("category")}>
                       {expenseDetail?.category_name || TABLE_FALLBACK_TEXT}
                     </DetailListItem>
@@ -203,7 +205,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                       </>
                     )}
                   </ul>
-                  <ul className="space-y-3">
+                  <ul className="grid flex-shrink-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3">
                     <DetailListItem label={`${t("expenseNo")}.`}>
                       #{expenseNumber}
                     </DetailListItem>
@@ -264,9 +266,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                               {item?.name}
                             </TableCell>
                             <TableCell className="min-w-0 text-center">
-                              {numberFormatter(
-                                decimalFormatter(Number(item?.quantity)),
-                              )}
+                              {quantityFormatter(item?.quantity)}
                             </TableCell>
                             <TableCell className="min-w-0 text-right">
                               {currencyFormatter(Number(item?.rate))}
@@ -547,9 +547,11 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
 
 function DetailListItem({ label, children }) {
   return (
-    <li className="flex items-baseline gap-4">
-      <BodySm className="w-[110px] flex-shrink-0">{label}:</BodySm>
-      <BodySm className="font-medium text-default">{children}</BodySm>
+    <li className="contents">
+      <BodySm className="leading-5 whitespace-nowrap">{label}:</BodySm>
+      <BodySm className="min-w-0 font-medium leading-5 break-words text-default">
+        {children}
+      </BodySm>
     </li>
   );
 }
