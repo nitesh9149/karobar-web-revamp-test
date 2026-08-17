@@ -50,6 +50,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { cn, isCurrentBusinessArchived } from "@/utils";
+import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const COLUMN_DIVIDER_CLASSNAME =
   "[&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-border";
@@ -148,6 +149,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
   const hasParty = Boolean(expenseDetail?.party);
   const partyBalance = expenseDetail?.party_details?.balance;
   const partyStatus = getPartyStatus(Number(partyBalance));
+  const quantityFormatter = useQuantityFormatter();
 
   const imagesForPreview =
     expenseDetail?.images?.map((image) => image.image) ?? [];
@@ -264,9 +266,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                               {item?.name}
                             </TableCell>
                             <TableCell className="min-w-0 text-center">
-                              {numberFormatter(
-                                decimalFormatter(Number(item?.quantity)),
-                              )}
+                              {quantityFormatter(item?.quantity)}
                             </TableCell>
                             <TableCell className="min-w-0 text-right">
                               {currencyFormatter(Number(item?.rate))}
