@@ -171,8 +171,8 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
           <>
             <DialogContentBorderedScrollableArea className="p-0 -my-0">
               <div className="p-6 space-y-6">
-                <div className="flex justify-between gap-40">
-                  <ul className="grid min-w-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3">
+                <div className="flex items-start justify-between gap-40">
+                  <ul className="grid min-w-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1">
                     <DetailListItem label={t("category")}>
                       {expenseDetail?.category_name || TABLE_FALLBACK_TEXT}
                     </DetailListItem>
@@ -205,7 +205,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                       </>
                     )}
                   </ul>
-                  <ul className="grid flex-shrink-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3">
+                  <ul className="grid flex-shrink-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-1">
                     <DetailListItem label={`${t("expenseNo")}.`}>
                       #{expenseNumber}
                     </DetailListItem>
@@ -548,8 +548,8 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
 function DetailListItem({ label, children }) {
   return (
     <li className="contents">
-      <BodySm className="leading-5 whitespace-nowrap">{label}:</BodySm>
-      <BodySm className="min-w-0 font-medium leading-5 break-words text-default">
+      <BodySm className="leading-[22px] whitespace-nowrap">{label}:</BodySm>
+      <BodySm className="min-w-0 font-medium leading-[22px] break-words text-default">
         {children}
       </BodySm>
     </li>
