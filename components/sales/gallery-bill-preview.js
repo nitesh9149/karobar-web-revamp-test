@@ -26,7 +26,7 @@ import { useBusinessStore } from "@/stores/business";
 const GalleryBillDialogContent = ({
   idx,
   image,
-  isIcomeExpenseOpen,
+  isIncomeExpenseOpen,
   setIncomeExpenseOpen,
 }) => {
   const { t } = useTranslation();
@@ -209,14 +209,14 @@ const GalleryBillDialogContent = ({
               </Button>
               <ExpenseDetailDialog
                 idx={transaction?.idx}
-                open={isIcomeExpenseOpen}
+                open={isIncomeExpenseOpen}
                 onOpenChange={setIncomeExpenseOpen}
               />
             </>
           ) : (
             <Dialog
               hidden={deleteConfirmationDialogOpen}
-              open={isIcomeExpenseOpen}
+              open={isIncomeExpenseOpen}
               onOpenChange={setIncomeExpenseOpen}
             >
               <DialogTrigger asChild>
