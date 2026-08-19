@@ -53,7 +53,7 @@ import { cn, isCurrentBusinessArchived } from "@/utils";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 
 const COLUMN_DIVIDER_CLASSNAME =
-  "[&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-border";
+  "[&>*:not(:last-child)]:border-r [&>*:not(:last-child)]:border-soft";
 const SUBTOTAL_CLASSNAME = "bg-secondary";
 
 const BALANCE_LABEL_MAPPINGS = {
@@ -225,7 +225,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                       <TableHeader>
                         <TableRow
                           className={cn(
-                            "bg-tertiary hover:bg-tertiary",
+                            "bg-tertiary hover:bg-tertiary ",
                             COLUMN_DIVIDER_CLASSNAME,
                           )}
                         >
@@ -255,7 +255,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                           <TableRow
                             key={index}
                             className={cn(
-                              "hover:bg-transparent border-border",
+                              "hover:bg-transparent",
                               COLUMN_DIVIDER_CLASSNAME,
                             )}
                           >
@@ -324,7 +324,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                         ))}
                         <TableRow
                           className={cn(
-                            "hover:bg-transparent",
+                            "hover:bg-transparent border-soft",
                             COLUMN_DIVIDER_CLASSNAME,
                           )}
                         >
@@ -379,7 +379,9 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                   <div className="flex flex-col gap-6 max-w-[400px]">
                     {expenseDetail?.note && (
                       <div className="space-y-1">
-                        <BodySm>{t("remarks")}</BodySm>
+                        <BodySm className="font-semibold text-default">
+                          {t("remarks")}
+                        </BodySm>
                         <BodyMd className="break-words whitespace-pre-wrap text-default">
                           {expenseDetail?.note}
                         </BodyMd>
@@ -387,7 +389,9 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                     )}
                     {imagesForPreview.length > 0 && (
                       <div className="space-y-1">
-                        <BodySm>{t("images")}</BodySm>
+                        <BodySm className="font-semibold text-default">
+                          {t("images")}
+                        </BodySm>
                         <ImageGridWithPreviews
                           images={imagesForPreview}
                           className=""
@@ -401,8 +405,10 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                   <ul className="w-full sm:w-[320px] flex flex-col gap-3">
                     {hasItems && (
                       <li className="flex justify-between gap-4">
-                        <BodyMd>{t("subTotal")}:</BodyMd>
-                        <BodyMd className="text-default">
+                        <BodyMd className="text-default-secondary">
+                          {t("subTotal")}:
+                        </BodyMd>
+                        <BodyMd className="font-medium">
                           {currencyFormatter(subtotal)}
                         </BodyMd>
                       </li>
@@ -412,7 +418,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
 
                     {invoiceDiscountAmount > 0 && (
                       <li className="flex justify-between gap-4">
-                        <BodyMd>
+                        <BodyMd className="text-default-secondary">
                           {t("discount")} (
                           {numberFormatter(
                             decimalFormatter(
@@ -421,7 +427,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                           )}
                           %):
                         </BodyMd>
-                        <BodyMd className="text-default">
+                        <BodyMd className="font-medium text-default">
                           {currencyFormatter(invoiceDiscountAmount)}
                         </BodyMd>
                       </li>
@@ -429,12 +435,12 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                     {invoiceTaxPercent !== null &&
                       invoiceTaxPercent !== undefined && (
                         <li className="flex justify-between gap-4">
-                          <BodyMd>
+                          <BodyMd className="text-default-secondary">
                             {t("tax")} (
                             {numberFormatter(Number(invoiceTaxPercent))}
                             %):
                           </BodyMd>
-                          <BodyMd className="text-default">
+                          <BodyMd className="font-medium text-default">
                             {currencyFormatter(invoiceTaxAmount)}
                           </BodyMd>
                         </li>
@@ -444,20 +450,20 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                         key={index}
                         className="flex items-start justify-between gap-4"
                       >
-                        <BodyMd className="break-words max-w-[20rem]">
+                        <BodyMd className="break-words max-w-[20rem] text-default-secondary">
                           {charge?.title}
                         </BodyMd>
-                        <BodyMd className="flex-shrink-0 text-default">
+                        <BodyMd className="flex-shrink-0 font-medium text-default">
                           {currencyFormatter(Number(charge?.charge) || 0)}
                         </BodyMd>
                       </li>
                     ))}
                     {Math.abs(roundOff) > 0 && (
                       <li className="flex justify-between gap-4">
-                        <BodyMd>
+                        <BodyMd className="text-default-secondary">
                           {t("roundOff")} {roundOff > 0 ? "(+)" : "(-)"}:
                         </BodyMd>
-                        <BodyMd className="text-default">
+                        <BodyMd className="font-medium text-default">
                           {currencyFormatter(Math.abs(roundOff))}
                         </BodyMd>
                       </li>
@@ -469,15 +475,19 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                     {hasParty && (
                       <>
                         <li className="flex justify-between gap-4">
-                          <BodyMd>{t("paidAmount")}:</BodyMd>
-                          <BodyMd className="text-default">
+                          <BodyMd className="text-default-secondary">
+                            {t("paidAmount")}:
+                          </BodyMd>
+                          <BodyMd className="font-medium text-default">
                             {currencyFormatter(paidAmount)}
                           </BodyMd>
                         </li>
                         {balanceDue > 0 && (
                           <li className="flex justify-between gap-4">
-                            <BodyMd>{t("balanceDue")}:</BodyMd>
-                            <BodyMd className="text-default">
+                            <BodyMd className="text-default-secondary">
+                              {t("balanceDue")}:
+                            </BodyMd>
+                            <BodyMd className="font-medium text-default">
                               {currencyFormatter(balanceDue)}
                             </BodyMd>
                           </li>
