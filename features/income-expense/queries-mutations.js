@@ -25,6 +25,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import mixpanel from "@/lib/mixpanel";
+import { useBusinessStore } from "@/stores/business";
 
 const incomeExpenseKeys = {
   all: ["business", "income-expense"],
@@ -214,8 +215,14 @@ function useDeletePartyWiseExpense({
     });
   const queryClient = useQueryClient();
 
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business?.isPersonalFinance,
+  );
+
   return useMutation({
-    mutationFn: deletePartyWiseExpense,
+    mutationFn: isPersonalFinance
+      ? deleteIncomeExpense
+      : deletePartyWiseExpense,
     onSuccess: (data) => {
       invalidateQueriesRelatedToTransaction();
       queryClient.invalidateQueries({
