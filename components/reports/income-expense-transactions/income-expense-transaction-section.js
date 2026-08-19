@@ -1,4 +1,13 @@
 import { SearchInput } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { UnfoldIcon } from "@/components/icons";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -97,6 +106,7 @@ const IncomeExpenseTransactionSection = () => {
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
   );
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -114,7 +124,7 @@ const IncomeExpenseTransactionSection = () => {
   const filterObj = {
     type: selectedType === "both" ? "" : selectedType,
     page_size: 10,
-    ordering: "-date",
+    ordering: sortBy,
     search: debouncedSearch,
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
@@ -260,6 +270,37 @@ const IncomeExpenseTransactionSection = () => {
                 });
               }}
             />
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="2"
+                  intent="outline"
+                  className="md:ml-auto"
+                  iconStart={UnfoldIcon}
+                >
+                  {t("sortBy")}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-52" align="end">
+                <DropdownMenuRadioGroup
+                  value={sortBy}
+                  onValueChange={(value) => {
+                    setSortBy(value);
+                    mixpanel.trackViewReportFilters({
+                      selectedType,
+                      sortBy: value,
+                    });
+                  }}
+                >
+                  {sortByOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
+                      {t(label)}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <ReportCardWrapper count={transactionCount}>
             {(selectedType === "income" || selectedType === "both") && (
@@ -386,6 +427,25 @@ const reportTransactionTypes = [
   { label: "both", value: "both" },
   { label: "income", value: "income" },
   { label: "expense", value: "expense" },
+];
+
+const sortByOptions = [
+  {
+    label: "latest",
+    value: "-date",
+  },
+  {
+    label: "oldest",
+    value: "date",
+  },
+  {
+    label: "amountLowToHigh",
+    value: "total_amount",
+  },
+  {
+    label: "amountHighToLow",
+    value: "-total_amount",
+  },
 ];
 
 export { IncomeExpenseTransactionSection };
