@@ -25,7 +25,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import mixpanel from "@/lib/mixpanel";
-import { useBusinessStore } from "@/stores/business";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const incomeExpenseKeys = {
   all: ["business", "income-expense"],
@@ -174,6 +174,15 @@ function useDeleteIncomeExpense({
   });
 }
 
+/**
+ * @param {string} [expenseId]
+ * @param {{
+ *   editMode?: boolean,
+ *   invalidateSerialNumbers?: boolean,
+ *   onSuccess?: (data: any) => void,
+ *   onError?: (error: any) => void,
+ * }} [options]
+ */
 function useCreateOrUpdatePartyWiseExpense(
   expenseId,
   { editMode = false, invalidateSerialNumbers = true, onSuccess, onError } = {},
@@ -184,10 +193,18 @@ function useCreateOrUpdatePartyWiseExpense(
     });
   const queryClient = useQueryClient();
 
+  // regions without party-wise expense (and personal finance anywhere) keep the
+  // legacy expense shape, so those records stay on the income-expense endpoint
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+
   return useMutation({
-    mutationFn: editMode
-      ? updatePartyWiseExpense(expenseId)
-      : createPartyWiseExpense,
+    mutationFn: isPartyWiseExpenseEnabled
+      ? editMode
+        ? updatePartyWiseExpense(expenseId)
+        : createPartyWiseExpense
+      : editMode
+        ? updateIncomeExpense(expenseId)
+        : createIncomeExpense,
     onSuccess(data) {
       invalidateQueriesRelatedToTransaction();
       queryClient.invalidateQueries({
@@ -204,6 +221,13 @@ function useCreateOrUpdatePartyWiseExpense(
   });
 }
 
+/**
+ * @param {{
+ *   onSuccess?: (data: any) => void,
+ *   onError?: (error: any) => void,
+ *   invalidateSerialNumbers?: boolean,
+ * }} [options]
+ */
 function useDeletePartyWiseExpense({
   onSuccess,
   onError,
@@ -215,14 +239,13 @@ function useDeletePartyWiseExpense({
     });
   const queryClient = useQueryClient();
 
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  // see useCreateOrUpdatePartyWiseExpense: legacy records, legacy endpoint
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
 
   return useMutation({
-    mutationFn: isPersonalFinance
-      ? deleteIncomeExpense
-      : deletePartyWiseExpense,
+    mutationFn: isPartyWiseExpenseEnabled
+      ? deletePartyWiseExpense
+      : deleteIncomeExpense,
     onSuccess: (data) => {
       invalidateQueriesRelatedToTransaction();
       queryClient.invalidateQueries({

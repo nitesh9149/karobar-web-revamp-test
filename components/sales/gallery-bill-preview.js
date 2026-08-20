@@ -21,7 +21,7 @@ import { useState } from "react";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "@/lib/next-i18next";
-import { useBusinessStore } from "@/stores/business";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const GalleryBillDialogContent = ({
   idx,
@@ -31,9 +31,7 @@ const GalleryBillDialogContent = ({
 }) => {
   const { t } = useTranslation();
   const dateFormatter = useDateFormatter();
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
 
   const isPermissionViewPartyCustomer =
     useStaffPermissionCheck("view_customer");
@@ -198,7 +196,7 @@ const GalleryBillDialogContent = ({
           </PopoverContent>
         </Popover>
         {isIncomeExpense ? (
-          transaction?.type === "expense" && !isPersonalFinance ? (
+          transaction?.type === "expense" && isPartyWiseExpenseEnabled ? (
             <>
               <Button
                 iconStart={EyeIcon}

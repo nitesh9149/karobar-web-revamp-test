@@ -30,12 +30,12 @@ import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { useDateRangeFilter } from "@/components/date-range-filter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useBusinessStore } from "@/stores/business";
 import mixpanel from "@/lib/mixpanel";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 export default function ExpensesPage() {
   const { t } = useTranslation();
@@ -88,9 +88,7 @@ export default function ExpensesPage() {
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",
   );
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   return (
     <>
       <NextSeo title="expense" />
@@ -161,7 +159,7 @@ export default function ExpensesPage() {
             {isPermissionCreateIncomeExpense &&
               !isCurrentBusinessArchived() && (
                 <EmptyFooter>
-                  {isPersonalFinance ? (
+                  {!isPartyWiseExpenseEnabled ? (
                     <AddEditIncomeExpenseDialog
                       type="expense"
                       isDisableSaveAndAddnew={true}

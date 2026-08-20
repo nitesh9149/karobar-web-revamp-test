@@ -54,7 +54,7 @@ import { IncomeExpenseTransactionPdf } from "./income-expense-transaction-pdf";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
 import { BodySm } from "@/components/ui/typography";
-import { useBusinessStore } from "@/stores/business";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = (hasPartyFilter) => [
   {
@@ -96,9 +96,7 @@ const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = (hasPartyFilter) => [
 
 const IncomeExpenseTransactionSection = () => {
   const { t } = useTranslation();
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [party, setParty] = useState("");
@@ -129,7 +127,10 @@ const IncomeExpenseTransactionSection = () => {
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
     category: category === "all" ? null : category,
-    party: selectedType === "expense" ? party?.idx || null : null,
+    party:
+      selectedType === "expense" && isPartyWiseExpenseEnabled
+        ? party?.idx || null
+        : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -244,7 +245,7 @@ const IncomeExpenseTransactionSection = () => {
                 </SelectContent>
               </Select>
             )}
-            {selectedType === "expense" && !isPersonalFinance && (
+            {selectedType === "expense" && isPartyWiseExpenseEnabled && (
               <ReportsPartyCombobox
                 value={party}
                 autoFocus={false}

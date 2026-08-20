@@ -6,8 +6,8 @@ import { DialogTrigger } from "@/components/ui/dialog";
 import { PlusIcon } from "@/components/icons";
 import { useTranslation } from "next-i18next";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
-import { useBusinessStore } from "@/stores/business";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 function IncomeExpensePageAction({
   type,
@@ -16,9 +16,7 @@ function IncomeExpensePageAction({
   prevSerialNumber,
 }) {
   const { t } = useTranslation();
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",
   );
@@ -27,7 +25,7 @@ function IncomeExpensePageAction({
 
   return (
     <PageActions className="max-[600px]:ml-auto max-[600px]:flex-row-reverse max-[600px]:flex-grow flex-row">
-      {type === "expense" && !isPersonalFinance ? (
+      {type === "expense" && isPartyWiseExpenseEnabled ? (
         <ButtonLink
           size="2"
           iconStart={PlusIcon}

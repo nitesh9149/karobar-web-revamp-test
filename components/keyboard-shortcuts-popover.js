@@ -22,6 +22,7 @@ import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useTranslation } from "next-i18next";
 import { isCurrentBusinessArchived } from "@/utils";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const { push } = useRouter();
@@ -34,6 +35,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
 
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",
@@ -86,7 +88,9 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
   useHotKeys(
     "alt+e",
     () =>
-      isPersonalFinance ? setExpenseDialogOpen(true) : push("/expense/create"),
+      isPartyWiseExpenseEnabled
+        ? push("/expense/create")
+        : setExpenseDialogOpen(true),
     {
       preventDefault: true,
       checkDialogInDOM: true,
@@ -232,7 +236,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
         onOpenChange={setPartyDialogOpen}
       />
 
-      {isPersonalFinance && (
+      {!isPartyWiseExpenseEnabled && (
         <AddEditIncomeExpenseDialogWrapper
           type="expense"
           open={expenseDialogOpen}
