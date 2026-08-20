@@ -74,6 +74,7 @@ import {
   TRANSACTION_STATUS_BADGE_INTENT_MAPPING,
 } from "@/features/transaction/constants";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -94,6 +95,8 @@ function PartiesRelatedTransactions({ partyType }) {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+  const filterByOptions = getFilterByOptions(isPartyWiseExpenseEnabled);
 
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query);
@@ -297,6 +300,8 @@ function PartyTransactionRow({
     "manage_party_adjustment",
   );
 
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+
   const translatedTypeWithNumber = useTranslatedTypeWithNumber()({
     party: true,
     type: transaction.type,
@@ -439,6 +444,7 @@ function PartyTransactionRow({
         )}
 
       {TRANSACTION_TYPE.expense === transaction.type &&
+        isPartyWiseExpenseEnabled &&
         isPermissionViewIncomeExpense && (
           <ExpenseDetailDialog
             idx={transaction.idx}
@@ -565,19 +571,25 @@ const sortByOptions = [
   },
 ];
 
-const filterByOptions = [
-  { label: "allTransactions", value: ALL_TRANSACTIONS },
-  { label: "sales", value: "sale" },
-  { label: "purchase", value: "purchase" },
-  { label: "paymentIn", value: "payment-in" },
-  { label: "paymentOut", value: "payment-out" },
-  { label: "salesReturn", value: "sale-return" },
-  { label: "purchaseReturn", value: "purchase-return" },
-  { label: "expense", value: "expense" },
-  { label: "quotation", value: "estimate" },
-  { label: "addBalance", value: TRANSACTION_TYPE.addBalance },
-  { label: "reduceBalance", value: TRANSACTION_TYPE.reduceBalance },
-];
+// legacy expenses have no party, so filtering a party's list by expense only
+// makes sense where party-wise expense is enabled
+function getFilterByOptions(isPartyWiseExpenseEnabled) {
+  return [
+    { label: "allTransactions", value: ALL_TRANSACTIONS },
+    { label: "sales", value: "sale" },
+    { label: "purchase", value: "purchase" },
+    { label: "paymentIn", value: "payment-in" },
+    { label: "paymentOut", value: "payment-out" },
+    { label: "salesReturn", value: "sale-return" },
+    { label: "purchaseReturn", value: "purchase-return" },
+    ...(isPartyWiseExpenseEnabled
+      ? [{ label: "expense", value: TRANSACTION_TYPE.expense }]
+      : []),
+    { label: "quotation", value: "estimate" },
+    { label: "addBalance", value: TRANSACTION_TYPE.addBalance },
+    { label: "reduceBalance", value: TRANSACTION_TYPE.reduceBalance },
+  ];
+}
 
 const PaymentInIcon = () => (
   <svg

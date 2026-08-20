@@ -31,6 +31,7 @@ import {
   PartyAdjustBalanceForm,
 } from "@/features/parties/components/party-adjust-balance";
 import { useTranslation } from "@/lib/next-i18next";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 export function AddTransactionDropdownMenu({
   children,
@@ -50,6 +51,8 @@ export function AddTransactionDropdownMenu({
         state.settings.transactionSettings.enableIncomeTransaction,
     })),
   );
+
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
 
   const { data: paymentAccounts } = usePaymentAccounts();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -308,7 +311,7 @@ export function AddTransactionDropdownMenu({
 
         {hideExpense ||
         !isPermissionCreateIncomeExpense ||
-        isPersonalFinance ? null : (
+        !isPartyWiseExpenseEnabled ? null : (
           <DropdownMenuItemLink
             type="expense"
             party={party}
@@ -348,7 +351,7 @@ export function AddTransactionDropdownMenu({
         {party ||
         hideExpense ||
         !isPermissionCreateIncomeExpense ||
-        !isPersonalFinance ? null : (
+        isPartyWiseExpenseEnabled ? null : (
           <IncomeExpenseDropdownMenuItem
             type="expense"
             open={expenseDialogOpen}

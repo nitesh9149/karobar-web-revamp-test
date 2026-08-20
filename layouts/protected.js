@@ -252,6 +252,9 @@ const archivedBusinessRestrictedRoutes = [
 // It'll store a list of route from where we can delete business
 const accountDeleteRoutes = ["/settings/business/delete"];
 
+// party-wise expense pages; regions without the feature use the legacy dialog
+const partyWiseExpenseRoutes = ["/expense/create", "/expense/[id]"];
+
 const referAndEarnOrWinRoutes = ["/refer-and-win"];
 
 const referralTypeRestrictedRoutes = {
@@ -293,6 +296,10 @@ function ProtectedLayout({ children }) {
   const isReferAndEarnOrWinRoute =
     referAndEarnOrWinRoutes.includes(router.pathname) ||
     referAndEarnOrWinRoutes.includes(asPathWithoutQuery);
+
+  const isPartyWiseExpenseRoute =
+    partyWiseExpenseRoutes.includes(router.pathname) ||
+    partyWiseExpenseRoutes.includes(asPathWithoutQuery);
 
   const referralType = user?.referralType;
 
@@ -373,6 +380,12 @@ function ProtectedLayout({ children }) {
     }
   }, [isReferAndEarnOrWinRoute, router]);
 
+  useEffect(() => {
+    if (!region.enablePartyWiseExpenseAndVat && isPartyWiseExpenseRoute) {
+      router.replace("/");
+    }
+  }, [isPartyWiseExpenseRoute, router]);
+
   const isReferralTypeRestrictedRoute =
     referralType &&
     referralTypeRestrictedRoutes[referralType] &&
@@ -415,6 +428,7 @@ function ProtectedLayout({ children }) {
     (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
     (!region.enableAccountDeletion && isAccountDeleteRoute) ||
     (!region.enableReferAndEarnOrWin && isReferAndEarnOrWinRoute) ||
+    (!region.enablePartyWiseExpenseAndVat && isPartyWiseExpenseRoute) ||
     isReferralTypeRestrictedRoute ||
     isAppUpdateRestrictedRoute;
 

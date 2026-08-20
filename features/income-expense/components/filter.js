@@ -23,7 +23,7 @@ import { useTranslation } from "next-i18next";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 import { ReportsPartyCombobox } from "@/components/reports/party-statement/reports-party-combobox";
 import { isCurrentBusinessArchived } from "@/utils";
-import { useBusinessStore } from "@/stores/business";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const sortByOptions = [
   {
@@ -62,9 +62,7 @@ function Filter({
   setParty,
 }) {
   const { t } = useTranslation();
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   const { data: categories } = useAllIncomeExpenseCategories({
     params: { type: type },
   });
@@ -132,7 +130,7 @@ function Filter({
               ))}
             </SelectContent>
           </Select>
-          {setParty && !isPersonalFinance && (
+          {setParty && isPartyWiseExpenseEnabled && (
             <ReportsPartyCombobox
               value={party}
               autoFocus={false}

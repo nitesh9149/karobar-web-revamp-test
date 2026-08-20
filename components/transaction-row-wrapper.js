@@ -20,7 +20,7 @@ import {
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { ExpenseDetailDialog } from "@/features/income-expense/components/expense/expense-detail-dialog";
-import { useBusinessStore } from "@/stores/business";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const TRANSACTION_TYPE_WITH_CURSOR_POINTER = [
   "payment-in",
@@ -46,9 +46,7 @@ const TransactionRowWrapper = ({
   disableDialogTransactionTypes = [],
 }) => {
   const { t } = useTranslation();
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   const [isSalesOpen, _setSalesOpen] = useState(false);
   const [hideDialogOnImagePreview, setHideDialogOnImagePreview] =
     useState(false);
@@ -170,7 +168,7 @@ const TransactionRowWrapper = ({
       )}
 
       {isPermissionViewIncomeExpense &&
-        (transaction?.type === "expense" && !isPersonalFinance ? (
+        (transaction?.type === "expense" && isPartyWiseExpenseEnabled ? (
           <ExpenseDetailDialog
             idx={transaction.idx}
             open={isIncomeExpenseOpen}

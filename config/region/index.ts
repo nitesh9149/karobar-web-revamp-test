@@ -30,6 +30,7 @@ class Region {
   enableAccountDeletion: boolean;
   pdfFontName: string;
   enableReferAndEarnOrWin: boolean;
+  enablePartyWiseExpenseAndVat: boolean;
 
   constructor({
     appName,
@@ -54,6 +55,7 @@ class Region {
     enableAccountDeletion,
     pdfFontName,
     enableReferAndEarnOrWin,
+    enablePartyWiseExpenseAndVat,
   }: {
     appName: string;
     appDescription: string;
@@ -77,6 +79,7 @@ class Region {
     enableAccountDeletion: boolean;
     pdfFontName: string;
     enableReferAndEarnOrWin: boolean;
+    enablePartyWiseExpenseAndVat: boolean;
   }) {
     this.appName = appName;
     this.appDescription = appDescription;
@@ -99,6 +102,7 @@ class Region {
     this.enableAccountDeletion = enableAccountDeletion;
     this.pdfFontName = pdfFontName;
     this.enableReferAndEarnOrWin = enableReferAndEarnOrWin;
+    this.enablePartyWiseExpenseAndVat = enablePartyWiseExpenseAndVat;
   }
 
   get hasMoreThanOneCountry() {
@@ -133,6 +137,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiStaff: true,
     enableAccountDeletion: true,
     enableReferAndEarnOrWin: true,
+    enablePartyWiseExpenseAndVat: true,
   }),
 
   indonesia: new Region({
@@ -157,6 +162,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiStaff: true,
     enableAccountDeletion: true,
     enableReferAndEarnOrWin: false,
+    enablePartyWiseExpenseAndVat: false,
   }),
 
   bangladesh: new Region({
@@ -181,6 +187,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiStaff: true,
     enableAccountDeletion: true,
     enableReferAndEarnOrWin: false,
+    enablePartyWiseExpenseAndVat: false,
   }),
 
   nigeria: new Region({
@@ -205,6 +212,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiStaff: true,
     enableAccountDeletion: true,
     enableReferAndEarnOrWin: false,
+    enablePartyWiseExpenseAndVat: false,
   }),
 
   philippines: new Region({
@@ -229,6 +237,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiStaff: true,
     enableAccountDeletion: true,
     enableReferAndEarnOrWin: false,
+    enablePartyWiseExpenseAndVat: false,
   }),
 };
 

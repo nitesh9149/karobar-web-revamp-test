@@ -89,6 +89,7 @@ import {
 } from "@/components/ui/tooltip";
 import { region } from "@/config/region";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -370,9 +371,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
   const { t } = useTranslation();
   const [open, _setOpen] = useState(false);
 
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
@@ -386,7 +385,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
     }),
 
     ...(isPermissionCreateIncomeExpense &&
-      !isPersonalFinance && {
+      isPartyWiseExpenseEnabled && {
         [ADD_SHORTCUT_ID.expense]: "/expense/create",
       }),
 
@@ -439,7 +438,7 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
         </Comp>
       </li>
 
-      {ADD_SHORTCUT_ID.expense === id && isPersonalFinance && (
+      {ADD_SHORTCUT_ID.expense === id && !isPartyWiseExpenseEnabled && (
         <AddEditIncomeExpenseDialogWrapper
           open={open}
           type="expense"

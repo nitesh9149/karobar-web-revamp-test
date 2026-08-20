@@ -74,6 +74,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -378,9 +379,16 @@ function Transactions() {
 
 function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   const { t } = useTranslation();
-  const isPersonalFinance = useBusinessStore(
-    (state) => state.business?.isPersonalFinance,
-  );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+
+  // legacy expenses carry no paid amount, so they show their total instead
+  const partlyPaidTransactionTypes = [
+    TRANSACTION_TYPE.sale,
+    TRANSACTION_TYPE.saleReturn,
+    TRANSACTION_TYPE.purchase,
+    TRANSACTION_TYPE.purchaseReturn,
+    ...(isPartyWiseExpenseEnabled ? [TRANSACTION_TYPE.expense] : []),
+  ];
   const [open, setOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
@@ -440,7 +448,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           <div className="flex flex-col gap-1">
             <BodySm className="text-default">{translatedTypeWithNo}</BodySm>
             <p className="font-normal text-12 text-default-secondary">
-              {transaction.type === "expense"
+              {transaction.type === "expense" && isPartyWiseExpenseEnabled
                 ? transaction.party_details?.name && transaction?.category_name
                   ? `${transaction?.category_name} - ${transaction?.party_details?.name}`
                   : transaction?.category_name ||
@@ -462,13 +470,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         </TableCell>
         <TableCell>
           {currencyFormatter(
-            [
-              TRANSACTION_TYPE.sale,
-              TRANSACTION_TYPE.saleReturn,
-              TRANSACTION_TYPE.purchase,
-              TRANSACTION_TYPE.purchaseReturn,
-              TRANSACTION_TYPE.expense,
-            ].includes(transaction.type)
+            partlyPaidTransactionTypes.includes(transaction.type)
               ? transaction.used_amount
               : transaction.total_amount,
           )}
@@ -584,7 +586,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         )}
 
       {TRANSACTION_TYPE.expense === transaction.type &&
-        !isPersonalFinance &&
+        isPartyWiseExpenseEnabled &&
         isPermissionViewIncomeExpense && (
           <ExpenseDetailDialog
             idx={transaction.idx}
@@ -594,7 +596,8 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         )}
 
       {(TRANSACTION_TYPE.income === transaction.type ||
-        (TRANSACTION_TYPE.expense === transaction.type && isPersonalFinance)) &&
+        (TRANSACTION_TYPE.expense === transaction.type &&
+          !isPartyWiseExpenseEnabled)) &&
         isPermissionViewIncomeExpense && (
           <Dialog open={open} onOpenChange={setOpen}>
             <IncomeExpenseDialogContent
