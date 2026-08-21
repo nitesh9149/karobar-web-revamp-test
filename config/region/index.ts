@@ -137,7 +137,7 @@ const REGIONS: Record<string, Region> = {
     enableMultiStaff: true,
     enableAccountDeletion: true,
     enableReferAndEarnOrWin: true,
-    enablePartyWiseExpenseAndVat: true,
+    enablePartyWiseExpenseAndVat: false,
   }),
 
   indonesia: new Region({
