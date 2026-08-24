@@ -154,7 +154,7 @@ const CashInHandReportSection = ({ type }) => {
           pdfComponent={CashInHandPdf}
         />
 
-        <div className="flex items-start justify-start flex-wrap gap-3">
+        <div className="flex flex-wrap items-start justify-start gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               size="slim"
@@ -243,10 +243,10 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               number: transaction.number,
             })} ${transaction?.type === TRANSACTION_TYPE.expense ? `- ${transaction?.category_title}` : ``} `}
 
-        {transaction?.type === TRANSACTION_TYPE.expense &&
+        {/* {transaction?.type === TRANSACTION_TYPE.expense &&
           transaction?.party_name && (
             <BodySm className="mt-1">{` ${transaction.party_name}`}</BodySm>
-          )}
+          )} */}
       </TableCell>
       <TableCell>
         {transaction?.note ? (
