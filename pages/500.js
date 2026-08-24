@@ -1,3 +1,3 @@
-import { ServerError } from "@/components/server-error";
+import { UnderMaintenance } from "@/components/under-maintenance";
 
-export default ServerError;
+export default UnderMaintenance;

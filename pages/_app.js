@@ -12,6 +12,7 @@ import "../styles/icons.css";
 import { region } from "@/config/region";
 import { usePageViewTrack } from "@/hooks/use-page-view-track";
 import { useSyncBusinessAcrossTab } from "@/hooks/use-sync-business-across-tab";
+import { MaintenanceGate } from "@/components/maintenance-gate";
 
 function MyApp({ Component, pageProps }) {
   const languageCode = pageProps?.fontName;
@@ -34,7 +35,9 @@ function MyApp({ Component, pageProps }) {
       />
       <div className={`h-full ${fontClassName}`}>
         <GlobalProviders>
-          {getLayout(<Component {...pageProps} />)}
+          <MaintenanceGate>
+            {getLayout(<Component {...pageProps} />)}
+          </MaintenanceGate>
           <Toaster />
         </GlobalProviders>
       </div>

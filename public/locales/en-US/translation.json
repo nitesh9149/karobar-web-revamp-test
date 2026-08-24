@@ -1852,5 +1852,8 @@
   "youDontHavePermissionToChangeTheDate": "You don't have permission to change the date.",
   "createdOn": "Created on",
   "modifiedOn": "Modified on",
-  "switchToCalendarType": "Switch to {{calendarType}}"
+  "switchToCalendarType": "Switch to {{calendarType}}",
+  "underMaintenance": "Under Maintenance",
+  "underMaintenanceDesc": "We’re running a scheduled maintenance task. It will be completed soon and the app will be back shortly. Thank you for your patience!",
+  "refresh": "Refresh"
 }
