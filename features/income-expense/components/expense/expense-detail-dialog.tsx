@@ -10,6 +10,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
+import { MultiUserEntriesSection } from "@/components/sales/multi-user-entries-section";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
@@ -161,7 +162,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContentBordered
         hidden={deleteConfirmationDialogOpen}
-        className="max-w-[900px] pb-0 overflow-hidden"
+        className="max-w-[1100px] pb-0 overflow-hidden"
         title={`${t("expense")} #${expenseNumber}`}
         headerClassName="-my-0 py-4 bg-tertiary"
       >
@@ -171,8 +172,8 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
           <>
             <DialogContentBorderedScrollableArea className="p-0 -my-0">
               <div className="p-6 space-y-6">
-                <div className="flex items-start justify-between gap-40">
-                  <ul className="grid min-w-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3">
+                <div className="flex items-start justify-between gap-8 lg:gap-20">
+                  <ul className="grid flex-1 min-w-0 grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3">
                     <DetailListItem label={t("category")}>
                       {expenseDetail?.category_name || TABLE_FALLBACK_TEXT}
                     </DetailListItem>
@@ -376,7 +377,7 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                 )}
 
                 <div className="flex flex-wrap justify-between gap-6">
-                  <div className="flex flex-col gap-6 max-w-[400px]">
+                  <div className="flex flex-col min-w-0 gap-6 max-w-full sm:max-w-[400px]">
                     {expenseDetail?.note && (
                       <div className="space-y-1">
                         <BodySm className="font-semibold text-default">
@@ -401,6 +402,9 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                         />
                       </div>
                     )}
+                    <MultiUserEntriesSection
+                      userActions={expenseDetail?.user_actions}
+                    />
                   </div>
                   <ul className="w-full sm:w-[320px] flex flex-col gap-3">
                     {hasItems && (
