@@ -135,7 +135,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={salesCount}
-          title={`${t("tax")} ${t(VAT_REPORT_TYPE_TITLE[type])} ${type === "purchase" ? `/${t("expense")} ` : ""}  ${t("report")}`}
+          title={`${t("tax")} ${t(VAT_REPORT_TYPE_TITLE[type])}${type === "purchase" ? `/${t("expense")} ` : ""}  ${t("report")}`}
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -152,7 +152,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
           querykeyFn={cashRelatedReportKeys.vatSaleInfiniteList}
           pdfComponent={VATSalesPdf}
         />
-        <div className="flex items-start justify-start flex-wrap gap-3">
+        <div className="flex flex-wrap items-start justify-start gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               size="slim"
