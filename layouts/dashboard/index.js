@@ -22,7 +22,13 @@ import { AcceptRejectStaffInvitationDialog } from "@/features/staffs/components/
 import { toast } from "@/hooks/use-toast";
 
 function DashboardLayout({ children, className }) {
-  return <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>;
+  return (
+    // Outer boundary: the header and sidebar run their own queries, so a 5xx
+    // there would otherwise unmount the whole tree and leave a blank page.
+    <ErrorBoundary>
+      <HeaderAndSidebar className={className}>{children}</HeaderAndSidebar>
+    </ErrorBoundary>
+  );
 }
 
 function HeaderAndSidebar({ children, className }) {

@@ -65,7 +65,7 @@ function DashboardPage() {
             : t("greeting", { name: userFullname })}
         </HeadingXl>
 
-        <PageActions className="flex-row sm:ml-0 md:ml-auto">
+        <PageActions className="flex-row sm:ml-0 md:ml-auto shrink-0">
           {isPermissionViewHomepageStats && privacyMode && (
             <TogglePrivacyMode />
           )}
