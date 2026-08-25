@@ -64,7 +64,7 @@ const MyAccountForm = () => {
       const errorObj = response?.data?.detail;
 
       const backendToFrontEndMap = {
-        name: "fullName",
+        full_name: "fullName",
         email: "email",
         phone_number: "phoneNumber",
       };
