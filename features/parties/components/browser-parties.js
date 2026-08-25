@@ -189,7 +189,7 @@ function BrowseParties() {
             </DropdownMenu>
           </div>
 
-          <div className="pb-6 pt-3 -mx-2 px-2 scrollbar-none overflow-x-scroll flex gap-x-2">
+          <div className="flex px-2 pt-3 pb-6 -mx-2 overflow-x-scroll scrollbar-none gap-x-2">
             {!isPersonalFinance && (
               <PartyTypeFilter
                 value={partyType}
@@ -418,6 +418,10 @@ const partyTypes = [
   {
     label: "supplier",
     value: "supplier",
+  },
+  {
+    label: "others",
+    value: "others",
   },
 ];
 

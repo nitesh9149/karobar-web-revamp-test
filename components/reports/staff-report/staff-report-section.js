@@ -22,7 +22,7 @@ import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDateFormatter } from "@/hooks/use-date-formatter";
 import { useTranslation } from "@/lib/next-i18next";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ReportCard, ReportCardWrapper } from "../report-card";
 import { ReportSectionHeaders } from "../report-section-headers";
 import { NotFoundSection } from "../not-found-section";
@@ -36,7 +36,11 @@ import {
 } from "@/features/reports/queries-mutations";
 import { getReportsStaff } from "@/features/reports/services";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
-import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
+import {
+  getNameFromTransactionType,
+  getOverviewSummaryItems,
+} from "../all-transactions-report/all-transactions-report-section";
+import { useBusinessStore } from "@/stores/business";
 import { formatDateToISOWithTime } from "@/utils";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
 import { useRouter } from "next/router";
@@ -45,6 +49,7 @@ import mixpanel from "@/lib/mixpanel";
 import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { DateTooltip } from "@/components/date-tooltip";
+import { getEntryDate, getEntryDateLabel } from "./utils";
 
 const entriesOptions = [
   { label: "createdEntries", value: "createdEntries" },
@@ -53,8 +58,22 @@ const entriesOptions = [
 
 const StaffReportSection = () => {
   const { t } = useTranslation();
+  const router = useRouter();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
+  const isPersonalFinance = useBusinessStore(
+    (state) => state.business.isPersonalFinance,
+  );
   const [staff, setStaff] = useState(null);
+
+  // Pre-select the staff when navigated here with ?staff=<idx>&name=<name>
+  // (e.g. from the staff list "View Staff Report" action).
+  const { staff: staffIdxParam, name: staffNameParam } = router.query;
+  useEffect(() => {
+    if (staffIdxParam) {
+      setStaff({ idx: staffIdxParam, name: staffNameParam });
+    }
+  }, [staffIdxParam, staffNameParam]);
+
   const [selectedType, setSelectedType] = useState(
     staffReportTransactionTypes[0].value,
   );
@@ -82,12 +101,20 @@ const StaffReportSection = () => {
   const isAllTransactions =
     isTransactionsView && selectedType === "all-transactions";
 
+  // Every endpoint keys the date range by the action (created_* vs updated_*).
+  const isUpdated = action === "updated";
+  const startDate = formatDateToISOWithTime(selectedDate?.from);
+  const endDate = formatDateToISOWithTime(selectedDate?.to, false);
+  const dateParams = {
+    [isUpdated ? "updated_start_date" : "created_start_date"]: startDate,
+    [isUpdated ? "updated_end_date" : "created_end_date"]: endDate,
+  };
+
   const filterObj = {
     staff: staff?.idx,
     selected_type: selectedType,
     action,
-    start_date: formatDateToISOWithTime(selectedDate?.from),
-    end_date: formatDateToISOWithTime(selectedDate?.to, false),
+    ...dateParams,
     ...(isTransactionsView
       ? { type: isAllTransactions ? "" : selectedType }
       : {}),
@@ -134,83 +161,62 @@ const StaffReportSection = () => {
     ? (overviewData?.total_entries ?? reportCount)
     : reportCount;
 
-  // The totalEntries card is always shown. The amount cards are shown per
-  // selected type: "all transactions" shows the full breakdown, each specific
-  // type shows only its matching total, and types without a matching total
-  // (parties, inventory-items, quotation, orders, delivery note) show none.
-  const cardVisibility = useMemo(
-    () => ({
-      totalSales:
-        isAllTransactions || ["sale", "sale-return"].includes(selectedType),
-      totalPurchases:
-        isAllTransactions ||
-        ["purchase", "purchase-return"].includes(selectedType),
-      totalPaymentsIn: isAllTransactions || selectedType === "payment-in",
-      totalPaymentsOut: isAllTransactions || selectedType === "payment-out",
-      totalExpense: isAllTransactions || selectedType === "expense",
-      totalOtherIncome: isAllTransactions || selectedType === "income",
-    }),
-    [isAllTransactions, selectedType],
+  // Transaction views show the same summary cards as the all-transactions
+  // report (full breakdown for "all transactions", per-type totals otherwise).
+  // Parties / inventory-items only show the entry count.
+  const summaryItems = useMemo(
+    () =>
+      isTransactionsView
+        ? getOverviewSummaryItems({
+            selectedType,
+            overview: overviewData,
+            isPersonalFinance,
+            t,
+          })
+        : [
+            {
+              type: "entries",
+              label: t("totalEntries"),
+              value: totalEntries,
+            },
+          ],
+    [
+      isTransactionsView,
+      selectedType,
+      overviewData,
+      isPersonalFinance,
+      totalEntries,
+      t,
+    ],
   );
 
-  // Excel summary mirrors the on-screen cards: totalEntries always, plus any
-  // visible breakdown cards.
-  const excelSummary = useMemo(() => {
-    const breakdown = [
-      {
-        key: "totalSales",
-        label: "totalSales",
-        value: overviewData?.total_sales,
-      },
-      {
-        key: "totalPurchases",
-        label: "totalPurchases",
-        value: overviewData?.total_purchases,
-      },
-      {
-        key: "totalPaymentsIn",
-        label: "totalPaymentsIn",
-        value: overviewData?.payment_in,
-      },
-      {
-        key: "totalPaymentsOut",
-        label: "totalPaymentsOut",
-        value: overviewData?.payment_out,
-      },
-      {
-        key: "totalExpense",
-        label: "totalExpense",
-        value: overviewData?.total_expenses,
-      },
-      {
-        key: "totalOtherIncome",
-        label: "totalOtherIncome",
-        value: overviewData?.total_incomes,
-      },
-    ];
-    return [
-      { label: "totalEntries", value: totalEntries },
-      ...breakdown
-        .filter(({ key }) => cardVisibility[key])
-        .map(({ label, value }) => ({ label, value })),
-    ];
-  }, [cardVisibility, totalEntries, overviewData]);
+  // Excel summary mirrors the on-screen cards.
+  const excelSummary = useMemo(
+    () => summaryItems.map(({ label, value }) => ({ label, value })),
+    [summaryItems],
+  );
+
+  const entryDateColumn = {
+    type: "date",
+    column: getEntryDateLabel(isUpdated),
+    accessor: (v) => getEntryDate(v, isUpdated),
+  };
 
   const STAFF_COLUMN_MAP = isPartiesView
     ? [
-        { type: "date", column: "date", accessor: (v) => v?.date },
+        entryDateColumn,
         { column: "partyName", accessor: (v) => v?.name },
         { column: "partyType", accessor: (v) => v?.party_type },
         { column: "phoneNumber", accessor: (v) => v?.phone_number },
       ]
     : isInventoryView
       ? [
-          { type: "date", column: "date", accessor: (v) => v?.date },
+          entryDateColumn,
           { column: "itemName", accessor: (v) => v?.name },
           { column: "itemCategory", accessor: (v) => v?.category_name },
         ]
       : [
-          { type: "date", column: "date", accessor: (v) => v?.date },
+          entryDateColumn,
           {
             column: "txnType",
             accessor: (v) =>
@@ -245,7 +251,7 @@ const StaffReportSection = () => {
           count={filtersReady ? reportCount : 0}
           title="staffReport"
           filterObj={filterObj}
-          disabled={!filtersReady}
+          disabled={!filtersReady || isLoading || reportCount < 1}
           pdfProps={{
             selectedType,
             transactionType: selectedTypeOption
@@ -255,17 +261,11 @@ const StaffReportSection = () => {
               ? t(selectedActivityOption.label)
               : "",
             activityValue: selectedEntriesType,
-            cardVisibility,
             staffName: staff?.name,
             fromDate: selectedDate?.from,
             toDate: selectedDate?.to,
             totalEntries,
-            totalSales: overviewData?.total_sales,
-            totalPurchases: overviewData?.total_purchases,
-            totalPaymentsIn: overviewData?.payment_in,
-            totalPaymentsOut: overviewData?.payment_out,
-            totalExpenses: overviewData?.total_expenses,
-            totalOtherIncome: overviewData?.total_incomes,
+            summaryItems,
           }}
           columnMap={STAFF_COLUMN_MAP}
           fetchFn={getReportsStaff}
@@ -274,7 +274,11 @@ const StaffReportSection = () => {
           excelSummary={excelSummary}
         />
         <div className="flex flex-wrap items-start justify-start gap-3">
-          <ReportsStaffCombobox value={staff} onChange={setStaff} />
+          <ReportsStaffCombobox
+            value={staff}
+            onChange={setStaff}
+            autoFocus={!staffIdxParam}
+          />
 
           <Select value={selectedType ?? ""} onValueChange={setSelectedType}>
             <SelectTrigger intent="outline">
@@ -312,49 +316,15 @@ const StaffReportSection = () => {
         </div>
         {filtersReady && (
           <ReportCardWrapper count={reportCount}>
-            <ReportCard
-              amount={totalEntries}
-              description="totalEntries"
-              type="entries"
-            />
-            {cardVisibility.totalSales && (
+            {summaryItems.map(({ label, value, info, type: cardType }) => (
               <ReportCard
-                amount={overviewData?.total_sales}
-                description="totalSales"
-                info={`${t("sales")} - ${t("salesReturn")}`}
+                key={label}
+                type={cardType ?? "cash"}
+                amount={value}
+                description={label}
+                info={info}
               />
-            )}
-            {cardVisibility.totalPurchases && (
-              <ReportCard
-                amount={overviewData?.total_purchases}
-                description="totalPurchases"
-                info={`${t("purchase")} - ${t("purchaseReturn")}`}
-              />
-            )}
-            {cardVisibility.totalPaymentsIn && (
-              <ReportCard
-                amount={overviewData?.payment_in}
-                description="totalPaymentsIn"
-              />
-            )}
-            {cardVisibility.totalPaymentsOut && (
-              <ReportCard
-                amount={overviewData?.payment_out}
-                description="totalPaymentsOut"
-              />
-            )}
-            {cardVisibility.totalExpense && (
-              <ReportCard
-                amount={overviewData?.total_expenses}
-                description="totalExpense"
-              />
-            )}
-            {cardVisibility.totalOtherIncome && (
-              <ReportCard
-                amount={overviewData?.total_incomes}
-                description="totalOtherIncome"
-              />
-            )}
+            ))}
           </ReportCardWrapper>
         )}
         {!filtersReady ? (
@@ -368,6 +338,7 @@ const StaffReportSection = () => {
             reportData={reportData}
             tableContainerRef={tableContainerRef}
             fetchMoreOnBottomReached={fetchMoreOnBottomReached}
+            isUpdated={isUpdated}
             view={
               isPartiesView
                 ? "parties"
@@ -387,6 +358,7 @@ function StaffReportTable({
   isLoading,
   isFetchingNextPage,
   view,
+  isUpdated,
   tableContainerRef,
   fetchMoreOnBottomReached,
 }) {
@@ -402,7 +374,7 @@ function StaffReportTable({
     >
       <TableHeader>
         <TableRow>
-          <TableHead>{t("date")}</TableHead>
+          <TableHead>{t(getEntryDateLabel(isUpdated))}</TableHead>
           {view === "parties" && (
             <>
               <TableHead>{t("partyName")}</TableHead>
@@ -431,14 +403,19 @@ function StaffReportTable({
         {isLoading ? (
           <TableSkeleton col={colCount} />
         ) : view === "parties" ? (
-          reportData?.map((row) => <PartyRow key={row.idx} row={row} />)
+          reportData?.map((row) => (
+            <PartyRow key={row.idx} row={row} isUpdated={isUpdated} />
+          ))
         ) : view === "inventory" ? (
-          reportData?.map((row) => <InventoryRow key={row.idx} row={row} />)
+          reportData?.map((row) => (
+            <InventoryRow key={row.idx} row={row} isUpdated={isUpdated} />
+          ))
         ) : (
           reportData?.map((row) => (
             <TransactionRow
               key={row.idx}
               row={row}
+              isUpdated={isUpdated}
               paymentMethods={paymentMethods}
             />
           ))
@@ -449,10 +426,10 @@ function StaffReportTable({
   );
 }
 
-function PartyRow({ row }) {
+function PartyRow({ row, isUpdated }) {
   const router = useRouter();
   const { t } = useTranslation();
-  const date = row?.date;
+  const date = getEntryDate(row, isUpdated);
   const isPermissionViewParty = useStaffPermissionCheck(
     row?.party_type === "supplier" ? "view_supplier" : "view_customer",
   );
@@ -478,9 +455,9 @@ function PartyRow({ row }) {
   );
 }
 
-function InventoryRow({ row }) {
+function InventoryRow({ row, isUpdated }) {
   const router = useRouter();
-  const date = row?.date;
+  const date = getEntryDate(row, isUpdated);
   const isPermissionViewItem = useStaffPermissionCheck("view_item");
   return (
     <TableRow
@@ -500,11 +477,11 @@ function InventoryRow({ row }) {
   );
 }
 
-function TransactionRow({ row, paymentMethods }) {
+function TransactionRow({ row, isUpdated, paymentMethods }) {
   const { t } = useTranslation();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
-  const date = row?.date;
+  const date = getEntryDate(row, isUpdated);
 
   return (
     <TransactionRowWrapper transaction={row} paymentMethods={paymentMethods}>

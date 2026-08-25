@@ -1,5 +1,6 @@
 import { PlusIcon, TrashFillIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import {
   Table,
@@ -8,21 +9,27 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { cn, roundOffUptoTwoDecimalPlaces } from "@/utils";
-import { useFieldArray } from "react-hook-form";
-import { FormField } from "@/components/ui/form";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import React, { useEffect, useRef, useState } from "react";
+import { CurrencyPositionEnum } from "@/config/region";
 import { useUserStore } from "@/stores/user";
-import { currencies, CurrencyPositionEnum } from "@/config/region";
+import { clampDecimalInput, cn, roundOffUptoTwoDecimalPlaces } from "@/utils";
+import React, { useEffect, useRef, useState } from "react";
+import { useFieldArray } from "react-hook-form";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
 
-import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { useTranslation } from "@/lib/next-i18next";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+import { useDecimalSeparator } from "@/hooks/use-decimal-separator";
+
+interface IncomeExpenseInputCellProps {
+  [key: string]: any;
+}
 
 export const AddEditIncomeExpenseItem = ({
   disabled,
@@ -31,17 +38,26 @@ export const AddEditIncomeExpenseItem = ({
   type = "expense",
 }) => {
   const { t } = useTranslation();
-  const addItemRef = useRef();
+  const addItemRef = useRef<HTMLButtonElement>(null);
   const expenseItems = form.watch("expenseItems");
+
+  const { inventorySettings } = useBusinessStore(
+    useShallow((state) => ({
+      inventorySettings: state.settings.inventorySettings,
+    })),
+  );
   const [autoFocusItems, setAutoFocusItems] = useState(true);
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
     control: form.control,
   });
 
-  let subtotal = expenseItems?.reduce(
+  const subtotal = expenseItems?.reduce(
     (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
     0,
+  );
+  const hasCompleteExpenseItem = expenseItems?.some(
+    (item) => Number(item.quantity) > 0 && Number(item.rate) > 0,
   );
   const { setValue, clearErrors } = form;
 
@@ -49,7 +65,7 @@ export const AddEditIncomeExpenseItem = ({
     if (editMode) {
       setAutoFocusItems(false);
     }
-    if (subtotal || expenseItems?.length > 0) {
+    if (hasCompleteExpenseItem) {
       setValue(
         "totalAmount",
         subtotal.toString().includes(".")
@@ -57,8 +73,17 @@ export const AddEditIncomeExpenseItem = ({
           : subtotal,
       );
       clearErrors("totalAmount");
+    } else {
+      setValue("totalAmount", "");
     }
-  }, [subtotal, setValue, clearErrors, expenseItems, editMode]);
+  }, [
+    subtotal,
+    hasCompleteExpenseItem,
+    setValue,
+    clearErrors,
+    expenseItems,
+    editMode,
+  ]);
 
   const typeTitle = t([INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]]);
   return (
@@ -107,6 +132,7 @@ export const AddEditIncomeExpenseItem = ({
                       className="w-[20%]"
                       value={field.value}
                       onChange={field.onChange}
+                      decimalPlace={inventorySettings?.decimalPlaces ?? 2}
                       name="quantity"
                     />
                   )}
@@ -123,7 +149,7 @@ export const AddEditIncomeExpenseItem = ({
                       onChange={field.onChange}
                       onDeleteClick={() => {
                         remove(index);
-                        addItemRef.current.focus();
+                        addItemRef?.current?.focus();
                         if (expenseItems?.length == 1) {
                           setValue("totalAmount", "");
                         }
@@ -165,7 +191,7 @@ const IncomeExpenseInputCell = ({
   onChange,
   placeholder = "",
   ...props
-}) => {
+}: IncomeExpenseInputCellProps) => {
   const { t } = useTranslation();
   const { preferences } = useUserStore();
   const isCurrencyPositionStart =
@@ -181,40 +207,16 @@ const IncomeExpenseInputCell = ({
   const endIcon = isCurrencyPositionStart ? null : removeTrailingDot;
 
   const country = useUserCountry();
+  const decimalSeparator = useDecimalSeparator();
 
-  const parts = new Intl.NumberFormat(
-    country.intlCodeForNumberFormat,
-  ).formatToParts(123.23);
-
-  const decimalSeparator = parts.find((part) => {
-    if (part.type === "decimal") {
-      return part.value;
-    }
-  })!.value;
-
-  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let input = e.target.value;
-
-    input = input.replace(regex, "");
-
-    const parts = input.split(decimalSeparator);
-
-    let output = "";
-
-    if (parts[0].length > country.amountLength) {
-      parts[0] = parts[0].substring(0, country.amountLength);
-    }
-
-    if (parts.length > 1 && parts[1].length > decimalPlace) {
-      parts[1] = parts[1].substring(0, decimalPlace);
-    }
-
-    output =
-      parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
-    onChange(output.replace(decimalSeparator, "."));
-  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    onChange(
+      clampDecimalInput(e.target.value, {
+        decimalSeparator,
+        amountLength: country.amountLength,
+        decimalPlace,
+      }),
+    );
 
   return (
     <td
@@ -225,7 +227,7 @@ const IncomeExpenseInputCell = ({
       )}
     >
       {name === "rate" && startIcon && (
-        <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+        <span className="absolute inset-y-0 flex items-center pointer-events-none left-3">
           {startIcon}
         </span>
       )}
@@ -256,7 +258,7 @@ const IncomeExpenseInputCell = ({
         : name === "rate" && (
             <span
               onClick={onDeleteClick}
-              className="absolute inset-y-0 right-3 text-icon-error hover:text-icon-error flex items-center cursor-pointer"
+              className="absolute inset-y-0 flex items-center cursor-pointer right-3 text-icon-error hover:text-icon-error"
             >
               <Tooltip>
                 <TooltipTrigger asChild>

@@ -135,7 +135,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
       <div className="space-y-4">
         <ReportSectionHeaders
           count={salesCount}
-          title={`${t("tax")} ${t(VAT_REPORT_TYPE_TITLE[type])} ${t("report")}`}
+          title={`${t("tax")} ${t(VAT_REPORT_TYPE_TITLE[type])} ${type === "purchase" ? `/${t("expense")} ` : ""}  ${t("report")}`}
           filterObj={filterObj}
           disabled={isLoading || salesCount < 1}
           pdfProps={{
@@ -246,6 +246,7 @@ const TransactionRow = ({ country, transaction }) => {
       <TableCell>
         {transaction.party_name ||
           t(TRANSACTION_PARTY_NAME_MAP[transaction?.type])}
+        {transaction?.category_title && ` (${transaction.category_title})`}
       </TableCell>
       {country.enablePan && (
         <TableCell>

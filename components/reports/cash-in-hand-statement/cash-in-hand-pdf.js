@@ -9,7 +9,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, View } from "@react-pdf/renderer";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React, { Fragment } from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -77,12 +77,19 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                           report.from_account_name,
                           report.to_account_name,
                         )
-                      : translateTypeWithNumber({
+                      : `${translateTypeWithNumber({
                           type: report.type,
                           number: report.number,
                           manualNumber: report.manual_number,
-                        }),
+                        })} ${report?.type === TRANSACTION_TYPE.expense ? `- ${report?.category_title}` : ``}`,
                   )}
+
+                  {/* {report?.type === "expense" && report?.party_name && (
+                    <Text style={{ fontSize: 8, color: "#211F26" }}>
+                      {"\n"}
+                      {report.party_name}
+                    </Text>
+                  )} */}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>

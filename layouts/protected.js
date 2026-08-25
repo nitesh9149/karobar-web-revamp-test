@@ -80,6 +80,8 @@ const routePermissionMapping = {
 
   "/income": "view_income_expense",
   "/expense": "view_income_expense",
+  "/expense/create": "create_income_expense",
+  "/expense/[id]": "edit_income_expense",
 
   "/settings/feature-settings/transactions/manage-income-categories":
     "view_income_expense",
@@ -140,6 +142,9 @@ const personalFinanceRestrictedRoutes = [
   "/inventory/item-detail/[id]",
   "/inventory/[id]/edit",
 
+  "/expense/create",
+  "/expense/[id]",
+
   "/sales-invoices",
   "/sales-invoices/create",
   "/sales-invoices/[id]",
@@ -198,6 +203,9 @@ const archivedBusinessRestrictedRoutes = [
   "/inventory/add",
   "/inventory/[id]/edit",
 
+  "/expense/create",
+  "/expense/[id]",
+
   "/purchase/create",
   "/purchase-return/create",
   "/purchase/[id]/",
@@ -244,6 +252,9 @@ const archivedBusinessRestrictedRoutes = [
 // It'll store a list of route from where we can delete business
 const accountDeleteRoutes = ["/settings/business/delete"];
 
+// party-wise expense pages; regions without the feature use the legacy dialog
+const partyWiseExpenseRoutes = ["/expense/create", "/expense/[id]"];
+
 const referAndEarnOrWinRoutes = ["/refer-and-win"];
 
 const referralTypeRestrictedRoutes = {
@@ -285,6 +296,10 @@ function ProtectedLayout({ children }) {
   const isReferAndEarnOrWinRoute =
     referAndEarnOrWinRoutes.includes(router.pathname) ||
     referAndEarnOrWinRoutes.includes(asPathWithoutQuery);
+
+  const isPartyWiseExpenseRoute =
+    partyWiseExpenseRoutes.includes(router.pathname) ||
+    partyWiseExpenseRoutes.includes(asPathWithoutQuery);
 
   const referralType = user?.referralType;
 
@@ -365,6 +380,12 @@ function ProtectedLayout({ children }) {
     }
   }, [isReferAndEarnOrWinRoute, router]);
 
+  useEffect(() => {
+    if (!region.enablePartyWiseExpenseAndVat && isPartyWiseExpenseRoute) {
+      router.replace("/");
+    }
+  }, [isPartyWiseExpenseRoute, router]);
+
   const isReferralTypeRestrictedRoute =
     referralType &&
     referralTypeRestrictedRoutes[referralType] &&
@@ -407,6 +428,7 @@ function ProtectedLayout({ children }) {
     (isArchivedBusinessRestrictedRoute && isCurrentBusinessArchived()) ||
     (!region.enableAccountDeletion && isAccountDeleteRoute) ||
     (!region.enableReferAndEarnOrWin && isReferAndEarnOrWinRoute) ||
+    (!region.enablePartyWiseExpenseAndVat && isPartyWiseExpenseRoute) ||
     isReferralTypeRestrictedRoute ||
     isAppUpdateRestrictedRoute;
 
@@ -437,9 +459,9 @@ function ProtectedLayout({ children }) {
 
 const Loader = () => {
   return (
-    <div className="fixed inset-0 z-50  bg-overlay-overlay flex items-center justify-center">
-      <div className="flex items-center justify-center shadow-5 rounded-5 border border-border bg-secondary p-6">
-        <div className="flex gap-3 items-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-overlay">
+      <div className="flex items-center justify-center p-6 border shadow-5 rounded-5 border-border bg-secondary">
+        <div className="flex items-center gap-3">
           <span className="animate-spin">
             <svg
               aria-hidden

@@ -160,7 +160,7 @@ const PartiesCombobox = React.forwardRef(function (
       >
         <div
           onScroll={fetchMoreOnBottomReached}
-          className="overflow-y-auto scrollbar-thin flex-1 px-2"
+          className="flex-1 px-2 overflow-y-auto scrollbar-thin"
         >
           {query.length > 0 &&
           partiesCount < 1 &&
@@ -179,7 +179,7 @@ const PartiesCombobox = React.forwardRef(function (
                     name: translatedInvoiceTitle,
                   }}
                 >
-                  <div className="flex justify-start gap-2 items-center">
+                  <div className="flex items-center justify-start gap-2">
                     <Image
                       src="/img/cash-sale.png"
                       alt="cash sale"
@@ -204,7 +204,7 @@ const PartiesCombobox = React.forwardRef(function (
         </div>
         {(isPermissionCreateCustomer || isPermissionCreateSupplier) &&
           query && (
-            <div className="border-t border-disabled bg-secondary sticky bottom-0 z-10">
+            <div className="sticky bottom-0 z-10 border-t border-disabled bg-secondary">
               <ComboboxItem
                 className="break-all"
                 value={
@@ -227,15 +227,15 @@ const PartiesCombobox = React.forwardRef(function (
 
 function PartiesListComboboxItem({ party }) {
   const currencyFormatter = useCurrencyPositionFormatter();
-
   const isPermissionViewParty = useStaffPermissionCheck(
-    `view_${party?.party_type}`,
+    `view_${party?.party_type === "others" ? "customer" : party?.party_type}`,
   );
+
   return (
     <ComboboxItem
       value={isPermissionViewParty ? party : { ...party, balance: null }}
     >
-      <div className="flex gap-2 justify-start items-center mr-2">
+      <div className="flex items-center justify-start gap-2 mr-2">
         <figure className="size-[24px] relative overflow-hidden flex-shrink-0">
           <Image
             src={party?.party_image || "/img/avatar.png"}

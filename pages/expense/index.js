@@ -24,8 +24,8 @@ import {
 import { IncomeExpenseTable } from "@/features/income-expense/components/income-expense-table";
 import { AddEditIncomeExpenseDialog } from "@/features/income-expense/components/add-edit-income-expense-dialog";
 import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { PlusIcon } from "@/components/icons";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "@/features/income-expense/components/add-edit-income-expense-form";
 import { useDateRangeFilter } from "@/components/date-range-filter";
@@ -35,12 +35,14 @@ import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 export default function ExpensesPage() {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [sortBy, setSortBy] = useState(sortByOptions[0].value);
   const [category, setCategory] = useState("all");
+  const [party, setParty] = useState("");
   const [selectedPaymentMode, setSelectedPaymentMode] = useState("all");
   const [selectedDate, setSelectedDate] = useDateRangeFilter();
 
@@ -63,6 +65,7 @@ export default function ExpensesPage() {
       ordering: sortBy,
       search: debouncedSearchValue,
       category: category === "all" ? null : category,
+      party: party?.idx || null,
       start_date: formatDateToISOWithTime(selectedDate?.from),
       end_date: formatDateToISOWithTime(selectedDate?.to, false),
       from_account: selectedPaymentMode === "all" ? null : selectedPaymentMode,
@@ -77,6 +80,7 @@ export default function ExpensesPage() {
     !debouncedSearchValue &&
     sortBy === sortByOptions[0].value &&
     category === "all" &&
+    !party?.idx &&
     selectedPaymentMode === "all" &&
     !selectedDate.from &&
     !selectedDate.to;
@@ -84,6 +88,7 @@ export default function ExpensesPage() {
   const isPermissionCreateIncomeExpense = useStaffPermissionCheck(
     "create_income_expense",
   );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   return (
     <>
       <NextSeo title="expense" />
@@ -117,6 +122,8 @@ export default function ExpensesPage() {
               setSortBy={setSortBy}
               category={category}
               setCategory={setCategory}
+              party={party}
+              setParty={setParty}
             />
             <IncomeExpenseTable
               type="expense"
@@ -152,32 +159,52 @@ export default function ExpensesPage() {
             {isPermissionCreateIncomeExpense &&
               !isCurrentBusinessArchived() && (
                 <EmptyFooter>
-                  <AddEditIncomeExpenseDialog
-                    type="expense"
-                    isDisableSaveAndAddnew={true}
-                    isSerialLoading={isSerialLoading || isSerialFetching}
-                    paymentMethods={paymentMethods}
-                    prevSerialNumber={prevSerialNumber}
-                  >
-                    <DialogTrigger asChild>
-                      <Button
-                        iconStart={PlusIcon}
-                        size="2"
-                        onClick={() => {
-                          mixpanel.trackTransactionCTA({
-                            isBtn: true,
-                            type: TRANSACTION_TYPE.expense,
-                          });
-                        }}
-                      >
-                        {t("addNewFill", {
-                          text: t(
-                            INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
-                          ),
-                        })}
-                      </Button>
-                    </DialogTrigger>
-                  </AddEditIncomeExpenseDialog>
+                  {!isPartyWiseExpenseEnabled ? (
+                    <AddEditIncomeExpenseDialog
+                      type="expense"
+                      isDisableSaveAndAddnew={true}
+                      isSerialLoading={isSerialLoading || isSerialFetching}
+                      paymentMethods={paymentMethods}
+                      prevSerialNumber={prevSerialNumber}
+                    >
+                      <DialogTrigger asChild>
+                        <Button
+                          iconStart={PlusIcon}
+                          size="2"
+                          onClick={() => {
+                            mixpanel.trackTransactionCTA({
+                              isBtn: true,
+                              type: TRANSACTION_TYPE.expense,
+                            });
+                          }}
+                        >
+                          {t("addNewFill", {
+                            text: t(
+                              INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
+                            ),
+                          })}
+                        </Button>
+                      </DialogTrigger>
+                    </AddEditIncomeExpenseDialog>
+                  ) : (
+                    <ButtonLink
+                      iconStart={PlusIcon}
+                      size="2"
+                      href="/expense/create"
+                      onClick={() => {
+                        mixpanel.trackTransactionCTA({
+                          isBtn: true,
+                          type: TRANSACTION_TYPE.expense,
+                        });
+                      }}
+                    >
+                      {t("addNewFill", {
+                        text: t(
+                          INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING["expense"],
+                        ),
+                      })}
+                    </ButtonLink>
+                  )}
                 </EmptyFooter>
               )}
           </Empty>

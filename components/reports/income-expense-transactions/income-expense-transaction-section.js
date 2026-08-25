@@ -1,4 +1,13 @@
 import { SearchInput } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { UnfoldIcon } from "@/components/icons";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Select,
   SelectContent,
@@ -43,8 +52,11 @@ import { formatDateToISOWithTime, getManualOrNumber } from "@/utils";
 import { useTranslation } from "@/lib/next-i18next";
 import { IncomeExpenseTransactionPdf } from "./income-expense-transaction-pdf";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
+import { BodySm } from "@/components/ui/typography";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
-const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
+const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = (hasPartyFilter) => [
   {
     type: "date",
     column: "date",
@@ -60,7 +72,13 @@ const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
     accessor: (value) => value?.type_title,
   },
 
-  { column: "category", accessor: (value) => value?.category_title },
+  {
+    column: "category",
+    accessor: (value) =>
+      value?.party_name && !hasPartyFilter
+        ? `${value?.category_title ?? ""} (${value.party_name})`
+        : value?.category_title,
+  },
 
   { column: "paymentMode", accessor: (value) => value?.from_account_name },
   {
@@ -78,12 +96,15 @@ const INCOME_EXPENSE_TRANSACTION_COLUMN_MAP = () => [
 
 const IncomeExpenseTransactionSection = () => {
   const { t } = useTranslation();
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [party, setParty] = useState("");
 
   const [selectedType, setSelectedType] = useState(
     reportTransactionTypes[0].value,
   );
+  const [sortBy, setSortBy] = useState(sortByOptions[0].value);
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
@@ -101,11 +122,15 @@ const IncomeExpenseTransactionSection = () => {
   const filterObj = {
     type: selectedType === "both" ? "" : selectedType,
     page_size: 10,
-    ordering: "-date",
+    ordering: sortBy,
     search: debouncedSearch,
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
     category: category === "all" ? null : category,
+    party:
+      selectedType === "expense" && isPartyWiseExpenseEnabled
+        ? party?.idx || null
+        : null,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -138,7 +163,7 @@ const IncomeExpenseTransactionSection = () => {
   return (
     <>
       <div className="h-full mb-6">
-        <div className="space-y-4 h-full">
+        <div className="h-full space-y-4">
           <ReportSectionHeaders
             count={transactionCount}
             title="incomeExpenseReport"
@@ -155,13 +180,15 @@ const IncomeExpenseTransactionSection = () => {
               category:
                 categories?.find((cat) => cat.idx === category)?.name ||
                 t("allCategory"),
+              hasPartyFilter: Boolean(party),
+              partyName: party?.name,
             }}
-            columnMap={INCOME_EXPENSE_TRANSACTION_COLUMN_MAP()}
+            columnMap={INCOME_EXPENSE_TRANSACTION_COLUMN_MAP(Boolean(party))}
             fetchFn={getReportsCombinedIncomeExpenseTransactions}
             querykeyFn={transactionRelatedKeys.incomeExpenseInfiniteList}
             pdfComponent={IncomeExpenseTransactionPdf}
           />
-          <div className="flex items-start justify-start flex-wrap gap-3">
+          <div className="flex flex-wrap items-start justify-start gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
                 size="slim"
@@ -175,6 +202,7 @@ const IncomeExpenseTransactionSection = () => {
               onValueChange={(transactionType) => {
                 setSelectedType(transactionType);
                 setCategory("all");
+                setParty("");
                 mixpanel.trackViewReportFilters({
                   selectedType,
                   transactionType,
@@ -218,6 +246,22 @@ const IncomeExpenseTransactionSection = () => {
                 </SelectContent>
               </Select>
             )}
+            {selectedType === "expense" && isPartyWiseExpenseEnabled && (
+              <ReportsPartyCombobox
+                value={party}
+                autoFocus={false}
+                placeholder="selectParty"
+                onChange={(value) => {
+                  setParty(value);
+                  mixpanel.trackViewReportFilters({
+                    selectedType,
+                    party: value?.idx,
+                  });
+                }}
+                className="w-auto min-w-[80px] max-w-[220px] pr-8 [field-sizing:content] placeholder:text-default cursor-pointer"
+                contentClassname="w-[300px]"
+              />
+            )}
             <DateRangeFilter
               selected={selectedDate}
               onSelect={(range) => {
@@ -228,6 +272,37 @@ const IncomeExpenseTransactionSection = () => {
                 });
               }}
             />
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="2"
+                  intent="outline"
+                  className="md:ml-auto"
+                  iconStart={UnfoldIcon}
+                >
+                  {t("sortBy")}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-52" align="end">
+                <DropdownMenuRadioGroup
+                  value={sortBy}
+                  onValueChange={(value) => {
+                    setSortBy(value);
+                    mixpanel.trackViewReportFilters({
+                      selectedType,
+                      sortBy: value,
+                    });
+                  }}
+                >
+                  {sortByOptions.map(({ label, value }) => (
+                    <DropdownMenuRadioItem key={value} value={value}>
+                      {t(label)}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
           <ReportCardWrapper count={transactionCount}>
             {(selectedType === "income" || selectedType === "both") && (
@@ -274,6 +349,7 @@ const IncomeExpenseTransactionSection = () => {
                     transactionData?.map((transaction) => (
                       <TransactionRow
                         key={transaction.idx}
+                        party={party}
                         transaction={transaction}
                         paymentMethods={paymentMethods}
                       />
@@ -290,7 +366,7 @@ const IncomeExpenseTransactionSection = () => {
   );
 };
 
-const TransactionRow = ({ transaction, paymentMethods }) => {
+const TransactionRow = ({ transaction, paymentMethods, party }) => {
   const currencyFormatter = useCurrencyPositionFormatter();
   const translatedTypeWithNo = useTranslatedTypeWithNumber()({
     type: transaction.type,
@@ -309,13 +385,16 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell className="max-w-48 break-words">
+      <TableCell className="break-words max-w-48">
         {translatedTypeWithNo || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-44">
         {transaction?.category_title
           ? transaction.category_title
           : TABLE_FALLBACK_TEXT}
+        {transaction?.party_name && !Boolean(party) && (
+          <BodySm>{transaction.party_name}</BodySm>
+        )}
       </TableCell>
       <TableCell>
         {transaction?.from_account_name ? (
@@ -350,6 +429,25 @@ const reportTransactionTypes = [
   { label: "both", value: "both" },
   { label: "income", value: "income" },
   { label: "expense", value: "expense" },
+];
+
+const sortByOptions = [
+  {
+    label: "latest",
+    value: "-date",
+  },
+  {
+    label: "oldest",
+    value: "date",
+  },
+  {
+    label: "amountLowToHigh",
+    value: "total_amount",
+  },
+  {
+    label: "amountHighToLow",
+    value: "-total_amount",
+  },
 ];
 
 export { IncomeExpenseTransactionSection };

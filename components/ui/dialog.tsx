@@ -193,7 +193,7 @@ function DialogFooterBordered({
 
 function DialogCross() {
   return (
-    <DialogPrimitive.Close className="absolute right-6 top-6 flex items-center justify-center rounded-sm opacity-80 transition-opacity hover:opacity-100 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-soft disabled:pointer-events-none">
+    <DialogPrimitive.Close className="absolute flex items-center justify-center transition-opacity rounded-sm outline-none right-6 top-6 opacity-80 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-soft disabled:pointer-events-none">
       <svg
         aria-hidden
         xmlns="http://www.w3.org/2000/svg"

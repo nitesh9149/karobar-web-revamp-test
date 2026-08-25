@@ -63,6 +63,7 @@ import {
   IncomeExpenseDialogContent,
   IncomeExpenseForm,
 } from "@/features/income-expense/components/add-edit-income-expense-form";
+import { ExpenseDetailDialog } from "@/features/income-expense/components/expense/expense-detail-dialog";
 import { useBusinessStore } from "@/stores/business";
 import { INVOICE_TYPE_TITLE } from "@/components/sales/create-edit-invoice-form";
 import { SalesDialogContent } from "@/components/sales/sales-invoices/sales-table";
@@ -73,6 +74,7 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "next-i18next";
 import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const ALL_TRANSACTIONS = "all_transactions";
 
@@ -127,7 +129,7 @@ function Transactions() {
   return isDefaultParams &&
     !transactionsQuery.isLoading &&
     totalTransactionsCount === 0 ? (
-    <Empty className="w-full h-full flex flex-col items-center justify-center gap-6 py-10">
+    <Empty className="flex flex-col items-center justify-center w-full h-full gap-6 py-10">
       <span aria-hidden>
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -377,6 +379,16 @@ function Transactions() {
 
 function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   const { t } = useTranslation();
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+
+  // legacy expenses carry no paid amount, so they show their total instead
+  const partlyPaidTransactionTypes = [
+    TRANSACTION_TYPE.sale,
+    TRANSACTION_TYPE.saleReturn,
+    TRANSACTION_TYPE.purchase,
+    TRANSACTION_TYPE.purchaseReturn,
+    ...(isPartyWiseExpenseEnabled ? [TRANSACTION_TYPE.expense] : []),
+  ];
   const [open, setOpen] = useState(false);
   const [showPrefixDialog, setShowPrefixDialog] = useState(false);
 
@@ -432,14 +444,21 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           mixpanel.trackViewTransactionDetail(transaction.type);
         }}
       >
-        <TableCell className="max-w-52 break-words">
+        <TableCell className="break-words max-w-52">
           <div className="flex flex-col gap-1">
             <BodySm className="text-default">{translatedTypeWithNo}</BodySm>
             <p className="font-normal text-12 text-default-secondary">
-              {transaction.party_details?.name ||
-                transaction?.category_name ||
-                t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) ||
-                ""}
+              {transaction.type === "expense" && isPartyWiseExpenseEnabled
+                ? transaction.party_details?.name && transaction?.category_name
+                  ? `${transaction?.category_name} - ${transaction?.party_details?.name}`
+                  : transaction?.category_name ||
+                    transaction?.party_details?.name ||
+                    t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) ||
+                    ""
+                : transaction.party_details?.name ||
+                  transaction?.category_name ||
+                  t(TRANSACTION_PARTY_NAME_MAP[transaction.type]) ||
+                  ""}
             </p>
             <ImageGridWithPreviews
               images={transaction.images.map((image) => image.image)}
@@ -451,12 +470,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
         </TableCell>
         <TableCell>
           {currencyFormatter(
-            [
-              TRANSACTION_TYPE.sale,
-              TRANSACTION_TYPE.saleReturn,
-              TRANSACTION_TYPE.purchase,
-              TRANSACTION_TYPE.purchaseReturn,
-            ].includes(transaction.type)
+            partlyPaidTransactionTypes.includes(transaction.type)
               ? transaction.used_amount
               : transaction.total_amount,
           )}
@@ -571,9 +585,19 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
           </Dialog>
         )}
 
-      {[TRANSACTION_TYPE.income, TRANSACTION_TYPE.expense].includes(
-        transaction.type,
-      ) &&
+      {TRANSACTION_TYPE.expense === transaction.type &&
+        isPartyWiseExpenseEnabled &&
+        isPermissionViewIncomeExpense && (
+          <ExpenseDetailDialog
+            idx={transaction.idx}
+            open={open}
+            onOpenChange={setOpen}
+          />
+        )}
+
+      {(TRANSACTION_TYPE.income === transaction.type ||
+        (TRANSACTION_TYPE.expense === transaction.type &&
+          !isPartyWiseExpenseEnabled)) &&
         isPermissionViewIncomeExpense && (
           <Dialog open={open} onOpenChange={setOpen}>
             <IncomeExpenseDialogContent
@@ -648,7 +672,7 @@ function TransactionRow({ transaction, showBalance, paymentAccounts }) {
   );
 }
 
-function getTransactionTypes(isPersonalFinance) {
+export function getTransactionTypes(isPersonalFinance) {
   const transactionTypes = [
     { label: "allTransactions", value: ALL_TRANSACTIONS },
     isPersonalFinance ? null : { label: "sales", value: "sale" },

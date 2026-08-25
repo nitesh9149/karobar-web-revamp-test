@@ -31,6 +31,7 @@ import {
   PartyAdjustBalanceForm,
 } from "@/features/parties/components/party-adjust-balance";
 import { useTranslation } from "@/lib/next-i18next";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 import { PurchaseOrderIcon } from "./icons";
 
 export function AddTransactionDropdownMenu({
@@ -51,6 +52,8 @@ export function AddTransactionDropdownMenu({
         state.settings.transactionSettings.enableIncomeTransaction,
     })),
   );
+
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
 
   const { data: paymentAccounts } = usePaymentAccounts();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -307,7 +310,49 @@ export function AddTransactionDropdownMenu({
           </DropdownMenuItemLink>
         )}
 
-        {party || hideExpense || !isPermissionCreateIncomeExpense ? null : (
+        {hideExpense ||
+        !isPermissionCreateIncomeExpense ||
+        !isPartyWiseExpenseEnabled ? null : (
+          <DropdownMenuItemLink
+            type="expense"
+            party={party}
+            href="/expense/create"
+            icon={
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="none"
+                viewBox="0 0 16 16"
+              >
+                <mask
+                  id="mask0_7131_7930"
+                  style={{ maskType: "alpha" }}
+                  width="16"
+                  height="16"
+                  x="0"
+                  y="0"
+                  maskUnits="userSpaceOnUse"
+                >
+                  <path fill="#D9D9D9" d="M0 0H16V16H0z"></path>
+                </mask>
+                <g mask="url(#mask0_7131_7930)">
+                  <path
+                    fill="currentColor"
+                    d="M3.333 14c-.366 0-.68-.13-.941-.392A1.284 1.284 0 012 12.667V3.333c0-.366.13-.68.392-.941.26-.261.575-.392.941-.392h9.334c.366 0 .68.13.941.392.261.26.392.575.392.941V5h-1.333V3.333H3.333v9.334h9.334V11H14v1.667c0 .366-.13.68-.392.941a1.284 1.284 0 01-.941.392H3.333zm5.334-2.667c-.367 0-.68-.13-.942-.391A1.284 1.284 0 017.333 10V6c0-.367.13-.68.392-.942.261-.26.575-.391.942-.391h4.666c.367 0 .68.13.942.391.261.261.392.575.392.942v4c0 .367-.13.68-.392.942a1.284 1.284 0 01-.942.391H8.667zM13.333 10V6H8.667v4h4.666zm-2.666-1a.964.964 0 00.708-.292.965.965 0 00.292-.708.965.965 0 00-.292-.708.964.964 0 00-.708-.292.964.964 0 00-.709.292.964.964 0 00-.291.708c0 .278.097.514.291.708.195.195.43.292.709.292z"
+                  ></path>
+                </g>
+              </svg>
+            }
+          >
+            {t("expense")}
+          </DropdownMenuItemLink>
+        )}
+
+        {party ||
+        hideExpense ||
+        !isPermissionCreateIncomeExpense ||
+        isPartyWiseExpenseEnabled ? null : (
           <IncomeExpenseDropdownMenuItem
             type="expense"
             open={expenseDialogOpen}

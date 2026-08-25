@@ -1,12 +1,18 @@
-import { useInvalidateAllQueriesRelatedToTransaction } from "@/features/transaction/queries-mutations";
+import {
+  transactionKeys,
+  useInvalidateAllQueriesRelatedToTransaction,
+} from "@/features/transaction/queries-mutations";
 import {
   createIncomeExpense,
   createIncomeExpenseCategory,
+  createPartyWiseExpense,
   deleteIncomeExpense,
   deleteIncomeExpenseCategory,
+  deletePartyWiseExpense,
   getIncomeExpenseCategories,
   updateIncomeExpense,
   updateIncomeExpenseCategory,
+  updatePartyWiseExpense,
   getAllIncomeExpenseCategories,
   getIncomeExpenseTransactionOverview,
   getIncomeExpenseCategoryOverview,
@@ -19,6 +25,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import mixpanel from "@/lib/mixpanel";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const incomeExpenseKeys = {
   all: ["business", "income-expense"],
@@ -166,6 +173,92 @@ function useDeleteIncomeExpense({
     },
   });
 }
+
+/**
+ * @param {string} [expenseId]
+ * @param {{
+ *   editMode?: boolean,
+ *   invalidateSerialNumbers?: boolean,
+ *   onSuccess?: (data: any) => void,
+ *   onError?: (error: any) => void,
+ * }} [options]
+ */
+function useCreateOrUpdatePartyWiseExpense(
+  expenseId,
+  { editMode = false, invalidateSerialNumbers = true, onSuccess, onError } = {},
+) {
+  const invalidateQueriesRelatedToTransaction =
+    useInvalidateAllQueriesRelatedToTransaction({
+      invalidateSerialNumbers,
+    });
+  const queryClient = useQueryClient();
+
+  // regions without party-wise expense (and personal finance anywhere) keep the
+  // legacy expense shape, so those records stay on the income-expense endpoint
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+
+  return useMutation({
+    mutationFn: isPartyWiseExpenseEnabled
+      ? editMode
+        ? updatePartyWiseExpense(expenseId)
+        : createPartyWiseExpense
+      : editMode
+        ? updateIncomeExpense(expenseId)
+        : createIncomeExpense,
+    onSuccess(data) {
+      invalidateQueriesRelatedToTransaction();
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.detail(expenseId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["bill-gallery", "detail"],
+      });
+      onSuccess?.(data);
+    },
+    onError: (error) => {
+      onError?.(error);
+    },
+  });
+}
+
+/**
+ * @param {{
+ *   onSuccess?: (data: any) => void,
+ *   onError?: (error: any) => void,
+ *   invalidateSerialNumbers?: boolean,
+ * }} [options]
+ */
+function useDeletePartyWiseExpense({
+  onSuccess,
+  onError,
+  invalidateSerialNumbers = false,
+} = {}) {
+  const invalidateQueriesRelatedToTransaction =
+    useInvalidateAllQueriesRelatedToTransaction({
+      invalidateSerialNumbers,
+    });
+  const queryClient = useQueryClient();
+
+  // see useCreateOrUpdatePartyWiseExpense: legacy records, legacy endpoint
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+
+  return useMutation({
+    mutationFn: isPartyWiseExpenseEnabled
+      ? deletePartyWiseExpense
+      : deleteIncomeExpense,
+    onSuccess: (data) => {
+      invalidateQueriesRelatedToTransaction();
+      queryClient.invalidateQueries({
+        queryKey: transactionKeys.details(),
+      });
+      onSuccess?.(data);
+    },
+    onError: (error) => {
+      onError?.(error);
+    },
+  });
+}
+
 export {
   useIncomeExpenseCategories,
   useAllIncomeExpenseCategories,
@@ -175,5 +268,7 @@ export {
   useDeleteIncomeExpenseCategory,
   useCreateOrUpdateIncomeExpense,
   useDeleteIncomeExpense,
+  useCreateOrUpdatePartyWiseExpense,
+  useDeletePartyWiseExpense,
   incomeExpenseKeys,
 };

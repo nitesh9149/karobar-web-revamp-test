@@ -100,9 +100,11 @@ function ImportPartyDetailForm({
   const getPartyType = () => {
     if (initialValues?.party_type === "customer") return "customer";
     if (initialValues?.party_type === "supplier") return "supplier";
+    if (initialValues?.party_type === "others") return "others";
     //indonesian
     if (initialValues?.party_type === "pelanggan") return "customer";
     if (initialValues?.party_type === "pemasok") return "supplier";
+    if (initialValues?.party_type === "lainnya") return "others";
     //fallback
     return partyTypes[0].value;
   };
@@ -406,6 +408,7 @@ function useSchema() {
 const partyTypes = [
   { label: "customer", value: "customer" },
   { label: "supplier", value: "supplier" },
+  { label: "others", value: "others" },
 ];
 
 const balanceTypes = [

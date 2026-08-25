@@ -1,7 +1,11 @@
 import { FormField, FormItem } from "@/components/ui/form";
 import { ItemsComboBox as ItemsComboBoxBase } from "@/components/items-combo-box";
 import { TableRow } from "@/components/ui/table";
-import { InfoIconBlueFilled, TrashFillIcon } from "@/components/icons";
+import {
+  InfoIconBlueFilled,
+  InfoIconOrangeFilled,
+  TrashFillIcon,
+} from "@/components/icons";
 import {
   Select,
   SelectContent as SelectContentBase,
@@ -14,13 +18,14 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/utils";
+import { clampDecimalInput, cn } from "@/utils";
 import { IconButton } from "@/components/ui/icon-button";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { AddNewItemDialog } from "./add-new-item-dialog";
 import { currencies, CurrencyPositionEnum } from "@/config/region";
 import { useTranslation } from "@/lib/next-i18next";
+import { useDecimalSeparator } from "@/hooks/use-decimal-separator";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { usePartyWiseItemRate } from "@/query-mutations/inventory";
 import { useBusinessStore } from "@/stores/business";
@@ -28,7 +33,6 @@ import { useShallow } from "zustand/react/shallow";
 import { authAxios } from "@/lib/axios";
 import {
   buildUnits,
-  clampDecimalInput,
   createEmptyBillingItem,
   getDeletedTransactionItems,
 } from "./invoice-form-utils";
@@ -41,21 +45,14 @@ interface PartyWiseItemRate {
   secondary_unit?: boolean;
 }
 
-// The cell renders different inputs based on `name`, so it accepts a flexible
-// prop set. Type-only — does not change any runtime behaviour.
 interface InvoiceInputCellProps {
   [key: string]: any;
 }
 
-// Row receives a flexible prop set from the invoice table (some passed-through
-// props are not consumed here). Type-only — does not change runtime behaviour.
 interface InvoiceTableRowProps {
   [key: string]: any;
 }
 
-// `ItemsComboBox` (authored in plain JS) and `SelectContent` (typed with
-// stricter required props than its runtime contract) are aliased with
-// permissive types so this file type-checks. Casts only — no runtime change.
 const ItemsComboBox: React.ComponentType<any> = ItemsComboBoxBase as any;
 const SelectContent: React.ComponentType<any> = SelectContentBase as any;
 
@@ -73,6 +70,7 @@ const InvoiceTableRow = ({
   remove,
   transactionItem,
   transactionItems,
+  stockAddBackByItem,
   type,
   setIsTotalDiscountFocused,
   deletedItems,
@@ -139,6 +137,39 @@ const InvoiceTableRow = ({
   const getDiscountAmount = Number(invoiceItems[index]?.discountAmount);
 
   const isSecondaryUnitEnabled = invoiceItems[index]?.secondaryUnit;
+
+  const selectedItem = invoiceItems[index]?.name;
+  const stockKnown = selectedItem?.net_quantity != null;
+  const availableStock =
+    Number(selectedItem?.net_quantity ?? 0) +
+    Number(stockAddBackByItem?.[selectedItem?.idx] ?? 0);
+  const getEffectivePrimaryQuantity = (billingItem: any) => {
+    const conversionRate = Number(billingItem?.name?.conversion_rate);
+    return billingItem?.secondaryUnit && conversionRate
+      ? Number(billingItem?.quantity) / conversionRate
+      : Number(billingItem?.quantity);
+  };
+  const cumulativeQuantity = selectedItem?.idx
+    ? invoiceItems
+        .slice(0, index + 1)
+        .filter((item) => item?.name?.idx === selectedItem?.idx)
+        .reduce(
+          (sum, item) =>
+            sum +
+            (Number(item?.quantity) > 0
+              ? getEffectivePrimaryQuantity(item)
+              : 0),
+          0,
+        )
+    : 0;
+  const hasInsufficientStock =
+    type === "sale" &&
+    !!inventorySettings?.preventOutOfStockSale &&
+    selectedItem?.item_type === "product" &&
+    !!selectedItem?.idx &&
+    stockKnown &&
+    Number(quantity) > 0 &&
+    cumulativeQuantity > availableStock;
 
   const taxPercent =
     invoiceItems[index]?.taxPercent === "None"
@@ -416,9 +447,11 @@ const InvoiceTableRow = ({
                 value={field.value}
                 units={units}
                 ref={inputRef}
+                decimalPlace={inventorySettings?.decimalPlaces ?? 2}
                 partyWiseItemRate={partyWiseItemRate}
                 currentUnitValue={currentUnitValue}
                 programmaticUnitChangeRef={programmaticUnitChangeRef}
+                showInsufficientStock={hasInsufficientStock}
                 onUnitChange={(conversionRate) => {
                   setIsTotalDiscountFocused(false);
                   setIsDiscountAmountFocused(false);
@@ -741,19 +774,6 @@ const InvoiceTableRow = ({
   );
 };
 
-// Locale decimal separator (e.g. "." or ",") derived from the user's country.
-function useDecimalSeparator() {
-  const country = useUserCountry();
-  const parts = new Intl.NumberFormat(
-    country.intlCodeForNumberFormat,
-  ).formatToParts(123.23);
-  return parts.find((part) => {
-    if (part.type === "decimal") {
-      return part.value;
-    }
-  })!.value;
-}
-
 // Currency prefix/suffix shown inside amount cells, based on the user's
 // currency-position preference.
 function useCurrencyAffix() {
@@ -798,6 +818,7 @@ const InvoiceInputCell = React.forwardRef<
       isUnitSelected = false,
       wholeSaleApplied = false,
       disablePartyWiseItemRate = true,
+      showInsufficientStock = false,
       ...props
     },
     ref,
@@ -896,40 +917,59 @@ const InvoiceInputCell = React.forwardRef<
               className={cn(
                 "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
                 units.length > 0 && "pr-[65px]",
+                showInsufficientStock && units.length > 0 && "pr-[90px]",
+                showInsufficientStock && units.length === 0 && "pr-10",
               )}
               {...props}
             />
-            {showUnitsSelect && units?.length > 0 && (
-              <Select
-                value={currentUnitValue}
-                onValueChange={(unit) => {
-                  const newValue = Number(unit);
-                  // Skip if this is a programmatic change, not user interaction
-                  if (programmaticUnitChangeRef?.current) {
-                    programmaticUnitChangeRef.current = false;
-                    return;
-                  }
-                  // Only trigger onUnitChange when user selects a different value
-                  if (onUnitChange && newValue !== currentUnitValue) {
-                    onUnitChange(newValue);
-                  }
-                }}
-              >
-                <SelectTrigger
-                  intent="ghost"
-                  className="absolute right-1 bottom-1 top-1 my-auto p-1 h-7"
+
+            <div className="absolute right-1 inset-y-0 flex items-center gap-1 pointer-events-none">
+              {showInsufficientStock && (
+                <Tooltip>
+                  <TooltipTrigger
+                    type="button"
+                    className="flex items-center pointer-events-auto"
+                  >
+                    <InfoIconOrangeFilled />
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="bottom"
+                    title={t("insufficientStockCannotAddQuantity")}
+                  />
+                </Tooltip>
+              )}
+              {showUnitsSelect && units?.length > 0 && (
+                <Select
+                  value={currentUnitValue}
+                  onValueChange={(unit) => {
+                    const newValue = Number(unit);
+                    // Skip if this is a programmatic change, not user interaction
+                    if (programmaticUnitChangeRef?.current) {
+                      programmaticUnitChangeRef.current = false;
+                      return;
+                    }
+                    // Only trigger onUnitChange when user selects a different value
+                    if (onUnitChange && newValue !== currentUnitValue) {
+                      onUnitChange(newValue);
+                    }
+                  }}
                 >
-                  <SelectValue placeholder="Unit" />
-                </SelectTrigger>
-                <SelectContent className="min-w-[8rem]">
-                  {units.map(({ title, value }) => (
-                    <SelectItemWithItemText key={value} value={value}>
-                      {title}
-                    </SelectItemWithItemText>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
+                  <SelectTrigger
+                    intent="ghost"
+                    className="p-1 h-7 pointer-events-auto"
+                  >
+                    <SelectValue placeholder="Unit" />
+                  </SelectTrigger>
+                  <SelectContent className="min-w-[8rem]">
+                    {units.map(({ title, value }) => (
+                      <SelectItemWithItemText key={value} value={value}>
+                        {title}
+                      </SelectItemWithItemText>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </div>
           </div>
         ) : name === "discountPercent" ? (
           <div className="relative w-[8rem] mr-[1px] border-r border-border">

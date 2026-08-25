@@ -14,10 +14,10 @@ import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
 
 const balanceTypes = ["receivable", "payable"];
-const partyTypes = ["customer", "supplier"];
+const partyTypes = ["customer", "supplier", "others"];
 if (process.env.NEXT_PUBLIC_REGION === "indonesia") {
   balanceTypes.push("terima", "bayar");
-  partyTypes.push("pelanggan", "pemasok");
+  partyTypes.push("pelanggan", "pemasok", "lainnya");
 }
 
 const tabOptions = [

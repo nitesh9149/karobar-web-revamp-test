@@ -55,7 +55,7 @@ function TutorialVideoCard({ thumbnail, title, linkEmbed, videoLink }) {
           <BodyLg className="p-4 truncate font-medium">{title}</BodyLg>
         </div>
       </DialogTrigger>
-      {linkEmbed && (
+      {videoLink && (
         <DialogContentBasic
           title={" "}
           className="video-play-dialog max-w-[1080px] min-h-[604px] bg-transparent border-none shadow-0"

@@ -331,6 +331,14 @@ function roundOffUptoTwoDecimalPlaces(value) {
   return roundedNum;
 }
 
+const MAX_QUANTITY_DECIMAL_PLACES = 3;
+
+function roundOffQuantity(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return num;
+  return Number(num.toFixed(MAX_QUANTITY_DECIMAL_PLACES));
+}
+
 function formatNumberToMetricPrefix(value) {
   const absValue = Math.abs(value);
 
@@ -720,10 +728,20 @@ function formatDateToISOWithTime(value: Date, start: boolean = true) {
 }
 
 function coerceToDate(
-  value: string | Date,
+  value: string | Date | null | undefined,
+  options: { fallback: true },
+): Date;
+function coerceToDate(
+  value: string | Date | null | undefined,
+  options?: { fallback?: boolean },
+): Date | null;
+function coerceToDate(
+  value: string | Date | null | undefined,
   options: { fallback?: boolean } = { fallback: false },
 ) {
   if (value instanceof Date) return value;
+
+  if (!value) return options.fallback ? new Date() : null;
 
   const date = new Date(value);
 
@@ -926,8 +944,42 @@ const generateBarcodeEncoding = (value: string) => {
   }
 };
 
+function clampDecimalInput(
+  rawValue: string | number,
+  {
+    decimalSeparator,
+    amountLength,
+    decimalPlace = 2,
+    integerTrimLength = amountLength,
+  }: {
+    decimalSeparator: string;
+    amountLength: number;
+    decimalPlace?: number;
+    integerTrimLength?: number;
+  },
+) {
+  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
+  const input = String(rawValue).replace(regex, "");
+  const parts = input.split(decimalSeparator);
+
+  if (parts[0].length > amountLength) {
+    parts[0] = parts[0].substring(0, integerTrimLength);
+  }
+  if (parts.length > 1 && parts[1].length > decimalPlace) {
+    parts[1] = parts[1].substring(0, decimalPlace);
+  }
+  if (parts.length > 1 && parts[0] === "") {
+    parts[0] = "0";
+  }
+
+  const output =
+    parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
+  return output.replace(decimalSeparator, ".");
+}
+
 export {
   cn,
+  clampDecimalInput,
   debounce,
   debounceMixpanelTracking,
   parseBoolean,
@@ -951,6 +1003,7 @@ export {
   getConcatenatedPrefixAndSerial,
   extractImageFiles,
   roundOffUptoTwoDecimalPlaces,
+  roundOffQuantity,
   formatNumberToMetricPrefix,
   getDateRangeFromFilterKeyword,
   getFilterKeywordTransKeyFromDateRange,

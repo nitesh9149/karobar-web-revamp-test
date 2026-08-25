@@ -4772,6 +4772,53 @@ const ChevronRightWhiteIcon = () => (
   </svg>
 );
 
+const ViewStaffReportIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    fill="none"
+    viewBox="0 0 16 16"
+  >
+    <g clipPath="url(#clip0_1158_2652)">
+      <path
+        fill="currentColor"
+        d="M5.333 11.333a.67.67 0 0 1-.666-.666V7.333c0-.366.3-.666.666-.666s.667.3.667.666v3.334c0 .366-.3.666-.667.666m2.667 0a.67.67 0 0 1-.667-.666V5.333c0-.366.3-.666.667-.666s.667.3.667.666v5.334c0 .366-.3.666-.667.666m2.667 0a.67.67 0 0 1-.667-.666V9.333c0-.366.3-.666.667-.666.366 0 .666.3.666.666v1.334c0 .366-.3.666-.666.666M12 12.667H4A.67.67 0 0 1 3.333 12V4c0-.367.3-.667.667-.667h8c.367 0 .667.3.667.667v8c0 .367-.3.667-.667.667M12.667 2H3.333C2.6 2 2 2.6 2 3.333v9.334C2 13.4 2.6 14 3.333 14h9.334C13.4 14 14 13.4 14 12.667V3.333C14 2.6 13.4 2 12.667 2"
+      ></path>
+    </g>
+    <defs>
+      <clipPath id="clip0_1158_2652">
+        <path fill="#fff" d="M0 0h16v16H0z"></path>
+      </clipPath>
+    </defs>
+  </svg>
+);
+
+const InfoIconOrangeFilled = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    fill="none"
+    viewBox="0 0 16 16"
+  >
+    <g clipPath="url(#clip0_1466_2817)">
+      <path
+        fill="#F76808"
+        d="M8 1.333A6.67 6.67 0 0 0 1.333 8 6.67 6.67 0 0 0 8 14.667 6.67 6.67 0 0 0 14.666 8 6.67 6.67 0 0 0 8 1.333m0 7.334A.67.67 0 0 1 7.333 8V5.333c0-.366.3-.666.667-.666.366 0 .666.3.666.666V8c0 .367-.3.667-.666.667m.666 2.666H7.333V10h1.333z"
+      ></path>
+    </g>
+    <defs>
+      <clipPath id="clip0_1466_2817">
+        <path
+          fill="#fff"
+          d="M0 8c0-3.771 0-5.657 1.172-6.828S4.229 0 8 0s5.657 0 6.828 1.172S16 4.229 16 8s0 5.657-1.172 6.828S11.771 16 8 16s-5.657 0-6.828-1.172S0 11.771 0 8"
+        ></path>
+      </clipPath>
+    </defs>
+  </svg>
+);
+
 const SalesOrderIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -4840,6 +4887,8 @@ export {
   ShoppingCartIcon,
   ChevronLeftWhiteIcon,
   ChevronRightWhiteIcon,
+  ViewStaffReportIcon,
+  InfoIconOrangeFilled,
   SalesOrderIcon,
   PurchaseOrderIcon,
 };

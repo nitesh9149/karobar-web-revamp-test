@@ -19,8 +19,7 @@ import { isCurrentBusinessArchived } from "@/utils";
 import { QuickPosButton } from "@/components/quick-pos-button";
 import ReferAndWinCard from "@/features/dashboard/components/refer-and-win-card";
 import { PopupAdDialog } from "@/features/banner-and-ads/componentss/popup-ad";
-import BannerImageCarousel from "@/features/banner-and-ads/componentss/banner-image-carousel";
-import BannerAdSection from "@/features/banner-and-ads/componentss/banner-ad-section";
+import BannerAds from "@/features/banner-and-ads/componentss/banner-ads";
 
 function DashboardPage() {
   const { t } = useTranslation();
@@ -66,7 +65,7 @@ function DashboardPage() {
             : t("greeting", { name: userFullname })}
         </HeadingXl>
 
-        <PageActions className="flex-row sm:ml-0 md:ml-auto">
+        <PageActions className="flex-row sm:ml-0 md:ml-auto shrink-0">
           {isPermissionViewHomepageStats && privacyMode && (
             <TogglePrivacyMode />
           )}
@@ -81,12 +80,15 @@ function DashboardPage() {
       <div className="mt-6 grid grid-cols-1 md:grid-cols-[1.8fr_1fr] gap-6">
         <div className="space-y-6">
           {isPermissionViewHomepageStats && <CashFlowSection />}
-          <BannerImageCarousel />
+          <BannerAds
+            bannerSectionName="webDashboardBottom"
+            className="h-[152px]"
+          />
           {isPermissionViewTransactionReports && <RecentTransactions />}
         </div>
         <div className="space-y-6">
           {isPermissionViewHomepageStats && <TotalBalanceSection />}
-          <BannerAdSection bannerSectionName="webDashboardTop" />
+          <BannerAds bannerSectionName="webDashboardTop" />
           {!isPersonalFinance && !isCurrentBusinessArchived() && (
             <PersonalCallOutCardSlider />
           )}

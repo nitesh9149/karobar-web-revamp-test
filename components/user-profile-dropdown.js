@@ -30,17 +30,21 @@ function UserProfileDropdown() {
 
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-      <DropdownMenuTrigger className="group h-10 flex items-center gap-x-2 hover:bg-surface-hover p-2 rounded-4">
+      <DropdownMenuTrigger className="group h-10 flex items-center gap-x-2 hover:bg-surface-hover p-2 rounded-4 min-w-0 max-w-[180px]">
         <Avatar
           size="2"
-          className="w-8 h-8"
+          className="w-8 h-8 shrink-0"
           src={user.photo}
           fallback={user.fullName.slice(0, 1)}
         />
-        <BodyMd className="font-medium" as="span">
+        <BodyMd
+          className="font-medium truncate"
+          as="span"
+          title={user.fullName}
+        >
           {user.fullName}
         </BodyMd>
-        <ChevronDown className="text-icon-icon group-hover:text-icon-hover" />
+        <ChevronDown className="text-icon-icon group-hover:text-icon-hover shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent hidden={dialogOpen}>
         {!isCurrentBusinessArchived() && (

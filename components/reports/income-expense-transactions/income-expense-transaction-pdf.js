@@ -9,7 +9,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, View } from "@react-pdf/renderer";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -49,6 +49,13 @@ export const IncomeExpenseTransactionPdf = ({ reports, pdfProps }) => {
                 label="category"
                 color="dark"
                 value={pdfProps?.category}
+              />
+            )}
+            {pdfProps?.partyName && (
+              <ReportPDFLabelValueDisplay
+                label="party"
+                color="dark"
+                value={pdfProps.partyName}
               />
             )}
             {(pdfProps?.type === "income" || pdfProps?.type === "both") && (
@@ -108,6 +115,12 @@ export const IncomeExpenseTransactionPdf = ({ reports, pdfProps }) => {
 
                   <PDFTableCell>
                     {report?.category_title || PDF_FALLBACK_TEXT}
+                    {report?.party_name && !pdfProps?.hasPartyFilter && (
+                      <Text style={{ fontSize: 8, color: "#211F26" }}>
+                        {"\n"}
+                        {report.party_name}
+                      </Text>
+                    )}
                   </PDFTableCell>
 
                   <PDFTableCell>

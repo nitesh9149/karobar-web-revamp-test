@@ -47,6 +47,18 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { getTransactionTypes } from "@/features/payment-accounts/components/transactions";
+import mixpanel from "@/lib/mixpanel";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
+
+const ALL_TRANSACTIONS = "all_transactions";
 
 const PartyStatementReportSection = () => {
   const [showItemsInPdf, setShowItemsInPdf] = useState(false);
@@ -60,9 +72,17 @@ const PartyStatementReportSection = () => {
   const isPersonalFinance = useBusinessStore(
     (state) => state.business.isPersonalFinance,
   );
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+
+  // legacy expenses have no party, so they never show up in a party statement
+  const transactionTypes = getTransactionTypes(isPersonalFinance).filter(
+    ({ value }) =>
+      isPartyWiseExpenseEnabled || value !== TRANSACTION_TYPE.expense,
+  );
 
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
 
+  const [transactionType, setTransactionType] = useState(ALL_TRANSACTIONS);
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
     keyword: DATE_FILTERS.thisMonth,
   });
@@ -82,13 +102,17 @@ const PartyStatementReportSection = () => {
     { column: "date", accessor: (value) => value?.date, type: "date" },
     {
       column: "transaction",
-      accessor: (value) =>
-        translateTypeWithNumber({
+      accessor: (value) => {
+        const transaction = translateTypeWithNumber({
           type: value.type,
           number: value.number,
           manualNumber: value.manual_number,
           balanceAmount: value.balance_amount,
-        }),
+        });
+        return value?.type === "expense" && value?.category_title
+          ? `${transaction} - ${value.category_title}`
+          : transaction;
+      },
     },
     {
       column: "remarks",
@@ -158,6 +182,7 @@ const PartyStatementReportSection = () => {
     party: party?.idx || null,
     start_date: formatDateToISOWithTime(selectedDate.from),
     end_date: formatDateToISOWithTime(selectedDate.to, false),
+    type: transactionType === ALL_TRANSACTIONS ? null : transactionType,
   };
 
   const { data, isLoading, isFetching, fetchNextPage, isFetchingNextPage } =
@@ -231,18 +256,38 @@ const PartyStatementReportSection = () => {
             pdfComponent={PartyStatementPdf}
           />
           <section className="flex items-center justify-between">
-            <div className="flex items-center justify-start flex-wrap gap-3">
+            <div className="flex flex-wrap items-center justify-start gap-3">
               <ReportsPartyCombobox
                 value={party}
                 onChange={setParty}
                 autoFocus={!party?.idx}
               />
+
+              <Select
+                value={transactionType}
+                onValueChange={(type) => {
+                  setTransactionType(type);
+                  mixpanel.trackFilterTransactionByType(type);
+                }}
+              >
+                <SelectTrigger intent="outline">
+                  <SelectValue placeholder={t("transactions")} />
+                </SelectTrigger>
+                <SelectContent className="p-1">
+                  {transactionTypes.map(({ label, value }) => (
+                    <SelectItemWithItemText key={value} value={value}>
+                      {t(label)}
+                    </SelectItemWithItemText>
+                  ))}
+                </SelectContent>
+              </Select>
+
               <DateRangeFilter
                 selected={selectedDate}
                 onSelect={setSelectedDate}
               />
               {!isPersonalFinance && (
-                <Label className="font-normal text-16 flex-shrink-0 flex items-center gap-x-2">
+                <Label className="flex items-center flex-shrink-0 font-normal text-16 gap-x-2">
                   <Checkbox
                     checked={showItemsInPdf}
                     onCheckedChange={setShowItemsInPdf}
@@ -375,6 +420,8 @@ const TransactionRow = ({
   const isTransactionPurchaseOrSaleReturn =
     transaction.type === "purchase" || transaction.type === "sale-return";
 
+  const isTransactionExpense = transaction.type === "expense";
+
   return (
     <TransactionRowWrapper
       transaction={transaction}
@@ -401,6 +448,9 @@ const TransactionRow = ({
           manualNumber: transaction.manual_number,
           balanceAmount: transaction.balance_amount,
         })}
+        {isTransactionExpense && transaction?.category_title
+          ? ` - ${transaction.category_title}`
+          : ""}
       </TableCell>
       {showRemarksColumn && (
         <TableCell className="max-w-32">{transaction?.note}</TableCell>

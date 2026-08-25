@@ -51,9 +51,12 @@ const queryClient = new QueryClient({
       retry: 0,
       refetchOnWindowFocus: false,
       throwOnError: (error, query) => {
+        const status = error?.response?.status;
+
+        // Any 5xx (500, 502, 503 during a deploy, 504) goes to the error
+        // boundary, which renders the under maintenance screen.
         return (
-          (query.state.data === undefined && error?.response?.status === 404) ||
-          error?.response?.status === 500
+          (query.state.data === undefined && status === 404) || status >= 500
         );
       },
     },

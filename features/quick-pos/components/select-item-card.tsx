@@ -2,7 +2,7 @@ import { EditIcon, InfoIcon, TrashIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
 import { BodyMd } from "@/components/ui/typography";
-import { cn, getInitialsOfFirstTwoWords } from "@/utils";
+import { cn, getInitialsOfFirstTwoWords, roundOffQuantity } from "@/utils";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { IncreaseOrDecreaseNumberInput } from "./increase-decrease-number-input";
@@ -14,9 +14,15 @@ import {
 } from "@/components/ui/tooltip";
 import { ItemDetailDialog } from "./item-detail-dialog";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { ImagePreview } from "@/components/image-preview";
+import { ImagePreview as ImagePreviewBase } from "@/components/image-preview";
 import { useTranslation } from "@/lib/next-i18next";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useBusinessStore } from "@/stores/business";
+import { useShallow } from "zustand/react/shallow";
+import { getStockQuantityLimit } from "../stock-utils";
+import { useToast } from "@/hooks/use-toast";
+
+const ImagePreview: any = ImagePreviewBase;
 
 const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const { t } = useTranslation();
@@ -30,6 +36,32 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
 
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
+  const { toast } = useToast();
+
+  const { preventOutOfStockSale } = useBusinessStore(
+    useShallow((state) => ({
+      preventOutOfStockSale:
+        state.settings.inventorySettings?.preventOutOfStockSale,
+    })),
+  );
+
+  const quantityLimit = getStockQuantityLimit(
+    currentItem,
+    preventOutOfStockSale,
+  );
+  // Stock available for a fresh add (primary units, quantity starts at 1).
+  const addStockLimit =
+    preventOutOfStockSale && item?.item_type === "product"
+      ? Math.max(0, Math.floor(Number(item?.net_quantity ?? 0)))
+      : undefined;
+  const canIncrementQuantity =
+    quantityLimit === undefined || count < quantityLimit;
+
+  const showInsufficientStockToast = () =>
+    toast({
+      intent: "destructiveOutline",
+      title: t("insufficientStockCannotAddQuantity"),
+    });
 
   // Sync local count state with currentItem.quantity when component remounts or item changes
   useEffect(() => {
@@ -59,6 +91,11 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
     <div
       onClick={() => {
         if (!isItemSelected) {
+          // Can't start a sale for an out-of-stock item when the setting is on.
+          if (addStockLimit !== undefined && addStockLimit < 1) {
+            showInsufficientStockToast();
+            return;
+          }
           append({
             idx: item?.idx,
             title: item?.name,
@@ -79,8 +116,11 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
             netQuantity: item?.net_quantity,
             lowStock: item?.low_stock,
           });
+        } else if (!canIncrementQuantity) {
+          // Reached available stock — incrementing would oversell.
+          showInsufficientStockToast();
         } else if (count < 99999999) {
-          setCount((prevCount) => prevCount + 1);
+          setCount((prevCount) => roundOffQuantity(prevCount + 1));
         }
       }}
       className={cn(
@@ -154,6 +194,12 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
           <IncreaseOrDecreaseNumberInput
             count={currentItem?.quantity}
             setCount={setCount}
+            limit={quantityLimit}
+            onLimitReached={
+              quantityLimit === undefined
+                ? undefined
+                : showInsufficientStockToast
+            }
           />
           <EditBillingItemDialog
             item={currentItem}

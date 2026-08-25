@@ -135,7 +135,7 @@ const ALlPartyReportSection = () => {
           querykeyFn={partyKeys.infiniteList}
           pdfComponent={AllPartyPdf}
         />
-        <div className="flex items-start justify-start flex-wrap gap-3">
+        <div className="flex flex-wrap items-start justify-start gap-3">
           <div className="w-full sm:max-w-80">
             <SearchInput
               size="slim"
@@ -313,6 +313,10 @@ const partyTypes = [
   {
     label: "supplier",
     value: "supplier",
+  },
+  {
+    label: "others",
+    value: "others",
   },
 ];
 

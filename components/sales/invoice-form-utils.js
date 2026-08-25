@@ -58,36 +58,3 @@ export function getDeletedTransactionItems(invoiceItems, transactionItems) {
     itemIdx: item?.item,
   }));
 }
-
-/**
- * Sanitizes a raw numeric input string for the locale-aware amount cells:
- * strips everything except digits and the locale decimal separator, caps the
- * integer and decimal lengths, and normalizes the separator back to ".".
- *
- * The discount-percent cell trims the integer part to 3 digits instead of
- * `amountLength`, which is expressed via `integerTrimLength`.
- */
-export function clampDecimalInput(
-  rawValue,
-  {
-    decimalSeparator,
-    amountLength,
-    decimalPlace = 2,
-    integerTrimLength = amountLength,
-  },
-) {
-  const regex = new RegExp(`[^\\d\\${decimalSeparator}]`, "g");
-  const input = String(rawValue).replace(regex, "");
-  const parts = input.split(decimalSeparator);
-
-  if (parts[0].length > amountLength) {
-    parts[0] = parts[0].substring(0, integerTrimLength);
-  }
-  if (parts.length > 1 && parts[1].length > decimalPlace) {
-    parts[1] = parts[1].substring(0, decimalPlace);
-  }
-
-  const output =
-    parts.length > 1 ? parts[0] + decimalSeparator + parts[1] : parts[0];
-  return output.replace(decimalSeparator, ".");
-}

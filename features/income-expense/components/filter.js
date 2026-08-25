@@ -21,7 +21,9 @@ import { DateRangeFilterWithTransactionTracking } from "@/components/date-range-
 import { useAllIncomeExpenseCategories } from "@/features/income-expense/queries-mutations";
 import { useTranslation } from "next-i18next";
 import { INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING } from "./add-edit-income-expense-form";
+import { ReportsPartyCombobox } from "@/components/reports/party-statement/reports-party-combobox";
 import { isCurrentBusinessArchived } from "@/utils";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 
 const sortByOptions = [
   {
@@ -56,15 +58,18 @@ function Filter({
   setSortBy,
   category,
   setCategory,
+  party,
+  setParty,
 }) {
   const { t } = useTranslation();
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
   const { data: categories } = useAllIncomeExpenseCategories({
     params: { type: type },
   });
 
   return (
     <div className="mt-8">
-      <div className="flex md:flex-row flex-col flex-wrap gap-3">
+      <div className="flex flex-col flex-wrap gap-3 md:flex-row">
         <div className="w-full md:max-w-[326px]">
           <SearchInputWithTransactionTracking
             size="slim"
@@ -75,7 +80,7 @@ function Filter({
             })}...`}
           />
         </div>
-        <div className="flex flex-wrap gap-3 flex-1">
+        <div className="flex flex-wrap flex-1 gap-3">
           <Select
             value={category}
             onValueChange={(value) => {
@@ -96,7 +101,7 @@ function Filter({
                 isCurrentBusinessArchived() ? null : (
                   <div className="pb-2">
                     <SelectSeparator />
-                    <div className="flex px-2 items-center justify-center">
+                    <div className="flex items-center justify-center px-2">
                       <ButtonLink
                         intent="ghost"
                         iconStart={CategoryIcon}
@@ -125,6 +130,15 @@ function Filter({
               ))}
             </SelectContent>
           </Select>
+          {setParty && isPartyWiseExpenseEnabled && (
+            <ReportsPartyCombobox
+              value={party}
+              autoFocus={false}
+              onChange={setParty}
+              className="w-auto min-w-[80px] max-w-[220px] pr-8 [field-sizing:content] placeholder:text-default cursor-pointer"
+              contentClassname="w-[300px]"
+            />
+          )}
           <Select
             value={selectedPaymentMode}
             onValueChange={(value) => {

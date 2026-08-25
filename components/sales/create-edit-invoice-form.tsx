@@ -90,7 +90,10 @@ import {
   AlertDialogFooter,
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import {
+  useIsTransactionDateLocked,
+  useStaffPermissionCheck,
+} from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
@@ -210,6 +213,8 @@ function CreateEditInvoiceForm({
           lowStockWarning: inventorySettings.lowStockWarning ?? false,
           directBarcodeScan: inventorySettings.directBarcodeScan ?? false,
           enableBarcodeScan: inventorySettings.enableBarcodeScan ?? false,
+          preventOutOfStockSale:
+            inventorySettings.preventOutOfStockSale ?? false,
         },
         updateInventorySettings: state.updateInventorySettings,
 
@@ -240,6 +245,8 @@ function CreateEditInvoiceForm({
         primary_unit_title: item.primary_unit_title,
         secondary_unit_title: item.secondary_unit_title,
         conversion_rate: item.conversion_rate,
+        net_quantity: item.net_quantity,
+        item_type: item.item_type,
       },
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
@@ -272,6 +279,8 @@ function CreateEditInvoiceForm({
   const isPermissionViewParty = useStaffPermissionCheck(
     `view_${transactionDetail?.party_details?.party_type}`,
   );
+
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const defaultParty = transactionDetail?.party
     ? {
@@ -841,6 +850,20 @@ function CreateEditInvoiceForm({
       return;
     }
 
+    // Block sales when "Prevent out of stock sale" is on and any product line's
+    // quantity exceeds its available stock (would take the item below zero).
+    if (
+      type === "sale" &&
+      inventorySettings?.preventOutOfStockSale &&
+      billingItemsOutOfStock.length > 0
+    ) {
+      toast({
+        intent: "destructiveOutline",
+        title: t("cannotCreateSalesInvoiceOutOfStock"),
+      });
+      return;
+    }
+
     // const duplicateItem = () => {
     //   for (let i = 0; i < isBillingItems.length; i++) {
     //     for (let j = i + 1; j < isBillingItems.length; j++) {
@@ -1017,6 +1040,20 @@ function CreateEditInvoiceForm({
   }
 
   function onSubmitWithConfirmation(data) {
+    // Out-of-stock takes precedence over the low-stock warning dialog: block the
+    // sale outright instead of asking the user to confirm.
+    if (
+      type === "sale" &&
+      inventorySettings?.preventOutOfStockSale &&
+      billingItemsOutOfStock.length > 0
+    ) {
+      toast({
+        intent: "destructiveOutline",
+        title: t("cannotCreateSalesInvoiceOutOfStock"),
+      });
+      return;
+    }
+
     if (
       inventorySettings?.lowStockWarning &&
       billingItemsWithLowStock?.length > 0 &&
@@ -1066,6 +1103,29 @@ function CreateEditInvoiceForm({
       ) <= Number(Number(item?.lowStock).toFixed(2)) &&
       item?.itemType === "product",
   );
+
+  const stockAddBackByItem: Record<string, number> = {};
+  if (editMode && type === "sale" && !isConvertToSale) {
+    (transactionDetail?.items ?? []).forEach((item: any) => {
+      const conversionRate = Number(item?.conversion_rate);
+      const effectiveQuantity =
+        item?.secondary_unit && conversionRate
+          ? Number(item?.quantity) / conversionRate
+          : Number(item?.quantity);
+      if (Number.isFinite(effectiveQuantity)) {
+        stockAddBackByItem[item?.item] =
+          (stockAddBackByItem[item?.item] ?? 0) + effectiveQuantity;
+      }
+    });
+  }
+
+  // Product lines whose (cumulative) quantity exceeds available stock
+  const billingItemsOutOfStock = billingItemsCombined.filter((item) => {
+    if (item?.itemType !== "product") return false;
+    const availableStock =
+      Number(item?.currentStock) + Number(stockAddBackByItem[item?.idx] ?? 0);
+    return Number(item?.quantity) > availableStock;
+  });
 
   return (
     <Form {...form}>
@@ -1195,6 +1255,7 @@ function CreateEditInvoiceForm({
                           setValue("dueDate", dueDate);
                         }
                       }}
+                      notPermittedToUse={isTransactionDateLocked}
                     />
                   </FormItem>
                 )}
@@ -1211,6 +1272,7 @@ function CreateEditInvoiceForm({
               transactionSettings={transactionSettings}
               taxRate={taxRate}
               transactionDetail={transactionDetail}
+              stockAddBackByItem={stockAddBackByItem}
               deletedItems={deletedItems}
               setDeletedItems={setDeletedItems}
               clearAdditionalDetails={resetAdditionalDetails}

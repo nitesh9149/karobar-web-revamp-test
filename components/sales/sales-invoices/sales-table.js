@@ -622,7 +622,7 @@ const SalesDialogContent = ({
                   <ul className="space-y-3">
                     <li className="flex">
                       <BodyMd className="text-default-secondary w-[123px]">
-                        {t(INVOICE_TYPE_NUMBER[invoiceDetails?.type])}
+                        {t(INVOICE_TYPE_NUMBER[invoiceDetails?.type])}. :
                       </BodyMd>
                       <BodyMd className="font-medium">
                         #

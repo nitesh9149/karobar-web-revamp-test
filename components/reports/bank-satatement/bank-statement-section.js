@@ -53,15 +53,31 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { BodySm } from "@/components/ui/typography";
 
 const BANK_STATEMENT_COLUMN_MAP = [
   { column: "date", accessor: (value) => value?.date, type: "date" },
   {
     column: "particular",
-    accessor: ({ type, type_title, from_account_name, to_account_name }) =>
-      TRANSACTION_TYPE.transferBalance === type
-        ? getTransferBalanceMssg(from_account_name, to_account_name)
-        : type_title,
+    accessor: ({
+      type,
+      type_title,
+      from_account_name,
+      to_account_name,
+      category_title,
+      party_name,
+    }) => {
+      if (TRANSACTION_TYPE.transferBalance === type) {
+        return getTransferBalanceMssg(from_account_name, to_account_name);
+      }
+
+      if (type !== TRANSACTION_TYPE.expense) return type_title;
+
+      const category = category_title ? ` - ${category_title}` : "";
+      const party = party_name ? ` (${party_name})` : "";
+
+      return `${type_title}${category}${party}`;
+    },
   },
   {
     column: "billNo",
@@ -184,14 +200,14 @@ const BankStatementReportSection = ({ type }) => {
             pdfComponent={BankStatementPdf}
           />
           {isAccountsLoading ? (
-            <div className="flex items-start justify-start flex-wrap gap-3">
+            <div className="flex flex-wrap items-start justify-start gap-3">
               <Skeleton className="h-9 w-80 rounded-4" />
               <Skeleton className="h-9 w-[150px] rounded-4" />
-              <Skeleton className="h-9 w-40 rounded-4" />
-              <Skeleton className="h-9 w-24 rounded-4" />
+              <Skeleton className="w-40 h-9 rounded-4" />
+              <Skeleton className="w-24 h-9 rounded-4" />
             </div>
           ) : (
-            <div className="flex items-start justify-start flex-wrap gap-3">
+            <div className="flex flex-wrap items-start justify-start gap-3">
               <div className="w-full sm:max-w-80">
                 <SearchInput
                   size="slim"
@@ -224,7 +240,7 @@ const BankStatementReportSection = ({ type }) => {
                         </SelectItemWithItemText>
                       ))
                   ) : (
-                    <div className="text-14 text-center">
+                    <div className="text-center text-14">
                       {t("noResultsFound")}
                     </div>
                   )}
@@ -312,11 +328,16 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               transaction.from_account_name,
               transaction.to_account_name,
             )
-          : translateTypeWithNumber({
+          : `${translateTypeWithNumber({
               type: transaction.type,
-              number: transaction.number,
               manualNumber: transaction.manualNumber,
-            })}
+              number: transaction.number,
+            })} ${transaction?.type === TRANSACTION_TYPE.expense ? `- ${transaction?.category_title}` : ``} `}
+
+        {/* {transaction?.type === TRANSACTION_TYPE.expense &&
+          transaction?.party_name && (
+            <BodySm className="mt-1">{` ${transaction.party_name}`}</BodySm>
+          )} */}
       </TableCell>
       <TableCell>
         {transaction?.note ? (

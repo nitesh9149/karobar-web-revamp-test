@@ -29,7 +29,7 @@ function AccountDetailInfoWithActions() {
     <>
       <NextSeo title={data?.account_name} />
       <div className="space-y-6">
-        <div className="flex gap-3 items-start justify-between">
+        <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <span
               className={cn(
@@ -57,7 +57,7 @@ function AccountDetailInfoWithActions() {
             </div>
           )}
         </div>
-        <div className="w-full flex items-center justify-between">
+        <div className="flex items-center justify-between w-full">
           <div className="space-y-1.5">
             <BodyMd className="text-default-secondary">
               {t("currentBalance")}

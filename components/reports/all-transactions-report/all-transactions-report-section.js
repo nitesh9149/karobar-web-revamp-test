@@ -1,3 +1,17 @@
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
+import { DateTooltip } from "@/components/date-tooltip";
+import { UnfoldIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -6,7 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { Fragment, useEffect, useState } from "react";
 import {
   Table,
   TableBody,
@@ -16,52 +29,39 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import {
-  DateRangeFilter,
-  useDateRangeFilter,
-} from "@/components/date-range-filter";
-import { ReportSectionHeaders } from "../report-section-headers";
-import { NotFoundSection } from "../not-found-section";
+import { BodySm } from "@/components/ui/typography";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { useDebounce } from "@/hooks/use-debounce";
-import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { reportTransactionTypes } from "../static-data";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   transactionKeys,
   useAllTransactionReportsOverview,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
-import { AllTransactionsPdf } from "./all-transactions-pdf";
-import { DateTooltip } from "@/components/date-tooltip";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import mixpanel from "@/lib/mixpanel";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { UnfoldIcon } from "@/components/icons";
-import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
-import { t } from "i18next";
-import { formatDateToISOWithTime, getManualOrNumber } from "@/utils";
-import { getTransferBalanceMssg } from "@/features/reports/utils";
-import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
-import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
+import { formatDateToISOWithTime, getManualOrNumber } from "@/utils";
+import { useEffect, useMemo, useState } from "react";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { NotFoundSection } from "../not-found-section";
+import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { reportTransactionTypes } from "../static-data";
+import { AllTransactionsPdf } from "./all-transactions-pdf";
 
 export const TRANSACTION_TYPES = [
   "sale",
   "sale-return",
   "purchase",
   "purchase-return",
+  "expense",
 ];
 
 export function getNameFromTransactionType(
@@ -90,12 +90,6 @@ export function getNameFromTransactionType(
     if (party_name || party_details?.name) {
       return party_name || party_details.name;
     } else {
-      // Translate following trans key.
-      // Here we are using "t" from i18next so
-      // user of this function need to make sure
-      // that this function run's whenever translation
-      // get's changed. One way of doing so is by just reading
-      // currently resolved language from useTranslation()
       return t(TRANSACTION_PARTY_NAME_MAP[type]);
     }
   } else {
@@ -118,6 +112,109 @@ export const TRANSACTIONS_URL_MAP = {
   estimate: "quotations",
 };
 
+const OVERVIEW_FIELDS_BY_TRANSACTION_TYPE = {
+  sale: { amountKey: "total_amount", settledLabel: "receivedAmount" },
+  purchase: { amountKey: "total_amount", settledLabel: "paidAmount" },
+  "sale-return": { amountKey: "total_amount", settledLabel: "paidAmount" },
+  "purchase-return": {
+    amountKey: "total_amount",
+    settledLabel: "receivedAmount",
+  },
+  "payment-in": { amountKey: "payment_in", settledLabel: null },
+  "payment-out": { amountKey: "payment_out", settledLabel: null },
+  income: { amountKey: "total_incomes", settledLabel: null },
+  expense: { amountKey: "total_expenses", settledLabel: null },
+  estimate: { amountKey: "total_estimates", settledLabel: null },
+  // Staff report only — not offered in the all-transactions filter.
+  "add-balance": { amountKey: "total_add_party_balance", settledLabel: null },
+  "reduce-balance": {
+    amountKey: "total_reduce_party_balance",
+    settledLabel: null,
+  },
+};
+
+const PERSONAL_FINANCE_TRANSACTION_TYPES = [
+  "payment-in",
+  "payment-out",
+  "expense",
+  "income",
+];
+
+function getTransactionTypeOptions(isPersonalFinance) {
+  if (!isPersonalFinance) return reportTransactionTypes;
+
+  const [allOption, ...singleTypeOptions] = reportTransactionTypes;
+
+  return [
+    {
+      ...allOption,
+      value: allOption.value.filter((value) =>
+        PERSONAL_FINANCE_TRANSACTION_TYPES.includes(value),
+      ),
+    },
+    ...singleTypeOptions.filter(({ value }) =>
+      PERSONAL_FINANCE_TRANSACTION_TYPES.includes(value),
+    ),
+  ];
+}
+
+export function getOverviewSummaryItems({
+  selectedType,
+  overview,
+  isPersonalFinance,
+  t,
+}) {
+  const fields = OVERVIEW_FIELDS_BY_TRANSACTION_TYPE[selectedType];
+
+  if (!fields) {
+    return [
+      {
+        type: "entries",
+        label: t("totalEntries"),
+        value: overview?.total_entries ?? 0,
+      },
+      ...(isPersonalFinance
+        ? []
+        : [
+            {
+              label: t("totalSales"),
+              value: overview?.total_sales ?? 0,
+              info: `${t("sales")} - ${t("salesReturn")}`,
+            },
+            {
+              label: t("totalPurchases"),
+              value: overview?.total_purchases ?? 0,
+              info: `${t("purchase")} - ${t("purchaseReturn")}`,
+            },
+          ]),
+      { label: t("totalPaymentsIn"), value: overview?.payment_in ?? 0 },
+      { label: t("totalPaymentsOut"), value: overview?.payment_out ?? 0 },
+      { label: t("totalIncome"), value: overview?.total_incomes ?? 0 },
+      { label: t("totalExpense"), value: overview?.total_expenses ?? 0 },
+    ];
+  }
+
+  const { amountKey, settledLabel } = fields;
+
+  return [
+    {
+      type: "entries",
+      label: t("totalEntries"),
+      value: overview?.total_entries ?? 0,
+    },
+    {
+      label: t("totalAmount"),
+      value: overview?.[amountKey] ?? 0,
+    },
+    ...(settledLabel
+      ? [
+          { label: t(settledLabel), value: overview?.received_amount ?? 0 },
+          { label: t("unpaidAmount"), value: overview?.unpaid_amount ?? 0 },
+        ]
+      : []),
+  ];
+}
+
 const AllTransactionsReportSection = ({ type }) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
@@ -129,8 +226,13 @@ const AllTransactionsReportSection = ({ type }) => {
 
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
 
+  const transactionTypeOptions = useMemo(
+    () => getTransactionTypeOptions(isPersonalFinance),
+    [isPersonalFinance],
+  );
+
   const [selectedType, setSelectedType] = useState(
-    reportTransactionTypes[0].value,
+    () => transactionTypeOptions[0].value,
   );
 
   const [selectedDate, setSelectedDate] = useDateRangeFilter({
@@ -172,7 +274,13 @@ const AllTransactionsReportSection = ({ type }) => {
     },
     {
       column: "name",
-      accessor: (value) => getNameFromTransactionType(value, t),
+      accessor: (value) => {
+        const name = getNameFromTransactionType(value, t);
+
+        return value?.type === "expense" && value?.party_details?.name
+          ? `${name} (${value.party_details.name})`
+          : name;
+      },
     },
     {
       type: "amount",
@@ -202,6 +310,22 @@ const AllTransactionsReportSection = ({ type }) => {
     ...filterObj,
   });
 
+  const summaryItems = useMemo(
+    () =>
+      getOverviewSummaryItems({
+        selectedType,
+        overview,
+        isPersonalFinance,
+        t,
+      }),
+    [selectedType, overview, isPersonalFinance, t],
+  );
+
+  const excelSummary = useMemo(
+    () => summaryItems.map(({ label, value }) => ({ label, value })),
+    [summaryItems],
+  );
+
   const [tableContainerRef, fetchMoreOnBottomReached] =
     useFetchNextDataOnBottomReached({
       fetchNextPage,
@@ -221,7 +345,7 @@ const AllTransactionsReportSection = ({ type }) => {
   return (
     <>
       <div className="h-full mb-6">
-        <div className="space-y-4 h-full">
+        <div className="h-full space-y-4">
           <ReportSectionHeaders
             title="allTransactionsReport"
             count={transactionCount}
@@ -231,26 +355,22 @@ const AllTransactionsReportSection = ({ type }) => {
               toDate: selectedDate?.to,
               totalTransactions: transactionCount,
               transactionType: t(
-                reportTransactionTypes?.find(
+                transactionTypeOptions?.find(
                   ({ value }) => value === selectedType,
                 )?.label || "allTransactions",
               ),
               partyName: party?.name,
-              totalSales: overview?.total_sales,
-              totalPurchases: overview?.total_purchases,
-              totalPaymentsIn: overview?.payment_in,
-              totalPaymentsOut: overview?.payment_out,
-              totalIncomes: overview?.total_incomes,
-              totalExpenses: overview?.total_expenses,
+              summaryItems,
             }}
             disabled={isLoading || transactionCount < 1}
             columnMap={ALL_TRANSACTIONS_COLUMN_MAP}
             fetchFn={getTransactions}
             querykeyFn={transactionKeys.infiniteList}
             pdfComponent={AllTransactionsPdf}
+            excelSummary={excelSummary}
           />
 
-          <div className="flex items-start justify-start flex-wrap gap-3">
+          <div className="flex flex-wrap items-start justify-start gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
                 size="slim"
@@ -270,7 +390,7 @@ const AllTransactionsReportSection = ({ type }) => {
                 <SelectValue placeholder={t("allTransactions")} />
               </SelectTrigger>
               <SelectContent>
-                {reportTransactionTypes?.map(({ label, value }) => (
+                {transactionTypeOptions?.map(({ label, value }) => (
                   <SelectItemWithItemText key={value} value={value}>
                     {t(label)}
                   </SelectItemWithItemText>
@@ -325,36 +445,15 @@ const AllTransactionsReportSection = ({ type }) => {
           </div>
 
           <ReportCardWrapper count={transactionCount}>
-            {isPersonalFinance ? null : (
-              <Fragment>
-                <ReportCard
-                  amount={overview?.total_sales ?? 0}
-                  description={t("totalSales")}
-                  info={`${t("sales")} - ${t("salesReturn")}`}
-                />
-                <ReportCard
-                  amount={overview?.total_purchases ?? 0}
-                  description="totalPurchases"
-                  info={`${t("purchase")} - ${t("purchaseReturn")}`}
-                />
-              </Fragment>
-            )}
-            <ReportCard
-              amount={overview?.payment_in ?? 0}
-              description="totalPaymentsIn"
-            />
-            <ReportCard
-              amount={overview?.payment_out ?? 0}
-              description="totalPaymentsOut"
-            />
-            <ReportCard
-              amount={overview?.total_incomes ?? 0}
-              description="totalIncome"
-            />
-            <ReportCard
-              amount={overview?.total_expenses ?? 0}
-              description="totalExpense"
-            />
+            {summaryItems.map(({ label, value, info, type: cardType }) => (
+              <ReportCard
+                key={label}
+                type={cardType ?? "cash"}
+                amount={value}
+                description={label}
+                info={info}
+              />
+            ))}
           </ReportCardWrapper>
 
           <div>
@@ -413,6 +512,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     manualNumber: transaction.manual_number,
   });
   const { t } = useTranslation();
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
 
   // console.log({
   //   type: transaction.type,
@@ -431,11 +531,15 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell className="max-w-44 break-words">
+      <TableCell className="break-words max-w-44">
         {translatedTypeWithNo || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
         {getNameFromTransactionType(transaction, t)}
+        {transaction?.type === "expense" &&
+          transaction?.party_details?.name && (
+            <BodySm className="mt-1">{` ${transaction.party_details.name}`}</BodySm>
+          )}
       </TableCell>
       <TableCell>
         {Number(transaction?.total_amount)
@@ -450,7 +554,9 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       <TableCell>
         {Number(transaction?.balance_amount) &&
         TRANSACTION_TYPES?.includes(transaction?.type)
-          ? currencyFormatter(transaction.balance_amount)
+          ? transaction?.type === "expense" && isPartyWiseExpenseEnabled
+            ? currencyFormatter(transaction.balance_amount)
+            : TABLE_FALLBACK_TEXT
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>

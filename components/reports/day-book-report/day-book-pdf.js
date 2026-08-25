@@ -8,16 +8,15 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, View } from "@react-pdf/renderer";
-import React from "react";
+import { useBridgeContext } from "@/context/bridge-context";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 import {
-  ReportPDFLabelValueDisplay,
   ReportPDFInfoSection,
+  ReportPDFLabelValueDisplay,
   ReportPDFSeparator,
   ReportPDFTableInfo,
 } from "../reports-pdf-components";
-import { useBridgeContext } from "@/context/bridge-context";
-import { getNameFromTransactionType } from "../all-transactions-report/all-transactions-report-section";
 
 export const DaybookPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
@@ -98,6 +97,12 @@ export const DaybookPdf = ({ reports, pdfProps }) => {
                   </PDFTableCell>
                   <PDFTableCell flexBasis="15%">
                     {getNameFromTransactionType(report, t)}
+                    {report?.type === "expense" && report?.party_name && (
+                      <Text style={{ fontSize: 8, color: "#211F26" }}>
+                        {"\n"}
+                        {report.party_name}
+                      </Text>
+                    )}
                   </PDFTableCell>
                   <PDFTableCell>
                     {report?.total_amount
