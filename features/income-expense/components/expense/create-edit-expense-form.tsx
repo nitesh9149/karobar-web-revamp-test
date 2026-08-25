@@ -124,8 +124,7 @@ function CreateEditExpenseForm({
           Number(transactionDetail?.used_amount)
       : false,
   );
-  const [isDiscountAmountFocused, setIsDiscountAmountFocused] =
-    useState(editMode);
+  const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(false);
   const [chargeTitleFocus, setChargeTitleFocus] = useState(false);
 
   const discountPercentRef = useRef<HTMLInputElement | null>(null);
@@ -228,7 +227,7 @@ function CreateEditExpenseForm({
     defaultValues: defaultValues,
   });
 
-  const { setValue, clearErrors } = form;
+  const { setValue, clearErrors, getValues } = form;
 
   const {
     fields: chargeFields,
@@ -276,9 +275,21 @@ function CreateEditExpenseForm({
 
   const balanceDue = Number(watchTotalAmount) - Number(watchPaidAmount);
 
-  function clearAdditionalDetails() {
-    setShowDiscount(false);
-    setValue("discount", { discountPercent: "", discountAmount: "" });
+  function clearAdditionalDetails({ keepDiscountPercent = false } = {}) {
+    const currentDiscountPercent = getValues("discount.discountPercent");
+
+    if (keepDiscountPercent && currentDiscountPercent) {
+      setShowDiscount(true);
+      setIsDiscountAmountFocused(false);
+      setValue("discount", {
+        discountPercent: currentDiscountPercent,
+        discountAmount: "",
+      });
+    } else {
+      setShowDiscount(false);
+      setValue("discount", { discountPercent: "", discountAmount: "" });
+    }
+
     setShowTax(false);
     setValue("tax", { taxPercent: "None", taxAmount: "" });
     setValue("charges", []);
@@ -321,6 +332,17 @@ function CreateEditExpenseForm({
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
     } else if (expenseItems.length) {
+      const currentDiscount = getValues("discount");
+      const currentTax = getValues("tax");
+
+      setValue("discount", {
+        ...currentDiscount,
+        discountAmount: "",
+      });
+      setValue("tax", {
+        ...currentTax,
+        taxAmount: "",
+      });
       setValue("totalAmount", "");
     }
 
@@ -341,13 +363,15 @@ function CreateEditExpenseForm({
     watchTotalAmount,
     expenseItems.length,
     hasCompleteExpenseItem,
+    hasAnyItemQuantityOrRate,
     setValue,
+    getValues,
     clearErrors,
   ]);
 
   useEffect(() => {
     if (!showAdditionalDetails && expenseItems.length) {
-      clearAdditionalDetails();
+      clearAdditionalDetails({ keepDiscountPercent: true });
     }
 
     if (prevItemsCountRef.current > 0 && expenseItems.length === 0) {
@@ -743,7 +767,7 @@ function CreateEditExpenseForm({
                                   ref={discountPercentRef}
                                   value={value.discountPercent}
                                   onChange={(percentValue) => {
-                                    setIsDiscountAmountFocused(true);
+                                    setIsDiscountAmountFocused(false);
                                     const discountValue =
                                       Number(percentValue) <= 100
                                         ? percentValue
