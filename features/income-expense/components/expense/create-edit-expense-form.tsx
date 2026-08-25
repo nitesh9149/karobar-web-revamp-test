@@ -259,6 +259,9 @@ function CreateEditExpenseForm({
     .watch("charges")
     ?.reduce((total, curr) => total + Number(curr.charge || 0), 0);
 
+  const hasCompleteExpenseItem = expenseItems.some(
+    (item) => Number(item.quantity) > 0 && Number(item.rate) > 0,
+  );
   const hasAnyItemQuantityOrRate = expenseItems.some(
     (item) => Number(item.quantity) > 0 || Number(item.rate) > 0,
   );
@@ -286,7 +289,7 @@ function CreateEditExpenseForm({
   }
 
   useEffect(() => {
-    if (subtotal) {
+    if (hasCompleteExpenseItem) {
       const appliedDiscountAmount = isDiscountAmountFocused
         ? discountAmount
         : subtotal * (Number(discountPercent) / 100);
@@ -317,12 +320,8 @@ function CreateEditExpenseForm({
         subtotal - appliedDiscountAmount + taxAmount + charges + signedRoundOff;
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
-    } else if (expenseItems.length && (charges || roundOffValue)) {
-      const signedRoundOff = !isAddRoundOff
-        ? -Number(roundOffValue)
-        : Number(roundOffValue);
-      const total = charges + signedRoundOff;
-      setValue("totalAmount", Number(Number(total).toFixed(2)));
+    } else if (expenseItems.length) {
+      setValue("totalAmount", "");
     }
 
     if (hasParty && paidChecked) {
@@ -341,6 +340,7 @@ function CreateEditExpenseForm({
     paidChecked,
     watchTotalAmount,
     expenseItems.length,
+    hasCompleteExpenseItem,
     setValue,
     clearErrors,
   ]);

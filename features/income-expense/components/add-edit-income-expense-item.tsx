@@ -52,9 +52,12 @@ export const AddEditIncomeExpenseItem = ({
     control: form.control,
   });
 
-  let subtotal = expenseItems?.reduce(
+  const subtotal = expenseItems?.reduce(
     (total, curr) => total + Number(curr.quantity) * Number(curr.rate),
     0,
+  );
+  const hasCompleteExpenseItem = expenseItems?.some(
+    (item) => Number(item.quantity) > 0 && Number(item.rate) > 0,
   );
   const { setValue, clearErrors } = form;
 
@@ -62,7 +65,7 @@ export const AddEditIncomeExpenseItem = ({
     if (editMode) {
       setAutoFocusItems(false);
     }
-    if (subtotal || expenseItems?.length > 0) {
+    if (hasCompleteExpenseItem) {
       setValue(
         "totalAmount",
         subtotal.toString().includes(".")
@@ -70,8 +73,17 @@ export const AddEditIncomeExpenseItem = ({
           : subtotal,
       );
       clearErrors("totalAmount");
+    } else {
+      setValue("totalAmount", "");
     }
-  }, [subtotal, setValue, clearErrors, expenseItems, editMode]);
+  }, [
+    subtotal,
+    hasCompleteExpenseItem,
+    setValue,
+    clearErrors,
+    expenseItems,
+    editMode,
+  ]);
 
   const typeTitle = t([INCOME_EXPENSE_TYPE_TRANS_KEY_MAPPING[type]]);
   return (
