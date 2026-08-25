@@ -181,6 +181,7 @@ const IncomeExpenseTransactionSection = () => {
                 categories?.find((cat) => cat.idx === category)?.name ||
                 t("allCategory"),
               hasPartyFilter: Boolean(party),
+              partyName: party?.name,
             }}
             columnMap={INCOME_EXPENSE_TRANSACTION_COLUMN_MAP(Boolean(party))}
             fetchFn={getReportsCombinedIncomeExpenseTransactions}

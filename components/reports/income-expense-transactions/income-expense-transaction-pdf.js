@@ -51,6 +51,13 @@ export const IncomeExpenseTransactionPdf = ({ reports, pdfProps }) => {
                 value={pdfProps?.category}
               />
             )}
+            {pdfProps?.partyName && (
+              <ReportPDFLabelValueDisplay
+                label="party"
+                color="dark"
+                value={pdfProps.partyName}
+              />
+            )}
             {(pdfProps?.type === "income" || pdfProps?.type === "both") && (
               <ReportPDFLabelValueDisplay
                 label="totalIncome"
