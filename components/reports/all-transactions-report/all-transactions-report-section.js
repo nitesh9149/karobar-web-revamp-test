@@ -41,7 +41,7 @@ import { getTransactions } from "@/features/transaction/services";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { useIsPartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
+import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
@@ -512,7 +512,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     manualNumber: transaction.manual_number,
   });
   const { t } = useTranslation();
-  const isPartyWiseExpenseEnabled = useIsPartyWiseExpenseEnabled();
+  const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
 
   // console.log({
   //   type: transaction.type,
