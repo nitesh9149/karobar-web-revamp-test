@@ -586,6 +586,7 @@ function getFilterByOptions(isPartyWiseExpenseEnabled) {
       ? [{ label: "expense", value: TRANSACTION_TYPE.expense }]
       : []),
     { label: "quotation", value: "estimate" },
+    { label: "salesOrder", value: "sales-order" },
     { label: "addBalance", value: TRANSACTION_TYPE.addBalance },
     { label: "reduceBalance", value: TRANSACTION_TYPE.reduceBalance },
   ];

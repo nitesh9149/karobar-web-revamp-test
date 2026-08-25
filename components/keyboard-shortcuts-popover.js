@@ -67,6 +67,16 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });
 
+  useHotKeys("alt+f", () => push("/sales-order/create"), {
+    preventDefault: true,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
+  });
+
+  useHotKeys("alt+g", () => push("/purchase-order/create"), {
+    preventDefault: true,
+    enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
+  });
+
   useHotKeys("alt+m", () => push("/inventory/add"), {
     enabled: !isPersonalFinance && !isCurrentBusinessArchived(),
   });

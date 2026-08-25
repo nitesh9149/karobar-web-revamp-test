@@ -12,6 +12,14 @@ import mixpanel from "@/lib/mixpanel";
 import { useTranslatedKeywordFromDateRange } from "@/hooks/use-keyword-from-date-range";
 import { useDateRangeFromKeyword } from "@/hooks/use-date-range-from-keyword";
 
+/**
+ * @returns {[
+ *   { from?: Date; to?: Date },
+ *   import("react").Dispatch<
+ *     import("react").SetStateAction<{ from?: Date; to?: Date }>
+ *   >
+ * ]}
+ */
 function useDateRangeFilter({
   keyword = DATE_FILTERS.allDate,
   initialValue = { from: undefined, to: undefined },

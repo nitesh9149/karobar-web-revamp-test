@@ -686,6 +686,8 @@ export function getTransactionTypes(isPersonalFinance) {
       : { label: "purchaseReturn", value: "purchase-return" },
     { label: "expense", value: "expense" },
     { label: "addMoney", value: "add-money" },
+    { label: "salesOrder", value: "sales-order" },
+    { label: "purchaseOrder", value: "purchase-order" },
     { label: "reduceMoney", value: "reduce-money" },
     { label: "transferBalance", value: "transfer-balance" },
   ];

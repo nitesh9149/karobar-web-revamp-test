@@ -3,6 +3,7 @@ import {
   EditIcon,
   FileCopyIcon,
   SalesIcon,
+  SalesOrderIcon,
   ShoppingCartIcon,
   TrashIcon,
 } from "@/components/icons";
@@ -57,20 +58,17 @@ function SalesTableActions({ children, idx, type }) {
   } = useDialogWithDropdown();
   const router = useRouter();
 
-  const createPermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "create_sale"
-      : "create_purchase";
+  const isSaleGroup =
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "estimate" ||
+    type === "sales-order";
 
-  const editPermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "edit_sale"
-      : "edit_purchase";
+  const createPermissionKey = isSaleGroup ? "create_sale" : "create_purchase";
 
-  const deletePermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "delete_sale"
-      : "delete_purchase";
+  const editPermissionKey = isSaleGroup ? "edit_sale" : "edit_purchase";
+
+  const deletePermissionKey = isSaleGroup ? "delete_sale" : "delete_purchase";
 
   const isPermissionCreateSaleOrPurchase =
     useStaffPermissionCheck(createPermissionKey);
@@ -87,7 +85,11 @@ function SalesTableActions({ children, idx, type }) {
 
   const isSaleOrPurchase = type === "sale" || type === "purchase";
   const isSaleOrPurchaseOrEstimate =
-    type === "sale" || type === "purchase" || type === "estimate";
+    type === "sale" ||
+    type === "purchase" ||
+    type === "estimate" ||
+    type === "sales-order" ||
+    type === "purchase-order";
 
   return (
     <>
@@ -145,6 +147,24 @@ function SalesTableActions({ children, idx, type }) {
                 >
                   <DropdownMenuIcon>
                     {type === "purchase" ? <ShoppingCartIcon /> : <SalesIcon />}
+                  </DropdownMenuIcon>
+                  {t("convertToTextFill", { text: convertedInvoiceTypeTitle })}
+                </DropdownMenuItem>
+              )}
+
+              {type === "estimate" && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    router.push({
+                      pathname: "/quotations/convert-to-sales-order/[id]",
+                      query: {
+                        id: idx,
+                      },
+                    })
+                  }
+                >
+                  <DropdownMenuIcon>
+                    <SalesOrderIcon />
                   </DropdownMenuIcon>
                   {t("convertToTextFill", { text: convertedInvoiceTypeTitle })}
                 </DropdownMenuItem>
@@ -219,6 +239,12 @@ const AlertDialogDeleteInvoice = ({
         break;
       case "estimate":
         deleteQuotationMutation.mutate(idx);
+        break;
+      case "sales-order":
+        deleteSalesMutation.mutate(idx);
+        break;
+      case "purchase-order":
+        deletePurchaseMutation.mutate(idx);
         break;
       case "purchase":
         deletePurchaseMutation.mutate(idx);

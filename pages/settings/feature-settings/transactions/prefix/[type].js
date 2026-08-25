@@ -10,6 +10,8 @@ export const PREFIX_TYPE_TITLE_TRANS_KEY = {
   "sale-return": "salesReturnPrefix",
   "payment-in": "paymentInPrefix",
   estimate: "quotationPrefix",
+  "sales-order": "salesOrderPrefix",
+  "purchase-order": "purchaseOrderPrefix",
 };
 
 const ManagePrefixPage = () => {

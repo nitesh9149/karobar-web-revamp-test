@@ -44,7 +44,7 @@ const inputVariants = cva(
 
 type InputVariantsOptions = VariantProps<typeof inputVariants>;
 type InputProps = InputVariantsOptions &
-  React.InputHTMLAttributes<HTMLInputElement>;
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, "size">;
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (

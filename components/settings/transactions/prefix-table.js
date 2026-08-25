@@ -162,6 +162,8 @@ const PrefixEmptySection = ({ type }) => {
     "sale-return": "salesReturn",
     "payment-in": "paymentIn",
     estimate: "quotation",
+    "sales-order": "salesOrder",
+    "purchase-order": "purchaseOrder",
   };
 
   const typeTitle = t(typeTransKeyMapping[type]);

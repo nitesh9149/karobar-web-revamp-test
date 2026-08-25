@@ -20,6 +20,8 @@ export const TRANSACTION_TYPE = {
   reduceStock: "reduce",
   balanceBd: "balance_bd",
   openingStock: "opening-stock-bd",
+  salesOrder: "sales-order",
+  purchaseOrder: "purchase-order",
 } as const;
 
 export const TRANSACTION_STATUS = {
