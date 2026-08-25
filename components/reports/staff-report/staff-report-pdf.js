@@ -251,7 +251,7 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
                       {getNameFromTransactionType(report, t)}
 
                       {report?.party_details?.name &&
-                        row?.type === "expense" && (
+                        report?.type === "expense" && (
                           <Text style={{ fontSize: 8, color: "#211F26" }}>
                             {"\n"}
                             {report.party_details.name}
