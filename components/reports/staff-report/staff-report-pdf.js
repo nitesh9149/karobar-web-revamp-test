@@ -250,12 +250,13 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
                     <PDFTableCell>
                       {getNameFromTransactionType(report, t)}
 
-                      {report?.party_details?.name && (
-                        <Text style={{ fontSize: 8, color: "#211F26" }}>
-                          {"\n"}
-                          {report.party_details.name}
-                        </Text>
-                      )}
+                      {report?.party_details?.name &&
+                        row?.type === "expense" && (
+                          <Text style={{ fontSize: 8, color: "#211F26" }}>
+                            {"\n"}
+                            {report.party_details.name}
+                          </Text>
+                        )}
                     </PDFTableCell>
                     <PDFTableCell>
                       {Number(report?.total_amount)

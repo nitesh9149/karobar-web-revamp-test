@@ -215,7 +215,7 @@ const VATSalesReportSection = ({ type = "sale" }) => {
                   <TransactionRow
                     key={transaction.idx}
                     country={country}
-                    transaction={{ ...transaction, type }}
+                    transaction={{ ...transaction }}
                   />
                 ))
               )}
