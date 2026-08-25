@@ -499,7 +499,9 @@ function TransactionRow({ row, isUpdated, paymentMethods }) {
       <TableCell>
         {getNameFromTransactionType(row, t)}
 
-        {row?.party_details?.name && <BodySm>{row.party_details.name}</BodySm>}
+        {row?.party_details?.name && row?.type === "expense" && (
+          <BodySm>{row.party_details.name}</BodySm>
+        )}
       </TableCell>
       <TableCell>
         {Number(row?.total_amount)
