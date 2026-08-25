@@ -10,7 +10,7 @@ import {
   PDFTableRow,
   usePDFStyle,
 } from "@/components/pdf-components";
-import { Document, Page, View } from "@react-pdf/renderer";
+import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import {
   ReportPDFLabelValueDisplay,
@@ -249,6 +249,13 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
                     </PDFTableCell>
                     <PDFTableCell>
                       {getNameFromTransactionType(report, t)}
+
+                      {report?.party_details?.name && (
+                        <Text style={{ fontSize: 8, color: "#211F26" }}>
+                          {"\n"}
+                          {report.party_details.name}
+                        </Text>
+                      )}
                     </PDFTableCell>
                     <PDFTableCell>
                       {Number(report?.total_amount)

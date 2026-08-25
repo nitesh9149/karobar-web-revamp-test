@@ -50,6 +50,7 @@ import TransactionRowWrapper from "../../transaction-row-wrapper";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { DateTooltip } from "@/components/date-tooltip";
 import { getEntryDate, getEntryDateLabel } from "./utils";
+import { BodySm } from "@/components/ui/typography";
 
 const entriesOptions = [
   { label: "createdEntries", value: "createdEntries" },
@@ -495,7 +496,11 @@ function TransactionRow({ row, isUpdated, paymentMethods }) {
           manualNumber: row.manual_number,
         }) || TABLE_FALLBACK_TEXT}
       </TableCell>
-      <TableCell>{getNameFromTransactionType(row, t)}</TableCell>
+      <TableCell>
+        {getNameFromTransactionType(row, t)}
+
+        {row?.party_details?.name && <BodySm>{row.party_details.name}</BodySm>}
+      </TableCell>
       <TableCell>
         {Number(row?.total_amount)
           ? currencyPositionFormatter(row.total_amount)
