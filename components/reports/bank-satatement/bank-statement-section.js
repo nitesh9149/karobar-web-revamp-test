@@ -200,14 +200,14 @@ const BankStatementReportSection = ({ type }) => {
             pdfComponent={BankStatementPdf}
           />
           {isAccountsLoading ? (
-            <div className="flex items-start justify-start flex-wrap gap-3">
+            <div className="flex flex-wrap items-start justify-start gap-3">
               <Skeleton className="h-9 w-80 rounded-4" />
               <Skeleton className="h-9 w-[150px] rounded-4" />
-              <Skeleton className="h-9 w-40 rounded-4" />
-              <Skeleton className="h-9 w-24 rounded-4" />
+              <Skeleton className="w-40 h-9 rounded-4" />
+              <Skeleton className="w-24 h-9 rounded-4" />
             </div>
           ) : (
-            <div className="flex items-start justify-start flex-wrap gap-3">
+            <div className="flex flex-wrap items-start justify-start gap-3">
               <div className="w-full sm:max-w-80">
                 <SearchInput
                   size="slim"
@@ -240,7 +240,7 @@ const BankStatementReportSection = ({ type }) => {
                         </SelectItemWithItemText>
                       ))
                   ) : (
-                    <div className="text-14 text-center">
+                    <div className="text-center text-14">
                       {t("noResultsFound")}
                     </div>
                   )}
@@ -334,10 +334,10 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
               number: transaction.number,
             })} ${transaction?.type === TRANSACTION_TYPE.expense ? `- ${transaction?.category_title}` : ``} `}
 
-        {transaction?.type === TRANSACTION_TYPE.expense &&
+        {/* {transaction?.type === TRANSACTION_TYPE.expense &&
           transaction?.party_name && (
             <BodySm className="mt-1">{` ${transaction.party_name}`}</BodySm>
-          )}
+          )} */}
       </TableCell>
       <TableCell>
         {transaction?.note ? (

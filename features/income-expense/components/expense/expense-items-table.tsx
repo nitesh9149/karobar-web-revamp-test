@@ -243,6 +243,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
               if (!value) {
                 setValue(`expenseItems.${index}.amount`, "");
                 setValue(`expenseItems.${index}.taxAmount`, "");
+                setValue(`expenseItems.${index}.discountAmount`, "");
               }
             }}
           />
@@ -264,6 +265,7 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
               if (!value) {
                 setValue(`expenseItems.${index}.amount`, "");
                 setValue(`expenseItems.${index}.taxAmount`, "");
+                setValue(`expenseItems.${index}.discountAmount`, "");
               }
             }}
           />

@@ -41,7 +41,6 @@ import { PartiesCombobox as PartiesComboboxBase } from "@/components/parties-com
 import { PaymentSelect as PaymentSelectBase } from "@/components/payment-select";
 import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/prefix-and-serial-input";
 import { AmountIndicator } from "@/components/sales/create-edit-invoice-form";
-import { MultiUserEntriesSection } from "@/components/sales/multi-user-entries-section";
 
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
@@ -722,11 +721,6 @@ function CreateEditExpenseForm({
                   </FormItem>
                 )}
               />
-              {editMode && (
-                <MultiUserEntriesSection
-                  userActions={transactionDetail?.user_actions}
-                />
-              )}
             </div>
             <ul className="w-[450px] flex flex-col gap-4">
               {showAdditionalDetails && (

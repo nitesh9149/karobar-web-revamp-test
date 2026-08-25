@@ -1,3 +1,17 @@
+import {
+  DateRangeFilter,
+  useDateRangeFilter,
+} from "@/components/date-range-filter";
+import { DateTooltip } from "@/components/date-tooltip";
+import { UnfoldIcon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SearchInput } from "@/components/ui/input";
 import {
   Select,
@@ -6,7 +20,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import React, { useEffect, useMemo, useState } from "react";
 import {
   Table,
   TableBody,
@@ -16,53 +29,39 @@ import {
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
-import {
-  DateRangeFilter,
-  useDateRangeFilter,
-} from "@/components/date-range-filter";
-import { ReportSectionHeaders } from "../report-section-headers";
-import { NotFoundSection } from "../not-found-section";
+import { BodySm } from "@/components/ui/typography";
 import { DATE_FILTERS, TABLE_FALLBACK_TEXT } from "@/data/constants";
-import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
-import { useDebounce } from "@/hooks/use-debounce";
-import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
-import { reportTransactionTypes } from "../static-data";
+import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import {
   transactionKeys,
   useAllTransactionReportsOverview,
   useInfiniteTransactions,
 } from "@/features/transaction/queries-mutations";
 import { getTransactions } from "@/features/transaction/services";
-import { AllTransactionsPdf } from "./all-transactions-pdf";
-import { DateTooltip } from "@/components/date-tooltip";
-import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
-import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
+import { useDebounce } from "@/hooks/use-debounce";
+import { useFetchNextDataOnBottomReached } from "@/hooks/use-fetch-next-data-on-bottom-reached";
+import { useIsPartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
+import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import mixpanel from "@/lib/mixpanel";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { UnfoldIcon } from "@/components/icons";
-import { ReportCard, ReportCardWrapper } from "../report-card";
-import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
-import { t } from "i18next";
-import { formatDateToISOWithTime, getManualOrNumber } from "@/utils";
-import { getTransferBalanceMssg } from "@/features/reports/utils";
-import { TRANSACTION_TYPE } from "@/features/transaction/constants";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
-import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
-import { BodySm } from "@/components/ui/typography";
+import { formatDateToISOWithTime, getManualOrNumber } from "@/utils";
+import { useEffect, useMemo, useState } from "react";
+import TransactionRowWrapper from "../../transaction-row-wrapper";
+import { NotFoundSection } from "../not-found-section";
+import { ReportsPartyCombobox } from "../party-statement/reports-party-combobox";
+import { ReportCard, ReportCardWrapper } from "../report-card";
+import { ReportSectionHeaders } from "../report-section-headers";
+import { reportTransactionTypes } from "../static-data";
+import { AllTransactionsPdf } from "./all-transactions-pdf";
 
 export const TRANSACTION_TYPES = [
   "sale",
   "sale-return",
   "purchase",
   "purchase-return",
+  "expense",
 ];
 
 export function getNameFromTransactionType(
@@ -346,7 +345,7 @@ const AllTransactionsReportSection = ({ type }) => {
   return (
     <>
       <div className="h-full mb-6">
-        <div className="space-y-4 h-full">
+        <div className="h-full space-y-4">
           <ReportSectionHeaders
             title="allTransactionsReport"
             count={transactionCount}
@@ -371,7 +370,7 @@ const AllTransactionsReportSection = ({ type }) => {
             excelSummary={excelSummary}
           />
 
-          <div className="flex items-start justify-start flex-wrap gap-3">
+          <div className="flex flex-wrap items-start justify-start gap-3">
             <div className="w-full sm:max-w-80">
               <SearchInput
                 size="slim"
@@ -513,6 +512,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
     manualNumber: transaction.manual_number,
   });
   const { t } = useTranslation();
+  const isPartyWiseExpenseEnabled = useIsPartyWiseExpenseEnabled();
 
   // console.log({
   //   type: transaction.type,
@@ -531,7 +531,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
           TABLE_FALLBACK_TEXT
         )}
       </TableCell>
-      <TableCell className="max-w-44 break-words">
+      <TableCell className="break-words max-w-44">
         {translatedTypeWithNo || TABLE_FALLBACK_TEXT}{" "}
       </TableCell>
       <TableCell className="max-w-48">
@@ -554,7 +554,9 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       <TableCell>
         {Number(transaction?.balance_amount) &&
         TRANSACTION_TYPES?.includes(transaction?.type)
-          ? currencyFormatter(transaction.balance_amount)
+          ? transaction?.type === "expense" && isPartyWiseExpenseEnabled
+            ? currencyFormatter(transaction.balance_amount)
+            : TABLE_FALLBACK_TEXT
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>

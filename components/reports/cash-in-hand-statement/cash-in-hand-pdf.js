@@ -84,12 +84,12 @@ export const CashInHandPdf = ({ reports, pdfProps }) => {
                         })} ${report?.type === TRANSACTION_TYPE.expense ? `- ${report?.category_title}` : ``}`,
                   )}
 
-                  {report?.type === "expense" && report?.party_name && (
+                  {/* {report?.type === "expense" && report?.party_name && (
                     <Text style={{ fontSize: 8, color: "#211F26" }}>
                       {"\n"}
                       {report.party_name}
                     </Text>
-                  )}
+                  )} */}
                 </PDFTableCell>
                 <PDFTableCell>{report?.note || PDF_FALLBACK_TEXT}</PDFTableCell>
                 <PDFTableCell>
