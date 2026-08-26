@@ -1880,5 +1880,7 @@
   "enterDriverName": "Enter driver name",
   "contactNumber": "Contact Number",
   "shippingDetails": "Shipping Details",
-  "convertToSalesOrder": "Convert To Sales Order"
+  "convertToSalesOrder": "Convert To Sales Order",
+  "createPurchaseOrder": "Create Purchase Order",
+  "searchPurchaseOrder": "Search purchase order"
 }

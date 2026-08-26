@@ -25,8 +25,8 @@ import { useTranslation } from "@/lib/next-i18next";
 import BannerAds from "@/features/banner-and-ads/componentss/banner-ads";
 
 const BALANCE_LABEL_MAPPINGS = {
-  [PARTY_STATUS.give]: "payable",
-  [PARTY_STATUS.receive]: "receivable",
+  [PARTY_STATUS.give]: "toGive",
+  [PARTY_STATUS.receive]: "toReceive",
   [PARTY_STATUS.settled]: "settled",
 };
 
