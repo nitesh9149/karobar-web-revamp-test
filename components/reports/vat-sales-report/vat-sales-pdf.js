@@ -32,7 +32,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
           <PDFHeaderSection showAll={true} />
           <ReportPDFSeparator />
           <ReportPDFInfoSection
-            title={`${t("tax")} ${VAT_REPORT_TYPE_TITLE[pdfProps?.type]} ${t("report")}`}
+            title={`${t("tax")} ${t(VAT_REPORT_TYPE_TITLE[type])}${type === "purchase" ? `/${t("expense")} ` : ""} ${t("report")}`}
             fromDate={pdfProps?.fromDate}
             toDate={pdfProps?.toDate}
           >
