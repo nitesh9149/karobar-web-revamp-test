@@ -554,9 +554,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       <TableCell>
         {Number(transaction?.balance_amount) &&
         TRANSACTION_TYPES?.includes(transaction?.type)
-          ? transaction?.type === "expense" && isPartyWiseExpenseEnabled
-            ? currencyFormatter(transaction.balance_amount)
-            : TABLE_FALLBACK_TEXT
+          ? currencyFormatter(transaction.balance_amount)
           : TABLE_FALLBACK_TEXT}
       </TableCell>
     </TransactionRowWrapper>
