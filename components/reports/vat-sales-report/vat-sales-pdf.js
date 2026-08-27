@@ -25,6 +25,7 @@ export const VATSalesPdf = ({ reports, pdfProps }) => {
   const { pdfStyle, pageSize } = usePDFStyle();
   const { t, country, currencyPositionFormatter, dateFormatter } =
     useBridgeContext();
+  const type = pdfProps?.type;
   return (
     <Document>
       <Page size={pageSize === "a5" ? "A5" : "A4"} style={pdfStyle.page}>
