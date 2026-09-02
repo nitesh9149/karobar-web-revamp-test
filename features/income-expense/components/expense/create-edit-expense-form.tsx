@@ -131,6 +131,7 @@ function CreateEditExpenseForm({
   const taxSelectRef = useRef<HTMLButtonElement | null>(null);
   const roundOffRef = useRef<HTMLInputElement | null>(null);
   const prevItemsCountRef = useRef(breakdownItems.length);
+  const isTotalAmountAutoComputedRef = useRef(breakdownItems.length > 0);
 
   const { taxRate, transactionSettings } = useBusinessStore(
     useShallow((state) => ({
@@ -296,7 +297,11 @@ function CreateEditExpenseForm({
     setShowRoundoff(false);
     setIsAddRoundOff(true);
     setValue("roundOff", "");
-    setValue("totalAmount", "");
+
+    if (isTotalAmountAutoComputedRef.current) {
+      setValue("totalAmount", "");
+      isTotalAmountAutoComputedRef.current = false;
+    }
   }
 
   useEffect(() => {
@@ -331,6 +336,7 @@ function CreateEditExpenseForm({
         subtotal - appliedDiscountAmount + taxAmount + charges + signedRoundOff;
       setValue("totalAmount", Number(Number(total).toFixed(2)));
       clearErrors("totalAmount");
+      isTotalAmountAutoComputedRef.current = true;
     } else if (expenseItems.length) {
       const currentDiscount = getValues("discount");
       const currentTax = getValues("tax");
@@ -343,7 +349,11 @@ function CreateEditExpenseForm({
         ...currentTax,
         taxAmount: "",
       });
-      setValue("totalAmount", "");
+
+      if (isTotalAmountAutoComputedRef.current) {
+        setValue("totalAmount", "");
+        isTotalAmountAutoComputedRef.current = false;
+      }
     }
 
     if (hasParty && paidChecked) {
@@ -433,6 +443,7 @@ function CreateEditExpenseForm({
           setSaveAndAddNewMode(false);
           form.reset(defaultValues);
           setPaidChecked(true);
+          isTotalAmountAutoComputedRef.current = true;
           clearAdditionalDetails();
         } else if (router.query.partyId) {
           router.push(`/parties/${router.query.partyId}`);
