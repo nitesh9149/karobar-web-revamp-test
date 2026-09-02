@@ -161,6 +161,8 @@ const ReportSectionHeaders = ({
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);
   const memoizedExcelSummary = useMemo(() => excelSummary, [excelSummary]);
 
+  const pdfRenderKey = useRef(0);
+
   const [instance, updateInstance] = usePDF({
     document: (
       <BridgeContextProvider
@@ -222,8 +224,10 @@ const ReportSectionHeaders = ({
       (downloadMode === "print" || downloadMode === "download") &&
       memoizedReports.length > 0
     ) {
+      pdfRenderKey.current += 1;
       updateInstance(
         <BridgeContextProvider
+          key={pdfRenderKey.current}
           value={{
             t,
             country,
