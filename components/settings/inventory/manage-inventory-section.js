@@ -194,20 +194,30 @@ export const ManageInventorySections = () => {
           {pricingOptions.map(
             ({ title, info, value, mutateValue, trackingName }) => {
               return (
-                <div key={value} className="py-5">
-                  <InventorySettingsCard
-                    info={info}
-                    title={title}
-                    checked={inventorySettings?.[value] || false}
-                    onChange={(checked) => {
-                      mixpanel.trackInventorySettings({
-                        [trackingName]: checked,
-                      });
-                      updateInventorySettings({ [value]: checked });
-                      mutate({ meta: { [mutateValue]: checked } });
-                    }}
-                  />
-                </div>
+                <Fragment key={value}>
+                  <div className="py-5">
+                    <InventorySettingsCard
+                      info={info}
+                      title={title}
+                      checked={inventorySettings?.[value] || false}
+                      onChange={(checked) => {
+                        mixpanel.trackInventorySettings({
+                          [trackingName]: checked,
+                        });
+                        updateInventorySettings({ [value]: checked });
+                        mutate({ meta: { [mutateValue]: checked } });
+                      }}
+                    />
+                  </div>
+                  {/* item wise tax sits right below the MRP setting */}
+                  {value === "mrp" && (
+                    <ItemWiseTaxCard
+                      inventorySettings={inventorySettings}
+                      updateInventorySettings={updateInventorySettings}
+                      mutate={mutate}
+                    />
+                  )}
+                </Fragment>
               );
             },
           )}
@@ -560,6 +570,79 @@ const PreventOutOfStockSaleCard = ({
   );
 };
 
+const ItemWiseTaxCard = ({
+  updateInventorySettings,
+  inventorySettings,
+  mutate,
+}) => {
+  const { t } = useTranslation();
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const enableAnywayButtonRef = useRef(null);
+  const [checked, setChecked] = useState(
+    inventorySettings?.itemWiseTax || false,
+  );
+
+  const applyChange = (value) => {
+    mixpanel.trackInventorySettings({ itemWiseTax: value });
+    updateInventorySettings({ itemWiseTax: value });
+    mutate({ meta: { item_wise_tax: value } });
+  };
+
+  const handleConfirm = () => {
+    setChecked(true);
+    applyChange(true);
+    setDialogOpen(false);
+  };
+
+  return (
+    <div className="py-5">
+      <InventorySettingsCard
+        controlled
+        title="itemWiseTax"
+        info="itemWiseTaxDescription"
+        checked={checked}
+        onChange={(value) => {
+          if (value) {
+            setDialogOpen(true);
+          } else {
+            setChecked(false);
+            applyChange(false);
+          }
+        }}
+      />
+      <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <AlertDialogContentBasic
+          className="lg:max-w-md"
+          title={`${t("enableItemWiseTax")}?`}
+          description="enableItemWiseTaxWarning"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            enableAnywayButtonRef.current?.focus();
+          }}
+        >
+          <AlertDialogFooter>
+            <AlertDialogCancel asChild>
+              <Button intent="outline" size="2">
+                {t("cancel")}
+              </Button>
+            </AlertDialogCancel>
+            <AlertDialogAction asChild>
+              <Button
+                ref={enableAnywayButtonRef}
+                size="2"
+                className="bg-fill-orange hover:bg-fill-orange-hover active:bg-fill-orange-active"
+                onClick={handleConfirm}
+              >
+                {t("enableAnyway")}
+              </Button>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContentBasic>
+      </AlertDialog>
+    </div>
+  );
+};
+
 const DefaultUnitSection = ({
   updateInventorySettings,
   inventorySettings,
@@ -671,12 +754,6 @@ const pricingOptions = [
     info: "enableWholeSalePriceForItems",
   },
 
-  // {
-  //   title: "Item Wise Tax",
-  //   value: "itemWiseTax",
-  //   mutateValue: "item_wise_tax",
-  //   info: "It enables you to apply tax separately for each item in your sales & purchase transactions. You can use it if you are charging different tax on each item.",
-  // },
   {
     title: "mrp",
     value: "mrp",

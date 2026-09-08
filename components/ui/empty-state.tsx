@@ -1,5 +1,5 @@
 import { cn } from "@/utils";
-import React, { ComponentProps } from "react";
+import React, { ComponentProps, ElementType } from "react";
 
 function Empty({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("max-w-5xl mx-auto", className)} {...props} />;
@@ -9,7 +9,11 @@ function EmptyHeader({ className, ...props }: ComponentProps<"div">) {
   return <div className={cn("space-y-2 text-center", className)} {...props} />;
 }
 
-function EmptyTitle({ as: Tag = "h1", className, ...props }) {
+function EmptyTitle({
+  as: Tag = "h1",
+  className,
+  ...props
+}: { as?: ElementType } & ComponentProps<"h1">) {
   return (
     <Tag
       className={cn("text-24 font-bold text-default text-center", className)}
@@ -18,7 +22,11 @@ function EmptyTitle({ as: Tag = "h1", className, ...props }) {
   );
 }
 
-function EmptyDescription({ as: Tag = "p", className, ...props }) {
+function EmptyDescription({
+  as: Tag = "p",
+  className,
+  ...props
+}: { as?: ElementType } & ComponentProps<"p">) {
   return (
     <Tag
       className={cn(

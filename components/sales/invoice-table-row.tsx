@@ -25,6 +25,7 @@ import { useUserStore } from "@/stores/user";
 import { AddNewItemDialog } from "./add-new-item-dialog";
 import { currencies, CurrencyPositionEnum } from "@/config/region";
 import { useTranslation } from "@/lib/next-i18next";
+import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDecimalSeparator } from "@/hooks/use-decimal-separator";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { usePartyWiseItemRate } from "@/query-mutations/inventory";
@@ -32,9 +33,14 @@ import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { authAxios } from "@/lib/axios";
 import {
+  BILLING_RATE_TYPE,
+  BILLING_RATE_TYPE_OPTIONS,
   buildUnits,
   createEmptyBillingItem,
+  getBillingItemTotals,
   getDeletedTransactionItems,
+  NO_ITEM_TAX,
+  toItemTaxPercent,
 } from "./invoice-form-utils";
 
 type UnitOption = { title: string; value: number };
@@ -171,10 +177,7 @@ const InvoiceTableRow = ({
     Number(quantity) > 0 &&
     cumulativeQuantity > availableStock;
 
-  const taxPercent =
-    invoiceItems[index]?.taxPercent === "None"
-      ? 0
-      : invoiceItems[index]?.taxPercent;
+  const taxPercent = invoiceItems[index]?.taxPercent;
 
   const { setValue } = form;
 
@@ -200,14 +203,17 @@ const InvoiceTableRow = ({
         );
       }
 
-      const discountedAmount = normalAmount - discountAmount;
-      const taxAmount = (discountedAmount * Number(taxPercent)) / 100;
-      const amount = normalAmount - discountAmount + taxAmount;
+      const { taxAmount, amount } = getBillingItemTotals({
+        rate,
+        quantity,
+        discountAmount,
+        taxPercent,
+      });
 
-      // setValue(
-      //   `invoiceItems.${index}.taxAmount`,
-      //   Number(taxAmount.toFixed(2)) || ""
-      // );
+      setValue(
+        `invoiceItems.${index}.taxAmount`,
+        Number(taxAmount.toFixed(2)) || "",
+      );
       setValue(`invoiceItems.${index}.amount`, Number(amount.toFixed(2)));
     }
   }, [
@@ -392,7 +398,7 @@ const InvoiceTableRow = ({
 
                       form.setValue(
                         `invoiceItems.${index}.taxPercent`,
-                        data?.tax_rate,
+                        toItemTaxPercent(data?.tax_rate),
                       );
 
                       if (
@@ -536,6 +542,13 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="rate"
+                showRateType={!!settings?.itemWiseTax}
+                rateType={
+                  invoiceItems[index]?.rateType ?? BILLING_RATE_TYPE.with
+                }
+                onRateTypeChange={(rateType) =>
+                  setValue(`invoiceItems.${index}.rateType`, rateType)
+                }
                 wholeSaleApplied={
                   !!(
                     Number(quantity) >= wholeSale?.wholesaleQuantity &&
@@ -627,34 +640,41 @@ const InvoiceTableRow = ({
             />
           </div>
         </td>
-        {/* {settings?.itemWiseTax && (
+        {settings?.itemWiseTax && (
           <FormField
             control={form.control}
             name={`invoiceItems.${index}.taxPercent`}
             render={({ field }) => {
               return (
                 <InvoiceInputCell
-                  className="flex border-l-0"
-                  value={field.value}
+                  value={toItemTaxPercent(field.value)}
                   name="tax"
                   taxRate={taxRate}
-                  type="number"
                   taxAmount={invoiceItems[index]?.taxAmount}
                   onValueChange={(taxPercent) => {
                     field.onChange(taxPercent);
-                    const totalAmount =
-                      invoiceItems[index]?.rate * invoiceItems[index]?.quantity;
-                    const taxAmount =
-                      taxPercent === "None"
-                        ? 0
-                        : totalAmount * (Number(taxPercent) / 100);
-                    form.setValue(`invoiceItems.${index}.taxAmount`, taxAmount);
+                    const { taxAmount, amount } = getBillingItemTotals({
+                      rate: invoiceItems[index]?.rate,
+                      quantity: invoiceItems[index]?.quantity,
+                      discountAmount: invoiceItems[index]?.discountAmount,
+                      taxPercent,
+                    });
+                    form.setValue(
+                      `invoiceItems.${index}.taxAmount`,
+                      Number(taxAmount.toFixed(2)) || "",
+                    );
+                    if (invoiceItems[index]?.quantity) {
+                      form.setValue(
+                        `invoiceItems.${index}.amount`,
+                        Number(amount.toFixed(2)),
+                      );
+                    }
                   }}
                 />
               );
             }}
           />
-        )} */}
+        )}
         <FormField
           control={form.control}
           name={`invoiceItems.${index}.amount`}
@@ -666,6 +686,7 @@ const InvoiceTableRow = ({
               const totalAmount =
                 Number(invoiceItems[index]?.quantity) *
                 Number(invoiceItems[index]?.rate);
+              let updatedRate = Number(invoiceItems[index]?.rate);
               if (Number(invoiceItems[index]?.discountPercent) && totalAmount) {
                 const rate =
                   Number(value) /
@@ -675,10 +696,8 @@ const InvoiceTableRow = ({
                   Number(invoiceItems[index]?.quantity) *
                   rate *
                   (Number(invoiceItems[index]?.discountPercent) / 100);
-                form.setValue(
-                  `invoiceItems.${index}.rate`,
-                  Number(rate.toFixed(2)),
-                );
+                updatedRate = Number(rate.toFixed(2));
+                form.setValue(`invoiceItems.${index}.rate`, updatedRate);
                 form.setValue(
                   `invoiceItems.${index}.discountAmount`,
                   Number(discAmount.toFixed(2)),
@@ -686,11 +705,21 @@ const InvoiceTableRow = ({
               } else if (Number(invoiceItems[index]?.quantity)) {
                 const rate =
                   Number(value) / Number(invoiceItems[index]?.quantity);
-                form.setValue(
-                  `invoiceItems.${index}.rate`,
-                  Number(rate.toFixed(2)),
-                );
+                updatedRate = Number(rate.toFixed(2));
+                form.setValue(`invoiceItems.${index}.rate`, updatedRate);
               }
+              // the typed amount is tax inclusive, so the tax it carries moves
+              // with the rate it implies
+              const { taxAmount } = getBillingItemTotals({
+                rate: updatedRate,
+                quantity: invoiceItems[index]?.quantity,
+                discountAmount: 0,
+                taxPercent: invoiceItems[index]?.taxPercent,
+              });
+              form.setValue(
+                `invoiceItems.${index}.taxAmount`,
+                Number(taxAmount.toFixed(2)) || "",
+              );
               if (!value) {
                 form.setValue("totalAmount", "");
               }
@@ -812,6 +841,9 @@ const InvoiceInputCell = React.forwardRef<
       discAmount,
       taxAmount,
       onChange,
+      showRateType = false,
+      rateType = BILLING_RATE_TYPE.with,
+      onRateTypeChange,
       partyWiseItemRate = null,
       value,
       isSecondaryUnitEnabled = false,
@@ -835,6 +867,7 @@ const InvoiceInputCell = React.forwardRef<
     );
 
     const decimalSeparator = useDecimalSeparator();
+    const currencyFormatter = useCurrencyPositionFormatter();
     const { startIcon, endIcon } = useCurrencyAffix();
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -846,6 +879,8 @@ const InvoiceInputCell = React.forwardRef<
         }),
       );
     };
+
+    const hasTaxAmount = Number(taxAmount) > 0;
 
     const showInfoIcon =
       !!(
@@ -864,50 +899,119 @@ const InvoiceInputCell = React.forwardRef<
     }, [partyWiseItemRate]);
 
     return (
-      <td className={cn("relative p-0 h-12 border-border border", className)}>
-        {(name === "amount" || name === "rate") && (
+      <td
+        className={cn(
+          "relative p-0 h-12 border-border border",
+          // the stacked cells need the extra room for their second line
+          ((name === "rate" && showRateType) || name === "tax") && "h-14",
+          className,
+        )}
+      >
+        {name === "amount" && (
           <span className="absolute text-default inset-y-0 left-3 flex items-center pointer-events-none">
             {startIcon}
           </span>
         )}
-        {name === "tax" ? (
-          <>
-            <div className="relative">
-              <div className="border-r border-border h-full absolute px-1 flex items-center">
-                <Select {...props}>
-                  <SelectTrigger
-                    intent="ghost"
-                    className="w-12 text-16 m-auto p-1"
-                    endIcon={<PercentIcon />}
-                  >
-                    <SelectValue>
-                      {props.value === "None" ? "" : Number(props.value)}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {taxRate?.map((item) => (
-                      <SelectItemWithItemText
-                        key={Object.keys(item)[0]}
-                        value={Object.keys(item)[0]}
-                      >
-                        {item[Object.keys(item)[0]]}
-                      </SelectItemWithItemText>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <span className="absolute text-default inset-y-0 left-[4rem] flex items-center pointer-events-none">
-                {startIcon}
-              </span>
+        {name === "rate" ? (
+          <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
+            <div className="relative flex-grow min-h-0">
+              {startIcon && (
+                <span className="absolute text-default inset-y-0 left-3 flex items-center pointer-events-none">
+                  {startIcon}
+                </span>
+              )}
               <input
-                value={taxAmount}
+                ref={ref}
+                value={String(value).replace(".", decimalSeparator)}
+                onChange={handleChange}
                 className={cn(
-                  "p-3 pl-[92px] w-full h-full ml-[1px] rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+                  // py-0 keeps the value centred in the row against the
+                  // currency affixes, which centre on the same box
+                  "px-3 py-0 w-full h-full rounded-none outline-none bg-transparent hover:bg-transparent focus:ring-0 focus:ring-transparent focus:ring-offset-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+                  startIcon && "pl-10",
+                  endIcon && "pr-10",
+                  endIcon && showInfoIcon && "pr-14",
                 )}
-                readOnly
+                {...props}
               />
+              {endIcon && (
+                <span
+                  className={cn(
+                    "absolute text-default inset-y-0 right-2 flex items-center pointer-events-none",
+                    showInfoIcon && "right-8",
+                  )}
+                >
+                  {endIcon}
+                </span>
+              )}
+              {showInfoIcon && (
+                <Tooltip>
+                  <TooltipTrigger type="button">
+                    <span className="absolute text-default inset-y-0 right-2 flex items-center">
+                      <InfoIconBlueFilled />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="bottom"
+                    title={t("partyWiseItemRateApplied")}
+                  />
+                </Tooltip>
+              )}
             </div>
-          </>
+            {showRateType && (
+              <Select value={rateType} onValueChange={onRateTypeChange}>
+                {/* self-start keeps the chevron next to the label instead of
+                    stretching it across the cell */}
+                <SelectTrigger
+                  intent="ghost"
+                  className="flex-shrink-0 self-start w-auto h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent occupyAvailableHeight={false}>
+                  {BILLING_RATE_TYPE_OPTIONS.map(({ label, value }) => (
+                    <SelectItemWithItemText key={value} value={value}>
+                      {t(label)}
+                    </SelectItemWithItemText>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          </div>
+        ) : name === "tax" ? (
+          <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
+            <Select value={value} {...props}>
+              <SelectTrigger
+                intent="ghost"
+                className={cn(
+                  "flex-grow min-h-0 w-full p-3 bg-transparent rounded-none outline-none text-16 font-normal hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0",
+                  hasTaxAmount && "pb-0",
+                )}
+              >
+                <SelectValue placeholder={t("none")} />
+              </SelectTrigger>
+              {/* the trigger is too narrow to size the list by, the rate
+                  names wrap when it does */}
+              <SelectContent occupyAvailableHeight={false}>
+                <SelectItemWithItemText value={NO_ITEM_TAX}>
+                  {t("none")}
+                </SelectItemWithItemText>
+                {taxRate?.map((item) => (
+                  <SelectItemWithItemText
+                    key={Object.keys(item)[0]}
+                    value={Object.keys(item)[0]}
+                  >
+                    {item[Object.keys(item)[0]]}
+                  </SelectItemWithItemText>
+                ))}
+              </SelectContent>
+            </Select>
+            {hasTaxAmount && (
+              <span className="flex-shrink-0 px-3 pb-1 truncate text-12 text-default-secondary">
+                {currencyFormatter(Number(taxAmount))}
+              </span>
+            )}
+          </div>
         ) : name == "quantity" ? (
           <div className="relative h-full">
             <input
@@ -1018,29 +1122,6 @@ const InvoiceInputCell = React.forwardRef<
             {endIcon}
           </span>
         )}
-        {name === "rate" && (
-          <span
-            className={cn(
-              "absolute text-default inset-y-0 right-2 flex items-center pointer-events-none",
-              showInfoIcon && "right-8",
-            )}
-          >
-            {endIcon}
-          </span>
-        )}
-        {name === "rate" && showInfoIcon && (
-          <Tooltip>
-            <TooltipTrigger type="button">
-              <span className="absolute text-default inset-y-0 right-2 flex items-center">
-                <InfoIconBlueFilled />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent
-              side="bottom"
-              title={t("partyWiseItemRateApplied")}
-            />
-          </Tooltip>
-        )}
         {name === "amount" && lastCell && (
           <span
             onClick={onDeleteClick}
@@ -1132,20 +1213,4 @@ const DiscountCell = ({
     </>
   );
 };
-function PercentIcon() {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="10"
-      height="12"
-      fill="none"
-      viewBox="0 0 10 12"
-    >
-      <path
-        fill="#211F26"
-        d="M7.872.836h1.33L1.95 11.168H.62L7.872.836zM.158 3.468c0-1.358.896-2.422 2.016-2.422S4.19 2.11 4.19 3.468c0 1.344-.896 2.408-2.016 2.408S.158 4.812.158 3.468zm1.064 0c0 .826.364 1.344.952 1.344s.966-.518.966-1.344c0-.826-.378-1.358-.966-1.358s-.952.532-.952 1.358zm4.34 5.11c0-1.344.896-2.408 2.016-2.408s2.016 1.064 2.016 2.408C9.594 9.936 8.698 11 7.578 11S5.562 9.936 5.562 8.578zm1.064 0c0 .826.364 1.358.952 1.358s.966-.532.966-1.358c0-.826-.378-1.344-.966-1.344s-.952.518-.952 1.344z"
-      ></path>
-    </svg>
-  );
-}
 export { InvoiceTableRow };

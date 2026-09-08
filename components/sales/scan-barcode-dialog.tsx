@@ -23,6 +23,7 @@ import { IncreaseOrDecreaseNumberInput } from "@/features/quick-pos/components/i
 import { useEffect, useRef, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { getInventoryItemSearch } from "@/services/inventory";
+import { toItemTaxPercent } from "./invoice-form-utils";
 import { useToast } from "@/hooks/use-toast";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useBusinessStore } from "@/stores/business";
@@ -46,6 +47,7 @@ interface BarcodeItem {
   item_type: string;
   net_quantity: string;
   low_stock: string;
+  tax_rate?: string | number | null;
   partyWiseItemRate?: number | null;
 }
 
@@ -177,11 +179,12 @@ const ScanBarcodeDialogContent = ({
         low_stock: item.low_stock,
         net_quantity: item.net_quantity,
         item_type: item.item_type,
+        tax_rate: item.tax_rate,
       },
       quantity: item.count,
       discountPercent: "",
       discountAmount: "",
-      taxPercent: "",
+      taxPercent: toItemTaxPercent(item.tax_rate),
       taxAmount: "",
       amount: "",
       secondaryUnit: item?.partyWiseItemRate?.secondary_unit || false,

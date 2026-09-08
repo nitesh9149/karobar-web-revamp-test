@@ -22,6 +22,7 @@ import {
   PdfIcon,
   PlusIcon,
   TrashFillIcon,
+  WarningIcon,
 } from "@/components/icons";
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm } from "@/components/ui/typography";
@@ -82,7 +83,11 @@ import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/p
 import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/components/input-with-currency-prefix";
 import { useBusinessStore } from "@/stores/business";
 import { InvoiceTable } from "./invoice-table";
-import { createEmptyBillingItem } from "./invoice-form-utils";
+import {
+  createEmptyBillingItem,
+  NO_ITEM_TAX,
+  toItemTaxPercent,
+} from "./invoice-form-utils";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -255,7 +260,7 @@ function CreateEditInvoiceForm({
         ? Number(discountPercent.toFixed(2))
         : "",
       discountAmount: Number(item.discount_amount) || "",
-      taxPercent: item.tax_percent,
+      taxPercent: toItemTaxPercent(item.tax_percent),
       taxAmount: "",
       amount: "",
     };
@@ -397,6 +402,15 @@ function CreateEditInvoiceForm({
   const getDiscountAmount = Number(form.watch("discount").discountAmount) || 0;
 
   const taxPercent = form.watch("tax").taxPercent;
+
+  // taxing the items and the whole transaction at once double counts the tax,
+  // but it is only ever a warning, the invoice still saves
+  const showBothTaxLevelsWarning =
+    !!inventorySettings?.itemWiseTax &&
+    taxPercent !== NO_ITEM_TAX &&
+    !!invoiceItems?.some(
+      (item) => item?.taxPercent && item.taxPercent !== NO_ITEM_TAX,
+    );
 
   const roundOffValue = form.watch("roundOff");
 
@@ -930,7 +944,8 @@ function CreateEditInvoiceForm({
           }),
         rate: rate,
         quantity: quantity,
-        tax_percent: taxPercent,
+        // the select keeps an untaxed item as a sentinel, the api takes it empty
+        tax_percent: taxPercent === NO_ITEM_TAX ? "" : taxPercent,
         discount_amount: Number(discountAmount).toFixed(2) || 0,
         secondary_unit: secondaryUnit,
       };
@@ -1598,6 +1613,19 @@ function CreateEditInvoiceForm({
                           </FormItem>
                         )}
                       />
+                    </li>
+                  )}
+                  {showBothTaxLevelsWarning && (
+                    <li>
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 p-3 rounded-4 bg-surface-orange text-14 text-orange-hover"
+                      >
+                        <span aria-hidden className="flex-shrink-0">
+                          <WarningIcon />
+                        </span>
+                        <span>{t("bothTaxLevelsAppliedWarning")}</span>
+                      </div>
                     </li>
                   )}
                   {fields.length > 0 && (
@@ -2333,9 +2361,13 @@ function useInvoiceSchema({
           name: z.any().optional(),
           quantity: z.coerce.number().optional(),
           rate: z.coerce.number().optional(),
+          rateType: z.string().optional(),
           discountPercent: z.any().optional(),
           discountAmount: z.coerce.number().optional(),
-          taxPercent: z.coerce.number().optional(),
+          // an untaxed row carries the select sentinel instead of a rate
+          taxPercent: z
+            .union([z.literal(NO_ITEM_TAX), z.coerce.number()])
+            .optional(),
           secondaryUnit: z.boolean().optional(),
           taxAmount: z.coerce.number().optional(),
           amount: z.coerce.number().optional(),

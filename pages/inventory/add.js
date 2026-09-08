@@ -46,7 +46,7 @@ const AddInventoryItemPage = () => {
   const { inventorySettings, taxRate } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-      taxRate: state.taxRate,
+      taxRate: state.settings?.taxRate,
     })),
   );
 
