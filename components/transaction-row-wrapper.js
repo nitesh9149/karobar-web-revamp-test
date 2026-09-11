@@ -32,6 +32,7 @@ const TRANSACTION_TYPE_WITH_CURSOR_POINTER = [
   "sale-return",
   "purchase-return",
   "estimate",
+  "delivery-note",
   "add-balance",
   "reduce-balance",
 ];
@@ -84,7 +85,8 @@ const TransactionRowWrapper = ({
   const viewPermissionKey =
     transaction?.type === "sale" ||
     transaction?.type === "sale-return" ||
-    transaction?.type === "estimate"
+    transaction?.type === "estimate" ||
+    transaction?.type === "delivery-note"
       ? "view_sale"
       : "view_purchase";
 
@@ -134,7 +136,8 @@ const TransactionRowWrapper = ({
             transaction?.type === "purchase" ||
             transaction?.type === "sale-return" ||
             transaction?.type === "purchase-return" ||
-            transaction?.type === "estimate"
+            transaction?.type === "estimate" ||
+            transaction?.type === "delivery-note"
           ) {
             setSalesOpen(true);
           } else if (

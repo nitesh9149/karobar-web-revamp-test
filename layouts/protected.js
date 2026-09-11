@@ -47,11 +47,13 @@ const routePermissionMapping = {
   "/sales-return/create": "create_sale",
   "/quotations/create": "create_sale",
   "/quotations/convert-to-sale/[id]": "create_sale",
+  "/delivery-note/convert-to-sale/[id]": "create_sale",
   "/quick-pos": "create_sale",
 
   "/sales-invoices/[id]": "edit_sale",
   "/sales-return/[id]": "edit_sale",
   "/quotations/[id]": "edit_sale",
+  "/delivery-note/[id]": "edit_sale",
 
   "/settings/feature-settings/invoice-print": "edit_invoice_settings",
 
@@ -132,6 +134,8 @@ const routePermissionMapping = {
     "edit_transaction_settings",
   "/settings/feature-settings/transactions/prefix/estimate":
     "edit_transaction_settings",
+  "/settings/feature-settings/transactions/prefix/delivery-note":
+    "edit_transaction_settings",
 
   "/business-tools/barcode-generator": "view_item",
 };
@@ -154,6 +158,8 @@ const personalFinanceRestrictedRoutes = [
   "/quotations",
   "/quotations/create",
   "/quotations/[id]",
+
+  "/delivery-note/[id]",
 
   "/sales-return",
   "/sales-return/create",
@@ -214,9 +220,11 @@ const archivedBusinessRestrictedRoutes = [
   "/sales-return/create",
   "/quotations/create",
   "/quotations/convert-to-sale/[id]",
+  "/delivery-note/convert-to-sale/[id]",
   "/sales-invoices/[id]",
   "/sales-return/[id]",
   "/quotations/[id]",
+  "/delivery-note/[id]",
   "/preview-invoice/[type]",
 
   "/settings/business-profile",
@@ -235,6 +243,7 @@ const archivedBusinessRestrictedRoutes = [
   "/settings/feature-settings/transactions/prefix/sale-return",
   "/settings/feature-settings/transactions/prefix/payment-in",
   "/settings/feature-settings/transactions/prefix/estimate",
+  "/settings/feature-settings/transactions/prefix/delivery-note",
   "/settings/feature-settings/invoice-print",
   "/settings/feature-settings/invoice-print/default-styles",
 
@@ -256,6 +265,15 @@ const accountDeleteRoutes = ["/settings/business/delete"];
 const partyWiseExpenseRoutes = ["/expense/create", "/expense/[id]"];
 
 const referAndEarnOrWinRoutes = ["/refer-and-win"];
+
+// While the delivery note transaction setting is off, existing delivery notes
+// are read-only: the list and the pdf preview stay reachable, but anything that
+// would create, edit or convert one is blocked.
+const deliveryNoteRestrictedRoutes = [
+  "/delivery-note/create",
+  "/delivery-note/[id]",
+  "/delivery-note/convert-to-sale/[id]",
+];
 
 const referralTypeRestrictedRoutes = {
   refer_and_earn: ["/refer-and-win"],
@@ -301,6 +319,10 @@ function ProtectedLayout({ children }) {
     partyWiseExpenseRoutes.includes(router.pathname) ||
     partyWiseExpenseRoutes.includes(asPathWithoutQuery);
 
+  const isDeliveryNoteRestrictedRoute =
+    deliveryNoteRestrictedRoutes.includes(router.pathname) ||
+    deliveryNoteRestrictedRoutes.includes(asPathWithoutQuery);
+
   const referralType = user?.referralType;
 
   const {
@@ -308,6 +330,7 @@ function ProtectedLayout({ children }) {
     business,
     isBusinessInfoLoading,
     fetchAndPopulateBusinessStore,
+    transactionSettings,
   } = useBusinessStore(
     useShallow((state) => ({
       role: state.role,
@@ -315,8 +338,16 @@ function ProtectedLayout({ children }) {
       permissions: state.permissions,
       isBusinessInfoLoading: state.isBusinessInfoLoading,
       fetchAndPopulateBusinessStore: state.fetchAndPopulateBusinessStore,
+      transactionSettings: state.settings?.transactionSettings,
     })),
   );
+
+  // Only restrict once settings have loaded, so the page is not bounced while
+  // the business store is still being populated.
+  const isDeliveryNoteRouteDisabled =
+    Boolean(transactionSettings) &&
+    !transactionSettings.enableDeliveryNote &&
+    isDeliveryNoteRestrictedRoute;
 
   // Initially business will be null so we need to fallback to an empty object
   const { isPersonalFinance } = business || {};
@@ -386,6 +417,12 @@ function ProtectedLayout({ children }) {
     }
   }, [isPartyWiseExpenseRoute, router]);
 
+  useEffect(() => {
+    if (isDeliveryNoteRouteDisabled) {
+      router.replace("/");
+    }
+  }, [isDeliveryNoteRouteDisabled, router]);
+
   const isReferralTypeRestrictedRoute =
     referralType &&
     referralTypeRestrictedRoutes[referralType] &&
@@ -429,6 +466,7 @@ function ProtectedLayout({ children }) {
     (!region.enableAccountDeletion && isAccountDeleteRoute) ||
     (!region.enableReferAndEarnOrWin && isReferAndEarnOrWinRoute) ||
     (!region.enablePartyWiseExpenseAndVat && isPartyWiseExpenseRoute) ||
+    isDeliveryNoteRouteDisabled ||
     isReferralTypeRestrictedRoute ||
     isAppUpdateRestrictedRoute;
 

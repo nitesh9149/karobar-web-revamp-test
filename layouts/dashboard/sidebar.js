@@ -710,6 +710,10 @@ function useSidebarOptions() {
                   href: "/sales-return",
                 },
                 {
+                  title: "deliveryNote",
+                  href: "/delivery-note",
+                },
+                {
                   title: "salesOrder",
                   href: "/sales-order",
                 },

@@ -960,6 +960,7 @@ export const PricesDropdownInput = ({
   placeholder,
   ...props
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="relative w-full">
       <FormControl>

@@ -22,6 +22,7 @@ export const TRANSACTION_TYPE = {
   openingStock: "opening-stock-bd",
   salesOrder: "sales-order",
   purchaseOrder: "purchase-order",
+  deliveryNote: "delivery-note",
 } as const;
 
 export const TRANSACTION_STATUS = {

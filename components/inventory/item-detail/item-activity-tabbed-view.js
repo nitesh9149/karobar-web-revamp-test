@@ -214,10 +214,16 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
     transaction?.net_quantity ?? 0,
   );
 
+  // A delivery note, like a quotation, records no stock movement: its quantity
+  // is shown plain, with no direction sign or in/out colour.
+  const isNonStockMovement =
+    transaction?.type === "estimate" || transaction?.type === "delivery-note";
+
   const viewPermissionKey =
     transaction?.type === "sale" ||
     transaction?.type === "sale-return" ||
-    transaction?.type === "estimate"
+    transaction?.type === "estimate" ||
+    transaction?.type === "delivery-note"
       ? "view_sale"
       : "view_purchase";
 
@@ -237,7 +243,8 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
                 transaction?.type === "sale-return" ||
                 transaction?.type === "purchase" ||
                 transaction?.type === "estimate" ||
-                transaction?.type === "purchase-return"
+                transaction?.type === "purchase-return" ||
+                transaction?.type === "delivery-note"
               ? setSalesOpen(true)
               : null;
         }}
@@ -274,7 +281,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
           <p
             className={cn(
               "capitalize text-14 font-medium",
-              transaction?.type === "estimate"
+              isNonStockMovement
                 ? "text-default"
                 : transaction?.type === "reduce" ||
                     transaction?.type === "sale" ||
@@ -284,7 +291,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             )}
           >
             <span>
-              {transaction?.type === "estimate"
+              {isNonStockMovement
                 ? null
                 : transaction?.type === "reduce" ||
                     transaction?.type === "sale" ||
@@ -303,8 +310,7 @@ const TransactionRow = ({ transaction, item, showQuantity }) => {
             {showQuantity ? (
               <Badge
                 intent={
-                  transaction?.type === "estimate" &&
-                  transaction?.net_quantity === 0
+                  isNonStockMovement && transaction?.net_quantity === 0
                     ? "neutralSoft"
                     : transaction?.net_quantity > 0
                       ? "primarySoft"
@@ -425,4 +431,5 @@ const itemActivityFilterOptions = [
     value: "purchase-return",
   },
   { label: "Quotation", value: "estimate" },
+  { label: "deliveryNote", value: "delivery-note" },
 ];

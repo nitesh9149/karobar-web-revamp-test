@@ -76,6 +76,10 @@ import {
   useDeleteQuotation,
   useDeleteSales,
 } from "@/query-mutations/sales";
+import {
+  useCreateOrUpdateDeliveryNote,
+  useDeleteDeliveryNote,
+} from "@/features/delivery-note/queries-mutations";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
 import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/prefix-and-serial-input";
@@ -128,6 +132,7 @@ interface CreateEditInvoiceFormProps {
   showRoundoffSection?: boolean;
   isConvertToSale?: boolean;
   isConvertToPurchase?: boolean;
+  convertFromType?: string;
 }
 
 function CreateEditInvoiceForm({
@@ -142,6 +147,7 @@ function CreateEditInvoiceForm({
   showRoundoffSection = false,
   isConvertToSale = false,
   isConvertToPurchase = false,
+  convertFromType,
 }: CreateEditInvoiceFormProps) {
   const router = useRouter();
   const hasTransactionIdxInParam = Boolean(router.query.transaction);
@@ -188,11 +194,16 @@ function CreateEditInvoiceForm({
   const isQuotation = type === "estimate";
   const isSalesOrder = type === "sales-order";
   const isPurchaseOrder = type === "purchase-order";
+  // a delivery note only records what was handed over, nothing is paid on it
+  const isDeliveryNote = type === "delivery-note";
 
   const dueDates = useDueDates();
 
   const showPerfixSelect =
-    type === "sale" || type === "sale-return" || type === "estimate";
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "estimate" ||
+    type === "delivery-note";
 
   const {
     inventorySettings,
@@ -231,6 +242,19 @@ function CreateEditInvoiceForm({
   const userCountry = useUserCountry();
 
   const additionalCharges = transactionDetail?.details?.meta.additional_charges;
+
+  const savedShippingDetails =
+    transactionDetail?.details?.meta?.shipping_details ??
+    transactionDetail?.shipping_details;
+
+  const defaultShippingDetails = savedShippingDetails
+    ? {
+        shippingAddress: savedShippingDetails.shipping_address ?? "",
+        vehicleNumber: savedShippingDetails.vehicle_number ?? "",
+        driverName: savedShippingDetails.driver_name ?? "",
+        contactNumber: savedShippingDetails.contact_number ?? "",
+      }
+    : null;
 
   const invoiceItemsDetail = transactionDetail?.items?.map((item) => {
     const normalAmount = Number(item.quantity) * Number(item.rate);
@@ -352,7 +376,7 @@ function CreateEditInvoiceForm({
       deletedImagesId: [],
     },
     lowStockWarningSetting: false,
-    shippingDetails: null,
+    shippingDetails: defaultShippingDetails,
   };
 
   const form = useForm<any>({
@@ -806,10 +830,94 @@ function CreateEditInvoiceForm({
     },
   });
 
+  // A delivery note is non-financial: no payment account, no amount received.
+  const createOrUpdateDeliveryNoteMutation = useCreateOrUpdateDeliveryNote({
+    editMode,
+    onSuccess: (data) => {
+      const invoiceNumber = form.getValues()?.invoiceNumber;
+      updatePrefixInLocalStorage({ [type]: invoiceNumber?.prefix });
+
+      if (!editMode) {
+        mixpanel.trackCreateTransaction({
+          type: data.type,
+          note: data.note,
+          party: data.party,
+          partyType: data.party_details?.party_type,
+          status: getTransactionStatusTransKey(
+            data.total_amount,
+            data.used_amount,
+          ),
+          mode: data.from_account_name,
+          items: data.items?.length > 0,
+          itemsCount: data.items?.length,
+          category: data.category,
+          images: data.images?.length > 0,
+          dueDate: data.due_date,
+          tax: data.details?.tax_percent,
+          additionalCosts: data.details?.meta?.additional_charges?.length > 0,
+          roundOff: data.details?.round_off,
+          discount: data.details?.discount_amount,
+          amount: Number(data.total_amount),
+          saveAndAddNew: saveAndAddNewMode,
+        });
+      }
+
+      if (saveAndAddNewMode) {
+        setSaveAndAddNewMode(false);
+        if (router.query.transaction) {
+          const { transaction, ...restQuery } = router.query;
+          router.replace(
+            { pathname: router.pathname, query: restQuery },
+            undefined,
+            { shallow: true },
+          );
+        }
+      } else {
+        if (generateInvoice) {
+          router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
+        } else {
+          if (router.query.partyId) {
+            router.push(`/parties/${transactionDetail?.party}`);
+          } else {
+            router.push(INVOICE_TYPE_LINK[type]);
+          }
+        }
+      }
+
+      if (!editMode) {
+        form.reset(defaultValues);
+        if (enableAutoFocusOnParty) {
+          partiesComboboxRef.current?.focus();
+        }
+      }
+
+      toast({
+        intent: "successOutline",
+        title: t(`${editMode ? "updated" : "added"}Successfully`, {
+          text: invoiceMessageTitle,
+        }),
+      });
+    },
+    onError: ({ response }) => {
+      const errorMessage = response?.data?.detail?.number?.[0]
+        ? t("invoiceWithNumberAlreadyExist")
+        : (response?.data?.detail?.total_amount?.[0] ??
+          response?.data?.detail?.note?.[0] ??
+          response?.data?.detail);
+
+      return toast({
+        intent: "destructiveOutline",
+        title:
+          errorMessage || response?.data?.detail || t("somethingWentWrong"),
+      });
+    },
+  });
+
   const invoicePending =
     createOrUpdateSalesMutation.isPending ||
     createOrUpdateQuotationMutation.isPending ||
-    createOrUpdatePurchaseMutation.isPending;
+    createOrUpdatePurchaseMutation.isPending ||
+    createOrUpdateDeliveryNoteMutation.isPending;
 
   function onSubmit(data) {
     let billingItemsError = false;
@@ -936,14 +1044,34 @@ function CreateEditInvoiceForm({
       };
     });
 
+    const enteredShippingDetails = data.shippingDetails;
+    const hasShippingDetails = Object.values(enteredShippingDetails ?? {}).some(
+      (value) => String(value ?? "").trim(),
+    );
+
+    const shippingDetails = hasShippingDetails
+      ? {
+          shipping_address: enteredShippingDetails.shippingAddress ?? "",
+          vehicle_number: enteredShippingDetails.vehicleNumber ?? "",
+          driver_name: enteredShippingDetails.driverName ?? "",
+          contact_number: enteredShippingDetails.contactNumber ?? "",
+        }
+      : null;
+
     const concatenatedSerialNumber = isManualInvoiceNumber
       ? getHiddenInvoiceNumber()
       : getConcatenatedPrefixAndSerial(data.invoiceNumber);
     let formData = new FormData();
     if (!isQuotation) {
       formData.append("type", type);
-      formData.append("from_account", data.paymentMode);
-      formData.append("used_amount", data.receivedAmount);
+      if (isDeliveryNote) {
+        // Nothing is paid on a delivery note, so no payment account is collected
+        // and the whole total stays outstanding.
+        formData.append("used_amount", "0");
+      } else {
+        formData.append("from_account", data.paymentMode);
+        formData.append("used_amount", data.receivedAmount);
+      }
     }
 
     formData.append("number", concatenatedSerialNumber);
@@ -974,6 +1102,7 @@ function CreateEditInvoiceForm({
             due_date: formatISO(new Date(data.dueDate)),
           }),
         },
+        ...(shippingDetails && { shipping_details: shippingDetails }),
         billing_items: isBillingItems.length ? billingItems : [],
       }),
     );
@@ -1007,7 +1136,11 @@ function CreateEditInvoiceForm({
       switch (type) {
         case "sale":
           if (isConvertToSale) {
-            createOrUpdateQuotationMutation.mutate(formData);
+            if (convertFromType === "delivery-note") {
+              createOrUpdateDeliveryNoteMutation.mutate(formData);
+            } else {
+              createOrUpdateQuotationMutation.mutate(formData);
+            }
           } else {
             createOrUpdateSalesMutation.mutate(formData);
             if (inventorySettings.lowStockWarning && !editMode) {
@@ -1035,6 +1168,9 @@ function CreateEditInvoiceForm({
           break;
         case "purchase-return":
           createOrUpdatePurchaseMutation.mutate(formData);
+          break;
+        case "delivery-note":
+          createOrUpdateDeliveryNoteMutation.mutate(formData);
       }
     }
   }
@@ -1158,7 +1294,10 @@ function CreateEditInvoiceForm({
                     autoFocus={enableAutoFocusOnParty}
                     type={type}
                     viewOnCashItem={
-                      !isQuotation && !isSalesOrder && !isPurchaseOrder
+                      !isQuotation &&
+                      !isSalesOrder &&
+                      !isPurchaseOrder &&
+                      !isDeliveryNote
                     }
                     value={value}
                     onChange={(partyValue) => {
@@ -1964,31 +2103,33 @@ function CreateEditInvoiceForm({
                 )}
               </>
 
-              {!isQuotation && !isNonFinancialPurchaseOrder && (
-                <li>
-                  <FormField
-                    control={form.control}
-                    name="paymentMode"
-                    render={({ field }) => (
-                      <FormItem className="flex-row gap-x-4 justify-between items-center">
-                        <FormLabel className="font-normal text-16 flex-shrink-0">
-                          {t("paymentMode")}
-                        </FormLabel>
-                        <div className="min-w-[250px] relative flex flex-col gap-1">
-                          <FormControl>
-                            <PaymentSelect
-                              value={field.value}
-                              onChange={(value) => field.onChange(value)}
-                              options={paymentMethods}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </div>
-                      </FormItem>
-                    )}
-                  />
-                </li>
-              )}
+              {!isQuotation &&
+                !isNonFinancialPurchaseOrder &&
+                !isDeliveryNote && (
+                  <li>
+                    <FormField
+                      control={form.control}
+                      name="paymentMode"
+                      render={({ field }) => (
+                        <FormItem className="flex-row gap-x-4 justify-between items-center">
+                          <FormLabel className="font-normal text-16 flex-shrink-0">
+                            {t("paymentMode")}
+                          </FormLabel>
+                          <div className="min-w-[250px] relative flex flex-col gap-1">
+                            <FormControl>
+                              <PaymentSelect
+                                value={field.value}
+                                onChange={(value) => field.onChange(value)}
+                                options={paymentMethods}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+                  </li>
+                )}
               {isShowDueDate && (
                 <li className="flex justify-between gap-3">
                   <FormField
@@ -2240,11 +2381,16 @@ const AlertDialogDeleteInvoice = ({
   const deleteSalesMutation = useDeleteSales({ onSuccess, onError });
   const deleteQuotationMutation = useDeleteQuotation({ onSuccess, onError });
   const deletePurchaseMutation = useDeletePurchase({ onSuccess, onError });
+  const deleteDeliveryNoteMutation = useDeleteDeliveryNote({
+    onSuccess,
+    onError,
+  });
 
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
-    deletePurchaseMutation.isPending;
+    deletePurchaseMutation.isPending ||
+    deleteDeliveryNoteMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -2262,10 +2408,16 @@ const AlertDialogDeleteInvoice = ({
         break;
       case "purchase-return":
         deletePurchaseMutation.mutate(idx);
+        break;
+      case "delivery-note":
+        deleteDeliveryNoteMutation.mutate(idx);
     }
   }
   const deletePermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "estimate" ||
+    type === "delivery-note"
       ? "delete_sale"
       : "delete_purchase";
 
@@ -2368,6 +2520,15 @@ function useInvoiceSchema({
         deletedImagesId: z.array(z.any()).optional(),
       }),
       lowStockWarningSetting: z.boolean().optional(),
+      shippingDetails: z
+        .object({
+          shippingAddress: z.string().optional(),
+          vehicleNumber: z.string().optional(),
+          driverName: z.string().optional(),
+          contactNumber: z.string().optional(),
+        })
+        .nullable()
+        .optional(),
     })
     .superRefine((val: any, ctx) => {
       if (!val.party) {
@@ -2419,6 +2580,7 @@ const INVOICE_TYPE_TITLE: Record<string, string> = {
   "purchase-return": "purchaseReturn",
   "sales-order": "salesOrder",
   "purchase-order": "purchaseOrder",
+  "delivery-note": "deliveryNote",
 };
 
 const INVOICE_TYPE_TITLE_CASH: Record<string, string> = {
@@ -2436,6 +2598,7 @@ const INVOICE_TYPE_MESSAGE_TITLE: Record<string, string> = {
   "purchase-return": "purchaseReturn",
   "sales-order": "salesOrder",
   "purchase-order": "purchaseOrder",
+  "delivery-note": "deliveryNote",
 };
 
 const INVOICE_TYPE_LINK: Record<string, string> = {
@@ -2446,6 +2609,7 @@ const INVOICE_TYPE_LINK: Record<string, string> = {
   "purchase-return": "/purchase-return",
   "sales-order": "/sales-order",
   "purchase-order": "/purchase-order",
+  "delivery-note": "/delivery-note",
 };
 
 const INVOICE_TYPE_NUMBER: Record<string, string> = {
@@ -2458,6 +2622,7 @@ const INVOICE_TYPE_NUMBER: Record<string, string> = {
   "payment-out": "voucherNo",
   "sales-order": "orderNo",
   "purchase-order": "orderNo",
+  "delivery-note": "noteNo",
 };
 
 // const INVOICE_TYPE_DATE = {
@@ -2480,6 +2645,7 @@ const INVOICE_TYPE_DATE: Record<string, string> = {
   "payment-out": "voucherDate",
   "sales-order": "date",
   "purchase-order": "date",
+  "delivery-note": "date",
 };
 
 const INVOICE_TYPE_AMOUNT: Record<string, string> = {
@@ -2489,6 +2655,7 @@ const INVOICE_TYPE_AMOUNT: Record<string, string> = {
   "purchase-return": "received",
   "sales-order": "advance",
   "purchase-order": "advance",
+  "delivery-note": "advance",
 };
 
 const CONVERT_INVOICE_TYPE_TITLE: Record<string, string> = {
