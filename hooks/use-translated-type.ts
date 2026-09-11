@@ -30,6 +30,9 @@ export function useTranslatedType() {
         [TRANSACTION_TYPE.income]: isPersonalFinance ? "income" : "otherIncome",
         [TRANSACTION_TYPE.expense]: "expense",
         [TRANSACTION_TYPE.quotation]: "quotation",
+        [TRANSACTION_TYPE.deliveryNote]: "deliveryNote",
+        [TRANSACTION_TYPE.salesOrder]: "salesOrder",
+        [TRANSACTION_TYPE.purchaseOrder]: "purchaseOrder",
         [TRANSACTION_TYPE.openingBalance]:
           Number(balanceAmount) > 0
             ? "receivableOpeningBalance"

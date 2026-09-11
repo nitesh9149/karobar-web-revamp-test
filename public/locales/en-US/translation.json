@@ -1882,5 +1882,20 @@
   "shippingDetails": "Shipping Details",
   "convertToSalesOrder": "Convert To Sales Order",
   "createPurchaseOrder": "Create Purchase Order",
-  "searchPurchaseOrder": "Search purchase order"
+  "searchPurchaseOrder": "Search purchase order",
+  "deliveryNotePrefix": "Delivery Note Prefix",
+  "deliveryNotes": "Delivery Notes",
+  "notesNo": "Notes No.",
+  "noteNo": "Note No.",
+  "createNewNote": "Create New Note",
+  "searchDeliveryNote": "Search delivery notes",
+  "createFirstDeliveryNote": "Create your first Delivery Note",
+  "clickToCreateDeliveryNote": "Click on the Create New Delivery Note button and start managing your transactions.",
+  "createNewDeliveryNote": "Create New Delivery Note",
+  "createDeliveryNote": "Create Delivery Note",
+  "generateDeliveryNotePdf": "Generate Delivery Note PDF",
+  "editDeliveryNote": "Edit Delivery Note",
+  "deliveredBy": "Delivered By",
+  "receivedBy": "Received By",
+  "comment": "Comment"
 }

@@ -331,7 +331,9 @@ function PartyTransactionRow({
   const viewPermissionKey =
     transaction?.type === "sale" ||
     transaction?.type === "sale-return" ||
-    transaction?.type === "estimate"
+    transaction?.type === "estimate" ||
+    transaction?.type === TRANSACTION_TYPE.deliveryNote ||
+    transaction?.type === TRANSACTION_TYPE.salesOrder
       ? "view_sale"
       : "view_purchase";
 
@@ -378,6 +380,7 @@ function PartyTransactionRow({
             TRANSACTION_TYPE.paymentIn,
             TRANSACTION_TYPE.paymentOut,
             TRANSACTION_TYPE.quotation,
+            TRANSACTION_TYPE.deliveryNote,
           ].includes(type) ? (
             TABLE_FALLBACK_TEXT
           ) : (
@@ -587,6 +590,7 @@ function getFilterByOptions(isPartyWiseExpenseEnabled) {
       : []),
     { label: "quotation", value: "estimate" },
     { label: "salesOrder", value: "sales-order" },
+    { label: "deliveryNote", value: TRANSACTION_TYPE.deliveryNote },
     { label: "addBalance", value: TRANSACTION_TYPE.addBalance },
     { label: "reduceBalance", value: TRANSACTION_TYPE.reduceBalance },
   ];

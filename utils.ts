@@ -697,7 +697,10 @@ function getHiddenInvoiceNumber() {
   return `${businessIdx}-${secondsSinceEpoch}${randomFourDigits}`;
 }
 
-function formatDateToISOWithTime(value: Date, start: boolean = true) {
+function formatDateToISOWithTime(
+  value: Date | null | undefined,
+  start: boolean = true,
+) {
   if (!value) return null;
 
   let date: Date;
@@ -817,6 +820,26 @@ function isGreaterThanGivenDigits(value: number | string): boolean {
       : value.replace(/\D/g, ""); // remove non-digit characters
 
   return digitsOnly.length > amountLength;
+}
+
+function getShippingDetailLines(transaction: any): string[] | null {
+  const shippingDetails =
+    transaction?.details?.meta?.shipping_details ??
+    transaction?.shipping_details;
+
+  if (!shippingDetails) return null;
+
+  const carrier = [shippingDetails.vehicle_number, shippingDetails.driver_name]
+    .filter(Boolean)
+    .join(", ");
+
+  const lines = [
+    shippingDetails.shipping_address,
+    carrier,
+    shippingDetails.contact_number,
+  ].filter(Boolean);
+
+  return lines.length ? lines : null;
 }
 
 function getManualOrNumber(
@@ -1021,6 +1044,7 @@ export {
   sanitizeExcelValueOfObj,
   isGreaterThanGivenDigits,
   getManualOrNumber,
+  getShippingDetailLines,
   getFiscalYear,
   sheetHeaderMapper,
   generateBarcodeEncoding,

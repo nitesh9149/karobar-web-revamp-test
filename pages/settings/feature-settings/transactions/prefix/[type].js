@@ -12,6 +12,7 @@ export const PREFIX_TYPE_TITLE_TRANS_KEY = {
   estimate: "quotationPrefix",
   "sales-order": "salesOrderPrefix",
   "purchase-order": "purchaseOrderPrefix",
+  "delivery-note": "deliveryNotePrefix",
 };
 
 const ManagePrefixPage = () => {

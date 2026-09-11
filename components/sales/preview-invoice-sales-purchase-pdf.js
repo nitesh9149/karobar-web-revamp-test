@@ -31,7 +31,7 @@ import {
   insertSpacesEvery,
   toPdfImageSrc,
 } from "@/components/pdf-components";
-import { capitalize } from "@/utils";
+import { capitalize, getShippingDetailLines } from "@/utils";
 import {
   INVOICE_TYPE_AMOUNT,
   INVOICE_TYPE_DATE,
@@ -140,6 +140,8 @@ const InvoiceDetailsection = ({
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceLabel = t(BALANCE_LABEL_MAPPINGS[partyStatus]);
   const isQuotation = invoiceDetails?.type === "estimate";
+  // Nothing is paid on a delivery note, so it carries no payment mode row.
+  const isDeliveryNote = invoiceDetails?.type === "delivery-note";
 
   const isPermissionViewParty = useStaffPermissionCheckInPdf(
     `view_${invoiceDetails?.party_details?.party_type}`,
@@ -220,14 +222,16 @@ const InvoiceDetailsection = ({
                 }
               />
             )}
-            <InfoText
-              label={`${t("paymentMode")}:`}
-              value={
-                isPaymentCredit
-                  ? t("credit")
-                  : invoiceDetails?.from_account_name
-              }
-            />
+            {!isDeliveryNote && (
+              <InfoText
+                label={`${t("paymentMode")}:`}
+                value={
+                  isPaymentCredit
+                    ? t("credit")
+                    : invoiceDetails?.from_account_name
+                }
+              />
+            )}
             <InfoText
               label={`${t(isQuotation ? "validUpto" : "dueDate")}:`}
               value={
@@ -272,12 +276,16 @@ const InvoiceDetailsection = ({
               }
             />
           )}
-          <InfoTextCompact
-            label={`${t("paymentMode")}:`}
-            value={
-              isPaymentCredit ? t("credit") : invoiceDetails?.from_account_name
-            }
-          />
+          {!isDeliveryNote && (
+            <InfoTextCompact
+              label={`${t("paymentMode")}:`}
+              value={
+                isPaymentCredit
+                  ? t("credit")
+                  : invoiceDetails?.from_account_name
+              }
+            />
+          )}
           <InfoTextCompact
             label={`${t(isQuotation ? "validUpto" : "dueDate")}:`}
             value={
@@ -440,7 +448,15 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
   );
 };
 
-const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
+// `hideAmounts` renders the goods-only variant used by delivery notes: no rate,
+// discount or amount columns, since a delivery note records what was handed over.
+const InvoiceTable = ({
+  billingItems,
+  styleColor,
+  invoiceSettings,
+  user,
+  hideAmounts = false,
+}) => {
   const {
     t,
     currencyPositionFormatter,
@@ -450,9 +466,9 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
     country,
   } = useBridgeContext();
   const backgroundColor = styleColor;
-  const showDiscountColumn = billingItems?.some(
-    (item) => Number(item.discount_amount) > 0,
-  );
+  const showDiscountColumn =
+    !hideAmounts &&
+    billingItems?.some((item) => Number(item.discount_amount) > 0);
 
   return (
     <PDFInvoiceTable>
@@ -471,19 +487,26 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         <PDFInvoiceTableHead
           backgroundColor={backgroundColor}
           textAlign="left"
-          flexBasis="22%"
+          flexBasis={hideAmounts ? "60%" : "22%"}
         >
           {t("name")}
         </PDFInvoiceTableHead>
-        <PDFInvoiceTableHead backgroundColor={backgroundColor} flexBasis="15%">
-          {t("qty")}
-        </PDFInvoiceTableHead>
         <PDFInvoiceTableHead
           backgroundColor={backgroundColor}
-          textAlign="right"
+          flexBasis="15%"
+          textAlign={hideAmounts ? "right" : "center"}
+          borderRightWidth={hideAmounts ? 0 : 1}
         >
-          {t("rate")}
+          {t(hideAmounts ? "quantity" : "qty")}
         </PDFInvoiceTableHead>
+        {!hideAmounts && (
+          <PDFInvoiceTableHead
+            backgroundColor={backgroundColor}
+            textAlign="right"
+          >
+            {t("rate")}
+          </PDFInvoiceTableHead>
+        )}
         {showDiscountColumn && (
           <PDFInvoiceTableHead
             backgroundColor={backgroundColor}
@@ -495,13 +518,15 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
         {/* <PDFInvoiceTableHead backgroundColor={backgroundColor} color={color}>
           Tax
         </PDFInvoiceTableHead> */}
-        <PDFInvoiceTableHead
-          backgroundColor={backgroundColor}
-          borderRightWidth={0}
-          textAlign="right"
-        >
-          {t("amount")}
-        </PDFInvoiceTableHead>
+        {!hideAmounts && (
+          <PDFInvoiceTableHead
+            backgroundColor={backgroundColor}
+            borderRightWidth={0}
+            textAlign="right"
+          >
+            {t("amount")}
+          </PDFInvoiceTableHead>
+        )}
       </PDFTableRow>
       {billingItems?.map((item, i) => {
         const normalAmount = Number(item.quantity) * Number(item.rate);
@@ -521,10 +546,17 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
                 {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCell>
             )}
-            <PDFInvoiceTableCell textAlign="left" flexBasis="22%">
+            <PDFInvoiceTableCell
+              textAlign="left"
+              flexBasis={hideAmounts ? "60%" : "22%"}
+            >
               {item.item_name}
             </PDFInvoiceTableCell>
-            <PDFInvoiceTableCell flexBasis="15%">
+            <PDFInvoiceTableCell
+              flexBasis="15%"
+              textAlign={hideAmounts ? "right" : "center"}
+              borderRightWidth={hideAmounts ? 0 : 1}
+            >
               {quantityFormatter(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
@@ -534,9 +566,11 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
                 </Text>
               )}
             </PDFInvoiceTableCell>
-            <PDFInvoiceTableCell textAlign="right">
-              {currencyPositionFormatter(item.rate)}
-            </PDFInvoiceTableCell>
+            {!hideAmounts && (
+              <PDFInvoiceTableCell textAlign="right">
+                {currencyPositionFormatter(item.rate)}
+              </PDFInvoiceTableCell>
+            )}
             {showDiscountColumn && (
               <PDFInvoiceTableCell flexBasis="17%">
                 {currencyPositionFormatter(discountAmount)}{" "}
@@ -555,16 +589,23 @@ const InvoiceTable = ({ billingItems, styleColor, invoiceSettings, user }) => {
                 ({Number(item.tax_percent)}%)
               </PDFInvoiceTableSubcell>
             </PDFInvoiceTableCell> */}
-            <PDFInvoiceTableCell textAlign="right" borderRightWidth={0}>
-              {currencyPositionFormatter(itemTotal)}
-            </PDFInvoiceTableCell>
+            {!hideAmounts && (
+              <PDFInvoiceTableCell textAlign="right" borderRightWidth={0}>
+                {currencyPositionFormatter(itemTotal)}
+              </PDFInvoiceTableCell>
+            )}
           </PDFTableRow>
         );
       })}
     </PDFInvoiceTable>
   );
 };
-const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
+const InvoiceTableCompact = ({
+  billingItems,
+  invoiceSettings,
+  user,
+  hideAmounts = false,
+}) => {
   const {
     t,
     currencyPositionFormatter,
@@ -573,9 +614,9 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
     decimalFormatter,
     country,
   } = useBridgeContext();
-  const showDiscountColumn = billingItems?.some(
-    (item) => Number(item.discount_amount) > 0,
-  );
+  const showDiscountColumn =
+    !hideAmounts &&
+    billingItems?.some((item) => Number(item.discount_amount) > 0);
   return (
     <PDFInvoiceTable>
       <PDFTableRow>
@@ -587,15 +628,24 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
             {t("HSCode")}
           </PDFInvoiceTableHeadCompact>
         )}
-        <PDFInvoiceTableHeadCompact textAlign="left" flexBasis="22%">
+        <PDFInvoiceTableHeadCompact
+          textAlign="left"
+          flexBasis={hideAmounts ? "60%" : "22%"}
+        >
           {t("name")}
         </PDFInvoiceTableHeadCompact>
-        <PDFInvoiceTableHeadCompact flexBasis="15%">
-          {t("qty")}
+        <PDFInvoiceTableHeadCompact
+          flexBasis="15%"
+          textAlign={hideAmounts ? "right" : "center"}
+          borderRightWidth={hideAmounts ? 0 : 1}
+        >
+          {t(hideAmounts ? "quantity" : "qty")}
         </PDFInvoiceTableHeadCompact>
-        <PDFInvoiceTableHeadCompact textAlign="right">
-          {t("rate")}
-        </PDFInvoiceTableHeadCompact>
+        {!hideAmounts && (
+          <PDFInvoiceTableHeadCompact textAlign="right">
+            {t("rate")}
+          </PDFInvoiceTableHeadCompact>
+        )}
         {showDiscountColumn && (
           <PDFInvoiceTableHeadCompact flexBasis="17%">
             {t("discount")}
@@ -604,9 +654,11 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
         {/* <PDFInvoiceTableHeadCompact backgroundColor={backgroundColor} color={color}>
           Tax
         </PDFInvoiceTableHeadCompact> */}
-        <PDFInvoiceTableHeadCompact borderRightWidth={0} textAlign="right">
-          {t("amount")}
-        </PDFInvoiceTableHeadCompact>
+        {!hideAmounts && (
+          <PDFInvoiceTableHeadCompact borderRightWidth={0} textAlign="right">
+            {t("amount")}
+          </PDFInvoiceTableHeadCompact>
+        )}
       </PDFTableRow>
       {billingItems?.map((item, i) => {
         const normalAmount = Number(item.quantity) * Number(item.rate);
@@ -628,10 +680,17 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
                 {item.hs_code?.toString()?.split("")}
               </PDFInvoiceTableCellCompact>
             )}
-            <PDFInvoiceTableCellCompact textAlign="left" flexBasis="22%">
+            <PDFInvoiceTableCellCompact
+              textAlign="left"
+              flexBasis={hideAmounts ? "60%" : "22%"}
+            >
               {item.item_name}
             </PDFInvoiceTableCellCompact>
-            <PDFInvoiceTableCellCompact flexBasis="15%">
+            <PDFInvoiceTableCellCompact
+              flexBasis="15%"
+              textAlign={hideAmounts ? "right" : "center"}
+              borderRightWidth={hideAmounts ? 0 : 1}
+            >
               {quantityFormatter(item.quantity)}{" "}
               {invoiceSettings?.showItemUnitOnInvoice && (
                 <Text>
@@ -641,9 +700,11 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
                 </Text>
               )}
             </PDFInvoiceTableCellCompact>
-            <PDFInvoiceTableCellCompact textAlign="right">
-              {currencyPositionFormatter(item.rate)}
-            </PDFInvoiceTableCellCompact>
+            {!hideAmounts && (
+              <PDFInvoiceTableCellCompact textAlign="right">
+                {currencyPositionFormatter(item.rate)}
+              </PDFInvoiceTableCellCompact>
+            )}
             {showDiscountColumn && (
               <PDFInvoiceTableCellCompact flexBasis="17%">
                 {currencyPositionFormatter(discountAmount)}{" "}
@@ -662,9 +723,14 @@ const InvoiceTableCompact = ({ billingItems, invoiceSettings, user }) => {
                 ({Number(item.tax_percent)}%)
               </PDFInvoiceTableSubcell>
             </PDFInvoiceTableCellCompact> */}
-            <PDFInvoiceTableCellCompact textAlign="right" borderRightWidth={0}>
-              {currencyPositionFormatter(itemTotal)}
-            </PDFInvoiceTableCellCompact>
+            {!hideAmounts && (
+              <PDFInvoiceTableCellCompact
+                textAlign="right"
+                borderRightWidth={0}
+              >
+                {currencyPositionFormatter(itemTotal)}
+              </PDFInvoiceTableCellCompact>
+            )}
           </PDFTableRow>
         );
       })}
@@ -1477,6 +1543,89 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
   );
 };
 
+// Only rendered on delivery notes, where the handover address and carrier are
+// the point of the document.
+const ShippingDetailsSection = ({ invoiceDetails, compact = false }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const { t } = useBridgeContext();
+
+  const lines = getShippingDetailLines(invoiceDetails);
+  if (!lines) return null;
+
+  const BodyText = compact ? PDFBodySmCompact : PDFBodySm;
+
+  return (
+    <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
+      <PDFHeadingMd {...(compact && { fontSize: 7 * scale })}>
+        {t("shippingDetails")}
+      </PDFHeadingMd>
+      {lines.map((line, index) => (
+        <BodyText key={index}>{line}</BodyText>
+      ))}
+    </View>
+  );
+};
+
+// The handover acknowledgement a delivery note is signed on: one column filled
+// in by whoever delivered the goods, one by whoever received them.
+const DeliveryAcknowledgementSection = ({ compact = false }) => {
+  const { pdfStyle, scale } = usePDFStyle();
+  const { t } = useBridgeContext();
+
+  const headingSize = (compact ? 7 : 8.5) * scale;
+  const fieldSize = (compact ? 6 : 7.5) * scale;
+  const fields = ["name", "comment", "date", "signature"];
+
+  const column = (headingKey, borderRightWidth) => (
+    <View
+      style={{
+        ...pdfStyle.flexCol,
+        flex: 1,
+        gap: 7 * scale,
+        padding: 10 * scale,
+        borderColor: "#d9d9d9",
+        borderRightWidth,
+      }}
+    >
+      <Text
+        style={{
+          ...pdfStyle.headingMd,
+          fontSize: headingSize,
+          textTransform: "uppercase",
+        }}
+      >
+        {t(headingKey)}
+      </Text>
+      {fields.map((field) => (
+        <Text
+          key={field}
+          style={{
+            ...pdfStyle.headingMd,
+            fontSize: fieldSize,
+            textTransform: "uppercase",
+          }}
+        >
+          {t(field)}:
+        </Text>
+      ))}
+    </View>
+  );
+
+  return (
+    <View
+      style={{
+        ...pdfStyle.flexRow,
+        width: "64%",
+        borderColor: "#d9d9d9",
+        borderWidth: 1,
+      }}
+    >
+      {column("deliveredBy", 1)}
+      {column("receivedBy", 0)}
+    </View>
+  );
+};
+
 const SignatureSection = () => {
   const { pdfStyle } = usePDFStyle();
   const { t, business, invoiceSettings } = useBridgeContext();
@@ -1544,6 +1693,9 @@ const INVOICE_PDF_TYPE_TITLE = {
   "purchase-return": "purchaseReturn",
   "payment-in": "paymentReceipt",
   "payment-out": "paymentOut",
+  "delivery-note": "deliveryNote",
+  "sales-order": "salesOrder",
+  "purchase-order": "purchaseOrder",
   // sale: "SALES INVOICE",
   // "sale-return": "SALES RETURN",
   // estimate: "QUOTATION",
@@ -1559,6 +1711,9 @@ const INVOICE_PDF_TYPE_TITLE_PDF = {
   estimate: "quotation",
   purchase: "purchase",
   "purchase-return": "purchaseReturn",
+  "delivery-note": "deliveryNote",
+  "sales-order": "salesOrder",
+  "purchase-order": "purchaseOrder",
 };
 
 const BALANCE_LABEL_MAPPINGS = {
@@ -1580,6 +1735,9 @@ const PARTY_NAME_LABEL_MAPPINGS = {
   estimate: "party",
   purchase: "party",
   "purchase-return": "party",
+  "delivery-note": "party",
+  "sales-order": "party",
+  "purchase-order": "party",
 };
 
 const TOTAL_AMOUNT_LABEL_MAPPINGS = {
@@ -1590,6 +1748,9 @@ const TOTAL_AMOUNT_LABEL_MAPPINGS = {
   estimate: "totalAmount",
   purchase: "totalAmount",
   "purchase-return": "totalAmount",
+  "delivery-note": "totalAmount",
+  "sales-order": "totalAmount",
+  "purchase-order": "totalAmount",
 };
 
 const INVOICE_TYPE_NUMBER_PRINT = {
@@ -1600,6 +1761,9 @@ const INVOICE_TYPE_NUMBER_PRINT = {
   "purchase-return": "returnNo",
   "payment-in": "voucherNo",
   "payment-out": "voucherNo",
+  "delivery-note": "noteNo",
+  "sales-order": "orderNo",
+  "purchase-order": "orderNo",
 };
 
 const StandardPreviewInvoicePdf = ({
@@ -1612,6 +1776,9 @@ const StandardPreviewInvoicePdf = ({
   const { t, business, country } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
   const styleColor = invoiceSettings?.defaultInvoiceStyle.color || "#3ab98d";
+  // A delivery note records goods handed over, not money: it drops every amount
+  // column and total, and gains shipping + handover acknowledgement blocks.
+  const isDeliveryNote = invoiceDetails?.type === "delivery-note";
 
   if (isLoading) return <Document></Document>;
 
@@ -1621,7 +1788,9 @@ const StandardPreviewInvoicePdf = ({
         <PDFHeaderSection />
         <PDFTitle style={{ textTransform: "uppercase" }}>
           {t(INVOICE_PDF_TYPE_TITLE_PDF[invoiceDetails?.type])}{" "}
-          {invoiceDetails?.type != "estimate" && t("details")}
+          {invoiceDetails?.type != "estimate" &&
+            !isDeliveryNote &&
+            t("details")}
         </PDFTitle>
         <InvoiceDetailsection
           type="standard"
@@ -1634,6 +1803,7 @@ const StandardPreviewInvoicePdf = ({
             styleColor={styleColor}
             invoiceSettings={invoiceSettings}
             user={user}
+            hideAmounts={isDeliveryNote}
           />
         ) : (
           <View style={{ height: 2.5, backgroundColor: styleColor }} />
@@ -1642,56 +1812,79 @@ const StandardPreviewInvoicePdf = ({
           <View
             style={{ ...pdfStyle.flexCol, gap: 18.5 * scale, height: "100%" }}
           >
-            <AmountDetailSection invoiceDetails={invoiceDetails} />
+            {!isDeliveryNote && (
+              <AmountDetailSection invoiceDetails={invoiceDetails} />
+            )}
             {invoiceSettings?.showRemarksOnInvoice && (
               <RemarksSection invoiceDetails={invoiceDetails} />
             )}
             <TermsSection invoiceSettings={invoiceSettings} />
-            <BankDetailSection
-              accountDetail={accountDetail}
-              invoiceSettings={invoiceSettings}
-            />
-          </View>
-
-          <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
-            <BillingDetailSection invoiceDetails={invoiceDetails} />
-          </View>
-        </View>
-        <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
-          <View>
-            {business.bankQr && invoiceSettings.showBankQrOnInvoice ? (
-              <View style={pdfStyle.flexCol}>
-                <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
-                <Image
-                  alt="QR scan"
-                  style={pdfStyle.qr}
-                  src={toPdfImageSrc(business.bankQr)}
-                />
-              </View>
-            ) : invoiceDetails?.type === "sale" &&
-              invoiceDetails?.details.tax_percent !== null ? null : (
-              <View></View>
-            )}
-
-            {invoiceDetails?.type == "sale" && country.showProformaInvoice && (
-              <Text
-                style={{
-                  fontWeight: 400,
-                  color: "#000000",
-                  fontSize: 8 * scale,
-                  // fontStyle: "italic",
-                  marginTop: 18.5 * scale,
-                }}
-              >
-                *{t("proformaInvoice")}
-              </Text>
+            {isDeliveryNote ? (
+              <ShippingDetailsSection invoiceDetails={invoiceDetails} />
+            ) : (
+              <BankDetailSection
+                accountDetail={accountDetail}
+                invoiceSettings={invoiceSettings}
+              />
             )}
           </View>
 
-          <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
-            <SignatureSection />
-          </View>
+          {!isDeliveryNote && (
+            <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+              <BillingDetailSection invoiceDetails={invoiceDetails} />
+            </View>
+          )}
         </View>
+        {isDeliveryNote && (
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
+            <DeliveryAcknowledgementSection />
+            <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+              <SignatureSection />
+            </View>
+          </View>
+        )}
+        {!isDeliveryNote && (
+          <View
+            style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}
+          >
+            <View>
+              {business.bankQr && invoiceSettings.showBankQrOnInvoice ? (
+                <View style={pdfStyle.flexCol}>
+                  <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
+                  <Image
+                    alt="QR scan"
+                    style={pdfStyle.qr}
+                    src={toPdfImageSrc(business.bankQr)}
+                  />
+                </View>
+              ) : invoiceDetails?.type === "sale" &&
+                invoiceDetails?.details.tax_percent !== null ? null : (
+                <View></View>
+              )}
+
+              {invoiceDetails?.type == "sale" &&
+                country.showProformaInvoice && (
+                  <Text
+                    style={{
+                      fontWeight: 400,
+                      color: "#000000",
+                      fontSize: 8 * scale,
+                      // fontStyle: "italic",
+                      marginTop: 18.5 * scale,
+                    }}
+                  >
+                    *{t("proformaInvoice")}
+                  </Text>
+                )}
+            </View>
+
+            <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
+              <SignatureSection />
+            </View>
+          </View>
+        )}
       </Page>
     </Document>
   );
@@ -1706,6 +1899,7 @@ const CompactPreviewInvoicePdf = ({
 }) => {
   const { t, business, country } = useBridgeContext();
   const { pdfStyle, pageSize, scale } = usePDFStyle();
+  const isDeliveryNote = invoiceDetails?.type === "delivery-note";
 
   if (isLoading) return <Document></Document>;
   return (
@@ -1714,7 +1908,9 @@ const CompactPreviewInvoicePdf = ({
         <PDFCompactHeaderSection />
         <PDFTitle fontSize={10 * scale} style={{ textTransform: "uppercase" }}>
           {t(INVOICE_PDF_TYPE_TITLE_PDF[invoiceDetails?.type])}{" "}
-          {invoiceDetails?.type != "estimate" && t("details")}
+          {invoiceDetails?.type != "estimate" &&
+            !isDeliveryNote &&
+            t("details")}
         </PDFTitle>
         <InvoiceDetailsection
           type="compact"
@@ -1726,6 +1922,7 @@ const CompactPreviewInvoicePdf = ({
             billingItems={invoiceDetails?.items}
             invoiceSettings={invoiceSettings}
             user={user}
+            hideAmounts={isDeliveryNote}
           />
         ) : (
           <View style={{ height: 2.5, backgroundColor: "#3AB98D" }} />
@@ -1735,26 +1932,36 @@ const CompactPreviewInvoicePdf = ({
           <View
             style={{ ...pdfStyle.flexCol, gap: 10.5 * scale, height: "100%" }}
           >
-            <AmountDetailSectionCompact invoiceDetails={invoiceDetails} />
+            {!isDeliveryNote && (
+              <AmountDetailSectionCompact invoiceDetails={invoiceDetails} />
+            )}
             {invoiceSettings?.showRemarksOnInvoice && (
               <RemarksSectionCompact invoiceDetails={invoiceDetails} />
             )}
             <TermsSectionCompact invoiceSettings={invoiceSettings} />
-            <BankDetailSectionCompact
-              accountDetail={accountDetail}
-              invoiceSettings={invoiceSettings}
-            />
-
-            {business.bankQr && invoiceSettings.showBankQrOnInvoice && (
-              <View style={pdfStyle.flexCol}>
-                <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
-                <Image
-                  alt="QR scan"
-                  style={pdfStyle.qr}
-                  src={toPdfImageSrc(business.bankQr)}
-                />
-              </View>
+            {isDeliveryNote ? (
+              <ShippingDetailsSection invoiceDetails={invoiceDetails} compact />
+            ) : (
+              <BankDetailSectionCompact
+                accountDetail={accountDetail}
+                invoiceSettings={invoiceSettings}
+              />
             )}
+
+            {isDeliveryNote && <DeliveryAcknowledgementSection compact />}
+
+            {!isDeliveryNote &&
+              business.bankQr &&
+              invoiceSettings.showBankQrOnInvoice && (
+                <View style={pdfStyle.flexCol}>
+                  <PDFHeadingMd>{t("scanQRForPayment")}</PDFHeadingMd>
+                  <Image
+                    alt="QR scan"
+                    style={pdfStyle.qr}
+                    src={toPdfImageSrc(business.bankQr)}
+                  />
+                </View>
+              )}
 
             {invoiceDetails?.type == "sale" && country.showProformaInvoice && (
               <Text
@@ -1771,7 +1978,9 @@ const CompactPreviewInvoicePdf = ({
             )}
           </View>
           <View style={{ ...pdfStyle.flexCol, gap: 18.5 * scale }}>
-            <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />
+            {!isDeliveryNote && (
+              <BillingDetailSectionCompact invoiceDetails={invoiceDetails} />
+            )}
             <SignatureSection />
           </View>
         </View>

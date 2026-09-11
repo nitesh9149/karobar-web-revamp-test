@@ -42,6 +42,7 @@ const reportTransactionTypes = [
       "expense",
       "income",
       "estimate",
+      "delivery-note",
     ],
   },
   { label: "sales", value: "sale" },
@@ -53,6 +54,7 @@ const reportTransactionTypes = [
   { label: "expense", value: "expense" },
   { label: "income", value: "income" },
   { label: "quotation", value: "estimate" },
+  { label: "deliveryNote", value: "delivery-note" },
 ];
 
 const staffReportTransactionTypes = [
