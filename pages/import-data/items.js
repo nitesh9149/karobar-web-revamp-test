@@ -3,6 +3,7 @@ import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { ImportButton, ITEMS } from "@/components/import-data/import-btn";
 import { ImportItemsSteps } from "@/components/import-data/items/import-items-steps";
 import { ItemsTable } from "@/components/import-data/items/items-table";
+import { validateItemRow } from "@/components/import-data/items/item-import-validation";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { HeadingLg } from "@/components/ui/typography";
@@ -23,23 +24,9 @@ const tabOptions = [
   },
 ];
 
-const alreadyExistErrorMessage = {
-  name: "itemNameAlreadyExists",
-  code: "itemCodeAlreadyExists",
-};
-
-const missingErrorMessage = {
-  name: "itemNameIsMissing",
-  category: "categoryNameIsMissing",
-  code: "itemCodeIsMissing",
-};
-
-const typeCastingErrorMessage = {
-  sales_price: "erroronSalesPrice",
-  purchase_price: "errorOnPurchasePrice",
-  low_stock: "errorOnLowStock",
-  opening_stock: "errorOnOpeningStock",
-};
+//these columns show the cell value as the error title, the rest show "Error"
+//(or "Missing" when the cell is empty)
+const valueTitleColumns = ["name", "primary_unit", "secondary_unit"];
 
 export default function ImportItemsPage() {
   const { t } = useTranslation();
@@ -48,78 +35,42 @@ export default function ImportItemsPage() {
   const itemsToImport = [];
   const itemsWithError = [];
 
-  const cache = {
-    name: [],
-    code: [],
-  };
-
   data.forEach((row) => {
     let error = false;
     let modifiedRow = { ...row };
-    const errorEntry = errors.find(
+    const errorEntry = errors?.find(
       (error) => parseInt(Object.keys(error)[0]) === row.local_id,
     )?.[row.local_id];
 
+    const rowValidationErrors = validateItemRow(row);
+
     for (const column in row) {
-      const cell = modifiedRow[column];
-      if (errorEntry?.[column]) {
-        error = true;
-        modifiedRow[column] = {
-          type: "error",
-          title: cell ? cell : t("missing"),
-          message: !cell
-            ? missingErrorMessage[column]
-            : errorEntry[column]?.[0],
-          [column]: modifiedRow[column],
-        };
-      } else if (!cell && (column === "name" || column === "category")) {
-        error = true;
-        modifiedRow[column] = {
-          type: "error",
-          title: t("name"),
-          message: t(
-            column === "name" ? "itemNameIsMissing" : "categoryNameIsMissing",
-          ),
-          [column]: cell,
-        };
-      } else if ((cell && column === "name") || (cell && column === "code")) {
-        const trimmedCell = cell?.toString().toLowerCase().replace(/\s+/g, "");
-        const alreadyExist = cache[column].includes(trimmedCell);
-        if (alreadyExist) {
-          error = true;
-          modifiedRow[column] = {
-            type: "error",
-            title: cell || t("error"),
-            message: alreadyExistErrorMessage[column],
-            [column]: cell,
-          };
-        } else {
-          cache[column].push(trimmedCell);
-        }
-      } else if (
-        column === "sales_price" ||
-        column === "purchase_price" ||
-        column === "opening_stock" ||
-        column === "low_stock"
-      ) {
-        if (cell && Number.isNaN(Number(cell))) {
-          error = true;
-          modifiedRow[column] = {
-            type: "error",
-            title: cell || t("error"),
-            message: t(typeCastingErrorMessage[column]),
-            [column]: cell,
-          };
-        } else if (cell && cell < 0) {
-          error = true;
-          modifiedRow[column] = {
-            type: "error",
-            title: cell || "Error",
-            message: `${t("thisFieldCantBeNegative")}.`,
-            [column]: cell,
-          };
-        }
-      }
+      const cell = row[column];
+      const backendMessage = errorEntry?.[column]?.[0];
+      const validationError = rowValidationErrors[column];
+      if (!backendMessage && !validationError) continue;
+
+      error = true;
+      const isCellEmpty = cell === "" || cell === null || cell === undefined;
+      //backend errors take precedence over the frontend checks
+      const kind = backendMessage
+        ? valueTitleColumns.includes(column)
+          ? "value"
+          : "error"
+        : validationError.kind;
+
+      modifiedRow[column] = {
+        type: "error",
+        title:
+          kind === "missing" || isCellEmpty
+            ? t("missing")
+            : kind === "value"
+              ? cell
+              : t("error"),
+        message: backendMessage ?? t(validationError.message),
+        formMessage: backendMessage ?? t(validationError.formMessage),
+        [column]: cell,
+      };
     }
     if (error) {
       itemsWithError.push(modifiedRow);
@@ -150,7 +101,7 @@ export default function ImportItemsPage() {
 
   const populate = useCallback((data, error) => {
     setData(data);
-    setErrors(error);
+    setErrors(error ?? []);
   }, []);
 
   return (
@@ -200,7 +151,6 @@ export default function ImportItemsPage() {
                 <TabsContent value={tabOptions[1].value}>
                   <ItemsTable
                     isError
-                    errors={errors}
                     data={itemsWithError}
                     deleteRow={deleteRow}
                     updateRow={updateRow}
