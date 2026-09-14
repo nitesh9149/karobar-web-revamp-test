@@ -290,6 +290,8 @@ function PartyTransactionRow({
   const [deleteConfirmationDialogOpen, setDeleteConfirmationDialogOpen] =
     useState(false);
   const [hideSalesModal, setHideSalesModal] = useState(false);
+  const [hideDialogOnImagePreview, setHideDialogOnImagePreview] =
+    useState(false);
   const hasManagePartyAdjustmentPerm = useStaffPermissionCheck(
     "manage_party_adjustment",
   );
@@ -495,7 +497,7 @@ function PartyTransactionRow({
         hasManagePartyAdjustmentPerm && (
           <Dialog open={open} onOpenChange={setOpen}>
             <PartyAdjustBalanceDialogContent
-              hidden={deleteConfirmationDialogOpen}
+              hidden={deleteConfirmationDialogOpen || hideDialogOnImagePreview}
             >
               <PartyAdjustBalanceForm
                 editMode
@@ -503,11 +505,15 @@ function PartyTransactionRow({
                 partyId={party}
                 partyName={party_details?.name}
                 partyBalance={current_party_balance}
+                setHideDialogOnImagePreview={setHideDialogOnImagePreview}
                 initialValues={{
                   remarks: note,
                   asOfDate: date,
                   adjustmentType: type,
                   adjustmentAmount: total_amount,
+                  imageData: {
+                    images: transaction.images ?? [],
+                  },
                 }}
                 afterSuccess={() => setOpen(false)}
                 deleteConfirmationDialogOpen={deleteConfirmationDialogOpen}

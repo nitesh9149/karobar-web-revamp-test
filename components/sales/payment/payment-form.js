@@ -56,7 +56,10 @@ import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useBusinessStore } from "@/stores/business";
 import { usePaymentAccounts } from "@/features/payment-accounts/queries-mutations";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
-import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import {
+  useIsTransactionDateLocked,
+  useStaffPermissionCheck,
+} from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
 import { useTranslation } from "@/lib/next-i18next";
 import { Textarea } from "@/components/ui/text-area";
@@ -421,6 +424,8 @@ const PaymentForm = ({
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
 
+  const isTransactionDateLocked = useIsTransactionDateLocked();
+
   const { data: paymentTransactionDetail, isLoading } = useTransactionDetail(
     paymentDetails?.idx,
     {
@@ -522,6 +527,7 @@ const PaymentForm = ({
                         disabled={disableField}
                         date={field.value}
                         setDate={field.onChange}
+                        notPermittedToUse={isTransactionDateLocked}
                       />
                       <FormMessage />
                     </FormItem>

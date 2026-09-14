@@ -6,7 +6,7 @@ import {
   DialogContentBorderedScrollableArea,
   DialogFooterBordered,
 } from "@/components/ui/dialog";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import {
   Form,
   FormControl,
@@ -43,7 +43,15 @@ import { PartyAdjustmentType } from "../types";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { DatePicker, Input } from "@/components/ui/input";
 import { useTranslation } from "@/lib/next-i18next";
-import { cn, coerceToDate, isCurrentBusinessArchived } from "@/utils";
+import {
+  cn,
+  coerceToDate,
+  extractImageFiles,
+  isCurrentBusinessArchived,
+} from "@/utils";
+import { MultiImageUploadWithDeletedImagesId } from "@/components/multi-image-upload";
+import { formatISO } from "date-fns";
+import { useIsTransactionDateLocked } from "@/hooks/use-staff-permission-check";
 
 const { addBalance, reduceBalance } = TRANSACTION_TYPE;
 
@@ -60,9 +68,8 @@ function calculatePartyAdjustedBalance({
 }) {
   if (adjustmentType === addBalance) {
     return partyBalance - oldAdjustmentAmount + currentAdjustmentAmount;
-  } else if (adjustmentType === reduceBalance) {
-    return partyBalance + oldAdjustmentAmount - currentAdjustmentAmount;
   }
+  return partyBalance + oldAdjustmentAmount - currentAdjustmentAmount;
 }
 
 function PartyAdjustBalanceDialogContent({
@@ -84,6 +91,10 @@ type PartyAdjustBalanceFormValues = {
   adjustmentType: PartyAdjustmentType;
   adjustmentAmount: string;
   remarks: string;
+  imageData: {
+    images?: File[];
+    deletedImagesId?: string[];
+  };
 };
 
 function usePartyAdjustBalanceSchema() {
@@ -95,6 +106,10 @@ function usePartyAdjustBalanceSchema() {
       .number()
       .gt(0, { message: t("pleaseEnterAdjustmentAmtGtrThanZero") }),
     remarks: z.string().optional(),
+    imageData: z.object({
+      images: z.array(z.any()).optional(),
+      deletedImagesId: z.array(z.any()).optional(),
+    }),
   });
 }
 
@@ -111,13 +126,17 @@ interface PartyAdjustBalanceFormProps {
     adjustmentAmount: string;
     adjustmentType: PartyAdjustmentType;
     asOfDate: string | Date;
+    imageData: {
+      images?: File[];
+      deletedImagesId?: string[];
+    };
   };
   deleteConfirmationDialogOpen?: boolean;
   setDeleteConfirmationDialogOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
   afterSuccess: () => void;
-  // enableEditing: () => void;
+  setHideDialogOnImagePreview?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 function PartyAdjustBalanceForm({
@@ -131,12 +150,14 @@ function PartyAdjustBalanceForm({
   initialValues,
   deleteConfirmationDialogOpen,
   setDeleteConfirmationDialogOpen,
+  setHideDialogOnImagePreview,
 }: PartyAdjustBalanceFormProps) {
   const { t } = useTranslation();
   // isEditingEnabled will initially always be false for edit mode
   const [isEditingEnabled, setIsEditingEnabled] = useState(!editMode);
   const currencyFormatter = useCurrencyPositionFormatter();
   const decimalPlaceFormatter = useDecimalPlaceFormatter();
+  const isTransactionDateLocked = useIsTransactionDateLocked();
 
   const mutationOptions = { onSuccess: () => afterSuccess() };
 
@@ -153,8 +174,14 @@ function PartyAdjustBalanceForm({
 
   const partyAdjustBalanceSchema = usePartyAdjustBalanceSchema();
 
+  console.log("initial values: ", initialValues);
+
   const form = useForm<PartyAdjustBalanceFormValues>({
-    resolver: zodResolver(partyAdjustBalanceSchema),
+    // the schema coerces adjustmentAmount to a number, so its output type
+    // differs from the form values; pin the resolver to the form values type
+    resolver: zodResolver(
+      partyAdjustBalanceSchema,
+    ) as Resolver<PartyAdjustBalanceFormValues>,
     defaultValues: {
       asOfDate: coerceToDate(initialValues?.asOfDate, { fallback: true }),
       remarks: initialValues?.remarks ?? "",
@@ -162,27 +189,50 @@ function PartyAdjustBalanceForm({
         ? String(decimalPlaceFormatter(+initialValues.adjustmentAmount))
         : "",
       adjustmentType: initialValues?.adjustmentType ?? addBalance,
+      imageData: {
+        images: initialValues?.imageData?.images ?? [],
+        deletedImagesId: initialValues?.imageData?.deletedImagesId ?? [],
+      },
     },
   });
 
   const onSubmit = (values: PartyAdjustBalanceFormValues) => {
-    const payload: Record<string, any> = {
-      type: values.adjustmentType,
-      party: partyId,
-      note: values.remarks,
-      date: values.asOfDate,
-      total_amount: values.adjustmentAmount,
-    };
+    // Guard: if the form is currently in non-editable (view) mode, do nothing
+    if (!isEditingEnabled) return;
 
-    if (editMode) {
-      // edit mode requires idx to update an entry So attach idx to payload
-      payload.idx = idx;
+    const formData = new FormData();
+    const imgFiles = extractImageFiles(values.imageData?.images ?? []);
+
+    for (const imgFile of imgFiles) {
+      formData.append("images", imgFile);
     }
 
-    mutation.mutate(payload);
+    for (const deletedImageId of values.imageData?.deletedImagesId ?? []) {
+      formData.append("deleted_images", deletedImageId);
+    }
+
+    formData.append("party", partyId);
+    formData.append("note", values.remarks ?? "");
+    formData.append(
+      "date",
+      values.asOfDate ? formatISO(new Date(values.asOfDate)) : "",
+    );
+    formData.append("total_amount", String(values.adjustmentAmount));
+
+    if (editMode) {
+      // edit mode requires idx to update an entry. Type is not editable.
+      mutation.mutate({ idx, formData } as any);
+    } else {
+      formData.append("type", values.adjustmentType);
+      mutation.mutate(formData as any);
+    }
   };
 
   const adjustmentType = form.watch("adjustmentType");
+
+  const watchedImages = form.watch("imageData.images") ?? [];
+
+  console.log("watched images: ", watchedImages);
 
   const currentAdjustmentAmount = decimalPlaceFormatter(
     Number(form.watch("adjustmentAmount") ?? 0),
@@ -279,6 +329,7 @@ function PartyAdjustBalanceForm({
                       date={field.value}
                       disabled={!isEditingEnabled}
                       setDate={field.onChange}
+                      notPermittedToUse={isTransactionDateLocked}
                     />
                   </FormItem>
                 )}
@@ -303,6 +354,28 @@ function PartyAdjustBalanceForm({
                 </FormItem>
               )}
             />
+            {/* hide photo in party adjustment for now */}
+            {/* <FormField
+              control={form.control}
+              name="imageData"
+              render={({ field: { value, onChange } }) =>
+                !isEditingEnabled && watchedImages.length === 0 ? (
+                  <></>
+                ) : (
+                  <FormItem>
+                    <Label>{t("attachImages")}</Label>
+                    <MultiImageUploadWithDeletedImagesId
+                      disabled={!isEditingEnabled}
+                      imageCount={3}
+                      value={value}
+                      onChange={onChange}
+                      onOpen={() => setHideDialogOnImagePreview?.(true)}
+                      onClose={() => setHideDialogOnImagePreview?.(false)}
+                    />
+                  </FormItem>
+                )
+              }
+            /> */}
 
             {!!isEditingEnabled && (
               <div className="flex flex-col gap-y-3 p-6 bg-tertiary rounded-4">
@@ -338,7 +411,7 @@ function PartyAdjustBalanceForm({
         </DialogContentBorderedScrollableArea>
         {!isCurrentBusinessArchived() && (
           <DialogFooterBordered
-            className={editMode && !isEditingEnabled && "justify-between"}
+            className={cn(editMode && !isEditingEnabled && "justify-between")}
           >
             {editMode && !isEditingEnabled ? null : (
               <DialogClose asChild>
@@ -391,16 +464,16 @@ function DeletePartyAdjustBalanceAlertDialog({
   onOpenChange,
   afterDeleteSuccess,
 }: {
-  idx: string;
-  open: boolean;
-  partyName: string;
+  idx?: string;
+  open?: boolean;
+  partyName?: string;
   afterDeleteSuccess?: () => void;
-  onOpenChange: React.Dispatch<React.SetStateAction<boolean>>;
+  onOpenChange?: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
   const { t } = useTranslation();
   const deletePartyAdjustmentsMutation = useDeletePartyAdjustments({
     onSuccess: () => {
-      onOpenChange(false);
+      onOpenChange?.(false);
       afterDeleteSuccess?.();
     },
   });

@@ -10,11 +10,29 @@ import {
 } from "@/components/ui/table";
 import { BodySm } from "@/components/ui/typography";
 import { useFieldArray } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { Fragment, useEffect, useState } from "react";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { InvoiceTableRow } from "./invoice-table-row";
 import { useTranslation } from "@/lib/next-i18next";
 import ScanBarcodeDialog from "./scan-barcode-dialog";
+import { createEmptyBillingItem } from "./invoice-form-utils";
+
+interface InvoiceTableProps {
+  form: UseFormReturn<any>;
+  inventorySettings?: any;
+  transactionSettings?: any;
+  clearAdditionalDetails: () => void;
+  transactionDetail?: any;
+  stockAddBackByItem?: Record<string, number>;
+  taxRate?: any;
+  editMode?: boolean;
+  type?: string;
+  setIsDiscountAmountFocused?: (value: any) => void;
+  charges?: any;
+  deletedItems?: any;
+  setDeletedItems?: any;
+}
 
 function InvoiceTable({
   form,
@@ -22,6 +40,7 @@ function InvoiceTable({
   transactionSettings,
   clearAdditionalDetails,
   transactionDetail,
+  stockAddBackByItem,
   taxRate,
   editMode,
   type,
@@ -29,7 +48,7 @@ function InvoiceTable({
   charges,
   deletedItems,
   setDeletedItems,
-}) {
+}: InvoiceTableProps) {
   const { t } = useTranslation();
   const [isInitialCalculation, setIsInitialCalculation] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -131,6 +150,7 @@ function InvoiceTable({
                 update={update}
                 transactionItem={transactionDetail?.items?.[index]}
                 transactionItems={transactionDetail?.items}
+                stockAddBackByItem={stockAddBackByItem}
                 type={type}
                 setIsTotalDiscountFocused={setIsDiscountAmountFocused}
                 deletedItems={deletedItems}
@@ -139,24 +159,12 @@ function InvoiceTable({
             ))}
             <TableRow className="border-none">
               <Fragment>
-                <TableCell colSpan="2" className="py-0 h-12">
+                <TableCell colSpan={2} className="py-0 h-12">
                   <div className="flex gap-4 items-center">
                     <Button
                       intent="plain"
                       iconStart={PlusIcon}
-                      onClick={() =>
-                        append({
-                          idx: "",
-                          name: "",
-                          quantity: "",
-                          rate: "",
-                          discountPercent: "",
-                          discountAmount: "",
-                          taxPercent: "",
-                          taxAmount: "",
-                          amount: "",
-                        })
-                      }
+                      onClick={() => append(createEmptyBillingItem())}
                       className="px-0 py-1 my-2 top-0"
                     >
                       {t("addBillingItem")}

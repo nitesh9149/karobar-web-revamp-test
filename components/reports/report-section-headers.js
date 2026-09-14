@@ -22,7 +22,7 @@ import * as XLSX from "xlsx";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { format } from "date-fns";
-import { areDatesEqual, sanitizeExcelValueOfObj } from "@/utils";
+import { areDatesEqual, roundOffQuantity } from "@/utils";
 import NepaliDate from "nepali-date-converter";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
@@ -34,6 +34,19 @@ import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 
 const REPORTS_PDF_PAGE_SIZE = 500;
+
+// Most reports filter on plain start_date/end_date, but some (e.g. the staff
+// report) key the range by action instead — created_* or updated_*.
+const getFilterRangeDates = (filterObj) => ({
+  fromDate:
+    filterObj?.start_date ??
+    filterObj?.created_start_date ??
+    filterObj?.updated_start_date,
+  toDate:
+    filterObj?.end_date ??
+    filterObj?.created_end_date ??
+    filterObj?.updated_end_date,
+});
 
 const getReportTitle = ({ title, fromDate, toDate, calendarType }) => {
   const areDateValuesEqual = areDatesEqual(fromDate, toDate);
@@ -70,6 +83,8 @@ const ReportSectionHeaders = ({
   disabled,
   fileName = "",
   pdfComponent: PDFComponent = () => {},
+  excelSummary,
+  showColumnTotals = false,
 }) => {
   const targetRef = useRef(null);
   const { t } = useTranslation();
@@ -144,6 +159,7 @@ const ReportSectionHeaders = ({
   const memoizedFilterObj = useMemo(() => filterObj, [filterObj]);
   const memoizedPDFProps = useMemo(() => pdfProps, [pdfProps]);
   const memoizedColumnMap = useMemo(() => columnMap, [columnMap]);
+  const memoizedExcelSummary = useMemo(() => excelSummary, [excelSummary]);
 
   const [instance, updateInstance] = usePDF({
     document: (
@@ -276,8 +292,7 @@ const ReportSectionHeaders = ({
           "download",
           `${getReportTitle({
             title: fileName ? fileName : t(title),
-            fromDate: memoizedFilterObj?.start_date,
-            toDate: memoizedFilterObj?.end_date,
+            ...getFilterRangeDates(memoizedFilterObj),
             calendarType: preferences?.calendarType,
           })}.pdf`,
         );
@@ -305,25 +320,64 @@ const ReportSectionHeaders = ({
           translatedColumnMap.forEach((column) => {
             const accessedValue = column.accessor(report);
             const formattedValue =
-              column.type === "amount" || column.type === "quantity"
-                ? Number(accessedValue)
-                : column.type === "date"
-                  ? preferences?.calendarType === "BS"
-                    ? NepaliDate.fromAD(new Date(accessedValue)).format(
-                        "DD/MM/YYYY",
-                      )
-                    : new Date(accessedValue)
-                  : accessedValue;
+              column.type === "quantity"
+                ? roundOffQuantity(accessedValue ?? 0)
+                : column.type === "amount"
+                  ? Number(accessedValue)
+                  : column.type === "date"
+                    ? preferences?.calendarType === "BS"
+                      ? NepaliDate.fromAD(new Date(accessedValue)).format(
+                          "DD/MM/YYYY",
+                        )
+                      : new Date(accessedValue)
+                    : accessedValue;
             transformedReport[column.column] = formattedValue;
           });
-          return sanitizeExcelValueOfObj(transformedReport);
+          return transformedReport;
         });
 
-        const worksheet = XLSX.utils.json_to_sheet(transformedReports, {
-          raw: false,
-          header: columns,
-          dateNF: 'dd"/"mm"/"yyyy',
-        });
+        if (showColumnTotals && transformedReports.length) {
+          const totalRow = {};
+          translatedColumnMap.forEach((column, index) => {
+            if (index === 0) {
+              totalRow[column.column] = t("total");
+            } else if (column.type === "amount" || column.type === "quantity") {
+              const columnTotal = memoizedReports.reduce(
+                (sum, report) => sum + Number(column.accessor(report) ?? 0),
+                0,
+              );
+              totalRow[column.column] =
+                column.type === "quantity"
+                  ? roundOffQuantity(columnTotal)
+                  : columnTotal;
+            } else {
+              totalRow[column.column] = "";
+            }
+          });
+          transformedReports.push(totalRow);
+        }
+
+        let worksheet;
+        if (memoizedExcelSummary?.length) {
+          // Prepend label/value summary rows, then a blank row, then the table.
+          const summaryRows = memoizedExcelSummary.map(({ label, value }) => [
+            t(label),
+            value,
+          ]);
+          worksheet = XLSX.utils.aoa_to_sheet([...summaryRows, []]);
+          XLSX.utils.sheet_add_json(worksheet, transformedReports, {
+            raw: false,
+            header: columns,
+            dateNF: 'dd"/"mm"/"yyyy',
+            origin: -1,
+          });
+        } else {
+          worksheet = XLSX.utils.json_to_sheet(transformedReports, {
+            raw: false,
+            header: columns,
+            dateNF: 'dd"/"mm"/"yyyy',
+          });
+        }
 
         worksheet["!cols"] = columns.map(() => ({ wch: 25 })); // 50 characters wide
         const workbook = XLSX.utils.book_new();
@@ -332,8 +386,7 @@ const ReportSectionHeaders = ({
           workbook,
           `${getReportTitle({
             title: fileName || t(title),
-            fromDate: memoizedFilterObj?.start_date,
-            toDate: memoizedFilterObj?.end_date,
+            ...getFilterRangeDates(memoizedFilterObj),
             calendarType: preferences?.calendarType,
           })}.xlsx`,
         );
@@ -355,6 +408,9 @@ const ReportSectionHeaders = ({
     fileName,
     preferences?.calendarType,
     isFetchingReports,
+    memoizedExcelSummary,
+    showColumnTotals,
+    t,
   ]);
 
   return (

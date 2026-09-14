@@ -92,7 +92,7 @@ const ReportsPartyCombobox = React.forwardRef(function (
           <>
             {partiesData?.map((party) => (
               <ComboboxItem key={party.idx} value={party}>
-                <div className="flex gap-2 justify-start items-center mr-2">
+                <div className="flex items-center justify-start gap-2 mr-2">
                   <figure className="size-[24px] relative overflow-hidden flex-shrink-0">
                     <Image
                       fill

@@ -331,6 +331,14 @@ function roundOffUptoTwoDecimalPlaces(value) {
   return roundedNum;
 }
 
+const MAX_QUANTITY_DECIMAL_PLACES = 3;
+
+function roundOffQuantity(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return num;
+  return Number(num.toFixed(MAX_QUANTITY_DECIMAL_PLACES));
+}
+
 function formatNumberToMetricPrefix(value) {
   const absValue = Math.abs(value);
 
@@ -720,10 +728,20 @@ function formatDateToISOWithTime(value: Date, start: boolean = true) {
 }
 
 function coerceToDate(
-  value: string | Date,
+  value: string | Date | null | undefined,
+  options: { fallback: true },
+): Date;
+function coerceToDate(
+  value: string | Date | null | undefined,
+  options?: { fallback?: boolean },
+): Date | null;
+function coerceToDate(
+  value: string | Date | null | undefined,
   options: { fallback?: boolean } = { fallback: false },
 ) {
   if (value instanceof Date) return value;
+
+  if (!value) return options.fallback ? new Date() : null;
 
   const date = new Date(value);
 
@@ -951,6 +969,7 @@ export {
   getConcatenatedPrefixAndSerial,
   extractImageFiles,
   roundOffUptoTwoDecimalPlaces,
+  roundOffQuantity,
   formatNumberToMetricPrefix,
   getDateRangeFromFilterKeyword,
   getFilterKeywordTransKeyFromDateRange,
