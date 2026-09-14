@@ -10,6 +10,7 @@ import { useUserStore } from "@/stores/user";
 import { useEncryptData } from "@/features/user/queries-mutations";
 import mixpanel from "@/lib/mixpanel";
 import { region } from "@/config/region";
+import { getOtherRegionWebAppUrl } from "@/config/region/region-web-app";
 import { useTranslation, Trans } from "@/lib/next-i18next";
 
 export function ScanQrCode({ id, afterSuccess, updateId }) {
@@ -67,6 +68,16 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
           const { data } = await axios.get("/user/", {
             headers: { Authorization: `Token ${token}` },
           });
+
+          // Don't log in users of another country; send them to their own web app
+          const otherRegionWebAppUrl = getOtherRegionWebAppUrl(
+            data.country?.code,
+          );
+
+          if (otherRegionWebAppUrl) {
+            window.location.replace(otherRegionWebAppUrl);
+            return;
+          }
 
           mixpanel.identify(data.idx, {
             name: data.full_name,

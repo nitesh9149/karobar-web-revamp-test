@@ -13,6 +13,7 @@ function RegionImage({
     <Image
       src={absolute ? src : `/region/${region}/img/${src}`}
       alt={alt}
+      unoptimized
       {...rest}
     />
   );
