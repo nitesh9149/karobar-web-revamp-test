@@ -58,7 +58,30 @@ const itemRegionHeaderMap = {
   },
 };
 
+const showItemHSCode = !!countries[process.env.NEXT_PUBLIC_REGION]?.showHSCode;
+
 let itemColumns = [
+  "item name",
+  "category",
+  "sales price",
+  "purchase price",
+  "item code",
+  "opening stock",
+  "primary unit",
+  "secondary unit",
+  "conversion rate",
+  "mrp price",
+  "wholesale price",
+  "min wholesale qty",
+  "secondary unit sales price",
+  "low stock",
+  "hs code",
+  "description",
+];
+
+//columns that must be present in the uploaded file, newer columns are optional
+//so that files made from the older sample can still be imported
+let requiredItemColumns = [
   "item name",
   "category",
   "sales price",
@@ -70,8 +93,9 @@ let itemColumns = [
   "description",
 ];
 
-if (!countries[process.env.NEXT_PUBLIC_REGION]?.showHSCode) {
+if (!showItemHSCode) {
   itemColumns = itemColumns.filter((col) => col !== "hs code");
+  requiredItemColumns = requiredItemColumns.filter((col) => col !== "hs code");
 }
 
 const itemColumnMap = {
@@ -79,9 +103,16 @@ const itemColumnMap = {
   category: "category",
   "sales price": "sales_price",
   "purchase price": "purchase_price",
-  "opening stock": "opening_stock",
-  "low stock": "low_stock",
   "item code": "code",
+  "opening stock": "opening_stock",
+  "primary unit": "primary_unit",
+  "secondary unit": "secondary_unit",
+  "conversion rate": "conversion_rate",
+  "mrp price": "market_price",
+  "wholesale price": "wholesale_price",
+  "min wholesale qty": "wholesale_quantity",
+  "secondary unit sales price": "secondary_unit_sales_price",
+  "low stock": "low_stock",
   "hs code": "hs_code",
   description: "description",
 };
@@ -91,14 +122,36 @@ const itemColumnTransKeyMapping = {
   category: "category",
   "sales price": "salesPrice",
   "purchase price": "purchasePrice",
-  "opening stock": "openingStock",
-  "low stock": "lowStock",
   "item code": "itemCode",
+  "opening stock": "openingStock",
+  "primary unit": "primaryUnit",
+  "secondary unit": "secondaryUnit",
+  "conversion rate": "conversionRate",
+  "mrp price": "mrpPrice",
+  "wholesale price": "wholesalePrice",
+  "min wholesale qty": "minWholesaleQuantity",
+  "secondary unit sales price": "secondaryUnitSalePrice",
+  "low stock": "lowStock",
   "hs code": "hsCode",
   description: "description",
 };
 
-function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
+const priceColumns = [
+  "sales price",
+  "purchase price",
+  "mrp price",
+  "wholesale price",
+  "secondary unit sales price",
+];
+
+const quantityColumns = [
+  "opening stock",
+  "conversion rate",
+  "min wholesale qty",
+  "low stock",
+];
+
+function ItemsTable({ data, deleteRow, updateRow, isError }) {
   const { t } = useTranslation();
 
   if (!data?.length) return <ImportEmptySection isError={isError} />;
@@ -119,7 +172,6 @@ function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
           <ItemRow
             key={row.local_id}
             row={row}
-            errors={errors}
             updateRow={updateRow}
             deleteRow={deleteRow}
           />
@@ -129,13 +181,10 @@ function ItemsTable({ data, deleteRow, updateRow, isError, errors }) {
   );
 }
 
-const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
-  const { t } = useTranslation();
+const ItemRow = ({ row, updateRow, deleteRow }) => {
   const [isModalOpen, setModalOpen] = useState(false);
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
-  const rowId = row.local_id.toString();
-  const rowError = errors?.find((error) => Object.keys(error)[0] === rowId);
 
   return (
     <>
@@ -143,9 +192,11 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
         {itemColumns.map((column) => {
           const rowKey = itemColumnMap[column];
           const cell = row[rowKey];
+          const isCellEmpty =
+            cell === "" || cell === null || cell === undefined;
           return (
             <TableCell key={column} className="text-nowrap">
-              {typeof cell === "object" ? (
+              {cell && typeof cell === "object" ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button className="flex items-center gap-2 text-icon-error">
@@ -174,18 +225,16 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
                     title={cell.message}
                   />
                 </Tooltip>
+              ) : isCellEmpty ? (
+                TABLE_FALLBACK_TEXT
               ) : column === "item name" || column === "description" ? (
-                cell ? (
-                  <ImportDataHoverCard name={cell} />
-                ) : (
-                  TABLE_FALLBACK_TEXT
-                )
-              ) : column === "sales price" || column === "purchase price" ? (
+                <ImportDataHoverCard name={cell} />
+              ) : priceColumns.includes(column) ? (
                 currencyFormatter(cell)
-              ) : column === "opening stock" || column === "low stock" ? (
+              ) : quantityColumns.includes(column) ? (
                 quantityFormatter(cell)
               ) : (
-                cell || TABLE_FALLBACK_TEXT
+                cell
               )}
             </TableCell>
           );
@@ -228,7 +277,6 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
             afterSubmit={() => setModalOpen(false)}
             rowId={row.local_id}
             itemData={row}
-            errors={rowError ? rowError[rowId] : null}
             updateRow={updateRow}
             deleteRow={deleteRow}
           />
@@ -238,4 +286,4 @@ const ItemRow = ({ row, updateRow, errors, deleteRow }) => {
   );
 };
 
-export { ItemsTable, itemRegionHeaderMap, itemColumns };
+export { ItemsTable, itemRegionHeaderMap, itemColumns, requiredItemColumns };

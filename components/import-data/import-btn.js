@@ -14,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from "../ui/alert-dialog";
 import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
+import { toItemBulkPayload } from "./items/item-import-payload";
 import { useTranslation } from "next-i18next";
 
 export const PARTIES = "parties";
@@ -145,7 +146,7 @@ function ImportButton({ type, data, populate, noOfImports, noOfErrors }) {
               onClick={() => {
                 type === PARTIES
                   ? creatBulkPartyMutation.mutate(data)
-                  : createBulkItemMutation.mutate(data);
+                  : createBulkItemMutation.mutate(toItemBulkPayload(data));
               }}
             >
               {t(
