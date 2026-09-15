@@ -28,7 +28,11 @@ import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { ImportUnitCombobox } from "./import-unit-combobox";
 import { toItemBulkPayload } from "./item-import-payload";
-import { validateItemRow } from "./item-import-validation";
+import {
+  HS_CODE_MAX_LENGTH,
+  translateItemImportError,
+  validateItemRow,
+} from "./item-import-validation";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -102,9 +106,13 @@ function ImportItemDetailForm({
 
   // Get initial values from itemData
   const initialValues = getInitialValues(itemData);
-  //unit, wholesale and decimal checks run here, the rest come from the
-  //item bulk create check
-  const schema = useSchema();
+  //digit/decimal limits and unit/wholesale pairings are checked here, the
+  //rest come from the item bulk create check
+  const schema = useSchema({
+    amountLength: country?.amountLength,
+    quantityDecimalPlaces: inventorySettings?.decimalPlaces,
+    showHSCode: country?.showHSCode,
+  });
   const form = useForm({
     errors: formErrors,
     resolver: zodResolver(schema),
@@ -204,7 +212,7 @@ function ImportItemDetailForm({
   const clearWholesaleErrors = () =>
     form.clearErrors(["wholesalePrice", "wholesaleQuantity"]);
 
-  const textField = (name, label, placeholder) => (
+  const textField = (name, label, placeholder, maxLength) => (
     <FormField
       name={name}
       control={form.control}
@@ -215,6 +223,7 @@ function ImportItemDetailForm({
             <Input
               intent="transparent"
               placeholder={placeholder}
+              maxLength={maxLength}
               onChange={(e) => {
                 onChange(e.target.value);
                 form.clearErrors(name);
@@ -342,7 +351,8 @@ function ImportItemDetailForm({
               clearUnitErrors,
             )}
             {quantityField("lowStock", "lowStock", "enterLowStock")}
-            {country.showHSCode && textField("hsCode", "hsCode", "enterHSCode")}
+            {country.showHSCode &&
+              textField("hsCode", "hsCode", "enterHSCode", HS_CODE_MAX_LENGTH)}
             {textField("description", "description", "enterDescription")}
           </div>
         </DialogContentBorderedScrollableArea>
@@ -371,7 +381,7 @@ function ImportItemDetailForm({
   );
 }
 
-function useSchema() {
+function useSchema(validationOptions) {
   const { t } = useTranslation();
   return z
     .object(
@@ -381,11 +391,14 @@ function useSchema() {
       }, {}),
     )
     .superRefine((values, ctx) => {
-      const rowErrors = validateItemRow(formValuesToRow(values));
+      const rowErrors = validateItemRow(
+        formValuesToRow(values),
+        validationOptions,
+      );
       Object.entries(rowErrors).forEach(([key, error]) => {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: t(error.formMessage),
+          message: translateItemImportError(t, error).formMessage,
           path: [backendToFrontEndItemsMap[key]],
         });
       });
