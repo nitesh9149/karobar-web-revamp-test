@@ -1890,10 +1890,6 @@
   "wholesalePricePlaceholder": "Enter wholesale price",
   "minWholesaleQtyPlaceholder": "Enter min wholesale qty",
   "enterSecondaryUnitSalePrice": "Enter secondary unit sale price",
-  "useUpToTwoDecimalPlaces": "Use up to 2 decimal places.",
-  "salesPriceHasTooManyDecimalPlaces": "Sales Price has too many decimal places.",
-  "purchasePriceHasTooManyDecimalPlaces": "Purchase Price has too many decimal places.",
-  "mrpPriceHasTooManyDecimalPlaces": "MRP Price has too many decimal places.",
   "selectAPrimaryUnit": "Select a primary unit.",
   "primaryUnitRequiredForSecondaryUnit": "Primary Unit is required for the Secondary Unit.",
   "selectDifferentSecondaryUnit": "Select a different secondary unit.",
@@ -1911,5 +1907,11 @@
   "enterAMinWholesaleQuantity": "Enter a minimum wholesale quantity.",
   "minWholesaleQtyRequiredForWholesalePrice": "Min Wholesale Qty is required for Wholesale Price.",
   "enterAWholesalePrice": "Enter a wholesale price.",
-  "wholesalePriceRequiredForMinWholesaleQty": "Wholesale Price is required for Min Wholesale Qty."
+  "wholesalePriceRequiredForMinWholesaleQty": "Wholesale Price is required for Min Wholesale Qty.",
+  "useUpToDigitsBeforeDecimal": "Use up to {{digits}} digits before the decimal point.",
+  "useUpToDecimalPlaces": "Use up to {{decimals}} decimal places.",
+  "fieldHasTooManyDigits": "{{field}} cannot have more than {{digits}} digits before the decimal point.",
+  "fieldHasTooManyDecimalPlaces": "{{field}} cannot have more than {{decimals}} decimal places.",
+  "fieldCannotExceedCharacters": "{{field}} cannot have more than {{length}} characters.",
+  "useUpToCharacters": "Use up to {{length}} characters."
 }
