@@ -1,5 +1,11 @@
 import { DialogTitle, DialogCross } from "@/components/ui/dialog";
-import React, { Fragment, useEffect } from "react";
+import React, {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import QRCode from "react-qr-code";
 import { cn } from "@/utils";
 import { axios } from "@/lib/axios";
@@ -12,126 +18,206 @@ import mixpanel from "@/lib/mixpanel";
 import { region } from "@/config/region";
 import { getOtherRegionWebAppUrl } from "@/config/region/region-web-app";
 import { useTranslation, Trans } from "@/lib/next-i18next";
+import { Button } from "@/components/ui/button";
 
-export function ScanQrCode({ id, afterSuccess, updateId }) {
+const SOCKET_BASE_URL = process.env.NEXT_PUBLIC_SOCKET_BASE_URL;
+
+// The backend expires a QR uuid ~30-45s after issuing it, and a qr-verify
+// socket that is already open is never told. Replace the QR well before that.
+const QR_REFRESH_INTERVAL_MS = 20 * 1000;
+
+// Keep the previous QR socket open briefly, so a scan that lands just as the
+// QR is being replaced still logs the user in.
+const PREVIOUS_QR_GRACE_PERIOD_MS = 5 * 1000;
+
+// Stop asking for new QRs if the server keeps rejecting freshly issued ones.
+const MAX_CONSECUTIVE_INVALID_UUIDS = 3;
+
+export function ScanQrCode({ afterSuccess }) {
   const router = useRouter();
   const { t } = useTranslation();
   const updateUserInfo = useUserStore((state) => state.updateUserInfo);
   const { mutate: encryptDataFn } = useEncryptData();
 
-  useEffect(() => {
-    let ws;
+  const [id, setId] = useState(null);
+  const [hasError, setHasError] = useState(false);
+  const [qrRequestCount, setQrRequestCount] = useState(0);
 
-    if (!id) {
-      ws = new WebSocket(
-        process.env.NEXT_PUBLIC_SOCKET_BASE_URL + "/qr-login/",
-      );
+  const isVerifyingRef = useRef(false);
+  const invalidUuidCountRef = useRef(0);
+  const verifySocketsRef = useRef(new Set());
 
-      ws.addEventListener("open", (...args) => {
-        ws.send(
-          JSON.stringify({
-            type: "get_uuid",
-          }),
-        );
-      });
+  // Read through a ref so a re-render (e.g. a new router object) never tears
+  // down the verify socket while we are waiting for the scan.
+  const latestRef = useRef(null);
+  latestRef.current = { router, afterSuccess, encryptDataFn, updateUserInfo };
 
-      ws.addEventListener("error", (...args) => {
-        console.log("There was an error on socket's", args);
-      });
-
-      ws.addEventListener("close", (...args) => {
-        console.log("The connection has been closed successfully", args);
-      });
-
-      ws.addEventListener("message", function (event) {
-        const data = JSON.parse(event.data);
-        console.log("inside uuid generate", { data });
-        if (data.type === "received_uuid") {
-          updateId(data.uuid);
-        }
-      });
+  const requestNewQr = useCallback(() => {
+    if (!isVerifyingRef.current) {
+      setQrRequestCount((count) => count + 1);
     }
+  }, []);
 
-    return () => ws && ws.close();
-  }, [id, updateId]);
+  const handleRetry = useCallback(() => {
+    isVerifyingRef.current = false;
+    invalidUuidCountRef.current = 0;
+    setHasError(false);
+    setId(null);
+    setQrRequestCount((count) => count + 1);
+  }, []);
 
+  // Get a QR uuid. Runs again whenever a new QR is requested.
   useEffect(() => {
-    if (id) {
-      const ws = new WebSocket(
-        `${process.env.NEXT_PUBLIC_SOCKET_BASE_URL}/qr-verify/${id}/`,
-      );
+    let isActive = true;
+    const ws = new WebSocket(`${SOCKET_BASE_URL}/qr-login/`);
 
-      ws.addEventListener("message", async (event) => {
-        const { type, token } = JSON.parse(event.data);
+    ws.addEventListener("open", () => {
+      ws.send(JSON.stringify({ type: "get_uuid" }));
+    });
 
-        if (type === "login_verified") {
-          const { data } = await axios.get("/user/", {
-            headers: { Authorization: `Token ${token}` },
-          });
+    ws.addEventListener("message", (event) => {
+      const data = JSON.parse(event.data);
 
-          // Don't log in users of another country; send them to their own web app
-          const otherRegionWebAppUrl = getOtherRegionWebAppUrl(
-            data.country?.code,
-          );
-
-          if (otherRegionWebAppUrl) {
-            window.location.replace(otherRegionWebAppUrl);
-            return;
-          }
-
-          mixpanel.identify(data.idx, {
-            name: data.full_name,
-            email: data.email,
-            phoneNumber: data.phone_number,
-          });
-
-          encryptDataFn(
-            {
-              unlocked: true,
-            },
-            {
-              onSuccess() {
-                const invitationCode = router.query.invitationCode;
-
-                if (invitationCode) {
-                  router.replace(`/invitation/${invitationCode}`);
-                } else if (data.businesses.length === 1) {
-                  Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
-                    expires: 30,
-                  });
-                  router.replace("/");
-                } else {
-                  router.replace("/choose-account");
-                }
-
-                updateUserInfo({ ...data, token });
-                afterSuccess();
-              },
-            },
-          );
-        }
-      });
-
-      ws.addEventListener("open", (event) => {
-        console.log("Connection opened successfully", event);
-      });
-
-      ws.addEventListener("close", () => {
-        console.log(
-          "Connection has been closed successfully inside Effect with [id]",
-        );
-      });
-
-      ws.addEventListener("error", (event) => {
-        console.log("There was an error encountered", event);
-      });
-
-      return () => {
-        console.log("clean up for socket2");
+      if (data.type === "received_uuid") {
+        setHasError(false);
+        setId(data.uuid);
         ws.close();
-      };
-    }
-  }, [afterSuccess, encryptDataFn, id, router, updateUserInfo]);
+      }
+    });
+
+    ws.addEventListener("error", () => {
+      if (isActive) setHasError(true);
+    });
+
+    return () => {
+      isActive = false;
+      ws.close();
+    };
+  }, [qrRequestCount]);
+
+  // Replace the QR before the backend expires it.
+  useEffect(() => {
+    if (!id || hasError) return;
+
+    const timer = setTimeout(requestNewQr, QR_REFRESH_INTERVAL_MS);
+    return () => clearTimeout(timer);
+  }, [id, hasError, requestNewQr]);
+
+  // Wait for the mobile app to verify the QR.
+  useEffect(() => {
+    if (!id) return;
+
+    let isCurrent = true;
+    const sockets = verifySocketsRef.current;
+    const ws = new WebSocket(`${SOCKET_BASE_URL}/qr-verify/${id}/`);
+    sockets.add(ws);
+
+    ws.addEventListener("message", async (event) => {
+      const { type, token } = JSON.parse(event.data);
+
+      if (type === "connection_established") {
+        invalidUuidCountRef.current = 0;
+        return;
+      }
+
+      if (type === "invalid_uuid") {
+        if (!isCurrent) return;
+
+        invalidUuidCountRef.current += 1;
+        if (invalidUuidCountRef.current >= MAX_CONSECUTIVE_INVALID_UUIDS) {
+          setHasError(true);
+        } else {
+          requestNewQr();
+        }
+        return;
+      }
+
+      if (type !== "login_verified" || isVerifyingRef.current) return;
+
+      isVerifyingRef.current = true;
+      const { router, afterSuccess, encryptDataFn, updateUserInfo } =
+        latestRef.current;
+
+      try {
+        const { data } = await axios.get("/user/", {
+          headers: { Authorization: `Token ${token}` },
+        });
+
+        // Don't log in users of another country; send them to their own web app
+        const otherRegionWebAppUrl = getOtherRegionWebAppUrl(
+          data.country?.code,
+        );
+
+        if (otherRegionWebAppUrl) {
+          window.location.replace(otherRegionWebAppUrl);
+          return;
+        }
+
+        mixpanel.identify(data.idx, {
+          name: data.full_name,
+          email: data.email,
+          phoneNumber: data.phone_number,
+        });
+
+        encryptDataFn(
+          {
+            unlocked: true,
+          },
+          {
+            onSuccess() {
+              // Save the token cookie before navigating. Middleware reads it on
+              // the next request and would otherwise redirect back to /login.
+              updateUserInfo({ ...data, token });
+
+              const invitationCode = router.query.invitationCode;
+
+              if (invitationCode) {
+                router.replace(`/invitation/${invitationCode}`);
+              } else if (data.businesses.length === 1) {
+                Cookies.set(BUSINESS_IDX, data.businesses[0].business.idx, {
+                  expires: 30,
+                });
+                router.replace("/");
+              } else {
+                router.replace("/choose-account");
+              }
+
+              afterSuccess();
+            },
+            onError() {
+              isVerifyingRef.current = false;
+              setHasError(true);
+            },
+          },
+        );
+      } catch {
+        isVerifyingRef.current = false;
+        setHasError(true);
+      }
+    });
+
+    ws.addEventListener("error", () => {
+      if (isCurrent) setHasError(true);
+    });
+
+    return () => {
+      isCurrent = false;
+      setTimeout(() => {
+        ws.close();
+        sockets.delete(ws);
+      }, PREVIOUS_QR_GRACE_PERIOD_MS);
+    };
+  }, [id, requestNewQr]);
+
+  // Close every verify socket immediately when the dialog closes.
+  useEffect(() => {
+    const sockets = verifySocketsRef.current;
+
+    return () => {
+      sockets.forEach((ws) => ws.close());
+      sockets.clear();
+    };
+  }, []);
 
   return (
     <Fragment>
@@ -143,7 +229,16 @@ export function ScanQrCode({ id, afterSuccess, updateId }) {
       </div>
       <div className="space-y-8 pt-4">
         <StepsToLoginWithQrCode />
-        {id ? (
+        {hasError ? (
+          <div className="border-2 inline-block border-transparent">
+            <div className="w-[200px] aspect-square flex flex-col items-center justify-center gap-3 rounded-2 bg-surface p-4 text-center">
+              <p className="text-14 text-default">{t("somethingWentWrong")}</p>
+              <Button size="2" intent="outline" onClick={handleRetry}>
+                {t("tryAgain")}
+              </Button>
+            </div>
+          </div>
+        ) : id ? (
           <div className="inline-block border-2 border-white">
             <QRCode
               style={{

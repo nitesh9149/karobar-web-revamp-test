@@ -12,7 +12,6 @@ import { useTranslation } from "next-i18next";
 
 export function LoginViaQrCode() {
   const { t } = useTranslation();
-  const [id, setId] = useState(null);
   const [open, setOpen] = useState(false);
   const [success, setSuccess] = useState(false);
 
@@ -39,7 +38,7 @@ export function LoginViaQrCode() {
         </DialogTrigger>
 
         <DialogContentBase className="max-w-[500px]">
-          <ScanQrCode id={id} updateId={setId} afterSuccess={afterSuccess} />
+          <ScanQrCode afterSuccess={afterSuccess} />
         </DialogContentBase>
       </Dialog>
     </Fragment>
