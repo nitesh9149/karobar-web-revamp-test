@@ -13,8 +13,14 @@ function ImportItemsSteps() {
           title="downloadFileAndImportData"
           description="downloadSampleExcelAndEnterYourData"
         >
-          <figure className="relative aspect-[6.4]">
-            <RegionImage fill alt="Import Item Sample" src="items-sample.png" />
+          <figure className="overflow-x-auto scrollbar-thin [--scrollbar-track:transparent] [--scrollbar-thumb:var(--thumb-color,transparent)] hover:[--thumb-color:var(--thumb)]">
+            <RegionImage
+              width={2928}
+              height={276}
+              alt="Import Item Sample"
+              src="items-sample.png"
+              className="h-[120px] w-auto max-w-none"
+            />
           </figure>
           <div className="flex flex-col gap-3 mt-4 md:flex-row">
             <DownloadSampleButton sample="item">

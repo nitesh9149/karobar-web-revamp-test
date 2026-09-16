@@ -29,10 +29,12 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { ImportUnitCombobox } from "./import-unit-combobox";
 import { toItemBulkPayload } from "./item-import-payload";
 import {
-  HS_CODE_MAX_LENGTH,
+  CONVERSION_RATE_DECIMAL_PLACES,
+  ITEM_CODE_MAX_LENGTH,
   translateItemImportError,
   validateItemRow,
 } from "./item-import-validation";
+import { HSCodeInput } from "@/components/hs-code-input";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -261,7 +263,13 @@ function ImportItemDetailForm({
     />
   );
 
-  const quantityField = (name, label, placeholder, clearErrors) => (
+  const quantityField = (
+    name,
+    label,
+    placeholder,
+    clearErrors,
+    decimalPlace = inventorySettings.decimalPlaces,
+  ) => (
     <FormField
       name={name}
       control={form.control}
@@ -270,12 +278,36 @@ function ImportItemDetailForm({
           <FormLabel>{t(label)}</FormLabel>
           <FormControl>
             <PositiveDecimalInput
-              decimalPlace={inventorySettings.decimalPlaces}
+              decimalPlace={decimalPlace}
               intent="transparent"
               placeholder={placeholder}
               onChange={(value) => {
                 onChange(value);
                 clearErrors ? clearErrors() : form.clearErrors(name);
+              }}
+              {...rest}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const hsCodeField = (
+    <FormField
+      name="hsCode"
+      control={form.control}
+      render={({ field: { onChange, ...rest } }) => (
+        <FormItem>
+          <FormLabel>{t("hsCode")}</FormLabel>
+          <FormControl>
+            <HSCodeInput
+              intent="transparent"
+              placeholder="enterHSCode"
+              onChange={(value) => {
+                onChange(value);
+                form.clearErrors("hsCode");
               }}
               {...rest}
             />
@@ -321,7 +353,12 @@ function ImportItemDetailForm({
             {textField("itemCategory", "category", "enterCategoryName")}
             {priceField("salesPrice", "salesPrice", "enterSalesPrice")}
             {priceField("purchasePrice", "purchasePrice", "enterPurchasePrice")}
-            {textField("itemCode", "itemCode", "enterItemCode")}
+            {textField(
+              "itemCode",
+              "itemCode",
+              "enterItemCode",
+              ITEM_CODE_MAX_LENGTH,
+            )}
             {quantityField("openingStock", "openingStock", "enterOpeningStock")}
             {unitField("primaryUnit", "primaryUnit", "selectPrimaryUnit")}
             {unitField("secondaryUnit", "secondaryUnit", "selectSecondaryUnit")}
@@ -330,6 +367,7 @@ function ImportItemDetailForm({
               "conversionRate",
               "enterConversionRate",
               clearUnitErrors,
+              CONVERSION_RATE_DECIMAL_PLACES,
             )}
             {priceField("mrpPrice", "mrpPrice", "enterMrpPrice")}
             {priceField(
@@ -351,8 +389,7 @@ function ImportItemDetailForm({
               clearUnitErrors,
             )}
             {quantityField("lowStock", "lowStock", "enterLowStock")}
-            {country.showHSCode &&
-              textField("hsCode", "hsCode", "enterHSCode", HS_CODE_MAX_LENGTH)}
+            {country.showHSCode && hsCodeField}
             {textField("description", "description", "enterDescription")}
           </div>
         </DialogContentBorderedScrollableArea>
