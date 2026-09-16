@@ -33,6 +33,7 @@ export type ItemImportValidateOptions = {
   showHSCode?: boolean;
 };
 
+const ITEM_CODE_MAX_LENGTH = 20;
 const DEFAULT_AMOUNT_LENGTH = 8;
 const PRICE_DECIMAL_PLACES = 2;
 const DEFAULT_QUANTITY_DECIMAL_PLACES = 2;
@@ -283,6 +284,19 @@ function validateItemRow(
     );
   }
 
+  if (
+    !isEmpty(row.code) &&
+    String(row.code).trim().length > ITEM_CODE_MAX_LENGTH
+  ) {
+    addError("code", {
+      kind: "error",
+      message: "fieldCannotExceedCharacters",
+      formMessage: "useUpToCharacters",
+      params: { length: ITEM_CODE_MAX_LENGTH },
+      fieldLabel: "itemCode",
+    });
+  }
+
   if (showHSCode && !isEmpty(row.hs_code)) {
     const hsCode = String(row.hs_code).trim();
     //hs codes are digits only, same as the hs code input
@@ -317,4 +331,4 @@ function translateItemImportError(t: TranslateFn, error: ItemImportFieldError) {
   };
 }
 
-export { validateItemRow, translateItemImportError };
+export { validateItemRow, translateItemImportError, ITEM_CODE_MAX_LENGTH };

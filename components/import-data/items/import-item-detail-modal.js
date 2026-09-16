@@ -29,6 +29,7 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { ImportUnitCombobox } from "./import-unit-combobox";
 import { toItemBulkPayload } from "./item-import-payload";
 import {
+  ITEM_CODE_MAX_LENGTH,
   translateItemImportError,
   validateItemRow,
 } from "./item-import-validation";
@@ -212,7 +213,7 @@ function ImportItemDetailForm({
   const clearWholesaleErrors = () =>
     form.clearErrors(["wholesalePrice", "wholesaleQuantity"]);
 
-  const textField = (name, label, placeholder) => (
+  const textField = (name, label, placeholder, maxLength) => (
     <FormField
       name={name}
       control={form.control}
@@ -223,6 +224,7 @@ function ImportItemDetailForm({
             <Input
               intent="transparent"
               placeholder={placeholder}
+              maxLength={maxLength}
               onChange={(e) => {
                 onChange(e.target.value);
                 form.clearErrors(name);
@@ -344,7 +346,12 @@ function ImportItemDetailForm({
             {textField("itemCategory", "category", "enterCategoryName")}
             {priceField("salesPrice", "salesPrice", "enterSalesPrice")}
             {priceField("purchasePrice", "purchasePrice", "enterPurchasePrice")}
-            {textField("itemCode", "itemCode", "enterItemCode")}
+            {textField(
+              "itemCode",
+              "itemCode",
+              "enterItemCode",
+              ITEM_CODE_MAX_LENGTH,
+            )}
             {quantityField("openingStock", "openingStock", "enterOpeningStock")}
             {unitField("primaryUnit", "primaryUnit", "selectPrimaryUnit")}
             {unitField("secondaryUnit", "secondaryUnit", "selectSecondaryUnit")}
