@@ -3,7 +3,12 @@ import { CsvDropzone } from "@/components/import-data/csv-dropzone";
 import { ImportButton, ITEMS } from "@/components/import-data/import-btn";
 import { ImportItemsSteps } from "@/components/import-data/items/import-items-steps";
 import { ItemsTable } from "@/components/import-data/items/items-table";
-import { validateItemRow } from "@/components/import-data/items/item-import-validation";
+import {
+  translateItemImportError,
+  validateItemRow,
+} from "@/components/import-data/items/item-import-validation";
+import { useUserCountry } from "@/hooks/use-user-country";
+import { useBusinessStore } from "@/stores/business";
 import { Page, PageActions, PageHeader } from "@/components/ui/page";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { HeadingLg } from "@/components/ui/typography";
@@ -35,6 +40,17 @@ export default function ImportItemsPage() {
   const itemsToImport = [];
   const itemsWithError = [];
 
+  //same digit and decimal limits as the price and quantity inputs
+  const country = useUserCountry();
+  const quantityDecimalPlaces = useBusinessStore(
+    (state) => state.settings?.inventorySettings?.decimalPlaces,
+  );
+  const validationOptions = {
+    amountLength: country?.amountLength,
+    quantityDecimalPlaces,
+    showHSCode: country?.showHSCode,
+  };
+
   data.forEach((row) => {
     let error = false;
     let modifiedRow = { ...row };
@@ -42,7 +58,7 @@ export default function ImportItemsPage() {
       (error) => parseInt(Object.keys(error)[0]) === row.local_id,
     )?.[row.local_id];
 
-    const rowValidationErrors = validateItemRow(row);
+    const rowValidationErrors = validateItemRow(row, validationOptions);
 
     for (const column in row) {
       const cell = row[column];
@@ -52,12 +68,16 @@ export default function ImportItemsPage() {
 
       error = true;
       const isCellEmpty = cell === "" || cell === null || cell === undefined;
-      //backend errors take precedence over the frontend checks
-      const kind = backendMessage
-        ? valueTitleColumns.includes(column)
+      //frontend checks take precedence since they match the input limits
+      //(e.g. 8 integer digits instead of the backend's generic "15 digits in
+      //total"), backend messages cover the rest like existing item name/code
+      const kind = validationError
+        ? validationError.kind
+        : valueTitleColumns.includes(column)
           ? "value"
-          : "error"
-        : validationError.kind;
+          : "error";
+      const translatedError =
+        validationError && translateItemImportError(t, validationError);
 
       modifiedRow[column] = {
         type: "error",
@@ -67,8 +87,10 @@ export default function ImportItemsPage() {
             : kind === "value"
               ? cell
               : t("error"),
-        message: backendMessage ?? t(validationError.message),
-        formMessage: backendMessage ?? t(validationError.formMessage),
+        message: translatedError ? translatedError.message : backendMessage,
+        formMessage: translatedError
+          ? translatedError.formMessage
+          : backendMessage,
         [column]: cell,
       };
     }
