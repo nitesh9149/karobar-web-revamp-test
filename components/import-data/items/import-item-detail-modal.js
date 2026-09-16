@@ -29,10 +29,10 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { ImportUnitCombobox } from "./import-unit-combobox";
 import { toItemBulkPayload } from "./item-import-payload";
 import {
-  HS_CODE_MAX_LENGTH,
   translateItemImportError,
   validateItemRow,
 } from "./item-import-validation";
+import { HSCodeInput } from "@/components/hs-code-input";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -212,7 +212,7 @@ function ImportItemDetailForm({
   const clearWholesaleErrors = () =>
     form.clearErrors(["wholesalePrice", "wholesaleQuantity"]);
 
-  const textField = (name, label, placeholder, maxLength) => (
+  const textField = (name, label, placeholder) => (
     <FormField
       name={name}
       control={form.control}
@@ -223,7 +223,6 @@ function ImportItemDetailForm({
             <Input
               intent="transparent"
               placeholder={placeholder}
-              maxLength={maxLength}
               onChange={(e) => {
                 onChange(e.target.value);
                 form.clearErrors(name);
@@ -276,6 +275,30 @@ function ImportItemDetailForm({
               onChange={(value) => {
                 onChange(value);
                 clearErrors ? clearErrors() : form.clearErrors(name);
+              }}
+              {...rest}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const hsCodeField = (
+    <FormField
+      name="hsCode"
+      control={form.control}
+      render={({ field: { onChange, ...rest } }) => (
+        <FormItem>
+          <FormLabel>{t("hsCode")}</FormLabel>
+          <FormControl>
+            <HSCodeInput
+              intent="transparent"
+              placeholder="enterHSCode"
+              onChange={(value) => {
+                onChange(value);
+                form.clearErrors("hsCode");
               }}
               {...rest}
             />
@@ -351,8 +374,7 @@ function ImportItemDetailForm({
               clearUnitErrors,
             )}
             {quantityField("lowStock", "lowStock", "enterLowStock")}
-            {country.showHSCode &&
-              textField("hsCode", "hsCode", "enterHSCode", HS_CODE_MAX_LENGTH)}
+            {country.showHSCode && hsCodeField}
             {textField("description", "description", "enterDescription")}
           </div>
         </DialogContentBorderedScrollableArea>
