@@ -29,6 +29,7 @@ import { useUserCountry } from "@/hooks/use-user-country";
 import { ImportUnitCombobox } from "./import-unit-combobox";
 import { toItemBulkPayload } from "./item-import-payload";
 import {
+  CONVERSION_RATE_DECIMAL_PLACES,
   ITEM_CODE_MAX_LENGTH,
   translateItemImportError,
   validateItemRow,
@@ -262,7 +263,13 @@ function ImportItemDetailForm({
     />
   );
 
-  const quantityField = (name, label, placeholder, clearErrors) => (
+  const quantityField = (
+    name,
+    label,
+    placeholder,
+    clearErrors,
+    decimalPlace = inventorySettings.decimalPlaces,
+  ) => (
     <FormField
       name={name}
       control={form.control}
@@ -271,7 +278,7 @@ function ImportItemDetailForm({
           <FormLabel>{t(label)}</FormLabel>
           <FormControl>
             <PositiveDecimalInput
-              decimalPlace={inventorySettings.decimalPlaces}
+              decimalPlace={decimalPlace}
               intent="transparent"
               placeholder={placeholder}
               onChange={(value) => {
@@ -360,6 +367,7 @@ function ImportItemDetailForm({
               "conversionRate",
               "enterConversionRate",
               clearUnitErrors,
+              CONVERSION_RATE_DECIMAL_PLACES,
             )}
             {priceField("mrpPrice", "mrpPrice", "enterMrpPrice")}
             {priceField(

@@ -8,6 +8,7 @@ import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
 import { requiredItemColumns } from "./items/items-table";
 import { toItemBulkPayload } from "./items/item-import-payload";
+import { CONVERSION_RATE_DECIMAL_PLACES } from "./items/item-import-validation";
 import { partyColumns } from "./parties/parties-table";
 import { useShallow } from "zustand/react/shallow";
 import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
@@ -239,7 +240,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               ),
               conversion_rate: formatOptionalNumber(
                 data[columnMapping["conversion rate"]],
-                inventorySettings.decimalPlaces,
+                CONVERSION_RATE_DECIMAL_PLACES,
               ),
               market_price: formatOptionalNumber(
                 data[columnMapping["mrp price"]],

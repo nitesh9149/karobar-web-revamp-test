@@ -36,6 +36,7 @@ export type ItemImportValidateOptions = {
 const ITEM_CODE_MAX_LENGTH = 20;
 const DEFAULT_AMOUNT_LENGTH = 8;
 const PRICE_DECIMAL_PLACES = 2;
+const CONVERSION_RATE_DECIMAL_PLACES = 2;
 const DEFAULT_QUANTITY_DECIMAL_PLACES = 2;
 
 const priceFields = [
@@ -48,7 +49,6 @@ const priceFields = [
 
 const quantityFields = [
   { field: "opening_stock", label: "openingStock" },
-  { field: "conversion_rate", label: "conversionRate" },
   { field: "wholesale_quantity", label: "minWholesaleQuantity" },
   { field: "low_stock", label: "lowStock" },
 ];
@@ -145,20 +145,26 @@ function validateItemRow(
   });
 
   quantityFields.forEach(({ field, label }) => {
-    const error = validateNumberLimits(
-      row[field],
-      label,
-      amountLength,
-      quantityDecimalPlaces,
-    );
-    // conversion rate errors show the entered value instead of "Error"
     addError(
       field,
-      error && field === "conversion_rate"
-        ? { ...error, kind: "value" }
-        : error,
+      validateNumberLimits(
+        row[field],
+        label,
+        amountLength,
+        quantityDecimalPlaces,
+      ),
     );
   });
+
+  const conversionRateError = validateNumberLimits(
+    conversionRate,
+    "conversionRate",
+    amountLength,
+    CONVERSION_RATE_DECIMAL_PLACES,
+  );
+  if (conversionRateError) {
+    addError("conversion_rate", { ...conversionRateError, kind: "value" });
+  }
 
   if (isEmpty(primaryUnit) && !isEmpty(secondaryUnit)) {
     addError(
@@ -331,4 +337,9 @@ function translateItemImportError(t: TranslateFn, error: ItemImportFieldError) {
   };
 }
 
-export { validateItemRow, translateItemImportError, ITEM_CODE_MAX_LENGTH };
+export {
+  validateItemRow,
+  translateItemImportError,
+  ITEM_CODE_MAX_LENGTH,
+  CONVERSION_RATE_DECIMAL_PLACES,
+};
