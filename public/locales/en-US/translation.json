@@ -1913,5 +1913,8 @@
   "fieldHasTooManyDigits": "{{field}} cannot have more than {{digits}} digits before the decimal point.",
   "fieldHasTooManyDecimalPlaces": "{{field}} cannot have more than {{decimals}} decimal places.",
   "fieldCannotExceedCharacters": "{{field}} cannot have more than {{length}} characters.",
-  "useUpToCharacters": "Use up to {{length}} characters."
+  "useUpToCharacters": "Use up to {{length}} characters.",
+  "hsCodeLimit": "HS Code cannot exceed 8 digits",
+  "hsCodeHasInvalidFormat": "HS Code has an invalid format.",
+  "enterValidHsCode": "Enter a valid HS code."
 }

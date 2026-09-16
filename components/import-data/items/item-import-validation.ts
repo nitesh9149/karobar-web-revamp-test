@@ -1,6 +1,8 @@
 // the backend validates most fields, these checks cover the digit and decimal
 // limits of the price and quantity inputs plus the unit and wholesale pairings
 
+import { HS_CODE_MAX_LENGTH } from "@/components/hs-code-input";
+
 type ItemImportRow = Record<string, unknown>;
 
 type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
@@ -31,10 +33,11 @@ export type ItemImportValidateOptions = {
   showHSCode?: boolean;
 };
 
+const ITEM_CODE_MAX_LENGTH = 20;
 const DEFAULT_AMOUNT_LENGTH = 8;
 const PRICE_DECIMAL_PLACES = 2;
+const CONVERSION_RATE_DECIMAL_PLACES = 2;
 const DEFAULT_QUANTITY_DECIMAL_PLACES = 2;
-const HS_CODE_MAX_LENGTH = 8;
 
 const priceFields = [
   { field: "sales_price", label: "salesPrice" },
@@ -46,7 +49,6 @@ const priceFields = [
 
 const quantityFields = [
   { field: "opening_stock", label: "openingStock" },
-  { field: "conversion_rate", label: "conversionRate" },
   { field: "wholesale_quantity", label: "minWholesaleQuantity" },
   { field: "low_stock", label: "lowStock" },
 ];
@@ -143,20 +145,26 @@ function validateItemRow(
   });
 
   quantityFields.forEach(({ field, label }) => {
-    const error = validateNumberLimits(
-      row[field],
-      label,
-      amountLength,
-      quantityDecimalPlaces,
-    );
-    // conversion rate errors show the entered value instead of "Error"
     addError(
       field,
-      error && field === "conversion_rate"
-        ? { ...error, kind: "value" }
-        : error,
+      validateNumberLimits(
+        row[field],
+        label,
+        amountLength,
+        quantityDecimalPlaces,
+      ),
     );
   });
+
+  const conversionRateError = validateNumberLimits(
+    conversionRate,
+    "conversionRate",
+    amountLength,
+    CONVERSION_RATE_DECIMAL_PLACES,
+  );
+  if (conversionRateError) {
+    addError("conversion_rate", { ...conversionRateError, kind: "value" });
+  }
 
   if (isEmpty(primaryUnit) && !isEmpty(secondaryUnit)) {
     addError(
@@ -283,17 +291,35 @@ function validateItemRow(
   }
 
   if (
-    showHSCode &&
-    !isEmpty(row.hs_code) &&
-    String(row.hs_code).trim().length > HS_CODE_MAX_LENGTH
+    !isEmpty(row.code) &&
+    String(row.code).trim().length > ITEM_CODE_MAX_LENGTH
   ) {
-    addError("hs_code", {
+    addError("code", {
       kind: "error",
       message: "fieldCannotExceedCharacters",
       formMessage: "useUpToCharacters",
-      params: { length: HS_CODE_MAX_LENGTH },
-      fieldLabel: "hsCode",
+      params: { length: ITEM_CODE_MAX_LENGTH },
+      fieldLabel: "itemCode",
     });
+  }
+
+  if (showHSCode && !isEmpty(row.hs_code)) {
+    const hsCode = String(row.hs_code).trim();
+    //hs codes are digits only, same as the hs code input
+    if (!/^\d+$/.test(hsCode)) {
+      addError(
+        "hs_code",
+        fieldError("error", "hsCodeHasInvalidFormat", "enterValidHsCode"),
+      );
+    } else if (hsCode.length > HS_CODE_MAX_LENGTH) {
+      addError("hs_code", {
+        kind: "error",
+        message: "fieldCannotExceedCharacters",
+        formMessage: "useUpToCharacters",
+        params: { length: HS_CODE_MAX_LENGTH },
+        fieldLabel: "hsCode",
+      });
+    }
   }
 
   return errors;
@@ -311,4 +337,9 @@ function translateItemImportError(t: TranslateFn, error: ItemImportFieldError) {
   };
 }
 
-export { validateItemRow, translateItemImportError, HS_CODE_MAX_LENGTH };
+export {
+  validateItemRow,
+  translateItemImportError,
+  ITEM_CODE_MAX_LENGTH,
+  CONVERSION_RATE_DECIMAL_PLACES,
+};
