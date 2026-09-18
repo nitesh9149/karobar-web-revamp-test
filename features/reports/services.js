@@ -19,24 +19,6 @@ function getReportsIncomeExpenseCategories(params) {
     return response.data;
   };
 }
-function getReportsStockSummary(params) {
-  return async ({ pageParam }) => {
-    const response = await authAxios.get("/reports/stock-summary/", {
-      params: { page: pageParam, ...params },
-    });
-    return response.data;
-  };
-}
-
-function getReportsStockSummaryOverview(params) {
-  return async ({ pageParam }) => {
-    const response = await authAxios.get("/reports/stock-summary-overview/", {
-      params: { page: pageParam, ...params },
-    });
-    return response.data;
-  };
-}
-
 function getStockDetailOverview(params) {
   return async ({ pageParam }) => {
     const response = await authAxios.get("/reports/stock-detail/", {
@@ -306,9 +288,7 @@ function getTotalStockValue(params) {
 export {
   getReportsIncomeExpenseTransactions,
   getReportsIncomeExpenseCategories,
-  getReportsStockSummary,
   getStockDetailOverview,
-  getReportsStockSummaryOverview,
   getReportsLowStock,
   getReportsStockDetail,
   getReportsStockRate,

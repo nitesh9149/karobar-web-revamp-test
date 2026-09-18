@@ -15,7 +15,6 @@ import { ProfitAndLossReportSection } from "@/components/reports/profit-and-loss
 import { SalesReportSection } from "@/components/reports/sales-report/sales-report-section";
 import { StaffReportSection } from "@/components/reports/staff-report/staff-report-section";
 import { StockQuantityReportSection } from "@/components/reports/stock-quantity-report/stock-quantity-report-section";
-import { StockSummaryReportSection } from "@/components/reports/stock-summary-report/stock-summary-report-section";
 import { VATSalesReportSection } from "@/components/reports/vat-sales-report/vat-sales-report-section";
 import { Page } from "@/components/ui/page";
 import { DashboardLayoutWrapper } from "@/layouts/dashboard";
@@ -59,9 +58,6 @@ const ReportTypePage = () => {
       break;
     case "all-party":
       Comp = ALlPartyReportSection;
-      break;
-    case "stock-summary":
-      Comp = StockSummaryReportSection;
       break;
     case "item-list":
       Comp = StockRateListReportSection;

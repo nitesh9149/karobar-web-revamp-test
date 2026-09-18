@@ -20,7 +20,6 @@ import {
   updateInventoryItem,
   updateItemStock,
   updateSerialNumber,
-  getInventoryReportsOverview,
   getInventoryItemSearchList,
   getPartyWiseItemRate,
   getBarcodeData,
@@ -114,13 +113,6 @@ function useInfiniteInventorySearchList(
       return list;
     },
     ...options,
-  });
-}
-
-function useInventoryTransactionsOverview(params) {
-  return useQuery({
-    queryKey: ["inventory", "overview", params],
-    queryFn: getInventoryReportsOverview(params),
   });
 }
 
@@ -459,7 +451,6 @@ function useBarcode() {
 export {
   useInfiniteInventoryList,
   useAllInventoryCategories,
-  useInventoryTransactionsOverview,
   useAllInventoryUnits,
   useInfiniteInventoryTransactionList,
   useInventoryItemDetail,
