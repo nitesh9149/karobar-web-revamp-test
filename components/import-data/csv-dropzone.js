@@ -6,7 +6,9 @@ import { BodyMd, BodySm } from "../ui/typography";
 import { Button } from "../ui/button";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { PARTIES } from "./import-btn";
-import { itemColumns } from "./items/items-table";
+import { requiredItemColumns } from "./items/items-table";
+import { toItemBulkPayload } from "./items/item-import-payload";
+import { CONVERSION_RATE_DECIMAL_PLACES } from "./items/item-import-validation";
 import { partyColumns } from "./parties/parties-table";
 import { useShallow } from "zustand/react/shallow";
 import { usePartyBulkCreate } from "@/features/parties/queries-mutations";
@@ -46,11 +48,14 @@ const trimValue = (value) => {
   return value;
 };
 
+//pass size as null to keep the number as it is without rounding
 const formatNumber = (num, size = 2) => {
   if (!num) return 0;
   let parsedNum =
     typeof num === "number"
-      ? parseFloat(parseFloat(num).toFixed(size))
+      ? size === null
+        ? num
+        : parseFloat(parseFloat(num).toFixed(size))
       : typeof num === "string"
         ? num.trim()
         : num;
@@ -65,6 +70,13 @@ const formatNumber = (num, size = 2) => {
   }
 
   return parsedNum;
+};
+
+//blank optional number cells stay "" so they can be told apart from 0
+const formatOptionalNumber = (num, size) => {
+  if (num === undefined || num === null) return "";
+  if (typeof num === "string" && num.trim() === "") return "";
+  return formatNumber(num, size);
 };
 
 //maxrows is 501 since header is counted as a row
@@ -191,7 +203,7 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
           setData(payload);
           createBulkPartyMutation.mutate(payload);
         } else {
-          const isValidColumns = itemColumns.every(
+          const isValidColumns = requiredItemColumns.every(
             (column) => column in columnMapping,
           );
 
@@ -205,26 +217,57 @@ function CsvDropzone({ type, populate, maxRows = 501 }) {
               local_id: index,
               name: trimValue(data[columnMapping["item name"]]) || "",
               category: trimValue(data[columnMapping["category"]]) || "General",
-              sales_price: formatNumber(data[columnMapping["sales price"]]),
+              //prices are not rounded so that extra decimal places are reported
+              sales_price: formatNumber(
+                data[columnMapping["sales price"]],
+                null,
+              ),
               purchase_price: formatNumber(
                 data[columnMapping["purchase price"]],
+                null,
               ),
+              code:
+                trimValue(data[columnMapping["item code"]]?.toString()) || "",
               opening_stock: formatNumber(
                 data[columnMapping["opening stock"]],
                 inventorySettings.decimalPlaces,
+              ),
+              primary_unit: trimValue(
+                data[columnMapping["primary unit"]]?.toString(),
+              ),
+              secondary_unit: trimValue(
+                data[columnMapping["secondary unit"]]?.toString(),
+              ),
+              conversion_rate: formatOptionalNumber(
+                data[columnMapping["conversion rate"]],
+                CONVERSION_RATE_DECIMAL_PLACES,
+              ),
+              market_price: formatOptionalNumber(
+                data[columnMapping["mrp price"]],
+                null,
+              ),
+              wholesale_price: formatOptionalNumber(
+                data[columnMapping["wholesale price"]],
+                null,
+              ),
+              wholesale_quantity: formatOptionalNumber(
+                data[columnMapping["min wholesale qty"]],
+                inventorySettings.decimalPlaces,
+              ),
+              secondary_unit_sales_price: formatOptionalNumber(
+                data[columnMapping["secondary unit sales price"]],
+                null,
               ),
               low_stock: formatNumber(
                 data[columnMapping["low stock"]],
                 inventorySettings.decimalPlaces,
               ),
-              code:
-                trimValue(data[columnMapping["item code"]]?.toString()) || "",
               hs_code: trimValue(data[columnMapping["hs code"]]) || "",
               description: trimValue(data[columnMapping["description"]] || ""),
             });
           });
           setData(payload);
-          createBulkItemMutation.mutate(payload);
+          createBulkItemMutation.mutate(toItemBulkPayload(payload));
         }
       };
 

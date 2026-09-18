@@ -375,14 +375,22 @@ const InvoiceTableRow = ({
                       form.setValue(`invoiceItems.${index}.idx`, "");
                       form.setValue(`invoiceItems.${index}.name`, data);
                       form.setValue(`invoiceItems.${index}.quantity`, 1);
-                      if (disablePartyWiseItemRate) {
-                        form.setValue(
-                          `invoiceItems.${index}.rate`,
-                          isPurchase
+                      // Base rate first; the party-wise effect overrides it
+                      // unless wholesale applies at the initial quantity.
+                      const initialWholesaleApplied =
+                        !isPurchase &&
+                        Number(data?.wholesale_price) > 0 &&
+                        Number(data?.wholesale_quantity) > 0 &&
+                        Number(data?.wholesale_quantity) <= 1;
+                      form.setValue(
+                        `invoiceItems.${index}.rate`,
+                        initialWholesaleApplied
+                          ? Number(data?.wholesale_price)
+                          : isPurchase
                             ? Number(data?.purchase_price)
                             : Number(data?.sales_price),
-                        );
-                      } else {
+                      );
+                      if (!disablePartyWiseItemRate) {
                         await getPartyWiseItemRate(data?.idx);
                       }
                       form.setValue(
