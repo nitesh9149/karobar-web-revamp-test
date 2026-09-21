@@ -1916,5 +1916,19 @@
   "useUpToCharacters": "{{length}} character सम्म प्रयोग गर्नुहोला।",
   "hsCodeLimit": "HS Code ८ अङ्क भन्दा बढी हुनुहुँदैन",
   "hsCodeHasInvalidFormat": "HS Code को format मिलेन",
-  "enterValidHsCode": "मान्य HS Code हाल्नुहोस्।"
+  "enterValidHsCode": "मान्य HS Code हाल्नुहोस्।",
+  "deliveryNotes": "",
+  "deliveryNotePrefix": "",
+  "noteNo": "",
+  "createNewNote": "",
+  "searchDeliveryNote": "",
+  "createFirstDeliveryNote": "",
+  "createNewDeliveryNote": "",
+  "clickToCreateDeliveryNote": "",
+  "createDeliveryNote": "",
+  "editDeliveryNote": "",
+  "generateDeliveryNotePdf": "",
+  "deliveredBy": "",
+  "receivedBy": "",
+  "comment": ""
 }

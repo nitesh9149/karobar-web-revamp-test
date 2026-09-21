@@ -85,23 +85,24 @@ const InvoicePdfActions = ({
   const deletePermissionKey = isSaleGroup ? "delete_sale" : "delete_purchase";
 
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
-  // While the delivery note setting is off, existing notes can still be viewed
-  // and downloaded here, but not edited, converted, duplicated or deleted.
-  const isDeliveryNoteReadOnly = isDeliveryNote && !isDeliveryNoteEnabled;
+  // While the delivery note setting is off, existing notes can still be viewed,
+  // downloaded, edited, converted into a sale and deleted here. Only raising a
+  // new note is blocked, which from this menu means Duplicate.
+  const isDeliveryNoteCreateBlocked = isDeliveryNote && !isDeliveryNoteEnabled;
 
-  const isPermissionCreateSale =
-    useStaffPermissionCheck("create_sale") && !isDeliveryNoteReadOnly;
+  const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
 
   const isPermissionEditSaleOrPurchase =
-    useStaffPermissionCheck(editPermissionKey) && !isDeliveryNoteReadOnly;
+    useStaffPermissionCheck(editPermissionKey);
 
   const isPermissionDeleteSaleOrPurchase =
-    useStaffPermissionCheck(deletePermissionKey) && !isDeliveryNoteReadOnly;
+    useStaffPermissionCheck(deletePermissionKey);
 
   const isSaleOrPurchase = type === "sale" || type === "purchase";
 
   const isPermissionCreateSaleOrPurchase =
-    useStaffPermissionCheck(createPermissionKey) && !isDeliveryNoteReadOnly;
+    useStaffPermissionCheck(createPermissionKey) &&
+    !isDeliveryNoteCreateBlocked;
 
   const isSaleOrPurchaseOrEstimate =
     type === "sale" ||
@@ -197,7 +198,7 @@ const InvoicePdfActions = ({
                   }
                 >
                   <DropdownMenuIcon>
-                    <SalesIcon />
+                    <SmallPurchaseIcon />
                   </DropdownMenuIcon>
                   {t("convertToSale")}
                 </DropdownMenuItem>

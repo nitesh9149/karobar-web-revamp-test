@@ -1916,5 +1916,19 @@
   "useUpToCharacters": "",
   "hsCodeLimit": "",
   "hsCodeHasInvalidFormat": "",
-  "enterValidHsCode": ""
+  "enterValidHsCode": "",
+  "deliveryNotes": "",
+  "deliveryNotePrefix": "",
+  "noteNo": "",
+  "createNewNote": "",
+  "searchDeliveryNote": "",
+  "createFirstDeliveryNote": "",
+  "createNewDeliveryNote": "",
+  "clickToCreateDeliveryNote": "",
+  "createDeliveryNote": "",
+  "editDeliveryNote": "",
+  "generateDeliveryNotePdf": "",
+  "deliveredBy": "",
+  "receivedBy": "",
+  "comment": ""
 }

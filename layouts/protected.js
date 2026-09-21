@@ -266,14 +266,10 @@ const partyWiseExpenseRoutes = ["/expense/create", "/expense/[id]"];
 
 const referAndEarnOrWinRoutes = ["/refer-and-win"];
 
-// While the delivery note transaction setting is off, existing delivery notes
-// are read-only: the list and the pdf preview stay reachable, but anything that
-// would create, edit or convert one is blocked.
-const deliveryNoteRestrictedRoutes = [
-  "/delivery-note/create",
-  "/delivery-note/[id]",
-  "/delivery-note/convert-to-sale/[id]",
-];
+// Turning the delivery note transaction setting off only stops new notes being
+// raised. Existing ones stay fully usable: they can still be opened, edited,
+// converted into a sale (that route patches the note itself) and deleted.
+const deliveryNoteRestrictedRoutes = ["/delivery-note/create"];
 
 const referralTypeRestrictedRoutes = {
   refer_and_earn: ["/refer-and-win"],

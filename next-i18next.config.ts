@@ -16,6 +16,7 @@ const config: UserConfig = {
   detection: { caches: ["cookie"] },
   defaultNS: "translation",
   fallbackLng: "en-US",
+  returnEmptyString: false,
   i18n: {
     defaultLocale: isBrowser
       ? (Cookies.get("i18next") ?? defaultLocale)

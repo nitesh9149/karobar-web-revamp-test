@@ -49,9 +49,10 @@ import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 
-// `readOnly` drops every mutating item, leaving nothing to open the menu for.
-// Used for delivery notes while their transaction setting is off.
-function SalesTableActions({ children, idx, type, readOnly = false }) {
+// `disableCreate` drops the items that would raise a new transaction (currently
+// just Duplicate). Used for delivery notes while their transaction setting is
+// off: existing notes stay editable and deletable, only creation stops.
+function SalesTableActions({ children, idx, type, disableCreate = false }) {
   const { t } = useTranslation();
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const {
@@ -76,13 +77,13 @@ function SalesTableActions({ children, idx, type, readOnly = false }) {
   const deletePermissionKey = isSaleGroup ? "delete_sale" : "delete_purchase";
 
   const isPermissionCreateSaleOrPurchase =
-    useStaffPermissionCheck(createPermissionKey) && !readOnly;
+    useStaffPermissionCheck(createPermissionKey) && !disableCreate;
 
   const isPermissionEditSaleOrPurchase =
-    useStaffPermissionCheck(editPermissionKey) && !readOnly;
+    useStaffPermissionCheck(editPermissionKey);
 
   const isPermissionDeleteSaleOrPurchase =
-    useStaffPermissionCheck(deletePermissionKey) && !readOnly;
+    useStaffPermissionCheck(deletePermissionKey);
 
   const isPermissionViewSale = useStaffPermissionCheck("view_sale");
 

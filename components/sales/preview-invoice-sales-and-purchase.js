@@ -96,22 +96,28 @@ const PreviewInvoice = () => {
     ? { ...invoiceDetails, type: "delivery-note" }
     : invoiceDetails;
 
-  // A delivery note is never printed on a thermal roll: it always renders as the
-  // A4/A5 pdf, even when the business default print type is thermal.
-  const isDeliveryNote = pdfInvoiceDetails?.type === "delivery-note";
+  // Delivery notes and quotations are never printed on a thermal roll: they
+  // always render as the standard/compact A4/A5 pdf, even when the business
+  // default print type is thermal. Read from the route (which must match the
+  // transaction's type) so the loading skeleton is already the A4 one.
+  const documentKind = isGeneratedDeliveryNote ? "delivery-note" : type;
+  const isA4OnlyDocument =
+    documentKind === "delivery-note" || documentKind === "estimate";
 
   const isThermalPrint =
-    invoiceSettings?.defaultPrintType === "thermal" && !isDeliveryNote;
+    invoiceSettings?.defaultPrintType === "thermal" && !isA4OnlyDocument;
 
   const isThermalPageSize =
     invoiceSettings?.printPageSize === "inch2" ||
     invoiceSettings?.printPageSize === "inch3";
 
   const printPageSize =
-    isDeliveryNote && isThermalPageSize ? "a4" : invoiceSettings?.printPageSize;
+    isA4OnlyDocument && isThermalPageSize
+      ? "a4"
+      : invoiceSettings?.printPageSize;
 
-  // usePDFStyle reads the page size off the settings in the bridge context, so a
-  // delivery note has to be handed the corrected size rather than the roll one.
+  // usePDFStyle reads the page size off the settings in the bridge context, so
+  // these documents have to be handed the corrected size, not the roll one.
   const pdfInvoiceSettings =
     printPageSize === invoiceSettings?.printPageSize
       ? invoiceSettings

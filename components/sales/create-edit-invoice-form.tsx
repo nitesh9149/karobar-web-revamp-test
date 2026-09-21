@@ -400,6 +400,16 @@ function CreateEditInvoiceForm({
   const isTotalAmountDisabled =
     invoiceItems.length > 0 && hasAnyBillingItemQuantityOrRate ? true : false;
 
+  // A delivery note carries no amount, so it needs at least one billing item
+  // with a selected item and quantity before it can be saved.
+  const hasFilledBillingItem = invoiceItems.some(
+    (billingItem) => billingItem.name?.idx && Number(billingItem.quantity),
+  );
+
+  const isDeliveryNoteSaveDisabled = isDeliveryNote && !hasFilledBillingItem;
+
+  const showGenerateInvoiceMenu = !editMode && !isDeliveryNoteSaveDisabled;
+
   const watchTotalAmount = form.watch("totalAmount");
 
   const watchreceivedAmount = form.watch("receivedAmount");
@@ -503,7 +513,9 @@ function CreateEditInvoiceForm({
         setValue("dueDate", new Date(transactionDetail?.due_date));
       }
     }
-    if (!totalAmountSum) {
+    // Clearing the due date once nothing is outstanding is payment logic, so it
+    // does not apply to a delivery note — its date stands on its own.
+    if (!totalAmountSum && !isDeliveryNote) {
       setDueDays("none");
       setValue("dueDate", "");
     }
@@ -531,6 +543,7 @@ function CreateEditInvoiceForm({
     watchreceivedAmount,
     isOnCash,
     totalAmountSum,
+    isDeliveryNote,
   ]);
 
   const showAdditionalDetails = invoiceItems?.some(
@@ -559,8 +572,10 @@ function CreateEditInvoiceForm({
     }
   }, [prevSerialNumber, setValue, editMode, isConvertMode]);
 
+  // Neither a quotation nor a delivery note is a cash sale, so the setting must
+  // not steal the initial focus from the party select on those types.
   const isCashSaleByDefault =
-    transactionSettings.setCashSaleByDefault && !isQuotation;
+    transactionSettings.setCashSaleByDefault && !isQuotation && !isDeliveryNote;
 
   const enableAutoFocusOnParty =
     !editMode &&
@@ -935,7 +950,7 @@ function CreateEditInvoiceForm({
       }
     });
 
-    if (billingItemsError) {
+    if (billingItemsError || (isDeliveryNote && !isBillingItems.length)) {
       toast({
         intent: "destructiveOutline",
         title: t("plzFillAllBillingItemDetails"),
@@ -1098,9 +1113,10 @@ function CreateEditInvoiceForm({
           discount_amount: data.discount.discountAmount,
           round_off: isAddRoundOff ? data.roundOff : -data.roundOff,
           additional_charges: additionalCharges,
-          ...(data.dueDate && {
-            due_date: formatISO(new Date(data.dueDate)),
-          }),
+          ...(isShowDueDate &&
+            data.dueDate && {
+              due_date: formatISO(new Date(data.dueDate)),
+            }),
         },
         ...(shippingDetails && { shipping_details: shippingDetails }),
         billing_items: isBillingItems.length ? billingItems : [],
@@ -1203,12 +1219,13 @@ function CreateEditInvoiceForm({
   }
 
   const isShowDueDate =
-    editMode && transactionDetail?.due_date
+    isDeliveryNote ||
+    (editMode && !isConvertMode && transactionDetail?.due_date
       ? true
       : totalAmountSum > 0 &&
         !isOnCash &&
         !receiveChecked &&
-        transactionSettings.enableDueDateReminder;
+        transactionSettings.enableDueDateReminder);
 
   const translatedInvoiceTypeNumber = t(INVOICE_TYPE_NUMBER[type]);
 
@@ -1980,7 +1997,7 @@ function CreateEditInvoiceForm({
                       <FormLabel className="text-16 flex-shrink-0">
                         {t("totalAmount")}
                       </FormLabel>
-                      <div className="max-w-[250px] relative flex flex-col gap-1">
+                      <div className="max-w-[250px] w-full relative flex flex-col gap-1">
                         <FormControl>
                           <InputWithCurrencyPrefix
                             disabled={isTotalAmountDisabled}
@@ -1995,7 +2012,7 @@ function CreateEditInvoiceForm({
                 />
               </li>
               <>
-                {!isQuotation && watchTotalAmount > 0 && (
+                {!isQuotation && !isDeliveryNote && watchTotalAmount > 0 && (
                   <>
                     {watchTotalAmount > 0 && !isOnCash && (
                       <li>
@@ -2018,7 +2035,7 @@ function CreateEditInvoiceForm({
                                 {t(`${INVOICE_TYPE_AMOUNT[type]}Amount`)}
                               </Label>
                               <FormControl>
-                                <FormItem className="max-w-[250px]">
+                                <FormItem className="max-w-[250px] w-full">
                                   <InputWithCurrencyPrefix
                                     disabled={receiveChecked}
                                     autoComplete="off"
@@ -2115,7 +2132,7 @@ function CreateEditInvoiceForm({
                           <FormLabel className="font-normal text-16 flex-shrink-0">
                             {t("paymentMode")}
                           </FormLabel>
-                          <div className="min-w-[250px] relative flex flex-col gap-1">
+                          <div className="max-w-[250px] w-full relative flex flex-col gap-1">
                             <FormControl>
                               <PaymentSelect
                                 value={field.value}
@@ -2144,7 +2161,7 @@ function CreateEditInvoiceForm({
                           className={
                             dueDays === "custom"
                               ? "w-full flex flex-row gap-3"
-                              : "min-w-[250px] relative flex flex-col gap-1"
+                              : "max-w-[250px] w-full relative flex flex-col gap-1"
                           }
                         >
                           <FormControl>
@@ -2258,11 +2275,15 @@ function CreateEditInvoiceForm({
               <Fragment>
                 <ButtonWithLoader
                   disabledAndLoading={!saveAndAddNewMode && invoicePending}
+                  disabled={isDeliveryNoteSaveDisabled}
                   ref={submitBtnRef}
                   onClick={() => {
                     setSaveAndAddNewMode(false);
                   }}
-                  className={cn(!editMode && "rounded-tr-none rounded-br-none")}
+                  className={cn(
+                    showGenerateInvoiceMenu &&
+                      "rounded-tr-none rounded-br-none",
+                  )}
                   intent="primary"
                   type="submit"
                 >
@@ -2277,7 +2298,7 @@ function CreateEditInvoiceForm({
                   )}{" "}
                   {!isConvertMode && t(INVOICE_TYPE_TITLE[type])}
                 </ButtonWithLoader>
-                {!editMode && (
+                {showGenerateInvoiceMenu && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <IconButton
@@ -2311,6 +2332,7 @@ function CreateEditInvoiceForm({
           {!editMode && (
             <ButtonWithLoader
               disabledAndLoading={saveAndAddNewMode && invoicePending}
+              disabled={isDeliveryNoteSaveDisabled}
               className="-order-1"
               intent="outline"
               onClick={() => {
@@ -2648,6 +2670,8 @@ const INVOICE_TYPE_DATE: Record<string, string> = {
   "delivery-note": "date",
 };
 
+// A delivery note collects no payment, so it has no entry here: the amount
+// field and the amount row on its detail view are hidden for that type.
 const INVOICE_TYPE_AMOUNT: Record<string, string> = {
   sale: "received",
   "sale-return": "paid",
@@ -2655,7 +2679,6 @@ const INVOICE_TYPE_AMOUNT: Record<string, string> = {
   "purchase-return": "received",
   "sales-order": "advance",
   "purchase-order": "advance",
-  "delivery-note": "advance",
 };
 
 const CONVERT_INVOICE_TYPE_TITLE: Record<string, string> = {
