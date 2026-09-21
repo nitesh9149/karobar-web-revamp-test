@@ -9,6 +9,7 @@ import {
   PrintIcon,
   SalesIcon,
   ShoppingCartIcon,
+  SmallPurchaseIcon,
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
@@ -269,10 +270,10 @@ const SalesTableRow = ({ sale, isQuotation, isOrder, isDeliveryNote }) => {
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
 
-  // While the delivery note setting is off, existing notes are view only: no
-  // creating, editing, converting or deleting.
+  // While the delivery note setting is off, existing notes stay editable,
+  // convertible and deletable — only raising a new one is blocked.
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
-  const isDeliveryNoteReadOnly = isDeliveryNote && !isDeliveryNoteEnabled;
+  const isDeliveryNoteCreateBlocked = isDeliveryNote && !isDeliveryNoteEnabled;
 
   const isSalesOrder = type === "sales-order";
   const isPurchaseOrder = type === "purchase-order";
@@ -352,8 +353,7 @@ const SalesTableRow = ({ sale, isQuotation, isOrder, isDeliveryNote }) => {
                     </ButtonLink>
                   )
                 : (isQuotation || isSalesOrder || isDeliveryNote) &&
-                  isPermissionCreateSale &&
-                  !isDeliveryNoteReadOnly && (
+                  isPermissionCreateSale && (
                     <ButtonLink
                       size="2"
                       intent="ghost"
@@ -403,7 +403,7 @@ const SalesTableRow = ({ sale, isQuotation, isOrder, isDeliveryNote }) => {
               <SalesTableActions
                 idx={idx}
                 type={type}
-                readOnly={isDeliveryNoteReadOnly}
+                disableCreate={isDeliveryNoteCreateBlocked}
               >
                 <IconButton
                   label="More Actions"
@@ -491,8 +491,8 @@ const SalesDialogContent = ({
   const isDeliveryNote = type === "delivery-note";
 
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
-  // While the delivery note setting is off, existing notes are view only.
-  const isDeliveryNoteReadOnly = isDeliveryNote && !isDeliveryNoteEnabled;
+  // While the delivery note setting is off, only raising a new note is blocked.
+  const isDeliveryNoteCreateBlocked = isDeliveryNote && !isDeliveryNoteEnabled;
 
   const isSaleGroup =
     type === "sale" ||
@@ -528,9 +528,7 @@ const SalesDialogContent = ({
   // A sale/purchase can be duplicated and converted into its counterpart; a
   // delivery note can be duplicated and raised into a sale.
   const showMoreActions =
-    isPermissionCreateSaleOrPurchase &&
-    (isSaleOrPurchase || isDeliveryNote) &&
-    !isDeliveryNoteReadOnly;
+    isPermissionCreateSaleOrPurchase && (isSaleOrPurchase || isDeliveryNote);
 
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
@@ -558,6 +556,9 @@ const SalesDialogContent = ({
   const totalAmount = Number(invoiceDetails?.total_amount);
 
   const receivedAmount = Number(invoiceDetails?.used_amount);
+
+  const displayTotalAmount =
+    totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount);
 
   const amountDue = totalAmount - receivedAmount;
 
@@ -881,19 +882,32 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    <li className="flex justify-between">
-                      <BodyMd className="text-default-secondary">
-                        {t("totalAmount")}:
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {currencyFormatter(
-                          totalAmount > 0
-                            ? totalAmount
-                            : Number(invoiceDetails?.total_amount),
-                        )}
-                      </BodyMd>
+                    <li
+                      className={cn(
+                        "flex justify-between",
+                        isDeliveryNote &&
+                          "border-t-[1px] border-b-[1px] py-2 border-border border-dotted",
+                      )}
+                    >
+                      {isDeliveryNote ? (
+                        <>
+                          <HeadingMd>{t("totalAmount")}:</HeadingMd>
+                          <HeadingMd>
+                            {currencyFormatter(displayTotalAmount)}
+                          </HeadingMd>
+                        </>
+                      ) : (
+                        <>
+                          <BodyMd className="text-default-secondary">
+                            {t("totalAmount")}:
+                          </BodyMd>
+                          <BodyMd className="font-medium">
+                            {currencyFormatter(displayTotalAmount)}
+                          </BodyMd>
+                        </>
+                      )}
                     </li>
-                    {!isQuotation && (
+                    {!isQuotation && !isDeliveryNote && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
                           {t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type])}{" "}
@@ -904,7 +918,7 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {amountDue > 0 && !isQuotation && (
+                    {amountDue > 0 && !isQuotation && !isDeliveryNote && (
                       <li className="flex justify-between border-t-[1px] border-b-[1px] py-2 border-border border-dotted">
                         <HeadingMd>{t("amountDue")}:</HeadingMd>
                         <HeadingMd>{currencyFormatter(amountDue)}</HeadingMd>
@@ -961,27 +975,29 @@ const SalesDialogContent = ({
                         }
                       >
                         <DropdownMenuIcon>
-                          <SalesIcon />
+                          <SmallPurchaseIcon />
                         </DropdownMenuIcon>
                         {t("convertToSale")}
                       </DropdownMenuItem>
                     )}
 
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        router.push({
-                          pathname: `${INVOICE_TYPE_LINK[type]}/create`,
-                          query: {
-                            transaction: invoiceDetails.idx,
-                          },
-                        })
-                      }
-                    >
-                      <DropdownMenuIcon>
-                        <FileCopyIcon />
-                      </DropdownMenuIcon>
-                      {t("duplicateTransaction")}
-                    </DropdownMenuItem>
+                    {!isDeliveryNoteCreateBlocked && (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          router.push({
+                            pathname: `${INVOICE_TYPE_LINK[type]}/create`,
+                            query: {
+                              transaction: invoiceDetails.idx,
+                            },
+                          })
+                        }
+                      >
+                        <DropdownMenuIcon>
+                          <FileCopyIcon />
+                        </DropdownMenuIcon>
+                        {t("duplicateTransaction")}
+                      </DropdownMenuItem>
+                    )}
 
                     {!isDeliveryNote && (
                       <DropdownMenuItem
@@ -1011,20 +1027,19 @@ const SalesDialogContent = ({
               )}
 
               <div className="flex gap-2">
-                {isPermissionDeleteSaleOrPurchase &&
-                  !isDeliveryNoteReadOnly && (
-                    <AlertDialogDeleteInvoice
-                      idx={idx}
-                      type={type}
-                      openDeleteModal={openDeleteModal}
-                      setOpenDeleteModal={setOpenDeleteModal}
-                      afterSuccess={() => {
-                        afterSuccess();
-                      }}
-                    />
-                  )}
+                {isPermissionDeleteSaleOrPurchase && (
+                  <AlertDialogDeleteInvoice
+                    idx={idx}
+                    type={type}
+                    openDeleteModal={openDeleteModal}
+                    setOpenDeleteModal={setOpenDeleteModal}
+                    afterSuccess={() => {
+                      afterSuccess();
+                    }}
+                  />
+                )}
 
-                {isPermissionEditSaleOrPurchase && !isDeliveryNoteReadOnly && (
+                {isPermissionEditSaleOrPurchase && (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <IconButton

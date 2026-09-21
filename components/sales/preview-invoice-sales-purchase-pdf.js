@@ -151,8 +151,12 @@ const InvoiceDetailsection = ({
     ? Number(invoiceDetails?.used_amount) === 0
     : false;
 
+  // A delivery note is a handover document, not a bill, so it leaves out the
+  // party's tax number and balance.
   const showPartyBalanceOnInvoice =
-    invoiceSettings?.showPartyBalanceOnInvoice && isPermissionViewParty;
+    invoiceSettings?.showPartyBalanceOnInvoice &&
+    isPermissionViewParty &&
+    !isDeliveryNote;
 
   const showBothEnglishAndNepaliDateOnInvoice =
     invoiceSettings?.showBothEnglishAndNepaliDateOnInvoice ?? false;
@@ -177,10 +181,12 @@ const InvoiceDetailsection = ({
               label={`${t("address")}:`}
               value={invoiceDetails?.party_details?.address}
             />
-            <InfoText
-              label={`${t(country.reportPanNumberTerm)}:`}
-              value={invoiceDetails?.party_details?.pan_number}
-            />
+            {!isDeliveryNote && (
+              <InfoText
+                label={`${t(country.reportPanNumberTerm)}:`}
+                value={invoiceDetails?.party_details?.pan_number}
+              />
+            )}
             {showPartyBalanceOnInvoice && (
               <InfoText
                 label={`${t("balance")}:`}
@@ -310,10 +316,12 @@ const InvoiceDetailsection = ({
             value={invoiceDetails?.party_details?.address}
           />
 
-          <InfoTextCompact
-            label={`${t(country.reportPanNumberTerm)}:`}
-            value={invoiceDetails?.party_details?.pan_number}
-          />
+          {!isDeliveryNote && (
+            <InfoTextCompact
+              label={`${t(country.reportPanNumberTerm)}:`}
+              value={invoiceDetails?.party_details?.pan_number}
+            />
+          )}
           {showPartyBalanceOnInvoice && (
             <InfoTextCompact
               label={`${t("balance")}:`}
@@ -543,7 +551,7 @@ const InvoiceTable = ({
             <PDFInvoiceTableCell flexBasis="6%">{i + 1}</PDFInvoiceTableCell>
             {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
               <PDFInvoiceTableCell flexBasis="13%">
-                {item.hs_code?.toString()?.split("")}
+                {item.hs_code ? item.hs_code.toString().split("") : "--"}
               </PDFInvoiceTableCell>
             )}
             <PDFInvoiceTableCell
@@ -677,7 +685,7 @@ const InvoiceTableCompact = ({
             </PDFInvoiceTableCellCompact>
             {!invoiceSettings?.hideHsCodeOnInvoice && country.showHSCode && (
               <PDFInvoiceTableCellCompact flexBasis="13%">
-                {item.hs_code?.toString()?.split("")}
+                {item.hs_code ? item.hs_code.toString().split("") : "--"}
               </PDFInvoiceTableCellCompact>
             )}
             <PDFInvoiceTableCellCompact
@@ -1555,7 +1563,7 @@ const ShippingDetailsSection = ({ invoiceDetails, compact = false }) => {
   const BodyText = compact ? PDFBodySmCompact : PDFBodySm;
 
   return (
-    <View style={{ ...pdfStyle.flexCol, width: "54%" }}>
+    <View style={{ ...pdfStyle.flexCol, width: compact ? "100%" : "54%" }}>
       <PDFHeadingMd {...(compact && { fontSize: 7 * scale })}>
         {t("shippingDetails")}
       </PDFHeadingMd>
@@ -1615,7 +1623,8 @@ const DeliveryAcknowledgementSection = ({ compact = false }) => {
     <View
       style={{
         ...pdfStyle.flexRow,
-        width: "64%",
+        // Compact nests this in the 60%-wide footer column, so fill it there.
+        width: compact ? "100%" : "64%",
         borderColor: "#d9d9d9",
         borderWidth: 1,
       }}
@@ -1930,7 +1939,14 @@ const CompactPreviewInvoicePdf = ({
 
         <View style={{ ...pdfStyle.justifyBetween, alignItems: "flex-start" }}>
           <View
-            style={{ ...pdfStyle.flexCol, gap: 10.5 * scale, height: "100%" }}
+            style={{
+              ...pdfStyle.flexCol,
+              gap: 10.5 * scale,
+              height: "100%",
+              // Without a width this column shrinks to its text, squeezing the
+              // delivery acknowledgement columns sized as a share of it.
+              ...(isDeliveryNote && { width: "60%" }),
+            }}
           >
             {!isDeliveryNote && (
               <AmountDetailSectionCompact invoiceDetails={invoiceDetails} />
