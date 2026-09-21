@@ -1456,7 +1456,11 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               />
-              {form.watch("shippingDetails") && (
+              {/* Shipping details are only added/edited on a delivery note. Other
+                  forms never show them, but still submit whatever the source
+                  transaction carried (e.g. a delivery note converted to a
+                  sale), so "generate delivery note pdf" keeps them. */}
+              {isDeliveryNote && form.watch("shippingDetails") && (
                 <div className="border border-border p-3 rounded-4">
                   <div className="flex justify-between items-center mb-1.5">
                     <BodySm className="font-semibold text-default">
@@ -1535,7 +1539,7 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               /> */}
-              {!isPurchaseOrder && !form.watch("shippingDetails") && (
+              {isDeliveryNote && !form.watch("shippingDetails") && (
                 <AddShippingDetailsDialog
                   onSuccess={(values) => setValue("shippingDetails", values)}
                 >

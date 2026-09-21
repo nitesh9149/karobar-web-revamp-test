@@ -1930,5 +1930,8 @@
   "generateDeliveryNotePdf": "Generate Delivery Note PDF",
   "deliveredBy": "Delivered By",
   "receivedBy": "Received By",
-  "comment": "Comment"
+  "comment": "Comment",
+  "deliveryNoteNeedsBillingItems": "A delivery note needs at least one billing item.",
+  "deliveryNoteNotForCashSale": "A delivery note can’t be generated for a cash sale. Add a party to the sale first.",
+  "deliveryNoteNeedsPartyAndBillingItems": "A delivery note needs a party and at least one billing item."
 }

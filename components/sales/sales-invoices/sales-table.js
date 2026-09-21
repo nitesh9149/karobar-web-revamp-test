@@ -587,7 +587,12 @@ const SalesDialogContent = ({
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
-  const shippingDetailLines = getShippingDetailLines(invoiceDetails);
+  // Shipping details belong to the delivery note. A sale converted from one
+  // still carries them (for "generate delivery note pdf") but doesn't show them.
+  const shippingDetailLines =
+    invoiceDetails?.type === "delivery-note"
+      ? getShippingDetailLines(invoiceDetails)
+      : null;
 
   return (
     <>
