@@ -113,12 +113,15 @@ const InvoicePdfActions = ({
   const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
   return (
     <div>
-      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+      <DropdownMenu
+        open={dropdownOpen && !disabled}
+        onOpenChange={(open) => setDropdownOpen(open && !disabled)}
+      >
         {(isPermissionEditSaleOrPurchase ||
           isPermissionDeleteSaleOrPurchase) && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <DropdownMenuTrigger asChild>
+              <DropdownMenuTrigger asChild disabled={disabled}>
                 <IconButton
                   disabled={disabled}
                   label="invoice actions"

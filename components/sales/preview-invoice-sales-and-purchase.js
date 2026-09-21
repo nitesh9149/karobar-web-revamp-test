@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { useRouter } from "next/router";
@@ -25,6 +25,7 @@ import {
 } from "./preview-invoice-sales-purchase-pdf";
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
+import { useToast } from "@/hooks/use-toast";
 import mixpanel from "@/lib/mixpanel";
 
 import { NextSeo } from "@/lib/next-seo";
@@ -115,6 +116,42 @@ const PreviewInvoice = () => {
     isA4OnlyDocument && isThermalPageSize
       ? "a4"
       : invoiceSettings?.printPageSize;
+
+  // A delivery note lists the goods handed over to a party, so it can't be made
+  // off a cash sale (no party) or one without billing items (an amount-only
+  // sale). Tell the user why and send them back to where they came from.
+  const isDeliveryNoteDocument =
+    documentKind === "delivery-note" && !!invoiceDetails;
+  const isMissingBillingItems =
+    isDeliveryNoteDocument && !(invoiceDetails.items?.length > 0);
+  // a cash transaction is saved with an empty party
+  const isMissingParty = isDeliveryNoteDocument && !invoiceDetails.party;
+
+  const isDeliveryNoteBlocked = isMissingBillingItems || isMissingParty;
+
+  const deliveryNoteBlockedMessage =
+    isMissingParty && isMissingBillingItems
+      ? "deliveryNoteNeedsPartyAndBillingItems"
+      : isMissingParty
+        ? "deliveryNoteNotForCashSale"
+        : "deliveryNoteNeedsBillingItems";
+
+  const { toast } = useToast();
+  const hasRedirectedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isDeliveryNoteBlocked || hasRedirectedRef.current) return;
+    hasRedirectedRef.current = true;
+    toast({
+      intent: "destructiveOutline",
+      title: t(deliveryNoteBlockedMessage),
+    });
+    // Opened directly (no history to return to): stay here with the pdf
+    // actions disabled rather than jumping somewhere unexpected.
+    if (window.history.length > 1) router.back();
+  }, [isDeliveryNoteBlocked, deliveryNoteBlockedMessage, router, t, toast]);
+
+  const isPdfActionBlocked = isLoading || isDeliveryNoteBlocked;
 
   // usePDFStyle reads the page size off the settings in the bridge context, so
   // these documents have to be handed the corrected size, not the roll one.
@@ -217,13 +254,18 @@ const PreviewInvoice = () => {
               fileName={`${invoiceDetails?.party_details?.name || t("cash")} ${
                 translatedInvoiceTypeTitle
               }.pdf`}
+              // the link, not the button, triggers the download
+              style={
+                isDeliveryNoteBlocked ? { pointerEvents: "none" } : undefined
+              }
             >
               {({ loading, error }) => (
                 <button
+                  disabled={isDeliveryNoteBlocked}
                   className={cn(
                     buttonVariants({
                       size: 2,
-                      disabled: isLoading || !!loading || !!error,
+                      disabled: isPdfActionBlocked || !!loading || !!error,
                     }),
                   )}
                   onClick={() => {
@@ -256,11 +298,12 @@ const PreviewInvoice = () => {
             >
               {({ url, loading, error }) => (
                 <button
+                  disabled={isDeliveryNoteBlocked}
                   className={cn(
                     buttonVariants({
                       size: 2,
                       intent: "outline",
-                      disabled: isLoading || !!loading || !!error,
+                      disabled: isPdfActionBlocked || !!loading || !!error,
                       className: "cursor-pointer",
                     }),
                   )}
