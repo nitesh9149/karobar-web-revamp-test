@@ -12,6 +12,7 @@ import {
   InputwithIcons,
   PositiveDecimalInput,
 } from "@/components/ui/input";
+import { HSCodeInput, HS_CODE_MAX_LENGTH } from "@/components/hs-code-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -897,9 +898,8 @@ export const AddItemForm = ({
                     <FormItem className="relative">
                       <FormLabel>{t("hsCode")}</FormLabel>
                       <FormControl>
-                        <Input
+                        <HSCodeInput
                           placeholder={t("enterHSCode")}
-                          maxLength="10"
                           {...field}
                         />
                       </FormControl>
@@ -1066,7 +1066,10 @@ function useAddInventoryFormSchema() {
         .max(20, { message: t("itemCodeLimit") })
 
         .optional(),
-      hsCode: z.string().optional(),
+      hsCode: z
+        .string()
+        .max(HS_CODE_MAX_LENGTH, { message: t("hsCodeLimit") })
+        .optional(),
       description: z
         .string()
         .max(300, { message: t("itemDescriptionLimit") })

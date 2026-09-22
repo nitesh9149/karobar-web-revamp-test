@@ -56,6 +56,12 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
     },
   });
 
+  // Save stays off until at least one field holds a real value, so a blank or
+  // whitespace-only form cannot be saved.
+  const hasShippingDetails = Object.values(form.watch() ?? {}).some((value) =>
+    String(value ?? "").trim(),
+  );
+
   function onSubmit(values) {
     onSuccessForm(values);
   }
@@ -80,6 +86,7 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
                       intent="transparent"
                       placeholder="enterShippingAddress"
                       autoComplete="off"
+                      maxLength={150}
                       {...field}
                     />
                   </FormControl>
@@ -118,6 +125,7 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
                         intent="transparent"
                         placeholder="enterDriverName"
                         autoComplete="off"
+                        maxLength={50}
                         {...field}
                       />
                     </FormControl>
@@ -154,7 +162,11 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
           <DialogClose asChild>
             <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
-          <ButtonWithLoader intent="primary" type="submit">
+          <ButtonWithLoader
+            intent="primary"
+            type="submit"
+            disabled={!hasShippingDetails}
+          >
             {t("save")}
           </ButtonWithLoader>
         </DialogFooterBordered>

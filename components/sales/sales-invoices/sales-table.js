@@ -9,6 +9,7 @@ import {
   PrintIcon,
   SalesIcon,
   ShoppingCartIcon,
+  SmallPurchaseIcon,
   TrashIcon,
   VerticalDotIcon,
 } from "@/components/icons";
@@ -24,6 +25,7 @@ import {
 } from "@/components/ui/table";
 import {
   BodyMd,
+  BodySm,
   BodyXs,
   HeadingMd,
   HeadingSm,
@@ -40,6 +42,7 @@ import {
   capitalize,
   cn,
   getDueDuration,
+  getShippingDetailLines,
   getTransactionStatusTransKey,
   isCurrentBusinessArchived,
 } from "@/utils";
@@ -96,6 +99,8 @@ import {
   useDeleteQuotation,
   useDeleteSales,
 } from "@/query-mutations/sales";
+import { useDeleteDeliveryNote } from "@/features/delivery-note/queries-mutations";
+import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
 import { BALANCE_CLASSNAME_MAPPINGS } from "@/features/parties/constants";
 import { getPartyStatus } from "@/features/parties/utils";
 import { BALANCE_LABEL_MAPPINGS } from "@/features/parties/components/parties-card";
@@ -144,6 +149,9 @@ function SalesTable({
   // Sales/purchase orders share the same list layout (no status badge, a "Due"
   // column, and an order-specific action cell).
   const isOrder = type === "sales-order" || type === "purchase-order";
+  // A delivery note carries no payment, so it drops the status badge and shows
+  // its due date where the paid types show the unpaid amount.
+  const isDeliveryNote = type === "delivery-note";
 
   useEffect(() => {
     if (hasNextPage && inView) {
@@ -160,11 +168,19 @@ function SalesTable({
               <TableHead>{t(INVOICE_TYPE_NUMBER[type])}</TableHead>
               <TableHead>{t("partyName")}</TableHead>
               <TableHead>{t("date")}</TableHead>
-              {!isQuotation && !isOrder && <TableHead>{t("status")}</TableHead>}
+              {!isQuotation && !isOrder && !isDeliveryNote && (
+                <TableHead>{t("status")}</TableHead>
+              )}
               <TableHead>{t("totalAmount")}</TableHead>
               <TableHead>
                 {t(
-                  isQuotation ? "validUpto" : isOrder ? "due" : "unpaidAmount",
+                  isQuotation
+                    ? "validUpto"
+                    : isOrder
+                      ? "due"
+                      : isDeliveryNote
+                        ? "dueDate"
+                        : "unpaidAmount",
                 )}
               </TableHead>
               {!isCurrentBusinessArchived() && (
@@ -180,6 +196,7 @@ function SalesTable({
                   sale={sale}
                   isQuotation={isQuotation}
                   isOrder={isOrder}
+                  isDeliveryNote={isDeliveryNote}
                 />
               ))
             ) : (
@@ -212,7 +229,7 @@ function ViewDueAmountAndPeriod({ totalAmount, usedAmount, dueDate }) {
   );
 }
 
-const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
+const SalesTableRow = ({ sale, isQuotation, isOrder, isDeliveryNote }) => {
   const { t } = useTranslation();
   const [showSalesDialog, setShowSalesDialog] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
@@ -242,7 +259,8 @@ const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
     type === "sale" ||
     type === "sale-return" ||
     type === "estimate" ||
-    type === "sales-order"
+    type === "sales-order" ||
+    type === "delivery-note"
       ? "view_sale"
       : "view_purchase";
 
@@ -251,6 +269,11 @@ const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
+
+  // While the delivery note setting is off, existing notes stay editable,
+  // convertible and deletable — only raising a new one is blocked.
+  const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
+  const isDeliveryNoteCreateBlocked = isDeliveryNote && !isDeliveryNoteEnabled;
 
   const isSalesOrder = type === "sales-order";
   const isPurchaseOrder = type === "purchase-order";
@@ -279,7 +302,7 @@ const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
         <TableCell>
           <DateTooltip date={date} />
         </TableCell>
-        {!isQuotation && !isOrder && (
+        {!isQuotation && !isOrder && !isDeliveryNote && (
           <TableCell>
             <Badge
               intent={TRANSACTION_STATUS_BADGE_INTENT_MAPPING[statusTransKey]}
@@ -290,7 +313,7 @@ const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
         )}
         <TableCell>{currencyFormatter(total_amount)}</TableCell>
         <TableCell>
-          {isQuotation ? (
+          {isQuotation || isDeliveryNote ? (
             <>
               {due_date ? <DateTooltip date={due_date} /> : TABLE_FALLBACK_TEXT}
             </>
@@ -305,7 +328,9 @@ const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
         </TableCell>
         {!isCurrentBusinessArchived() && (
           <TableCell
-            className={isQuotation || isOrder ? "w-[250px] pl-0" : ""}
+            className={
+              isQuotation || isOrder || isDeliveryNote ? "w-[250px] pl-0" : ""
+            }
             onClick={(e) => e.stopPropagation()}
           >
             <div className="gap-x-6 flex items-center justify-end w-fit">
@@ -327,17 +352,19 @@ const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
                       {t("convertToPurchase")}
                     </ButtonLink>
                   )
-                : (isQuotation || isSalesOrder) &&
+                : (isQuotation || isSalesOrder || isDeliveryNote) &&
                   isPermissionCreateSale && (
                     <ButtonLink
                       size="2"
                       intent="ghost"
-                      className="min-w-[10rem]"
+                      className="min-w-[10rem] whitespace-nowrap"
                       iconStart={AutoRenewIcon}
                       href={
                         isSalesOrder
                           ? `/sales-order/convert-to-sale/${idx}`
-                          : `/quotations/convert-to-sale/${idx}`
+                          : isDeliveryNote
+                            ? `/delivery-note/convert-to-sale/${idx}`
+                            : `/quotations/convert-to-sale/${idx}`
                       }
                       onClick={() => {
                         mixpanel.trackViewTransactionAction({
@@ -373,7 +400,11 @@ const SalesTableRow = ({ sale, isQuotation, isOrder }) => {
                   />
                 </Tooltip>
               )}
-              <SalesTableActions idx={idx} type={type}>
+              <SalesTableActions
+                idx={idx}
+                type={type}
+                disableCreate={isDeliveryNoteCreateBlocked}
+              >
                 <IconButton
                   label="More Actions"
                   intent="neutralSoft"
@@ -457,21 +488,23 @@ const SalesDialogContent = ({
   const decimalFormatter = useDecimalPlaceFormatter();
 
   const isQuotation = type === "estimate";
+  const isDeliveryNote = type === "delivery-note";
 
-  const createPermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "create_sale"
-      : "create_purchase";
+  const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
+  // While the delivery note setting is off, only raising a new note is blocked.
+  const isDeliveryNoteCreateBlocked = isDeliveryNote && !isDeliveryNoteEnabled;
 
-  const editPermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "edit_sale"
-      : "edit_purchase";
+  const isSaleGroup =
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "estimate" ||
+    type === "delivery-note";
 
-  const deletePermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "delete_sale"
-      : "delete_purchase";
+  const createPermissionKey = isSaleGroup ? "create_sale" : "create_purchase";
+
+  const editPermissionKey = isSaleGroup ? "edit_sale" : "edit_purchase";
+
+  const deletePermissionKey = isSaleGroup ? "delete_sale" : "delete_purchase";
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
 
@@ -491,6 +524,11 @@ const SalesDialogContent = ({
   const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
 
   const isSaleOrPurchase = type === "sale" || type === "purchase";
+
+  // A sale/purchase can be duplicated and converted into its counterpart; a
+  // delivery note can be duplicated and raised into a sale.
+  const showMoreActions =
+    isPermissionCreateSaleOrPurchase && (isSaleOrPurchase || isDeliveryNote);
 
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
@@ -519,6 +557,9 @@ const SalesDialogContent = ({
 
   const receivedAmount = Number(invoiceDetails?.used_amount);
 
+  const displayTotalAmount =
+    totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount);
+
   const amountDue = totalAmount - receivedAmount;
 
   const contextValues = {
@@ -546,6 +587,12 @@ const SalesDialogContent = ({
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
+  // Shipping details belong to the delivery note. A sale converted from one
+  // still carries them (for "generate delivery note pdf") but doesn't show them.
+  const shippingDetailLines =
+    invoiceDetails?.type === "delivery-note"
+      ? getShippingDetailLines(invoiceDetails)
+      : null;
 
   return (
     <>
@@ -748,6 +795,17 @@ const SalesDialogContent = ({
                       </div>
                     )}
 
+                    {shippingDetailLines && (
+                      <div>
+                        <BodySm className="text-default font-semibold mb-2">
+                          {t("shippingDetails")}
+                        </BodySm>
+                        {shippingDetailLines.map((line, index) => (
+                          <BodySm key={index}>{line}</BodySm>
+                        ))}
+                      </div>
+                    )}
+
                     {invoiceDetails?.images.length > 0 && (
                       <div>
                         <HeadingSm className="mb-1">{t("images")}</HeadingSm>
@@ -829,19 +887,32 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    <li className="flex justify-between">
-                      <BodyMd className="text-default-secondary">
-                        {t("totalAmount")}:
-                      </BodyMd>
-                      <BodyMd className="font-medium">
-                        {currencyFormatter(
-                          totalAmount > 0
-                            ? totalAmount
-                            : Number(invoiceDetails?.total_amount),
-                        )}
-                      </BodyMd>
+                    <li
+                      className={cn(
+                        "flex justify-between",
+                        isDeliveryNote &&
+                          "border-t-[1px] border-b-[1px] py-2 border-border border-dotted",
+                      )}
+                    >
+                      {isDeliveryNote ? (
+                        <>
+                          <HeadingMd>{t("totalAmount")}:</HeadingMd>
+                          <HeadingMd>
+                            {currencyFormatter(displayTotalAmount)}
+                          </HeadingMd>
+                        </>
+                      ) : (
+                        <>
+                          <BodyMd className="text-default-secondary">
+                            {t("totalAmount")}:
+                          </BodyMd>
+                          <BodyMd className="font-medium">
+                            {currencyFormatter(displayTotalAmount)}
+                          </BodyMd>
+                        </>
+                      )}
                     </li>
-                    {!isQuotation && (
+                    {!isQuotation && !isDeliveryNote && (
                       <li className="flex justify-between">
                         <BodyMd className="text-default-secondary">
                           {t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type])}{" "}
@@ -852,7 +923,7 @@ const SalesDialogContent = ({
                         </BodyMd>
                       </li>
                     )}
-                    {amountDue > 0 && !isQuotation && (
+                    {amountDue > 0 && !isQuotation && !isDeliveryNote && (
                       <li className="flex justify-between border-t-[1px] border-b-[1px] py-2 border-border border-dotted">
                         <HeadingMd>{t("amountDue")}:</HeadingMd>
                         <HeadingMd>{currencyFormatter(amountDue)}</HeadingMd>
@@ -866,8 +937,7 @@ const SalesDialogContent = ({
           {!isCurrentBusinessArchived() && (
             <DialogFooterBordered
               className={
-                (isQuotation && isPermissionCreateSale) ||
-                (isPermissionCreateSaleOrPurchase && isSaleOrPurchase)
+                (isQuotation && isPermissionCreateSale) || showMoreActions
                   ? "justify-between"
                   : "justify-end"
               }
@@ -876,7 +946,7 @@ const SalesDialogContent = ({
                 <ButtonLink
                   size="2"
                   intent="ghost"
-                  className="min-w-[10rem]"
+                  className="min-w-[10rem] whitespace-nowrap"
                   iconStart={AutoRenewIcon}
                   href={`/quotations/convert-to-sale/${idx}`}
                   onClick={() => {
@@ -890,7 +960,7 @@ const SalesDialogContent = ({
                 </ButtonLink>
               )}
 
-              {isPermissionCreateSaleOrPurchase && isSaleOrPurchase && (
+              {showMoreActions && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -903,43 +973,60 @@ const SalesDialogContent = ({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" side="top">
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        router.push({
-                          pathname: `${INVOICE_TYPE_LINK[type]}/create`,
-                          query: {
-                            transaction: invoiceDetails.idx,
-                          },
-                        })
-                      }
-                    >
-                      <DropdownMenuIcon>
-                        <FileCopyIcon />
-                      </DropdownMenuIcon>
-                      {t("duplicateTransaction")}
-                    </DropdownMenuItem>
+                    {isDeliveryNote && (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          router.push(`/delivery-note/convert-to-sale/${idx}`)
+                        }
+                      >
+                        <DropdownMenuIcon>
+                          <SmallPurchaseIcon />
+                        </DropdownMenuIcon>
+                        {t("convertToSale")}
+                      </DropdownMenuItem>
+                    )}
 
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        router.push({
-                          pathname: `${CONVERT_INVOICE_TYPE_LINK[type]}/create`,
-                          query: {
-                            transaction: invoiceDetails.idx,
-                          },
-                        })
-                      }
-                    >
-                      <DropdownMenuIcon>
-                        {type === "purchase" ? (
-                          <ShoppingCartIcon />
-                        ) : (
-                          <SalesIcon />
-                        )}
-                      </DropdownMenuIcon>
-                      {t("convertToTextFill", {
-                        text: convertedInvoiceTypeTitle,
-                      })}
-                    </DropdownMenuItem>
+                    {!isDeliveryNoteCreateBlocked && (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          router.push({
+                            pathname: `${INVOICE_TYPE_LINK[type]}/create`,
+                            query: {
+                              transaction: invoiceDetails.idx,
+                            },
+                          })
+                        }
+                      >
+                        <DropdownMenuIcon>
+                          <FileCopyIcon />
+                        </DropdownMenuIcon>
+                        {t("duplicateTransaction")}
+                      </DropdownMenuItem>
+                    )}
+
+                    {!isDeliveryNote && (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          router.push({
+                            pathname: `${CONVERT_INVOICE_TYPE_LINK[type]}/create`,
+                            query: {
+                              transaction: invoiceDetails.idx,
+                            },
+                          })
+                        }
+                      >
+                        <DropdownMenuIcon>
+                          {type === "purchase" ? (
+                            <ShoppingCartIcon />
+                          ) : (
+                            <SalesIcon />
+                          )}
+                        </DropdownMenuIcon>
+                        {t("convertToTextFill", {
+                          text: convertedInvoiceTypeTitle,
+                        })}
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -1072,10 +1159,24 @@ const AlertDialogDeleteInvoice = ({
     },
   });
 
+  const deleteDeliveryNoteMutation = useDeleteDeliveryNote({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: t("deletedSuccessfully", {
+          text: t(INVOICE_TYPE_MESSAGE_TITLE[type]),
+        }),
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
-    deletePurchaseMutation.isPending;
+    deletePurchaseMutation.isPending ||
+    deleteDeliveryNoteMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -1093,6 +1194,9 @@ const AlertDialogDeleteInvoice = ({
         break;
       case "purchase-return":
         deletePurchaseMutation.mutate(idx);
+        break;
+      case "delivery-note":
+        deleteDeliveryNoteMutation.mutate(idx);
     }
   }
 

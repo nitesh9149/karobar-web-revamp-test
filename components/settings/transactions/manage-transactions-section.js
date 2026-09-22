@@ -403,6 +403,12 @@ function getTransactionOptions(canEnableOtherIncomeTransaction) {
       trackingName: "incomeTransaction",
     },
     {
+      title: "deliveryNote",
+      value: "enableDeliveryNote",
+      mutateValue: "enable_delivery_note",
+      trackingName: "deliveryNote",
+    },
+    {
       title: "salesPurchaseOrder",
       value: "enableSalesPurchaseOrder",
       mutateValue: "enable_sales_purchase_order",
@@ -435,5 +441,9 @@ const prefixLinks = [
   {
     title: "purchaseOrderPrefix",
     href: "/settings/feature-settings/transactions/prefix/purchase-order",
+  },
+  {
+    title: "deliveryNotePrefix",
+    href: "/settings/feature-settings/transactions/prefix/delivery-note",
   },
 ];

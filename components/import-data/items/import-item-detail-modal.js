@@ -18,17 +18,23 @@ import { useToast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import {
-  getInitialValues,
-  transformErrors,
-} from "../parties/import-party-detail-modal";
+import { getInitialValues } from "../parties/import-party-detail-modal";
 import { useItemBulkCreate } from "@/query-mutations/items";
 import { useShallow } from "zustand/react/shallow";
-import { useMemo } from "react";
+import { useState } from "react";
 import { useBusinessStore } from "@/stores/business";
 import { InputWithCurrencyPrefix } from "@/components/input-with-currency-prefix";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { ImportUnitCombobox } from "./import-unit-combobox";
+import { toItemBulkPayload } from "./item-import-payload";
+import {
+  CONVERSION_RATE_DECIMAL_PLACES,
+  ITEM_CODE_MAX_LENGTH,
+  translateItemImportError,
+  validateItemRow,
+} from "./item-import-validation";
+import { HSCodeInput } from "@/components/hs-code-input";
 
 function ImportItemDetailModal({ children, ...props }) {
   return (
@@ -47,11 +53,36 @@ const backendToFrontEndItemsMap = {
   category: "itemCategory",
   sales_price: "salesPrice",
   purchase_price: "purchasePrice",
+  code: "itemCode",
   opening_stock: "openingStock",
+  primary_unit: "primaryUnit",
+  secondary_unit: "secondaryUnit",
+  conversion_rate: "conversionRate",
+  market_price: "mrpPrice",
+  wholesale_price: "wholesalePrice",
+  wholesale_quantity: "wholesaleQuantity",
+  secondary_unit_sales_price: "secondaryUnitSalesPrice",
   low_stock: "lowStock",
   hs_code: "hsCode",
-  code: "itemCode",
+  description: "description",
 };
+
+//converts form values back to the row shape used by the import table
+const formValuesToRow = (values) =>
+  Object.entries(backendToFrontEndItemsMap).reduce((acc, [back, front]) => {
+    acc[back] = values[front];
+    return acc;
+  }, {});
+
+//error cells of the row carry the backend message to show in the form
+const getFormErrors = (itemData) =>
+  Object.entries(itemData).reduce((acc, [key, cell]) => {
+    const formKey = backendToFrontEndItemsMap[key];
+    if (formKey && cell && typeof cell === "object" && cell.type === "error") {
+      acc[formKey] = { type: "custom", message: cell.formMessage };
+    }
+    return acc;
+  }, {});
 
 function ImportItemDetailForm({
   afterSubmit,
@@ -60,7 +91,6 @@ function ImportItemDetailForm({
   updateRow,
   deleteRow,
   itemData,
-  errors = {},
 }) {
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -73,82 +103,81 @@ function ImportItemDetailForm({
     })),
   );
 
-  const memoizedErrors = useMemo(() => {
-    return transformErrors(errors, backendToFrontEndItemsMap);
-  }, [errors]);
+  //kept in state so the reference stays stable while the dialog is open
+  const [formErrors] = useState(() => getFormErrors(itemData));
 
   // Get initial values from itemData
   const initialValues = getInitialValues(itemData);
-  const schema = useSchema();
+  //digit/decimal limits and unit/wholesale pairings are checked here, the
+  //rest come from the item bulk create check
+  const schema = useSchema({
+    amountLength: country?.amountLength,
+    quantityDecimalPlaces: inventorySettings?.decimalPlaces,
+    showHSCode: country?.showHSCode,
+  });
   const form = useForm({
-    errors: memoizedErrors,
+    errors: formErrors,
     resolver: zodResolver(schema),
     defaultValues: {
       name: initialValues?.name?.toString() || "",
+      itemCategory: initialValues?.category?.toString() || "",
       salesPrice: initialValues?.sales_price || 0,
       purchasePrice: initialValues?.purchase_price || 0,
-      itemCategory: initialValues?.category?.toString() || "",
-      openingStock: initialValues?.opening_stock || 0,
-      lowStock: initialValues?.low_stock || 0,
-      description: initialValues?.description?.toString() || "",
       itemCode: initialValues?.code?.toString() || "",
+      openingStock: initialValues?.opening_stock || 0,
+      primaryUnit: initialValues?.primary_unit?.toString() || "",
+      secondaryUnit: initialValues?.secondary_unit?.toString() || "",
+      conversionRate: initialValues?.conversion_rate,
+      mrpPrice: initialValues?.market_price,
+      wholesalePrice: initialValues?.wholesale_price,
+      wholesaleQuantity: initialValues?.wholesale_quantity,
+      secondaryUnitSalesPrice: initialValues?.secondary_unit_sales_price,
+      lowStock: initialValues?.low_stock || 0,
       hsCode: initialValues?.hs_code?.toString() || "",
+      description: initialValues?.description?.toString() || "",
     },
   });
+
+  function setBackendErrors(errorObj) {
+    for (let key of Object.keys(errorObj ?? {})) {
+      const formKey = backendToFrontEndItemsMap[key];
+      if (!formKey) continue;
+      form.setError(
+        formKey,
+        {
+          type: "custom",
+          message: errorObj[key][0],
+        },
+        { shouldFocus: true },
+      );
+    }
+  }
+
+  function getModifiedValues() {
+    const row = formValuesToRow(form.getValues());
+    return {
+      ...row,
+      sales_price: row.sales_price || 0,
+      purchase_price: row.purchase_price || 0,
+      opening_stock: row.opening_stock || 0,
+      low_stock: row.low_stock || 0,
+    };
+  }
 
   const checkItemMutation = useItemBulkCreate({
     onSuccess: (response) => {
       //since error is provided in success status extracting error
       if (response?.detail?.errors?.length > 0) {
-        const errorObj = response?.detail?.errors?.[0]?.[rowId];
-        for (let key of Object.keys(errorObj)) {
-          form.setError(
-            backendToFrontEndItemsMap[key],
-            {
-              type: "custom",
-              message: errorObj[key][0],
-            },
-            { shouldFocus: true },
-          );
-        }
+        setBackendErrors(response?.detail?.errors?.[0]?.[rowId]);
       } else {
         //since we have to set it to the table
-        const modifiedValues = {
-          name: form.getValues().name,
-          category: form.getValues().itemCategory,
-          sales_price: form.getValues().salesPrice || 0,
-          purchase_price: form.getValues().purchasePrice || 0,
-          low_stock: form.getValues().lowStock || 0,
-          opening_stock: form.getValues().openingStock || 0,
-          code: form.getValues().itemCode,
-          hs_code: form.getValues().hsCode,
-          description: form.getValues().description,
-        };
-        updateRow(rowId, modifiedValues);
+        updateRow(rowId, getModifiedValues());
         afterSubmit();
       }
     },
     onError: ({ response }) => {
       const errorObj = response?.data?.detail;
-      const backendToFrontEndMap = {
-        name: "name",
-        category: "itemCategory",
-        sales_price: "salesPrice",
-        purchase_price: "purchasePrice",
-        low_stock: "lowStock",
-        opening_stock: "openingStock",
-        hs_code: "hsCode",
-      };
-      for (let key of Object.keys(errorObj)) {
-        form.setError(
-          backendToFrontEndMap[key],
-          {
-            type: "custom",
-            message: errorObj[key][0],
-          },
-          { shouldFocus: true },
-        );
-      }
+      setBackendErrors(errorObj);
       const message =
         errorObj?.non_field_errors?.[0] ?? errorObj?.field_errors?.[0];
       if (message) {
@@ -161,33 +190,155 @@ function ImportItemDetailForm({
       return;
     },
   });
-  async function onSubmit(values) {
-    const {
-      name,
-      itemCategory,
-      openingStock,
-      lowStock,
-      salesPrice,
-      purchasePrice,
-      itemCode,
-      hsCode,
-    } = values;
 
-    checkItemMutation.mutate([
-      {
-        meta: { serial: null, batch: null },
-        local_id: rowId,
-        name,
-        opening_stock: openingStock,
-        sales_price: salesPrice,
-        purchase_price: purchasePrice,
-        low_stock: lowStock,
-        category: itemCategory,
-        hs_code: hsCode,
-        code: itemCode,
-      },
-    ]);
+  async function onSubmit() {
+    checkItemMutation.mutate(
+      toItemBulkPayload([
+        {
+          meta: { serial: null, batch: null },
+          local_id: rowId,
+          ...getModifiedValues(),
+        },
+      ]),
+    );
   }
+
+  const clearUnitErrors = () =>
+    form.clearErrors([
+      "primaryUnit",
+      "secondaryUnit",
+      "conversionRate",
+      "secondaryUnitSalesPrice",
+    ]);
+
+  const clearWholesaleErrors = () =>
+    form.clearErrors(["wholesalePrice", "wholesaleQuantity"]);
+
+  const textField = (name, label, placeholder, maxLength) => (
+    <FormField
+      name={name}
+      control={form.control}
+      render={({ field: { onChange, ...rest } }) => (
+        <FormItem>
+          <FormLabel>{t(label)}</FormLabel>
+          <FormControl>
+            <Input
+              intent="transparent"
+              placeholder={placeholder}
+              maxLength={maxLength}
+              onChange={(e) => {
+                onChange(e.target.value);
+                form.clearErrors(name);
+              }}
+              {...rest}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const priceField = (name, label, placeholder, clearErrors) => (
+    <FormField
+      name={name}
+      control={form.control}
+      render={({ field: { onChange, ...rest } }) => (
+        <FormItem>
+          <FormLabel>{t(label)}</FormLabel>
+          <FormControl>
+            <InputWithCurrencyPrefix
+              intent="transparent"
+              placeholder={placeholder}
+              onChange={(value) => {
+                onChange(value);
+                clearErrors ? clearErrors() : form.clearErrors(name);
+              }}
+              {...rest}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const quantityField = (
+    name,
+    label,
+    placeholder,
+    clearErrors,
+    decimalPlace = inventorySettings.decimalPlaces,
+  ) => (
+    <FormField
+      name={name}
+      control={form.control}
+      render={({ field: { onChange, ...rest } }) => (
+        <FormItem>
+          <FormLabel>{t(label)}</FormLabel>
+          <FormControl>
+            <PositiveDecimalInput
+              decimalPlace={decimalPlace}
+              intent="transparent"
+              placeholder={placeholder}
+              onChange={(value) => {
+                onChange(value);
+                clearErrors ? clearErrors() : form.clearErrors(name);
+              }}
+              {...rest}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const hsCodeField = (
+    <FormField
+      name="hsCode"
+      control={form.control}
+      render={({ field: { onChange, ...rest } }) => (
+        <FormItem>
+          <FormLabel>{t("hsCode")}</FormLabel>
+          <FormControl>
+            <HSCodeInput
+              intent="transparent"
+              placeholder="enterHSCode"
+              onChange={(value) => {
+                onChange(value);
+                form.clearErrors("hsCode");
+              }}
+              {...rest}
+            />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const unitField = (name, label, placeholder) => (
+    <FormField
+      name={name}
+      control={form.control}
+      render={({ field: { onChange, value, ref } }) => (
+        <FormItem>
+          <FormLabel>{t(label)}</FormLabel>
+          <ImportUnitCombobox
+            ref={ref}
+            value={value}
+            placeholder={placeholder}
+            onChange={(unit) => {
+              onChange(unit);
+              clearUnitErrors();
+            }}
+          />
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
 
   return (
     <Form {...form}>
@@ -198,199 +349,48 @@ function ImportItemDetailForm({
       >
         <DialogContentBorderedScrollableArea>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <FormField
-              name="name"
-              control={form.control}
-              render={({ field: { onChange, ...rest } }) => (
-                <FormItem>
-                  <FormLabel>{t("itemName")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      intent="transparent"
-                      placeholder="enterItemName"
-                      onChange={(e) => {
-                        onChange(e.target.value);
-                        form.clearErrors("name");
-                      }}
-                      {...rest}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              name="itemCategory"
-              control={form.control}
-              render={({ field: { onChange, ...rest } }) => (
-                <FormItem>
-                  <FormLabel>{t("itemCategory")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      intent="transparent"
-                      placeholder="enterItemCategory"
-                      onChange={(e) => {
-                        onChange(e.target.value);
-                        form.clearErrors("itemCategory");
-                      }}
-                      {...rest}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              name="salesPrice"
-              control={form.control}
-              render={({ field: { onChange, ...rest } }) => (
-                <FormItem>
-                  <FormLabel>{t("salesPrice")}</FormLabel>
-                  <FormControl>
-                    <InputWithCurrencyPrefix
-                      intent="transparent"
-                      placeholder="enterSalesPrice"
-                      onChange={(value) => {
-                        onChange(value);
-                        form.clearErrors("salesPrice");
-                      }}
-                      {...rest}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              name="purchasePrice"
-              control={form.control}
-              render={({ field: { onChange, ...rest } }) => (
-                <FormItem>
-                  <FormLabel>{t("purchasePrice")}</FormLabel>
-                  <FormControl>
-                    <InputWithCurrencyPrefix
-                      intent="transparent"
-                      placeholder="enterPurchasePrice"
-                      onChange={(value) => {
-                        onChange(value);
-                        form.clearErrors("purchasePrice");
-                      }}
-                      {...rest}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              name="openingStock"
-              control={form.control}
-              render={({ field: { onChange, ...rest } }) => (
-                <FormItem>
-                  <FormLabel>{t("openingStock")}</FormLabel>
-                  <FormControl>
-                    <PositiveDecimalInput
-                      decimalPlace={inventorySettings.decimalPlaces}
-                      intent="transparent"
-                      placeholder="enterOpeningStock"
-                      onChange={(value) => {
-                        onChange(value);
-                        form.clearErrors("openingStock");
-                      }}
-                      {...rest}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              name="lowStock"
-              control={form.control}
-              render={({ field: { onChange, ...rest } }) => (
-                <FormItem>
-                  <FormLabel>{t("lowStock")}</FormLabel>
-                  <FormControl>
-                    <PositiveDecimalInput
-                      decimalPlace={inventorySettings.decimalPlaces}
-                      intent="transparent"
-                      placeholder="enterLowStock"
-                      onChange={(value) => {
-                        onChange(value);
-                        form.clearErrors("lowStock");
-                      }}
-                      {...rest}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              name="itemCode"
-              control={form.control}
-              render={({ field: { onChange, ...rest } }) => (
-                <FormItem>
-                  <FormLabel>{t("itemCode")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      intent="transparent"
-                      placeholder="enterItemCode"
-                      onChange={(e) => {
-                        onChange(e.target.value);
-                        form.clearErrors("itemCode");
-                      }}
-                      {...rest}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {country.showHSCode && (
-              <FormField
-                name="hsCode"
-                control={form.control}
-                render={({ field: { onChange, ...rest } }) => (
-                  <FormItem>
-                    <FormLabel>{t("hsCode")}</FormLabel>
-                    <FormControl>
-                      <Input
-                        intent="transparent"
-                        placeholder="enterHSCode"
-                        onChange={(e) => {
-                          onChange(e.target.value);
-                          form.clearErrors("hsCode");
-                        }}
-                        {...rest}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            {textField("name", "itemName", "enterItemName")}
+            {textField("itemCategory", "category", "enterCategoryName")}
+            {priceField("salesPrice", "salesPrice", "enterSalesPrice")}
+            {priceField("purchasePrice", "purchasePrice", "enterPurchasePrice")}
+            {textField(
+              "itemCode",
+              "itemCode",
+              "enterItemCode",
+              ITEM_CODE_MAX_LENGTH,
             )}
-
-            <FormField
-              name="description"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem className="col-span-full">
-                  <FormLabel>{t("description")}</FormLabel>
-                  <FormControl>
-                    <Input
-                      intent="transparent"
-                      placeholder="enterDescription"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {quantityField("openingStock", "openingStock", "enterOpeningStock")}
+            {unitField("primaryUnit", "primaryUnit", "selectPrimaryUnit")}
+            {unitField("secondaryUnit", "secondaryUnit", "selectSecondaryUnit")}
+            {quantityField(
+              "conversionRate",
+              "conversionRate",
+              "enterConversionRate",
+              clearUnitErrors,
+              CONVERSION_RATE_DECIMAL_PLACES,
+            )}
+            {priceField("mrpPrice", "mrpPrice", "enterMrpPrice")}
+            {priceField(
+              "wholesalePrice",
+              "wholesalePrice",
+              "wholesalePricePlaceholder",
+              clearWholesaleErrors,
+            )}
+            {quantityField(
+              "wholesaleQuantity",
+              "minWholesaleQuantity",
+              "minWholesaleQtyPlaceholder",
+              clearWholesaleErrors,
+            )}
+            {priceField(
+              "secondaryUnitSalesPrice",
+              "secondaryUnitSalePrice",
+              "enterSecondaryUnitSalePrice",
+              clearUnitErrors,
+            )}
+            {quantityField("lowStock", "lowStock", "enterLowStock")}
+            {country.showHSCode && hsCodeField}
+            {textField("description", "description", "enterDescription")}
           </div>
         </DialogContentBorderedScrollableArea>
 
@@ -418,42 +418,28 @@ function ImportItemDetailForm({
   );
 }
 
-function useSchema() {
+function useSchema(validationOptions) {
   const { t } = useTranslation();
-  return z.object({
-    name: z
-      .string()
-      .min(1, { message: t("itemNameIsRequired") })
-      .max(100, { message: t("itemNameLimit") }),
-    itemCategory: z.string().min(1, { message: t("itemCategoryIsRequired") }),
-    itemCode: z.coerce.string().optional(),
-    hsCode: z.coerce.string().optional(),
-    salesPrice: z.coerce
-      .number({
-        invalid_type_error: t("salesPriceMustBeValidNumber"),
-      })
-      .min(0, { message: t("salesPriceCantBeNegative") })
-      .optional(),
-    openingStock: z.coerce
-      .number({
-        invalid_type_error: t("openingStockMustBeValidNumber"),
-      })
-      .min(0, { message: t("openingStockCantBeNegative") })
-      .optional(),
-    lowStock: z.coerce
-      .number({
-        invalid_type_error: t("lowStockMustBeValidNumber"),
-      })
-      .min(0, { message: t("lowStockCannotBeNegative") })
-      .optional(),
-    purchasePrice: z.coerce
-      .number({
-        invalid_type_error: t("purchasePriceMustBeValidNumber"),
-      })
-      .min(0, { message: t("purchasePriceCantBeNegative") })
-      .optional(),
-    description: z.string().optional(),
-  });
+  return z
+    .object(
+      Object.values(backendToFrontEndItemsMap).reduce((acc, key) => {
+        acc[key] = z.any().optional();
+        return acc;
+      }, {}),
+    )
+    .superRefine((values, ctx) => {
+      const rowErrors = validateItemRow(
+        formValuesToRow(values),
+        validationOptions,
+      );
+      Object.entries(rowErrors).forEach(([key, error]) => {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: translateItemImportError(t, error).formMessage,
+          path: [backendToFrontEndItemsMap[key]],
+        });
+      });
+    });
 }
 
 export { ImportItemDetailModal, ImportItemDetailForm };

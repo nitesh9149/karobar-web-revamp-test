@@ -77,6 +77,10 @@ import {
   useDeleteQuotation,
   useDeleteSales,
 } from "@/query-mutations/sales";
+import {
+  useCreateOrUpdateDeliveryNote,
+  useDeleteDeliveryNote,
+} from "@/features/delivery-note/queries-mutations";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
 import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/prefix-and-serial-input";
@@ -133,6 +137,7 @@ interface CreateEditInvoiceFormProps {
   showRoundoffSection?: boolean;
   isConvertToSale?: boolean;
   isConvertToPurchase?: boolean;
+  convertFromType?: string;
 }
 
 function CreateEditInvoiceForm({
@@ -147,6 +152,7 @@ function CreateEditInvoiceForm({
   showRoundoffSection = false,
   isConvertToSale = false,
   isConvertToPurchase = false,
+  convertFromType,
 }: CreateEditInvoiceFormProps) {
   const router = useRouter();
   const hasTransactionIdxInParam = Boolean(router.query.transaction);
@@ -193,11 +199,16 @@ function CreateEditInvoiceForm({
   const isQuotation = type === "estimate";
   const isSalesOrder = type === "sales-order";
   const isPurchaseOrder = type === "purchase-order";
+  // a delivery note only records what was handed over, nothing is paid on it
+  const isDeliveryNote = type === "delivery-note";
 
   const dueDates = useDueDates();
 
   const showPerfixSelect =
-    type === "sale" || type === "sale-return" || type === "estimate";
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "estimate" ||
+    type === "delivery-note";
 
   const {
     inventorySettings,
@@ -236,6 +247,19 @@ function CreateEditInvoiceForm({
   const userCountry = useUserCountry();
 
   const additionalCharges = transactionDetail?.details?.meta.additional_charges;
+
+  const savedShippingDetails =
+    transactionDetail?.details?.meta?.shipping_details ??
+    transactionDetail?.shipping_details;
+
+  const defaultShippingDetails = savedShippingDetails
+    ? {
+        shippingAddress: savedShippingDetails.shipping_address ?? "",
+        vehicleNumber: savedShippingDetails.vehicle_number ?? "",
+        driverName: savedShippingDetails.driver_name ?? "",
+        contactNumber: savedShippingDetails.contact_number ?? "",
+      }
+    : null;
 
   const invoiceItemsDetail = transactionDetail?.items?.map((item) => {
     const normalAmount = Number(item.quantity) * Number(item.rate);
@@ -357,7 +381,7 @@ function CreateEditInvoiceForm({
       deletedImagesId: [],
     },
     lowStockWarningSetting: false,
-    shippingDetails: null,
+    shippingDetails: defaultShippingDetails,
   };
 
   const form = useForm<any>({
@@ -380,6 +404,16 @@ function CreateEditInvoiceForm({
 
   const isTotalAmountDisabled =
     invoiceItems.length > 0 && hasAnyBillingItemQuantityOrRate ? true : false;
+
+  // A delivery note carries no amount, so it needs at least one billing item
+  // with a selected item and quantity before it can be saved.
+  const hasFilledBillingItem = invoiceItems.some(
+    (billingItem) => billingItem.name?.idx && Number(billingItem.quantity),
+  );
+
+  const isDeliveryNoteSaveDisabled = isDeliveryNote && !hasFilledBillingItem;
+
+  const showGenerateInvoiceMenu = !editMode && !isDeliveryNoteSaveDisabled;
 
   const watchTotalAmount = form.watch("totalAmount");
 
@@ -493,7 +527,9 @@ function CreateEditInvoiceForm({
         setValue("dueDate", new Date(transactionDetail?.due_date));
       }
     }
-    if (!totalAmountSum) {
+    // Clearing the due date once nothing is outstanding is payment logic, so it
+    // does not apply to a delivery note — its date stands on its own.
+    if (!totalAmountSum && !isDeliveryNote) {
       setDueDays("none");
       setValue("dueDate", "");
     }
@@ -521,6 +557,7 @@ function CreateEditInvoiceForm({
     watchreceivedAmount,
     isOnCash,
     totalAmountSum,
+    isDeliveryNote,
   ]);
 
   const showAdditionalDetails = invoiceItems?.some(
@@ -549,8 +586,10 @@ function CreateEditInvoiceForm({
     }
   }, [prevSerialNumber, setValue, editMode, isConvertMode]);
 
+  // Neither a quotation nor a delivery note is a cash sale, so the setting must
+  // not steal the initial focus from the party select on those types.
   const isCashSaleByDefault =
-    transactionSettings.setCashSaleByDefault && !isQuotation;
+    transactionSettings.setCashSaleByDefault && !isQuotation && !isDeliveryNote;
 
   const enableAutoFocusOnParty =
     !editMode &&
@@ -820,10 +859,94 @@ function CreateEditInvoiceForm({
     },
   });
 
+  // A delivery note is non-financial: no payment account, no amount received.
+  const createOrUpdateDeliveryNoteMutation = useCreateOrUpdateDeliveryNote({
+    editMode,
+    onSuccess: (data) => {
+      const invoiceNumber = form.getValues()?.invoiceNumber;
+      updatePrefixInLocalStorage({ [type]: invoiceNumber?.prefix });
+
+      if (!editMode) {
+        mixpanel.trackCreateTransaction({
+          type: data.type,
+          note: data.note,
+          party: data.party,
+          partyType: data.party_details?.party_type,
+          status: getTransactionStatusTransKey(
+            data.total_amount,
+            data.used_amount,
+          ),
+          mode: data.from_account_name,
+          items: data.items?.length > 0,
+          itemsCount: data.items?.length,
+          category: data.category,
+          images: data.images?.length > 0,
+          dueDate: data.due_date,
+          tax: data.details?.tax_percent,
+          additionalCosts: data.details?.meta?.additional_charges?.length > 0,
+          roundOff: data.details?.round_off,
+          discount: data.details?.discount_amount,
+          amount: Number(data.total_amount),
+          saveAndAddNew: saveAndAddNewMode,
+        });
+      }
+
+      if (saveAndAddNewMode) {
+        setSaveAndAddNewMode(false);
+        if (router.query.transaction) {
+          const { transaction, ...restQuery } = router.query;
+          router.replace(
+            { pathname: router.pathname, query: restQuery },
+            undefined,
+            { shallow: true },
+          );
+        }
+      } else {
+        if (generateInvoice) {
+          router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
+        } else {
+          if (router.query.partyId) {
+            router.push(`/parties/${transactionDetail?.party}`);
+          } else {
+            router.push(INVOICE_TYPE_LINK[type]);
+          }
+        }
+      }
+
+      if (!editMode) {
+        form.reset(defaultValues);
+        if (enableAutoFocusOnParty) {
+          partiesComboboxRef.current?.focus();
+        }
+      }
+
+      toast({
+        intent: "successOutline",
+        title: t(`${editMode ? "updated" : "added"}Successfully`, {
+          text: invoiceMessageTitle,
+        }),
+      });
+    },
+    onError: ({ response }) => {
+      const errorMessage = response?.data?.detail?.number?.[0]
+        ? t("invoiceWithNumberAlreadyExist")
+        : (response?.data?.detail?.total_amount?.[0] ??
+          response?.data?.detail?.note?.[0] ??
+          response?.data?.detail);
+
+      return toast({
+        intent: "destructiveOutline",
+        title:
+          errorMessage || response?.data?.detail || t("somethingWentWrong"),
+      });
+    },
+  });
+
   const invoicePending =
     createOrUpdateSalesMutation.isPending ||
     createOrUpdateQuotationMutation.isPending ||
-    createOrUpdatePurchaseMutation.isPending;
+    createOrUpdatePurchaseMutation.isPending ||
+    createOrUpdateDeliveryNoteMutation.isPending;
 
   function onSubmit(data) {
     let billingItemsError = false;
@@ -841,7 +964,7 @@ function CreateEditInvoiceForm({
       }
     });
 
-    if (billingItemsError) {
+    if (billingItemsError || (isDeliveryNote && !isBillingItems.length)) {
       toast({
         intent: "destructiveOutline",
         title: t("plzFillAllBillingItemDetails"),
@@ -951,14 +1074,34 @@ function CreateEditInvoiceForm({
       };
     });
 
+    const enteredShippingDetails = data.shippingDetails;
+    const hasShippingDetails = Object.values(enteredShippingDetails ?? {}).some(
+      (value) => String(value ?? "").trim(),
+    );
+
+    const shippingDetails = hasShippingDetails
+      ? {
+          shipping_address: enteredShippingDetails.shippingAddress ?? "",
+          vehicle_number: enteredShippingDetails.vehicleNumber ?? "",
+          driver_name: enteredShippingDetails.driverName ?? "",
+          contact_number: enteredShippingDetails.contactNumber ?? "",
+        }
+      : null;
+
     const concatenatedSerialNumber = isManualInvoiceNumber
       ? getHiddenInvoiceNumber()
       : getConcatenatedPrefixAndSerial(data.invoiceNumber);
     let formData = new FormData();
     if (!isQuotation) {
       formData.append("type", type);
-      formData.append("from_account", data.paymentMode);
-      formData.append("used_amount", data.receivedAmount);
+      if (isDeliveryNote) {
+        // Nothing is paid on a delivery note, so no payment account is collected
+        // and the whole total stays outstanding.
+        formData.append("used_amount", "0");
+      } else {
+        formData.append("from_account", data.paymentMode);
+        formData.append("used_amount", data.receivedAmount);
+      }
     }
 
     formData.append("number", concatenatedSerialNumber);
@@ -985,10 +1128,12 @@ function CreateEditInvoiceForm({
           discount_amount: data.discount.discountAmount,
           round_off: isAddRoundOff ? data.roundOff : -data.roundOff,
           additional_charges: additionalCharges,
-          ...(data.dueDate && {
-            due_date: formatISO(new Date(data.dueDate)),
-          }),
+          ...(isShowDueDate &&
+            data.dueDate && {
+              due_date: formatISO(new Date(data.dueDate)),
+            }),
         },
+        ...(shippingDetails && { shipping_details: shippingDetails }),
         billing_items: isBillingItems.length ? billingItems : [],
       }),
     );
@@ -1022,7 +1167,11 @@ function CreateEditInvoiceForm({
       switch (type) {
         case "sale":
           if (isConvertToSale) {
-            createOrUpdateQuotationMutation.mutate(formData);
+            if (convertFromType === "delivery-note") {
+              createOrUpdateDeliveryNoteMutation.mutate(formData);
+            } else {
+              createOrUpdateQuotationMutation.mutate(formData);
+            }
           } else {
             createOrUpdateSalesMutation.mutate(formData);
             if (inventorySettings.lowStockWarning && !editMode) {
@@ -1050,6 +1199,9 @@ function CreateEditInvoiceForm({
           break;
         case "purchase-return":
           createOrUpdatePurchaseMutation.mutate(formData);
+          break;
+        case "delivery-note":
+          createOrUpdateDeliveryNoteMutation.mutate(formData);
       }
     }
   }
@@ -1082,12 +1234,13 @@ function CreateEditInvoiceForm({
   }
 
   const isShowDueDate =
-    editMode && transactionDetail?.due_date
+    isDeliveryNote ||
+    (editMode && !isConvertMode && transactionDetail?.due_date
       ? true
       : totalAmountSum > 0 &&
         !isOnCash &&
         !receiveChecked &&
-        transactionSettings.enableDueDateReminder;
+        transactionSettings.enableDueDateReminder);
 
   const translatedInvoiceTypeNumber = t(INVOICE_TYPE_NUMBER[type]);
 
@@ -1173,7 +1326,10 @@ function CreateEditInvoiceForm({
                     autoFocus={enableAutoFocusOnParty}
                     type={type}
                     viewOnCashItem={
-                      !isQuotation && !isSalesOrder && !isPurchaseOrder
+                      !isQuotation &&
+                      !isSalesOrder &&
+                      !isPurchaseOrder &&
+                      !isDeliveryNote
                     }
                     value={value}
                     onChange={(partyValue) => {
@@ -1315,7 +1471,11 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               />
-              {form.watch("shippingDetails") && (
+              {/* Shipping details are only added/edited on a delivery note. Other
+                  forms never show them, but still submit whatever the source
+                  transaction carried (e.g. a delivery note converted to a
+                  sale), so "generate delivery note pdf" keeps them. */}
+              {isDeliveryNote && form.watch("shippingDetails") && (
                 <div className="border border-border p-3 rounded-4">
                   <div className="flex justify-between items-center mb-1.5">
                     <BodySm className="font-semibold text-default">
@@ -1394,7 +1554,7 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               /> */}
-              {!isPurchaseOrder && !form.watch("shippingDetails") && (
+              {isDeliveryNote && !form.watch("shippingDetails") && (
                 <AddShippingDetailsDialog
                   onSuccess={(values) => setValue("shippingDetails", values)}
                 >
@@ -1869,7 +2029,7 @@ function CreateEditInvoiceForm({
                       <FormLabel className="text-16 flex-shrink-0">
                         {t("totalAmount")}
                       </FormLabel>
-                      <div className="max-w-[250px] relative flex flex-col gap-1">
+                      <div className="max-w-[250px] w-full relative flex flex-col gap-1">
                         <FormControl>
                           <InputWithCurrencyPrefix
                             disabled={isTotalAmountDisabled}
@@ -1884,7 +2044,7 @@ function CreateEditInvoiceForm({
                 />
               </li>
               <>
-                {!isQuotation && watchTotalAmount > 0 && (
+                {!isQuotation && !isDeliveryNote && watchTotalAmount > 0 && (
                   <>
                     {watchTotalAmount > 0 && !isOnCash && (
                       <li>
@@ -1907,7 +2067,7 @@ function CreateEditInvoiceForm({
                                 {t(`${INVOICE_TYPE_AMOUNT[type]}Amount`)}
                               </Label>
                               <FormControl>
-                                <FormItem className="max-w-[250px]">
+                                <FormItem className="max-w-[250px] w-full">
                                   <InputWithCurrencyPrefix
                                     disabled={receiveChecked}
                                     autoComplete="off"
@@ -1992,31 +2152,33 @@ function CreateEditInvoiceForm({
                 )}
               </>
 
-              {!isQuotation && !isNonFinancialPurchaseOrder && (
-                <li>
-                  <FormField
-                    control={form.control}
-                    name="paymentMode"
-                    render={({ field }) => (
-                      <FormItem className="flex-row gap-x-4 justify-between items-center">
-                        <FormLabel className="font-normal text-16 flex-shrink-0">
-                          {t("paymentMode")}
-                        </FormLabel>
-                        <div className="min-w-[250px] relative flex flex-col gap-1">
-                          <FormControl>
-                            <PaymentSelect
-                              value={field.value}
-                              onChange={(value) => field.onChange(value)}
-                              options={paymentMethods}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </div>
-                      </FormItem>
-                    )}
-                  />
-                </li>
-              )}
+              {!isQuotation &&
+                !isNonFinancialPurchaseOrder &&
+                !isDeliveryNote && (
+                  <li>
+                    <FormField
+                      control={form.control}
+                      name="paymentMode"
+                      render={({ field }) => (
+                        <FormItem className="flex-row gap-x-4 justify-between items-center">
+                          <FormLabel className="font-normal text-16 flex-shrink-0">
+                            {t("paymentMode")}
+                          </FormLabel>
+                          <div className="max-w-[250px] w-full relative flex flex-col gap-1">
+                            <FormControl>
+                              <PaymentSelect
+                                value={field.value}
+                                onChange={(value) => field.onChange(value)}
+                                options={paymentMethods}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+                  </li>
+                )}
               {isShowDueDate && (
                 <li className="flex justify-between gap-3">
                   <FormField
@@ -2031,7 +2193,7 @@ function CreateEditInvoiceForm({
                           className={
                             dueDays === "custom"
                               ? "w-full flex flex-row gap-3"
-                              : "min-w-[250px] relative flex flex-col gap-1"
+                              : "max-w-[250px] w-full relative flex flex-col gap-1"
                           }
                         >
                           <FormControl>
@@ -2145,11 +2307,15 @@ function CreateEditInvoiceForm({
               <Fragment>
                 <ButtonWithLoader
                   disabledAndLoading={!saveAndAddNewMode && invoicePending}
+                  disabled={isDeliveryNoteSaveDisabled}
                   ref={submitBtnRef}
                   onClick={() => {
                     setSaveAndAddNewMode(false);
                   }}
-                  className={cn(!editMode && "rounded-tr-none rounded-br-none")}
+                  className={cn(
+                    showGenerateInvoiceMenu &&
+                      "rounded-tr-none rounded-br-none",
+                  )}
                   intent="primary"
                   type="submit"
                 >
@@ -2164,7 +2330,7 @@ function CreateEditInvoiceForm({
                   )}{" "}
                   {!isConvertMode && t(INVOICE_TYPE_TITLE[type])}
                 </ButtonWithLoader>
-                {!editMode && (
+                {showGenerateInvoiceMenu && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <IconButton
@@ -2198,6 +2364,7 @@ function CreateEditInvoiceForm({
           {!editMode && (
             <ButtonWithLoader
               disabledAndLoading={saveAndAddNewMode && invoicePending}
+              disabled={isDeliveryNoteSaveDisabled}
               className="-order-1"
               intent="outline"
               onClick={() => {
@@ -2268,11 +2435,16 @@ const AlertDialogDeleteInvoice = ({
   const deleteSalesMutation = useDeleteSales({ onSuccess, onError });
   const deleteQuotationMutation = useDeleteQuotation({ onSuccess, onError });
   const deletePurchaseMutation = useDeletePurchase({ onSuccess, onError });
+  const deleteDeliveryNoteMutation = useDeleteDeliveryNote({
+    onSuccess,
+    onError,
+  });
 
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
-    deletePurchaseMutation.isPending;
+    deletePurchaseMutation.isPending ||
+    deleteDeliveryNoteMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -2290,10 +2462,16 @@ const AlertDialogDeleteInvoice = ({
         break;
       case "purchase-return":
         deletePurchaseMutation.mutate(idx);
+        break;
+      case "delivery-note":
+        deleteDeliveryNoteMutation.mutate(idx);
     }
   }
   const deletePermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "estimate" ||
+    type === "delivery-note"
       ? "delete_sale"
       : "delete_purchase";
 
@@ -2400,6 +2578,15 @@ function useInvoiceSchema({
         deletedImagesId: z.array(z.any()).optional(),
       }),
       lowStockWarningSetting: z.boolean().optional(),
+      shippingDetails: z
+        .object({
+          shippingAddress: z.string().optional(),
+          vehicleNumber: z.string().optional(),
+          driverName: z.string().optional(),
+          contactNumber: z.string().optional(),
+        })
+        .nullable()
+        .optional(),
     })
     .superRefine((val: any, ctx) => {
       if (!val.party) {
@@ -2451,6 +2638,7 @@ const INVOICE_TYPE_TITLE: Record<string, string> = {
   "purchase-return": "purchaseReturn",
   "sales-order": "salesOrder",
   "purchase-order": "purchaseOrder",
+  "delivery-note": "deliveryNote",
 };
 
 const INVOICE_TYPE_TITLE_CASH: Record<string, string> = {
@@ -2468,6 +2656,7 @@ const INVOICE_TYPE_MESSAGE_TITLE: Record<string, string> = {
   "purchase-return": "purchaseReturn",
   "sales-order": "salesOrder",
   "purchase-order": "purchaseOrder",
+  "delivery-note": "deliveryNote",
 };
 
 const INVOICE_TYPE_LINK: Record<string, string> = {
@@ -2478,6 +2667,7 @@ const INVOICE_TYPE_LINK: Record<string, string> = {
   "purchase-return": "/purchase-return",
   "sales-order": "/sales-order",
   "purchase-order": "/purchase-order",
+  "delivery-note": "/delivery-note",
 };
 
 const INVOICE_TYPE_NUMBER: Record<string, string> = {
@@ -2490,6 +2680,7 @@ const INVOICE_TYPE_NUMBER: Record<string, string> = {
   "payment-out": "voucherNo",
   "sales-order": "orderNo",
   "purchase-order": "orderNo",
+  "delivery-note": "noteNo",
 };
 
 // const INVOICE_TYPE_DATE = {
@@ -2512,8 +2703,11 @@ const INVOICE_TYPE_DATE: Record<string, string> = {
   "payment-out": "voucherDate",
   "sales-order": "date",
   "purchase-order": "date",
+  "delivery-note": "date",
 };
 
+// A delivery note collects no payment, so it has no entry here: the amount
+// field and the amount row on its detail view are hidden for that type.
 const INVOICE_TYPE_AMOUNT: Record<string, string> = {
   sale: "received",
   "sale-return": "paid",

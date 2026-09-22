@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { APPLOCK_STATUS, BUSINESS_IDX, TOKEN_KEY } from "./data/constants";
 import { isAndroid, isIOS } from "./hooks/use-os";
+import { getOtherRegionWebAppUrl } from "./config/region/region-web-app";
 
 const isPage = (req: NextRequest, url: string) =>
   req.nextUrl.pathname.startsWith(url);
@@ -52,6 +53,22 @@ export async function middleware(req: NextRequest) {
   }
 
   // only authenticated user request will be handled by code below:
+
+  // Every region shares one backend, so log out users who belong to another
+  // country and send them to their own region's web app
+  const otherRegionWebAppUrl = getOtherRegionWebAppUrl(user.country?.code);
+
+  if (otherRegionWebAppUrl) {
+    const response = NextResponse.redirect(otherRegionWebAppUrl);
+    response.cookies.set(TOKEN_KEY, "", {
+      maxAge: 0,
+      domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN,
+    });
+    response.cookies.delete(BUSINESS_IDX);
+    response.cookies.delete(APPLOCK_STATUS);
+    return response;
+  }
+
   const isPaymentProcessPage = isPage(req, "/payment-process");
 
   if (isPaymentProcessPage) {

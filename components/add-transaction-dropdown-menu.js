@@ -23,6 +23,7 @@ import { useIncrementSerialNumber } from "@/hooks/use-increment-serial-number";
 import { useRouter } from "next/router";
 import { usePartyDetail } from "@/features/parties/queries-mutations";
 import { useBusinessStore } from "@/stores/business";
+import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
 import { useShallow } from "zustand/react/shallow";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import mixpanel from "@/lib/mixpanel";
@@ -32,7 +33,7 @@ import {
 } from "@/features/parties/components/party-adjust-balance";
 import { useTranslation } from "@/lib/next-i18next";
 import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
-import { PurchaseOrderIcon } from "./icons";
+import { DeliveryNoteIcon, PurchaseOrderIcon } from "./icons";
 
 export function AddTransactionDropdownMenu({
   children,
@@ -54,6 +55,7 @@ export function AddTransactionDropdownMenu({
   );
 
   const isPartyWiseExpenseEnabled = usePartyWiseExpenseEnabled();
+  const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
 
   const { data: paymentAccounts } = usePaymentAccounts();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -385,6 +387,16 @@ export function AddTransactionDropdownMenu({
           />
         )}
 
+        {isDeliveryNoteEnabled && (
+          <DropdownMenuItemLink
+            type="delivery-note"
+            party={party}
+            href="/delivery-note/create"
+            icon={<DeliveryNoteIcon />}
+          >
+            {t("deliveryNote")}
+          </DropdownMenuItemLink>
+        )}
         <DropdownMenuItemLink
           type="sales-order"
           party={party}

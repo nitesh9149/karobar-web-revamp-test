@@ -19,8 +19,6 @@ import {
   getReportsPartyStatement,
   getReportsStockQuantity,
   getReportsStockRate,
-  getReportsStockSummary,
-  getReportsStockSummaryOverview,
   getReportsVATSale,
   getStockDetailOverview,
   getVATSaleOverview,
@@ -174,17 +172,6 @@ export const staffReportsKeys = {
 export const stockReportsKeys = {
   all: [...reportKeys.all, "stock"],
 
-  stockSummaryInfiniteList: (params) => [
-    ...stockReportsKeys.all,
-    "summary",
-    { ...params },
-  ],
-  stockSummaryOverview: (params) => [
-    ...stockReportsKeys.all,
-    "overview",
-    "summary",
-    { ...params },
-  ],
   stockDetailOverview: (params) => [
     ...stockReportsKeys.all,
     "overview",
@@ -243,18 +230,6 @@ function useReportsIncomeExpenseCategories(params, options) {
       return lastPage.next ? allPages.length + 1 : undefined;
     },
     queryFn: getReportsIncomeExpenseCategories(params),
-    ...options,
-  });
-}
-
-function useReportsStockSummary(params, options) {
-  return useInfiniteQuery({
-    initialPageParam: 1,
-    queryKey: stockReportsKeys.stockSummaryInfiniteList(params),
-    getNextPageParam(lastPage, allPages) {
-      return lastPage.next ? allPages.length + 1 : undefined;
-    },
-    queryFn: getReportsStockSummary(params),
     ...options,
   });
 }
@@ -411,15 +386,6 @@ function useReportsProfitAndLoss(params, options) {
   });
 }
 
-function useReportsStockSummaryOverview(params, options) {
-  return useQuery({
-    initialPageParam: 1,
-    queryKey: stockReportsKeys.stockSummaryOverview(params),
-    queryFn: getReportsStockSummaryOverview(params),
-    placeholderData: keepPreviousData,
-    ...options,
-  });
-}
 function useReportsStockDetailOverview(params, options) {
   return useQuery({
     initialPageParam: 1,
@@ -556,9 +522,7 @@ function useTotalStockValue(params, options) {
 export {
   useReportsIncomeExpenseList,
   useReportsIncomeExpenseCategories,
-  useReportsStockSummary,
   useReportsStockDetailOverview,
-  useReportsStockSummaryOverview,
   useReportsLowStock,
   useReportsStockQuantity,
   useReportsStockRate,

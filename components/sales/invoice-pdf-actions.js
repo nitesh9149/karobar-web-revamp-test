@@ -42,12 +42,14 @@ import {
   useDeleteQuotation,
   useDeleteSales,
 } from "@/query-mutations/sales";
+import { useDeleteDeliveryNote } from "@/features/delivery-note/queries-mutations";
 import {
   CONVERT_INVOICE_TYPE_LINK,
   CONVERT_INVOICE_TYPE_TITLE,
   INVOICE_TYPE_LINK,
 } from "./create-edit-invoice-form";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
+import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
 import { useTranslation } from "next-i18next";
 
 const InvoicePdfActions = ({
@@ -66,22 +68,27 @@ const InvoicePdfActions = ({
   } = useDialogWithDropdown();
   const router = useRouter();
 
-  const createPermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "create_sale"
-      : "create_purchase";
-
-  const editPermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "edit_sale"
-      : "edit_purchase";
-
-  const deletePermissionKey =
-    type === "sale" || type === "sale-return" || type === "estimate"
-      ? "delete_sale"
-      : "delete_purchase";
-
   const isQuotation = type === "estimate";
+  const isDeliveryNote = type === "delivery-note";
+
+  const isSaleGroup =
+    type === "sale" ||
+    type === "sale-return" ||
+    type === "sales-order" ||
+    isQuotation ||
+    isDeliveryNote;
+
+  const createPermissionKey = isSaleGroup ? "create_sale" : "create_purchase";
+
+  const editPermissionKey = isSaleGroup ? "edit_sale" : "edit_purchase";
+
+  const deletePermissionKey = isSaleGroup ? "delete_sale" : "delete_purchase";
+
+  const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
+  // While the delivery note setting is off, existing notes can still be viewed,
+  // downloaded, edited, converted into a sale and deleted here. Only raising a
+  // new note is blocked, which from this menu means Duplicate.
+  const isDeliveryNoteCreateBlocked = isDeliveryNote && !isDeliveryNoteEnabled;
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
 
@@ -94,20 +101,27 @@ const InvoicePdfActions = ({
   const isSaleOrPurchase = type === "sale" || type === "purchase";
 
   const isPermissionCreateSaleOrPurchase =
-    useStaffPermissionCheck(createPermissionKey);
+    useStaffPermissionCheck(createPermissionKey) &&
+    !isDeliveryNoteCreateBlocked;
 
   const isSaleOrPurchaseOrEstimate =
-    type === "sale" || type === "purchase" || type === "estimate";
+    type === "sale" ||
+    type === "purchase" ||
+    type === "estimate" ||
+    isDeliveryNote;
 
   const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
   return (
     <div>
-      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+      <DropdownMenu
+        open={dropdownOpen && !disabled}
+        onOpenChange={(open) => setDropdownOpen(open && !disabled)}
+      >
         {(isPermissionEditSaleOrPurchase ||
           isPermissionDeleteSaleOrPurchase) && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <DropdownMenuTrigger asChild>
+              <DropdownMenuTrigger asChild disabled={disabled}>
                 <IconButton
                   disabled={disabled}
                   label="invoice actions"
@@ -168,6 +182,21 @@ const InvoicePdfActions = ({
                   onSelect={() =>
                     router.push({
                       pathname: `/quotations/convert-to-sale/${invoiceDetails?.idx}`,
+                    })
+                  }
+                >
+                  <DropdownMenuIcon>
+                    <SmallPurchaseIcon />
+                  </DropdownMenuIcon>
+                  {t("convertToSale")}
+                </DropdownMenuItem>
+              )}
+
+              {isDeliveryNote && isPermissionCreateSale && (
+                <DropdownMenuItem
+                  onSelect={() =>
+                    router.push({
+                      pathname: `/delivery-note/convert-to-sale/${invoiceDetails?.idx}`,
                     })
                   }
                 >
@@ -297,11 +326,16 @@ export function DeleteInvoiceAlertDialog({
   const deleteSalesMutation = useDeleteSales({ onSuccess, onError });
   const deleteQuotationMutation = useDeleteQuotation({ onSuccess, onError });
   const deletePurchaseMutation = useDeletePurchase({ onSuccess, onError });
+  const deleteDeliveryNoteMutation = useDeleteDeliveryNote({
+    onSuccess,
+    onError,
+  });
 
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
-    deletePurchaseMutation.isPending;
+    deletePurchaseMutation.isPending ||
+    deleteDeliveryNoteMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -319,6 +353,9 @@ export function DeleteInvoiceAlertDialog({
         break;
       case "purchase-return":
         deletePurchaseMutation.mutate(idx);
+        break;
+      case "delivery-note":
+        deleteDeliveryNoteMutation.mutate(idx);
     }
   }
 

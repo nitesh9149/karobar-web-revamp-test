@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ThemeSwitchButton } from "@/components/theme-switch-btn";
 import { UserProfileDropdown } from "@/components/user-profile-dropdown";
 import {
+  DeliveryNoteIcon,
   DoubleChevronLeftIcon,
   MenuIcon,
   PurchaseOrderIcon,
@@ -91,6 +92,7 @@ import {
 import { region } from "@/config/region";
 import { useTranslatedTypeWithNumber } from "@/hooks/use-translated-type";
 import { usePartyWiseExpenseEnabled } from "@/hooks/use-party-wise-expense-enabled";
+import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
 
 export function Header({ handleToggleSidebar, isOpen }) {
   const os = useOs();
@@ -104,9 +106,12 @@ export function Header({ handleToggleSidebar, isOpen }) {
     })),
   );
 
+  const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
+
   const keyboardShortcuts = getOsAndProfileTypeSpecificKeyboardShortcutList(
     ["ios", "macos"].includes(os),
     isPersonalFinance,
+    isDeliveryNoteEnabled,
   );
 
   return (
@@ -407,6 +412,10 @@ function ShortCutCard({ icon, label, keyCombination, id, onOpenChange }) {
 
     ...(isPermissionCreateSale && {
       [ADD_SHORTCUT_ID.quotation]: "/quotations/create",
+    }),
+
+    ...(isPermissionCreateSale && {
+      [ADD_SHORTCUT_ID.deliveryNote]: "/delivery-note/create",
     }),
 
     ...(isPermissionCreateSale && {
@@ -796,6 +805,7 @@ const ADD_SHORTCUT_ID = {
 
   purchaseReturn: "add-purchase-return",
   quotation: "add-quotation",
+  deliveryNote: "add-delivery-note",
   salesOrder: "add-sales-order",
   purchaseOrder: "add-purchase-order",
   expense: "add-expense",
@@ -806,6 +816,7 @@ const ADD_SHORTCUT_ID = {
 function getOsAndProfileTypeSpecificKeyboardShortcutList(
   isAppleOs,
   isPersonalFinance,
+  isDeliveryNoteEnabled,
 ) {
   const altKey = isAppleOs ? "⌥ " : "Alt +  ";
 
@@ -1019,6 +1030,14 @@ function getOsAndProfileTypeSpecificKeyboardShortcutList(
                     </g>
                   </svg>
                 ),
+              },
+          isPersonalFinance || !isDeliveryNoteEnabled
+            ? null
+            : {
+                label: "deliveryNote",
+                id: ADD_SHORTCUT_ID.deliveryNote,
+                key: `${altKey} V`,
+                icon: <DeliveryNoteIcon />,
               },
           isPersonalFinance
             ? null

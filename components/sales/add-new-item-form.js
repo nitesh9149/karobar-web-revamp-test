@@ -15,6 +15,7 @@ import {
   FormMessage,
 } from "../ui/form";
 import { Input, InputwithIcons, PositiveDecimalInput } from "../ui/input";
+import { HSCodeInput, HS_CODE_MAX_LENGTH } from "@/components/hs-code-input";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
 import { cn, convertToFloat } from "@/utils";
@@ -533,8 +534,7 @@ const AddnewItemForm = ({
                       <FormItem className="relative">
                         <FormLabel>{t("HSCode")}</FormLabel>
                         <FormControl>
-                          <Input
-                            maxLength="10"
+                          <HSCodeInput
                             intent="transparent"
                             placeholder="enterHSCode"
                             {...field}
@@ -668,7 +668,10 @@ function useAddInventoryFormSchema() {
         .max(20, { message: t("itemCodeLimit") })
 
         .optional(),
-      hsCode: z.string().optional(),
+      hsCode: z
+        .string()
+        .max(HS_CODE_MAX_LENGTH, { message: t("hsCodeLimit") })
+        .optional(),
       description: z
         .string()
         .max(300, { message: t("itemDescriptionCannotExceed300Chars") })

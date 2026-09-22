@@ -125,6 +125,11 @@ const OVERVIEW_FIELDS_BY_TRANSACTION_TYPE = {
   income: { amountKey: "total_incomes", settledLabel: null },
   expense: { amountKey: "total_expenses", settledLabel: null },
   estimate: { amountKey: "total_estimates", settledLabel: null },
+  // Nothing is settled on a delivery note, so it shows a total only.
+  "delivery-note": {
+    amountKey: "total_delivery_notes",
+    settledLabel: null,
+  },
   // Staff report only — not offered in the all-transactions filter.
   "add-balance": { amountKey: "total_add_party_balance", settledLabel: null },
   "reduce-balance": {

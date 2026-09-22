@@ -36,6 +36,8 @@ import Image from "next/image";
 import { useUserStore } from "@/stores/user";
 import { useFirebaseRemoteConfigCountryWise } from "@/hooks/use-firestore";
 import useFeatureWiseAppVersionChecker from "@/hooks/use-feature-wise-app-version-checker";
+import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
+import { useInfiniteTransactions } from "@/features/transaction/queries-mutations";
 
 const SIDEBAR_WIDTH = 260;
 const SETTINGS_LABEL = "settings";
@@ -439,6 +441,20 @@ function useSidebarOptions() {
   const isShowPartiesMenu =
     isPermissionViewPartyCustomer || isPermissionViewPartySupplier;
 
+  const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
+
+  const { data: deliveryNoteData } = useInfiniteTransactions(
+    { type: "delivery-note", page_size: 1 },
+    {
+      enabled:
+        !isDeliveryNoteEnabled && !isPersonalFinance && isPermissionViewSale,
+    },
+  );
+
+  const hasDeliveryNotes = (deliveryNoteData?.pages?.[0]?.count ?? 0) > 0;
+
+  const isShowDeliveryNoteMenu = isDeliveryNoteEnabled || hasDeliveryNotes;
+
   const isShowReportsMenu =
     isPermissionViewBusinessStatusReports ||
     isPermissionViewIncomeExpenseReports ||
@@ -709,6 +725,12 @@ function useSidebarOptions() {
                   title: "salesReturn",
                   href: "/sales-return",
                 },
+                isShowDeliveryNoteMenu
+                  ? {
+                      title: "deliveryNote",
+                      href: "/delivery-note",
+                    }
+                  : null,
                 {
                   title: "salesOrder",
                   href: "/sales-order",

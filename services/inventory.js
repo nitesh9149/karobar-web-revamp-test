@@ -18,15 +18,6 @@ function getInventoryItemSearchList(params) {
   };
 }
 
-function getInventoryReportsOverview(params) {
-  return async () => {
-    const response = await authAxios.get(`/reports/stock-summary-overview/`, {
-      params: { ...params },
-    });
-    return response.data;
-  };
-}
-
 function getInventoryItemDetail(idx) {
   return async () => {
     const response = await authAxios.get(`/inventory-items/${idx}/`);
@@ -227,7 +218,6 @@ async function getInventoryItemSearch(params) {
 
 export {
   getInventoryItemList,
-  getInventoryReportsOverview,
   getAllInventoryCategories,
   getInventoryBatchList,
   getAllInventoryUnits,

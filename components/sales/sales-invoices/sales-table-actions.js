@@ -1,5 +1,6 @@
 "use client";
 import {
+  DeliveryNoteIcon,
   EditIcon,
   FileCopyIcon,
   SalesIcon,
@@ -35,6 +36,7 @@ import {
   useDeleteQuotation,
   useDeleteSales,
 } from "@/query-mutations/sales";
+import { useDeleteDeliveryNote } from "@/features/delivery-note/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
 import {
   CONVERT_INVOICE_TYPE_LINK,
@@ -47,7 +49,10 @@ import { useDialogWithDropdown } from "@/hooks/use-dialog-with-dropdown";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 
-function SalesTableActions({ children, idx, type }) {
+// `disableCreate` drops the items that would raise a new transaction (currently
+// just Duplicate). Used for delivery notes while their transaction setting is
+// off: existing notes stay editable and deletable, only creation stops.
+function SalesTableActions({ children, idx, type, disableCreate = false }) {
   const { t } = useTranslation();
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const {
@@ -62,7 +67,8 @@ function SalesTableActions({ children, idx, type }) {
     type === "sale" ||
     type === "sale-return" ||
     type === "estimate" ||
-    type === "sales-order";
+    type === "sales-order" ||
+    type === "delivery-note";
 
   const createPermissionKey = isSaleGroup ? "create_sale" : "create_purchase";
 
@@ -71,7 +77,7 @@ function SalesTableActions({ children, idx, type }) {
   const deletePermissionKey = isSaleGroup ? "delete_sale" : "delete_purchase";
 
   const isPermissionCreateSaleOrPurchase =
-    useStaffPermissionCheck(createPermissionKey);
+    useStaffPermissionCheck(createPermissionKey) && !disableCreate;
 
   const isPermissionEditSaleOrPurchase =
     useStaffPermissionCheck(editPermissionKey);
@@ -79,17 +85,22 @@ function SalesTableActions({ children, idx, type }) {
   const isPermissionDeleteSaleOrPurchase =
     useStaffPermissionCheck(deletePermissionKey);
 
+  const isPermissionViewSale = useStaffPermissionCheck("view_sale");
+
   const translatedInvoiceTypeTitle = t(INVOICE_TYPE_TITLE[type]);
 
   const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
 
   const isSaleOrPurchase = type === "sale" || type === "purchase";
+  // a delivery note pdf is only ever generated off a sales invoice
+  const canGenerateDeliveryNotePdf = type === "sale" && isPermissionViewSale;
   const isSaleOrPurchaseOrEstimate =
     type === "sale" ||
     type === "purchase" ||
     type === "estimate" ||
     type === "sales-order" ||
-    type === "purchase-order";
+    type === "purchase-order" ||
+    type === "delivery-note";
 
   return (
     <>
@@ -169,10 +180,31 @@ function SalesTableActions({ children, idx, type }) {
                   {t("convertToTextFill", { text: convertedInvoiceTypeTitle })}
                 </DropdownMenuItem>
               )}
-
-              <DropdownMenuSeparator />
             </>
           )}
+
+          {canGenerateDeliveryNotePdf && (
+            <DropdownMenuItem
+              onSelect={() =>
+                router.push({
+                  pathname: `/preview-invoice/${type}`,
+                  query: {
+                    invoiceId: idx,
+                    documentType: "delivery-note",
+                  },
+                })
+              }
+            >
+              <DropdownMenuIcon>
+                <DeliveryNoteIcon />
+              </DropdownMenuIcon>
+              {t("generateDeliveryNotePdf")}
+            </DropdownMenuItem>
+          )}
+
+          {isPermissionDeleteSaleOrPurchase &&
+            ((isPermissionCreateSaleOrPurchase && isSaleOrPurchaseOrEstimate) ||
+              canGenerateDeliveryNotePdf) && <DropdownMenuSeparator />}
 
           {isPermissionDeleteSaleOrPurchase && (
             <AlertDialogDeleteInvoice
@@ -224,10 +256,18 @@ const AlertDialogDeleteInvoice = ({
     },
   });
 
+  const deleteDeliveryNoteMutation = useDeleteDeliveryNote({
+    onSuccess() {
+      toast({ intent: "successOutline", title: toastTitle });
+      setOpenDeleteModal(false);
+    },
+  });
+
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
-    deletePurchaseMutation.isPending;
+    deletePurchaseMutation.isPending ||
+    deleteDeliveryNoteMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -251,6 +291,9 @@ const AlertDialogDeleteInvoice = ({
         break;
       case "purchase-return":
         deletePurchaseMutation.mutate(idx);
+        break;
+      case "delivery-note":
+        deleteDeliveryNoteMutation.mutate(idx);
     }
   }
   return (

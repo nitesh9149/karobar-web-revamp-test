@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { HeadingLg } from "../ui/typography";
 import { GoBackButton } from "../ui/go-back-button";
 import { useRouter } from "next/router";
@@ -25,6 +25,7 @@ import {
 } from "./preview-invoice-sales-purchase-pdf";
 import { InvoicePdfActions } from "./invoice-pdf-actions";
 import { INVOICE_TYPE_TITLE } from "./create-edit-invoice-form";
+import { useToast } from "@/hooks/use-toast";
 import mixpanel from "@/lib/mixpanel";
 
 import { NextSeo } from "@/lib/next-seo";
@@ -50,7 +51,7 @@ const PreviewInvoice = () => {
   const { t } = useTranslation();
   const country = useUserCountry();
 
-  const { invoiceId, type } = router.query;
+  const { invoiceId, type, documentType } = router.query;
   const [selectedLanguage] = useLanguage();
   const translateTypeWithNumber = useTranslatedTypeWithNumber();
   const { data: invoiceDetails, isLoading } = useTransactionDetail(invoiceId);
@@ -87,6 +88,78 @@ const PreviewInvoice = () => {
     (account) => account.idx == invoiceSettings?.defaultAccount,
   );
 
+  // "Generate delivery note pdf" renders an existing sale as a delivery note
+  // document. It is a pdf only: no delivery note record is created, so the
+  // document is built from the sale's own data with the delivery note layout.
+  const isGeneratedDeliveryNote = documentType === "delivery-note";
+
+  const pdfInvoiceDetails = isGeneratedDeliveryNote
+    ? { ...invoiceDetails, type: "delivery-note" }
+    : invoiceDetails;
+
+  // Delivery notes and quotations are never printed on a thermal roll: they
+  // always render as the standard/compact A4/A5 pdf, even when the business
+  // default print type is thermal. Read from the route (which must match the
+  // transaction's type) so the loading skeleton is already the A4 one.
+  const documentKind = isGeneratedDeliveryNote ? "delivery-note" : type;
+  const isA4OnlyDocument =
+    documentKind === "delivery-note" || documentKind === "estimate";
+
+  const isThermalPrint =
+    invoiceSettings?.defaultPrintType === "thermal" && !isA4OnlyDocument;
+
+  const isThermalPageSize =
+    invoiceSettings?.printPageSize === "inch2" ||
+    invoiceSettings?.printPageSize === "inch3";
+
+  const printPageSize =
+    isA4OnlyDocument && isThermalPageSize
+      ? "a4"
+      : invoiceSettings?.printPageSize;
+
+  // A delivery note lists the goods handed over to a party, so it can't be made
+  // off a cash sale (no party) or one without billing items (an amount-only
+  // sale). Tell the user why and send them back to where they came from.
+  const isDeliveryNoteDocument =
+    documentKind === "delivery-note" && !!invoiceDetails;
+  const isMissingBillingItems =
+    isDeliveryNoteDocument && !(invoiceDetails.items?.length > 0);
+  // a cash transaction is saved with an empty party
+  const isMissingParty = isDeliveryNoteDocument && !invoiceDetails.party;
+
+  const isDeliveryNoteBlocked = isMissingBillingItems || isMissingParty;
+
+  const deliveryNoteBlockedMessage =
+    isMissingParty && isMissingBillingItems
+      ? "deliveryNoteNeedsPartyAndBillingItems"
+      : isMissingParty
+        ? "deliveryNoteNotForCashSale"
+        : "deliveryNoteNeedsBillingItems";
+
+  const { toast } = useToast();
+  const hasRedirectedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isDeliveryNoteBlocked || hasRedirectedRef.current) return;
+    hasRedirectedRef.current = true;
+    toast({
+      intent: "destructiveOutline",
+      title: t(deliveryNoteBlockedMessage),
+    });
+    // Opened directly (no history to return to): stay here with the pdf
+    // actions disabled rather than jumping somewhere unexpected.
+    if (window.history.length > 1) router.back();
+  }, [isDeliveryNoteBlocked, deliveryNoteBlockedMessage, router, t, toast]);
+
+  const isPdfActionBlocked = isLoading || isDeliveryNoteBlocked;
+
+  // usePDFStyle reads the page size off the settings in the bridge context, so
+  // these documents have to be handed the corrected size, not the roll one.
+  const pdfInvoiceSettings =
+    printPageSize === invoiceSettings?.printPageSize
+      ? invoiceSettings
+      : { ...invoiceSettings, printPageSize };
+
   const targetRef = useRef(null);
 
   const handlePrint = (url) => {
@@ -108,7 +181,7 @@ const PreviewInvoice = () => {
     permissions,
     preferences,
     business,
-    invoiceSettings,
+    invoiceSettings: pdfInvoiceSettings,
     dateFormatter,
     nepaliDateFormatter,
     adDateFormatter,
@@ -120,44 +193,38 @@ const PreviewInvoice = () => {
     decimalFormatter,
   };
 
-  const printText = t(
-    invoiceSettings?.defaultPrintType === "thermal"
-      ? "printReceipt"
-      : "printPDF",
-  );
+  const printText = t(isThermalPrint ? "printReceipt" : "printPDF");
 
   const defaultInvoiceStyle = invoiceSettings?.defaultInvoiceStyle;
-  const printPageSize = invoiceSettings?.printPageSize;
 
-  const previewInvoiceStyle =
-    invoiceSettings?.defaultPrintType === "thermal" ? (
-      <ThermalPreviewInvoicePdf
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-        isLoading={isLoading}
-        user={user}
-      />
-    ) : defaultInvoiceStyle.style === "compact" ? (
-      <CompactPreviewInvoicePdf
-        isLoading={isLoading}
-        user={user}
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-      />
-    ) : (
-      <StandardPreviewInvoicePdf
-        user={user}
-        invoiceSettings={invoiceSettings}
-        invoiceDetails={invoiceDetails}
-        accountDetail={accountDetail}
-        isLoading={isLoading}
-      />
-    );
+  const previewInvoiceStyle = isThermalPrint ? (
+    <ThermalPreviewInvoicePdf
+      invoiceSettings={pdfInvoiceSettings}
+      invoiceDetails={pdfInvoiceDetails}
+      accountDetail={accountDetail}
+      isLoading={isLoading}
+      user={user}
+    />
+  ) : defaultInvoiceStyle.style === "compact" ? (
+    <CompactPreviewInvoicePdf
+      isLoading={isLoading}
+      user={user}
+      invoiceSettings={pdfInvoiceSettings}
+      invoiceDetails={pdfInvoiceDetails}
+      accountDetail={accountDetail}
+    />
+  ) : (
+    <StandardPreviewInvoicePdf
+      user={user}
+      invoiceSettings={pdfInvoiceSettings}
+      invoiceDetails={pdfInvoiceDetails}
+      accountDetail={accountDetail}
+      isLoading={isLoading}
+    />
+  );
 
   const translatedInvoiceTypeTitle = t(
-    INVOICE_TYPE_TITLE[invoiceDetails?.type],
+    INVOICE_TYPE_TITLE[pdfInvoiceDetails?.type],
   );
   return (
     <>
@@ -177,7 +244,7 @@ const PreviewInvoice = () => {
           )}
         </div>
         <div className="flex items-center gap-3">
-          {invoiceSettings?.defaultPrintType !== "thermal" && (
+          {!isThermalPrint && (
             <PDFDownloadLink
               document={
                 <BridgeContextProvider value={contextValues}>
@@ -187,13 +254,18 @@ const PreviewInvoice = () => {
               fileName={`${invoiceDetails?.party_details?.name || t("cash")} ${
                 translatedInvoiceTypeTitle
               }.pdf`}
+              // the link, not the button, triggers the download
+              style={
+                isDeliveryNoteBlocked ? { pointerEvents: "none" } : undefined
+              }
             >
               {({ loading, error }) => (
                 <button
+                  disabled={isDeliveryNoteBlocked}
                   className={cn(
                     buttonVariants({
                       size: 2,
-                      disabled: isLoading || !!loading || !!error,
+                      disabled: isPdfActionBlocked || !!loading || !!error,
                     }),
                   )}
                   onClick={() => {
@@ -209,11 +281,11 @@ const PreviewInvoice = () => {
             </PDFDownloadLink>
           )}
 
-          {invoiceSettings?.defaultPrintType === "thermal" ? (
+          {isThermalPrint ? (
             <ThermalPrinterButton
               isLoading={isLoading}
               business={business}
-              invoiceSettings={invoiceSettings}
+              invoiceSettings={pdfInvoiceSettings}
               invoiceDetails={invoiceDetails}
             />
           ) : (
@@ -226,11 +298,12 @@ const PreviewInvoice = () => {
             >
               {({ url, loading, error }) => (
                 <button
+                  disabled={isDeliveryNoteBlocked}
                   className={cn(
                     buttonVariants({
                       size: 2,
                       intent: "outline",
-                      disabled: isLoading || !!loading || !!error,
+                      disabled: isPdfActionBlocked || !!loading || !!error,
                       className: "cursor-pointer",
                     }),
                   )}
@@ -251,7 +324,11 @@ const PreviewInvoice = () => {
           {!isCurrentBusinessArchived() && (
             <InvoicePdfActions
               type={invoiceDetails?.type}
-              disabled={isLoading || isPaymentMethodsLoading}
+              // The generated delivery note is a view of a sale, so editing,
+              // duplicating or deleting that sale is not offered from here.
+              disabled={
+                isLoading || isPaymentMethodsLoading || isGeneratedDeliveryNote
+              }
               isPdfActions={true}
               paymentMethods={paymentMethods}
               invoiceDetails={invoiceDetails}
