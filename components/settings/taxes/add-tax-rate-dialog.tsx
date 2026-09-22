@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { InfoIconBlueFilled, PlusIcon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonWithLoader } from "@/components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/form";
 import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { useTranslation } from "@/lib/next-i18next";
+import { useAddItemWiseTax } from "@/features/business/queries-mutations";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -44,9 +45,15 @@ const TaxRateForm = ({
     },
   });
 
-  const onSubmit = () => {
-    // TODO: save the tax rate once the api is wired up
-    onClose();
+  const { mutate: addItemWiseTax, isPending } = useAddItemWiseTax({
+    onSuccess: onClose,
+  });
+
+  const onSubmit = (values: TaxRateFormValues) => {
+    addItemWiseTax({
+      tax_name: values.name.trim(),
+      tax_percentage: values.rate,
+    });
   };
 
   return (
@@ -103,7 +110,9 @@ const TaxRateForm = ({
           <DialogClose asChild>
             <Button intent="outline">{t("cancel")}</Button>
           </DialogClose>
-          <Button type="submit">{t("save")}</Button>
+          <ButtonWithLoader type="submit" disabledAndLoading={isPending}>
+            {t("save")}
+          </ButtonWithLoader>
         </DialogFooterBordered>
       </form>
     </Form>

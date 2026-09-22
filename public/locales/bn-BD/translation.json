@@ -1930,8 +1930,5 @@
   "generateDeliveryNotePdf": "",
   "deliveredBy": "",
   "receivedBy": "",
-  "comment": "",
-  "deliveryNoteNeedsBillingItems": "",
-  "deliveryNoteNotForCashSale": "",
-  "deliveryNoteNeedsPartyAndBillingItems": ""
+  "comment": ""
 }
