@@ -106,7 +106,7 @@ const AddShippingDetailsForm = ({ onSuccessForm, defaultValues }) => {
                         intent="transparent"
                         placeholder="enterVehicleNumber"
                         autoComplete="off"
-                        maxLength={15}
+                        maxLength={30}
                         {...field}
                       />
                     </FormControl>
