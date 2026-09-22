@@ -1580,8 +1580,8 @@ const DeliveryAcknowledgementSection = ({ compact = false }) => {
   const { pdfStyle, scale } = usePDFStyle();
   const { t } = useBridgeContext();
 
-  const headingSize = (compact ? 7 : 8.5) * scale;
-  const fieldSize = (compact ? 6 : 7.5) * scale;
+  const headingSize = (compact ? 6 : 7) * scale;
+  const fieldSize = (compact ? 5 : 6) * scale;
   const fields = ["name", "comment", "date", "signature"];
 
   const column = (headingKey, borderRightWidth) => (
@@ -1589,9 +1589,9 @@ const DeliveryAcknowledgementSection = ({ compact = false }) => {
       style={{
         ...pdfStyle.flexCol,
         flex: 1,
-        gap: 7 * scale,
-        padding: 10 * scale,
-        borderColor: "#d9d9d9",
+        gap: 5 * scale,
+        padding: 6 * scale,
+        borderColor: "#000000",
         borderRightWidth,
       }}
     >
@@ -1623,9 +1623,9 @@ const DeliveryAcknowledgementSection = ({ compact = false }) => {
     <View
       style={{
         ...pdfStyle.flexRow,
-        // Compact nests this in the 60%-wide footer column, so fill it there.
-        width: compact ? "100%" : "64%",
-        borderColor: "#d9d9d9",
+        // Compact nests this in the 68%-wide footer column, so fill it there.
+        width: compact ? "100%" : "72%",
+        borderColor: "#000000",
         borderWidth: 1,
       }}
     >
@@ -1945,7 +1945,7 @@ const CompactPreviewInvoicePdf = ({
               height: "100%",
               // Without a width this column shrinks to its text, squeezing the
               // delivery acknowledgement columns sized as a share of it.
-              ...(isDeliveryNote && { width: "60%" }),
+              ...(isDeliveryNote && { width: "68%" }),
             }}
           >
             {!isDeliveryNote && (
