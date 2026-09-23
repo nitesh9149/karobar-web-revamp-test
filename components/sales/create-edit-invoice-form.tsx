@@ -252,7 +252,11 @@ function CreateEditInvoiceForm({
     transactionDetail?.details?.meta?.shipping_details ??
     transactionDetail?.shipping_details;
 
-  const defaultShippingDetails = savedShippingDetails
+  const hasSavedShippingDetails = Object.values(
+    savedShippingDetails ?? {},
+  ).some((value) => String(value ?? "").trim());
+
+  const defaultShippingDetails = hasSavedShippingDetails
     ? {
         shippingAddress: savedShippingDetails.shipping_address ?? "",
         vehicleNumber: savedShippingDetails.vehicle_number ?? "",
