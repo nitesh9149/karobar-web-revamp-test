@@ -21,22 +21,7 @@ import React from "react";
 import { useTranslation } from "next-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { NextSeo } from "@/lib/next-seo";
-
-//convert to label, value format
-export const transformTaxOptions = (data) => {
-  if (!data || Object.keys(data).length === 0) return []; // Handle empty data case
-
-  return data.map((obj) => {
-    // Each object should have only one key-value pair
-    const [key] = Object.keys(obj);
-    const value = obj[key];
-
-    return {
-      label: value,
-      value: key,
-    };
-  });
-};
+import { transformTaxOptions } from "@/utils";
 
 const AddInventoryItemPage = () => {
   const router = useRouter();

@@ -81,6 +81,9 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
               : null
           }
         />
+        {!!inventorySettings?.itemWiseTax && (
+          <ItemDetailSection label="tax" value={itemDetail?.tax_name} />
+        )}
         <ItemDetailSection
           label="lowStock"
           type="quantity"

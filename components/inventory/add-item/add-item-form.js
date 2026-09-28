@@ -75,8 +75,6 @@ export const AddItemForm = ({
   );
   const quantityFormatter = useQuantityFormatter();
 
-  console.log(inventorySettings, inventorySettings?.itemWiseTax);
-
   const createOrUpdateItemsMutation = useCreateOrUpdateInventoryItem({
     idx: isEditMode ? initialvalues?.idx : null,
     onSuccess: (data) => {
@@ -983,7 +981,7 @@ export const AddItemForm = ({
 
 // price input which gets a with / without tax dropdown once a tax rate is
 // applied, value is of shape { price, taxType }
-const TaxablePriceInput = ({
+export const TaxablePriceInput = ({
   value,
   onChange,
   unit,

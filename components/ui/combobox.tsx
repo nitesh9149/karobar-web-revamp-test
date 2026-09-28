@@ -36,14 +36,14 @@ const ComboboxInput = React.forwardRef<any, any>(
     ref,
   ) => {
     return (
-      <div className={cn("relative", isInvoiceInput && "h-[47px]")}>
+      <div className={cn("relative", isInvoiceInput && "h-full")}>
         <ComboInput
           ref={ref}
           autoComplete="off"
           className={
             isInvoiceInput
               ? cn(
-                  "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none",
+                  "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 focus:ring-inset [&amp;::-webkit-outer-spin-button]:appearance-none [&amp;::-webkit-inner-spin-button]:appearance-none",
                   className,
                 )
               : cn(

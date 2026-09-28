@@ -37,7 +37,7 @@ export function createEmptyBillingItem() {
     name: "",
     quantity: "",
     rate: "",
-    rateType: BILLING_RATE_TYPE.with,
+    rateType: BILLING_RATE_TYPE.without,
     discountPercent: "",
     discountAmount: "",
     taxPercent: NO_ITEM_TAX,
@@ -60,40 +60,63 @@ export function toItemTaxPercent(taxPercent) {
 }
 
 /**
- * Splits a tax inclusive rate into the rate before tax and the tax carried by
- * one unit, e.g. a rate of 300 at 13% is 265.49 of base rate and 34.51 of tax.
- * An untaxed item keeps the entered rate as its base rate and carries no tax.
- */
-export function getItemTaxBreakdown(rate, taxPercent) {
-  const enteredRate = Number(rate) || 0;
-  const percent = taxPercent === NO_ITEM_TAX ? 0 : Number(taxPercent) || 0;
-
-  if (!percent) return { baseRate: enteredRate, taxPerUnit: 0 };
-
-  const baseRate = enteredRate / (1 + percent / 100);
-
-  return { baseRate, taxPerUnit: enteredRate - baseRate };
-}
-
-/**
- * The amount and tax of a single billing row. The rate is tax inclusive, so
- * the discount comes off the entered rate and the tax is the portion of the
- * undiscounted rate, which keeps `amount` at `rate x quantity - discount`.
+ * How much of a billing row is tax, and what the row is worth with its
+ * discount and tax applied. `rateType` says whether the rate typed on the row
+ * already carries its tax: `with_tax` splits the tax out of the discounted
+ * amount, `without_tax` treats the rate as the base price and adds the tax on
+ * top of it. Both tax the discounted amount, like the expense items table and
+ * the invoice pdf.
  */
 export function getBillingItemTotals({
   rate,
   quantity,
   discountAmount,
   taxPercent,
+  rateType = BILLING_RATE_TYPE.without,
 }) {
-  const { baseRate, taxPerUnit } = getItemTaxBreakdown(rate, taxPercent);
+  const normalAmount = (Number(rate) || 0) * (Number(quantity) || 0);
+  const discountedAmount = normalAmount - (Number(discountAmount) || 0);
+  const percent = taxPercent === NO_ITEM_TAX ? 0 : Number(taxPercent) || 0;
+
+  if (!percent) return { taxAmount: 0, amount: discountedAmount };
+
+  if (rateType === BILLING_RATE_TYPE.with) {
+    return {
+      taxAmount: discountedAmount - discountedAmount / (1 + percent / 100),
+      amount: discountedAmount,
+    };
+  }
+
+  const taxAmount = (discountedAmount * percent) / 100;
+
+  return { taxAmount, amount: discountedAmount + taxAmount };
+}
+
+/**
+ * The rate implied by an amount typed on a billing row. The typed amount is
+ * what the row is finally worth, so the tax a `without_tax` row adds on top is
+ * taken back out before the discount percent is undone.
+ */
+export function getRateFromBillingItemAmount({
+  amount,
+  quantity,
+  discountPercent,
+  taxPercent,
+  rateType = BILLING_RATE_TYPE.without,
+}) {
   const itemQuantity = Number(quantity) || 0;
-  const discount = Number(discountAmount) || 0;
+  const discountFraction = (Number(discountPercent) || 0) / 100;
 
-  const taxAmount = taxPerUnit * itemQuantity;
-  const amount = baseRate * itemQuantity - discount + taxAmount;
+  if (!itemQuantity || discountFraction >= 1) return 0;
 
-  return { taxAmount, amount };
+  const percent = taxPercent === NO_ITEM_TAX ? 0 : Number(taxPercent) || 0;
+  const typedAmount = Number(amount) || 0;
+  const discountedAmount =
+    percent && rateType !== BILLING_RATE_TYPE.with
+      ? typedAmount / (1 + percent / 100)
+      : typedAmount;
+
+  return discountedAmount / (itemQuantity * (1 - discountFraction));
 }
 
 /**

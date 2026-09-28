@@ -39,6 +39,7 @@ import {
   createEmptyBillingItem,
   getBillingItemTotals,
   getDeletedTransactionItems,
+  getRateFromBillingItemAmount,
   NO_ITEM_TAX,
   toItemTaxPercent,
 } from "./invoice-form-utils";
@@ -178,8 +179,21 @@ const InvoiceTableRow = ({
     cumulativeQuantity > availableStock;
 
   const taxPercent = invoiceItems[index]?.taxPercent;
+  const isTaxableItem = selectedItem?.item_type === "product";
+  const hasItemTax =
+    !!settings?.itemWiseTax && isTaxableItem && taxPercent !== NO_ITEM_TAX;
+  // an untaxed row has no pricing mode to speak of, so it keeps the default
+  const rateType = hasItemTax
+    ? (invoiceItems[index]?.rateType ?? BILLING_RATE_TYPE.without)
+    : BILLING_RATE_TYPE.without;
 
   const { setValue } = form;
+
+  useEffect(() => {
+    if (!isTaxableItem && taxPercent !== NO_ITEM_TAX) {
+      setValue(`invoiceItems.${index}.taxPercent`, NO_ITEM_TAX);
+    }
+  }, [isTaxableItem, taxPercent, setValue, index]);
 
   const disablePartyWiseItemRate =
     !inventorySettings?.partyWiseItemRate ||
@@ -208,6 +222,7 @@ const InvoiceTableRow = ({
         quantity,
         discountAmount,
         taxPercent,
+        rateType,
       });
 
       setValue(
@@ -222,6 +237,7 @@ const InvoiceTableRow = ({
     discountPercent,
     getDiscountAmount,
     taxPercent,
+    rateType,
     setValue,
     index,
     isDiscountAmountFocused,
@@ -359,7 +375,7 @@ const InvoiceTableRow = ({
           control={form.control}
           name={`invoiceItems.${index}.name`}
           render={({ field: { value, onChange, ...rest } }) => (
-            <td className="relative p-0 h-12 border-border border border-l-0 pl-[1px]">
+            <td className="relative p-0 h-12 border-border border border-l-0">
               <FormItem className="h-full">
                 <ItemsComboBox
                   isInvoiceInput={true}
@@ -550,12 +566,10 @@ const InvoiceTableRow = ({
               <InvoiceInputCell
                 value={field.value}
                 name="rate"
-                showRateType={!!settings?.itemWiseTax}
-                rateType={
-                  invoiceItems[index]?.rateType ?? BILLING_RATE_TYPE.with
-                }
-                onRateTypeChange={(rateType) =>
-                  setValue(`invoiceItems.${index}.rateType`, rateType)
+                showRateType={hasItemTax}
+                rateType={rateType}
+                onRateTypeChange={(selectedRateType) =>
+                  setValue(`invoiceItems.${index}.rateType`, selectedRateType)
                 }
                 wholeSaleApplied={
                   !!(
@@ -657,15 +671,28 @@ const InvoiceTableRow = ({
                 <InvoiceInputCell
                   value={toItemTaxPercent(field.value)}
                   name="tax"
+                  disabled={!isTaxableItem}
                   taxRate={taxRate}
                   taxAmount={invoiceItems[index]?.taxAmount}
-                  onValueChange={(taxPercent) => {
-                    field.onChange(taxPercent);
+                  onValueChange={(selectedTaxPercent) => {
+                    field.onChange(selectedTaxPercent);
+                    // moving off "None" reveals the pricing mode dropdown, which
+                    // starts on "without tax" however the row was priced before
+                    const selectedRateType =
+                      selectedTaxPercent === NO_ITEM_TAX ||
+                      taxPercent === NO_ITEM_TAX
+                        ? BILLING_RATE_TYPE.without
+                        : rateType;
+                    form.setValue(
+                      `invoiceItems.${index}.rateType`,
+                      selectedRateType,
+                    );
                     const { taxAmount, amount } = getBillingItemTotals({
                       rate: invoiceItems[index]?.rate,
                       quantity: invoiceItems[index]?.quantity,
                       discountAmount: invoiceItems[index]?.discountAmount,
-                      taxPercent,
+                      taxPercent: selectedTaxPercent,
+                      rateType: selectedRateType,
                     });
                     form.setValue(
                       `invoiceItems.${index}.taxAmount`,
@@ -691,38 +718,49 @@ const InvoiceTableRow = ({
               setIsTotalDiscountFocused(false);
               setIsDiscountAmountFocused(false);
               field.onChange(value);
-              const totalAmount =
-                Number(invoiceItems[index]?.quantity) *
-                Number(invoiceItems[index]?.rate);
+              const itemQuantity = Number(invoiceItems[index]?.quantity);
+              const itemDiscountPercent = Number(
+                invoiceItems[index]?.discountPercent,
+              );
               let updatedRate = Number(invoiceItems[index]?.rate);
-              if (Number(invoiceItems[index]?.discountPercent) && totalAmount) {
-                const rate =
-                  Number(value) /
-                  (Number(invoiceItems[index]?.quantity) *
-                    (1 - Number(invoiceItems[index]?.discountPercent) / 100));
-                const discAmount =
-                  Number(invoiceItems[index]?.quantity) *
-                  rate *
-                  (Number(invoiceItems[index]?.discountPercent) / 100);
-                updatedRate = Number(rate.toFixed(2));
-                form.setValue(`invoiceItems.${index}.rate`, updatedRate);
-                form.setValue(
-                  `invoiceItems.${index}.discountAmount`,
-                  Number(discAmount.toFixed(2)),
+              let updatedDiscountAmount =
+                Number(invoiceItems[index]?.discountAmount) || 0;
+
+              if (itemQuantity) {
+                updatedRate = Number(
+                  getRateFromBillingItemAmount({
+                    amount: value,
+                    quantity: itemQuantity,
+                    discountPercent: itemDiscountPercent,
+                    taxPercent,
+                    rateType,
+                  }).toFixed(2),
                 );
-              } else if (Number(invoiceItems[index]?.quantity)) {
-                const rate =
-                  Number(value) / Number(invoiceItems[index]?.quantity);
-                updatedRate = Number(rate.toFixed(2));
                 form.setValue(`invoiceItems.${index}.rate`, updatedRate);
+
+                if (itemDiscountPercent) {
+                  updatedDiscountAmount = Number(
+                    (
+                      itemQuantity *
+                      updatedRate *
+                      (itemDiscountPercent / 100)
+                    ).toFixed(2),
+                  );
+                  form.setValue(
+                    `invoiceItems.${index}.discountAmount`,
+                    updatedDiscountAmount,
+                  );
+                }
               }
-              // the typed amount is tax inclusive, so the tax it carries moves
-              // with the rate it implies
+
+              // the typed amount is what the row is worth, so the tax it
+              // carries moves with the rate it implies
               const { taxAmount } = getBillingItemTotals({
                 rate: updatedRate,
-                quantity: invoiceItems[index]?.quantity,
-                discountAmount: 0,
-                taxPercent: invoiceItems[index]?.taxPercent,
+                quantity: itemQuantity,
+                discountAmount: updatedDiscountAmount,
+                taxPercent,
+                rateType,
               });
               form.setValue(
                 `invoiceItems.${index}.taxAmount`,
@@ -792,6 +830,16 @@ const InvoiceTableRow = ({
               : Number(data?.sales_price),
           );
           form.setValue(`invoiceItems.${index}.secondaryUnit`, false);
+          // an item created with a tax rate bills with it, like one picked
+          // from the list does
+          form.setValue(
+            `invoiceItems.${index}.taxPercent`,
+            toItemTaxPercent(data?.tax_rate),
+          );
+          form.setValue(
+            `invoiceItems.${index}.rateType`,
+            BILLING_RATE_TYPE.without,
+          );
           setTimeout(() => {
             inputRef.current?.focus();
           }, 0);
@@ -987,10 +1035,19 @@ const InvoiceInputCell = React.forwardRef<
             )}
           </div>
         ) : name === "tax" ? (
-          <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
+          <div
+            className={cn(
+              "flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus",
+              // the trigger itself takes no pointer events once disabled, so
+              // the cursor has to come from the cell around it
+              props.disabled && "cursor-not-allowed hover:bg-background",
+            )}
+          >
             <Select value={value} {...props}>
               <SelectTrigger
                 intent="ghost"
+                // a service row cannot be taxed, so the cell reads as inert
+                disabled={!!props.disabled}
                 className={cn(
                   "flex-grow min-h-0 w-full p-3 bg-transparent rounded-none outline-none text-16 font-normal hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0",
                   hasTaxAmount && "pb-0",

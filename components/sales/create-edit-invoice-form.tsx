@@ -88,6 +88,7 @@ import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/compon
 import { useBusinessStore } from "@/stores/business";
 import { InvoiceTable } from "./invoice-table";
 import {
+  BILLING_RATE_TYPE,
   createEmptyBillingItem,
   NO_ITEM_TAX,
   toItemTaxPercent,
@@ -284,6 +285,10 @@ function CreateEditInvoiceForm({
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
       rate: Number(item.rate),
+      rateType:
+        item.rate_type === BILLING_RATE_TYPE.with
+          ? BILLING_RATE_TYPE.with
+          : BILLING_RATE_TYPE.without,
       discountPercent: Number(item.discount_amount)
         ? Number(discountPercent.toFixed(2))
         : "",
@@ -1057,12 +1062,15 @@ function CreateEditInvoiceForm({
       const {
         name,
         rate,
+        rateType,
         idx,
         quantity,
         taxPercent,
+        taxAmount,
         discountAmount,
         secondaryUnit,
       } = billingItem;
+      const hasItemTax = taxPercent !== NO_ITEM_TAX && !!taxPercent;
       return {
         item: name?.idx,
         ...(editMode &&
@@ -1072,7 +1080,13 @@ function CreateEditInvoiceForm({
         rate: rate,
         quantity: quantity,
         // the select keeps an untaxed item as a sentinel, the api takes it empty
-        tax_percent: taxPercent === NO_ITEM_TAX ? "" : taxPercent,
+        tax_percent: hasItemTax ? taxPercent : "",
+        // the tax the row carries, as the table worked it out from the rate,
+        // its pricing mode and its discount
+        tax_amount: hasItemTax ? (Number(taxAmount) || 0).toFixed(2) : null,
+        // whether the rate carries its tax, so an edit reopens the row the way
+        // it was billed. An untaxed row has no mode to keep.
+        rate_type: hasItemTax ? (rateType ?? BILLING_RATE_TYPE.without) : null,
         discount_amount: Number(discountAmount).toFixed(2) || 0,
         secondary_unit: secondaryUnit,
       };

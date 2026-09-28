@@ -18,7 +18,18 @@ import { Input, InputwithIcons, PositiveDecimalInput } from "../ui/input";
 import { HSCodeInput, HS_CODE_MAX_LENGTH } from "@/components/hs-code-input";
 import { Label } from "../ui/label";
 import { ButtonRadioGroup, ButtonRadioItem } from "../ui/button-radio-group";
-import { cn, convertToFloat } from "@/utils";
+import { cn, convertToFloat, transformTaxOptions } from "@/utils";
+import {
+  Select,
+  SelectContent,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import {
+  NO_TAX_RATE,
+  TaxablePriceInput,
+} from "../inventory/add-item/add-item-form";
 import {
   useAllInventoryUnits,
   useCreateOrUpdateInventoryItem,
@@ -40,7 +51,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { PlusIcon } from "../icons";
-import { useUserStore } from "@/stores/user";
 import { Textarea } from "../ui/text-area";
 import { useTranslation } from "@/lib/next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
@@ -72,13 +82,14 @@ const AddnewItemForm = ({
   const [isGeneratingBarcode, setIsGeneratingBarcode] = useState(false);
 
   const country = useUserCountry();
-  const currency = useUserStore((state) => state.preferences.currency);
 
-  const { inventorySettings } = useBusinessStore(
+  const { inventorySettings, taxRate } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
+      taxRate: state.settings?.taxRate,
     })),
   );
+  const taxOptions = transformTaxOptions(taxRate);
 
   const addInventoryFormSchema = useAddInventoryFormSchema();
 
@@ -91,11 +102,14 @@ const AddnewItemForm = ({
       primaryUnit: inventorySettings?.defaultUnit?.primaryUnit || "",
       secondaryUnit: inventorySettings?.defaultUnit?.secondaryUnit || "",
       conversionRate: inventorySettings?.defaultUnit?.conversionRate || "",
+      taxRate: NO_TAX_RATE,
       salesPrice: {
         price: "",
+        taxType: "without",
       },
       purchasePrice: {
         price: "",
+        taxType: "without",
       },
       openingStock: "",
       code: "",
@@ -115,6 +129,23 @@ const AddnewItemForm = ({
   const secondaryShort =
     units?.find((unit) => unit?.idx === watchSecondaryUnit)?.short || "";
   const watchItemType = form.watch("itemType");
+  const watchTaxRate = form.watch("taxRate");
+
+  const isTaxRateApplied =
+    !!inventorySettings?.itemWiseTax && watchTaxRate !== NO_TAX_RATE;
+
+  function handleTaxRateChange(previousTaxRate, nextTaxRate) {
+    const wasTaxRateApplied = previousTaxRate !== NO_TAX_RATE;
+    const willTaxRateBeApplied = nextTaxRate !== NO_TAX_RATE;
+
+    if (wasTaxRateApplied === willTaxRateBeApplied) return;
+
+    const taxType = willTaxRateBeApplied ? "with" : "without";
+
+    TAXABLE_PRICE_FIELDS.forEach((name) =>
+      form.setValue(name, { ...form.getValues(name), taxType }),
+    );
+  }
 
   useEffect(() => {
     if (watchSecondaryUnit) {
@@ -180,6 +211,7 @@ const AddnewItemForm = ({
       hsCode,
       code,
       description,
+      taxRate,
     } = values;
     const meta = { batch: null, serial: null };
     const formData = new FormData();
@@ -189,6 +221,18 @@ const AddnewItemForm = ({
     formData.append("item_type", itemType);
     formData.append("sales_price", convertToFloat(salesPrice?.price));
     formData.append("purchase_price", convertToFloat(purchasePrice?.price));
+
+    const isTaxRateSelected = taxRate !== NO_TAX_RATE;
+
+    formData.append("tax_rate", isTaxRateSelected ? taxRate : "");
+    formData.append(
+      "sales_price_with_tax",
+      isTaxRateSelected && salesPrice?.taxType === "with",
+    );
+    formData.append(
+      "purchase_price_with_tax",
+      isTaxRateSelected && purchasePrice?.taxType === "with",
+    );
     formData.append("primary_unit", primaryUnit || "");
     formData.append("secondary_unit", secondaryUnit || "");
     formData.append("conversion_rate", conversionRate || "");
@@ -304,6 +348,41 @@ const AddnewItemForm = ({
               </div>
 
               <hr className="w-full border-soft" />
+              {!!inventorySettings?.itemWiseTax && (
+                <FormField
+                  control={form.control}
+                  name="taxRate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t("taxRate")}</FormLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={(value) => {
+                          handleTaxRateChange(field.value, value);
+                          field.onChange(value);
+                        }}
+                      >
+                        <FormControl>
+                          <SelectTrigger intent="transparent" size="2">
+                            <SelectValue placeholder={t("selectTax")} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent sameAsTriggerWidth>
+                          <SelectItemWithItemText value={NO_TAX_RATE}>
+                            {t("none")}
+                          </SelectItemWithItemText>
+                          {taxOptions?.map(({ label, value }) => (
+                            <SelectItemWithItemText key={value} value={value}>
+                              {label}
+                            </SelectItemWithItemText>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}
@@ -311,16 +390,14 @@ const AddnewItemForm = ({
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
                       <FormLabel>{t("salesPrice")}</FormLabel>
-                      <FormControl>
-                        <PositiveDecimalInput
-                          value={value.price}
-                          intent="transparent"
-                          onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon={t(currency.translation || "npr")}
-                          endIcon={primaryShort && `/${primaryShort}`}
-                          {...rest}
-                        />
-                      </FormControl>
+                      <TaxablePriceInput
+                        value={value}
+                        onChange={onChange}
+                        unit={primaryShort}
+                        isTaxRateApplied={isTaxRateApplied}
+                        intent="transparent"
+                        {...rest}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -331,16 +408,14 @@ const AddnewItemForm = ({
                   render={({ field: { value, onChange, ...rest } }) => (
                     <FormItem>
                       <FormLabel>{t("purchasePrice")}</FormLabel>
-                      <FormControl>
-                        <PositiveDecimalInput
-                          value={value?.price}
-                          intent="transparent"
-                          onChange={(val) => onChange({ ...value, price: val })}
-                          startIcon={t(currency.translation || "npr")}
-                          endIcon={primaryShort && `/${primaryShort}`}
-                          {...rest}
-                        />
-                      </FormControl>
+                      <TaxablePriceInput
+                        value={value}
+                        onChange={onChange}
+                        unit={primaryShort}
+                        isTaxRateApplied={isTaxRateApplied}
+                        intent="transparent"
+                        {...rest}
+                      />
                       <FormMessage />
                     </FormItem>
                   )}
@@ -640,6 +715,8 @@ const UnitsComboBox = forwardRef(function (
 
 UnitsComboBox.displayName = "UnitsComboBox";
 
+const TAXABLE_PRICE_FIELDS = ["salesPrice", "purchasePrice"];
+
 function useItemTypes() {
   const { t } = useTranslation();
   return [
@@ -655,6 +732,7 @@ function useAddInventoryFormSchema() {
       name: z.string().min(1, { message: t("itemNameIsRequired") }),
       category: z.any().optional(),
       itemType: z.string().optional(),
+      taxRate: z.string().optional(),
       primaryUnit: z.any().optional(),
       secondaryUnit: z.any().optional(),
       conversionRate: z.coerce
