@@ -42,10 +42,12 @@ const routePermissionMapping = {
   "/sales-return": "view_sale",
   "/sales-invoices": "view_sale",
   "/quotations": "view_sale",
+  "/delivery-note": "view_sale",
 
   "/sales-invoices/create": "create_sale",
   "/sales-return/create": "create_sale",
   "/quotations/create": "create_sale",
+  "/delivery-note/create": "create_sale",
   "/quotations/convert-to-sale/[id]": "create_sale",
   "/delivery-note/convert-to-sale/[id]": "create_sale",
   "/quick-pos": "create_sale",
@@ -159,7 +161,10 @@ const personalFinanceRestrictedRoutes = [
   "/quotations/create",
   "/quotations/[id]",
 
+  "/delivery-note",
+  "/delivery-note/create",
   "/delivery-note/[id]",
+  "/delivery-note/convert-to-sale/[id]",
 
   "/sales-return",
   "/sales-return/create",
@@ -220,6 +225,7 @@ const archivedBusinessRestrictedRoutes = [
   "/sales-return/create",
   "/quotations/create",
   "/quotations/convert-to-sale/[id]",
+  "/delivery-note/create",
   "/delivery-note/convert-to-sale/[id]",
   "/sales-invoices/[id]",
   "/sales-return/[id]",

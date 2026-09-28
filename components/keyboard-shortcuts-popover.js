@@ -73,6 +73,7 @@ function KeyboardShortCutsPopover({ shortCuts, handleToggleSidebar }) {
     preventDefault: true,
     enabled:
       isDeliveryNoteEnabled &&
+      isPermissionCreateSale &&
       !isPersonalFinance &&
       !isCurrentBusinessArchived(),
   });
