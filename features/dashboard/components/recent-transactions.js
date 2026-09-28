@@ -26,6 +26,7 @@ function RecentTransactions() {
       TRANSACTION_TYPE.purchase,
       TRANSACTION_TYPE.purchaseReturn,
       TRANSACTION_TYPE.quotation,
+      TRANSACTION_TYPE.deliveryNote,
       TRANSACTION_TYPE.income,
       TRANSACTION_TYPE.expense,
       TRANSACTION_TYPE.paymentIn,

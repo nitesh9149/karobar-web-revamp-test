@@ -34,6 +34,7 @@ export const ManageTransactionsSection = () => {
   const isPermissionViewIncomeExpense = useStaffPermissionCheck(
     "view_income_expense",
   );
+  const isPermissionViewSale = useStaffPermissionCheck("view_sale");
 
   const isPermissionCreateSale = useStaffPermissionCheck("create_sale");
   const isPermissionCreatePurchase = useStaffPermissionCheck("create_purchase");
@@ -62,6 +63,9 @@ export const ManageTransactionsSection = () => {
     isPermissionCreateIncomeExpense ||
     isPermissionEditIncomeExpense ||
     isPermissionViewIncomeExpense;
+
+  const canEnableDeliveryNote =
+    isPermissionCreateSale || isPermissionEditSale || isPermissionViewSale;
 
   const hasPermissionForTransactions =
     isPermissionCreateSale ||
@@ -186,7 +190,10 @@ export const ManageTransactionsSection = () => {
             {t("transactionOptions")}
           </BodyMd>
           <div className="bg-background overflow-hidden rounded-4 px-4 border border-soft divide-y divide-soft">
-            {getTransactionOptions(canEnableOtherIncomeTransaction)
+            {getTransactionOptions(
+              canEnableOtherIncomeTransaction,
+              canEnableDeliveryNote,
+            )
               .filter(Boolean)
               .map(({ title, value, mutateValue, trackingName }) => (
                 <div
@@ -394,7 +401,10 @@ function getOtherSettings(isPersonalFinance) {
   ];
 }
 
-function getTransactionOptions(canEnableOtherIncomeTransaction) {
+function getTransactionOptions(
+  canEnableOtherIncomeTransaction,
+  canEnableDeliveryNote,
+) {
   return [
     canEnableOtherIncomeTransaction && {
       title: "otherIncome",
@@ -402,7 +412,7 @@ function getTransactionOptions(canEnableOtherIncomeTransaction) {
       mutateValue: "enable_income_transaction",
       trackingName: "incomeTransaction",
     },
-    {
+    canEnableDeliveryNote && {
       title: "deliveryNote",
       value: "enableDeliveryNote",
       mutateValue: "enable_delivery_note",
