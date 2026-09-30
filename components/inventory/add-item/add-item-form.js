@@ -105,6 +105,9 @@ export const AddItemForm = ({
         sales_price: "salesPrice",
         purchase_price: "purchasePrice",
         secondary_unit_sales_price: "secondaryUnitSalesPrice",
+        secondary_unit_sales_price_with_tax: "secondaryUnitSalesPrice",
+        tax_rate: "taxRate",
+        tax_code: "taxRate",
         market_price: "mrpPrice",
         as_of_date: "asOfDate",
         opening_stock: "openingStock",
@@ -346,6 +349,13 @@ export const AddItemForm = ({
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
     formData.append("conversion_rate", measuringUnit?.conversionRate || "");
     formData.append("tax_rate", isTaxRateSelected ? taxRate : "");
+    // tax_code is the name of the selected tax rate
+    formData.append(
+      "tax_code",
+      isTaxRateSelected
+        ? (taxOptions?.find(({ value }) => value === taxRate)?.label ?? "")
+        : "",
+    );
     formData.append("code", code);
     formData.append("hs_code", hsCode);
 

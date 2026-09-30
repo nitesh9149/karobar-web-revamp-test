@@ -225,6 +225,13 @@ const AddnewItemForm = ({
     const isTaxRateSelected = taxRate !== NO_TAX_RATE;
 
     formData.append("tax_rate", isTaxRateSelected ? taxRate : "");
+    // tax_code is the name of the selected tax rate
+    formData.append(
+      "tax_code",
+      isTaxRateSelected
+        ? (taxOptions?.find(({ value }) => value === taxRate)?.label ?? "")
+        : "",
+    );
     formData.append(
       "sales_price_with_tax",
       isTaxRateSelected && salesPrice?.taxType === "with",
