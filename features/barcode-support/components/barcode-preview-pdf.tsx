@@ -1,7 +1,7 @@
 import { BridgeContextProvider } from "@/context/bridge-context";
 import { BlobProvider } from "@react-pdf/renderer";
 import dynamic from "next/dynamic";
-import BarcodePdf from "./barcode-pdf";
+import BarcodePdf, { TWO_LABEL_COLUMN_GAP_MM } from "./barcode-pdf";
 import { useMemo, useRef } from "react";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
@@ -16,10 +16,18 @@ const LABEL_PRINTER_SIZES: Record<
   string,
   { width: number; height: number; isLabelPrinter: boolean }
 > = {
-  "2_labels": { width: 100, height: 25, isLabelPrinter: true },
+  "2_labels": {
+    width: 100 + TWO_LABEL_COLUMN_GAP_MM,
+    height: 25,
+    isLabelPrinter: true,
+  },
   "1_label": { width: 100, height: 50, isLabelPrinter: true },
   "1_label_large": { width: 50, height: 25, isLabelPrinter: true },
-  "2_labels_small": { width: 76, height: 25, isLabelPrinter: true },
+  "2_labels_small": {
+    width: 76 + TWO_LABEL_COLUMN_GAP_MM,
+    height: 25,
+    isLabelPrinter: true,
+  },
 };
 
 const BarcodePreviewPdf = ({ includeOptions, selectedPaperSize, items }) => {

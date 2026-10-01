@@ -21,6 +21,75 @@ const A4_HEIGHT = 841.89;
 // mm to points conversion factor
 const MM_TO_PT = 2.834645669;
 
+// generateBarcodeEncoding renders each Code 128 module 2px wide
+const BARCODE_MODULE_PX = 2;
+// Code 128 needs a blank quiet zone of at least 10 modules on each side
+const QUIET_ZONE_MODULES = 10;
+// Conservative line-height multiplier for estimating text height; the tallest
+// PDF font (hindSiliguri) has a 1.62 line height
+const TEXT_LINE_HEIGHT = 1.65;
+
+type BarcodeEncoding = ReturnType<typeof generateBarcodeEncoding>;
+
+// Scales the bars to fill `availableWidth` while keeping the quiet zone clear.
+// Scanners fail on narrow modules, so the bars should be as wide as the label
+// allows. `edgeMargin` is blank space already beside `availableWidth` (label
+// padding); it counts towards the quiet zone so the bars can grow into it.
+const getBarcodeLayout = (
+  encodingWidth: number,
+  availableWidth: number,
+  edgeMargin: number,
+) => {
+  const quietZone = QUIET_ZONE_MODULES * BARCODE_MODULE_PX;
+  const scale = Math.min(
+    (availableWidth + edgeMargin * 2) / (encodingWidth + quietZone * 2),
+    availableWidth / encodingWidth,
+  );
+
+  return {
+    scale,
+    offsetX: (availableWidth - encodingWidth * scale) / 2,
+  };
+};
+
+const BarcodeBars = ({
+  encoding,
+  availableWidth,
+  y,
+  height,
+  edgeMargin = 0,
+}: {
+  encoding: NonNullable<BarcodeEncoding>;
+  availableWidth: number;
+  y: number;
+  height: number;
+  edgeMargin?: number;
+}) => {
+  const { scale, offsetX } = getBarcodeLayout(
+    encoding.width,
+    availableWidth,
+    edgeMargin,
+  );
+
+  return (
+    <G>
+      {encoding.bars.map((bar, barIndex) => (
+        <Rect
+          key={barIndex}
+          x={offsetX + bar.x * scale}
+          y={y}
+          width={bar.width * scale}
+          height={height}
+          fill="#000000"
+        />
+      ))}
+    </G>
+  );
+};
+
+// Gap between the two columns of a 2-across label-printer roll
+export const TWO_LABEL_COLUMN_GAP_MM = 5;
+
 const LABEL_CONFIGS: Record<
   string,
   {
@@ -32,6 +101,9 @@ const LABEL_CONFIGS: Record<
     barcodeHeight: number;
     padding: number;
     isLabelPrinter?: boolean;
+    // Label printers only: blank space between labels across the roll. Must
+    // be included in `pageWidth` (cols × width + (cols − 1) × columnGap).
+    columnGap?: number;
     pageWidth?: number;
     pageHeight?: number;
     topMargin?: number;
@@ -115,7 +187,8 @@ const LABEL_CONFIGS: Record<
     barcodeHeight: 25,
     padding: 3,
     isLabelPrinter: true,
-    pageWidth: 100 * MM_TO_PT,
+    columnGap: TWO_LABEL_COLUMN_GAP_MM * MM_TO_PT,
+    pageWidth: (100 + TWO_LABEL_COLUMN_GAP_MM) * MM_TO_PT,
     pageHeight: 25 * MM_TO_PT,
   },
   "1_label": {
@@ -151,7 +224,8 @@ const LABEL_CONFIGS: Record<
     barcodeHeight: 22,
     padding: 3,
     isLabelPrinter: true,
-    pageWidth: 76 * MM_TO_PT,
+    columnGap: TWO_LABEL_COLUMN_GAP_MM * MM_TO_PT,
+    pageWidth: (76 + TWO_LABEL_COLUMN_GAP_MM) * MM_TO_PT,
     pageHeight: 25 * MM_TO_PT,
   },
 };
@@ -251,7 +325,7 @@ const BarcodePdf = () => {
 
   const totalLabelsWidth = config.cols * config.width;
   const horizontalGap = isLabelPrinter
-    ? 0
+    ? (config.columnGap ?? 0)
     : hasExactPaperSpecs
       ? Math.max(0, config.horizontalPitch! - config.width)
       : (pageWidth - totalLabelsWidth) / (config.cols + 1);
@@ -384,16 +458,26 @@ const BarcodePdf = () => {
                       const hasTextAbove =
                         includeBusinessName || includeItemName || priceText;
 
+                      // Stretch the bars into whatever height the text leaves
+                      // free — short bars are hard for scanners to pick up
+                      const barcodeHeight = Math.max(
+                        config.barcodeHeight,
+                        labelHeight -
+                          (hasTextAbove ? yOffset : 0) -
+                          fontSize.barcode -
+                          3,
+                      );
+
                       // Calculate total barcode section height (barcode + number below it)
                       const barcodeSectionHeight =
-                        config.barcodeHeight + fontSize.barcode + 2;
+                        barcodeHeight + fontSize.barcode + 2;
 
                       // If no text above, center the barcode vertically
                       const barcodeY = hasTextAbove
                         ? yOffset
                         : (labelHeight - barcodeSectionHeight) / 2;
                       const barcodeNumberY =
-                        barcodeY + config.barcodeHeight + fontSize.barcode + 2;
+                        barcodeY + barcodeHeight + fontSize.barcode + 2;
 
                       return (
                         <View
@@ -458,27 +542,13 @@ const BarcodePdf = () => {
 
                             {/* Barcode bars */}
                             {item.barcodeEncoding && (
-                              <G>
-                                {(() => {
-                                  const encoding = item.barcodeEncoding;
-                                  return encoding.bars.map((bar, barIndex) => {
-                                    const barcodeGap = labelWidth * 0.2; // 20% gap on each side
-                                    const barcodeWidth =
-                                      labelWidth - barcodeGap * 2;
-                                    const scale = barcodeWidth / encoding.width;
-                                    return (
-                                      <Rect
-                                        key={barIndex}
-                                        x={barcodeGap + bar.x * scale}
-                                        y={barcodeY}
-                                        width={bar.width * scale}
-                                        height={config.barcodeHeight}
-                                        fill="#000000"
-                                      />
-                                    );
-                                  });
-                                })()}
-                              </G>
+                              <BarcodeBars
+                                encoding={item.barcodeEncoding}
+                                availableWidth={labelWidth}
+                                y={barcodeY}
+                                height={barcodeHeight}
+                                edgeMargin={config.padding}
+                              />
                             )}
 
                             {/* Barcode Number */}
@@ -502,6 +572,30 @@ const BarcodePdf = () => {
                     }
 
                     // For regular printers: use standard Text components
+                    const hasPriceText = includeMRP || includePrice;
+                    const contentHeight = config.tightVerticalLayout
+                      ? config.height
+                      : labelHeight;
+                    const textHeight =
+                      (includeBusinessName
+                        ? fontSize.business * TEXT_LINE_HEIGHT + 1
+                        : 0) +
+                      (includeItemName
+                        ? fontSize.item * TEXT_LINE_HEIGHT + 2
+                        : 0) +
+                      (hasPriceText
+                        ? fontSize.price * TEXT_LINE_HEIGHT + 2
+                        : 0) +
+                      fontSize.barcode * TEXT_LINE_HEIGHT +
+                      1;
+                    // Stretch the bars into whatever height the text leaves
+                    // free — short bars are hard for scanners to pick up
+                    const barcodeHeight = Math.max(
+                      config.barcodeHeight,
+                      contentHeight - textHeight - 2,
+                    );
+                    const barcodeShift = config.barcodeShiftRight ?? 0;
+
                     return (
                       <View
                         key={colIndex}
@@ -535,6 +629,8 @@ const BarcodePdf = () => {
                               fontSize: fontSize.business,
                               marginBottom: 1,
                               textAlign: "center",
+                              maxLines: 1,
+                              textOverflow: "ellipsis",
                             }}
                           >
                             {business?.name}
@@ -550,6 +646,8 @@ const BarcodePdf = () => {
                               fontWeight: 500,
                               marginBottom: 2,
                               textAlign: "center",
+                              maxLines: 1,
+                              textOverflow: "ellipsis",
                             }}
                           >
                             {item?.name}
@@ -557,61 +655,54 @@ const BarcodePdf = () => {
                         )}
 
                         {/* Price Info */}
-                        <Text
-                          style={{
-                            fontSize: fontSize.price,
-                            color: "#181818",
-                            marginBottom: 2,
-                            textAlign: "center",
-                          }}
-                        >
-                          {includeMRP && (
-                            <Text>
-                              {mrpTitle}:{" "}
-                              {currencyPositionFormatter(item?.mrp, {
-                                showCurrencySymbol: includeCurrency,
-                              })}
-                            </Text>
-                          )}
-                          {"  "}
-                          {includePrice && (
-                            <Text>
-                              {priceTitle}:{" "}
-                              {currencyPositionFormatter(item?.price, {
-                                showCurrencySymbol: includeCurrency,
-                              })}
-                            </Text>
-                          )}
-                        </Text>
+                        {hasPriceText && (
+                          <Text
+                            style={{
+                              fontSize: fontSize.price,
+                              color: "#181818",
+                              marginBottom: 2,
+                              textAlign: "center",
+                            }}
+                          >
+                            {includeMRP && (
+                              <Text>
+                                {mrpTitle}:{" "}
+                                {currencyPositionFormatter(item?.mrp, {
+                                  showCurrencySymbol: includeCurrency,
+                                })}
+                              </Text>
+                            )}
+                            {"  "}
+                            {includePrice && (
+                              <Text>
+                                {priceTitle}:{" "}
+                                {currencyPositionFormatter(item?.price, {
+                                  showCurrencySymbol: includeCurrency,
+                                })}
+                              </Text>
+                            )}
+                          </Text>
+                        )}
 
                         {/* Barcode SVG */}
-                        {item.barcodeEncoding &&
-                          (() => {
-                            const encoding = item.barcodeEncoding;
-                            const shift = config.barcodeShiftRight ?? 0;
-                            return (
-                              <Svg
-                                viewBox={`0 0 ${encoding.width} ${encoding.height}`}
-                                style={{
-                                  width: labelWidth - shift,
-                                  height: config.barcodeHeight,
-                                  marginLeft: shift,
-                                  marginBottom: 1,
-                                }}
-                              >
-                                {encoding.bars.map((bar, barIndex) => (
-                                  <Rect
-                                    key={barIndex}
-                                    x={bar.x}
-                                    y={0}
-                                    width={bar.width}
-                                    height={encoding.height}
-                                    fill="#000000"
-                                  />
-                                ))}
-                              </Svg>
-                            );
-                          })()}
+                        {item.barcodeEncoding && (
+                          <Svg
+                            viewBox={`0 0 ${labelWidth - barcodeShift} ${barcodeHeight}`}
+                            style={{
+                              width: labelWidth - barcodeShift,
+                              height: barcodeHeight,
+                              marginLeft: barcodeShift,
+                              marginBottom: 1,
+                            }}
+                          >
+                            <BarcodeBars
+                              encoding={item.barcodeEncoding}
+                              availableWidth={labelWidth - barcodeShift}
+                              y={0}
+                              height={barcodeHeight}
+                            />
+                          </Svg>
+                        )}
 
                         {/* Barcode Number */}
                         <Text
