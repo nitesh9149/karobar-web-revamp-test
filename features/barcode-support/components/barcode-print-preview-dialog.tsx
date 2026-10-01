@@ -1,5 +1,5 @@
 import { DownloadIcon, PrintIcon } from "@/components/icons";
-import { buttonVariants } from "@/components/ui/button";
+import { ButtonWithLoader, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContentBordered,
@@ -131,15 +131,10 @@ function BarcodePrintPreviewDialog({
                       </span>
                       {t("download")}
                     </a>
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      className={cn(
-                        buttonVariants({
-                          disabled,
-                          className: "cursor-pointer",
-                        }),
-                      )}
+                    <ButtonWithLoader
+                      disabled={!!error}
+                      disabledAndLoading={loading}
+                      className="cursor-pointer"
                       onClick={() => {
                         handlePrint(url);
                         mixpanel.trackViewTransactionAction({
@@ -148,11 +143,11 @@ function BarcodePrintPreviewDialog({
                         });
                       }}
                     >
-                      <span>
+                      <span className="flex items-center gap-x-2">
                         <PrintIcon />
+                        {t("printBarcode")}
                       </span>
-                      {t("printBarcode")}
-                    </button>
+                    </ButtonWithLoader>
                   </>
                 );
               }}
