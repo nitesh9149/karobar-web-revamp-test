@@ -1851,5 +1851,6 @@
   "cannotCreateSalesInvoiceOutOfStock": "",
   "youDontHavePermissionToChangeTheDate": "",
   "createdOn": "",
-  "modifiedOn": ""
+  "modifiedOn": "",
+  "oneMonthPlanFill": ""
 }

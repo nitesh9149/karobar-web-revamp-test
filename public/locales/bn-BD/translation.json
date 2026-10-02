@@ -1851,5 +1851,6 @@
   "cannotCreateSalesInvoiceOutOfStock": "বিলিং-এর আইটেম স্টকে না থাকায় বিক্রয় ইনভয়েস তৈরি করা যাচ্ছে না।",
   "youDontHavePermissionToChangeTheDate": "তারিখ পরিবর্তন করার অনুমতি আপনার নেই।",
   "createdOn": "তৈরির তারিখ",
-  "modifiedOn": "পরিবর্তন করা হয়েছে"
+  "modifiedOn": "পরিবর্তন করা হয়েছে",
+  "oneMonthPlanFill": "{{ plan }} - ১ মাস"
 }
