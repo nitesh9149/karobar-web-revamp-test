@@ -1916,5 +1916,6 @@
   "useUpToCharacters": "{{length}} character सम्म प्रयोग गर्नुहोला।",
   "hsCodeLimit": "HS Code ८ अङ्क भन्दा बढी हुनुहुँदैन",
   "hsCodeHasInvalidFormat": "HS Code को ढाँचा अमान्य छ।",
-  "enterValidHsCode": "मान्य HS Code हाल्नुहोस्।"
+  "enterValidHsCode": "मान्य HS Code हाल्नुहोस्।",
+  "oneMonthPlanFill": "{{ plan }} - 1 महिना"
 }

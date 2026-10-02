@@ -1851,5 +1851,6 @@
   "cannotCreateSalesInvoiceOutOfStock": "Tidak dapat membuat faktur penjualan karena ada item yang stoknya habis.",
   "youDontHavePermissionToChangeTheDate": "Anda tidak memiliki izin untuk mengubah tanggal.",
   "createdOn": "Dibuat pada",
-  "modifiedOn": "Diubah pada"
+  "modifiedOn": "Diubah pada",
+  "oneMonthPlanFill": "{{ plan }} - 1 Bulan"
 }
