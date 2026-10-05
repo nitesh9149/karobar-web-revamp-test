@@ -9,6 +9,7 @@ import {
   PDFTableHeaderRow,
   PDFTableRow,
   usePDFStyle,
+  PDF_TEXT_SCALE,
 } from "@/components/pdf-components";
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import {
@@ -90,7 +91,7 @@ export const BankStatementPdf = ({ reports, pdfProps }) => {
 
                   {/* {report?.type === TRANSACTION_TYPE.expense &&
                     report?.party_name && (
-                      <Text style={{ fontSize: 8, color: "#211F26" }}>
+                      <Text style={{ fontSize: 8 * PDF_TEXT_SCALE, color: "#211F26" }}>
                         {"\n"}
                         {report.party_name}
                       </Text>

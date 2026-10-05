@@ -18,11 +18,16 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
   TableSkeleton,
 } from "@/components/ui/table";
+import {
+  getSavedBillingItemTotals,
+  sumSavedBillingItemTotals,
+} from "../invoice-form-utils";
 import {
   BodyMd,
   BodySm,
@@ -583,6 +588,13 @@ const SalesDialogContent = ({
   const showDiscountColumn = invoiceDetails?.items.some(
     (item) => Number(item.discount_amount) > 0,
   );
+  const billingItemRows = (invoiceDetails?.items ?? []).map(
+    getSavedBillingItemTotals,
+  );
+  const showTaxColumn = billingItemRows.some(({ taxAmount }) => taxAmount > 0);
+  // the per row discount and tax are summed up under their columns
+  const showBillingItemsSubTotal = showDiscountColumn || showTaxColumn;
+  const billingItemsSubTotal = sumSavedBillingItemTotals(billingItemRows);
   const partyStatus = getPartyStatus(invoiceDetails?.party_details.balance);
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
@@ -721,29 +733,36 @@ const SalesDialogContent = ({
                         <TableHead className="border-r border-soft">
                           {t("name")}
                         </TableHead>
-                        <TableHead className="border-r border-soft">
+                        <TableHead className="border-r border-soft text-center">
                           {t("quantity")}
                         </TableHead>
-                        <TableHead className="border-r border-soft">
+                        <TableHead className="border-r border-soft text-right">
                           {t("rate")}
                         </TableHead>
                         {showDiscountColumn && (
-                          <TableHead className="border-r border-soft">
+                          <TableHead className="border-r border-soft text-right">
                             {t("discount")}
                           </TableHead>
                         )}
-                        <TableHead>{t("amount")}</TableHead>
+                        {showTaxColumn && (
+                          <TableHead className="border-r border-soft text-right">
+                            {t("tax")}
+                          </TableHead>
+                        )}
+                        <TableHead className="text-right">
+                          {t("amount")}
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {invoiceDetails.items.map((item, index) => {
-                        const normalAmount =
-                          Number(item.quantity) * Number(item.rate);
-                        const discountPercent = Number(item.discount_amount)
-                          ? (Number(item.discount_amount) / normalAmount) * 100
-                          : 0;
-                        const itemTotal =
-                          normalAmount - Number(item.discount_amount);
+                        const {
+                          discountAmount: itemDiscountAmount,
+                          discountPercent,
+                          taxAmount: itemTaxAmount,
+                          taxLabel,
+                          amount: itemTotal,
+                        } = billingItemRows[index];
                         return (
                           <TableRow key={item.idx}>
                             <TableCell className="border-r border-soft">
@@ -752,7 +771,7 @@ const SalesDialogContent = ({
                             <TableCell className="border-r border-soft break-all max-w-40">
                               {item.item_name}
                             </TableCell>
-                            <TableCell className="border-r border-soft">
+                            <TableCell className="border-r border-soft text-center">
                               <p className="text-nowrap">
                                 {quantityFormatter(item?.quantity ?? 0)}{" "}
                                 {item?.secondary_unit
@@ -760,27 +779,80 @@ const SalesDialogContent = ({
                                   : item?.primary_unit_title}
                               </p>
                             </TableCell>
-                            <TableCell className="border-r border-soft">
+                            <TableCell className="border-r border-soft text-right">
                               {currencyFormatter(item.rate)}
                             </TableCell>
                             {showDiscountColumn && (
-                              <TableCell className="border-r border-soft max-w-[5rem]">
-                                {currencyFormatter(item?.discount_amount)}{" "}
-                                {"  "}
-                                <span className="text-default-secondary text-12">{`(${numberFormatter(
-                                  decimalFormatter(
-                                    Number(discountPercent.toFixed(2)),
-                                  ),
-                                )}%)`}</span>
+                              <TableCell className="border-r border-soft text-right">
+                                {itemDiscountAmount > 0 ? (
+                                  <>
+                                    <p className="text-nowrap">
+                                      {currencyFormatter(itemDiscountAmount)}
+                                    </p>
+                                    <p className="text-default-secondary text-12">{`(${numberFormatter(
+                                      decimalFormatter(
+                                        Number(discountPercent.toFixed(2)),
+                                      ),
+                                    )}%)`}</p>
+                                  </>
+                                ) : (
+                                  TABLE_FALLBACK_TEXT
+                                )}
                               </TableCell>
                             )}
-                            <TableCell>
+                            {showTaxColumn && (
+                              <TableCell className="border-r border-soft text-right">
+                                {itemTaxAmount > 0 ? (
+                                  <>
+                                    <p className="text-nowrap">
+                                      {currencyFormatter(itemTaxAmount)}
+                                    </p>
+                                    <p className="text-default-secondary text-12">
+                                      ({taxLabel})
+                                    </p>
+                                  </>
+                                ) : (
+                                  TABLE_FALLBACK_TEXT
+                                )}
+                              </TableCell>
+                            )}
+                            <TableCell className="text-right">
                               {currencyFormatter(itemTotal)}
                             </TableCell>
                           </TableRow>
                         );
                       })}
                     </TableBody>
+                    {showBillingItemsSubTotal && (
+                      <TableFooter className="bg-secondary/50 border-disabled">
+                        <TableRow className="hover:bg-transparent">
+                          <TableCell className="border-r border-soft" />
+                          <TableCell
+                            colSpan={3}
+                            className="border-r border-soft font-medium"
+                          >
+                            {t("subTotal")}
+                          </TableCell>
+                          {showDiscountColumn && (
+                            <TableCell className="border-r border-soft text-right font-medium">
+                              {currencyFormatter(
+                                billingItemsSubTotal.discountAmount,
+                              )}
+                            </TableCell>
+                          )}
+                          {showTaxColumn && (
+                            <TableCell className="border-r border-soft text-right font-medium">
+                              {currencyFormatter(
+                                billingItemsSubTotal.taxAmount,
+                              )}
+                            </TableCell>
+                          )}
+                          <TableCell className="text-right font-medium">
+                            {currencyFormatter(billingItemsSubTotal.amount)}
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    )}
                   </Table>
                 ) : (
                   <hr className="border border-border" />

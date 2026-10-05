@@ -93,6 +93,67 @@ export function getBillingItemTotals({
 }
 
 /**
+ * What a saved billing item (from the transaction detail api) is worth: its
+ * discount, the tax it carries and its final amount. The tax saved on the item
+ * is preferred, it is worked out from the rate only for items saved without
+ * one. A `with_tax` rate already carries its tax, a `without_tax` one gets it
+ * added on top.
+ */
+export function getSavedBillingItemTotals(item) {
+  const discountAmount = Number(item?.discount_amount) || 0;
+  const normalAmount =
+    (Number(item?.quantity) || 0) * (Number(item?.rate) || 0);
+  const discountPercent =
+    discountAmount && normalAmount ? (discountAmount / normalAmount) * 100 : 0;
+  const discountedAmount = normalAmount - discountAmount;
+  const taxPercent = toItemTaxPercent(item?.tax_percent);
+  const rateType =
+    item?.rate_type === BILLING_RATE_TYPE.with
+      ? BILLING_RATE_TYPE.with
+      : BILLING_RATE_TYPE.without;
+
+  const hasSavedTaxAmount =
+    item?.tax_amount !== undefined &&
+    item?.tax_amount !== null &&
+    item?.tax_amount !== "";
+  const taxAmount = hasSavedTaxAmount
+    ? Number(item.tax_amount) || 0
+    : getBillingItemTotals({
+        rate: item?.rate,
+        quantity: item?.quantity,
+        discountAmount,
+        taxPercent,
+        rateType,
+      }).taxAmount;
+
+  return {
+    discountAmount,
+    discountPercent,
+    taxAmount,
+    taxLabel: item?.tax_code || `${Number(item?.tax_percent) || 0}%`,
+    amount:
+      rateType === BILLING_RATE_TYPE.with
+        ? discountedAmount
+        : discountedAmount + taxAmount,
+  };
+}
+
+/**
+ * The discount, tax and amount of saved billing items added up, for the sub
+ * total row under the billing items table.
+ */
+export function sumSavedBillingItemTotals(rows) {
+  return rows.reduce(
+    (total, row) => ({
+      discountAmount: total.discountAmount + row.discountAmount,
+      taxAmount: total.taxAmount + row.taxAmount,
+      amount: total.amount + row.amount,
+    }),
+    { discountAmount: 0, taxAmount: 0, amount: 0 },
+  );
+}
+
+/**
  * The rate implied by an amount typed on a billing row. The typed amount is
  * what the row is finally worth, so the tax a `without_tax` row adds on top is
  * taken back out before the discount percent is undone.

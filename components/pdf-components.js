@@ -30,10 +30,15 @@ Font.registerEmojiSource({
 
 Font.registerHyphenationCallback((word) => [word]);
 
+// sets every pdf's text a size smaller than the page size alone would, while
+// its spacing and images keep following the page size
+const PDF_TEXT_SCALE = 0.9;
+
 const usePDFStyle = () => {
   const { invoiceSettings } = useBridgeContext();
   const pageSize = invoiceSettings?.printPageSize || "a4";
   const scale = PDF_SCALE_MAP[pageSize];
+  const fontScale = scale * PDF_TEXT_SCALE;
   const thermalPaddingX = pageSize === "inch2" ? 4 : 7;
   const pdfStyle = StyleSheet.create({
     page: {
@@ -61,13 +66,13 @@ const usePDFStyle = () => {
       paddingTop: 10 * scale,
     },
     title: {
-      fontSize: 14 * scale,
+      fontSize: 14 * fontScale,
       fontWeight: 700,
       color: "#000000",
       textAlign: "center",
     },
     reportTitle: {
-      fontSize: 8 * scale,
+      fontSize: 8 * fontScale,
       fontWeight: 500,
     },
     businessLogo: {
@@ -128,27 +133,27 @@ const usePDFStyle = () => {
       gap: 6 * scale,
     },
     headingXl: {
-      fontSize: 10 * scale,
+      fontSize: 10 * fontScale,
       fontWeight: 700,
       color: "#000000",
     },
     headingLg: {
-      fontSize: 12 * scale,
+      fontSize: 12 * fontScale,
       fontWeight: 600,
       color: "#000000",
     },
     headingMd: {
-      fontSize: 8.5 * scale,
+      fontSize: 8.5 * fontScale,
       fontWeight: 600,
       color: "#000000",
     },
     bodyMd: {
-      fontSize: 8.5 * scale,
+      fontSize: 8.5 * fontScale,
       fontWeight: 500,
       color: "#000000",
     },
     bodySm: {
-      fontSize: 8.5 * scale,
+      fontSize: 8.5 * fontScale,
       fontWeight: 400,
       color: "#000000",
     },
@@ -165,7 +170,7 @@ const usePDFStyle = () => {
       maxWidth: "48%",
     },
   });
-  return { scale, pdfStyle, pageSize };
+  return { scale, fontScale, pdfStyle, pageSize };
 };
 
 const PDF_SCALE_MAP = {
@@ -269,7 +274,7 @@ const PDFHeaderSection = ({ showAll = false }) => {
 };
 const PDFCompactHeaderSection = () => {
   const { t, business, invoiceSettings } = useBridgeContext();
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View style={{ ...pdfStyle.justifyBetween }}>
       <View style={{ ...pdfStyle.flexRow }}>
@@ -281,7 +286,7 @@ const PDFCompactHeaderSection = () => {
           />
         )}
         <View style={{ ...pdfStyle.flexCol, gap: 1 * scale, width: "70%" }}>
-          <PDFHeadingLg fontSize={10 * scale}>
+          <PDFHeadingLg fontSize={10 * fontScale}>
             {capitalize(business?.name)}
           </PDFHeadingLg>
           <View style={{ ...pdfStyle.flexRow, flexWrap: "wrap" }}>
@@ -328,7 +333,7 @@ const PDFCompactHeaderSection = () => {
 
 const PDFThermalHeaderSection = () => {
   const { t, business, invoiceSettings } = useBridgeContext();
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
@@ -341,7 +346,7 @@ const PDFThermalHeaderSection = () => {
         <View
           style={{ ...pdfStyle.flexCol, alignItems: "center", gap: 2 * scale }}
         >
-          <PDFHeadingLgThermal fontSize={7 * scale}>
+          <PDFHeadingLgThermal fontSize={7 * fontScale}>
             {capitalize(business?.name)}
           </PDFHeadingLgThermal>
           {invoiceSettings?.showAddressOnInvoice && business?.address && (
@@ -488,9 +493,11 @@ const PDFBodyMd = ({ children }) => {
 };
 
 const PDFBodyMdCompact = ({ children }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
-    <Text style={{ ...pdfStyle.bodyMd, fontSize: 7 * scale }}>{children}</Text>
+    <Text style={{ ...pdfStyle.bodyMd, fontSize: 7 * fontScale }}>
+      {children}
+    </Text>
   );
 };
 
@@ -507,12 +514,12 @@ const PDFBodyNormal = ({ children }) => {
   );
 };
 const PDFBodyNormalCompact = ({ children }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontSize: 7 * scale,
+        fontSize: 7 * fontScale,
       }}
     >
       {children}
@@ -520,12 +527,12 @@ const PDFBodyNormalCompact = ({ children }) => {
   );
 };
 const PDFBodyMdThermal = ({ children }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.bodyMd,
-        fontSize: 6 * scale,
+        fontSize: 6 * fontScale,
         color: "black",
         fontWeight: 400,
       }}
@@ -535,12 +542,12 @@ const PDFBodyMdThermal = ({ children }) => {
   );
 };
 const PDFBodySm = ({ children }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontSize: 8 * scale,
+        fontSize: 8 * fontScale,
       }}
     >
       {children}
@@ -548,12 +555,12 @@ const PDFBodySm = ({ children }) => {
   );
 };
 const PDFBodySmCompact = ({ children }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontSize: 7 * scale,
+        fontSize: 7 * fontScale,
       }}
     >
       {children}
@@ -562,12 +569,12 @@ const PDFBodySmCompact = ({ children }) => {
 };
 
 const PDFBodySmThermal = ({ children }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontSize: 6 * scale,
+        fontSize: 6 * fontScale,
         color: "black",
       }}
     >
@@ -613,7 +620,7 @@ const PDFInvoiceTable = ({ children }) => {
         width: "100%",
         borderRadius: 0,
         overflow: "hidden",
-        borderColor: "#65636d",
+        borderColor: "#000000",
         borderWidth: 1,
         zIndex: "100",
       }}
@@ -659,7 +666,7 @@ const PDFTableHeaderRow = ({ children }) => {
 };
 
 const PDFTableHead = ({ children, flexValue = 1, flexBasis }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
@@ -674,7 +681,7 @@ const PDFTableHead = ({ children, flexValue = 1, flexBasis }) => {
       <Text
         style={{
           ...pdfStyle.bodyMd,
-          fontSize: 6.4 * scale,
+          fontSize: 6.4 * fontScale,
           text: "#000000",
         }}
       >
@@ -691,7 +698,7 @@ const PDFInvoiceTableHead = ({
   backgroundColor,
   borderRightWidth = 1,
 }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
@@ -699,7 +706,7 @@ const PDFInvoiceTableHead = ({
         flexBasis: flexBasis,
         padding: 8,
         backgroundColor: backgroundColor,
-        borderColor: "#65636d",
+        borderColor: "#000000",
         borderRightWidth: borderRightWidth,
       }}
     >
@@ -707,7 +714,7 @@ const PDFInvoiceTableHead = ({
         style={{
           ...pdfStyle.bodyMd,
           color: "#ffffff",
-          fontSize: 8 * scale,
+          fontSize: 8 * fontScale,
           textAlign: textAlign,
         }}
       >
@@ -723,7 +730,7 @@ const PDFInvoiceTableHeadCompact = ({
   textAlign = "center",
   borderRightWidth = 1,
 }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
@@ -731,14 +738,14 @@ const PDFInvoiceTableHeadCompact = ({
         flexBasis: flexBasis,
         padding: 6,
         backgroundColor: "#FAF9FB",
-        borderColor: "#65636d",
+        borderColor: "#000000",
         borderRightWidth: borderRightWidth,
       }}
     >
       <Text
         style={{
           ...pdfStyle.bodyMd,
-          fontSize: 7 * scale,
+          fontSize: 7 * fontScale,
           textAlign: textAlign,
         }}
       >
@@ -754,7 +761,7 @@ const PDFInvoiceTableHeadThermal = ({
   flexValue = 1,
   textAlign = "center",
 }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
@@ -767,7 +774,7 @@ const PDFInvoiceTableHeadThermal = ({
       <Text
         style={{
           ...pdfStyle.bodyMd,
-          fontSize: 6 * scale,
+          fontSize: 6 * fontScale,
           textAlign: textAlign,
           color: "black",
         }}
@@ -787,7 +794,7 @@ const PDFTableCell = ({
   fontWeight = 400,
   charWidth = 18,
 }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   // const character = Array.isArray(children)
   //   ? children.join("")
   //   : String(children);
@@ -815,7 +822,7 @@ const PDFTableCell = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
-          fontSize: 6.4 * scale,
+          fontSize: 6.4 * fontScale,
           fontWeight,
           paddingLeft: textPaddingLeft,
         }}
@@ -849,7 +856,7 @@ const PDFTableCellItem = ({
   fontWeight = 400,
 }) => {
   const { t } = useBridgeContext();
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
@@ -869,7 +876,7 @@ const PDFTableCellItem = ({
       <Text
         style={{
           ...pdfStyle.bodySm,
-          fontSize: 6.4 * scale,
+          fontSize: 6.4 * fontScale,
           fontWeight,
           paddingTop: 2,
           paddingBottom: 2,
@@ -887,7 +894,7 @@ const PDFRemarksTableCell = ({
   fontWeight = 400,
 }) => {
   const { t } = useBridgeContext();
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
@@ -914,7 +921,7 @@ const PDFRemarksTableCell = ({
         <Text
           style={{
             ...pdfStyle.bodySm,
-            fontSize: 6.4 * scale,
+            fontSize: 6.4 * fontScale,
             fontWeight: 500,
           }}
         >
@@ -923,7 +930,7 @@ const PDFRemarksTableCell = ({
         <Text
           style={{
             ...pdfStyle.bodySm,
-            fontSize: 6.4 * scale,
+            fontSize: 6.4 * fontScale,
             flexShrink: 0,
             paddingRight: 30 * scale,
             fontWeight,
@@ -941,26 +948,28 @@ const PDFInvoiceTableCell = ({
   flexValue = 1,
   borderRightWidth = 1,
   textAlign = "center",
+  fontWeight,
 }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
         flex: flexValue,
         padding: 8,
         flexBasis: flexBasis,
-        borderColor: "#65636d",
+        borderColor: "#000000",
         borderLeftWidth: 0,
         borderRightWidth: borderRightWidth,
         borderBottomWidth: 0,
-        borderTopWidth: 0.5,
+        borderTopWidth: 1,
       }}
     >
       <Text
         style={{
           ...pdfStyle.bodySm,
-          fontSize: 8 * scale,
+          fontSize: 8 * fontScale,
           textAlign: textAlign,
+          ...(fontWeight && { fontWeight }),
         }}
       >
         {children}
@@ -974,26 +983,28 @@ const PDFInvoiceTableCellCompact = ({
   flexValue = 1,
   borderRightWidth = 1,
   textAlign = "center",
+  fontWeight,
 }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <View
       style={{
         flex: flexValue,
         padding: 6,
         flexBasis: flexBasis,
-        borderColor: "#65636d",
+        borderColor: "#000000",
         borderLeftWidth: 0,
         borderRightWidth: borderRightWidth,
         borderBottomWidth: 0,
-        borderTopWidth: 0.5,
+        borderTopWidth: 1,
       }}
     >
       <Text
         style={{
           ...pdfStyle.bodySm,
-          fontSize: 7 * scale,
+          fontSize: 7 * fontScale,
           textAlign: textAlign,
+          ...(fontWeight && { fontWeight }),
         }}
       >
         {children}
@@ -1009,7 +1020,7 @@ const PDFInvoiceTableCellThermal = ({
   textAlign = "center",
   hasSubCell = false,
 }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <>
       {hasSubCell ? (
@@ -1036,7 +1047,7 @@ const PDFInvoiceTableCellThermal = ({
           <Text
             style={{
               ...pdfStyle.bodySm,
-              fontSize: 5.5 * scale,
+              fontSize: 5.5 * fontScale,
               fontWeight: 400,
               textAlign: textAlign,
               color: "black",
@@ -1050,12 +1061,12 @@ const PDFInvoiceTableCellThermal = ({
   );
 };
 const PDFInvoiceTableSubcell = ({ children }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
-        fontSize: 5.5 * scale,
+        fontSize: 5.5 * fontScale,
       }}
     >
       {children}
@@ -1064,13 +1075,13 @@ const PDFInvoiceTableSubcell = ({ children }) => {
 };
 
 const PDFInvoiceTableSubcellThermal = ({ children }) => {
-  const { pdfStyle, scale } = usePDFStyle();
+  const { pdfStyle, scale, fontScale } = usePDFStyle();
   return (
     <Text
       style={{
         ...pdfStyle.bodySm,
         color: "black",
-        fontSize: 4 * scale,
+        fontSize: 4 * fontScale,
       }}
     >
       {children}
@@ -1086,6 +1097,7 @@ const PDFReportTitle = ({ children }) => {
 const PDF_FALLBACK_TEXT = "---";
 
 export {
+  PDF_TEXT_SCALE,
   usePDFStyle,
   PDF_SCALE_MAP,
   PDF_FALLBACK_TEXT,

@@ -8,6 +8,7 @@ import {
   PDFTableHeaderRow,
   PDFTableRow,
   usePDFStyle,
+  PDF_TEXT_SCALE,
 } from "@/components/pdf-components";
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import React from "react";
@@ -116,7 +117,12 @@ export const IncomeExpenseTransactionPdf = ({ reports, pdfProps }) => {
                   <PDFTableCell>
                     {report?.category_title || PDF_FALLBACK_TEXT}
                     {report?.party_name && !pdfProps?.hasPartyFilter && (
-                      <Text style={{ fontSize: 8, color: "#211F26" }}>
+                      <Text
+                        style={{
+                          fontSize: 8 * PDF_TEXT_SCALE,
+                          color: "#211F26",
+                        }}
+                      >
                         {"\n"}
                         {report.party_name}
                       </Text>

@@ -43,6 +43,7 @@ import { useNumberFormatter } from "@/hooks/use-number-formatter";
 import { useDecimalPlaceFormatter } from "@/hooks/use-decimal-place-formatter";
 import { useUserCountry } from "@/hooks/use-user-country";
 import { CalendarTypeEnum } from "@/config/region";
+import { getSavedBillingItemTotals } from "./sales/invoice-form-utils";
 
 export default function ThermalPrinterButton({
   isLoading,
@@ -626,19 +627,25 @@ export default function ThermalPrinterButton({
             ];
 
       billingItems.map((item) => {
-        const normalAmount = Number(item.quantity) * Number(item.rate);
-        const discountAmount = Number(item.discount_amount);
-        const discountPercent = discountAmount
-          ? (discountAmount / normalAmount) * 100
-          : 0;
-        const discountedAmount = normalAmount - discountAmount;
-        const taxAmount = (discountedAmount * Number(item.tax_percent)) / 100;
-        const itemTotal = normalAmount - discountAmount + taxAmount;
+        const {
+          discountAmount,
+          discountPercent,
+          taxAmount,
+          taxLabel,
+          amount: itemTotal,
+        } = getSavedBillingItemTotals(item);
 
         const quantity = `${quantityFormatter(item.quantity)} ${invoiceSettings?.showItemUnitOnInvoice && item?.secondary_unit ? item?.secondary_unit_title : invoiceSettings?.showItemUnitOnInvoice ? item.primary_unit_title : ""}`;
-        const discountDisplay =
+        // the percent and the tax name go in the label, the amount after it:
+        // "Discount(10%): 50", "Tax(VAT 13%): 57.52"
+        const discountLabel = `(${numberFormatter(decimalFormatter(Number(discountPercent.toFixed(2))))}%)`;
+        const discountValue =
           discountAmount > 0
-            ? `${numberFormatter(decimalFormatter(discountAmount))}(${numberFormatter(decimalFormatter(Number(discountPercent.toFixed(2))))}%)`
+            ? numberFormatter(decimalFormatter(discountAmount))
+            : "";
+        const taxValue =
+          taxAmount > 0
+            ? numberFormatter(decimalFormatter(Number(taxAmount.toFixed(2))))
             : "";
 
         const modifiedItem = {
@@ -647,7 +654,10 @@ export default function ThermalPrinterButton({
           rate: `${numberFormatter(decimalFormatter(Number(item.rate)))}`,
           amount: `${numberFormatter(decimalFormatter(Number(itemTotal.toFixed(2))))}`,
           hsCode: invoiceSettings?.hideHsCodeOnInvoice ? "" : item.hs_code,
-          discount: discountDisplay,
+          discountLabel,
+          discount: discountValue,
+          taxLabel: `(${taxLabel})`,
+          tax: taxValue,
         };
 
         const receiptCanvas = createSingleRowWithWrappingCanvas(
@@ -685,7 +695,20 @@ export default function ThermalPrinterButton({
 
           discountAmount > 0 &&
             encoder.line(
-              pad(`Discount: ${discountDisplay}`, printTypePadding, "left"),
+              pad(
+                `Discount${modifiedItem.discountLabel}: ${modifiedItem.discount}`,
+                printTypePadding,
+                "left",
+              ),
+            );
+
+          taxAmount > 0 &&
+            encoder.line(
+              pad(
+                `Tax${modifiedItem.taxLabel}: ${modifiedItem.tax}`,
+                printTypePadding,
+                "left",
+              ),
             );
 
           item.hs_code &&
@@ -762,15 +785,16 @@ export default function ThermalPrinterButton({
         );
 
       const discountCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        `${t("discount")} (${numberFormatter(
+        `${t("discount")}(${numberFormatter(
           decimalFormatter(Number(discountPercent.toFixed(2))),
-        )}%)`,
+        )}%):`,
         currencyPositionFormatter(discountAmount),
         printPageSize,
       );
-      defaultRegex?.test(
-        t("discount") + currencyPositionFormatter(discountAmount),
-      ) &&
+      discountAmount > 0 &&
+        defaultRegex?.test(
+          t("discount") + currencyPositionFormatter(discountAmount),
+        ) &&
         encoder.image(
           discountCanvas,
           discountCanvas.width,
@@ -779,11 +803,12 @@ export default function ThermalPrinterButton({
         );
 
       const taxCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        `${t("tax")} (${Number(invoiceDetails?.details.tax_percent)}%)`,
+        `${t("tax")}(${Number(invoiceDetails?.details.tax_percent)}%):`,
         currencyPositionFormatter(taxAmount),
         printPageSize,
       );
-      defaultRegex?.test(t("tax") + currencyPositionFormatter(taxAmount)) &&
+      invoiceDetails?.details.tax_percent !== null &&
+        defaultRegex?.test(t("tax") + currencyPositionFormatter(taxAmount)) &&
         encoder.image(taxCanvas, taxCanvas.width, taxCanvas.height, "atkinson");
 
       encoder.table(
@@ -803,7 +828,7 @@ export default function ThermalPrinterButton({
             t("discount") + currencyPositionFormatter(discountAmount),
           )
             ? [
-                `Discount (${numberFormatter(
+                `Discount(${numberFormatter(
                   decimalFormatter(Number(discountPercent.toFixed(2))),
                 )}%):`,
                 currencyPositionFormatter(
@@ -814,7 +839,7 @@ export default function ThermalPrinterButton({
           invoiceDetails?.details.tax_percent !== null &&
           !defaultRegex?.test(t("tax") + currencyPositionFormatter(taxAmount))
             ? [
-                `Tax (${Number(invoiceDetails?.details.tax_percent)}%):`,
+                `Tax(${Number(invoiceDetails?.details.tax_percent)}%):`,
                 currencyPositionFormatter(taxAmount),
               ]
             : [],
@@ -859,110 +884,102 @@ export default function ThermalPrinterButton({
         currencyPositionFormatter(Math.abs(roundOff)),
         printPageSize,
       );
-      defaultRegex?.test(
-        t("roundOff") + currencyPositionFormatter(Math.abs(roundOff)),
-      ) &&
-        encoder.image(
-          roundOffCanvas,
-          roundOffCanvas.width,
-          roundOffCanvas.height,
-          "atkinson",
-        );
+      const twoColumnTable = [
+        { width: printTypeWidthLeft, marginRight: 2, align: "left" },
+        { width: printTypeWidthRight, align: "right" },
+      ];
 
+      if (Math.abs(roundOff) > 0) {
+        defaultRegex?.test(
+          t("roundOff") + currencyPositionFormatter(Math.abs(roundOff)),
+        )
+          ? encoder.image(
+              roundOffCanvas,
+              roundOffCanvas.width,
+              roundOffCanvas.height,
+              "atkinson",
+            )
+          : encoder.table(twoColumnTable, [
+              [
+                `Round Off ${Number(roundOff) > 0 ? "(+)" : "(-)"}:`,
+                currencyPositionFormatter(Math.abs(roundOff)),
+              ],
+            ]);
+      }
+
+      // the total is set apart from the charges above it and printed bold
+      encoder.text("-".repeat(dottedLineValue));
+
+      const displayTotalAmount =
+        totalAmount > 0 ? totalAmount : Number(invoiceDetails?.total_amount);
       const totalAmountCanvas = renderTwoColumnSeparateCanvasRightWrap(
         `${t("totalAmount")}:`,
-        currencyPositionFormatter(totalAmount),
+        currencyPositionFormatter(displayTotalAmount),
         printPageSize,
+        "bold",
       );
       defaultRegex?.test(
         t("totalAmount") + currencyPositionFormatter(totalAmount),
-      ) &&
-        encoder.image(
-          totalAmountCanvas,
-          totalAmountCanvas.width,
-          totalAmountCanvas.height,
-          "atkinson",
-        );
+      )
+        ? encoder.image(
+            totalAmountCanvas,
+            totalAmountCanvas.width,
+            totalAmountCanvas.height,
+            "atkinson",
+          )
+        : encoder.table(twoColumnTable, [
+            [
+              (encoder) => encoder.bold().text("TOTAL AMOUNT:"),
+              (encoder) =>
+                encoder
+                  .bold()
+                  .text(currencyPositionFormatter(displayTotalAmount)),
+            ],
+          ]);
 
-      const receivedCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        `${t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type])} ${t("amount")}:`,
-        currencyPositionFormatter(receivedAmount),
-        printPageSize,
-      );
-      defaultRegex?.test(
-        t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type]) +
+      if (!isQuotation) {
+        const receivedCanvas = renderTwoColumnSeparateCanvasRightWrap(
+          `${t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type])} ${t("amount")}:`,
           currencyPositionFormatter(receivedAmount),
-      ) &&
-        encoder.image(
-          receivedCanvas,
-          receivedCanvas.width,
-          receivedCanvas.height,
-          "atkinson",
+          printPageSize,
         );
-
-      const amountDueCanvas = renderTwoColumnSeparateCanvasRightWrap(
-        `${t("amountDue")}:`,
-        currencyPositionFormatter(amountDue),
-        printPageSize,
-      );
-      defaultRegex?.test(
-        t("amountDue") + currencyPositionFormatter(amountDue),
-      ) &&
-        encoder.image(
-          amountDueCanvas,
-          amountDueCanvas.width,
-          amountDueCanvas.height,
-          "atkinson",
-        );
-
-      encoder.table(
-        [
-          { width: printTypeWidthLeft, marginRight: 2, align: "left" },
-          { width: printTypeWidthRight, align: "right" },
-        ],
-        [
-          Math.abs(roundOff) > 0 &&
-          !defaultRegex?.test(
-            t("roundOff") + currencyPositionFormatter(Math.abs(roundOff)),
-          )
-            ? [
-                `Round Off ${Number(roundOff) > 0 ? "(+)" : "(-)"}:`,
-                currencyPositionFormatter(Math.abs(roundOff)),
-              ]
-            : [],
-          !defaultRegex?.test(
-            t("totalAmount") + currencyPositionFormatter(totalAmount),
-          ) && [
-            "Total Amount:",
-            currencyPositionFormatter(
-              totalAmount > 0
-                ? totalAmount
-                : Number(invoiceDetails?.total_amount),
-            ),
-          ],
-          !isQuotation &&
-          !defaultRegex?.test(
-            t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type]) +
-              currencyPositionFormatter(receivedAmount),
-          )
-            ? [
+        defaultRegex?.test(
+          t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type]) +
+            currencyPositionFormatter(receivedAmount),
+        )
+          ? encoder.image(
+              receivedCanvas,
+              receivedCanvas.width,
+              receivedCanvas.height,
+              "atkinson",
+            )
+          : encoder.table(twoColumnTable, [
+              [
                 `${t(INVOICE_TYPE_AMOUNT[invoiceDetails?.type])} Amount:`,
                 currencyPositionFormatter(receivedAmount),
-              ]
-            : [],
-          amountDue > 0 &&
-          !isQuotation &&
-          !defaultRegex?.test(
-            t("amountDue") + currencyPositionFormatter(amountDue),
-          )
-            ? [
-                (encoder) => encoder.bold().text("Amount Due"),
-                (encoder) =>
-                  encoder.bold().text(currencyPositionFormatter(amountDue)),
-              ]
-            : [],
-        ],
-      );
+              ],
+            ]);
+      }
+
+      if (amountDue > 0 && !isQuotation) {
+        const amountDueCanvas = renderTwoColumnSeparateCanvasRightWrap(
+          `${t("amountDue")}:`,
+          currencyPositionFormatter(amountDue),
+          printPageSize,
+        );
+        defaultRegex?.test(
+          t("amountDue") + currencyPositionFormatter(amountDue),
+        )
+          ? encoder.image(
+              amountDueCanvas,
+              amountDueCanvas.width,
+              amountDueCanvas.height,
+              "atkinson",
+            )
+          : encoder.table(twoColumnTable, [
+              ["Amount Due:", currencyPositionFormatter(amountDue)],
+            ]);
+      }
     }
 
     const amountInWordsCanvas = renderTextToCanvas(
@@ -1367,9 +1384,10 @@ export default function ThermalPrinterButton({
     leftText,
     rightText,
     printPageSize,
+    fontWeight = "normal",
   ) {
     let totalWidth = printPageSize === "inch2" ? 384 : 576;
-    let font = `normal 23px "${currentFontFamily}", sans-serif`;
+    let font = `${fontWeight} 23px "${currentFontFamily}", sans-serif`;
     let lineHeight = 29;
     let padding = 6;
     let leftRatio = printPageSize === "inch2" ? 0.5 : 0.4;
@@ -1591,7 +1609,11 @@ export default function ThermalPrinterButton({
 
     // 2️⃣ Add extra info only if present
     const extraLines = [];
-    if (item.discount) extraLines.push(t("discount") + ": " + item.discount);
+    if (item.discount)
+      extraLines.push(
+        t("discount") + item.discountLabel + ": " + item.discount,
+      );
+    if (item.tax) extraLines.push(t("tax") + item.taxLabel + ": " + item.tax);
     if (item.hsCode) extraLines.push(t("hsCode") + ": " + item.hsCode);
 
     // 3️⃣ Prepare other columns

@@ -294,6 +294,7 @@ function CreateEditInvoiceForm({
         : "",
       discountAmount: Number(item.discount_amount) || "",
       taxPercent: toItemTaxPercent(item.tax_percent),
+      taxCode: item.tax_code ?? "",
       taxAmount: "",
       amount: "",
     };
@@ -1067,11 +1068,20 @@ function CreateEditInvoiceForm({
         idx,
         quantity,
         taxPercent,
+        taxCode,
         taxAmount,
         discountAmount,
         secondaryUnit,
       } = billingItem;
       const hasItemTax = taxPercent !== NO_ITEM_TAX && !!taxPercent;
+      // the tax settings key each name by its rate, while the schema has
+      // already turned the row's rate into a number
+      const taxRateEntry = taxRate?.find(
+        (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
+      );
+      const taxName = taxRateEntry
+        ? taxRateEntry[Object.keys(taxRateEntry)[0]]
+        : taxCode;
       return {
         item: name?.idx,
         ...(editMode &&
@@ -1080,14 +1090,18 @@ function CreateEditInvoiceForm({
           }),
         rate: rate,
         quantity: quantity,
-        // the select keeps an untaxed item as a sentinel, the api takes it empty
-        tax_percent: hasItemTax ? taxPercent : "",
-        // the tax the row carries, as the table worked it out from the rate,
-        // its pricing mode and its discount
-        tax_amount: hasItemTax ? (Number(taxAmount) || 0).toFixed(2) : null,
-        // whether the rate carries its tax, so an edit reopens the row the way
-        // it was billed. An untaxed row has no mode to keep.
-        rate_type: hasItemTax ? (rateType ?? BILLING_RATE_TYPE.without) : null,
+        // an untaxed row leaves the item tax fields out of the payload
+        ...(hasItemTax && {
+          tax_percent: taxPercent,
+          // the name of the tax rate picked on the row
+          tax_code: taxName,
+          // the tax the row carries, as the table worked it out from the
+          // rate, its pricing mode and its discount
+          tax_amount: (Number(taxAmount) || 0).toFixed(2),
+          // whether the rate carries its tax, so an edit reopens the row the
+          // way it was billed
+          rate_type: rateType ?? BILLING_RATE_TYPE.without,
+        }),
         discount_amount: Number(discountAmount).toFixed(2) || 0,
         secondary_unit: secondaryUnit,
       };
@@ -2565,6 +2579,7 @@ function useInvoiceSchema({
           taxPercent: z
             .union([z.literal(NO_ITEM_TAX), z.coerce.number()])
             .optional(),
+          taxCode: z.string().nullish(),
           secondaryUnit: z.boolean().optional(),
           taxAmount: z.coerce.number().optional(),
           amount: z.coerce.number().optional(),
