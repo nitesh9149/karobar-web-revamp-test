@@ -1917,7 +1917,6 @@
   "hsCodeLimit": "HS Code cannot exceed 8 digits",
   "hsCodeHasInvalidFormat": "HS Code has an invalid format.",
   "enterValidHsCode": "Enter a valid HS code.",
-  "oneMonthPlanFill": "{{ plan }} - 1 Month",
   "deliveryNotes": "Delivery Notes",
   "deliveryNotePrefix": "Delivery Note Prefix",
   "noteNo": "Note No.",
@@ -1959,5 +1958,6 @@
   "bothTaxLevelsAppliedWarning": "Both item-level and transaction-level tax are applied. Verify this is intentional before saving.",
   "taxRateAddedSuccessfully": "Tax rate added successfully",
   "incTax": "inc. Tax",
-  "excTax": "exc. Tax"
+  "excTax": "exc. Tax",
+  "oneMonthPlanFill": "{{ plan }} - 1 Month"
 }

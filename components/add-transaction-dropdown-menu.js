@@ -387,16 +387,18 @@ export function AddTransactionDropdownMenu({
           />
         )}
 
-        {isDeliveryNoteEnabled && (
-          <DropdownMenuItemLink
-            type="delivery-note"
-            party={party}
-            href="/delivery-note/create"
-            icon={<DeliveryNoteIcon />}
-          >
-            {t("deliveryNote")}
-          </DropdownMenuItemLink>
-        )}
+        {isDeliveryNoteEnabled &&
+          !isPersonalFinance &&
+          isPermissionCreateSale && (
+            <DropdownMenuItemLink
+              type="delivery-note"
+              party={party}
+              href="/delivery-note/create"
+              icon={<DeliveryNoteIcon />}
+            >
+              {t("deliveryNote")}
+            </DropdownMenuItemLink>
+          )}
         <DropdownMenuItemLink
           type="sales-order"
           party={party}
