@@ -1930,5 +1930,6 @@
   "generateDeliveryNotePdf": "Buat PDF Catatan Pengiriman",
   "deliveredBy": "Dikirim Oleh",
   "receivedBy": "Diterima Oleh",
-  "comment": "Komentar"
+  "comment": "Komentar",
+  "oneMonthPlanFill": "{{ plan }} - 1 Bulan"
 }

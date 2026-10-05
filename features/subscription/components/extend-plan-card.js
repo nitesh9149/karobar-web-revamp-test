@@ -217,9 +217,10 @@ function SubscriptionDialog({
         onOpenChange={(value) => {
           setOpenSubscriptionDialog(value);
           if (!value) {
+            const defaultPlan = proPlan?.plans[0];
             setApplyCouponCode(false);
-            setDuration("");
-            setPrice(currentPlan ? currentPlan?.price : proPlan?.price);
+            setDuration(defaultPlan?.idx);
+            setPrice(defaultPlan ? defaultPlan.price : proPlan?.price);
           }
         }}
       >

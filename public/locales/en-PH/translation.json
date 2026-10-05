@@ -1930,5 +1930,6 @@
   "generateDeliveryNotePdf": "Generate Delivery Note PDF",
   "deliveredBy": "Delivered By",
   "receivedBy": "Received By",
-  "comment": "Comment"
+  "comment": "Comment",
+  "oneMonthPlanFill": "{{ plan }} - 1 Month"
 }

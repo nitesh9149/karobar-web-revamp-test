@@ -8,11 +8,14 @@ const withBundleAnalyzer = bundleAnalyzer({
 const securityHeaders = [
   {
     key: "X-Frame-Options",
-    value: "DENY",
+    value: "SAMEORIGIN",
   },
   {
+    // 'self' rather than 'none': Safari applies this policy to the blob: PDFs
+    // we load into a hidden iframe for printing, so 'none' blocks printing.
+    // Other origins still cannot frame the app.
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'",
+    value: "frame-ancestors 'self'",
   },
 ];
 

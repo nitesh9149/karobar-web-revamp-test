@@ -1930,5 +1930,6 @@
   "generateDeliveryNotePdf": "",
   "deliveredBy": "",
   "receivedBy": "",
-  "comment": ""
+  "comment": "",
+  "oneMonthPlanFill": "{{ plan }} - ১ মাস"
 }

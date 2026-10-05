@@ -577,17 +577,18 @@ function CreateEditInvoiceForm({
     if (!showAdditionalDetails && invoiceItems.length) {
       resetAdditionalDetails();
     }
+  }, [showAdditionalDetails, invoiceItems.length, resetAdditionalDetails]);
 
-    if (updatedPartyDetails?.idx) {
+  const updatedPartyIdx = updatedPartyDetails?.idx;
+  const updatedPartyName = updatedPartyDetails?.name;
+  const updatedPartyBalance = updatedPartyDetails?.balance;
+
+  useEffect(() => {
+    if (updatedPartyIdx) {
       setValue("party", updatedPartyDetails);
     }
-  }, [
-    showAdditionalDetails,
-    invoiceItems.length,
-    setValue,
-    updatedPartyDetails,
-    resetAdditionalDetails,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updatedPartyIdx, updatedPartyName, updatedPartyBalance, setValue]);
 
   useEffect(() => {
     if (prevSerialNumber && (!editMode || isConvertMode)) {
@@ -650,8 +651,8 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
         } else {
-          if (router.query.partyId) {
-            router.push(`/parties/${transactionDetail?.party}`);
+          if (router.query.partyId && data.party) {
+            router.push(`/parties/${data.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
           }
@@ -738,8 +739,8 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
         } else {
-          if (router.query.partyId) {
-            router.push(`/parties/${transactionDetail?.party}`);
+          if (router.query.partyId && data.party) {
+            router.push(`/parties/${data.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
           }
@@ -825,8 +826,8 @@ function CreateEditInvoiceForm({
         if (generateInvoice) {
           router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
         } else {
-          if (router.query.partyId) {
-            router.push(`/parties/${transactionDetail?.party}`);
+          if (router.query.partyId && data.party) {
+            router.push(`/parties/${data.party}`);
           } else {
             router.push(INVOICE_TYPE_LINK[type]);
           }

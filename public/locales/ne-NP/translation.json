@@ -1930,5 +1930,6 @@
   "generateDeliveryNotePdf": "डेलिभरी नोटको PDF जेनेरेट गर्नुहोस्",
   "deliveredBy": "डेलिभर गर्ने",
   "receivedBy": "बुझिलिने",
-  "comment": "कमेन्ट"
+  "comment": "कमेन्ट",
+  "oneMonthPlanFill": "{{ plan }} - 1 महिना"
 }
