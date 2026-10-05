@@ -1932,5 +1932,6 @@
   "receivedBy": "",
   "comment": "",
   "deliveryNoteNotForCashSale": "",
-  "deliveryNoteNeedsPartyAndBillingItems": ""
+  "deliveryNoteNeedsPartyAndBillingItems": "",
+  "oneMonthPlanFill": ""
 }

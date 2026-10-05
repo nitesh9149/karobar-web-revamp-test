@@ -252,6 +252,7 @@ const archivedBusinessRestrictedRoutes = [
   "/settings/feature-settings/transactions/prefix/delivery-note",
   "/settings/feature-settings/invoice-print",
   "/settings/feature-settings/invoice-print/default-styles",
+  "/settings/taxes",
 
   "/import-data/parties",
   "/import-data/items",

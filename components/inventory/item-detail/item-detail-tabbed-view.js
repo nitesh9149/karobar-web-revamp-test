@@ -9,7 +9,28 @@ import { BarcodeSection } from "./barcode";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 
-function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
+// an item's prices carry a with / without tax flag only when a tax rate is
+// applied to it
+export function isItemTaxApplied(item, itemWiseTax) {
+  return (
+    !!itemWiseTax &&
+    item?.tax_rate !== undefined &&
+    item?.tax_rate !== null &&
+    item?.tax_rate !== ""
+  );
+}
+
+export function getPriceTaxTypeLabel(withTax) {
+  return withTax ? "incTax" : "excTax";
+}
+
+function ItemDetailSection({
+  label,
+  value,
+  type,
+  primaryUnit = "",
+  suffix = null,
+}) {
   const { t } = useTranslation();
   const quantityFormatter = useQuantityFormatter();
   const currencyFormatter = useCurrencyPositionFormatter();
@@ -27,6 +48,9 @@ function ItemDetailSection({ label, value, type, primaryUnit = "" }) {
           : type === "quantity"
             ? `${quantityFormatter(value)} ${primaryUnit}`
             : value}
+        {suffix && (
+          <span className="text-default-secondary">{` · ${suffix}`}</span>
+        )}
       </BodyMd>
     </div>
   );
@@ -43,6 +67,12 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
     })),
   );
   const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
+  const isTaxApplied = isItemTaxApplied(
+    itemDetail,
+    inventorySettings?.itemWiseTax,
+  );
+  const taxTypeSuffix = (withTax) =>
+    isTaxApplied ? t(getPriceTaxTypeLabel(withTax)) : null;
 
   if (isLoading) {
     return (
@@ -80,7 +110,21 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
                 )} ${itemDetail?.primary_unit_title || "Units"}`
               : null
           }
+          suffix={taxTypeSuffix(itemDetail?.wholesale_price_with_tax)}
         />
+        {isTaxApplied && (
+          <ItemDetailSection
+            label="tax"
+            value={
+              <>
+                {itemDetail?.tax_code}
+                <span className="ms-2 text-default-secondary">
+                  ({Number(itemDetail.tax_rate)}%)
+                </span>
+              </>
+            }
+          />
+        )}
         <ItemDetailSection
           label="lowStock"
           type="quantity"
@@ -101,6 +145,9 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
                 )} per ${itemDetail?.secondary_unit_title}`
               : null
           }
+          suffix={taxTypeSuffix(
+            itemDetail?.secondary_unit_sales_price_with_tax,
+          )}
         />
         <ItemDetailSection
           label="primaryUnit"

@@ -1,6 +1,11 @@
 import Avatar from "@/components/avatar";
 import { ItemActionDropdown } from "@/components/inventory/item-detail/item-detail-operations";
-import { ItemDetailTabbedView } from "@/components/inventory/item-detail/item-detail-tabbed-view";
+import {
+  ItemDetailTabbedView,
+  getPriceTaxTypeLabel,
+  isItemTaxApplied,
+} from "@/components/inventory/item-detail/item-detail-tabbed-view";
+import { useBusinessStore } from "@/stores/business";
 import { ItemActivityTabbedView } from "@/components/inventory/item-detail/item-activity-tabbed-view";
 import { Page } from "@/components/ui/page";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -32,6 +37,10 @@ function ItemDetailPage() {
   const hasHidePurchasePricePerm = useStaffPermissionCheck(
     "hide_purchase_price",
   );
+  const itemWiseTax = useBusinessStore(
+    (state) => state.settings.inventorySettings?.itemWiseTax,
+  );
+  const isTaxApplied = isItemTaxApplied(itemDetail, itemWiseTax);
 
   if (error?.response?.status === 404) {
     showBoundary(error);
@@ -76,11 +85,19 @@ function ItemDetailPage() {
               )}
               <ItemInfo
                 label="salesPrice"
+                taxTypeLabel={
+                  isTaxApplied &&
+                  getPriceTaxTypeLabel(itemDetail?.sales_price_with_tax)
+                }
                 value={currencyFormatter(itemDetail?.sales_price ?? 0)}
               />
               {privacyMode || hasHidePurchasePricePerm ? null : (
                 <ItemInfo
                   label="purchasePrice"
+                  taxTypeLabel={
+                    isTaxApplied &&
+                    getPriceTaxTypeLabel(itemDetail?.purchase_price_with_tax)
+                  }
                   value={currencyFormatter(itemDetail?.purchase_price ?? 0)}
                 />
               )}
@@ -166,11 +183,14 @@ function ItemDetailSkeletons() {
   );
 }
 
-function ItemInfo({ label, value }) {
+function ItemInfo({ label, value, taxTypeLabel = null }) {
   const { t } = useTranslation();
   return (
     <li className="space-y-1">
-      <BodySm>{t(label)}</BodySm>
+      <BodySm>
+        {t(label)}
+        {taxTypeLabel && ` (${t(taxTypeLabel)})`}
+      </BodySm>
       <BodyMd className="font-medium">{value}</BodyMd>
     </li>
   );

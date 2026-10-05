@@ -119,8 +119,9 @@ function UpgradePaymentSection({ proPlan }) {
                   </svg>
                   <div>
                     <HeadingSm className="text-primary-on-bg-fill">
+                      {/* With duration plans, proPlan.price is the 1-month price */}
                       {proPlan?.plans?.length > 0
-                        ? `${proPlan?.title} - ${proPlan?.plans[0]?.title}`
+                        ? t("oneMonthPlanFill", { plan: proPlan?.title })
                         : t("oneYearPlanFill", { plan: proPlan?.title })}
                     </HeadingSm>
                     <BodySm className="text-primary-on-bg-fill">

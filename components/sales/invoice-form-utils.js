@@ -7,6 +7,27 @@
  */
 
 /**
+ * Value the tax select carries when a billing item is not taxed. It is a
+ * sentinel because a radix select item cannot hold an empty string; it is
+ * mapped back to an empty `tax_percent` before the invoice is submitted.
+ */
+export const NO_ITEM_TAX = "None";
+
+/**
+ * Whether the rate typed on a billing row already carries its tax. Mirrors the
+ * expense items table so both tables speak the same values.
+ */
+export const BILLING_RATE_TYPE = {
+  without: "without_tax",
+  with: "with_tax",
+};
+
+export const BILLING_RATE_TYPE_OPTIONS = [
+  { label: "withoutTax", value: BILLING_RATE_TYPE.without },
+  { label: "withTax", value: BILLING_RATE_TYPE.with },
+];
+
+/**
  * The empty billing-item row used whenever a new line is appended to the table.
  * Returns a fresh object each call so React Hook Form rows never share a reference.
  */
@@ -16,12 +37,147 @@ export function createEmptyBillingItem() {
     name: "",
     quantity: "",
     rate: "",
+    rateType: BILLING_RATE_TYPE.without,
     discountPercent: "",
     discountAmount: "",
-    taxPercent: "",
+    taxPercent: NO_ITEM_TAX,
     taxAmount: "",
     amount: "",
   };
+}
+
+/**
+ * Normalises whatever the api gives for an item tax rate (`null`, `""`, a
+ * number, a string) into the value the tax select works with.
+ */
+export function toItemTaxPercent(taxPercent) {
+  return taxPercent === undefined ||
+    taxPercent === null ||
+    taxPercent === "" ||
+    taxPercent === NO_ITEM_TAX
+    ? NO_ITEM_TAX
+    : String(taxPercent);
+}
+
+/**
+ * How much of a billing row is tax, and what the row is worth with its
+ * discount and tax applied. `rateType` says whether the rate typed on the row
+ * already carries its tax: `with_tax` splits the tax out of the discounted
+ * amount, `without_tax` treats the rate as the base price and adds the tax on
+ * top of it. Both tax the discounted amount, like the expense items table and
+ * the invoice pdf.
+ */
+export function getBillingItemTotals({
+  rate,
+  quantity,
+  discountAmount,
+  taxPercent,
+  rateType = BILLING_RATE_TYPE.without,
+}) {
+  const normalAmount = (Number(rate) || 0) * (Number(quantity) || 0);
+  const discountedAmount = normalAmount - (Number(discountAmount) || 0);
+  const percent = taxPercent === NO_ITEM_TAX ? 0 : Number(taxPercent) || 0;
+
+  if (!percent) return { taxAmount: 0, amount: discountedAmount };
+
+  if (rateType === BILLING_RATE_TYPE.with) {
+    return {
+      taxAmount: discountedAmount - discountedAmount / (1 + percent / 100),
+      amount: discountedAmount,
+    };
+  }
+
+  const taxAmount = (discountedAmount * percent) / 100;
+
+  return { taxAmount, amount: discountedAmount + taxAmount };
+}
+
+/**
+ * What a saved billing item (from the transaction detail api) is worth: its
+ * discount, the tax it carries and its final amount. The tax saved on the item
+ * is preferred, it is worked out from the rate only for items saved without
+ * one. A `with_tax` rate already carries its tax, a `without_tax` one gets it
+ * added on top.
+ */
+export function getSavedBillingItemTotals(item) {
+  const discountAmount = Number(item?.discount_amount) || 0;
+  const normalAmount =
+    (Number(item?.quantity) || 0) * (Number(item?.rate) || 0);
+  const discountPercent =
+    discountAmount && normalAmount ? (discountAmount / normalAmount) * 100 : 0;
+  const discountedAmount = normalAmount - discountAmount;
+  const taxPercent = toItemTaxPercent(item?.tax_percent);
+  const rateType =
+    item?.rate_type === BILLING_RATE_TYPE.with
+      ? BILLING_RATE_TYPE.with
+      : BILLING_RATE_TYPE.without;
+
+  const hasSavedTaxAmount =
+    item?.tax_amount !== undefined &&
+    item?.tax_amount !== null &&
+    item?.tax_amount !== "";
+  const taxAmount = hasSavedTaxAmount
+    ? Number(item.tax_amount) || 0
+    : getBillingItemTotals({
+        rate: item?.rate,
+        quantity: item?.quantity,
+        discountAmount,
+        taxPercent,
+        rateType,
+      }).taxAmount;
+
+  return {
+    discountAmount,
+    discountPercent,
+    taxAmount,
+    taxLabel: item?.tax_code || `${Number(item?.tax_percent) || 0}%`,
+    amount:
+      rateType === BILLING_RATE_TYPE.with
+        ? discountedAmount
+        : discountedAmount + taxAmount,
+  };
+}
+
+/**
+ * The discount, tax and amount of saved billing items added up, for the sub
+ * total row under the billing items table.
+ */
+export function sumSavedBillingItemTotals(rows) {
+  return rows.reduce(
+    (total, row) => ({
+      discountAmount: total.discountAmount + row.discountAmount,
+      taxAmount: total.taxAmount + row.taxAmount,
+      amount: total.amount + row.amount,
+    }),
+    { discountAmount: 0, taxAmount: 0, amount: 0 },
+  );
+}
+
+/**
+ * The rate implied by an amount typed on a billing row. The typed amount is
+ * what the row is finally worth, so the tax a `without_tax` row adds on top is
+ * taken back out before the discount percent is undone.
+ */
+export function getRateFromBillingItemAmount({
+  amount,
+  quantity,
+  discountPercent,
+  taxPercent,
+  rateType = BILLING_RATE_TYPE.without,
+}) {
+  const itemQuantity = Number(quantity) || 0;
+  const discountFraction = (Number(discountPercent) || 0) / 100;
+
+  if (!itemQuantity || discountFraction >= 1) return 0;
+
+  const percent = taxPercent === NO_ITEM_TAX ? 0 : Number(taxPercent) || 0;
+  const typedAmount = Number(amount) || 0;
+  const discountedAmount =
+    percent && rateType !== BILLING_RATE_TYPE.with
+      ? typedAmount / (1 + percent / 100)
+      : typedAmount;
+
+  return discountedAmount / (itemQuantity * (1 - discountFraction));
 }
 
 /**

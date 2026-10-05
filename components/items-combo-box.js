@@ -66,7 +66,12 @@ const ItemsComboBox = React.forwardRef(function ItemsSearchComboBox(
   const isPermissionCreateItem = useStaffPermissionCheck("create_item");
 
   return (
-    <Combobox immediate value={value} onChange={onChange}>
+    <Combobox
+      immediate
+      value={value}
+      onChange={onChange}
+      className={cn(isInvoiceInput && "h-full")}
+    >
       <FormControl>
         <ComboboxInput
           ref={ref}

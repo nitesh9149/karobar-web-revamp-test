@@ -1956,5 +1956,6 @@
   "rateIsRequired": "",
   "rateCannotExceedHundred": "",
   "bothTaxLevelsAppliedWarning": "",
-  "taxRateAddedSuccessfully": ""
+  "taxRateAddedSuccessfully": "",
+  "oneMonthPlanFill": "{{ plan }} - 1 महिना"
 }

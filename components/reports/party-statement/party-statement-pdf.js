@@ -22,7 +22,7 @@ import { useBridgeContext } from "@/context/bridge-context";
 import { isPartyAdjustmentType } from "@/features/parties/utils";
 
 export const PartyStatementPdf = ({ reports, pdfProps }) => {
-  const { pdfStyle, pageSize, scale } = usePDFStyle();
+  const { pdfStyle, pageSize, fontScale } = usePDFStyle();
   const {
     t,
     currencyPositionFormatter,
@@ -215,7 +215,7 @@ export const PartyStatementPdf = ({ reports, pdfProps }) => {
 
                     {hasItems && (
                       <BillingItemsHeaderRow
-                        scale={scale}
+                        fontScale={fontScale}
                         pdfStyle={pdfStyle}
                       />
                     )}
@@ -263,12 +263,12 @@ const getStatementItems = (report) => {
   }));
 };
 
-const BillingItemsHeaderRow = ({ pdfStyle, scale }) => {
+const BillingItemsHeaderRow = ({ pdfStyle, fontScale }) => {
   const { t } = useBridgeContext();
   const fontWeight = 500;
   const headerTextStyle = {
     ...pdfStyle.bodySm,
-    fontSize: 6.4 * scale,
+    fontSize: 6.4 * fontScale,
     fontWeight,
     paddingTop: 8,
   };

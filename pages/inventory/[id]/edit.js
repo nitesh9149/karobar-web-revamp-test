@@ -18,7 +18,8 @@ import { useBusinessStore } from "@/stores/business";
 import { useRouter } from "next/router";
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
-import { InventoryFormSkeleton, transformTaxOptions } from "../add";
+import { InventoryFormSkeleton } from "../add";
+import { transformTaxOptions } from "@/utils";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { NextSeo } from "@/lib/next-seo";
 import { useTranslation } from "@/lib/next-i18next";
@@ -34,7 +35,7 @@ const EditInventoryItemPage = () => {
   const { inventorySettings, taxRate } = useBusinessStore(
     useShallow((state) => ({
       inventorySettings: state.settings.inventorySettings,
-      taxRate: state.taxRate,
+      taxRate: state.settings?.taxRate,
     })),
   );
 

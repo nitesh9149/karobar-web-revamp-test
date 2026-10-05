@@ -1932,5 +1932,6 @@
   "receivedBy": "Received By",
   "comment": "Comment",
   "deliveryNoteNotForCashSale": "A delivery note can’t be generated for a cash sale. Add a contact to the sale first.",
-  "deliveryNoteNeedsPartyAndBillingItems": "A delivery note needs a contact and at least one billing item."
+  "deliveryNoteNeedsPartyAndBillingItems": "A delivery note needs a contact and at least one billing item.",
+  "oneMonthPlanFill": "{{ plan }} - 1 Month"
 }

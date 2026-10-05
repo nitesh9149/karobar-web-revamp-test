@@ -22,6 +22,7 @@ import {
   PdfIcon,
   PlusIcon,
   TrashFillIcon,
+  WarningIcon,
 } from "@/components/icons";
 import { Textarea } from "@/components/ui/text-area";
 import { BodyMd, BodySm } from "@/components/ui/typography";
@@ -86,7 +87,12 @@ import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/p
 import { InputWithCurrencyPrefix as InputWithCurrencyPrefixBase } from "@/components/input-with-currency-prefix";
 import { useBusinessStore } from "@/stores/business";
 import { InvoiceTable } from "./invoice-table";
-import { createEmptyBillingItem } from "./invoice-form-utils";
+import {
+  BILLING_RATE_TYPE,
+  createEmptyBillingItem,
+  NO_ITEM_TAX,
+  toItemTaxPercent,
+} from "./invoice-form-utils";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -279,11 +285,16 @@ function CreateEditInvoiceForm({
       secondaryUnit: item.secondary_unit || false,
       quantity: Number(item.quantity),
       rate: Number(item.rate),
+      rateType:
+        item.rate_type === BILLING_RATE_TYPE.with
+          ? BILLING_RATE_TYPE.with
+          : BILLING_RATE_TYPE.without,
       discountPercent: Number(item.discount_amount)
         ? Number(discountPercent.toFixed(2))
         : "",
       discountAmount: Number(item.discount_amount) || "",
-      taxPercent: item.tax_percent,
+      taxPercent: toItemTaxPercent(item.tax_percent),
+      taxCode: item.tax_code ?? "",
       taxAmount: "",
       amount: "",
     };
@@ -435,6 +446,15 @@ function CreateEditInvoiceForm({
   const getDiscountAmount = Number(form.watch("discount").discountAmount) || 0;
 
   const taxPercent = form.watch("tax").taxPercent;
+
+  // taxing the items and the whole transaction at once double counts the tax,
+  // but it is only ever a warning, the invoice still saves
+  const showBothTaxLevelsWarning =
+    !!inventorySettings?.itemWiseTax &&
+    taxPercent !== NO_ITEM_TAX &&
+    !!invoiceItems?.some(
+      (item) => item?.taxPercent && item.taxPercent !== NO_ITEM_TAX,
+    );
 
   const roundOffValue = form.watch("roundOff");
 
@@ -1044,12 +1064,24 @@ function CreateEditInvoiceForm({
       const {
         name,
         rate,
+        rateType,
         idx,
         quantity,
         taxPercent,
+        taxCode,
+        taxAmount,
         discountAmount,
         secondaryUnit,
       } = billingItem;
+      const hasItemTax = taxPercent !== NO_ITEM_TAX && !!taxPercent;
+      // the tax settings key each name by its rate, while the schema has
+      // already turned the row's rate into a number
+      const taxRateEntry = taxRate?.find(
+        (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
+      );
+      const taxName = taxRateEntry
+        ? taxRateEntry[Object.keys(taxRateEntry)[0]]
+        : taxCode;
       return {
         item: name?.idx,
         ...(editMode &&
@@ -1058,7 +1090,18 @@ function CreateEditInvoiceForm({
           }),
         rate: rate,
         quantity: quantity,
-        tax_percent: taxPercent,
+        // an untaxed row leaves the item tax fields out of the payload
+        ...(hasItemTax && {
+          tax_percent: taxPercent,
+          // the name of the tax rate picked on the row
+          tax_code: taxName,
+          // the tax the row carries, as the table worked it out from the
+          // rate, its pricing mode and its discount
+          tax_amount: (Number(taxAmount) || 0).toFixed(2),
+          // whether the rate carries its tax, so an edit reopens the row the
+          // way it was billed
+          rate_type: rateType ?? BILLING_RATE_TYPE.without,
+        }),
         discount_amount: Number(discountAmount).toFixed(2) || 0,
         secondary_unit: secondaryUnit,
       };
@@ -1763,6 +1806,19 @@ function CreateEditInvoiceForm({
                           </FormItem>
                         )}
                       />
+                    </li>
+                  )}
+                  {showBothTaxLevelsWarning && (
+                    <li>
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 p-3 rounded-4 bg-surface-orange text-14 text-orange-hover"
+                      >
+                        <span aria-hidden className="flex-shrink-0">
+                          <WarningIcon />
+                        </span>
+                        <span>{t("bothTaxLevelsAppliedWarning")}</span>
+                      </div>
                     </li>
                   )}
                   {fields.length > 0 && (
@@ -2516,9 +2572,14 @@ function useInvoiceSchema({
           name: z.any().optional(),
           quantity: z.coerce.number().optional(),
           rate: z.coerce.number().optional(),
+          rateType: z.string().optional(),
           discountPercent: z.any().optional(),
           discountAmount: z.coerce.number().optional(),
-          taxPercent: z.coerce.number().optional(),
+          // an untaxed row carries the select sentinel instead of a rate
+          taxPercent: z
+            .union([z.literal(NO_ITEM_TAX), z.coerce.number()])
+            .optional(),
+          taxCode: z.string().nullish(),
           secondaryUnit: z.boolean().optional(),
           taxAmount: z.coerce.number().optional(),
           amount: z.coerce.number().optional(),

@@ -69,7 +69,7 @@ function InvoiceTable({
     invoiceItems?.reduce(
       (total, curr) => ({
         subtotal: total.subtotal + Number(curr.amount),
-        totalTaxAmount: total.totalTaxAmount + Number(curr.taxAmount),
+        totalTaxAmount: total.totalTaxAmount + (Number(curr.taxAmount) || 0),
         totalDiscountAmount:
           total.totalDiscountAmount + Number(curr.discountAmount),
       }),
@@ -126,9 +126,11 @@ function InvoiceTable({
               <TableHead className="border-r border-border">
                 {t("discount")}
               </TableHead>
-              {/* {inventorySettings?.itemWiseTax && (
-                <TableHead className="border-r border-border">Tax</TableHead>
-              )} */}
+              {inventorySettings?.itemWiseTax && (
+                <TableHead className="border-r border-border">
+                  {t("tax")}
+                </TableHead>
+              )}
               <TableHead>{t("amount")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -203,13 +205,13 @@ function InvoiceTable({
                       currencyFormatter(totalDiscountAmount)}
                   </BodySm>
                 </TableCell>
-                {/* {inventorySettings?.itemWiseTax && (
+                {inventorySettings?.itemWiseTax && (
                   <TableCell className="bg-secondary py-0">
                     <BodySm className="font-medium text-default">
-                      {currencyFormatter(totalTaxAmount)}
+                      {totalTaxAmount > 0 && currencyFormatter(totalTaxAmount)}
                     </BodySm>
                   </TableCell>
-                )} */}
+                )}
                 <TableCell className="py-0 bg-secondary">
                   <BodySm className="font-medium text-default">
                     {subtotal > 0 && currencyFormatter(subtotal)}

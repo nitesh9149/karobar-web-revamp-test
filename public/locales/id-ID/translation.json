@@ -1932,5 +1932,6 @@
   "receivedBy": "Diterima Oleh",
   "comment": "Komentar",
   "deliveryNoteNotForCashSale": "",
-  "deliveryNoteNeedsPartyAndBillingItems": ""
+  "deliveryNoteNeedsPartyAndBillingItems": "",
+  "oneMonthPlanFill": "{{ plan }} - 1 Bulan"
 }

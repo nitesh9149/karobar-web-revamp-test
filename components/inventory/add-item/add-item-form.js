@@ -105,6 +105,9 @@ export const AddItemForm = ({
         sales_price: "salesPrice",
         purchase_price: "purchasePrice",
         secondary_unit_sales_price: "secondaryUnitSalesPrice",
+        secondary_unit_sales_price_with_tax: "secondaryUnitSalesPrice",
+        tax_rate: "taxRate",
+        tax_code: "taxRate",
         market_price: "mrpPrice",
         as_of_date: "asOfDate",
         opening_stock: "openingStock",
@@ -172,7 +175,7 @@ export const AddItemForm = ({
           ? initialvalues?.conversion_rate
           : settings?.defaultUnit?.conversionRate || "",
       },
-      taxRate: initialvalues?.tax_rate ?? "",
+      taxRate: getInitialTaxRate(initialvalues?.tax_rate),
       salesPrice: {
         price: Number(initialvalues?.sales_price) || "",
         taxType:
@@ -183,11 +186,20 @@ export const AddItemForm = ({
         taxType:
           initialvalues?.purchase_price_with_tax === true ? "with" : "without",
       },
-      secondaryUnitSalesPrice:
-        Number(initialvalues?.secondary_unit_sales_price) || "",
+      secondaryUnitSalesPrice: {
+        price: Number(initialvalues?.secondary_unit_sales_price) || "",
+        taxType:
+          initialvalues?.secondary_unit_sales_price_with_tax === true
+            ? "with"
+            : "without",
+      },
       mrpPrice: Number(initialvalues?.market_price) || "",
       wholesaleQuantity: Number(initialvalues?.wholesale_quantity) || "",
-      wholesalePrice: Number(initialvalues?.wholesale_price) || "",
+      wholesalePrice: {
+        price: Number(initialvalues?.wholesale_price) || "",
+        taxType:
+          initialvalues?.wholesale_price_with_tax === true ? "with" : "without",
+      },
       code: initialvalues?.code || "",
       hsCode: initialvalues?.hs_code || "",
       asOfDate: new Date(),
@@ -255,6 +267,23 @@ export const AddItemForm = ({
   const watchMeasuringUnit = form.watch("measuringUnit");
   const watchWholesaleQuantity = form.watch("wholesaleQuantity");
   const watchItemType = form.watch("itemType");
+  const watchTaxRate = form.watch("taxRate");
+
+  const isTaxRateApplied =
+    !!settings?.itemWiseTax && watchTaxRate !== NO_TAX_RATE;
+
+  function handleTaxRateChange(previousTaxRate, nextTaxRate) {
+    const wasTaxRateApplied = previousTaxRate !== NO_TAX_RATE;
+    const willTaxRateBeApplied = nextTaxRate !== NO_TAX_RATE;
+
+    if (wasTaxRateApplied === willTaxRateBeApplied) return;
+
+    const taxType = willTaxRateBeApplied ? "with" : "without";
+
+    TAXABLE_PRICE_FIELDS.forEach((name) =>
+      form.setValue(name, { ...form.getValues(name), taxType }),
+    );
+  }
 
   const selectedPrimaryUnit = watchMeasuringUnit?.primaryUnit
     ? units?.find(({ idx }) => idx === watchMeasuringUnit.primaryUnit)?.short
@@ -295,21 +324,38 @@ export const AddItemForm = ({
     formData.append("sales_price", convertToFloat(salesPrice?.price));
     formData.append(
       "secondary_unit_sales_price",
-      convertToFloat(secondaryUnitSalesPrice),
+      convertToFloat(secondaryUnitSalesPrice?.price),
     );
+
+    const isTaxRateSelected = taxRate !== NO_TAX_RATE;
 
     formData.append(
       "sales_price_with_tax",
-      salesPrice?.taxType === "with" ? true : false || false,
+      isTaxRateSelected && salesPrice?.taxType === "with",
     );
     formData.append(
       "purchase_price_with_tax",
-      purchasePrice?.taxType === "with" ? true : false || false,
+      isTaxRateSelected && purchasePrice?.taxType === "with",
+    );
+    formData.append(
+      "secondary_unit_sales_price_with_tax",
+      isTaxRateSelected && secondaryUnitSalesPrice?.taxType === "with",
+    );
+    formData.append(
+      "wholesale_price_with_tax",
+      isTaxRateSelected && wholesalePrice?.taxType === "with",
     );
     formData.append("primary_unit", measuringUnit?.primaryUnit || "");
     formData.append("secondary_unit", measuringUnit?.secondaryUnit || "");
     formData.append("conversion_rate", measuringUnit?.conversionRate || "");
-    formData.append("tax_rate", taxRate);
+    formData.append("tax_rate", isTaxRateSelected ? taxRate : "");
+    // tax_code is the name of the selected tax rate
+    formData.append(
+      "tax_code",
+      isTaxRateSelected
+        ? (taxOptions?.find(({ value }) => value === taxRate)?.label ?? "")
+        : "",
+    );
     formData.append("code", code);
     formData.append("hs_code", hsCode);
 
@@ -320,7 +366,7 @@ export const AddItemForm = ({
     formData.append("location", itemLocation);
     formData.append("opening_stock", openingStock);
     formData.append("low_stock", lowStockQuantity);
-    formData.append("wholesale_price", wholesalePrice);
+    formData.append("wholesale_price", wholesalePrice?.price ?? "");
     formData.append("wholesale_quantity", wholesaleQuantity);
 
     const isItemImageUrl = typeof images?.[0] === "string";
@@ -354,6 +400,10 @@ export const AddItemForm = ({
   const showItemWholesalePrice =
     (isEditMode && Number(initialvalues?.wholesale_price ?? 0)) ||
     settings?.wholesalePrice;
+
+  // these two share a row below the sales and purchase price
+  const showSecondaryUnitSalesPrice = !!watchMeasuringUnit?.secondaryUnit;
+  const showMrpPrice = !!showMRP && watchItemType === "product";
 
   return (
     <Form {...form}>
@@ -431,7 +481,10 @@ export const AddItemForm = ({
                         form.setValue("openingStock", "");
                         form.setValue("lowStockQuantity", "");
                         form.setValue("mrpPrice", "");
-                        form.setValue("wholesalePrice", "");
+                        form.setValue("wholesalePrice", {
+                          ...form.getValues("wholesalePrice"),
+                          price: "",
+                        });
                         form.setValue("wholesaleQuantity", "");
                         form.setValue("purchasePrice", {
                           price: "",
@@ -517,22 +570,27 @@ export const AddItemForm = ({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t("taxRate")}</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => {
+                        handleTaxRateChange(field.value, value);
+                        field.onChange(value);
+                      }}
+                    >
                       <FormControl>
                         <SelectTrigger intent="form" size="2">
                           <SelectValue placeholder="Select Tax" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent sameAsTriggerWidth>
-                        {taxOptions?.length < 1 ? (
-                          <span>{t("noResultsFound")}</span>
-                        ) : (
-                          taxOptions.map(({ label, value }) => (
-                            <SelectItemWithItemText key={value} value={value}>
-                              {label}
-                            </SelectItemWithItemText>
-                          ))
-                        )}
+                        <SelectItemWithItemText value={NO_TAX_RATE}>
+                          {t("none")}
+                        </SelectItemWithItemText>
+                        {taxOptions?.map(({ label, value }) => (
+                          <SelectItemWithItemText key={value} value={value}>
+                            {label}
+                          </SelectItemWithItemText>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -543,11 +601,7 @@ export const AddItemForm = ({
             <div
               className={cn(
                 "w-full grid content-stretch grid-cols-1 gap-6",
-                watchItemType === "product"
-                  ? showMRP
-                    ? "md:grid-cols-3"
-                    : "md:grid-cols-2"
-                  : "grid-cols-1",
+                watchItemType === "product" ? "md:grid-cols-2" : "grid-cols-1",
               )}
             >
               <FormField
@@ -556,26 +610,13 @@ export const AddItemForm = ({
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>{t("salesPrice")}</FormLabel>
-                    {!settings?.itemWiseTax ? (
-                      <FormControl>
-                        <InputWithCurrencyPrefix
-                          value={value.price}
-                          currencyCodeAtStart
-                          onChange={(val) => onChange({ ...value, price: val })}
-                          className={selectedPrimaryUnit && "pr-16"}
-                          endIcon={
-                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                          }
-                          {...rest}
-                        />
-                      </FormControl>
-                    ) : (
-                      <PricesDropdownInput
-                        placeholder=""
-                        value={value}
-                        onChange={onChange}
-                      />
-                    )}
+                    <TaxablePriceInput
+                      value={value}
+                      onChange={onChange}
+                      unit={selectedPrimaryUnit}
+                      isTaxRateApplied={isTaxRateApplied}
+                      {...rest}
+                    />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -586,74 +627,71 @@ export const AddItemForm = ({
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>{t("purchasePrice")}</FormLabel>
-                    {!settings?.itemWiseTax ? (
-                      <FormControl>
-                        <InputWithCurrencyPrefix
-                          currencyCodeAtStart
-                          value={value?.price}
-                          onChange={(val) => onChange({ ...value, price: val })}
-                          className={selectedPrimaryUnit && "pr-16"}
-                          endIcon={
-                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                          }
+                    <TaxablePriceInput
+                      value={value}
+                      onChange={onChange}
+                      unit={selectedPrimaryUnit}
+                      isTaxRateApplied={isTaxRateApplied}
+                      {...rest}
+                    />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            {(showSecondaryUnitSalesPrice || showMrpPrice) && (
+              <div
+                className={cn(
+                  "w-full grid content-stretch grid-cols-1 gap-6",
+                  // mrp only pairs up with the secondary unit price, on its
+                  // own it takes the whole row
+                  showSecondaryUnitSalesPrice &&
+                    showMrpPrice &&
+                    "md:grid-cols-2",
+                )}
+              >
+                {showSecondaryUnitSalesPrice && (
+                  <FormField
+                    control={form.control}
+                    name="secondaryUnitSalesPrice"
+                    render={({ field: { value, onChange, ...rest } }) => (
+                      <FormItem>
+                        <FormLabel>{t("salesPriceForSecondaryUnit")}</FormLabel>
+                        <TaxablePriceInput
+                          value={value}
+                          onChange={onChange}
+                          unit={selectedSecondaryUnit}
+                          isTaxRateApplied={isTaxRateApplied}
                           {...rest}
                         />
-                      </FormControl>
-                    ) : (
-                      <PricesDropdownInput
-                        placeholder=""
-                        value={value}
-                        onChange={onChange}
-                      />
+                        <FormMessage />
+                      </FormItem>
                     )}
-                    <FormMessage />
-                  </FormItem>
+                  />
                 )}
-              />
-              {showMRP && watchItemType === "product" && (
-                <FormField
-                  control={form.control}
-                  name="mrpPrice"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("mrpPrice")}</FormLabel>
-                      <FormControl>
-                        <InputWithCurrencyPrefix
-                          currencyCodeAtStart
-                          className={selectedPrimaryUnit && "pr-16"}
-                          endIcon={
-                            selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                          }
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-            </div>
-            {watchMeasuringUnit?.secondaryUnit && (
-              <FormField
-                control={form.control}
-                name="secondaryUnitSalesPrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("salesPriceForSecondaryUnit")}</FormLabel>
-                    <FormControl>
-                      <InputWithCurrencyPrefix
-                        currencyCodeAtStart
-                        className={selectedSecondaryUnit && "pr-16"}
-                        endIcon={
-                          selectedSecondaryUnit && `/${selectedSecondaryUnit}`
-                        }
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                {showMrpPrice && (
+                  <FormField
+                    control={form.control}
+                    name="mrpPrice"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t("mrpPrice")}</FormLabel>
+                        <FormControl>
+                          <InputWithCurrencyPrefix
+                            currencyCodeAtStart
+                            className={selectedPrimaryUnit && "pr-16"}
+                            endIcon={
+                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
+                            }
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 )}
-              />
+              </div>
             )}
             {/* commented out for later use */}
             {/* <div className="grid grid-cols1 md:grid-cols-2 gap-6">
@@ -726,19 +764,16 @@ export const AddItemForm = ({
                   <FormField
                     control={form.control}
                     name="wholesalePrice"
-                    render={({ field }) => (
+                    render={({ field: { value, onChange, ...rest } }) => (
                       <FormItem>
                         <FormLabel>{t("wholesalePrice")}</FormLabel>
-                        <FormControl>
-                          <InputWithCurrencyPrefix
-                            currencyCodeAtStart
-                            className={selectedPrimaryUnit && "pr-16"}
-                            endIcon={
-                              selectedPrimaryUnit && `/${selectedPrimaryUnit}`
-                            }
-                            {...field}
-                          />
-                        </FormControl>
+                        <TaxablePriceInput
+                          value={value}
+                          onChange={onChange}
+                          unit={selectedPrimaryUnit}
+                          isTaxRateApplied={isTaxRateApplied}
+                          {...rest}
+                        />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -954,10 +989,46 @@ export const AddItemForm = ({
   );
 };
 
+// price input which gets a with / without tax dropdown once a tax rate is
+// applied, value is of shape { price, taxType }
+export const TaxablePriceInput = ({
+  value,
+  onChange,
+  unit,
+  isTaxRateApplied,
+  ...props
+}) => {
+  if (isTaxRateApplied) {
+    return (
+      <PricesDropdownInput
+        placeholder=""
+        value={value}
+        onChange={onChange}
+        unit={unit}
+        {...props}
+      />
+    );
+  }
+
+  return (
+    <FormControl>
+      <InputWithCurrencyPrefix
+        currencyCodeAtStart
+        value={value?.price}
+        onChange={(val) => onChange({ ...value, price: val })}
+        className={unit && "pr-16"}
+        endIcon={unit && `/${unit}`}
+        {...props}
+      />
+    </FormControl>
+  );
+};
+
 export const PricesDropdownInput = ({
   value,
   onChange,
   placeholder,
+  unit,
   ...props
 }) => {
   const { t } = useTranslation();
@@ -965,32 +1036,41 @@ export const PricesDropdownInput = ({
     <div className="relative w-full">
       <FormControl>
         <InputWithCurrencyPrefix
-          className="w-full pr-28"
-          value={value.price}
+          currencyCodeAtStart
+          className={cn("w-full", unit ? "pr-40" : "pr-28")}
+          value={value?.price}
           onChange={(val) => onChange({ ...value, price: val })}
           placeholder={placeholder}
+          // the unit and tax dropdown take up the end of the input
+          endIcon={null}
           {...props}
         />
       </FormControl>
-      <Select
-        onValueChange={(val) => onChange({ ...value, taxType: val })}
-        value={value.taxType}
-        className="relative"
-      >
-        <SelectPrimitive.Trigger className="absolute inset-y-1 end-1 bg-surface flex items-center justify-start gap-1 px-1 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
-          <SelectValue />
-          <SelectPrimitive.Icon>
-            <ChevronDown />
-          </SelectPrimitive.Icon>
-        </SelectPrimitive.Trigger>
-        <SelectContent align="end">
-          {taxOptionTypes?.map(({ value, label }) => (
-            <SelectItemWithItemText key={value} value={value}>
-              {t(label)}
-            </SelectItemWithItemText>
-          ))}
-        </SelectContent>
-      </Select>
+      <div className="absolute inset-y-1 end-1 flex items-center gap-3">
+        {unit && (
+          <span aria-hidden className="text-14 text-icon-icon">
+            {`/${unit}`}
+          </span>
+        )}
+        <Select
+          onValueChange={(val) => onChange({ ...value, taxType: val })}
+          value={value?.taxType}
+        >
+          <SelectPrimitive.Trigger className="h-full bg-surface flex items-center justify-start gap-1 px-1 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+            <SelectValue />
+            <SelectPrimitive.Icon>
+              <ChevronDown />
+            </SelectPrimitive.Icon>
+          </SelectPrimitive.Trigger>
+          <SelectContent align="end">
+            {taxOptionTypes?.map(({ value, label }) => (
+              <SelectItemWithItemText key={value} value={value}>
+                {t(label)}
+              </SelectItemWithItemText>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
 };
@@ -1015,9 +1095,9 @@ function useAddInventoryFormSchema() {
       taxRate: z.string().optional(),
       salesPrice: z.any().optional(),
       purchasePrice: z.any().optional(),
-      secondaryUnitSalesPrice: z.coerce.number().optional(),
+      secondaryUnitSalesPrice: z.any().optional(),
       mrpPrice: z.coerce.number().optional(),
-      wholesalePrice: z.coerce.number().optional(),
+      wholesalePrice: z.any().optional(),
       wholesaleQuantity: z.coerce.number().optional(),
       code: z
         .string()
@@ -1057,10 +1137,12 @@ function useAddInventoryFormSchema() {
       }
 
       // Check wholesaleQuantity and wholesalePrice fields
+      const wholesalePrice = Number(data.wholesalePrice?.price || 0);
+
       if (
         data.wholesaleQuantity != null &&
         data.wholesaleQuantity > 0 &&
-        (data.wholesalePrice == null || data.wholesalePrice <= 0)
+        wholesalePrice <= 0
       ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -1070,8 +1152,7 @@ function useAddInventoryFormSchema() {
       }
 
       if (
-        data.wholesalePrice != null &&
-        data.wholesalePrice > 0 &&
+        wholesalePrice > 0 &&
         (data.wholesaleQuantity == null || data.wholesaleQuantity <= 0)
       ) {
         ctx.addIssue({
@@ -1092,3 +1173,18 @@ const taxOptionTypes = [
   { label: "withoutTax", value: "without" },
   { label: "withTax", value: "with" },
 ];
+
+export const NO_TAX_RATE = "none";
+
+// price fields that carry a with / without tax type alongside the price
+const TAXABLE_PRICE_FIELDS = [
+  "salesPrice",
+  "purchasePrice",
+  "secondaryUnitSalesPrice",
+  "wholesalePrice",
+];
+
+const getInitialTaxRate = (taxRate) =>
+  taxRate === undefined || taxRate === null || taxRate === ""
+    ? NO_TAX_RATE
+    : String(taxRate);

@@ -1956,5 +1956,8 @@
   "rateIsRequired": "Rate is required",
   "rateCannotExceedHundred": "Rate cannot exceed 100",
   "bothTaxLevelsAppliedWarning": "Both item-level and transaction-level tax are applied. Verify this is intentional before saving.",
-  "taxRateAddedSuccessfully": "Tax rate added successfully"
+  "taxRateAddedSuccessfully": "Tax rate added successfully",
+  "incTax": "inc. Tax",
+  "excTax": "exc. Tax",
+  "oneMonthPlanFill": "{{ plan }} - 1 Month"
 }

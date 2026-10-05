@@ -1000,6 +1000,18 @@ function clampDecimalInput(
   return output.replace(decimalSeparator, ".");
 }
 
+/**
+ * Tax rates are stored on the business meta as a list of single key entries,
+ * where the key is the rate and the value its display name
+ * e.g. [{ "0": "VAT 0%" }, { "13": "VAT 13%" }]. Selects want label/value.
+ */
+function transformTaxOptions(taxRates) {
+  return (taxRates ?? []).map((entry) => {
+    const [rate] = Object.keys(entry);
+    return { label: entry[rate], value: rate };
+  });
+}
+
 export {
   cn,
   clampDecimalInput,
@@ -1048,4 +1060,5 @@ export {
   getFiscalYear,
   sheetHeaderMapper,
   generateBarcodeEncoding,
+  transformTaxOptions,
 };

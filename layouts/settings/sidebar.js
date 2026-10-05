@@ -9,6 +9,7 @@ import { useBusinessStore } from "@/stores/business";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
 import { useTranslation } from "next-i18next";
 import { useUserCountry } from "@/hooks/use-user-country";
+import { PercentIcon } from "@/components/icons";
 
 const SIDEBAR_WIDTH = 260;
 
@@ -541,6 +542,13 @@ const getSettingLinks = (business, userCountry, permission) => {
                   href: "/settings/feature-settings/invoice-print",
                 },
           ],
+        },
+    isCurrentBusinessArchived()
+      ? null
+      : {
+          Icon: PercentIcon,
+          title: "taxes",
+          href: "/settings/taxes",
         },
   ];
 };

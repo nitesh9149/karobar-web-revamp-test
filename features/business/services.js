@@ -62,6 +62,16 @@ async function getArchiveBusinesses() {
   return response.data;
 }
 
+function addItemWiseTax(businessIdx) {
+  return async (payload) => {
+    const response = await authAxios.post(
+      `/business/${businessIdx}/add-item-wise-tax/`,
+      payload,
+    );
+    return response.data;
+  };
+}
+
 export {
   getBusinessCategories,
   getBusinessList,
@@ -74,4 +84,5 @@ export {
   archiveBusiness,
   bookClosureStatus,
   getArchiveBusinesses,
+  addItemWiseTax,
 };

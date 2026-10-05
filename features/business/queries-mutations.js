@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+  addItemWiseTax,
   archiveBusiness,
   bookClosureStatus,
   closeBook,
@@ -161,7 +162,41 @@ function useArchiveBusinesss({ onSuccess, onError, ...options } = {}) {
   });
 }
 
+function useAddItemWiseTax({ onSuccess, onError, ...options } = {}) {
+  const { t } = useTranslation();
+  const [businessIdx, fetchAndPopulateBusinessStore] = useBusinessStore(
+    useShallow((state) => [
+      state.business?.idx,
+      state.fetchAndPopulateBusinessStore,
+    ]),
+  );
+
+  return useMutation({
+    mutationFn: addItemWiseTax(businessIdx),
+    async onSuccess(data) {
+      // tax rates live on the business meta, so refetch it to show the new rate
+      await fetchAndPopulateBusinessStore();
+      toast({ title: t("taxRateAddedSuccessfully") });
+      onSuccess?.(data);
+    },
+    onError(error) {
+      const errorData = error?.response?.data;
+      const fieldError = Object.values(errorData ?? {}).flat()[0];
+      toast({
+        intent: "destructiveOutline",
+        title:
+          errorData?.detail ??
+          (typeof fieldError === "string" ? fieldError : null) ??
+          t("somethingWentWrong"),
+      });
+      onError?.(error);
+    },
+    ...options,
+  });
+}
+
 export {
+  useAddItemWiseTax,
   useCreateBusiness,
   useDeleteBusiness,
   useBusinessCategories,
