@@ -49,7 +49,7 @@ function ItemDetailSection({
             ? `${quantityFormatter(value)} ${primaryUnit}`
             : value}
         {suffix && (
-          <span className="text-default-secondary">{` · ${suffix}`}</span>
+          <span className="text-default-tertiary">{` · ${suffix}`}</span>
         )}
       </BodyMd>
     </div>

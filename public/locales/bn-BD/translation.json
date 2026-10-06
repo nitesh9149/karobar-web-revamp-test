@@ -1954,7 +1954,7 @@
   "taxRateNameIsRequired": "ভ্যাট হারের নাম প্রয়োজন",
   "taxRateNameCannotExceedCharactersFill": "ভ্যাট হারের নাম {{max}}-এর বেশি অক্ষর হতে পারবে না",
   "rateIsRequired": "রেট বা হার আবশ্যকক",
-  "rateCannotExceedHundred": "Not applicable",
+  "rateCannotExceedMaxFill": "Not applicable",
   "bothTaxLevelsAppliedWarning": "আইটেম-লেভেল এবং ট্রানজ্যাকশন-লেভেল—উভয় ক্ষেত্রেই ভ্যাট (VAT) প্রয়োগ করা হয়। সংরক্ষণ করার আগে নিশ্চিত হয়ে নিন যে এটি ইচ্ছাকৃতভাবেই করা হয়েছে",
   "taxRateAddedSuccessfully": "ভ্যাটের হার সফলভাবে যুক্ত করা হয়েছে",
   "oneMonthPlanFill": "{{ plan }} - ১ মাস"
