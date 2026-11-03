@@ -20,6 +20,7 @@ import {
 import { Input, PositiveDecimalInput } from "@/components/ui/input";
 import { useTranslation } from "@/lib/next-i18next";
 import { useAddItemWiseTax } from "@/features/business/queries-mutations";
+import { toast } from "@/hooks/use-toast";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -27,6 +28,14 @@ import { z } from "zod";
 type TaxRateFormValues = {
   name: string;
   rate: string;
+};
+
+const TAX_RATE_NAME_MAX_LENGTH = 100;
+const TAX_RATE_MAX_PERCENTAGE = 1000;
+
+const apiFieldToFormField: Record<string, keyof TaxRateFormValues> = {
+  tax_name: "name",
+  tax_percentage: "rate",
 };
 
 const TaxRateForm = ({
@@ -47,6 +56,28 @@ const TaxRateForm = ({
 
   const { mutate: addItemWiseTax, isPending } = useAddItemWiseTax({
     onSuccess: onClose,
+    onError: (error) => {
+      const detail = error?.response?.data?.detail;
+      if (typeof detail !== "object" || detail === null) return;
+
+      let unmappedMessage: string | undefined;
+      Object.entries(detail).forEach(([apiField, messages]) => {
+        const message = [messages].flat()[0];
+        if (typeof message !== "string") return;
+
+        const formField = apiFieldToFormField[apiField];
+        if (formField) {
+          form.setError(formField, { message }, { shouldFocus: true });
+        } else {
+          unmappedMessage ??= message;
+        }
+      });
+
+      // errors not tied to an input (e.g. non_field_errors) still need surfacing
+      if (unmappedMessage) {
+        toast({ intent: "destructiveOutline", title: unmappedMessage });
+      }
+    },
   });
 
   const onSubmit = (values: TaxRateFormValues) => {
@@ -70,7 +101,7 @@ const TaxRateForm = ({
                   <Input
                     intent="transparent"
                     placeholder="egVatThirteenPercent"
-                    maxLength={120}
+                    maxLength={TAX_RATE_NAME_MAX_LENGTH}
                     {...field}
                   />
                 </FormControl>
@@ -126,14 +157,18 @@ function useTaxRateSchema() {
       .string()
       .trim()
       .min(1, { message: t("taxRateNameIsRequired") })
-      .max(120, {
-        message: t("taxRateNameCannotExceedCharactersFill", { max: 120 }),
+      .max(TAX_RATE_NAME_MAX_LENGTH, {
+        message: t("taxRateNameCannotExceedCharactersFill", {
+          max: TAX_RATE_NAME_MAX_LENGTH,
+        }),
       }),
     rate: z
       .string()
       .min(1, { message: t("rateIsRequired") })
-      .refine((value) => Number(value) <= 100, {
-        message: t("rateCannotExceedHundred"),
+      .refine((value) => Number(value) <= TAX_RATE_MAX_PERCENTAGE, {
+        message: t("rateCannotExceedMaxFill", {
+          max: TAX_RATE_MAX_PERCENTAGE,
+        }),
       }),
   });
 }

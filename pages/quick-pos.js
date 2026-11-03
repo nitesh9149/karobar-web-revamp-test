@@ -3,6 +3,7 @@ import {
   PlusIcon,
   ScanCodeIcon,
   TrashIconRed,
+  WarningIcon,
 } from "@/components/icons";
 import {
   AddNewItemDialogContent,
@@ -36,6 +37,7 @@ import { BillingItemCard } from "@/features/quick-pos/components/billing-item-ca
 import { CategoryFilterSection } from "@/features/quick-pos/components/category-filter";
 import { ConfirmSaleDialog } from "@/features/quick-pos/components/confirm-sale-dialog";
 import { SelectItemCard } from "@/features/quick-pos/components/select-item-card";
+import { hasQuickPosItemTax } from "@/features/quick-pos/billing-item-utils";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useStaffPermissionCheck } from "@/hooks/use-staff-permission-check";
@@ -242,6 +244,14 @@ const BillingItemsSection = ({
   );
 
   const currencyFormatter = useCurrencyPositionFormatter();
+
+  // taxing the items and the whole sale at once double counts the tax, but it
+  // is only ever a warning, the sale still saves
+  const showBothTaxLevelsWarning =
+    !!taxPercentage &&
+    billingItems?.some((item) =>
+      hasQuickPosItemTax(item, inventorySettings?.itemWiseTax),
+    );
 
   function removeDiscount() {
     setValue("discount", {});
@@ -570,6 +580,17 @@ const BillingItemsSection = ({
                 </div>
               </CardBody>
             </Card>
+            {showBothTaxLevelsWarning && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 p-3 rounded-4 bg-surface-orange text-14 text-orange-hover"
+              >
+                <span aria-hidden className="flex-shrink-0">
+                  <WarningIcon />
+                </span>
+                <span>{t("bothTaxLevelsAppliedWarning")}</span>
+              </div>
+            )}
             <Button
               onClick={handleContinueBilling}
               disabled={disableContinueBilling}

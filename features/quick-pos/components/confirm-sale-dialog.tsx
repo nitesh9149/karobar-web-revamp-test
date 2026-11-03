@@ -55,6 +55,8 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useShallow } from "zustand/react/shallow";
+import { BILLING_RATE_TYPE } from "@/components/sales/invoice-form-utils";
+import { getTaxRateName, hasQuickPosItemTax } from "../billing-item-utils";
 
 // Lazily loaded: ReceiptPrinter pulls in jsprintmanager (~280 KB), only needed on print.
 const ThermalPrinterButton: any = dynamic(
@@ -133,7 +135,13 @@ const ConfirmSaleForm = ({
   const [isSaveAndPrint, setIsSaveAndPrint] = useState(false);
   const isTransactionDateLocked = useIsTransactionDateLocked();
 
-  const { business, invoiceSettings, transactionSettings } = useBusinessStore(
+  const {
+    business,
+    invoiceSettings,
+    transactionSettings,
+    itemWiseTax,
+    taxRate,
+  } = useBusinessStore(
     useShallow((state) => ({
       business: state.business,
       invoiceSettings: {
@@ -142,6 +150,8 @@ const ConfirmSaleForm = ({
           state.settings.invoiceSettings.showRemarksOnInvoice ?? true,
       },
       transactionSettings: state.settings.transactionSettings,
+      itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
+      taxRate: state.settings.taxRate,
     })),
   );
 
@@ -281,13 +291,32 @@ const ConfirmSaleForm = ({
 
   function onSubmit(data) {
     const billingItems = invoiceForm?.billingItems?.map((billingItem) => {
-      const { idx, rate, quantity, discountAmount, isSecondaryUnit } =
-        billingItem;
+      const {
+        idx,
+        rate,
+        quantity,
+        discountAmount,
+        isSecondaryUnit,
+        taxPercent,
+        taxCode,
+        taxAmount,
+        rateType,
+      } = billingItem;
+      const hasItemTax = hasQuickPosItemTax(billingItem, itemWiseTax);
       return {
         item: idx,
         rate: rate,
         quantity: quantity,
-        discount_amount: discountAmount ? Number(discountAmount.toFixed(2)) : 0,
+        // an untaxed item leaves the item tax fields out of the payload
+        ...(hasItemTax && {
+          tax_percent: taxPercent,
+          tax_code: getTaxRateName(taxRate, taxPercent) || taxCode,
+          tax_amount: (Number(taxAmount) || 0).toFixed(2),
+          rate_type: rateType ?? BILLING_RATE_TYPE.without,
+        }),
+        discount_amount: discountAmount
+          ? Number(Number(discountAmount).toFixed(2))
+          : 0,
         secondary_unit: isSecondaryUnit,
       };
     });

@@ -1,19 +1,19 @@
 import { authAxios } from "@/lib/axios";
 
 async function createSales(formData) {
-  const response = await authAxios.post(`/sales/`, formData);
+  const response = await authAxios.post(`/sales-v2/`, formData);
   return response.data;
 }
 
 function updateSales(idx) {
   return async (formData) => {
-    const response = await authAxios.patch(`/sales/${idx}/`, formData);
+    const response = await authAxios.patch(`/sales-v2/${idx}/`, formData);
     return response.data;
   };
 }
 
 async function deleteSales(idx) {
-  const response = await authAxios.delete(`/sales/${idx}/`);
+  const response = await authAxios.delete(`/sales-v2/${idx}/`);
   return response.data;
 }
 

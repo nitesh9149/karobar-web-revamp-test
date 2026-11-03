@@ -390,6 +390,7 @@ function ProtectedLayout({ children }) {
   const adminRoleRequiredRoutes = [
     "/settings/subscription",
     "/reports/staff-report",
+    "/settings/taxes",
   ];
   const isPagesWithBusinessAdminRoleReq =
     adminRoleRequiredRoutes.includes(router.pathname) ||

@@ -180,15 +180,14 @@ function useAddItemWiseTax({ onSuccess, onError, ...options } = {}) {
       onSuccess?.(data);
     },
     onError(error) {
-      const errorData = error?.response?.data;
-      const fieldError = Object.values(errorData ?? {}).flat()[0];
-      toast({
-        intent: "destructiveOutline",
-        title:
-          errorData?.detail ??
-          (typeof fieldError === "string" ? fieldError : null) ??
-          t("somethingWentWrong"),
-      });
+      const detail = error?.response?.data?.detail;
+      // field errors ({ detail: { tax_name: [...] } }) are shown inline by the form
+      if (typeof detail !== "object" || detail === null) {
+        toast({
+          intent: "destructiveOutline",
+          title: detail ?? t("somethingWentWrong"),
+        });
+      }
       onError?.(error);
     },
     ...options,

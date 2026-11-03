@@ -105,7 +105,7 @@ export const AddItemForm = ({
         sales_price: "salesPrice",
         purchase_price: "purchasePrice",
         secondary_unit_sales_price: "secondaryUnitSalesPrice",
-        secondary_unit_sales_price_with_tax: "secondaryUnitSalesPrice",
+        secondary_sales_price_with_tax: "secondaryUnitSalesPrice",
         tax_rate: "taxRate",
         tax_code: "taxRate",
         market_price: "mrpPrice",
@@ -189,7 +189,7 @@ export const AddItemForm = ({
       secondaryUnitSalesPrice: {
         price: Number(initialvalues?.secondary_unit_sales_price) || "",
         taxType:
-          initialvalues?.secondary_unit_sales_price_with_tax === true
+          initialvalues?.secondary_sales_price_with_tax === true
             ? "with"
             : "without",
       },
@@ -338,7 +338,7 @@ export const AddItemForm = ({
       isTaxRateSelected && purchasePrice?.taxType === "with",
     );
     formData.append(
-      "secondary_unit_sales_price_with_tax",
+      "secondary_sales_price_with_tax",
       isTaxRateSelected && secondaryUnitSalesPrice?.taxType === "with",
     );
     formData.append(
@@ -1056,7 +1056,7 @@ export const PricesDropdownInput = ({
           onValueChange={(val) => onChange({ ...value, taxType: val })}
           value={value?.taxType}
         >
-          <SelectPrimitive.Trigger className="h-full bg-surface flex items-center justify-start gap-1 px-1 py-2 border border-border hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
+          <SelectPrimitive.Trigger className="h-full bg-surface flex items-center justify-start gap-1 px-2 py-2 hover:bg-secondary text-default text-14 rounded-3 outline-none ring-offset-2 ring-offset-soft focus-visible:ring-2 focus-visible:ring-focus">
             <SelectValue />
             <SelectPrimitive.Icon>
               <ChevronDown />
@@ -1064,7 +1064,11 @@ export const PricesDropdownInput = ({
           </SelectPrimitive.Trigger>
           <SelectContent align="end">
             {taxOptionTypes?.map(({ value, label }) => (
-              <SelectItemWithItemText key={value} value={value}>
+              <SelectItemWithItemText
+                key={value}
+                value={value}
+                className="text-default font-medium text-14"
+              >
                 {t(label)}
               </SelectItemWithItemText>
             ))}

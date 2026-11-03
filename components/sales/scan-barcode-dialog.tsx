@@ -23,13 +23,17 @@ import { IncreaseOrDecreaseNumberInput } from "@/features/quick-pos/components/i
 import { useEffect, useRef, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { getInventoryItemSearch } from "@/services/inventory";
-import { toItemTaxPercent } from "./invoice-form-utils";
+import { getItemPriceRateType, toItemTaxPercent } from "./invoice-form-utils";
 import { useToast } from "@/hooks/use-toast";
 import { useHotKeys } from "@/hooks/use-hot-keys";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { authAxios } from "@/lib/axios";
 import { roundOffQuantity } from "@/utils";
+import {
+  createQuickPosBillingItem,
+  withQuickPosItemTotals,
+} from "@/features/quick-pos/billing-item-utils";
 
 interface BarcodeItem {
   idx: string;
@@ -48,7 +52,18 @@ interface BarcodeItem {
   net_quantity: string;
   low_stock: string;
   tax_rate?: string | number | null;
-  partyWiseItemRate?: number | null;
+  sales_price_with_tax?: boolean;
+  purchase_price_with_tax?: boolean;
+  wholesale_price_with_tax?: boolean;
+  secondary_sales_price_with_tax?: boolean;
+  partyWiseItemRate?: PartyWiseItemRate | null;
+}
+
+// what the party-wise-item-rate endpoint returns for an item
+interface PartyWiseItemRate {
+  rate?: number | string;
+  changed?: boolean;
+  secondary_unit?: boolean;
 }
 
 interface BarcodeFormValues {
@@ -148,6 +163,10 @@ const ScanBarcodeDialogContent = ({
       : Number(item.sales_price);
 
     let rate = defaultRate;
+    // the item's with / without tax flag for the price the rate comes from
+    let priceWithTaxFlag = isPurchase
+      ? "purchase_price_with_tax"
+      : "sales_price_with_tax";
 
     if (
       item?.partyWiseItemRate?.changed &&
@@ -159,6 +178,7 @@ const ScanBarcodeDialogContent = ({
       item?.count >= Number(item.wholesale_quantity)
     ) {
       rate = Number(item.wholesale_price);
+      priceWithTaxFlag = "wholesale_price_with_tax";
     } else if (item?.partyWiseItemRate?.changed) {
       rate = Number(item.partyWiseItemRate?.rate);
     }
@@ -180,11 +200,16 @@ const ScanBarcodeDialogContent = ({
         net_quantity: item.net_quantity,
         item_type: item.item_type,
         tax_rate: item.tax_rate,
+        sales_price_with_tax: item.sales_price_with_tax,
+        purchase_price_with_tax: item.purchase_price_with_tax,
+        wholesale_price_with_tax: item.wholesale_price_with_tax,
+        secondary_sales_price_with_tax: item.secondary_sales_price_with_tax,
       },
       quantity: item.count,
       discountPercent: "",
       discountAmount: "",
       taxPercent: toItemTaxPercent(item.tax_rate),
+      rateType: getItemPriceRateType(item, priceWithTaxFlag),
       taxAmount: "",
       amount: "",
       secondaryUnit: item?.partyWiseItemRate?.secondary_unit || false,
@@ -194,26 +219,11 @@ const ScanBarcodeDialogContent = ({
     };
   });
 
-  const itemsForQuickPos = form.watch("items").map((item) => ({
-    idx: item?.idx,
-    title: item?.name,
-    salesPrice: item?.sales_price,
-    rate: item?.sales_price,
-    quantity: item.count,
-    discountPercent: null,
-    discountAmount: null,
-    primaryUnit: item?.primary_unit_title,
-    secondaryUnit: item?.secondary_unit_title,
-    conversionRate: item?.conversion_rate,
-    secondaryUnitSalesPrice: item?.secondary_unit_sales_price,
-    isSecondaryUnit: false,
-    wholesalePrice: item?.wholesale_price,
-    wholesaleQuantity: item?.wholesale_quantity,
-    totalAmount: 0,
-    itemType: item?.item_type,
-    netQuantity: item?.net_quantity,
-    lowStock: item?.low_stock,
-  }));
+  const itemWiseTax = !!inventorySettings?.itemWiseTax;
+
+  const itemsForQuickPos = form
+    .watch("items")
+    .map((item) => createQuickPosBillingItem(item, item.count, itemWiseTax));
 
   const { fields, append, remove, update } = useFieldArray({
     name: "items",
@@ -296,7 +306,7 @@ const ScanBarcodeDialogContent = ({
     if (isQuickPos) {
       const existingItems = invoiceForm.getValues("billingItems") || [];
       const updatedItems = [...existingItems];
-      const newItemsToAppend = [];
+      const newItemsToAppend: typeof itemsForQuickPos = [];
 
       itemsForQuickPos.forEach((newItem) => {
         const existingIndex = updatedItems.findIndex(
@@ -305,12 +315,13 @@ const ScanBarcodeDialogContent = ({
 
         if (existingIndex !== -1) {
           // Item exists, increase quantity - only update this specific item
-          updatedItems[existingIndex] = {
-            ...updatedItems[existingIndex],
-            quantity: roundOffQuantity(
+          updatedItems[existingIndex] = withQuickPosItemTotals(
+            updatedItems[existingIndex],
+            roundOffQuantity(
               (updatedItems[existingIndex].quantity || 0) + newItem.quantity,
             ),
-          };
+            itemWiseTax,
+          );
         } else {
           // New item, collect for appending
           newItemsToAppend.push(newItem);

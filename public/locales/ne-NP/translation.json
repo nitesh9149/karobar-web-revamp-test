@@ -1954,7 +1954,7 @@
   "taxRateNameIsRequired": "",
   "taxRateNameCannotExceedCharactersFill": "",
   "rateIsRequired": "",
-  "rateCannotExceedHundred": "",
+  "rateCannotExceedMaxFill": "",
   "bothTaxLevelsAppliedWarning": "",
   "taxRateAddedSuccessfully": "",
   "oneMonthPlanFill": "{{ plan }} - 1 महिना"

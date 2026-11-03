@@ -60,6 +60,19 @@ export function toItemTaxPercent(taxPercent) {
 }
 
 /**
+ * The pricing mode a billing row starts in when its rate is a price picked
+ * from the item, from the with / without tax flag the item saved that price
+ * with (`sales_price_with_tax`, `purchase_price_with_tax`,
+ * `wholesale_price_with_tax`, `secondary_sales_price_with_tax`). An item with
+ * no tax rate has no pricing mode, so it bills without tax.
+ */
+export function getItemPriceRateType(item, withTaxFlag) {
+  return toItemTaxPercent(item?.tax_rate) !== NO_ITEM_TAX && item?.[withTaxFlag]
+    ? BILLING_RATE_TYPE.with
+    : BILLING_RATE_TYPE.without;
+}
+
+/**
  * How much of a billing row is tax, and what the row is worth with its
  * discount and tax applied. `rateType` says whether the rate typed on the row
  * already carries its tax: `with_tax` splits the tax out of the discounted
