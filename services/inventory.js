@@ -26,14 +26,14 @@ function getInventoryItemDetail(idx) {
 }
 
 async function createInventoryItem({ formData }) {
-  const response = await authAxios.post(`/inventory-items/`, formData);
+  const response = await authAxios.post(`/inventory-items-v2/`, formData);
   return response.data;
 }
 
 function updateInventoryItem(idx) {
   return async ({ formData, params }) => {
     const response = await authAxios.patch(
-      `/inventory-items/${idx}/`,
+      `/inventory-items-v2/${idx}/`,
       formData,
       { params },
     );
@@ -92,7 +92,7 @@ async function getAllInventoryUnits() {
 }
 
 async function checkItemError(formData) {
-  const response = await authAxios.post(`/inventory-items/`, formData, {
+  const response = await authAxios.post(`/inventory-items-v2/`, formData, {
     params: { check_input_error: true },
   });
   return response.data;
