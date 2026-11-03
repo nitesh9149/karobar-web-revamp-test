@@ -9,11 +9,32 @@ import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useTranslation } from "@/lib/next-i18next";
 import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
+import { useBusinessStore } from "@/stores/business";
+import {
+  getPriceTaxTypeLabel,
+  isItemTaxApplied,
+} from "@/components/inventory/item-detail/item-detail-tabbed-view";
 
 const ItemDetailDialog = ({ children, item }) => {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
   const quantityFormatter = useQuantityFormatter();
+  const itemWiseTax = useBusinessStore(
+    (state) => !!state.settings.inventorySettings?.itemWiseTax,
+  );
+  const isTaxApplied = isItemTaxApplied(item, itemWiseTax);
+
+  const withTaxTypeSuffix = (price: string | null, withTax: boolean) =>
+    price && isTaxApplied ? (
+      <>
+        {price}
+        <span className="text-default-tertiary">
+          {` · ${t(getPriceTaxTypeLabel(withTax))}`}
+        </span>
+      </>
+    ) : (
+      price
+    );
 
   const itemDetailList = [
     { label: t("itemName"), value: item?.name },
@@ -26,13 +47,19 @@ const ItemDetailDialog = ({ children, item }) => {
     { label: t("itemType"), value: item?.item_type_title },
     {
       label: t("salesPrice"),
-      value: currencyFormatter(item?.sales_price),
+      value: withTaxTypeSuffix(
+        currencyFormatter(item?.sales_price),
+        item?.sales_price_with_tax,
+      ),
     },
     {
       label: t("purchasePrice"),
-      value: Number(item?.purchase_price)
-        ? currencyFormatter(item?.purchase_price)
-        : "",
+      value: withTaxTypeSuffix(
+        Number(item?.purchase_price)
+          ? currencyFormatter(item?.purchase_price)
+          : "",
+        item?.purchase_price_with_tax,
+      ),
     },
     {
       label: t("mrp"),
@@ -42,10 +69,30 @@ const ItemDetailDialog = ({ children, item }) => {
     },
     {
       label: t("wholesalePrice"),
-      value: Number(item?.wholesale_price)
-        ? `${currencyFormatter(item?.wholesale_price)} for ${Number(item?.wholesale_quantity)} ${item?.primary_unit_title ? item?.primary_unit_title : "Units"}`
-        : null,
+      value: withTaxTypeSuffix(
+        Number(item?.wholesale_price)
+          ? `${currencyFormatter(item?.wholesale_price)} for ${Number(item?.wholesale_quantity)} ${item?.primary_unit_title ? item?.primary_unit_title : "Units"}`
+          : null,
+        item?.wholesale_price_with_tax,
+      ),
     },
+    ...(itemWiseTax
+      ? [
+          {
+            label: t("tax"),
+            value: isTaxApplied ? (
+              <>
+                {item?.tax_code}
+                <span className="ms-2 text-default-secondary">
+                  ({Number(item?.tax_rate)}%)
+                </span>
+              </>
+            ) : (
+              t("none")
+            ),
+          },
+        ]
+      : []),
     { label: t("primaryUnit"), value: item?.primary_unit_title },
     {
       label: t("lowStock"),
@@ -62,9 +109,12 @@ const ItemDetailDialog = ({ children, item }) => {
     },
     {
       label: t("secondaryUnitSalePrice"),
-      value: Number(item?.secondary_unit_sales_price)
-        ? currencyFormatter(item?.secondary_unit_sales_price)
-        : "",
+      value: withTaxTypeSuffix(
+        Number(item?.secondary_unit_sales_price)
+          ? currencyFormatter(item?.secondary_unit_sales_price)
+          : "",
+        item?.secondary_sales_price_with_tax,
+      ),
     },
 
     { label: t("itemCode"), value: item?.code },

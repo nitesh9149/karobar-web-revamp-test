@@ -20,6 +20,10 @@ import { useQuantityFormatter } from "@/hooks/use-quantity-formatter";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { getStockQuantityLimit } from "../stock-utils";
+import {
+  createQuickPosBillingItem,
+  withQuickPosItemTotals,
+} from "../billing-item-utils";
 import { useToast } from "@/hooks/use-toast";
 
 const ImagePreview: any = ImagePreviewBase;
@@ -38,10 +42,11 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
   const quantityFormatter = useQuantityFormatter();
   const { toast } = useToast();
 
-  const { preventOutOfStockSale } = useBusinessStore(
+  const { preventOutOfStockSale, itemWiseTax } = useBusinessStore(
     useShallow((state) => ({
       preventOutOfStockSale:
         state.settings.inventorySettings?.preventOutOfStockSale,
+      itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
     })),
   );
 
@@ -72,18 +77,10 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
 
   useEffect(() => {
     if (isItemSelected && currentItem && count !== currentItem.quantity) {
-      const newDiscountAmount =
-        count *
-        Number(currentItem?.rate) *
-        (Number(currentItem?.discountPercent || 0) / 100);
-      const newTotalAmount =
-        count * Number(currentItem?.rate) - Number(newDiscountAmount);
-      update(currentIndex, {
-        ...currentItem,
-        quantity: count,
-        discountAmount: Number(newDiscountAmount.toFixed(2)),
-        totalAmount: newTotalAmount,
-      });
+      update(
+        currentIndex,
+        withQuickPosItemTotals(currentItem, count, itemWiseTax),
+      );
     }
   }, [count, currentIndex, isItemSelected]);
 
@@ -96,26 +93,7 @@ const SelectItemCard = ({ item, fields, append, update, remove }) => {
             showInsufficientStockToast();
             return;
           }
-          append({
-            idx: item?.idx,
-            title: item?.name,
-            salesPrice: item?.sales_price,
-            rate: item?.sales_price,
-            quantity: 1,
-            discountPercent: null,
-            discountAmount: null,
-            primaryUnit: item?.primary_unit_title,
-            secondaryUnit: item?.secondary_unit_title,
-            conversionRate: item?.conversion_rate,
-            secondaryUnitSalesPrice: item?.secondary_unit_sales_price,
-            isSecondaryUnit: false,
-            wholesalePrice: item?.wholesale_price,
-            wholesaleQuantity: item?.wholesale_quantity,
-            totalAmount: Number(item?.sales_price),
-            itemType: item?.item_type,
-            netQuantity: item?.net_quantity,
-            lowStock: item?.low_stock,
-          });
+          append(createQuickPosBillingItem(item, 1, itemWiseTax));
         } else if (!canIncrementQuantity) {
           // Reached available stock — incrementing would oversell.
           showInsufficientStockToast();

@@ -23,14 +23,34 @@ import { BodyMd } from "@/components/ui/typography";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { useTranslation } from "@/lib/next-i18next";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
+import { PricesDropdownInput as PricesDropdownInputBase } from "@/components/inventory/add-item/add-item-form";
+import {
+  Select,
+  SelectContent as SelectContentBase,
+  SelectItemWithItemText,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  BILLING_RATE_TYPE,
+  NO_ITEM_TAX,
+  getBillingItemTotals,
+  toItemTaxPercent,
+} from "@/components/sales/invoice-form-utils";
+import { getTaxRateName, isQuickPosItemTaxable } from "../billing-item-utils";
 
 const UnitsInputWIthSelect: any = UnitsInputWIthSelectBase;
 const InputWithCurrencyPrefix: any = InputWithCurrencyPrefixBase;
+const PricesDropdownInput: any = PricesDropdownInputBase;
+const SelectContent: any = SelectContentBase;
+
+// the rate input's with / without tax dropdown speaks "with" / "without"
+const toPriceTaxType = (rateType) =>
+  rateType === BILLING_RATE_TYPE.with ? "with" : "without";
 
 const EditBillingItemDialog = ({
   children,
@@ -75,21 +95,32 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       },
       rate: {
         price: Number(item?.rate) || "",
+        taxType: toPriceTaxType(item?.rateType),
       },
       discount: {
         discountPercent: Number(item?.discountPercent) || "",
         discountAmount: Number(item?.discountAmount) || "",
       },
-      subtotal: 0,
+      taxPercent: toItemTaxPercent(item?.taxPercent),
     },
   });
 
   const currencyFormatter = useCurrencyPositionFormatter();
 
-  const { setValue } = form;
+  const { preventOutOfStockSale, decimalPlaces, itemWiseTax, taxRate } =
+    useBusinessStore(
+      useShallow((state) => ({
+        preventOutOfStockSale:
+          state.settings.inventorySettings?.preventOutOfStockSale,
+        decimalPlaces: state.settings.inventorySettings?.decimalPlaces,
+        itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
+        taxRate: state.settings.taxRate,
+      })),
+    );
 
   const quantity = Number(form.watch("quantity").stock);
   const rate = Number(form.watch("rate").price);
+  const priceTaxType = form.watch("rate").taxType;
 
   const totalAMmount = quantity * rate;
 
@@ -97,22 +128,22 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 
   const discountAmount = form.watch("discount").discountAmount;
 
-  const subtotal = form.watch("subtotal");
+  const taxPercent = form.watch("taxPercent");
+  const isTaxableItem = isQuickPosItemTaxable(item, itemWiseTax);
+  const hasItemTax = isTaxableItem && taxPercent !== NO_ITEM_TAX;
+  // an untaxed item has no pricing mode, so it bills without tax
+  const rateType =
+    hasItemTax && priceTaxType === "with"
+      ? BILLING_RATE_TYPE.with
+      : BILLING_RATE_TYPE.without;
 
-  // useEffect(() => {
-  //   if (discountPercent) {
-  //     const disAmount = totalAMmount * (Number(discountPercent) / 100);
-  //     setValue("discount", {
-  //       discountPercent: discountPercent,
-  //       discountAmount: Number(disAmount.toFixed(2)),
-  //     });
-  //   }
-  // }, [totalAMmount, setValue]);
-
-  useEffect(() => {
-    const subTotal = Number(totalAMmount || 0) - Number(discountAmount || 0);
-    setValue("subtotal", subTotal);
-  }, [totalAMmount, discountAmount, setValue]);
+  const { taxAmount, amount: subtotal } = getBillingItemTotals({
+    rate,
+    quantity,
+    discountAmount,
+    taxPercent: hasItemTax ? taxPercent : NO_ITEM_TAX,
+    rateType,
+  });
 
   function onSubmit(data) {
     if (hasInsufficientStock) return;
@@ -123,7 +154,13 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
       discountPercent: data.discount.discountPercent,
       discountAmount: data.discount.discountAmount,
       isSecondaryUnit: data.quantity.type === "secondary" ? true : false,
-      totalAmount: subtotal,
+      taxPercent: hasItemTax ? taxPercent : NO_ITEM_TAX,
+      taxCode: hasItemTax
+        ? getTaxRateName(taxRate, taxPercent) || item?.taxCode
+        : "",
+      taxAmount: Number(taxAmount.toFixed(2)),
+      rateType,
+      totalAmount: Number(subtotal.toFixed(2)),
     };
     update(index, billingData);
     onSuccess();
@@ -138,13 +175,24 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
 
   const unitType = form.watch("quantity").type;
 
-  const { preventOutOfStockSale, decimalPlaces } = useBusinessStore(
-    useShallow((state) => ({
-      preventOutOfStockSale:
-        state.settings.inventorySettings?.preventOutOfStockSale,
-      decimalPlaces: state.settings.inventorySettings?.decimalPlaces,
-    })),
-  );
+  // Recalculate discount amount based on new rate
+  function recalculateDiscountForRate(price) {
+    if (!discountPercent) return;
+    const newDiscountAmount =
+      quantity * Number(price) * (Number(discountPercent) / 100);
+    form.setValue("discount", {
+      discountPercent: discountPercent,
+      discountAmount: Number(newDiscountAmount.toFixed(2)),
+    });
+  }
+
+  // a price picked from the item bills in the pricing mode it was saved with
+  function setRate(price, withTax) {
+    form.setValue("rate", {
+      price,
+      taxType: withTax ? "with" : "without",
+    });
+  }
 
   // Out-of-stock check
   const conversionRateNum = Number(conversionRate);
@@ -210,17 +258,13 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                             unitType !== "secondary"
                           ) {
                             currentRate = Number(wholesalePrice ?? 0);
-                            form.setValue("rate", {
-                              price: currentRate,
-                            });
+                            setRate(currentRate, item?.wholesalePriceWithTax);
                           } else if (
                             Number(wholesaleQuantity) &&
                             unitType !== "secondary"
                           ) {
                             currentRate = Number(salesPrice ?? 0);
-                            form.setValue("rate", {
-                              price: currentRate,
-                            });
+                            setRate(currentRate, item?.salesPriceWithTax);
                           }
                           // Recalculate discount amount based on new quantity
                           if (discountPercent) {
@@ -240,29 +284,29 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                           let newRate = 0;
                           if (val === "secondary") {
                             //if the type is secondary use secondary_unit_Sales_price else sales or purchase_price divided by conversion_rate
-                            newRate =
-                              Number(secondaryUnitSalesPrice) > 0
-                                ? Number(secondaryUnitSalesPrice)
-                                : Number(salesPrice) > 0
-                                  ? Number(salesPrice) /
-                                    Number(conversionRate || 1)
-                                  : 0;
-                            form.setValue("rate", {
-                              price: parseFloat(newRate.toFixed(2)),
-                            });
+                            const hasSecondaryUnitSalesPrice =
+                              Number(secondaryUnitSalesPrice) > 0;
+                            newRate = hasSecondaryUnitSalesPrice
+                              ? Number(secondaryUnitSalesPrice)
+                              : Number(salesPrice) > 0
+                                ? Number(salesPrice) /
+                                  Number(conversionRate || 1)
+                                : 0;
+                            setRate(
+                              parseFloat(newRate.toFixed(2)),
+                              hasSecondaryUnitSalesPrice
+                                ? item?.secondarySalesPriceWithTax
+                                : item?.salesPriceWithTax,
+                            );
                           } else if (
                             Number(quantity) >= Number(wholesaleQuantity) &&
                             Number(wholesaleQuantity)
                           ) {
                             newRate = parseFloat(wholesalePrice ?? 0);
-                            form.setValue("rate", {
-                              price: newRate,
-                            });
+                            setRate(newRate, item?.wholesalePriceWithTax);
                           } else {
                             newRate = parseFloat(salesPrice ?? 0);
-                            form.setValue("rate", {
-                              price: newRate,
-                            });
+                            setRate(newRate, item?.salesPriceWithTax);
                           }
                           // Recalculate discount amount based on new rate
                           if (discountPercent) {
@@ -304,14 +348,10 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                               Number(wholesaleQuantity)
                             ) {
                               currentRate = parseFloat(wholesalePrice ?? 0);
-                              form.setValue("rate", {
-                                price: currentRate,
-                              });
+                              setRate(currentRate, item?.wholesalePriceWithTax);
                             } else if (Number(wholesaleQuantity)) {
                               currentRate = parseFloat(salesPrice ?? 0);
-                              form.setValue("rate", {
-                                price: currentRate,
-                              });
+                              setRate(currentRate, item?.salesPriceWithTax);
                             }
                             // Recalculate discount amount based on new quantity
                             if (discountPercent) {
@@ -354,28 +394,33 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 render={({ field: { value, onChange, ...rest } }) => (
                   <FormItem>
                     <FormLabel>{t("rate")}</FormLabel>
-                    <FormControl>
-                      <InputWithCurrencyPrefix
-                        value={value.price}
+                    {/* a taxed item's rate gets a with / without tax dropdown */}
+                    {hasItemTax ? (
+                      <PricesDropdownInput
+                        placeholder=""
+                        value={value}
                         intent="transparent"
-                        onChange={(val) => {
-                          onChange({ ...value, price: val });
-                          // Recalculate discount amount based on new rate
-                          if (discountPercent) {
-                            const newTotalAmount = quantity * Number(val);
-                            const newDiscountAmount =
-                              newTotalAmount * (Number(discountPercent) / 100);
-                            form.setValue("discount", {
-                              discountPercent: discountPercent,
-                              discountAmount: Number(
-                                newDiscountAmount.toFixed(2),
-                              ),
-                            });
+                        onChange={(nextValue) => {
+                          onChange(nextValue);
+                          if (nextValue.price !== value.price) {
+                            recalculateDiscountForRate(nextValue.price);
                           }
                         }}
                         {...rest}
                       />
-                    </FormControl>
+                    ) : (
+                      <FormControl>
+                        <InputWithCurrencyPrefix
+                          value={value.price}
+                          intent="transparent"
+                          onChange={(val) => {
+                            onChange({ ...value, price: val });
+                            recalculateDiscountForRate(val);
+                          }}
+                          {...rest}
+                        />
+                      </FormControl>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -445,6 +490,65 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 </FormItem>
               )}
             />
+            {isTaxableItem && (
+              <FormField
+                control={form.control}
+                name="taxPercent"
+                render={({ field: { value, onChange } }) => (
+                  <FormItem>
+                    <FormLabel>{t("tax")}</FormLabel>
+                    <div className="flex items-center gap-4">
+                      <Select
+                        value={value}
+                        onValueChange={(selectedTaxPercent) => {
+                          onChange(selectedTaxPercent);
+                          // moving on or off "None" starts the rate on
+                          // "without tax", like the invoice billing table
+                          if (
+                            selectedTaxPercent === NO_ITEM_TAX ||
+                            value === NO_ITEM_TAX
+                          ) {
+                            form.setValue("rate", {
+                              ...form.getValues("rate"),
+                              taxType: "without",
+                            });
+                          }
+                        }}
+                      >
+                        <FormControl>
+                          <SelectTrigger
+                            className="flex-shrink-0 w-auto min-w-[140px]"
+                            size="2"
+                            intent="transparent"
+                          >
+                            <SelectValue placeholder={t("none")} />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItemWithItemText value={NO_ITEM_TAX}>
+                            {t("none")}
+                          </SelectItemWithItemText>
+                          {taxRate?.map((rateEntry) => (
+                            <SelectItemWithItemText
+                              key={Object.keys(rateEntry)[0]}
+                              value={Object.keys(rateEntry)[0]}
+                            >
+                              {rateEntry[Object.keys(rateEntry)[0]]}
+                            </SelectItemWithItemText>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormControl>
+                        <InputWithCurrencyPrefix
+                          disabled
+                          value={hasItemTax ? Number(taxAmount.toFixed(2)) : 0}
+                        />
+                      </FormControl>
+                    </div>
+                  </FormItem>
+                )}
+              />
+            )}
             <div className="bg-surface-disabled p-3 rounded-4 flex justify-between">
               <BodyMd>{t("totalAmount")}:</BodyMd>
               <BodyMd className="font-medium">
@@ -491,7 +595,7 @@ function useBillingItemSchema() {
       }),
       rate: z.any(),
       discount: z.any(),
-      subtotal: z.coerce.number().optional(),
+      taxPercent: z.string(),
     })
     .refine((val) => val.quantity?.stock > 0, {
       message: t("quantityIsRequired"),

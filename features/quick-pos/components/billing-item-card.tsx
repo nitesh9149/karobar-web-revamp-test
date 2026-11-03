@@ -9,6 +9,11 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { useBusinessStore } from "@/stores/business";
 import { useShallow } from "zustand/react/shallow";
 import { getStockQuantityLimit } from "../stock-utils";
+import {
+  getTaxRateName,
+  hasQuickPosItemTax,
+  withQuickPosItemTotals,
+} from "../billing-item-utils";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/lib/next-i18next";
 
@@ -16,17 +21,22 @@ const BillingItemCard = ({ item, remove, update, index }) => {
   const { t } = useTranslation();
   const [openEditDialog, setOpenEditDialog] = useState(false);
 
-  const discountAmount = Number(item?.discountAmount) || 0;
-
   const currencyFormatter = useCurrencyPositionFormatter();
   const { toast } = useToast();
 
-  const { preventOutOfStockSale } = useBusinessStore(
+  const { preventOutOfStockSale, itemWiseTax, taxRate } = useBusinessStore(
     useShallow((state) => ({
       preventOutOfStockSale:
         state.settings.inventorySettings?.preventOutOfStockSale,
+      itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
+      taxRate: state.settings.taxRate,
     })),
   );
+
+  const hasItemTax = hasQuickPosItemTax(item, itemWiseTax);
+  const taxLabel =
+    getTaxRateName(taxRate, item?.taxPercent) ||
+    `${item?.taxCode || t("tax")} ${Number(item?.taxPercent)}%`;
 
   // Cap the quantity control at available stock when the setting is on.
   const quantityLimit = getStockQuantityLimit(item, preventOutOfStockSale);
@@ -38,22 +48,12 @@ const BillingItemCard = ({ item, remove, update, index }) => {
     });
 
   // When user changes quantity via IncreaseOrDecreaseNumberInput,
-  // recalculate discount from discountPercent
+  // recalculate discount from discountPercent and the item tax
   const handleSetCount = (newCount) => {
-    const newDiscountAmount =
-      newCount * Number(item?.rate) * (Number(item?.discountPercent) / 100);
-    const newTotalAmount =
-      newCount * Number(item?.rate) - Number(newDiscountAmount);
-    update(index, {
-      ...item,
-      quantity: newCount,
-      discountAmount: Number(newDiscountAmount.toFixed(2)),
-      totalAmount: newTotalAmount,
-    });
+    update(index, withQuickPosItemTotals(item, newCount, itemWiseTax));
   };
 
-  const totalAmount =
-    item?.quantity * Number(item?.rate) - Number(discountAmount);
+  const totalAmount = Number(item?.totalAmount) || 0;
 
   return (
     <Card
@@ -103,6 +103,11 @@ const BillingItemCard = ({ item, remove, update, index }) => {
         <BodySm>
           {Number(item?.discountPercent)}% Discount ={" "}
           {currencyFormatter(item?.discountAmount)}
+        </BodySm>
+      )}
+      {hasItemTax && Number(item?.taxAmount) > 0 && (
+        <BodySm>
+          {taxLabel} = {currencyFormatter(item?.taxAmount)}
         </BodySm>
       )}
       <div className="flex justify-between items-center gap-2 w-full">

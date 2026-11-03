@@ -90,6 +90,7 @@ import { InvoiceTable } from "./invoice-table";
 import {
   BILLING_RATE_TYPE,
   createEmptyBillingItem,
+  getSavedBillingItemTotals,
   NO_ITEM_TAX,
   toItemTaxPercent,
 } from "./invoice-form-utils";
@@ -267,8 +268,8 @@ function CreateEditInvoiceForm({
     : null;
 
   const invoiceItemsDetail = transactionDetail?.items?.map((item) => {
-    const normalAmount = Number(item.quantity) * Number(item.rate);
-    const discountPercent = (Number(item.discount_amount) / normalAmount) * 100;
+    // the row opens with the discount, tax and amount it was billed at
+    const savedTotals = getSavedBillingItemTotals(item);
     const obj = {
       idx: item.idx,
       name: {
@@ -289,14 +290,14 @@ function CreateEditInvoiceForm({
         item.rate_type === BILLING_RATE_TYPE.with
           ? BILLING_RATE_TYPE.with
           : BILLING_RATE_TYPE.without,
-      discountPercent: Number(item.discount_amount)
-        ? Number(discountPercent.toFixed(2))
+      discountPercent: savedTotals.discountAmount
+        ? Number(savedTotals.discountPercent.toFixed(2))
         : "",
-      discountAmount: Number(item.discount_amount) || "",
+      discountAmount: savedTotals.discountAmount || "",
       taxPercent: toItemTaxPercent(item.tax_percent),
       taxCode: item.tax_code ?? "",
-      taxAmount: "",
-      amount: "",
+      taxAmount: Number(savedTotals.taxAmount.toFixed(2)) || "",
+      amount: Number(savedTotals.amount.toFixed(2)),
     };
     return obj;
   });

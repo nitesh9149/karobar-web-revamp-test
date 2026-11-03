@@ -105,7 +105,7 @@ export const AddItemForm = ({
         sales_price: "salesPrice",
         purchase_price: "purchasePrice",
         secondary_unit_sales_price: "secondaryUnitSalesPrice",
-        secondary_unit_sales_price_with_tax: "secondaryUnitSalesPrice",
+        secondary_sales_price_with_tax: "secondaryUnitSalesPrice",
         tax_rate: "taxRate",
         tax_code: "taxRate",
         market_price: "mrpPrice",
@@ -189,7 +189,7 @@ export const AddItemForm = ({
       secondaryUnitSalesPrice: {
         price: Number(initialvalues?.secondary_unit_sales_price) || "",
         taxType:
-          initialvalues?.secondary_unit_sales_price_with_tax === true
+          initialvalues?.secondary_sales_price_with_tax === true
             ? "with"
             : "without",
       },
@@ -338,7 +338,7 @@ export const AddItemForm = ({
       isTaxRateSelected && purchasePrice?.taxType === "with",
     );
     formData.append(
-      "secondary_unit_sales_price_with_tax",
+      "secondary_sales_price_with_tax",
       isTaxRateSelected && secondaryUnitSalesPrice?.taxType === "with",
     );
     formData.append(

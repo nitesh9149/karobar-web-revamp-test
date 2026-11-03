@@ -67,10 +67,8 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
     })),
   );
   const enableBarcodeScan = inventorySettings?.enableBarcodeScan ?? false;
-  const isTaxApplied = isItemTaxApplied(
-    itemDetail,
-    inventorySettings?.itemWiseTax,
-  );
+  const itemWiseTax = !!inventorySettings?.itemWiseTax;
+  const isTaxApplied = isItemTaxApplied(itemDetail, itemWiseTax);
   const taxTypeSuffix = (withTax) =>
     isTaxApplied ? t(getPriceTaxTypeLabel(withTax)) : null;
 
@@ -112,16 +110,20 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
           }
           suffix={taxTypeSuffix(itemDetail?.wholesale_price_with_tax)}
         />
-        {isTaxApplied && (
+        {itemWiseTax && (
           <ItemDetailSection
             label="tax"
             value={
-              <>
-                {itemDetail?.tax_code}
-                <span className="ms-2 text-default-secondary">
-                  ({Number(itemDetail.tax_rate)}%)
-                </span>
-              </>
+              isTaxApplied ? (
+                <>
+                  {itemDetail?.tax_code}
+                  <span className="ms-2 text-default-secondary">
+                    ({Number(itemDetail.tax_rate)}%)
+                  </span>
+                </>
+              ) : (
+                t("none")
+              )
             }
           />
         )}
@@ -145,9 +147,7 @@ export function ItemDetailTabbedView({ itemDetail, isLoading = false }) {
                 )} per ${itemDetail?.secondary_unit_title}`
               : null
           }
-          suffix={taxTypeSuffix(
-            itemDetail?.secondary_unit_sales_price_with_tax,
-          )}
+          suffix={taxTypeSuffix(itemDetail?.secondary_sales_price_with_tax)}
         />
         <ItemDetailSection
           label="primaryUnit"

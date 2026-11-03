@@ -543,7 +543,9 @@ const getSettingLinks = (business, userCountry, permission) => {
                 },
           ],
         },
-    isCurrentBusinessArchived()
+    // taxes are admin only; callers that pass no permissions only collect the
+    // settings hrefs, so the link stays in their list
+    isCurrentBusinessArchived() || (permission && !permission.isAdmin)
       ? null
       : {
           Icon: PercentIcon,

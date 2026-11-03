@@ -39,6 +39,7 @@ import {
   createEmptyBillingItem,
   getBillingItemTotals,
   getDeletedTransactionItems,
+  getItemPriceRateType,
   getRateFromBillingItemAmount,
   NO_ITEM_TAX,
   toItemTaxPercent,
@@ -186,6 +187,16 @@ const InvoiceTableRow = ({
   const rateType = hasItemTax
     ? (invoiceItems[index]?.rateType ?? BILLING_RATE_TYPE.without)
     : BILLING_RATE_TYPE.without;
+  // a rate taken out of the tax settings since the row was billed is still
+  // offered, under the name it was saved with, so the row keeps showing it
+  const savedTaxCode = invoiceItems[index]?.taxCode;
+  const isTaxRateListed = taxRate?.some(
+    (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
+  );
+  const rowTaxRates =
+    taxPercent !== NO_ITEM_TAX && savedTaxCode && !isTaxRateListed
+      ? [...(taxRate ?? []), { [taxPercent]: savedTaxCode }]
+      : taxRate;
 
   const { setValue } = form;
 
@@ -424,6 +435,19 @@ const InvoiceTableRow = ({
                         `invoiceItems.${index}.taxPercent`,
                         toItemTaxPercent(data?.tax_rate),
                       );
+                      // the rate bills the way the item saved its price, so a
+                      // price that includes its tax is not taxed again
+                      form.setValue(
+                        `invoiceItems.${index}.rateType`,
+                        getItemPriceRateType(
+                          data,
+                          initialWholesaleApplied
+                            ? "wholesale_price_with_tax"
+                            : isPurchase
+                              ? "purchase_price_with_tax"
+                              : "sales_price_with_tax",
+                        ),
+                      );
 
                       if (
                         Number(data.wholesale_price) &&
@@ -489,29 +513,56 @@ const InvoiceTableRow = ({
                     ? invoiceItems[index]?.name?.purchase_price
                     : invoiceItems[index]?.name?.sales_price;
 
-                  const wholesalePriceOrSalePrice =
+                  const isWholesaleQuantity = !!(
                     Number(quantity) >= wholeSale.wholesaleQuantity &&
                     wholeSale.wholesaleQuantity
-                      ? wholeSale.wholesalePrice
-                      : SaleOrPurchasePriceForUnit;
+                  );
+                  const wholesalePriceOrSalePrice = isWholesaleQuantity
+                    ? wholeSale.wholesalePrice
+                    : SaleOrPurchasePriceForUnit;
 
-                  const salesPrice =
-                    secondaryUnitSalesPrice && conversionRate && !isPurchase
-                      ? secondaryUnitSalesPrice
-                      : conversionRate
-                        ? Number(
-                            (
-                              Number(SaleOrPurchasePriceForUnit) /
-                              conversionRate
-                            ).toFixed(2),
-                          )
-                        : Number(
-                            editMode && transactionItem
-                              ? transactionSaleOrPurchasePrice
-                              : wholesalePriceOrSalePrice,
-                          );
+                  const isSecondaryUnitSalesPrice = !!(
+                    secondaryUnitSalesPrice &&
+                    conversionRate &&
+                    !isPurchase
+                  );
+                  const isTransactionPrice =
+                    !conversionRate && editMode && transactionItem;
+
+                  const salesPrice = isSecondaryUnitSalesPrice
+                    ? secondaryUnitSalesPrice
+                    : conversionRate
+                      ? Number(
+                          (
+                            Number(SaleOrPurchasePriceForUnit) / conversionRate
+                          ).toFixed(2),
+                        )
+                      : Number(
+                          isTransactionPrice
+                            ? transactionSaleOrPurchasePrice
+                            : wholesalePriceOrSalePrice,
+                        );
 
                   form.setValue(`invoiceItems.${index}.rate`, salesPrice);
+
+                  // the price saved on the transaction keeps the mode it was
+                  // billed in, a price taken from the item bills the way the
+                  // item saved it
+                  if (!isTransactionPrice) {
+                    form.setValue(
+                      `invoiceItems.${index}.rateType`,
+                      getItemPriceRateType(
+                        invoiceItems[index]?.name,
+                        isSecondaryUnitSalesPrice
+                          ? "secondary_sales_price_with_tax"
+                          : !conversionRate && isWholesaleQuantity
+                            ? "wholesale_price_with_tax"
+                            : isPurchase
+                              ? "purchase_price_with_tax"
+                              : "sales_price_with_tax",
+                      ),
+                    );
+                  }
 
                   form.setValue(
                     `invoiceItems.${index}.secondaryUnit`,
@@ -539,6 +590,13 @@ const InvoiceTableRow = ({
                       `invoiceItems.${index}.rate`,
                       wholeSale.wholesalePrice,
                     );
+                    form.setValue(
+                      `invoiceItems.${index}.rateType`,
+                      getItemPriceRateType(
+                        selectedItem,
+                        "wholesale_price_with_tax",
+                      ),
+                    );
                   } else if (
                     wholeSale.wholesaleQuantity &&
                     !isSecondaryUnitEnabled
@@ -546,6 +604,15 @@ const InvoiceTableRow = ({
                     form.setValue(
                       `invoiceItems.${index}.rate`,
                       Number(SaleOrPurchasePrice),
+                    );
+                    form.setValue(
+                      `invoiceItems.${index}.rateType`,
+                      getItemPriceRateType(
+                        selectedItem,
+                        isPurchase
+                          ? "purchase_price_with_tax"
+                          : "sales_price_with_tax",
+                      ),
                     );
                     setIsUnitSelected(false);
                   }
@@ -568,9 +635,29 @@ const InvoiceTableRow = ({
                 name="rate"
                 showRateType={hasItemTax}
                 rateType={rateType}
-                onRateTypeChange={(selectedRateType) =>
-                  setValue(`invoiceItems.${index}.rateType`, selectedRateType)
-                }
+                onRateTypeChange={(selectedRateType) => {
+                  if (selectedRateType === rateType) return;
+                  const currentRate = Number(invoiceItems[index]?.rate) || 0;
+                  // switching the pricing mode keeps the row's tax and amount
+                  // where they are: a rate that now carries its tax grows by
+                  // it, one that no longer does sheds it
+                  if (currentRate) {
+                    const taxFactor = 1 + (Number(taxPercent) || 0) / 100;
+                    const convertedRate =
+                      selectedRateType === BILLING_RATE_TYPE.with
+                        ? currentRate * taxFactor
+                        : currentRate / taxFactor;
+                    // the discount follows its percent so it shrinks or grows
+                    // with the rate instead of staying a fixed amount
+                    setIsTotalDiscountFocused(false);
+                    setIsDiscountAmountFocused(false);
+                    setValue(
+                      `invoiceItems.${index}.rate`,
+                      Number(convertedRate.toFixed(2)),
+                    );
+                  }
+                  setValue(`invoiceItems.${index}.rateType`, selectedRateType);
+                }}
                 wholeSaleApplied={
                   !!(
                     Number(quantity) >= wholeSale?.wholesaleQuantity &&
@@ -672,7 +759,7 @@ const InvoiceTableRow = ({
                   value={toItemTaxPercent(field.value)}
                   name="tax"
                   disabled={!isTaxableItem}
-                  taxRate={taxRate}
+                  taxRate={rowTaxRates}
                   taxAmount={invoiceItems[index]?.taxAmount}
                   onValueChange={(selectedTaxPercent) => {
                     field.onChange(selectedTaxPercent);
@@ -687,8 +774,35 @@ const InvoiceTableRow = ({
                       `invoiceItems.${index}.rateType`,
                       selectedRateType,
                     );
+                    // the price before tax stays put, like the mobile app: a
+                    // rate that carries its tax is rebuilt on the new percent
+                    const currentRate = Number(invoiceItems[index]?.rate) || 0;
+                    const currentPercent =
+                      taxPercent === NO_ITEM_TAX ? 0 : Number(taxPercent) || 0;
+                    const nextPercent =
+                      selectedTaxPercent === NO_ITEM_TAX
+                        ? 0
+                        : Number(selectedTaxPercent) || 0;
+                    const baseRate =
+                      rateType === BILLING_RATE_TYPE.with
+                        ? currentRate / (1 + currentPercent / 100)
+                        : currentRate;
+                    const updatedRate = Number(
+                      (selectedRateType === BILLING_RATE_TYPE.with
+                        ? baseRate * (1 + nextPercent / 100)
+                        : baseRate
+                      ).toFixed(2),
+                    );
+                    if (currentRate && updatedRate !== currentRate) {
+                      // the discount follows its percent onto the new rate
+                      setIsTotalDiscountFocused(false);
+                      setIsDiscountAmountFocused(false);
+                      form.setValue(`invoiceItems.${index}.rate`, updatedRate);
+                    }
                     const { taxAmount, amount } = getBillingItemTotals({
-                      rate: invoiceItems[index]?.rate,
+                      rate: currentRate
+                        ? updatedRate
+                        : invoiceItems[index]?.rate,
                       quantity: invoiceItems[index]?.quantity,
                       discountAmount: invoiceItems[index]?.discountAmount,
                       taxPercent: selectedTaxPercent,
@@ -838,7 +952,10 @@ const InvoiceTableRow = ({
           );
           form.setValue(
             `invoiceItems.${index}.rateType`,
-            BILLING_RATE_TYPE.without,
+            getItemPriceRateType(
+              data,
+              isPurchase ? "purchase_price_with_tax" : "sales_price_with_tax",
+            ),
           );
           setTimeout(() => {
             inputRef.current?.focus();
