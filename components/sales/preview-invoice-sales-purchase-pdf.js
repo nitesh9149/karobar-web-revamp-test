@@ -1275,7 +1275,7 @@ const BillingDetailSection = ({ invoiceDetails }) => {
   const totalAmountStyle = {
     ...pdfStyle.flexRow,
     ...pdfStyle.justifyBetween,
-    borderTop: "1px dotted #C3C3C3",
+    borderTop: "1px dotted black",
     paddingTop: 4,
   };
 
@@ -1398,7 +1398,7 @@ const BillingDetailSectionCompact = ({ invoiceDetails }) => {
   const totalAmountStyle = {
     ...pdfStyle.flexRow,
     ...pdfStyle.justifyBetween,
-    borderTop: "1px dotted #C3C3C3",
+    borderTop: "1px dotted black",
     paddingTop: 3,
   };
 
