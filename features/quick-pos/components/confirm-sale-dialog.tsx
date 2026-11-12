@@ -287,7 +287,9 @@ const ConfirmSaleForm = ({
         item: idx,
         rate: rate,
         quantity: quantity,
-        discount_amount: discountAmount ? Number(discountAmount.toFixed(2)) : 0,
+        discount_amount: discountAmount
+          ? Number(Number(discountAmount).toFixed(2))
+          : 0,
         secondary_unit: isSecondaryUnit,
       };
     });
