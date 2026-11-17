@@ -43,6 +43,8 @@ import {
   useDeleteSales,
 } from "@/query-mutations/sales";
 import { useDeleteDeliveryNote } from "@/features/delivery-note/queries-mutations";
+import { useDeleteSalesOrder } from "@/features/sales-order/queries-mutations";
+import { useDeletePurchaseOrder } from "@/features/purchase-order/queries-mutations";
 import {
   CONVERT_INVOICE_TYPE_LINK,
   CONVERT_INVOICE_TYPE_TITLE,
@@ -330,12 +332,19 @@ export function DeleteInvoiceAlertDialog({
     onSuccess,
     onError,
   });
+  const deleteSalesOrderMutation = useDeleteSalesOrder({ onSuccess, onError });
+  const deletePurchaseOrderMutation = useDeletePurchaseOrder({
+    onSuccess,
+    onError,
+  });
 
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
     deletePurchaseMutation.isPending ||
-    deleteDeliveryNoteMutation.isPending;
+    deleteDeliveryNoteMutation.isPending ||
+    deleteSalesOrderMutation.isPending ||
+    deletePurchaseOrderMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -356,6 +365,13 @@ export function DeleteInvoiceAlertDialog({
         break;
       case "delivery-note":
         deleteDeliveryNoteMutation.mutate(idx);
+        break;
+      case "sales-order":
+        deleteSalesOrderMutation.mutate(idx);
+        break;
+      case "purchase-order":
+        deletePurchaseOrderMutation.mutate(idx);
+        break;
     }
   }
 

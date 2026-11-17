@@ -1967,5 +1967,8 @@
   "discountAmount": "Discount Amount",
   "totalItemAmount": "Total Item Amount",
   "totalDiscountAmount": "Total Discount Amount",
-  "totalTaxAmount": "Total Tax Amount"
+  "totalTaxAmount": "Total Tax Amount",
+  "createFirstPurchaseOrder": "Create your first purchase order",
+  "clickToCreatePurchaseOrder": "Click on the Create New Purchase Order button and start managing your transactions.",
+  "createNewPurchaseOrder": "Create New Purchase Order"
 }

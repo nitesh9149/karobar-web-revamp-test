@@ -48,9 +48,11 @@ export default function ConvertToSalePage() {
 
   const { showBoundary } = useErrorBoundary();
 
+  // "sale" is allowed so the page does not 404 on the refetch that follows a
+  // successful conversion, when the record has already become a sale.
   if (
     transactionDetail?.type &&
-    transactionDetail?.type !== "estimate" &&
+    transactionDetail?.type !== "sales-order" &&
     transactionDetail?.type !== "sale"
   ) {
     showBoundary({
@@ -88,6 +90,7 @@ export default function ConvertToSalePage() {
             <CreateEditInvoiceForm
               type="sale"
               isConvertToSale={true}
+              convertFromType="sales-order"
               editMode={true}
               transactionDetail={transactionDetail}
               prevSerialNumber={prevSerialNumber}

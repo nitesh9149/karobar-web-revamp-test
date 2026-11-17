@@ -105,6 +105,8 @@ import {
   useDeleteSales,
 } from "@/query-mutations/sales";
 import { useDeleteDeliveryNote } from "@/features/delivery-note/queries-mutations";
+import { useDeleteSalesOrder } from "@/features/sales-order/queries-mutations";
+import { useDeletePurchaseOrder } from "@/features/purchase-order/queries-mutations";
 import { useDeliveryNoteEnabled } from "@/hooks/use-delivery-note-enabled";
 import { BALANCE_CLASSNAME_MAPPINGS } from "@/features/parties/constants";
 import { getPartyStatus } from "@/features/parties/utils";
@@ -1244,11 +1246,39 @@ const AlertDialogDeleteInvoice = ({
     },
   });
 
+  const deleteSalesOrderMutation = useDeleteSalesOrder({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: t("deletedSuccessfully", {
+          text: t(INVOICE_TYPE_MESSAGE_TITLE[type]),
+        }),
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
+  const deletePurchaseOrderMutation = useDeletePurchaseOrder({
+    onSuccess() {
+      toast({
+        intent: "successOutline",
+        title: t("deletedSuccessfully", {
+          text: t(INVOICE_TYPE_MESSAGE_TITLE[type]),
+        }),
+      });
+      afterSuccess();
+      setOpenDeleteModal(false);
+    },
+  });
+
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
     deletePurchaseMutation.isPending ||
-    deleteDeliveryNoteMutation.isPending;
+    deleteDeliveryNoteMutation.isPending ||
+    deleteSalesOrderMutation.isPending ||
+    deletePurchaseOrderMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -1269,6 +1299,13 @@ const AlertDialogDeleteInvoice = ({
         break;
       case "delivery-note":
         deleteDeliveryNoteMutation.mutate(idx);
+        break;
+      case "sales-order":
+        deleteSalesOrderMutation.mutate(idx);
+        break;
+      case "purchase-order":
+        deletePurchaseOrderMutation.mutate(idx);
+        break;
     }
   }
 
