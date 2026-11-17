@@ -10,6 +10,7 @@ import {
   MinusIcon,
   PlusIcon,
   TrashFillIcon,
+  WarningIcon,
 } from "@/components/icons";
 import { Button, ButtonWithLoader } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -64,6 +65,7 @@ import {
   EXPENSE_LIST_LINK,
   mapBreakdownItemToFormValue,
   mapFormValueToBreakdownItem,
+  NO_EXPENSE_ITEM_TAX,
 } from "./constants";
 import { ExpenseItemsTable } from "./expense-items-table";
 import { useExpenseSchema } from "./use-expense-schema";
@@ -133,9 +135,10 @@ function CreateEditExpenseForm({
   const prevItemsCountRef = useRef(breakdownItems.length);
   const isTotalAmountAutoComputedRef = useRef(breakdownItems.length > 0);
 
-  const { taxRate, transactionSettings } = useBusinessStore(
+  const { taxRate, itemWiseTax, transactionSettings } = useBusinessStore(
     useShallow((state) => ({
       taxRate: state.settings.taxRate,
+      itemWiseTax: !!state.settings.inventorySettings?.itemWiseTax,
       transactionSettings: {
         enableAdditionalCharges:
           state.settings.transactionSettings.enableAdditionalCharges,
@@ -254,6 +257,16 @@ function CreateEditExpenseForm({
   const discountPercent = form.watch("discount").discountPercent || 0;
   const discountAmount = Number(form.watch("discount").discountAmount) || 0;
   const taxPercent = form.watch("tax").taxPercent;
+
+  // taxing the items and the whole expense at once double counts the tax,
+  // but it is only ever a warning, like the invoice form, the expense still
+  // saves
+  const showBothTaxLevelsWarning =
+    itemWiseTax &&
+    taxPercent !== NO_EXPENSE_ITEM_TAX &&
+    !!expenseItems?.some(
+      (item) => item?.taxPercent && item.taxPercent !== NO_EXPENSE_ITEM_TAX,
+    );
   const roundOffValue = form.watch("roundOff");
   const charges = form
     .watch("charges")
@@ -916,6 +929,19 @@ function CreateEditExpenseForm({
                           </FormItem>
                         )}
                       />
+                    </li>
+                  )}
+                  {showBothTaxLevelsWarning && (
+                    <li>
+                      <div
+                        role="alert"
+                        className="flex items-start gap-2 p-3 rounded-4 bg-surface-orange text-14 text-orange-hover"
+                      >
+                        <span aria-hidden className="flex-shrink-0">
+                          <WarningIcon />
+                        </span>
+                        <span>{t("bothTaxLevelsAppliedWarning")}</span>
+                      </div>
                     </li>
                   )}
                   {chargeFields.length > 0 && (
