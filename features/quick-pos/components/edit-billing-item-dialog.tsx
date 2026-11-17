@@ -39,8 +39,10 @@ import {
   BILLING_RATE_TYPE,
   NO_ITEM_TAX,
   getBillingItemTotals,
+  getRateFromBillingItemAmount,
   toItemTaxPercent,
 } from "@/components/sales/invoice-form-utils";
+import { useState } from "react";
 import { getTaxRateName, isQuickPosItemTaxable } from "../billing-item-utils";
 
 const UnitsInputWIthSelect: any = UnitsInputWIthSelectBase;
@@ -144,6 +146,38 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
     taxPercent: hasItemTax ? taxPercent : NO_ITEM_TAX,
     rateType,
   });
+
+  // the total amount as typed while it is being edited; null otherwise, when
+  // the total shown is the one worked out from the rate
+  const [typedAmount, setTypedAmount] = useState<string | null>(null);
+  const canEditAmount = quantity > 0 && Number(discountPercent) !== 100;
+
+  // a typed total is what the item is worth, so the rate is worked back from
+  // it, like the invoice billing table's amount cell; the discount follows
+  // its percent onto the new rate and the tax follows from both
+  function handleAmountChange(value: string) {
+    setTypedAmount(value);
+    if (!quantity) return;
+    const itemDiscountPercent = Number(discountPercent) || 0;
+    const updatedRate = Number(
+      getRateFromBillingItemAmount({
+        amount: value,
+        quantity,
+        discountPercent: itemDiscountPercent,
+        taxPercent: hasItemTax ? taxPercent : NO_ITEM_TAX,
+        rateType,
+      }).toFixed(2),
+    );
+    form.setValue("rate", { ...form.getValues("rate"), price: updatedRate });
+    if (itemDiscountPercent) {
+      form.setValue("discount", {
+        discountPercent,
+        discountAmount: Number(
+          (quantity * updatedRate * (itemDiscountPercent / 100)).toFixed(2),
+        ),
+      });
+    }
+  }
 
   function onSubmit(data) {
     if (hasInsufficientStock) return;
@@ -549,11 +583,41 @@ const EditBillingItemForm = ({ item, update, index, onSuccess, remove }) => {
                 )}
               />
             )}
-            <div className="bg-surface-disabled p-3 rounded-4 flex justify-between">
-              <BodyMd>{t("totalAmount")}:</BodyMd>
-              <BodyMd className="font-medium">
-                {currencyFormatter(subtotal)}
-              </BodyMd>
+            <div className="bg-surface-disabled p-3 rounded-4 flex items-center justify-between gap-4">
+              <BodyMd>{t("totalAmount")}</BodyMd>
+              {/* the total reads as text with a dashed underline and turns
+                  into an input once clicked or tabbed into */}
+              {typedAmount !== null ? (
+                <PositiveDecimalInput
+                  autoFocus
+                  intent="transparent"
+                  value={typedAmount}
+                  onChange={handleAmountChange}
+                  onBlur={() => setTypedAmount(null)}
+                  containerClassName="w-40"
+                  className="h-7 px-0 py-0 text-right font-medium rounded-none border-0 border-b border-dashed border-hover hover:bg-transparent active:bg-transparent focus:ring-0 focus:ring-offset-0 focus:border-solid focus:border-primary-solid"
+                />
+              ) : (
+                <button
+                  type="button"
+                  disabled={!canEditAmount}
+                  onClick={() =>
+                    setTypedAmount(
+                      subtotal ? String(Number(subtotal.toFixed(2))) : "",
+                    )
+                  }
+                  onFocus={() =>
+                    setTypedAmount(
+                      subtotal ? String(Number(subtotal.toFixed(2))) : "",
+                    )
+                  }
+                  className="h-7 border-b border-dashed border-hover disabled:border-transparent disabled:cursor-not-allowed"
+                >
+                  <BodyMd className="font-medium">
+                    {currencyFormatter(subtotal)}
+                  </BodyMd>
+                </button>
+              )}
             </div>
           </div>
         </DialogContentBorderedScrollableArea>
