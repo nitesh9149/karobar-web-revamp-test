@@ -23,6 +23,11 @@ import { IconButton } from "@/components/ui/icon-button";
 import React, { useEffect, useRef, useState } from "react";
 import { useUserStore } from "@/stores/user";
 import { AddNewItemDialog } from "./add-new-item-dialog";
+import { RateBreakdownHoverCard } from "./rate-breakdown-hover-card";
+import {
+  getBillingItemPriceBreakdown,
+  PriceBreakdownHoverCard,
+} from "./price-breakdown-hover-card";
 import { currencies, CurrencyPositionEnum } from "@/config/region";
 import { useTranslation } from "@/lib/next-i18next";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
@@ -197,6 +202,21 @@ const InvoiceTableRow = ({
     taxPercent !== NO_ITEM_TAX && savedTaxCode && !isTaxRateListed
       ? [...(taxRate ?? []), { [taxPercent]: savedTaxCode }]
       : taxRate;
+  const rowTaxRateEntry = rowTaxRates?.find(
+    (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
+  );
+  const taxLabel = rowTaxRateEntry
+    ? String(Object.values(rowTaxRateEntry)[0])
+    : `${taxPercent}%`;
+  // a rate that carries its tax is broken down into the base rate it holds
+  const showRateBreakdown =
+    hasItemTax && rateType === BILLING_RATE_TYPE.with && Number(rate) > 0;
+  const unitTitle = isSecondaryUnitEnabled
+    ? selectedItem?.secondary_unit_title
+    : selectedItem?.primary_unit_title;
+  // a taxed row's amount is broken down into its discount and tax
+  const showPriceBreakdown =
+    hasItemTax && Number(invoiceItems[index]?.amount) > 0;
 
   const { setValue } = form;
 
@@ -378,7 +398,9 @@ const InvoiceTableRow = ({
 
   return (
     <>
-      <TableRow className="border-none">
+      {/* group/row lets the rate and amount breakdown icons appear while
+          any part of the row is hovered or being edited */}
+      <TableRow className="group/row border-none">
         <td className="relative p-0 h-12 border-border border border-l-0 w-4">
           <div className="flex items-center justify-center">{index + 1}</div>
         </td>
@@ -394,7 +416,7 @@ const InvoiceTableRow = ({
                   // autoFocus={
                   //   transactionSettings.setCashSaleByDefault && !editMode
                   // }
-                  className={cn("relative xl:min-w-[17rem] 2xl:min-w-[25rem]")}
+                  className={cn("relative xl:min-w-[14rem] 2xl:min-w-[16rem]")}
                   onChange={async (data) => {
                     onChange(data);
                     setIsTotalDiscountFocused(false);
@@ -635,6 +657,11 @@ const InvoiceTableRow = ({
                 name="rate"
                 showRateType={hasItemTax}
                 rateType={rateType}
+                rateBreakdown={
+                  showRateBreakdown
+                    ? { quantity, taxPercent, taxLabel, unitTitle }
+                    : null
+                }
                 onRateTypeChange={(selectedRateType) => {
                   if (selectedRateType === rateType) return;
                   const currentRate = Number(invoiceItems[index]?.rate) || 0;
@@ -892,6 +919,19 @@ const InvoiceTableRow = ({
                 disabled={Number(invoiceItems[index]?.discountPercent) === 100}
                 className="border-r-0 pr-[1px]"
                 lastCell={true}
+                priceBreakdown={
+                  showPriceBreakdown
+                    ? getBillingItemPriceBreakdown({
+                        rate,
+                        quantity,
+                        discountAmount: invoiceItems[index]?.discountAmount,
+                        taxPercent,
+                        rateType,
+                        taxAmount: invoiceItems[index]?.taxAmount,
+                        amount: invoiceItems[index]?.amount,
+                      })
+                    : null
+                }
                 onFocus={() => {
                   setIsAmountFocused(true);
                 }}
@@ -1017,6 +1057,8 @@ const InvoiceInputCell = React.forwardRef<
       showRateType = false,
       rateType = BILLING_RATE_TYPE.with,
       onRateTypeChange,
+      rateBreakdown = null,
+      priceBreakdown = null,
       partyWiseItemRate = null,
       value,
       isSecondaryUnitEnabled = false,
@@ -1065,6 +1107,15 @@ const InvoiceInputCell = React.forwardRef<
       !wholeSaleApplied &&
       !isUnitSelected;
 
+    // the rate cell's right edge holds the currency suffix and up to two info
+    // icons (the breakdown's 24px button, the party-wise rate's 20px icon);
+    // the input keeps its value clear of them
+    const rateIconCount = (rateBreakdown ? 1 : 0) + (showInfoIcon ? 1 : 0);
+    const hasRateRightCluster = !!endIcon || rateIconCount > 0;
+    const rateRightPadding = endIcon
+      ? ["pr-10", "pr-16", "pr-[5.5rem]"][rateIconCount]
+      : ["", "pr-10", "pr-16"][rateIconCount];
+
     useEffect(() => {
       if (partyWiseItemRate) {
         setShowUnitSelect(true);
@@ -1086,7 +1137,9 @@ const InvoiceInputCell = React.forwardRef<
           </span>
         )}
         {name === "rate" ? (
-          <div className="flex flex-col h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
+          // the minimum width leaves the value room beside the currency and
+          // the info icons
+          <div className="flex flex-col min-w-[10.5rem] h-full overflow-hidden bg-background hover:bg-secondary focus-within:ring-1 focus-within:ring-inset focus-within:ring-focus">
             <div className="relative flex-grow min-h-0">
               {startIcon && (
                 <span className="absolute text-default inset-y-0 left-3 flex items-center pointer-events-none">
@@ -1102,33 +1155,42 @@ const InvoiceInputCell = React.forwardRef<
                   // currency affixes, which centre on the same box
                   "px-3 py-0 w-full h-full rounded-none outline-none bg-transparent hover:bg-transparent focus:ring-0 focus:ring-transparent focus:ring-offset-0 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
                   startIcon && "pl-10",
-                  endIcon && "pr-10",
-                  endIcon && showInfoIcon && "pr-14",
+                  // room for whatever sits on the right, reserved even while
+                  // the breakdown icon is hidden so the value never shifts
+                  rateRightPadding,
                 )}
                 {...props}
               />
-              {endIcon && (
-                <span
-                  className={cn(
-                    "absolute text-default inset-y-0 right-2 flex items-center pointer-events-none",
-                    showInfoIcon && "right-8",
+              {hasRateRightCluster && (
+                <div className="absolute inset-y-0 right-2 flex items-center gap-1 pointer-events-none">
+                  {endIcon && <span className="text-default">{endIcon}</span>}
+                  {rateBreakdown && (
+                    <RateBreakdownHoverCard
+                      rate={value}
+                      quantity={rateBreakdown.quantity}
+                      taxPercent={rateBreakdown.taxPercent}
+                      taxLabel={rateBreakdown.taxLabel}
+                      unitTitle={rateBreakdown.unitTitle}
+                      // shown only while the row is hovered or being edited,
+                      // and kept while its card is open
+                      className="opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-[state=open]:opacity-100"
+                    />
                   )}
-                >
-                  {endIcon}
-                </span>
-              )}
-              {showInfoIcon && (
-                <Tooltip>
-                  <TooltipTrigger type="button">
-                    <span className="absolute text-default inset-y-0 right-2 flex items-center">
-                      <InfoIconBlueFilled />
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent
-                    side="bottom"
-                    title={t("partyWiseItemRateApplied")}
-                  />
-                </Tooltip>
+                  {showInfoIcon && (
+                    <Tooltip>
+                      <TooltipTrigger
+                        type="button"
+                        className="flex items-center pointer-events-auto"
+                      >
+                        <InfoIconBlueFilled />
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="bottom"
+                        title={t("partyWiseItemRateApplied")}
+                      />
+                    </Tooltip>
+                  )}
+                </div>
               )}
             </div>
             {showRateType && (
@@ -1195,7 +1257,9 @@ const InvoiceInputCell = React.forwardRef<
             )}
           </div>
         ) : name == "quantity" ? (
-          <div className="relative h-full">
+          // the minimum width keeps the value readable beside the stock
+          // warning and the unit select
+          <div className="relative min-w-[8.5rem] h-full">
             <input
               value={String(value).replace(".", decimalSeparator)}
               onChange={handleChange}
@@ -1288,8 +1352,15 @@ const InvoiceInputCell = React.forwardRef<
           <input
             className={cn(
               "p-3 w-full h-full rounded-none outline-none bg-background hover:bg-secondary focus:ring-focus focus:ring-1 [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+              // the minimum width leaves the value room beside the currency,
+              // the breakdown icon and the delete button
+              name === "amount" && "min-w-[11.5rem]",
               name === "amount" && startIcon && "px-10",
               name === "amount" && endIcon && "pr-16",
+              // room for the breakdown icon beside the delete button
+              name === "amount" &&
+                priceBreakdown &&
+                (endIcon ? "pr-[5.75rem]" : "pr-[4.5rem]"),
               name === "rate" && startIcon && "pl-10",
               name === "rate" && endIcon && "pr-10",
               name === "rate" && endIcon && showInfoIcon && "pr-14",
@@ -1300,8 +1371,23 @@ const InvoiceInputCell = React.forwardRef<
           />
         )}
         {name === "amount" && (
-          <span className="absolute text-default inset-y-0 right-[38px] flex items-center pointer-events-none">
+          <span
+            className={cn(
+              "absolute text-default inset-y-0 right-[38px] flex items-center pointer-events-none",
+              priceBreakdown && "right-[66px]",
+            )}
+          >
             {endIcon}
+          </span>
+        )}
+        {name === "amount" && priceBreakdown && (
+          <span className="absolute inset-y-0 right-[38px] flex items-center">
+            <PriceBreakdownHoverCard
+              breakdown={priceBreakdown}
+              // shown only while the row is hovered or being edited, and
+              // kept while its card is open
+              className="opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-[state=open]:opacity-100"
+            />
           </span>
         )}
         {name === "amount" && lastCell && (

@@ -351,7 +351,7 @@
   "discount": "Discount",
   "amount": "Amount",
   "images": "Images",
-  "subTotal": "Sub Total",
+  "subTotal": "Subtotal",
   "tax": "Tax",
   "roundOff": "Round Off",
   "amountDue": "Amount Due",
@@ -1959,5 +1959,13 @@
   "taxRateAddedSuccessfully": "Tax rate added successfully",
   "incTax": "inc. Tax",
   "excTax": "exc. Tax",
-  "oneMonthPlanFill": "{{ plan }} - 1 Month"
+  "oneMonthPlanFill": "{{ plan }} - 1 Month",
+  "subtotalBreakdown": "Subtotal Breakdown",
+  "rateIncTaxFill": "Rate (inc. {{ tax }})",
+  "baseRateExcTaxFill": "Base rate (exc. {{ tax }})",
+  "priceBreakdown": "Price Breakdown",
+  "discountAmount": "Discount Amount",
+  "totalItemAmount": "Total Item Amount",
+  "totalDiscountAmount": "Total Discount Amount",
+  "totalTaxAmount": "Total Tax Amount"
 }

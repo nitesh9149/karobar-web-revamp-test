@@ -16,7 +16,17 @@ import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-form
 import { InvoiceTableRow } from "./invoice-table-row";
 import { useTranslation } from "@/lib/next-i18next";
 import ScanBarcodeDialog from "./scan-barcode-dialog";
-import { createEmptyBillingItem } from "./invoice-form-utils";
+import {
+  BILLING_RATE_TYPE,
+  createEmptyBillingItem,
+  NO_ITEM_TAX,
+} from "./invoice-form-utils";
+import {
+  getBillingItemPriceBreakdown,
+  hasSubtotalBreakdown,
+  SubtotalPriceBreakdownHoverCard,
+  sumPriceBreakdowns,
+} from "./price-breakdown-hover-card";
 
 interface InvoiceTableProps {
   form: UseFormReturn<any>;
@@ -79,6 +89,35 @@ function InvoiceTable({
         totalDiscountAmount: 0,
       },
     );
+
+  // the subtotal's breakdown is every row's breakdown added up, each row read
+  // the way it is billed (an untaxed row has no pricing mode, like the row);
+  // it is offered once a discount or a tax makes the subtotal differ from
+  // the items' worth
+  const summedBreakdown =
+    subtotal > 0
+      ? sumPriceBreakdowns(
+          (invoiceItems ?? []).map((item) =>
+            getBillingItemPriceBreakdown({
+              rate: item?.rate,
+              quantity: item?.quantity,
+              discountAmount: item?.discountAmount,
+              taxPercent: item?.taxPercent,
+              rateType:
+                inventorySettings?.itemWiseTax &&
+                item?.taxPercent !== NO_ITEM_TAX
+                  ? (item?.rateType ?? BILLING_RATE_TYPE.without)
+                  : BILLING_RATE_TYPE.without,
+              taxAmount: item?.taxAmount,
+              amount: item?.amount,
+            }),
+          ),
+        )
+      : null;
+  const subtotalBreakdown =
+    summedBreakdown && hasSubtotalBreakdown(summedBreakdown)
+      ? summedBreakdown
+      : null;
 
   useEffect(() => {
     if (invoiceItems.length && !subtotal && isInitialCalculation) {
@@ -195,9 +234,16 @@ function InvoiceTable({
                 </TableCell>
                 <TableCell></TableCell>
                 <TableCell className="py-0 bg-secondary border-l border-border">
-                  <BodySm className="font-medium text-default">
-                    {t("subTotal")}
-                  </BodySm>
+                  <div className="flex items-center gap-1">
+                    <BodySm className="font-medium text-default">
+                      {t("subTotal")}
+                    </BodySm>
+                    {subtotalBreakdown && (
+                      <SubtotalPriceBreakdownHoverCard
+                        breakdown={subtotalBreakdown}
+                      />
+                    )}
+                  </div>
                 </TableCell>
                 <TableCell className="bg-secondary py-0">
                   <BodySm className="font-medium text-default">
