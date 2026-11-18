@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ReceiptPrinterEncoder from "@point-of-sale/receipt-printer-encoder";
 import { PrintIcon } from "./icons";
-import { capitalize, cn } from "@/utils";
+import { capitalize, cn, getShippingDetailLines } from "@/utils";
 import { buttonVariants, ButtonWithLoader } from "./ui/button";
 import mixpanel from "@/lib/mixpanel";
 import { useToast } from "@/hooks/use-toast";
@@ -11,6 +11,8 @@ import {
   INVOICE_TYPE_NUMBER_PRINT,
   PARTY_NAME_LABEL_MAPPINGS,
   TOTAL_AMOUNT_LABEL_MAPPINGS,
+  isOrderWithoutAdvance,
+  hasShippingDetailsSection,
 } from "./sales/preview-invoice-sales-purchase-pdf";
 import {
   INVOICE_TYPE_AMOUNT,
@@ -416,26 +418,29 @@ export default function ThermalPrinterButton({
           );
     }
 
-    const paymentModeCanvas = renderTwoColumnSeparateCanvasRightWrap(
-      `${t("paymentMode")}:`,
-      invoiceDetails?.from_account_name,
-      printPageSize,
-    );
-    defaultRegex?.test(t("paymentMode") + invoiceDetails?.from_account_name)
-      ? encoder.image(
-          paymentModeCanvas,
-          paymentModeCanvas.width,
-          paymentModeCanvas.height,
-          "atkinson",
-        )
-      : encoder.table(
-          tableHeaderTwoColumn,
-          renderTwoColumnWrappedTable(
-            "Payment Mode:",
-            isPaymentCredit ? "Credit" : invoiceDetails?.from_account_name,
-            printPageSize,
-          ),
-        );
+    // an order with no advance collected nothing, so it has no payment mode
+    if (!isOrderWithoutAdvance(invoiceDetails)) {
+      const paymentModeCanvas = renderTwoColumnSeparateCanvasRightWrap(
+        `${t("paymentMode")}:`,
+        invoiceDetails?.from_account_name,
+        printPageSize,
+      );
+      defaultRegex?.test(t("paymentMode") + invoiceDetails?.from_account_name)
+        ? encoder.image(
+            paymentModeCanvas,
+            paymentModeCanvas.width,
+            paymentModeCanvas.height,
+            "atkinson",
+          )
+        : encoder.table(
+            tableHeaderTwoColumn,
+            renderTwoColumnWrappedTable(
+              "Payment Mode:",
+              isPaymentCredit ? "Credit" : invoiceDetails?.from_account_name,
+              printPageSize,
+            ),
+          );
+    }
     encoder.text("-".repeat(dottedLineValue));
 
     const partyname =
@@ -1054,6 +1059,48 @@ export default function ThermalPrinterButton({
             .newline()
             .text(invoiceDetails?.note)
             .text("-".repeat(dottedLineValue));
+    }
+
+    const shippingDetailLines = hasShippingDetailsSection(invoiceDetails)
+      ? getShippingDetailLines(invoiceDetails)
+      : null;
+
+    if (shippingDetailLines) {
+      // Same as remarks: text the printer font can't draw (e.g. Devanagari)
+      // goes out as an image, anything else as plain text.
+      if (defaultRegex?.test(shippingDetailLines.join(" "))) {
+        const shippingTitleCanvas = renderTextToCanvas(
+          `${t("shippingDetails")}:`,
+          printPageSize,
+          "bold",
+          "left",
+        );
+        encoder.image(
+          shippingTitleCanvas,
+          shippingTitleCanvas.width,
+          shippingTitleCanvas.height,
+        );
+        shippingDetailLines.forEach((line) => {
+          const lineCanvas = renderTextToCanvas(
+            line,
+            printPageSize,
+            "",
+            "left",
+          );
+          encoder.image(lineCanvas, lineCanvas.width, lineCanvas.height);
+        });
+      } else {
+        encoder
+          .newline()
+          .bold(true)
+          .align("left")
+          .text("Shipping Details:")
+          .bold(false);
+        shippingDetailLines.forEach((line) => {
+          encoder.newline().text(line);
+        });
+      }
+      encoder.text("-".repeat(dottedLineValue));
     }
 
     if (

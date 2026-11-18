@@ -33,8 +33,22 @@ const TRANSACTION_TYPE_WITH_CURSOR_POINTER = [
   "purchase-return",
   "estimate",
   "delivery-note",
+  "sales-order",
+  "purchase-order",
   "add-balance",
   "reduce-balance",
+];
+
+// Transactions shown in the sale/purchase detail dialog.
+const SALES_DIALOG_TRANSACTION_TYPES = [
+  "sale",
+  "purchase",
+  "sale-return",
+  "purchase-return",
+  "estimate",
+  "delivery-note",
+  "sales-order",
+  "purchase-order",
 ];
 
 const TransactionRowWrapper = ({
@@ -86,7 +100,8 @@ const TransactionRowWrapper = ({
     transaction?.type === "sale" ||
     transaction?.type === "sale-return" ||
     transaction?.type === "estimate" ||
-    transaction?.type === "delivery-note"
+    transaction?.type === "delivery-note" ||
+    transaction?.type === "sales-order"
       ? "view_sale"
       : "view_purchase";
 
@@ -132,12 +147,7 @@ const TransactionRowWrapper = ({
           ) {
             setIncomeExpenseOpen(true);
           } else if (
-            transaction?.type === "sale" ||
-            transaction?.type === "purchase" ||
-            transaction?.type === "sale-return" ||
-            transaction?.type === "purchase-return" ||
-            transaction?.type === "estimate" ||
-            transaction?.type === "delivery-note"
+            SALES_DIALOG_TRANSACTION_TYPES.includes(transaction?.type)
           ) {
             setSalesOpen(true);
           } else if (

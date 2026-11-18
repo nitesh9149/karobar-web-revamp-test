@@ -34,15 +34,21 @@ import { useUserStore } from "@/stores/user";
 import { clampDecimalInput, cn } from "@/utils";
 import React, { useEffect, useState } from "react";
 import { useFieldArray } from "react-hook-form";
+import { getBillingItemTotals } from "@/components/sales/invoice-form-utils";
 import {
   EMPTY_EXPENSE_ITEM,
   EXPENSE_RATE_TYPE,
   EXPENSE_RATE_TYPE_OPTIONS,
+  NO_EXPENSE_ITEM_TAX,
 } from "./constants";
 
 export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
   const { t } = useTranslation();
   const currencyFormatter = useCurrencyPositionFormatter();
+  // item-wise tax follows the inventory setting, like the invoice table
+  const itemWiseTax = useBusinessStore(
+    (state) => !!state.settings.inventorySettings?.itemWiseTax,
+  );
 
   const { fields, append, remove } = useFieldArray({
     name: "expenseItems",
@@ -51,7 +57,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
 
   const expenseItems = form.watch("expenseItems");
 
-  const { subtotal } = (expenseItems ?? []).reduce(
+  const { subtotal, totalTaxAmount } = (expenseItems ?? []).reduce(
     (total, curr) => ({
       subtotal: total.subtotal + Number(curr.amount || 0),
       totalTaxAmount: total.totalTaxAmount + Number(curr.taxAmount || 0),
@@ -96,7 +102,11 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
             <TableHead className="border-r border-border">
               {t("discount")}
             </TableHead>
-            {/* <TableHead className="border-r border-border">{t("tax")}</TableHead> */}
+            {itemWiseTax && (
+              <TableHead className="border-r border-border">
+                {t("tax")}
+              </TableHead>
+            )}
             <TableHead>{t("amount")}</TableHead>
           </TableRow>
         </TableHeader>
@@ -108,6 +118,7 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
               index={index}
               editMode={editMode}
               taxRate={taxRate}
+              itemWiseTax={itemWiseTax}
               remove={remove}
             />
           ))}
@@ -123,7 +134,13 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
                 {t("subTotal")}
               </BodySm>
             </TableCell>
-
+            {itemWiseTax && (
+              <TableCell className="py-0 bg-secondary">
+                <BodySm className="font-medium text-default">
+                  {totalTaxAmount > 0 && currencyFormatter(totalTaxAmount)}
+                </BodySm>
+              </TableCell>
+            )}
             <TableCell className="py-0 bg-secondary">
               <BodySm className="font-medium text-default">
                 {subtotal > 0 && currencyFormatter(subtotal)}
@@ -136,8 +153,14 @@ export function ExpenseItemsTable({ form, taxRate, editMode = false }) {
   );
 }
 
-function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
-  const { t } = useTranslation();
+function ExpenseItemRow({
+  form,
+  index,
+  editMode,
+  taxRate,
+  itemWiseTax,
+  remove,
+}) {
   const [isDiscountAmountFocused, setIsDiscountAmountFocused] = useState(
     editMode ? true : false,
   );
@@ -150,11 +173,34 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
 
   const quantity = expenseItems[index]?.quantity;
   const rate = expenseItems[index]?.rate;
-  const rateType = expenseItems[index]?.rateType;
   const discountPercent = expenseItems[index]?.discountPercent;
   const discountAmount = Number(expenseItems[index]?.discountAmount) || 0;
-  const taxPercentValue = expenseItems[index]?.taxPercent;
+  const taxPercent = expenseItems[index]?.taxPercent ?? NO_EXPENSE_ITEM_TAX;
   const taxAmount = Number(expenseItems[index]?.taxAmount) || 0;
+
+  const hasItemTax = itemWiseTax && taxPercent !== NO_EXPENSE_ITEM_TAX;
+  // a rate taken out of the tax settings since the expense was saved is still
+  // offered, by its percent, so the item keeps showing it
+  const isTaxRateListed = taxRate?.some(
+    (entry) => Number(Object.keys(entry)[0]) === Number(taxPercent),
+  );
+  const rowTaxRates =
+    taxPercent !== NO_EXPENSE_ITEM_TAX && !isTaxRateListed
+      ? [...(taxRate ?? []), { [taxPercent]: `${Number(taxPercent)}%` }]
+      : taxRate;
+  // an untaxed item has no pricing mode to speak of, so it bills without tax
+  const rateType = hasItemTax
+    ? (expenseItems[index]?.rateType ?? EXPENSE_RATE_TYPE.without)
+    : EXPENSE_RATE_TYPE.without;
+
+  // with item-wise tax turned off in the inventory settings, a tax saved on
+  // the item no longer applies, so it is dropped like the invoice table does
+  useEffect(() => {
+    if (!itemWiseTax && taxPercent !== NO_EXPENSE_ITEM_TAX) {
+      setValue(`expenseItems.${index}.taxPercent`, NO_EXPENSE_ITEM_TAX);
+      setValue(`expenseItems.${index}.rateType`, EXPENSE_RATE_TYPE.without);
+    }
+  }, [itemWiseTax, taxPercent, setValue, index]);
 
   useEffect(() => {
     if (!Number(quantity) || !Number(rate)) {
@@ -174,28 +220,18 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
       );
     }
 
-    const discountedAmount = normalAmount - appliedDiscountAmount;
+    const { taxAmount, amount } = getBillingItemTotals({
+      rate,
+      quantity,
+      discountAmount: appliedDiscountAmount,
+      taxPercent: hasItemTax ? taxPercent : NO_EXPENSE_ITEM_TAX,
+      rateType,
+    });
 
-    const taxPercent =
-      taxPercentValue === "None" || !taxPercentValue
-        ? 0
-        : Number(taxPercentValue);
-
-    let taxAmount = 0;
-    let amount = discountedAmount;
-
-    if (taxPercent > 0) {
-      if (rateType === EXPENSE_RATE_TYPE.with) {
-        // rate is tax-inclusive: extract the tax portion from the amount
-        taxAmount =
-          discountedAmount - discountedAmount / (1 + taxPercent / 100);
-      } else {
-        taxAmount = (discountedAmount * taxPercent) / 100;
-        amount = discountedAmount + taxAmount;
-      }
-    }
-
-    setValue(`expenseItems.${index}.taxAmount`, Number(taxAmount.toFixed(2)));
+    setValue(
+      `expenseItems.${index}.taxAmount`,
+      Number(taxAmount.toFixed(2)) || "",
+    );
     setValue(`expenseItems.${index}.amount`, Number(amount.toFixed(2)));
   }, [
     quantity,
@@ -203,11 +239,66 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
     rateType,
     discountPercent,
     discountAmount,
-    taxPercentValue,
+    taxPercent,
+    hasItemTax,
     isDiscountAmountFocused,
     setValue,
     index,
   ]);
+
+  // switching the pricing mode keeps the item's tax and amount where they
+  // are: a rate that now carries its tax grows by it, one that no longer does
+  // sheds it, and the discount follows its percent onto the new rate
+  function handleRateTypeChange(selectedRateType) {
+    if (selectedRateType === rateType) return;
+    const currentRate = Number(rate) || 0;
+    if (currentRate) {
+      const taxFactor = 1 + (Number(taxPercent) || 0) / 100;
+      const convertedRate =
+        selectedRateType === EXPENSE_RATE_TYPE.with
+          ? currentRate * taxFactor
+          : currentRate / taxFactor;
+      setIsDiscountAmountFocused(false);
+      setValue(`expenseItems.${index}.rate`, Number(convertedRate.toFixed(2)));
+    }
+    setValue(`expenseItems.${index}.rateType`, selectedRateType);
+  }
+
+  // picking a tax keeps the price before tax where it is, like the invoice
+  // table: moving on or off "None" starts the rate on "without tax", and a
+  // rate that carries its tax is rebuilt on the new percent
+  function handleTaxChange(selectedTaxPercent) {
+    setValue(`expenseItems.${index}.taxPercent`, selectedTaxPercent);
+    const selectedRateType =
+      selectedTaxPercent === NO_EXPENSE_ITEM_TAX ||
+      taxPercent === NO_EXPENSE_ITEM_TAX
+        ? EXPENSE_RATE_TYPE.without
+        : rateType;
+    setValue(`expenseItems.${index}.rateType`, selectedRateType);
+
+    const currentRate = Number(rate) || 0;
+    if (!currentRate) return;
+    const currentPercent =
+      taxPercent === NO_EXPENSE_ITEM_TAX ? 0 : Number(taxPercent) || 0;
+    const nextPercent =
+      selectedTaxPercent === NO_EXPENSE_ITEM_TAX
+        ? 0
+        : Number(selectedTaxPercent) || 0;
+    const baseRate =
+      rateType === EXPENSE_RATE_TYPE.with
+        ? currentRate / (1 + currentPercent / 100)
+        : currentRate;
+    const updatedRate = Number(
+      (selectedRateType === EXPENSE_RATE_TYPE.with
+        ? baseRate * (1 + nextPercent / 100)
+        : baseRate
+      ).toFixed(2),
+    );
+    if (updatedRate !== currentRate) {
+      setIsDiscountAmountFocused(false);
+      setValue(`expenseItems.${index}.rate`, updatedRate);
+    }
+  }
 
   return (
     <TableRow className="border-none">
@@ -255,10 +346,9 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
         render={({ field }) => (
           <ExpenseRateCell
             value={field.value}
+            showRateType={hasItemTax}
             rateType={rateType}
-            onRateTypeChange={(value) =>
-              setValue(`expenseItems.${index}.rateType`, value)
-            }
+            onRateTypeChange={handleRateTypeChange}
             onChange={(value) => {
               setIsDiscountAmountFocused(false);
               field.onChange(value);
@@ -326,19 +416,20 @@ function ExpenseItemRow({ form, index, editMode, taxRate, remove }) {
           />
         </div>
       </TableCell>
-      {/* Currently, the tax selection is commented out, it will be enabled in the future */}
-      {/* <FormField
-        control={form.control}
-        name={`expenseItems.${index}.taxPercent`}
-        render={({ field }) => (
-          <ExpenseTaxCell
-            value={field.value}
-            onChange={field.onChange}
-            taxRate={taxRate}
-            taxAmount={taxAmount}
-          />
-        )}
-      /> */}
+      {itemWiseTax && (
+        <FormField
+          control={form.control}
+          name={`expenseItems.${index}.taxPercent`}
+          render={({ field }) => (
+            <ExpenseTaxCell
+              value={field.value ?? NO_EXPENSE_ITEM_TAX}
+              onChange={handleTaxChange}
+              taxRate={rowTaxRates}
+              taxAmount={hasItemTax ? taxAmount : 0}
+            />
+          )}
+        />
+      )}
       <FormField
         control={form.control}
         name={`expenseItems.${index}.amount`}
@@ -425,7 +516,13 @@ function ExpenseNumericCell({
   );
 }
 
-function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
+function ExpenseRateCell({
+  value,
+  onChange,
+  showRateType,
+  rateType,
+  onRateTypeChange,
+}) {
   const { t } = useTranslation();
   const { handleChange, decimalSeparator } = useNumericInputHandler({
     onChange,
@@ -457,22 +554,26 @@ function ExpenseRateCell({ value, onChange, rateType, onRateTypeChange }) {
             </span>
           )}
         </div>
-        {/* currently, the rate type selection is commented out, it will be enabled in the future */}
-        {/* <Select value={rateType} onValueChange={onRateTypeChange}>
-          <SelectTrigger
-            intent="ghost"
-            className="flex-shrink-0 w-auto h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent sameAsTriggerWidth occupyAvailableHeight={false}>
-            {EXPENSE_RATE_TYPE_OPTIONS.map(({ label, value }) => (
-              <SelectItemWithItemText key={value} value={value}>
-                {t(label)}
-              </SelectItemWithItemText>
-            ))}
-          </SelectContent>
-        </Select> */}
+        {/* a taxed item's rate says whether it already includes its tax */}
+        {showRateType && (
+          <Select value={rateType} onValueChange={onRateTypeChange}>
+            {/* self-start keeps the chevron next to the label instead of
+                stretching it across the cell */}
+            <SelectTrigger
+              intent="ghost"
+              className="flex-shrink-0 self-start w-auto h-5 gap-1 px-3 py-0 mb-1 bg-transparent outline-none text-12 text-default-secondary hover:bg-transparent focus:ring-transparent focus:ring-0 focus:ring-offset-0"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent occupyAvailableHeight={false}>
+              {EXPENSE_RATE_TYPE_OPTIONS.map(({ label, value }) => (
+                <SelectItemWithItemText key={value} value={value}>
+                  {t(label)}
+                </SelectItemWithItemText>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
     </TableCell>
   );
@@ -497,7 +598,12 @@ function ExpenseTaxCell({ value, onChange, taxRate, taxAmount }) {
           >
             <SelectValue placeholder={t("none")} />
           </SelectTrigger>
-          <SelectContent sameAsTriggerWidth occupyAvailableHeight={false}>
+          {/* the cell is too narrow to size the list by, the rate names wrap
+              when it does */}
+          <SelectContent occupyAvailableHeight={false}>
+            <SelectItemWithItemText value={NO_EXPENSE_ITEM_TAX}>
+              {t("none")}
+            </SelectItemWithItemText>
             {taxRate?.map((item) => (
               <SelectItemWithItemText
                 key={Object.keys(item)[0]}

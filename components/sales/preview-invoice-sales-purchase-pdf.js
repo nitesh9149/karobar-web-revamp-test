@@ -155,6 +155,9 @@ const InvoiceDetailsection = ({
     ? Number(invoiceDetails?.used_amount) === 0
     : false;
 
+  const showPaymentMode =
+    !isDeliveryNote && !isOrderWithoutAdvance(invoiceDetails);
+
   // A delivery note is a handover document, not a bill, so it leaves out the
   // party's tax number and balance.
   const showPartyBalanceOnInvoice =
@@ -232,7 +235,7 @@ const InvoiceDetailsection = ({
                 }
               />
             )}
-            {!isDeliveryNote && (
+            {showPaymentMode && (
               <InfoText
                 label={`${t("paymentMode")}:`}
                 value={
@@ -286,7 +289,7 @@ const InvoiceDetailsection = ({
               }
             />
           )}
-          {!isDeliveryNote && (
+          {showPaymentMode && (
             <InfoTextCompact
               label={`${t("paymentMode")}:`}
               value={
@@ -417,12 +420,14 @@ const InvoiceDetailsectionThermal = ({ invoiceDetails, invoiceSettings }) => {
         }
       />
 
-      <InfoTextThermal
-        label={`${t("paymentMode")}:`}
-        value={
-          isPaymentCredit ? t("credit") : invoiceDetails?.from_account_name
-        }
-      />
+      {!isOrderWithoutAdvance(invoiceDetails) && (
+        <InfoTextThermal
+          label={`${t("paymentMode")}:`}
+          value={
+            isPaymentCredit ? t("credit") : invoiceDetails?.from_account_name
+          }
+        />
+      )}
 
       <DottedLine />
 
@@ -1145,6 +1150,27 @@ const RemarksSectionThermal = ({ invoiceDetails }) => {
   );
 };
 
+const ShippingDetailsSectionThermal = ({ invoiceDetails }) => {
+  const { t } = useBridgeContext();
+  const { pdfStyle, fontScale } = usePDFStyle();
+  if (!hasShippingDetailsSection(invoiceDetails)) return null;
+  const lines = getShippingDetailLines(invoiceDetails);
+  if (!lines) return null;
+  return (
+    <>
+      <View style={pdfStyle.flexCol}>
+        <PDFHeadingMd fontSize={6 * fontScale} color="black">
+          {t("shippingDetails")}:
+        </PDFHeadingMd>
+        {lines.map((line, index) => (
+          <PDFBodySmThermal key={index}>{line}</PDFBodySmThermal>
+        ))}
+      </View>
+      <DottedLine />
+    </>
+  );
+};
+
 const BankDetailSection = ({ accountDetail, invoiceSettings }) => {
   const { t } = useBridgeContext();
   const { pdfStyle } = usePDFStyle();
@@ -1670,8 +1696,16 @@ const BillingDetailSectionThermal = ({ invoiceDetails }) => {
   );
 };
 
-// Only rendered on delivery notes, where the handover address and carrier are
-// the point of the document.
+// Rendered on delivery notes, where the handover address and carrier are the
+// point of the document, and on orders, which say where the goods should go.
+// A sale converted from either still carries them but doesn't print them.
+function hasShippingDetailsSection(invoiceDetails) {
+  return (
+    invoiceDetails?.type === "delivery-note" ||
+    ORDER_TYPES.includes(invoiceDetails?.type)
+  );
+}
+
 const ShippingDetailsSection = ({ invoiceDetails, compact = false }) => {
   const { pdfStyle, scale, fontScale } = usePDFStyle();
   const { t } = useBridgeContext();
@@ -1833,6 +1867,25 @@ const INVOICE_PDF_TYPE_TITLE = {
   // "payment-out": "PAYMENT OUT",
 };
 
+const ORDER_TYPES = ["sales-order", "purchase-order"];
+
+// An order only takes a payment when an advance is recorded on it. Without
+// one nothing was collected, so a payment mode (or "credit") would mislead.
+function isOrderWithoutAdvance(invoiceDetails) {
+  return (
+    ORDER_TYPES.includes(invoiceDetails?.type) &&
+    !(Number(invoiceDetails?.used_amount) > 0)
+  );
+}
+
+// Quotations, delivery notes and orders are documents in their own right, so
+// their pdf title is the document name alone, without "details".
+const PDF_TITLE_WITHOUT_DETAILS_TYPES = [
+  "estimate",
+  "delivery-note",
+  ...ORDER_TYPES,
+];
+
 const INVOICE_PDF_TYPE_TITLE_PDF = {
   sale: "sales",
   "sale-return": "salesReturn",
@@ -1916,8 +1969,7 @@ const StandardPreviewInvoicePdf = ({
         <PDFHeaderSection />
         <PDFTitle style={{ textTransform: "uppercase" }}>
           {t(INVOICE_PDF_TYPE_TITLE_PDF[invoiceDetails?.type])}{" "}
-          {invoiceDetails?.type != "estimate" &&
-            !isDeliveryNote &&
+          {!PDF_TITLE_WITHOUT_DETAILS_TYPES.includes(invoiceDetails?.type) &&
             t("details")}
         </PDFTitle>
         <InvoiceDetailsection
@@ -1947,9 +1999,10 @@ const StandardPreviewInvoicePdf = ({
               <RemarksSection invoiceDetails={invoiceDetails} />
             )}
             <TermsSection invoiceSettings={invoiceSettings} />
-            {isDeliveryNote ? (
+            {hasShippingDetailsSection(invoiceDetails) && (
               <ShippingDetailsSection invoiceDetails={invoiceDetails} />
-            ) : (
+            )}
+            {!isDeliveryNote && (
               <BankDetailSection
                 accountDetail={accountDetail}
                 invoiceSettings={invoiceSettings}
@@ -2039,8 +2092,7 @@ const CompactPreviewInvoicePdf = ({
           style={{ textTransform: "uppercase" }}
         >
           {t(INVOICE_PDF_TYPE_TITLE_PDF[invoiceDetails?.type])}{" "}
-          {invoiceDetails?.type != "estimate" &&
-            !isDeliveryNote &&
+          {!PDF_TITLE_WITHOUT_DETAILS_TYPES.includes(invoiceDetails?.type) &&
             t("details")}
         </PDFTitle>
         <InvoiceDetailsection
@@ -2077,9 +2129,10 @@ const CompactPreviewInvoicePdf = ({
               <RemarksSectionCompact invoiceDetails={invoiceDetails} />
             )}
             <TermsSectionCompact invoiceSettings={invoiceSettings} />
-            {isDeliveryNote ? (
+            {hasShippingDetailsSection(invoiceDetails) && (
               <ShippingDetailsSection invoiceDetails={invoiceDetails} compact />
-            ) : (
+            )}
+            {!isDeliveryNote && (
               <BankDetailSectionCompact
                 accountDetail={accountDetail}
                 invoiceSettings={invoiceSettings}
@@ -2149,7 +2202,8 @@ const ThermalPreviewInvoicePdf = ({
         <PDFThermalHeaderSection />
         <PDFTitle fontSize={6 * fontScale} color="black">
           {t(INVOICE_PDF_TYPE_TITLE_PDF[invoiceDetails?.type])}{" "}
-          {invoiceDetails?.type != "estimate" && t("details")}
+          {!PDF_TITLE_WITHOUT_DETAILS_TYPES.includes(invoiceDetails?.type) &&
+            t("details")}
         </PDFTitle>
         <DottedLine />
         <InvoiceDetailsectionThermal
@@ -2196,12 +2250,16 @@ const ThermalPreviewInvoicePdf = ({
         <AmountDetailSectionThermal invoiceDetails={invoiceDetails} />
         <DottedLine />
 
-        {invoiceSettings?.showRemarksOnInvoice && (
+        {/* without a note the section renders nothing, so its divider would
+            stack on the one above */}
+        {invoiceSettings?.showRemarksOnInvoice && invoiceDetails?.note && (
           <>
             <RemarksSectionThermal invoiceDetails={invoiceDetails} />
             <DottedLine />
           </>
         )}
+
+        <ShippingDetailsSectionThermal invoiceDetails={invoiceDetails} />
 
         <TermsSectionThermal invoiceSettings={invoiceSettings} />
 
@@ -2239,4 +2297,6 @@ export {
   PARTY_NAME_LABEL_MAPPINGS,
   BALANCE_LABEL_MAPPINGS_THERMAL,
   TOTAL_AMOUNT_LABEL_MAPPINGS,
+  isOrderWithoutAdvance,
+  hasShippingDetailsSection,
 };

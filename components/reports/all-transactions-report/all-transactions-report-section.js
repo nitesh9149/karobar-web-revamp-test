@@ -64,6 +64,14 @@ export const TRANSACTION_TYPES = [
   "expense",
 ];
 
+// The types whose balance column is filled in this report. An order's balance
+// is what is still due after its advance.
+export const BALANCE_AMOUNT_TRANSACTION_TYPES = [
+  ...TRANSACTION_TYPES,
+  "sales-order",
+  "purchase-order",
+];
+
 export function getNameFromTransactionType(
   {
     type,
@@ -129,6 +137,12 @@ const OVERVIEW_FIELDS_BY_TRANSACTION_TYPE = {
   "delivery-note": {
     amountKey: "total_delivery_notes",
     settledLabel: null,
+  },
+  // An order is settled by its advance, the rest stays unpaid.
+  "sales-order": { amountKey: "total_amount", settledLabel: "advanceAmount" },
+  "purchase-order": {
+    amountKey: "total_amount",
+    settledLabel: "advanceAmount",
   },
   // Staff report only — not offered in the all-transactions filter.
   "add-balance": { amountKey: "total_add_party_balance", settledLabel: null },
@@ -301,7 +315,8 @@ const AllTransactionsReportSection = ({ type }) => {
       type: "amount",
       column: "balanceAmount",
       accessor: (value) =>
-        TRANSACTION_TYPES?.includes(value?.type) && value?.balance_amount,
+        BALANCE_AMOUNT_TRANSACTION_TYPES.includes(value?.type) &&
+        value?.balance_amount,
     },
   ];
 
@@ -558,7 +573,7 @@ const TransactionRow = ({ transaction, paymentMethods }) => {
       </TableCell>
       <TableCell>
         {Number(transaction?.balance_amount) &&
-        TRANSACTION_TYPES?.includes(transaction?.type)
+        BALANCE_AMOUNT_TRANSACTION_TYPES.includes(transaction?.type)
           ? currencyFormatter(transaction.balance_amount)
           : TABLE_FALLBACK_TEXT}
       </TableCell>

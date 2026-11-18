@@ -11,12 +11,120 @@ import BarcodePreviewPdf from "./barcode-preview-pdf";
 import BarcodePdf from "./barcode-pdf";
 import { BlobProvider } from "@react-pdf/renderer";
 import { cn } from "@/utils";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "@/lib/next-i18next";
 import { useBusinessStore } from "@/stores/business";
 import { useCurrencyPositionFormatter } from "@/hooks/use-currency-position-formatter";
 import { BridgeContextProvider } from "@/context/bridge-context";
 import mixpanel from "@/lib/mixpanel";
+
+const printFrame = (iframe: HTMLIFrameElement) => {
+  iframe.contentWindow?.focus();
+  iframe.contentWindow?.print();
+};
+
+function BarcodePdfActions({
+  url,
+  loading,
+  error,
+  selectedPaperSize,
+}: {
+  url: string | null;
+  loading: boolean;
+  error: Error | null;
+  selectedPaperSize: string;
+}) {
+  const { t } = useTranslation();
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const loadedUrlRef = useRef<string | null>(null);
+  const printOnLoadRef = useRef(false);
+  const disabled = loading || !!error;
+
+  // Load each generated PDF into the iframe as soon as it exists, not on
+  // click. Safari fires the iframe's `load` before its PDF viewer has
+  // finished reading the document, so printing straight from `onload` shows
+  // a blank page; preloaded, the PDF is ready by the time Print is clicked.
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!url || !iframe) return;
+
+    iframe.onload = () => {
+      loadedUrlRef.current = url;
+      if (printOnLoadRef.current) {
+        printOnLoadRef.current = false;
+        printFrame(iframe);
+      }
+    };
+    // When the browser downloads PDFs instead of showing them, preloading
+    // would start a download, so leave loading to the Print click.
+    if (navigator.pdfViewerEnabled !== false) {
+      iframe.src = url;
+    }
+  }, [url]);
+
+  const handlePrint = () => {
+    const iframe = iframeRef.current;
+    if (!url || !iframe) return;
+
+    if (loadedUrlRef.current === url) {
+      printFrame(iframe);
+      return;
+    }
+    // Clicked before the PDF finished loading: print once it has
+    printOnLoadRef.current = true;
+    if (iframe.src !== url) {
+      iframe.src = url;
+    }
+  };
+
+  return (
+    <>
+      <a
+        href={!disabled && url ? url : undefined}
+        download={`barcode-labels-${selectedPaperSize}.pdf`}
+        aria-disabled={disabled}
+        onClick={() => {
+          if (disabled) return;
+          mixpanel.trackViewTransactionAction({
+            type: "barcode",
+            download: true,
+          });
+        }}
+        className={cn(
+          buttonVariants({
+            intent: "outline",
+            disabled,
+          }),
+        )}
+      >
+        <span>
+          <DownloadIcon />
+        </span>
+        {t("download")}
+      </a>
+      <ButtonWithLoader
+        disabled={!!error}
+        disabledAndLoading={loading}
+        className="cursor-pointer"
+        onClick={() => {
+          handlePrint();
+          mixpanel.trackViewTransactionAction({
+            type: "barcode",
+            print: true,
+          });
+        }}
+      >
+        <span className="flex items-center gap-x-2">
+          <PrintIcon />
+          {t("printBarcode")}
+        </span>
+      </ButtonWithLoader>
+      {/* Invisible rather than display:none — WebKit can skip rendering work
+          for display:none frames, which would undo the preloading above */}
+      <iframe ref={iframeRef} className="invisible absolute h-0 w-0 border-0" />
+    </>
+  );
+}
 
 function BarcodePrintPreviewDialog({
   children,
@@ -37,8 +145,6 @@ function BarcodePrintPreviewDialog({
   selectedPaperSize: string;
   pagesNeeded: number;
 }) {
-  const targetRef = useRef<HTMLIFrameElement>(null);
-  const loadedUrlRef = useRef<string | null>(null);
   const { t } = useTranslation();
   const { business } = useBusinessStore();
   const currencyPositionFormatter = useCurrencyPositionFormatter();
@@ -59,32 +165,6 @@ function BarcodePrintPreviewDialog({
     />
   );
 
-  const handlePrint = (url: string | null) => {
-    if (!url) return;
-    const iframe = targetRef.current;
-    if (!iframe) return;
-
-    const triggerPrint = () => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-    };
-
-    // The blob URL is stable while the dialog stays open. Once the iframe
-    // has loaded it, re-assigning the same src won't fire `onload` again,
-    // so print directly instead of waiting for a load that never happens.
-    if (loadedUrlRef.current === url) {
-      triggerPrint();
-      return;
-    }
-
-    iframe.onload = () => {
-      loadedUrlRef.current = url;
-      triggerPrint();
-    };
-    if (iframe.src !== url) {
-      iframe.src = url;
-    }
-  };
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -104,56 +184,16 @@ function BarcodePrintPreviewDialog({
                 </BridgeContextProvider>
               }
             >
-              {({ url, loading, error }) => {
-                const disabled = loading || !!error;
-                return (
-                  <>
-                    <a
-                      href={!disabled && url ? url : undefined}
-                      download={`barcode-labels-${selectedPaperSize}.pdf`}
-                      aria-disabled={disabled}
-                      onClick={() => {
-                        if (disabled) return;
-                        mixpanel.trackViewTransactionAction({
-                          type: "barcode",
-                          download: true,
-                        });
-                      }}
-                      className={cn(
-                        buttonVariants({
-                          intent: "outline",
-                          disabled,
-                        }),
-                      )}
-                    >
-                      <span>
-                        <DownloadIcon />
-                      </span>
-                      {t("download")}
-                    </a>
-                    <ButtonWithLoader
-                      disabled={!!error}
-                      disabledAndLoading={loading}
-                      className="cursor-pointer"
-                      onClick={() => {
-                        handlePrint(url);
-                        mixpanel.trackViewTransactionAction({
-                          type: "barcode",
-                          print: true,
-                        });
-                      }}
-                    >
-                      <span className="flex items-center gap-x-2">
-                        <PrintIcon />
-                        {t("printBarcode")}
-                      </span>
-                    </ButtonWithLoader>
-                  </>
-                );
-              }}
+              {({ url, loading, error }) => (
+                <BarcodePdfActions
+                  url={url}
+                  loading={loading}
+                  error={error}
+                  selectedPaperSize={selectedPaperSize}
+                />
+              )}
             </BlobProvider>
           </DialogFooterBordered>
-          <iframe ref={targetRef} className="hidden" />
         </div>
       </DialogContentBordered>
     </Dialog>

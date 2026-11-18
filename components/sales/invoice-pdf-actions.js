@@ -43,6 +43,8 @@ import {
   useDeleteSales,
 } from "@/query-mutations/sales";
 import { useDeleteDeliveryNote } from "@/features/delivery-note/queries-mutations";
+import { useDeleteSalesOrder } from "@/features/sales-order/queries-mutations";
+import { useDeletePurchaseOrder } from "@/features/purchase-order/queries-mutations";
 import {
   CONVERT_INVOICE_TYPE_LINK,
   CONVERT_INVOICE_TYPE_TITLE,
@@ -70,6 +72,8 @@ const InvoicePdfActions = ({
 
   const isQuotation = type === "estimate";
   const isDeliveryNote = type === "delivery-note";
+  const isSalesOrder = type === "sales-order";
+  const isPurchaseOrder = type === "purchase-order";
 
   const isSaleGroup =
     type === "sale" ||
@@ -108,7 +112,16 @@ const InvoicePdfActions = ({
     type === "sale" ||
     type === "purchase" ||
     type === "estimate" ||
-    isDeliveryNote;
+    isDeliveryNote ||
+    isSalesOrder ||
+    isPurchaseOrder;
+
+  // An order is raised into a sale / purchase by patching the order itself.
+  const convertOrderLink = isSalesOrder
+    ? `/sales-order/convert-to-sale/${invoiceDetails?.idx}`
+    : isPurchaseOrder
+      ? `/purchase-order/convert-to-purchase/${invoiceDetails?.idx}`
+      : null;
 
   const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
   return (
@@ -204,6 +217,17 @@ const InvoicePdfActions = ({
                     <SmallPurchaseIcon />
                   </DropdownMenuIcon>
                   {t("convertToSale")}
+                </DropdownMenuItem>
+              )}
+
+              {convertOrderLink && isPermissionCreateSaleOrPurchase && (
+                <DropdownMenuItem
+                  onSelect={() => router.push(convertOrderLink)}
+                >
+                  <DropdownMenuIcon>
+                    <SmallPurchaseIcon />
+                  </DropdownMenuIcon>
+                  {t(isPurchaseOrder ? "convertToPurchase" : "convertToSale")}
                 </DropdownMenuItem>
               )}
 
@@ -330,12 +354,19 @@ export function DeleteInvoiceAlertDialog({
     onSuccess,
     onError,
   });
+  const deleteSalesOrderMutation = useDeleteSalesOrder({ onSuccess, onError });
+  const deletePurchaseOrderMutation = useDeletePurchaseOrder({
+    onSuccess,
+    onError,
+  });
 
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
     deletePurchaseMutation.isPending ||
-    deleteDeliveryNoteMutation.isPending;
+    deleteDeliveryNoteMutation.isPending ||
+    deleteSalesOrderMutation.isPending ||
+    deletePurchaseOrderMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -356,6 +387,13 @@ export function DeleteInvoiceAlertDialog({
         break;
       case "delivery-note":
         deleteDeliveryNoteMutation.mutate(idx);
+        break;
+      case "sales-order":
+        deleteSalesOrderMutation.mutate(idx);
+        break;
+      case "purchase-order":
+        deletePurchaseOrderMutation.mutate(idx);
+        break;
     }
   }
 

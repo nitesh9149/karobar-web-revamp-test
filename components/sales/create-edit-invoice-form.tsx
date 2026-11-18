@@ -81,6 +81,14 @@ import {
   useCreateOrUpdateDeliveryNote,
   useDeleteDeliveryNote,
 } from "@/features/delivery-note/queries-mutations";
+import {
+  useCreateOrUpdateSalesOrder,
+  useDeleteSalesOrder,
+} from "@/features/sales-order/queries-mutations";
+import {
+  useCreateOrUpdatePurchaseOrder,
+  useDeletePurchaseOrder,
+} from "@/features/purchase-order/queries-mutations";
 import { useShallow } from "zustand/react/shallow";
 import { useRouter } from "next/router";
 import { PrefixAndSerialInput as PrefixAndSerialInputBase } from "@/components/prefix-and-serial-input";
@@ -203,6 +211,9 @@ function CreateEditInvoiceForm({
   const isPurchaseOrder = type === "purchase-order";
   // a delivery note only records what was handed over, nothing is paid on it
   const isDeliveryNote = type === "delivery-note";
+  // the documents that say where goods go, so they collect shipping details
+  const canAddShippingDetails =
+    isDeliveryNote || isSalesOrder || isPurchaseOrder;
 
   const dueDates = useDueDates();
 
@@ -954,11 +965,113 @@ function CreateEditInvoiceForm({
     },
   });
 
+  // Sales and purchase orders share one success/error flow. It also serves the
+  // order → sale / order → purchase conversions, which patch the order itself,
+  // so `type` here is the type being saved ("sale"/"purchase" when converting).
+  const onOrderMutationSuccess = (data) => {
+    const invoiceNumber = form.getValues()?.invoiceNumber;
+    updatePrefixInLocalStorage({ [type]: invoiceNumber?.prefix });
+
+    if (!editMode) {
+      mixpanel.trackCreateTransaction({
+        type: data.type,
+        note: data.note,
+        party: data.party,
+        partyType: data.party_details?.party_type,
+        status: getTransactionStatusTransKey(
+          data.total_amount,
+          data.used_amount,
+        ),
+        mode: data.from_account_name,
+        items: data.items?.length > 0,
+        itemsCount: data.items?.length,
+        category: data.category,
+        images: data.images?.length > 0,
+        dueDate: data.due_date,
+        tax: data.details?.tax_percent,
+        additionalCosts: data.details?.meta?.additional_charges?.length > 0,
+        roundOff: data.details?.round_off,
+        discount: data.details?.discount_amount,
+        amount: Number(data.total_amount),
+        saveAndAddNew: saveAndAddNewMode,
+      });
+    }
+
+    if (saveAndAddNewMode) {
+      setSaveAndAddNewMode(false);
+      if (router.query.transaction) {
+        const { transaction, ...restQuery } = router.query;
+        router.replace(
+          { pathname: router.pathname, query: restQuery },
+          undefined,
+          { shallow: true },
+        );
+      }
+    } else {
+      if (generateInvoice) {
+        router.push(`/preview-invoice/${type}?invoiceId=${data.idx}`);
+      } else {
+        if (router.query.partyId && data.party) {
+          router.push(`/parties/${data.party}`);
+        } else {
+          router.push(INVOICE_TYPE_LINK[type]);
+        }
+      }
+    }
+
+    if (!editMode) {
+      form.reset(defaultValues);
+      if (enableAutoFocusOnParty) {
+        partiesComboboxRef.current?.focus();
+      }
+    }
+
+    toast({
+      intent: "successOutline",
+      title: t(`${editMode ? "updated" : "added"}Successfully`, {
+        text: invoiceMessageTitle,
+      }),
+    });
+  };
+
+  const onOrderMutationError = ({ response }) => {
+    let errorMessage = "";
+    if (response?.data?.detail?.meta) {
+      errorMessage =
+        response?.data?.detail?.meta?.discount_amount?.[0] ??
+        response?.data?.detail?.meta?.[0]?.rate?.[0] ??
+        response?.data?.detail?.meta?.[0]?.discount_amount?.[0];
+    } else {
+      errorMessage = response?.data?.detail?.number?.[0]
+        ? t("invoiceWithNumberAlreadyExist")
+        : (response?.data?.detail?.total_amount?.[0] ??
+          response?.data?.detail?.note?.[0]);
+    }
+    return toast({
+      intent: "destructiveOutline",
+      title: errorMessage || response?.data?.detail || t("somethingWentWrong"),
+    });
+  };
+
+  const createOrUpdateSalesOrderMutation = useCreateOrUpdateSalesOrder({
+    editMode,
+    onSuccess: onOrderMutationSuccess,
+    onError: onOrderMutationError,
+  });
+
+  const createOrUpdatePurchaseOrderMutation = useCreateOrUpdatePurchaseOrder({
+    editMode,
+    onSuccess: onOrderMutationSuccess,
+    onError: onOrderMutationError,
+  });
+
   const invoicePending =
     createOrUpdateSalesMutation.isPending ||
     createOrUpdateQuotationMutation.isPending ||
     createOrUpdatePurchaseMutation.isPending ||
-    createOrUpdateDeliveryNoteMutation.isPending;
+    createOrUpdateDeliveryNoteMutation.isPending ||
+    createOrUpdateSalesOrderMutation.isPending ||
+    createOrUpdatePurchaseOrderMutation.isPending;
 
   function onSubmit(data) {
     let billingItemsError = false;
@@ -1203,6 +1316,8 @@ function CreateEditInvoiceForm({
           if (isConvertToSale) {
             if (convertFromType === "delivery-note") {
               createOrUpdateDeliveryNoteMutation.mutate(formData);
+            } else if (convertFromType === "sales-order") {
+              createOrUpdateSalesOrderMutation.mutate(formData);
             } else {
               createOrUpdateQuotationMutation.mutate(formData);
             }
@@ -1229,13 +1344,26 @@ function CreateEditInvoiceForm({
           createOrUpdateQuotationMutation.mutate(formData);
           break;
         case "purchase":
-          createOrUpdatePurchaseMutation.mutate(formData);
+          // Converting a purchase order patches the order itself into a
+          // purchase, so it goes to the purchase order endpoint.
+          if (isConvertToPurchase) {
+            createOrUpdatePurchaseOrderMutation.mutate(formData);
+          } else {
+            createOrUpdatePurchaseMutation.mutate(formData);
+          }
           break;
         case "purchase-return":
           createOrUpdatePurchaseMutation.mutate(formData);
           break;
         case "delivery-note":
           createOrUpdateDeliveryNoteMutation.mutate(formData);
+          break;
+        case "sales-order":
+          createOrUpdateSalesOrderMutation.mutate(formData);
+          break;
+        case "purchase-order":
+          createOrUpdatePurchaseOrderMutation.mutate(formData);
+          break;
       }
     }
   }
@@ -1505,11 +1633,12 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               />
-              {/* Shipping details are only added/edited on a delivery note. Other
-                  forms never show them, but still submit whatever the source
-                  transaction carried (e.g. a delivery note converted to a
-                  sale), so "generate delivery note pdf" keeps them. */}
-              {isDeliveryNote && form.watch("shippingDetails") && (
+              {/* Shipping details are only added/edited on a delivery note or an
+                  order. Other forms never show them, but still submit whatever
+                  the source transaction carried (e.g. a delivery note or order
+                  converted to a sale), so "generate delivery note pdf" keeps
+                  them. */}
+              {canAddShippingDetails && form.watch("shippingDetails") && (
                 <div className="border border-border p-3 rounded-4">
                   <div className="flex justify-between items-center mb-1.5">
                     <BodySm className="font-semibold text-default">
@@ -1588,7 +1717,7 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               /> */}
-              {isDeliveryNote && !form.watch("shippingDetails") && (
+              {canAddShippingDetails && !form.watch("shippingDetails") && (
                 <AddShippingDetailsDialog
                   onSuccess={(values) => setValue("shippingDetails", values)}
                 >
@@ -2473,12 +2602,19 @@ const AlertDialogDeleteInvoice = ({
     onSuccess,
     onError,
   });
+  const deleteSalesOrderMutation = useDeleteSalesOrder({ onSuccess, onError });
+  const deletePurchaseOrderMutation = useDeletePurchaseOrder({
+    onSuccess,
+    onError,
+  });
 
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
     deletePurchaseMutation.isPending ||
-    deleteDeliveryNoteMutation.isPending;
+    deleteDeliveryNoteMutation.isPending ||
+    deleteSalesOrderMutation.isPending ||
+    deletePurchaseOrderMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -2499,12 +2635,20 @@ const AlertDialogDeleteInvoice = ({
         break;
       case "delivery-note":
         deleteDeliveryNoteMutation.mutate(idx);
+        break;
+      case "sales-order":
+        deleteSalesOrderMutation.mutate(idx);
+        break;
+      case "purchase-order":
+        deletePurchaseOrderMutation.mutate(idx);
+        break;
     }
   }
   const deletePermissionKey =
     type === "sale" ||
     type === "sale-return" ||
     type === "estimate" ||
+    type === "sales-order" ||
     type === "delivery-note"
       ? "delete_sale"
       : "delete_purchase";

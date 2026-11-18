@@ -20,8 +20,8 @@ import {
 } from "../reports-pdf-components";
 import { useBridgeContext } from "@/context/bridge-context";
 import {
+  BALANCE_AMOUNT_TRANSACTION_TYPES,
   getNameFromTransactionType,
-  TRANSACTION_TYPES,
 } from "../all-transactions-report/all-transactions-report-section";
 import { isSameDay } from "date-fns";
 import { getEntryDate, getEntryDateLabel, isUpdatedActivity } from "./utils";
@@ -276,7 +276,7 @@ const StaffReportTransactionsPdf = ({ reports, pdfProps }) => {
                     </PDFTableCell>
                     <PDFTableCell>
                       {Number(report?.balance_amount) &&
-                      TRANSACTION_TYPES?.includes(report?.type)
+                      BALANCE_AMOUNT_TRANSACTION_TYPES.includes(report?.type)
                         ? currencyPositionFormatter(report.balance_amount)
                         : PDF_FALLBACK_TEXT}
                     </PDFTableCell>

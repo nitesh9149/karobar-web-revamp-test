@@ -13,6 +13,11 @@ export const EXPENSE_RATE_TYPE_OPTIONS = [
   { label: "withTax", value: EXPENSE_RATE_TYPE.with },
 ];
 
+/** The tax select's "no tax" option, the same value the invoice table uses. */
+export const NO_EXPENSE_ITEM_TAX = "None";
+
+// an expense item is not picked from the inventory, so it starts untaxed;
+// picking a tax then starts its rate on "without tax"
 export const EMPTY_EXPENSE_ITEM = {
   name: "",
   quantity: "",
@@ -20,7 +25,7 @@ export const EMPTY_EXPENSE_ITEM = {
   rateType: EXPENSE_RATE_TYPE.without,
   discountPercent: "",
   discountAmount: "",
-  // taxPercent: "",
+  taxPercent: NO_EXPENSE_ITEM_TAX,
   taxAmount: "",
   amount: "",
 };
@@ -52,21 +57,22 @@ export interface ExpenseItemBreakdown {
 export function mapBreakdownItemToFormValue(
   item: ExpenseItemBreakdown,
 ): ExpenseItemFormValue {
+  const hasTax =
+    item?.tax_percent !== null &&
+    item?.tax_percent !== undefined &&
+    item?.tax_percent !== "";
   return {
     name: item?.name ?? "",
     quantity: Number(item?.quantity) || "",
     rate: Number(item?.rate) || "",
+    // an untaxed item has no pricing mode, so it reads as "without tax"
     rateType:
-      item?.rate_type === EXPENSE_RATE_TYPE.with
+      hasTax && item?.rate_type === EXPENSE_RATE_TYPE.with
         ? EXPENSE_RATE_TYPE.with
         : EXPENSE_RATE_TYPE.without,
     discountPercent: Number(item?.discount_percent) || "",
     discountAmount: Number(item?.discount_amount) || "",
-    // left undefined so the tax Select stays unmatched and shows its placeholder
-    taxPercent:
-      item?.tax_percent === null || item?.tax_percent === undefined
-        ? undefined
-        : String(item.tax_percent),
+    taxPercent: hasTax ? String(item.tax_percent) : NO_EXPENSE_ITEM_TAX,
     taxAmount: Number(item?.tax_amount) || "",
     amount: Number(item?.amount) || Number(item?.quantity) * Number(item?.rate),
   };
@@ -86,14 +92,18 @@ export function mapFormValueToBreakdownItem(
   const amount = toNullableNumber(item.amount);
   const discountPercent = Number(item.discountPercent) || 0;
   const discountAmount = Number(item.discountAmount) || 0;
-  const hasTax = item.taxPercent !== "None" && Boolean(item.taxPercent);
+  const hasTax =
+    item.taxPercent !== NO_EXPENSE_ITEM_TAX && Boolean(item.taxPercent);
 
   // every key is always sent; an empty field goes as null so the API clears it
   return {
     name: item.name || null,
     quantity,
     rate,
-    rate_type: item.rateType || null,
+    // an untaxed item's rate is always without tax
+    rate_type: hasTax
+      ? item.rateType || EXPENSE_RATE_TYPE.without
+      : EXPENSE_RATE_TYPE.without,
     amount: amount === null ? null : amount.toFixed(2),
     discount_percent: discountPercent > 0 ? String(discountPercent) : null,
     discount_amount: discountAmount > 0 ? discountAmount.toFixed(2) : null,

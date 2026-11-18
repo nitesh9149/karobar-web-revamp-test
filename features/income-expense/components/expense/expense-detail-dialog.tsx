@@ -117,6 +117,10 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
     }),
     { totalDiscountAmount: 0, totalTaxAmount: 0 },
   );
+  // like the sales detail, the tax column only shows once an item is taxed
+  const showTaxColumn = breakdownItems.some(
+    (item) => Number(item?.tax_amount) > 0,
+  );
 
   const detailsMeta = expenseDetail?.details?.meta;
   const metaDetails = detailsMeta?.details ?? {};
@@ -243,9 +247,11 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                           <TableHead className="w-[120px] text-right">
                             {t("discount")}
                           </TableHead>
-                          {/* <TableHead className="w-[120px] text-right">
-                            {t("tax")}
-                          </TableHead> */}
+                          {showTaxColumn && (
+                            <TableHead className="w-[120px] text-right">
+                              {t("tax")}
+                            </TableHead>
+                          )}
                           <TableHead className="w-[130px] text-right">
                             {t("amount")}
                           </TableHead>
@@ -296,23 +302,27 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                                 </span>
                               )}
                             </TableCell>
-                            {/* <TableCell className="min-w-0 text-right">
-                              {Number(item?.tax_amount) ? (
-                                <span className="inline-flex flex-col">
-                                  {currencyFormatter(Number(item?.tax_amount))}
-                                  {item?.tax_percent !== null &&
-                                    item?.tax_percent !== undefined && (
-                                      <BodyXs>
-                                        ({getTaxLabel(item?.tax_percent)})
-                                      </BodyXs>
+                            {showTaxColumn && (
+                              <TableCell className="min-w-0 text-right">
+                                {Number(item?.tax_amount) ? (
+                                  <span className="inline-flex flex-col">
+                                    {currencyFormatter(
+                                      Number(item?.tax_amount),
                                     )}
-                                </span>
-                              ) : (
-                                <span className="text-default-secondary">
-                                  {TABLE_FALLBACK_TEXT}
-                                </span>
-                              )}
-                            </TableCell> */}
+                                    {item?.tax_percent !== null &&
+                                      item?.tax_percent !== undefined && (
+                                        <BodyXs>
+                                          ({getTaxLabel(item?.tax_percent)})
+                                        </BodyXs>
+                                      )}
+                                  </span>
+                                ) : (
+                                  <span className="text-default-secondary">
+                                    {TABLE_FALLBACK_TEXT}
+                                  </span>
+                                )}
+                              </TableCell>
+                            )}
                             <TableCell className="min-w-0 font-medium text-right">
                               {currencyFormatter(
                                 Number(
@@ -349,17 +359,18 @@ function ExpenseDetailDialog({ idx, open, onOpenChange }) {
                                 currencyFormatter(totalDiscountAmount)}
                             </BodySm>
                           </TableCell>
-                          {/* <TableCell
+                          {showTaxColumn && (
+                            <TableCell
                               className={cn(
                                 "min-w-0 py-3 text-right",
                                 SUBTOTAL_CLASSNAME,
                               )}
                             >
                               <BodySm className="font-medium text-default">
-                                {totalTaxAmount > 0 &&
-                                  currencyFormatter(totalTaxAmount)}
+                                {currencyFormatter(totalTaxAmount)}
                               </BodySm>
-                            </TableCell> */}
+                            </TableCell>
+                          )}
                           <TableCell
                             className={cn(
                               "min-w-0 py-3 text-right",

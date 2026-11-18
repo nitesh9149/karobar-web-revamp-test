@@ -37,6 +37,8 @@ import {
   useDeleteSales,
 } from "@/query-mutations/sales";
 import { useDeleteDeliveryNote } from "@/features/delivery-note/queries-mutations";
+import { useDeleteSalesOrder } from "@/features/sales-order/queries-mutations";
+import { useDeletePurchaseOrder } from "@/features/purchase-order/queries-mutations";
 import { useToast } from "@/hooks/use-toast";
 import {
   CONVERT_INVOICE_TYPE_LINK,
@@ -263,11 +265,27 @@ const AlertDialogDeleteInvoice = ({
     },
   });
 
+  const deleteSalesOrderMutation = useDeleteSalesOrder({
+    onSuccess() {
+      toast({ intent: "successOutline", title: toastTitle });
+      setOpenDeleteModal(false);
+    },
+  });
+
+  const deletePurchaseOrderMutation = useDeletePurchaseOrder({
+    onSuccess() {
+      toast({ intent: "successOutline", title: toastTitle });
+      setOpenDeleteModal(false);
+    },
+  });
+
   const isPending =
     deleteSalesMutation.isPending ||
     deleteQuotationMutation.isPending ||
     deletePurchaseMutation.isPending ||
-    deleteDeliveryNoteMutation.isPending;
+    deleteDeliveryNoteMutation.isPending ||
+    deleteSalesOrderMutation.isPending ||
+    deletePurchaseOrderMutation.isPending;
 
   function deleteInvoice() {
     switch (type) {
@@ -281,10 +299,10 @@ const AlertDialogDeleteInvoice = ({
         deleteQuotationMutation.mutate(idx);
         break;
       case "sales-order":
-        deleteSalesMutation.mutate(idx);
+        deleteSalesOrderMutation.mutate(idx);
         break;
       case "purchase-order":
-        deletePurchaseMutation.mutate(idx);
+        deletePurchaseOrderMutation.mutate(idx);
         break;
       case "purchase":
         deletePurchaseMutation.mutate(idx);
