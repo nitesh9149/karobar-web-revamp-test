@@ -43,6 +43,8 @@ const reportTransactionTypes = [
       "income",
       "estimate",
       "delivery-note",
+      "sales-order",
+      "purchase-order",
     ],
   },
   { label: "sales", value: "sale" },
@@ -55,6 +57,8 @@ const reportTransactionTypes = [
   { label: "income", value: "income" },
   { label: "quotation", value: "estimate" },
   { label: "deliveryNote", value: "delivery-note" },
+  { label: "salesOrder", value: "sales-order" },
+  { label: "purchaseOrder", value: "purchase-order" },
 ];
 
 const staffReportTransactionTypes = [
@@ -70,14 +74,14 @@ const staffReportTransactionTypes = [
   { label: "paymentOut", value: "payment-out" },
   { label: "quotation", value: "estimate" },
   { label: "deliveryNote", value: "delivery-note" },
+  { label: "salesOrder", value: "sales-order" },
+  { label: "purchaseOrder", value: "purchase-order" },
   { label: "expense", value: "expense" },
   { label: "otherIncome", value: "income" },
   { label: "salesReturn", value: "sale-return" },
   { label: "purchaseReturn", value: "purchase-return" },
   { label: "addBalance", value: "add-balance" },
   { label: "reduceBalance", value: "reduce-balance" },
-  // { label: "salesOrder", value: "sales-order" },
-  // { label: "purchaseOrder", value: "purchase-order" },
 ];
 
 const sortByOptions = [

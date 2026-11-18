@@ -288,9 +288,8 @@ const SalesTableRow = ({ sale, isQuotation, isOrder, isDeliveryNote }) => {
   return (
     <>
       <TableRow
-        className={isOrder ? "" : "cursor-pointer"}
+        className="cursor-pointer"
         onClick={() => {
-          if (isOrder) return;
           setShowSalesDialog(true);
           mixpanel.trackViewTransactionDetail(type);
         }}
@@ -496,6 +495,8 @@ const SalesDialogContent = ({
 
   const isQuotation = type === "estimate";
   const isDeliveryNote = type === "delivery-note";
+  const isSalesOrder = type === "sales-order";
+  const isPurchaseOrder = type === "purchase-order";
 
   const isDeliveryNoteEnabled = useDeliveryNoteEnabled();
   // While the delivery note setting is off, only raising a new note is blocked.
@@ -505,6 +506,7 @@ const SalesDialogContent = ({
     type === "sale" ||
     type === "sale-return" ||
     type === "estimate" ||
+    type === "sales-order" ||
     type === "delivery-note";
 
   const createPermissionKey = isSaleGroup ? "create_sale" : "create_purchase";
@@ -532,10 +534,21 @@ const SalesDialogContent = ({
 
   const isSaleOrPurchase = type === "sale" || type === "purchase";
 
+  // A delivery note or sales order is raised into a sale, and a purchase order
+  // into a purchase; each of these patches the record itself.
+  const convertDocumentLink = isDeliveryNote
+    ? `/delivery-note/convert-to-sale/${idx}`
+    : isSalesOrder
+      ? `/sales-order/convert-to-sale/${idx}`
+      : isPurchaseOrder
+        ? `/purchase-order/convert-to-purchase/${idx}`
+        : null;
+
   // A sale/purchase can be duplicated and converted into its counterpart; a
-  // delivery note can be duplicated and raised into a sale.
+  // delivery note or order can be duplicated and converted (see above).
   const showMoreActions =
-    isPermissionCreateSaleOrPurchase && (isSaleOrPurchase || isDeliveryNote);
+    isPermissionCreateSaleOrPurchase &&
+    (isSaleOrPurchase || Boolean(convertDocumentLink));
 
   const { data: paymentMethods } = usePaymentAccounts();
   const accountDetail = paymentMethods?.find(
@@ -601,10 +614,16 @@ const SalesDialogContent = ({
   const balanceClassName = BALANCE_CLASSNAME_MAPPINGS[partyStatus];
   const balanceLabel = BALANCE_LABEL_MAPPINGS[partyStatus];
   const isPaymentCredit = Number(invoiceDetails?.used_amount) === 0;
-  // Shipping details belong to the delivery note. A sale converted from one
-  // still carries them (for "generate delivery note pdf") but doesn't show them.
+  // An order only takes a payment when an advance is recorded on it; without
+  // one there is no payment mode to show (not even "credit").
+  const showPaymentMode =
+    Boolean(invoiceDetails?.from_account_name) &&
+    !((isSalesOrder || isPurchaseOrder) && isPaymentCredit);
+  // Shipping details belong to delivery notes and orders. A sale converted from
+  // one still carries them (for "generate delivery note pdf") but doesn't show
+  // them.
   const shippingDetailLines =
-    invoiceDetails?.type === "delivery-note"
+    isDeliveryNote || isSalesOrder || isPurchaseOrder
       ? getShippingDetailLines(invoiceDetails)
       : null;
 
@@ -700,7 +719,7 @@ const SalesDialogContent = ({
                         {dateFormatter(new Date(invoiceDetails.date))}
                       </BodyMd>
                     </li>
-                    {invoiceDetails.from_account_name && (
+                    {showPaymentMode && (
                       <li className="flex max-w-[25rem]">
                         <BodyMd className="text-default-secondary w-[123px] flex-shrink-0">
                           {t("paymentMode")}:
@@ -1047,16 +1066,18 @@ const SalesDialogContent = ({
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" side="top">
-                    {isDeliveryNote && (
+                    {convertDocumentLink && (
                       <DropdownMenuItem
-                        onSelect={() =>
-                          router.push(`/delivery-note/convert-to-sale/${idx}`)
-                        }
+                        onSelect={() => router.push(convertDocumentLink)}
                       >
                         <DropdownMenuIcon>
                           <SmallPurchaseIcon />
                         </DropdownMenuIcon>
-                        {t("convertToSale")}
+                        {t(
+                          isPurchaseOrder
+                            ? "convertToPurchase"
+                            : "convertToSale",
+                        )}
                       </DropdownMenuItem>
                     )}
 
@@ -1078,7 +1099,7 @@ const SalesDialogContent = ({
                       </DropdownMenuItem>
                     )}
 
-                    {!isDeliveryNote && (
+                    {isSaleOrPurchase && (
                       <DropdownMenuItem
                         onSelect={() =>
                           router.push({

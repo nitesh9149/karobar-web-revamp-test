@@ -211,6 +211,9 @@ function CreateEditInvoiceForm({
   const isPurchaseOrder = type === "purchase-order";
   // a delivery note only records what was handed over, nothing is paid on it
   const isDeliveryNote = type === "delivery-note";
+  // the documents that say where goods go, so they collect shipping details
+  const canAddShippingDetails =
+    isDeliveryNote || isSalesOrder || isPurchaseOrder;
 
   const dueDates = useDueDates();
 
@@ -1630,11 +1633,12 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               />
-              {/* Shipping details are only added/edited on a delivery note. Other
-                  forms never show them, but still submit whatever the source
-                  transaction carried (e.g. a delivery note converted to a
-                  sale), so "generate delivery note pdf" keeps them. */}
-              {isDeliveryNote && form.watch("shippingDetails") && (
+              {/* Shipping details are only added/edited on a delivery note or an
+                  order. Other forms never show them, but still submit whatever
+                  the source transaction carried (e.g. a delivery note or order
+                  converted to a sale), so "generate delivery note pdf" keeps
+                  them. */}
+              {canAddShippingDetails && form.watch("shippingDetails") && (
                 <div className="border border-border p-3 rounded-4">
                   <div className="flex justify-between items-center mb-1.5">
                     <BodySm className="font-semibold text-default">
@@ -1713,7 +1717,7 @@ function CreateEditInvoiceForm({
                   </FormItem>
                 )}
               /> */}
-              {isDeliveryNote && !form.watch("shippingDetails") && (
+              {canAddShippingDetails && !form.watch("shippingDetails") && (
                 <AddShippingDetailsDialog
                   onSuccess={(values) => setValue("shippingDetails", values)}
                 >

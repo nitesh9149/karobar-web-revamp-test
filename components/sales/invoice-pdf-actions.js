@@ -72,6 +72,8 @@ const InvoicePdfActions = ({
 
   const isQuotation = type === "estimate";
   const isDeliveryNote = type === "delivery-note";
+  const isSalesOrder = type === "sales-order";
+  const isPurchaseOrder = type === "purchase-order";
 
   const isSaleGroup =
     type === "sale" ||
@@ -110,7 +112,16 @@ const InvoicePdfActions = ({
     type === "sale" ||
     type === "purchase" ||
     type === "estimate" ||
-    isDeliveryNote;
+    isDeliveryNote ||
+    isSalesOrder ||
+    isPurchaseOrder;
+
+  // An order is raised into a sale / purchase by patching the order itself.
+  const convertOrderLink = isSalesOrder
+    ? `/sales-order/convert-to-sale/${invoiceDetails?.idx}`
+    : isPurchaseOrder
+      ? `/purchase-order/convert-to-purchase/${invoiceDetails?.idx}`
+      : null;
 
   const convertedInvoiceTypeTitle = t(CONVERT_INVOICE_TYPE_TITLE[type]);
   return (
@@ -206,6 +217,17 @@ const InvoicePdfActions = ({
                     <SmallPurchaseIcon />
                   </DropdownMenuIcon>
                   {t("convertToSale")}
+                </DropdownMenuItem>
+              )}
+
+              {convertOrderLink && isPermissionCreateSaleOrPurchase && (
+                <DropdownMenuItem
+                  onSelect={() => router.push(convertOrderLink)}
+                >
+                  <DropdownMenuIcon>
+                    <SmallPurchaseIcon />
+                  </DropdownMenuIcon>
+                  {t(isPurchaseOrder ? "convertToPurchase" : "convertToSale")}
                 </DropdownMenuItem>
               )}
 
