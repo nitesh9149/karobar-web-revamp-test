@@ -6,6 +6,11 @@ export const BUSINESS_HEADER_KEY = "X-Business-Idx";
 export const PREFERENCES_KEY = "__preferences__";
 export const AMOUNT_VISIBILITY_KEY = "__amount_visibility__";
 export const FEATURE_SETTING_KEY = "__feature_settings__";
+
+// `/login?loginMethod=phone` shows phone-number login even in regions where
+// it is hidden by default (`region.hasPhoneLogin === false`).
+export const LOGIN_METHOD_QUERY_PARAM = "loginMethod";
+export const PHONE_LOGIN_METHOD = "phone";
 export const TRANSACTION_SETTINGS_KEY = "__transaction_settings__";
 export const INVENTORY_SETTINGS_KEY = "__inventory_settings__";
 export const STAFF_ROLES = "__staff_roles__";

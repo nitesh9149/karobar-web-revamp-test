@@ -30,6 +30,7 @@ class Region {
   enableAccountDeletion: boolean;
   pdfFontName: string;
   enableReferAndEarnOrWin: boolean;
+  showLoginContactSupport: boolean;
 
   constructor({
     appName,
@@ -54,6 +55,7 @@ class Region {
     enableAccountDeletion,
     pdfFontName,
     enableReferAndEarnOrWin,
+    showLoginContactSupport,
   }: {
     appName: string;
     appDescription: string;
@@ -77,6 +79,7 @@ class Region {
     enableAccountDeletion: boolean;
     pdfFontName: string;
     enableReferAndEarnOrWin: boolean;
+    showLoginContactSupport?: boolean;
   }) {
     this.appName = appName;
     this.appDescription = appDescription;
@@ -99,6 +102,7 @@ class Region {
     this.enableAccountDeletion = enableAccountDeletion;
     this.pdfFontName = pdfFontName;
     this.enableReferAndEarnOrWin = enableReferAndEarnOrWin;
+    this.showLoginContactSupport = showLoginContactSupport ?? false;
   }
 
   get hasMoreThanOneCountry() {
@@ -223,12 +227,13 @@ const REGIONS: Record<string, Region> = {
     dateFormat: DateFormatEnum.ddmmyyyy,
     timeFormat: TimeFormatEnum.twelveHour,
     numberFormat: NumberFormatEnum.international,
-    hasPhoneLogin: true,
+    hasPhoneLogin: false,
     hasSocialLogin: true,
     enableMultiBusiness: true,
     enableMultiStaff: true,
     enableAccountDeletion: true,
     enableReferAndEarnOrWin: false,
+    showLoginContactSupport: true,
   }),
 };
 

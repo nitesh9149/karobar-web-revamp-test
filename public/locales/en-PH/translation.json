@@ -1852,5 +1852,7 @@
   "youDontHavePermissionToChangeTheDate": "You don't have permission to change the date.",
   "createdOn": "Created on",
   "modifiedOn": "Modified on",
-  "oneMonthPlanFill": "{{ plan }} - 1 Month"
+  "oneMonthPlanFill": "{{ plan }} - 1 Month",
+  "havingTroubleLoggingIn": "Having trouble logging in?",
+  "connectUsOn": "Connect us on"
 }

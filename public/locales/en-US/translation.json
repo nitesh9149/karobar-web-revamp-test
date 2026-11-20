@@ -1917,5 +1917,7 @@
   "hsCodeLimit": "HS Code cannot exceed 8 digits",
   "hsCodeHasInvalidFormat": "HS Code has an invalid format.",
   "enterValidHsCode": "Enter a valid HS code.",
-  "oneMonthPlanFill": "{{ plan }} - 1 Month"
+  "oneMonthPlanFill": "{{ plan }} - 1 Month",
+  "havingTroubleLoggingIn": "Having trouble logging in?",
+  "connectUsOn": "Connect us on"
 }
